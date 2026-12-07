@@ -1,14 +1,15 @@
 # Re-judges every record a pull request adds, with the pinned referee.
 # Source: ledger-template/ in github.com/mark-hallam/nullius; lives in the ledger repository.
 #
-# pull_request_target runs THIS file from the base branch, so a pull request cannot change the check
-# that judges it. The submission is checked out as data only: nothing in it is ever executed, and the
-# job has a read-only token and no secrets.
+# The submission is data only: nothing in it is executed, the referee is the pinned release, and the job
+# has a read-only token and no secrets. A pull request can still edit this file, so before merging check
+# that it touches nothing outside ledger/ (the re-judge step refuses such a change, and protecting
+# .github/ with a branch rule makes it impossible). pull_request_target, which would take this file from
+# the base branch, does not start on this repository.
 name: rejudge
 
 on:
-  pull_request_target:
-  workflow_dispatch:
+  pull_request:
 
 permissions:
   contents: read
@@ -24,7 +25,6 @@ jobs:
       - name: Check out the submission (data only)
         uses: actions/checkout@v4
         with:
-          ref: refs/pull/${{ github.event.pull_request.number }}/head
           path: submission
           fetch-depth: 0             # history is needed to see which records were added
           persist-credentials: false

@@ -1,0 +1,39 @@
+# Re-judges every record a pull request adds, with the pinned referee. Copy of
+# ledger-template/ in github.com/mark-hallam/nullius; lives in the ledger repository.
+name: rejudge
+
+on:
+  pull_request:          # never pull_request_target: the job gets a read-only token and no secrets
+
+permissions:
+  contents: read
+
+env:
+  NULLIUS_REF: v0.2.0    # the referee that judges; a pull request cannot change it
+
+jobs:
+  rejudge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the base commit is needed to see which records were added
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Lean 4
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install the pinned referee (never code from the pull request)
+        run: pip install "nullius[all] @ git+https://github.com/mark-hallam/nullius@${NULLIUS_REF}"
+      - name: Check the referee itself on this runner
+        run: nullius verify --scale quick --out "$RUNNER_TEMP/verify"
+      - name: Re-judge the submitted records
+        run: |
+          nullius rejudge --ledger . --base "origin/${{ github.base_ref }}" --out "$RUNNER_TEMP/rejudge"
+      - name: Summary
+        if: always()
+        run: cat "$RUNNER_TEMP/rejudge/rejudge.md" >> "$GITHUB_STEP_SUMMARY" || true

@@ -1,9 +1,14 @@
-# Re-judges every record a pull request adds, with the pinned referee. Copy of
-# ledger-template/ in github.com/mark-hallam/nullius; lives in the ledger repository.
+# Re-judges every record a pull request adds, with the pinned referee.
+# Source: ledger-template/ in github.com/mark-hallam/nullius; lives in the ledger repository.
+#
+# pull_request_target runs THIS file from the base branch, so a pull request cannot change the check
+# that judges it. The submission is checked out as data only: nothing in it is ever executed, and the
+# job has a read-only token and no secrets.
 name: rejudge
 
 on:
-  pull_request:          # never pull_request_target: the job gets a read-only token and no secrets
+  pull_request_target:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,9 +21,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out the submission (data only)
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # the base commit is needed to see which records were added
+          ref: refs/pull/${{ github.event.pull_request.number }}/head
+          path: submission
+          fetch-depth: 0             # history is needed to see which records were added
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -28,12 +37,20 @@ jobs:
             | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Install the pinned referee (never code from the pull request)
-        run: pip install "nullius[all] @ git+https://github.com/mark-hallam/nullius@${NULLIUS_REF}"
+        run: |
+          git clone --quiet --depth 1 --branch "$NULLIUS_REF" https://github.com/mark-hallam/nullius referee
+          pip install --quiet -e "referee[all]"
       - name: Check the referee itself on this runner
+        working-directory: referee
         run: nullius verify --scale quick --out "$RUNNER_TEMP/verify"
       - name: Re-judge the submitted records
+        working-directory: submission
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
-          nullius rejudge --ledger . --base "origin/${{ github.base_ref }}" --out "$RUNNER_TEMP/rejudge"
+          git fetch --quiet origin "$BASE_REF"
+          base="$(git merge-base FETCH_HEAD HEAD)"
+          nullius rejudge --ledger . --base "$base" --out "$RUNNER_TEMP/rejudge"
       - name: Summary
         if: always()
         run: cat "$RUNNER_TEMP/rejudge/rejudge.md" >> "$GITHUB_STEP_SUMMARY" || true

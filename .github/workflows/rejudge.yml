@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 env:
-  NULLIUS_REF: v0.2.0    # the referee that judges; a pull request cannot change it
+  NULLIUS_REF: v0.2.1    # the referee that judges; a pull request cannot change it
 
 jobs:
   rejudge:
@@ -37,11 +37,8 @@ jobs:
             | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Install the pinned referee (never code from the pull request)
-        run: |
-          git clone --quiet --depth 1 --branch "$NULLIUS_REF" https://github.com/mark-hallam/nullius referee
-          pip install --quiet -e "referee[all]"
+        run: pip install --quiet "nullius[all] @ git+https://github.com/mark-hallam/nullius@${NULLIUS_REF}"
       - name: Check the referee itself on this runner
-        working-directory: referee
         run: nullius verify --scale quick --out "$RUNNER_TEMP/verify"
       - name: Re-judge the submitted records
         working-directory: submission

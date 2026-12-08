@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Build the findings page from the ledger. Standard library only.
+
+    python site/build.py [out_dir]          (default: _site)
+
+Everything on the page comes from the records in ledger/, each of which was re-judged by the pinned referee
+before it was accepted. site/problems.json adds only words: a plain description of each problem, which records
+are the formula in use today, and which laws have had a literature search.
+
+A law is placed at the highest level it reaches:
+  1  passed      it survived the three gates
+  2  better      it survived, and its largest error is below that of the formula in use (both from the ledger)
+  3  checked     level 2 (or level 1 where the ledger holds no formula in use), and listed in problems.json as
+                 literature-checked
+Outputs: index.html, findings.json (the same content for programs and AI agents), llms.txt.
+"""
+import html
+import json
+import math
+import sys
+from collections import defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LEVEL_NAME = {3: "Literature-checked", 2: "Beats the formula in use", 1: "Passed the checks", 0: "Rejected"}
+
+
+def largest_error(rec):
+    """Largest relative error on the referee's test grid, if the problem measures one; else None."""
+    for g in rec["gates"]:
+        if g["gate"] == "simulation":
+            for c in g.get("checks", []):
+                if c["name"].startswith("largest error"):
+                    v = c["predicted"]
+                    return v - 1 if isinstance(v, (int, float)) and math.isfinite(v) else math.inf
+    return None
+
+
+def pct(x):
+    if x is None:
+        return ""
+    if not math.isfinite(x):
+        return "no value in part of the range"
+    p = 100 * x
+    if p >= 100:
+        return f"{p:,.0f}%"
+    digits = 2 if p >= 1 else 3 if p >= 0.01 else 4 if p >= 0.001 else 5
+    return f"{p:.{digits}f}".rstrip("0").rstrip(".") + "%"
+
+
+def load():
+    meta = json.loads((ROOT / "site" / "problems.json").read_text())
+    by_fp = {}
+    for f in sorted((ROOT / "ledger").glob("*/*.jsonl")):
+        for line in f.read_text().splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            r["_file"] = f.relative_to(ROOT).as_posix()
+            e = by_fp.setdefault((r["pack"], r["fingerprint"]), {"records": []})
+            e["records"].append(r)
+    laws = []
+    for (pack, fp), e in by_fp.items():
+        recs = sorted(e["records"], key=lambda r: r["time"])
+        r = recs[-1]                                              # the latest judgement of this law
+        laws.append({"pack": pack, "fingerprint": fp, "id": r["id"], "name": r["name"], "expression": r["expression"],
+                     "survived": bool(r["survived"]), "reason": r.get("reason", ""), "error": largest_error(r),
+                     "contributors": sorted({x["contributor"] for x in recs}),
+                     "proposer": r.get("proposer", ""), "first": recs[0]["time"], "last": r["time"],
+                     "replications": len(recs) - 1, "file": r["_file"], "referee": r["versions"].get("nullius", ""),
+                     "certificate": (r.get("certificate") or {}).get("sha256", "")})
+    return meta, laws
+
+
+def classify(meta, laws):
+    by_pack = defaultdict(list)
+    for law in laws:
+        by_pack[law["pack"]].append(law)
+    for pack, items in by_pack.items():
+        p = meta["problems"].get(pack, {})
+        base = [x for x in items if x["id"] in p.get("in_use", []) and x["error"] is not None]
+        finite = [x["error"] for x in base if math.isfinite(x["error"])]
+        base_err = min(finite) if finite else (math.inf if base else None)
+        checked = set(p.get("literature", {}).get("laws", []))
+        for x in items:
+            x["baseline"] = base_err
+            if not x["survived"]:
+                x["level"] = 0
+            elif base_err is not None and x["error"] is not None and x["error"] < base_err:
+                x["level"] = 3 if x["id"] in checked else 2
+            elif base_err is None and x["id"] in checked:
+                x["level"] = 3
+            else:
+                x["level"] = 1
+    return by_pack
+
+
+E = html.escape
+
+
+def card(law, p, site):
+    err, base = law["error"], law["baseline"]
+    rows = ""
+    if err is not None:
+        rows += f'<div class="num"><b>{pct(err)}</b><span>largest error of this formula</span></div>'
+    if base is not None and law["level"] >= 2:
+        rows += f'<div class="num old"><b>{pct(base)}</b><span>{E(p.get("in_use_name", "the formula in use"))}</span></div>'
+    elif p.get("in_use_name") and law["level"] == 3:
+        rows += f'<div class="num old"><b>&nbsp;</b><span>in use: {E(p["in_use_name"])}</span></div>'
+    note = p.get("literature", {}).get("note", "") if law["level"] == 3 else ""
+    who = ", ".join(law["contributors"])
+    links = [f'<a href="{E(p["writeup"])}">Write-up and proof</a>'] if p.get("writeup") else []
+    links.append(f'<a href="{E(site["ledger"])}/blob/main/{E(law["file"])}">Ledger record</a>')
+    return f'''<article class="card" data-level="{law["level"]}">
+<div class="tag l{law["level"]}">{LEVEL_NAME[law["level"]]}</div>
+<h3>{E(p.get("title", law["pack"]))}</h3>
+<p class="plain">{E(p.get("plain", ""))}</p>
+<div class="nums">{rows}</div>
+<p class="law">{E(law["name"])}</p>
+{f'<p class="note">{E(note)}</p>' if note else ''}
+<details><summary>The formula, as judged</summary><pre>{E(law["expression"])}</pre></details>
+<p class="meta">Submitted by {E(who)} · proposed by {E(law["proposer"])} · {E(law["last"][:10])} · referee {E(law["referee"])}{f' · {law["replications"]} replication(s)' if law["replications"] else ''}</p>
+<p class="links">{" ".join(links)}</p>
+</article>'''
+
+
+CSS = """
+:root{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73;--line:#e5e5ea;--card:#f5f5f7;--acc:#0071e3;--ok:#248a3d;--warn:#b25000}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f5f7;--mut:#a1a1a6;--line:#2c2c2e;--card:#1c1c1e;--acc:#2997ff;--ok:#30d158;--warn:#ff9f0a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
+main{max-width:860px;margin:0 auto;padding:48px 22px 90px}h1{font-size:40px;line-height:1.1;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-size:24px;letter-spacing:-.01em;margin:52px 0 12px}h3{font-size:20px;margin:6px 0 4px;letter-spacing:-.01em}p{margin:0 0 12px}
+.sub{color:var(--mut);font-size:20px;margin-bottom:28px;max-width:40em}a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 30px}.stats div{flex:1 1 150px;background:var(--card);border-radius:16px;padding:16px 18px}
+.stats b{display:block;font-size:30px;letter-spacing:-.02em}.stats span{color:var(--mut);font-size:14px}
+.seg{display:inline-flex;background:var(--card);border-radius:10px;padding:3px;margin:6px 0 20px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:14px;border:0;background:transparent;color:var(--fg);padding:7px 14px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:600}
+.card{background:var(--card);border-radius:18px;padding:22px 24px;margin:0 0 16px}.plain{color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.tag.l3{color:var(--ok);border-color:var(--ok)}.tag.l2{color:var(--acc);border-color:var(--acc)}.tag.l0{color:var(--warn);border-color:var(--warn)}
+.nums{display:flex;gap:26px;flex-wrap:wrap;margin:14px 0 12px}.num b{display:block;font-size:28px;letter-spacing:-.02em;color:var(--acc)}
+.num span{color:var(--mut);font-size:14px}.num.old b{color:var(--mut)}.law{font-weight:600;margin-bottom:6px}.note{font-size:15px;color:var(--mut)}
+details{margin:8px 0 10px}summary{cursor:pointer;color:var(--acc);font-size:15px}
+pre{font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0 0}
+.meta{font-size:13px;color:var(--mut);margin:0 0 6px}.links{font-size:15px;margin:0}.links a{margin-right:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
+ol,ul{padding-left:22px}li{margin:6px 0}.foot{color:var(--mut);font-size:14px;margin-top:50px}.hide{display:none}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);padding:1px 5px;border-radius:5px}
+"""
+
+JS = """
+const btns=[...document.querySelectorAll('.seg button')],cards=[...document.querySelectorAll('.card')],empty=document.getElementById('empty');
+function show(min,max){let n=0;cards.forEach(c=>{const l=+c.dataset.level,on=l>=min&&l<=max;c.classList.toggle('hide',!on);n+=on});empty.classList.toggle('hide',n>0)}
+btns.forEach(b=>b.addEventListener('click',()=>{btns.forEach(x=>x.setAttribute('aria-pressed',x===b));show(+b.dataset.min,+b.dataset.max)}));
+show(3,3);
+"""
+
+
+def page(meta, laws, by_pack):
+    site, probs = meta["site"], meta["problems"]
+    order = sorted(laws, key=lambda x: (-x["level"], x["error"] if x["error"] is not None else 9, x["pack"], x["id"]))
+    count = {k: sum(1 for x in laws if x["level"] == k) for k in LEVEL_NAME}
+    people = sorted({c for x in laws for c in x["contributors"]})
+    records = sum(1 + x["replications"] for x in laws)
+    solved = len({x["pack"] for x in laws if x["level"] == 3})
+    crowd = f'<div><b>{len(people)}</b><span>contributors</span></div>' if len(people) >= 3 else ""
+    cards = "\n".join(card(x, probs.get(x["pack"], {}), site) for x in order)
+    rows = ""
+    for pack in sorted(by_pack, key=lambda k: (bool(probs.get(k, {}).get("test")), probs.get(k, {}).get("title", k))):
+        items, p = by_pack[pack], probs.get(pack, {})
+        best = min((x["error"] for x in items if x["survived"] and x["error"] is not None), default=None)
+        rows += (f'<tr><td><b>{E(p.get("title", pack))}</b><br><span class="plain">{E(p.get("plain", ""))}</span></td>'
+                 f'<td>{len(items)}</td><td>{sum(x["survived"] for x in items)}</td><td>{pct(best) if best is not None else "&ndash;"}</td></tr>')
+    updated = datetime.now(timezone.utc).strftime("%d %B %Y, %H:%M UTC").lstrip("0")
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{E(site["title"])}</title><meta name="description" content="{E(site["tagline"])}">
+<link rel="alternate" type="application/json" href="findings.json" title="Findings, machine-readable">
+<style>{CSS}</style></head><body><main>
+<h1>{E(site["title"])}</h1>
+<p class="sub">AI can propose a formula in a second, and it sounds just as sure when it is wrong. Nullius is an open referee that checks the formula instead of trusting it. This page lists what passed, straight from the public ledger.</p>
+<div class="stats"><div><b>{count[3]}</b><span>literature-checked formulas, for {solved} problems</span></div><div><b>{count[3] + count[2] + count[1]}</b><span>formulas that passed the checks</span></div><div><b>{count[0]}</b><span>formulas rejected, with the reason kept</span></div><div><b>{len(by_pack)}</b><span>problems open to anyone</span></div>{crowd}</div>
+<h2>Latest findings</h2>
+<div class="seg" role="group" aria-label="Which formulas to show">
+<button data-min="3" data-max="3" aria-pressed="true">Literature-checked ({count[3]})</button>
+<button data-min="2" data-max="2" aria-pressed="false">Beats the formula in use ({count[2]})</button>
+<button data-min="1" data-max="1" aria-pressed="false">Passed the checks ({count[1]})</button>
+<button data-min="0" data-max="0" aria-pressed="false">Rejected ({count[0]})</button>
+</div>
+{cards}
+<p id="empty" class="note hide">Nothing at this level yet.</p>
+<h2>What the levels mean</h2>
+<ol>
+<li><b>Passed the checks.</b> The units are proved consistent, the formula holds on numbers it was not tuned on, and it matches exact theory at the extremes. Automatic.</li>
+<li><b>Beats the formula in use.</b> It passed, and its largest error is smaller than that of the formula people use today, judged by the same referee on the same test grid. Automatic.</li>
+<li><b>Literature-checked.</b> A search of the published literature did not find the formula, and the note on the card says what was not read. This is "not found in the sources checked". It is never a claim to be first.</li>
+</ol>
+<p>Errors are the largest gap between the formula and the exact answer over the referee's whole test grid, which is wider than the range some published formulas were made for.</p>
+<h2>Every problem</h2>
+<table><tr><th>Problem</th><th>Formulas judged</th><th>Passed</th><th>Best error</th></tr>{rows}</table>
+<h2>Add yours</h2>
+<p>Run the referee on your own computer and your own AI account. Everything you judge, pass or fail, can be added here under your name. Each record is re-judged automatically before it is accepted.</p>
+<pre>git clone {E(site["repo"])} &amp;&amp; cd nullius
+pip install -e ".[all]"
+nullius loop bcs-gap --rounds 3                      # your own Claude proposes, the referee judges
+nullius submit runs/bcs-gap/&lt;run&gt; --ledger ../nullius-ledger --contributor &lt;you&gt; --open-pr</pre>
+<p><a href="{E(site["article"])}">The story, in plain words</a> &nbsp; <a href="{E(site["repo"])}">The referee</a> &nbsp; <a href="{E(site["ledger"])}">The ledger</a> &nbsp; <a href="findings.json">This page as data</a></p>
+<p class="foot">{records} records in the ledger. Built from them on {updated}. For AI agents: <a href="llms.txt">llms.txt</a> and <a href="findings.json">findings.json</a> carry the same content.</p>
+</main><script>{JS}</script></body></html>'''
+
+
+def feed(meta, laws):
+    probs = meta["problems"]
+    out = []
+    for x in sorted(laws, key=lambda x: (-x["level"], x["pack"], x["id"])):
+        p = probs.get(x["pack"], {})
+        out.append({"level": x["level"], "level_name": LEVEL_NAME[x["level"]], "problem": x["pack"], "title": p.get("title", x["pack"]),
+                    "plain": p.get("plain", ""), "law_id": x["id"], "law": x["name"], "expression": x["expression"],
+                    "largest_error": None if x["error"] is None or not math.isfinite(x["error"]) else x["error"],
+                    "formula_in_use_error": None if x["baseline"] is None or not math.isfinite(x["baseline"]) else x["baseline"],
+                    "formula_in_use": p.get("in_use_name"), "literature_note": p.get("literature", {}).get("note") if x["level"] == 3 else None,
+                    "contributors": x["contributors"], "proposer": x["proposer"], "judged": x["last"], "replications": x["replications"],
+                    "fingerprint": x["fingerprint"], "record": f'{meta["site"]["ledger"]}/blob/main/{x["file"]}', "writeup": p.get("writeup")})
+    return {"about": "Every law in the Nullius ledger with its level. Level 3 means 'not found in the sources checked', never 'first'.",
+            "levels": LEVEL_NAME, "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "laws": out}
+
+
+def llms(meta, data):
+    lines = [f'# {meta["site"]["title"]}', "", f'> {meta["site"]["tagline"]} Level 3 means "not found in the sources checked", never "first".', "",
+             "## Literature-checked findings", ""]
+    for x in data["laws"]:
+        if x["level"] == 3:
+            err = "" if x["largest_error"] is None else f' Largest error {pct(x["largest_error"])}.'
+            base = "" if x["formula_in_use_error"] is None else f' Formula in use ({x["formula_in_use"]}): {pct(x["formula_in_use_error"])}.'
+            lines.append(f'- [{x["title"]}: {x["law"]}]({x["writeup"] or x["record"]}): {x["plain"]}{err}{base} Formula: `{x["expression"]}`')
+    lines += ["", "## Everything, as data", "", "- [findings.json](findings.json): every law judged, with level, error, contributor and record link",
+              f'- [The referee]({meta["site"]["repo"]})', f'- [The ledger]({meta["site"]["ledger"]})']
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    out = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "_site")
+    out.mkdir(parents=True, exist_ok=True)
+    meta, laws = load()
+    by_pack = classify(meta, laws)
+    data = feed(meta, laws)
+    (out / "index.html").write_text(page(meta, laws, by_pack))
+    (out / "findings.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+    (out / "llms.txt").write_text(llms(meta, data))
+    print(f"{len(laws)} laws from {sum(1 + x['replications'] for x in laws)} records ->", out,
+          {LEVEL_NAME[k]: sum(1 for x in laws if x["level"] == k) for k in LEVEL_NAME})
+
+
+if __name__ == "__main__":
+    main()

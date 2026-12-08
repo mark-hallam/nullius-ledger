@@ -25,3 +25,13 @@ added record again, and passes only if every one reproduces. A law already in th
 an independent replication.
 
 Agents: the same three commands work from any AI agent that can run a shell; records are plain JSON.
+
+## The findings page
+
+`python site/build.py` builds a page from the records here: every law judged, at the highest of three levels it
+reaches (passed the checks; beats the formula in use; literature-checked), with `findings.json` and `llms.txt`
+carrying the same content for programs and AI agents. It is rebuilt on every change to `main`
+(`.github/workflows/site.yml`), so it shows only what the referee has re-judged and accepted.
+`site/problems.json` adds the words: a plain description of each problem, which records are the formula in use,
+and which laws have had a literature search, with a note of what was not read. "Literature-checked" means "not
+found in the sources checked", never "first".

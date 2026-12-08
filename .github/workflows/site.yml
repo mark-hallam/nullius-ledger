@@ -1,0 +1,43 @@
+name: findings page
+
+# Rebuilds the findings page from the ledger every time main changes, so the page can only ever show
+# what the referee has re-judged and accepted. The build reads records and site/problems.json; it runs
+# no code from a pull request. Publishing is switched on by the repository variable PUBLISH_SITE=true
+# (with GitHub Pages set to "GitHub Actions"); until then the page is built and kept as an artifact.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: findings-page
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python site/build.py _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  publish:
+    if: ${{ vars.PUBLISH_SITE == 'true' }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

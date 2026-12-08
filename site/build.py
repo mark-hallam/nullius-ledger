@@ -193,7 +193,7 @@ def page(meta, laws, by_pack):
 <h2>What the levels mean</h2>
 <ol>
 <li><b>Passed the checks.</b> The units are proved consistent, the formula holds on numbers it was not tuned on, and it matches exact theory at the extremes. Automatic.</li>
-<li><b>Beats the formula in use.</b> It passed, and its largest error is smaller than that of the formula people use today, judged by the same referee on the same test grid. Automatic.</li>
+<li><b>Beats the formula in use.</b> It passed, and its largest error is smaller than that of the formula people use today, judged by the same referee on the same test grid. Before it is accepted, it is also judged again with the fitting and scoring data swapped, on three more random splits, and re-checked in 50-digit arithmetic. Automatic.</li>
 <li><b>Literature-checked.</b> A search of the published literature did not find the formula, and the note on the card says what was not read. This is "not found in the sources checked". It is never a claim to be first.</li>
 </ol>
 <p>Errors are the largest gap between the formula and the exact answer over the referee's whole test grid, which is wider than the range some published formulas were made for.</p>

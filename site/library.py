@@ -346,7 +346,7 @@ def _proof(v) -> str:
 
 KIND_WORDS = {"derived": "derived from the definitions it rests on", "limits": "its limits proved",
               "solves-model": "proved to solve its model exactly (a fitted model: proved consistent, not proved true)",
-              "identity": "an exact identity proved"}
+              "identity": "an exact identity proved", "units-only": "its units proved consistent (the formula itself is not derived here)"}
 
 
 def _lean_box(v) -> str:

@@ -62,15 +62,26 @@ def load():
             e["records"].append(r)
     laws = []
     for (pack, fp), e in by_fp.items():
+        if fp in meta.get("replaced", {}):       # an earlier wording of a law, now on record in exact form
+            continue
         recs = sorted(e["records"], key=lambda r: r["time"])
         r = recs[-1]                                              # the latest judgement of this law
         laws.append({"pack": pack, "fingerprint": fp, "id": r["id"], "name": r["name"], "expression": r["expression"],
-                     "tuned": tuned_count(r["expression"], r.get("params")), "survived": bool(r["survived"]), "reason": r.get("reason", ""), "error": largest_error(r),
+                                          "tuned_names": reviewed(meta, pack, r["id"], list(r.get("params") or {}) + tuned_numbers(r["expression"])), "survived": bool(r["survived"]), "reason": r.get("reason", ""), "error": largest_error(r),
                      "contributors": sorted({x["contributor"] for x in recs}),
                      "proposer": r.get("proposer", ""), "first": recs[0]["time"], "last": r["time"],
                      "replications": len(recs) - 1, "file": r["_file"], "referee": r["versions"].get("nullius", ""),
                      "certificate": (r.get("certificate") or {}).get("sha256", "")})
+    for law in laws:
+        law["tuned"] = len(law["tuned_names"])
     return meta, laws
+
+
+def reviewed(meta, pack, law_id, names):
+    """The automatic count corrected by the hand review in problems.json (tuned_review)."""
+    r = meta.get("tuned_review", {}).get(pack, {}).get(law_id, {})
+    out = [n for n in names if n not in r.get("not_tuned", [])]
+    return out + [n for n in r.get("also_tuned", []) if n not in out]
 
 
 def classify(meta, laws):
@@ -82,9 +93,21 @@ def classify(meta, laws):
         base = [x for x in items if x["id"] in p.get("in_use", []) and x["error"] is not None]
         finite = [x["error"] for x in base if math.isfinite(x["error"])]
         base_err = min(finite) if finite else (math.inf if base else None)
+        base_tuned = min((x["tuned"] for x in base), default=None)
         checked = set(p.get("literature", {}).get("laws", []))
         for x in items:
             x["baseline"] = base_err
+            x["kind"] = ""                       # the referee's label for a law that beats the formula in use
+            if x["survived"] and base_tuned is not None and x["error"] is not None and x["error"] < base_err:
+                if x["tuned"] > base_tuned:
+                    extra = x["tuned"] - base_tuned
+                    x["kind"] = (f"Better fit: {extra} more tuned number{'' if extra == 1 else 's'} than the formula in "
+                                 "use. More accurate, but tuning is not a discovery.")
+                elif x["error"] * 2 <= base_err:
+                    x["kind"] = ("New formula: at least twice as accurate as the formula in use, with no more tuned "
+                                 "numbers than it.")
+                else:
+                    x["kind"] = "More accurate than the formula in use, but by less than a factor of two."
             if not x["survived"]:
                 x["level"] = 0
             elif base_err is not None and x["error"] is not None and x["error"] < base_err:
@@ -99,15 +122,19 @@ def classify(meta, laws):
 E = html.escape
 
 
-# Tuned numbers, counted the way the referee counts them (nullius/tuning.py): declared fitted constants, plus every
-# distinct decimal of 3+ significant digits written into the formula that is not a recognised exact constant.
+# Tuned numbers, counted the way the referee counts them (nullius/tuning.py): declared fitted constants, every decimal
+# written into the formula that is not a whole number or a recognised exact constant, and every fractional power with
+# a denominator divisible by 5.
 import itertools
 import re
-_NUM = re.compile(r"(?<![A-Za-z_\d.])(\d+\.\d*|\.\d+|\d+(?:\.\d*)?[eE][-+]?\d+)")
+_NUM = re.compile(r"(?<![A-Za-z_\d.])((?:\d+\.\d*|\.\d+)(?:[eE][-+]?\d+)?|\d+[eE][-+]?\d+)")
 _BASE = (math.pi, math.exp(0.5772156649015329), 1.2020569031595942, 1.0369277551433699)
 _TABLE = [_BASE[0] ** a * _BASE[1] ** b * _BASE[2] ** c * _BASE[3] ** d * p_ / q
           for a, b, c, d in itertools.product(range(-2, 3), range(-2, 3), range(-1, 2), range(-1, 2))
           for p_ in range(1, 13) for q in range(1, 13) if math.gcd(p_, q) == 1]
+
+
+_SI = (1.380649e-23, 1.602176634e-19, 6.62607015e-34, 1.380649e-23 / 1.602176634e-19, 6.02214076e23, 299792458.0)
 
 
 def _exact(lit):
@@ -116,17 +143,30 @@ def _exact(lit):
         return False
     x = float(lit)
     tol = 0.6 * 10.0 ** (math.floor(math.log10(abs(x))) - (len(mant) - 1))
-    return any(abs(v - x) <= tol for v in _TABLE)
+    si = any(abs(v - x) <= 0.6 * 10.0 ** (math.floor(math.log10(v)) - (len(mant) - 1)) for v in _SI)
+    return si or any(abs(v - x) <= tol for v in _TABLE)
 
 
-def tuned_count(expression, params):
+_FRAC_POWER = re.compile(r"\*\*\s*\(\s*(\d+)\s*/\s*(\d+)\s*\)")
+
+
+def tuned_numbers(expression):
+    """Numbers written into the formula that count as tuned: every decimal that is not a whole number and not a
+    recognised exact constant, and every fractional power with a denominator divisible by 5 (87/10)."""
     seen = []
     for m in _NUM.finditer(expression):
         lit = m.group(1)
-        mant = lit.lower().split("e")[0].replace(".", "").lstrip("0").rstrip("0")
-        if len(mant) >= 3 and lit not in seen and not _exact(lit):
+        if not float(lit).is_integer() and lit not in seen and not _exact(lit):
             seen.append(lit)
-    return len(params or {}) + len(seen)
+    for m in _FRAC_POWER.finditer(expression):
+        p_, q = int(m.group(1)), int(m.group(2))
+        if q % 5 == 0 and p_ % q and f"{p_}/{q}" not in seen:
+            seen.append(f"{p_}/{q}")
+    return seen
+
+
+def tuned_count(expression, params):
+    return len(params or {}) + len(tuned_numbers(expression))
 
 
 def card(law, p, site):
@@ -134,8 +174,9 @@ def card(law, p, site):
     rows = ""
     if err is not None:
         rows += f'<div class="num"><b>{pct(err)}</b><span>largest error of this formula</span></div>'
+    which = f': {E(", ".join(law["tuned_names"]))}' if law["tuned_names"] else ""
     rows += (f'<div class="num"><b>{law["tuned"]}</b><span>tuned number{"" if law["tuned"] == 1 else "s"} '
-             '(fitted to data, not from theory)</span></div>')
+             f'(fitted to data, not from theory){which}</span></div>')
     if base is not None and law["level"] >= 2:
         rows += f'<div class="num old"><b>{pct(base)}</b><span>{E(p.get("in_use_name", "the formula in use"))}</span></div>'
     elif p.get("in_use_name") and law["level"] == 3:
@@ -150,6 +191,7 @@ def card(law, p, site):
 <p class="plain">{E(p.get("plain", ""))}</p>
 <div class="nums">{rows}</div>
 <p class="law">{E(law["name"])}</p>
+{f'<p class="kind">{E(law["kind"])}</p>' if law.get("kind") else ''}
 {f'<p class="note">{E(note)}</p>' if note else ''}
 <details><summary>The formula, as judged</summary><pre>{E(law["expression"])}</pre></details>
 <p class="meta">Submitted by {E(who)} · proposed by {E(law["proposer"])} · {E(law["last"][:10])} · referee {E(law["referee"])}{f' · {law["replications"]} replication(s)' if law["replications"] else ''}</p>
@@ -173,7 +215,7 @@ h2{font-size:24px;letter-spacing:-.01em;margin:52px 0 12px}h3{font-size:20px;mar
 .tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
 .tag.l3{color:var(--ok);border-color:var(--ok)}.tag.l2{color:var(--acc);border-color:var(--acc)}.tag.l0{color:var(--warn);border-color:var(--warn)}
 .nums{display:flex;gap:26px;flex-wrap:wrap;margin:14px 0 12px}.num b{display:block;font-size:28px;letter-spacing:-.02em;color:var(--acc)}
-.num span{color:var(--mut);font-size:14px}.num.old b{color:var(--mut)}.law{font-weight:600;margin-bottom:6px}.note{font-size:15px;color:var(--mut)}
+.num span{color:var(--mut);font-size:14px}.num.old b{color:var(--mut)}.law{font-weight:600;margin-bottom:6px}.kind{font-size:15px;margin:0 0 8px}.note{font-size:15px;color:var(--mut)}
 details{margin:8px 0 10px}summary{cursor:pointer;color:var(--acc);font-size:15px}
 pre{font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0 0}
 .meta{font-size:13px;color:var(--mut);margin:0 0 6px}.links{font-size:15px;margin:0}.links a{margin-right:18px}
@@ -226,7 +268,7 @@ def page(meta, laws, by_pack):
 <ol>
 <li><b>Passed the checks.</b> The units are proved consistent, the formula holds on numbers it was not tuned on, and it matches exact theory at the extremes. Automatic.</li>
 <li><b>Beats the formula in use.</b> It passed, and its largest error is smaller than that of the formula people use today, judged by the same referee on the same test grid. Before it is accepted, it is also judged again with the fitting and scoring data swapped, on three more random splits, and re-checked in 50-digit arithmetic. Automatic.</li>
-<li><b>Tuned numbers.</b> Every card says how many numbers in the formula were tuned to fit the data rather than derived from theory (fitted constants, and precise decimals written into the formula). Each one is a limitation: it is only trusted over the range it was tuned on. Adding tuned numbers always improves a fit, so it is never a breakthrough on its own: the referee calls a result a <i>new formula</i> only if it uses no more tuned numbers than the formula in use, and a <i>better fit</i> otherwise.</li>
+<li><b>Tuned numbers.</b> Every card says how many numbers in the formula were tuned to fit the data rather than derived from theory (fitted constants, every decimal written into the formula, and every power written as a fraction such as 87/10, the usual way a switch steepness is written; a tuned whole number is named in the formula&rsquo;s notes). Numbers that come from theory are written exactly, with fractions, &pi;, square roots, Euler&rsquo;s constant and the zeta values &zeta;(3) to &zeta;(11), so you can see at a glance which numbers are theory and which were tuned. Each tuned number is a limitation: it is only trusted over the range it was tuned on. Adding tuned numbers always improves a fit, so it is never a breakthrough on its own: the referee calls a result a <i>new formula</i> only if it uses no more tuned numbers than the formula in use, and a <i>better fit</i> otherwise.</li>
 <li><b>Literature-checked.</b> A search of the published literature did not find the formula, and the note on the card says what was not read. This is "not found in the sources checked". It is never a claim to be first.</li>
 </ol>
 <p>Errors are the largest gap between the formula and the exact answer over the referee's whole test grid, which is wider than the range some published formulas were made for.</p>
@@ -252,7 +294,7 @@ def feed(meta, laws):
                     "plain": p.get("plain", ""), "law_id": x["id"], "law": x["name"], "expression": x["expression"],
                     "largest_error": None if x["error"] is None or not math.isfinite(x["error"]) else x["error"],
                     "formula_in_use_error": None if x["baseline"] is None or not math.isfinite(x["baseline"]) else x["baseline"],
-                    "formula_in_use": p.get("in_use_name"), "tuned_numbers": x["tuned"], "literature_note": p.get("literature", {}).get("note") if x["level"] == 3 else None,
+                    "formula_in_use": p.get("in_use_name"), "tuned_numbers": x["tuned"], "tuned": x["tuned_names"], "label": x.get("kind", ""), "literature_note": p.get("literature", {}).get("note") if x["level"] == 3 else None,
                     "contributors": x["contributors"], "proposer": x["proposer"], "judged": x["last"], "replications": x["replications"],
                     "fingerprint": x["fingerprint"], "record": f'{meta["site"]["ledger"]}/blob/main/{x["file"]}', "writeup": p.get("writeup")})
     return {"about": "Every law in the Nullius ledger with its level. Level 3 means 'not found in the sources checked', never 'first'.",

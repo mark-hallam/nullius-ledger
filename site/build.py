@@ -65,7 +65,7 @@ def load():
         recs = sorted(e["records"], key=lambda r: r["time"])
         r = recs[-1]                                              # the latest judgement of this law
         laws.append({"pack": pack, "fingerprint": fp, "id": r["id"], "name": r["name"], "expression": r["expression"],
-                     "survived": bool(r["survived"]), "reason": r.get("reason", ""), "error": largest_error(r),
+                     "tuned": tuned_count(r["expression"], r.get("params")), "survived": bool(r["survived"]), "reason": r.get("reason", ""), "error": largest_error(r),
                      "contributors": sorted({x["contributor"] for x in recs}),
                      "proposer": r.get("proposer", ""), "first": recs[0]["time"], "last": r["time"],
                      "replications": len(recs) - 1, "file": r["_file"], "referee": r["versions"].get("nullius", ""),
@@ -99,11 +99,43 @@ def classify(meta, laws):
 E = html.escape
 
 
+# Tuned numbers, counted the way the referee counts them (nullius/tuning.py): declared fitted constants, plus every
+# distinct decimal of 3+ significant digits written into the formula that is not a recognised exact constant.
+import itertools
+import re
+_NUM = re.compile(r"(?<![A-Za-z_\d.])(\d+\.\d*|\.\d+|\d+(?:\.\d*)?[eE][-+]?\d+)")
+_BASE = (math.pi, math.exp(0.5772156649015329), 1.2020569031595942, 1.0369277551433699)
+_TABLE = [_BASE[0] ** a * _BASE[1] ** b * _BASE[2] ** c * _BASE[3] ** d * p_ / q
+          for a, b, c, d in itertools.product(range(-2, 3), range(-2, 3), range(-1, 2), range(-1, 2))
+          for p_ in range(1, 13) for q in range(1, 13) if math.gcd(p_, q) == 1]
+
+
+def _exact(lit):
+    mant = lit.lower().split("e")[0].replace(".", "").lstrip("0")
+    if len(mant.rstrip("0")) < 7:
+        return False
+    x = float(lit)
+    tol = 0.6 * 10.0 ** (math.floor(math.log10(abs(x))) - (len(mant) - 1))
+    return any(abs(v - x) <= tol for v in _TABLE)
+
+
+def tuned_count(expression, params):
+    seen = []
+    for m in _NUM.finditer(expression):
+        lit = m.group(1)
+        mant = lit.lower().split("e")[0].replace(".", "").lstrip("0").rstrip("0")
+        if len(mant) >= 3 and lit not in seen and not _exact(lit):
+            seen.append(lit)
+    return len(params or {}) + len(seen)
+
+
 def card(law, p, site):
     err, base = law["error"], law["baseline"]
     rows = ""
     if err is not None:
         rows += f'<div class="num"><b>{pct(err)}</b><span>largest error of this formula</span></div>'
+    rows += (f'<div class="num"><b>{law["tuned"]}</b><span>tuned number{"" if law["tuned"] == 1 else "s"} '
+             '(fitted to data, not from theory)</span></div>')
     if base is not None and law["level"] >= 2:
         rows += f'<div class="num old"><b>{pct(base)}</b><span>{E(p.get("in_use_name", "the formula in use"))}</span></div>'
     elif p.get("in_use_name") and law["level"] == 3:
@@ -194,6 +226,7 @@ def page(meta, laws, by_pack):
 <ol>
 <li><b>Passed the checks.</b> The units are proved consistent, the formula holds on numbers it was not tuned on, and it matches exact theory at the extremes. Automatic.</li>
 <li><b>Beats the formula in use.</b> It passed, and its largest error is smaller than that of the formula people use today, judged by the same referee on the same test grid. Before it is accepted, it is also judged again with the fitting and scoring data swapped, on three more random splits, and re-checked in 50-digit arithmetic. Automatic.</li>
+<li><b>Tuned numbers.</b> Every card says how many numbers in the formula were tuned to fit the data rather than derived from theory (fitted constants, and precise decimals written into the formula). Each one is a limitation: it is only trusted over the range it was tuned on. Adding tuned numbers always improves a fit, so it is never a breakthrough on its own: the referee calls a result a <i>new formula</i> only if it uses no more tuned numbers than the formula in use, and a <i>better fit</i> otherwise.</li>
 <li><b>Literature-checked.</b> A search of the published literature did not find the formula, and the note on the card says what was not read. This is "not found in the sources checked". It is never a claim to be first.</li>
 </ol>
 <p>Errors are the largest gap between the formula and the exact answer over the referee's whole test grid, which is wider than the range some published formulas were made for.</p>
@@ -219,7 +252,7 @@ def feed(meta, laws):
                     "plain": p.get("plain", ""), "law_id": x["id"], "law": x["name"], "expression": x["expression"],
                     "largest_error": None if x["error"] is None or not math.isfinite(x["error"]) else x["error"],
                     "formula_in_use_error": None if x["baseline"] is None or not math.isfinite(x["baseline"]) else x["baseline"],
-                    "formula_in_use": p.get("in_use_name"), "literature_note": p.get("literature", {}).get("note") if x["level"] == 3 else None,
+                    "formula_in_use": p.get("in_use_name"), "tuned_numbers": x["tuned"], "literature_note": p.get("literature", {}).get("note") if x["level"] == 3 else None,
                     "contributors": x["contributors"], "proposer": x["proposer"], "judged": x["last"], "replications": x["replications"],
                     "fingerprint": x["fingerprint"], "record": f'{meta["site"]["ledger"]}/blob/main/{x["file"]}', "writeup": p.get("writeup")})
     return {"about": "Every law in the Nullius ledger with its level. Level 3 means 'not found in the sources checked', never 'first'.",

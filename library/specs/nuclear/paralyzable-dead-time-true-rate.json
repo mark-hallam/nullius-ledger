@@ -1,0 +1,205 @@
+{
+ "id": "paralyzable-dead-time-true-rate",
+ "title": "True count rate of a paralyzable detector",
+ "computes": "the true event rate n hitting a paralyzable (extendable dead-time) counter from its measured count rate m and dead time tau, the low-rate root of m = n*exp(-n*tau)",
+ "fields": [
+  "nuclear",
+  "mathematics"
+ ],
+ "plain": "A counter that goes blind for a short time after every hit, and stays blind if more hits arrive during that time, counts fewer events than really arrive. This formula recovers the real rate from the counted one.",
+ "target": {
+  "name": "n",
+  "unit": "1/s",
+  "meaning": "true event rate (principal, low-rate solution, n*tau < 1)"
+ },
+ "inputs": [
+  {
+   "name": "m",
+   "unit": "1/s",
+   "meaning": "measured (recorded) count rate",
+   "range": [
+    1,
+    100000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau",
+   "unit": "s",
+   "meaning": "paralyzable (extendable) dead time per recorded or unrecorded event",
+   "range": [
+    1e-07,
+    3e-06
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "-lambertw(-m*tau)/tau"
+ },
+ "domain_note": "m = n*exp(-n*tau) has a real solution only for m*tau <= 1/E. The principal branch W_0 gives the low-rate root n*tau <= 1, the one used in practice. The W_-1 branch gives the second, high-rate root n*tau >= 1 with the same m. The declared ranges keep m*tau <= 0.3 < 1/E. The known value deliberately sits outside the sampled m range, just below the branch point, because the branch point is the published fact.",
+ "limits": [
+  {
+   "name": "low rate (m*tau -> 0): no dead-time loss",
+   "at": {
+    "m": 10,
+    "tau": 1e-07
+   },
+   "form": "m",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "small dead-time fraction: first-order correction",
+   "at": {
+    "m": 10000,
+    "tau": 1e-07
+   },
+   "form": "m*exp(m*tau)",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "m": 367879.44117144,
+    "tau": 1e-06
+   },
+   "value": 1000000.0,
+   "tolerance": 1e-06,
+   "source": "Paralyzable model: the measured rate reaches its maximum m_max = 1/(e*tau) at a true rate n = 1/tau (G. F. Knoll, Radiation Detection and Measurement, 4th ed., Wiley 2010, ch. 4, dead-time models). The same fact appears as W_0(-1/e) = -1 in Corless, Gonnet, Hare, Jeffrey and Knuth, Adv. Comput. Math. 5, 329 (1996). The input m is 1/(e*tau) rounded down, so m*tau lies about 2e-15 below 1/E. That keeps it safely on the real branch in float64, and the square-root sensitivity near the branch point moves n by only about 1e-7 relative, well inside the tolerance."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "non-paralyzable form used as an approximation to the paralyzable correction",
+   "expression": "m/(1 - m*tau)",
+   "source": "G. F. Knoll, Radiation Detection and Measurement, 4th ed. (Wiley, 2010), ch. 4. This form is exact for the non-paralyzable model. For the paralyzable model it agrees only to first order in m*tau, with a relative error of about (m*tau)**2/2."
+  },
+  {
+   "name": "first-order paralyzable correction",
+   "expression": "m*exp(m*tau)",
+   "source": "to trace"
+  },
+  {
+   "name": "fixed-point iteration of the paralyzable equation (converges for n*tau < 1)",
+   "expression": "m*exp(n_prev*tau)",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "counting-statistics model",
+   "what": "the counter with extendable (type II, paralyzable) dead time, whose recorded rate is m = n*exp(-n*tau) for Poisson arrivals",
+   "source": "W. Feller, 'On probability problems in the theory of counters', in Studies and Essays Presented to R. Courant (Interscience, 1948)"
+  },
+  {
+   "stage": "textbook treatment",
+   "what": "paralyzable and non-paralyzable dead-time models, the maximum recorded rate 1/(e*tau), and the double-valued inversion",
+   "source": "R. D. Evans, The Atomic Nucleus (McGraw-Hill, 1955); G. F. Knoll, Radiation Detection and Measurement, 4th ed. (Wiley, 2010), ch. 4"
+  },
+  {
+   "stage": "exact closed-form inversion",
+   "what": "n = -W(-m*tau)/tau, using the principal branch of the Lambert W function for the low-rate root and the W_-1 branch for the high-rate root",
+   "source": "Lambert W function: R. M. Corless, G. H. Gonnet, D. E. G. Hare, D. J. Jeffrey, D. E. Knuth, Adv. Comput. Math. 5, 329 (1996); first application to dead time: to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "lambert-w-function",
+   "type": "built on",
+   "note": "n*tau = -W_0(-m*tau); the branch point W(-1/e) = -1 is the maximum recorded rate"
+  },
+  {
+   "to": "non-paralyzable-dead-time",
+   "type": "same structure",
+   "note": "m = n/(1 + n*tau) gives n = m/(1 - m*tau). Both dead-time models agree to first order in m*tau"
+  },
+  {
+   "to": "transient-equilibrium-activity-ratio",
+   "type": "related",
+   "note": "both are used in radioactivity counting; measured activities need dead-time correction at high rates"
+  }
+ ],
+ "sources": [
+  "W. Feller, in Studies and Essays Presented to R. Courant (Interscience, New York, 1948)",
+  "R. D. Evans, The Atomic Nucleus (McGraw-Hill, 1955)",
+  "G. F. Knoll, Radiation Detection and Measurement, 4th ed. (Wiley, 2010), ch. 4",
+  "R. M. Corless, G. H. Gonnet, D. E. G. Hare, D. J. Jeffrey, D. E. Knuth, 'On the Lambert W function', Adv. Comput. Math. 5, 329-359 (1996)"
+ ],
+ "_rebuttal": "The reviewer's 'issue' is not a finding. It is a crash: the Codex command-line tool hit its usage limit (exit 1), and only part of its instructions came back. So there was nothing specific to fix. I checked the spec myself against the two kinds of problem those leftover instructions name. (1) Known value: it is a published fact, not something worked out from this spec's own formula. The maximum recorded rate 1/(e*tau) at n = 1/tau is in Knoll ch. 4, and W_0(-1/e) = -1 is in Corless et al. 1996. I did change one thing. The old input 367879.441171442 sat so close to the branch point, about 3e-16 away, that float64 rounding could push m*tau past 1/e and give a complex result. I rounded the input down to 367879.44117144, which gives a safe margin of about 2e-15. The resulting change in n is about 1e-7 relative, inside the 1e-6 tolerance. The domain note now says the point lies outside the sampled m range on purpose. (2) Limits: the old first-order limit used m*tau = 1e-4 with a 1e-4 tolerance. At that tolerance the plain 'n = m' answer also nearly passed, so the limit did not tell the two laws apart. It now uses m*tau = 1e-3 with a 1e-5 tolerance. There, m*exp(m*tau) is off by about 1e-6 relative and passes, while 'n = m' is off by about 1e-3 and fails. I also tightened the low-rate limit to 1e-5; its error there is about 1e-6. Sources I am not sure of are still marked 'to trace'.",
+ "_checked": {
+  "checks": {
+   "id": "paralyzable-dead-time-true-rate",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: low rate (m*tau -> 0): no dead-time loss",
+     "passed": true,
+     "note": "form vs exact 1.00e-06 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: small dead-time fraction: first-order correction",
+     "passed": true,
+     "note": "form vs exact 1.00e-06 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Paralyzable model: the measured rate reaches its maximum m_max = 1/(e*tau) at a true rate n = 1/tau (G. F. Knoll, Radiation Detection and Measurement, 4th ed., Wiley 2010, ch. 4, dead-time models). The same fact appears as W_0(-1/e) = -1 in Corless, Gonnet, Hare, Jeffrey and Knuth, Adv. Comput. Math. 5, 329 (1996). The input m is 1/(e*tau) rounded down, so m*tau lies about 2e-15 below 1/E. That keeps it safely on the real branch in float64, and the square-root sensitivity near the branch point moves n by only about 1e-7 relative, well inside the tolerance.)",
+     "passed": true,
+     "note": "exact 999999.8874 vs published 1000000.0 (1.1e-07, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Paralyzable (extendable, Type II) dead time for Poisson arrivals: m = n exp(-n τ), with maximum m_max = 1/(e τ) at n τ = 1 (W. Feller, Studies and Essays Presented to R. Courant, Interscience 1948; R. D. Evans, The Atomic Nucleus, McGraw-Hill 1955; G. F. Knoll, Radiation Detection and Measurement, 4th ed., Wiley 2010, ch. 4). Inversion of u e^{-u} = m τ is u = -W(-m τ), so n = -W_0(-m τ)/τ on the low-rate branch u ≤ 1; W_0(-1/e) = -1 (Corless, Gonnet, Hare, Jeffrey, Knuth, Adv. Comput. Math. 5, 329–359, 1996)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

@@ -1,0 +1,229 @@
+{
+ "id": "chapman-enskog-gas-viscosity",
+ "title": "Viscosity of a dilute gas from kinetic theory",
+ "computes": "the Chapman-Enskog first-approximation shear viscosity of a dilute monatomic (or nearly spherical) gas, eta = (5/16)*sqrt(pi*m*k_B*T)/(pi*sigma^2*Omega22), where Omega22 = Omega(2,2)*(T*) is the reduced Lennard-Jones collision integral at T* = k_B*T/epsilon. Omega22 is declared as an input, read from the published Lennard-Jones tables or a correlation. It is not computed from its defining triple integral (deflection angle, then cross-section, then thermal average, with orbiting at low energy), because that integral cannot be evaluated smoothly in under a second. Omega22 = 1 is the rigid-sphere gas, where the formula reduces to the sqrt(T) law.",
+ "fields": [
+  "transport",
+  "fluids",
+  "thermodynamics"
+ ],
+ "plain": "How thick or sticky a low-pressure gas is, worked out from how its molecules collide. It does not depend on pressure, and it grows with temperature.",
+ "target": {
+  "name": "eta",
+  "unit": "kg/(m*s)",
+  "meaning": "dynamic (shear) viscosity of the dilute gas"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    50,
+    3000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "M",
+   "unit": "kg/mol",
+   "meaning": "molar mass of the gas",
+   "range": [
+    0.002,
+    0.3
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sigma",
+   "unit": "m",
+   "meaning": "Lennard-Jones collision diameter (the hard-sphere diameter when Omega22 = 1)",
+   "range": [
+    2.5e-10,
+    7e-10
+   ]
+  },
+  {
+   "name": "Omega22",
+   "unit": "1",
+   "meaning": "reduced collision integral Omega(2,2)*(T*) for the Lennard-Jones 12-6 potential, at T* = k_B*T/epsilon (tabulated; 1 for rigid spheres)",
+   "range": [
+    0.55,
+    2.9
+   ]
+  }
+ ],
+ "constants": [
+  "k_B",
+  "N_A"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "5/16*sqrt(pi*(M/N_A)*k_B*T)/(pi*sigma**2*Omega22)"
+ },
+ "limits": [
+  {
+   "name": "rigid (hard) spheres: Omega22* = 1, the sqrt(T) law",
+   "at": {
+    "T": 1000,
+    "M": 0.04,
+    "sigma": 3.4e-10,
+    "Omega22": 1
+   },
+   "form": "5/16*sqrt(pi*(M/N_A)*k_B*T)/(pi*sigma**2)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 100,
+    "M": 0.004,
+    "sigma": 1e-10,
+    "Omega22": 1
+   },
+   "value": 5.3386e-05,
+   "tolerance": 0.0003,
+   "source": "Bird, Stewart & Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), Eq. 1.4-14: mu = 2.6693e-5*sqrt(M*T)/(sigma^2*Omega_mu) in g/(cm s), with M in g/mol, T in K and sigma in Angstrom. Here M = 4 g/mol, T = 100 K, sigma = 1 Angstrom and Omega = 1, so mu = 2.6693e-5*20 g/(cm s) = 5.3386e-5 Pa s. The book's prefactor uses older constants, so the tolerance is 3e-4."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Neufeld-Janzen-Aziz correlation for Omega(2,2)* (Lennard-Jones 12-6, valid for 0.3 <= T* <= 100)",
+   "expression": "1.16145*Tstar**(-0.14874) + 0.52487*exp(-0.77320*Tstar) + 2.16178*exp(-2.43787*Tstar)",
+   "source": "P. D. Neufeld, A. R. Janzen and R. A. Aziz, J. Chem. Phys. 57, 1100 (1972); reproduced in Poling, Prausnitz & O'Connell, The Properties of Gases and Liquids, 5th ed. (2001), ch. 9"
+  },
+  {
+   "name": "Bird-Stewart-Lightfoot engineering form (cgs units)",
+   "expression": "2.6693e-5*sqrt(M_gmol*T)/(sigma_A**2*Omega22)",
+   "source": "Bird, Stewart & Lightfoot, Transport Phenomena, 2nd ed. (2002), Eq. 1.4-14"
+  },
+  {
+   "name": "Sutherland's law (empirical temperature dependence)",
+   "expression": "eta0*(T/T0)**(3/2)*(T0 + S)/(T + S)",
+   "source": "W. Sutherland, Phil. Mag. 36, 507 (1893)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "elementary kinetic theory",
+   "what": "the viscosity of a gas does not depend on its pressure and scales as sqrt(T) for rigid spheres (mean-free-path argument)",
+   "source": "J. C. Maxwell, Phil. Mag. 19, 19 (1860)"
+  },
+  {
+   "stage": "exact solution of the Boltzmann equation (first approximation)",
+   "what": "systematic solution giving eta = (5/16)*sqrt(pi*m*k_B*T)/(pi*sigma^2) for rigid spheres, and collision integrals for general potentials",
+   "source": "S. Chapman, Phil. Trans. R. Soc. A 216, 279 (1916); D. Enskog, dissertation, Uppsala (1917); S. Chapman and T. G. Cowling, The Mathematical Theory of Non-Uniform Gases (Cambridge, 1939)"
+  },
+  {
+   "stage": "Lennard-Jones collision integrals",
+   "what": "Omega(l,s)*(T*) tabulated for the 12-6 potential and applied to non-polar gases",
+   "source": "J. O. Hirschfelder, R. B. Bird and E. L. Spotz, J. Chem. Phys. 16, 968 (1948); Hirschfelder, Curtiss & Bird, Molecular Theory of Gases and Liquids (Wiley, 1954)"
+  },
+  {
+   "stage": "correlation",
+   "what": "a closed-form fit to the tabulated Omega(2,2)*",
+   "source": "Neufeld, Janzen & Aziz, J. Chem. Phys. 57, 1100 (1972)"
+  }
+ ],
+ "links": [
+  {
+   "to": "chapman-enskog-gas-diffusivity",
+   "type": "same structure",
+   "note": "the same Chapman-Enskog theory, using Omega(1,1)* in place of Omega(2,2)*"
+  },
+  {
+   "to": "maxwell-boltzmann-speed-fraction",
+   "type": "built on",
+   "note": "the collision integrals are thermal averages over the Maxwell-Boltzmann distribution of relative speeds"
+  },
+  {
+   "to": "lennard-jones-fcc-lattice-constant",
+   "type": "same structure",
+   "note": "the same Lennard-Jones 12-6 potential, with parameters sigma and epsilon"
+  },
+  {
+   "to": "wiedemann-franz",
+   "type": "same structure",
+   "note": "for a monatomic gas, Chapman-Enskog gives thermal conductivity = (15/4)*(k_B/m)*eta (Eucken ratio 5/2), the analogue of a fixed transport ratio"
+  }
+ ],
+ "sources": [
+  "S. Chapman and T. G. Cowling, The Mathematical Theory of Non-Uniform Gases, 3rd ed. (Cambridge University Press, 1970)",
+  "J. O. Hirschfelder, C. F. Curtiss and R. B. Bird, Molecular Theory of Gases and Liquids (Wiley, 1954)",
+  "R. B. Bird, W. E. Stewart and E. N. Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), section 1.4",
+  "P. D. Neufeld, A. R. Janzen and R. A. Aziz, J. Chem. Phys. 57, 1100 (1972)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "chapman-enskog-gas-viscosity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: rigid (hard) spheres: Omega22* = 1, the sqrt(T) law",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Bird, Stewart & Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), Eq. 1.4-14: mu = 2.6693e-5*sqrt(M*T)/(sigma^2*Omega_mu) in g/(cm s), with M in g/mol, T in K and sigma in Angstrom. Here M = 4 g/mol, T = 100 K, sigma = 1 Angstrom and Omega = 1, so mu = 2.6693e-5*20 g/(cm s) = 5.3386e-5 Pa s. The book's prefactor uses older constants, so the tolerance is 3e-4.)",
+     "passed": true,
+     "note": "exact 5.339139537e-5 vs published 5.3386e-05 (1.0e-04, allowed 0.0003)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "“Exact solution of the Boltzmann equation (first approximation)” is imprecise: the Chapman–Enskog first approximation is an approximation to the Boltzmann equation’s solution, not an exact solution. The stated viscosity formula itself is correct; its factor of π is algebraically equivalent to the standard form.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The phrase “nearly spherical” is broad: the stated Lennard–Jones model and first-approximation formula do not generally describe the viscosity of polyatomic gases without accounting for molecular shape and internal degrees of freedom.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The claim that the defining collision-integral calculation “cannot be evaluated smoothly in under a second” is implementation-dependent, not a standard physical limitation. It does not affect the declared formula, which takes the reduced collision integral as input.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "Chapman and Cowling, The Mathematical Theory of Non-Uniform Gases, 3rd ed. (Cambridge University Press, 1970); Hirschfelder, Curtiss, and Bird, Molecular Theory of Gases and Liquids (Wiley, 1954)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

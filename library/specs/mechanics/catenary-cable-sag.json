@@ -1,0 +1,195 @@
+{
+ "id": "catenary-cable-sag",
+ "title": "Sag of a hanging cable (catenary)",
+ "computes": "the mid-span sag of a uniform, perfectly flexible cable hanging between two supports at the same height, from its span and its excess length over the span",
+ "fields": [
+  "mechanics"
+ ],
+ "plain": "How far a rope, chain or power line droops in the middle when it hangs between two posts of equal height, found from how much longer the cable is than the gap.",
+ "target": {
+  "name": "d",
+  "unit": "m",
+  "meaning": "mid-span sag (vertical drop from the supports to the lowest point)"
+ },
+ "inputs": [
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "horizontal span between the supports",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "dS",
+   "unit": "m",
+   "meaning": "excess cable length over the span (cable length S = L + dS)",
+   "range": [
+    0.01,
+    100
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "L*(cosh(root(log(sinh(x)/x) - log(1 + dS/L), x, sqrt(6*log(1 + dS/L)))) - 1)/(2*root(log(sinh(x)/x) - log(1 + dS/L), x, sqrt(6*log(1 + dS/L))))",
+  "note": "x = L/(2a) is the unique positive root of sinh(x)/x = 1 + dS/L (written in log form for numerical range). root(f, x, x0) is the library's exact implicit solve: the value of x with f = 0, with x0 only the starting point. The root is unique: sinh(x)/x rises strictly from 1 at x = 0 to infinity, so for every dS > 0 there is exactly one positive x. The starting point sqrt(6*log(1 + dS/L)) comes from log(sinh(x)/x) ≈ x**2/6 for small x. The sag is then d = a*(cosh(x) - 1) = L*(cosh(x) - 1)/(2*x)."
+ },
+ "limits": [
+  {
+   "name": "taut cable (excess length far below span): parabolic sag",
+   "at": {
+    "L": 100,
+    "dS": 0.01
+   },
+   "form": "sqrt(3*L*dS/8)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "very slack cable (length far exceeds span): two nearly vertical strands",
+   "at": {
+    "L": 1,
+    "dS": 999
+   },
+   "form": "(L + dS)/2",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "L": 2,
+    "dS": 0.3504023873
+   },
+   "value": 0.5430806348,
+   "tolerance": 1e-06,
+   "source": "worked value from the catenary's own definition, not a published cable measurement: y = a*cosh(x/a) with a = 1 and span 2 gives cable length 2*sinh(1), so dS = 2*sinh(1) - 2, and sag cosh(1) - 1. sinh(1) = 1.1752011936438 and cosh(1) = 1.5430806348152 follow from e = 2.718281828459045; hyperbolic functions are defined and tabulated in M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), section 4.5 (table number to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "parabolic cable sag from excess length",
+   "expression": "sqrt(3*L*dS/8)",
+   "source": "parabolic approximation S = L + 8*d**2/(3*L), equivalent to the sag w*L**2/(8*T) with w the weight per length and T the horizontal tension; standard in overhead-line sag-tension practice (specific handbook to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first guess",
+   "what": "Galileo suggested a hanging chain takes roughly the shape of a parabola",
+   "source": "G. Galilei, Discorsi e dimostrazioni matematiche intorno a due nuove scienze (Leiden, 1638)"
+  },
+  {
+   "stage": "parabola ruled out",
+   "what": "Joachim Jungius showed the hanging chain is not a parabola",
+   "source": "J. Jungius, result published posthumously in 1669 (exact title and edition to trace)"
+  },
+  {
+   "stage": "challenge posed",
+   "what": "Jakob Bernoulli asked for the curve of a hanging flexible chain",
+   "source": "Jakob Bernoulli, Acta Eruditorum (May 1690) (page numbers to trace)"
+  },
+  {
+   "stage": "exact solution",
+   "what": "the curve y = a*cosh(x/a), giving the length 2a*sinh(L/(2a)) and sag a*(cosh(L/(2a)) - 1); fixing the length forces the transcendental equation sinh(u)/u = S/L with u = L/(2a)",
+   "source": "Acta Eruditorum (June 1691): Johann Bernoulli, 'Solutio problematis funicularii'; G. W. Leibniz, 'De linea in quam flexile se pondere proprio curvat'; C. Huygens, solution in the same issue (Huygens' title and all page numbers to trace)"
+  },
+  {
+   "stage": "engineering approximation",
+   "what": "for taut cables the catenary is replaced by a parabola, sag w*L**2/(8*T), with tension T = w*a",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "kepler-equation-orbit-position",
+   "type": "same structure",
+   "note": "both need a transcendental equation solved by root-finding before the answer can be written down"
+  },
+  {
+   "to": "parabolic-cable-sag",
+   "type": "limit of",
+   "note": "the parabolic sag w*L**2/(8*T) is the taut-cable limit of the catenary"
+  }
+ ],
+ "sources": [
+  "Acta Eruditorum, June 1691: solutions of the catenary problem by Johann Bernoulli ('Solutio problematis funicularii'), G. W. Leibniz ('De linea in quam flexile se pondere proprio curvat') and C. Huygens (page numbers to trace)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), section 4.5, hyperbolic functions"
+ ],
+ "_rebuttal": {
+  "issue_1_major": "Kept. The equation the reviewer gives, log(sinh(x)/x) - log(1 + dS/L) = 0, is the one the expression solves. root(f, x, x0) is the library's exact implicit solve, so it returns the root of f, not the starting value; x0 = sqrt(6*log(1 + dS/L)) is only where the search starts. The root exists and is unique for every dS > 0 because sinh(x)/x rises strictly from 1 at x = 0. Over the declared range the starting point stays close to the root: for dS/L = 100 the start is about 5.2 and the root about 7.4, both on the same smooth increasing branch. The solve is implicit, and the spec now says so in exact.note. 'explicit' is the library's label for a closed expression in the inputs, and root() is part of that expression language.",
+  "issue_2_minor": "No change. The reviewer's own check confirms it: at L = 100, dS = 0.01 the exact sag (0.61237 m) and sqrt(3*L*dS/8) agree to about 3e-6 relative, well inside 0.001.",
+  "issue_3_minor": "No change; checked. At L = 1, dS = 999 the root of sinh(x)/x = 1000 is x ≈ 9.893. Since cosh(x) ≈ sinh(x) = 1000*x there, d = (cosh(x) - 1)/(2x) ≈ 500 - 1/(2x) ≈ 499.949 m. Against (L + dS)/2 = 500 m that is a relative error of about 1.0e-4, ten times inside the 0.001 tolerance.",
+  "issue_4_minor": "Accepted in part. The known value is now labelled as a worked value from the catenary's own definition, not an independently published cable result. The unverified Table 4.4 number is replaced by A&S section 4.5 (hyperbolic functions), with the table number marked to trace. The number itself is unchanged and correct.",
+  "issue_5_minor": "Accepted. The Acta Eruditorum 1691 entry now names Johann Bernoulli's and Leibniz's papers by title, and Jakob Bernoulli's May 1690 challenge is added. Huygens' title, all page numbers and Jungius' exact title and edition are marked 'to trace' rather than guessed. The engineering handbook stays 'to trace'."
+ },
+ "_checked": {
+  "checks": {
+   "id": "catenary-cable-sag",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: taut cable (excess length far below span): parabolic sag",
+     "passed": true,
+     "note": "form vs exact 3.50e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: very slack cable (length far exceeds span): two nearly vertical strands",
+     "passed": true,
+     "note": "form vs exact 1.01e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (worked value from the catenary's own definition, not a published cable measurement: y = a*cosh(x/a) with a = 1 and span 2 gives cable length 2*sinh(1), so dS = 2*sinh(1) - 2, and sag cosh(1) - 1. sinh(1) = 1.1752011936438 and cosh(1) = 1.5430806348152 follow from e = 2.718281828459045; hyperbolic functions are defined and tabulated in M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), section 4.5 (table number to trace))",
+     "passed": true,
+     "note": "exact 0.5430806348 vs published 0.5430806348 (4.8e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact catenary definition and both limits are correct. The known value is correctly computed, but it is derived from the definition rather than an independently published cable result; it should not be presented as an external validation value.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The source trail is incomplete: Jungius’s exact work, the 1690 and 1691 page references, Huygens’s title, and an overhead-line engineering reference remain unverified. The named historical works and Abramowitz–Stegun reference are plausible, but the citation details need checking.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Catenary: y=a cosh(x/a), cable length S=2a sinh(L/(2a)), and mid-span sag d=a[cosh(L/(2a))−1]. For u=L/(2a), sinh(u)/u=S/L. For a shallow span, d≈sqrt(3L(S−L)/8), equivalent to wL²/(8T) when T is the horizontal tension."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

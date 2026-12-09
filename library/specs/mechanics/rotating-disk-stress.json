@@ -1,0 +1,259 @@
+{
+ "id": "rotating-disk-stress",
+ "title": "Stresses in a rotating annular disk",
+ "computes": "the hoop (circumferential) stress at radius r in a thin, uniform, isotropic, linear-elastic annular disk with traction-free bore and rim, spinning at constant angular speed (plane stress)",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How hard a spinning disk with a hole in the middle is being pulled apart around its circumference, at any distance from the centre.",
+ "target": {
+  "name": "sigma_theta",
+  "unit": "kg/(m*s**2)",
+  "meaning": "hoop (tangential) stress at radius r = s*b"
+ },
+ "inputs": [
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "density of the disk material",
+   "range": [
+    1000,
+    20000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "omega",
+   "unit": "1/s",
+   "meaning": "angular speed",
+   "range": [
+    1,
+    3000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "outer (rim) radius",
+   "range": [
+    0.01,
+    2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "alpha",
+   "unit": "1",
+   "meaning": "bore ratio a/b (inner radius over outer radius)",
+   "range": [
+    0.05,
+    0.45
+   ]
+  },
+  {
+   "name": "s",
+   "unit": "1",
+   "meaning": "radial position r/b, between the bore and the rim (the sampled range keeps s above alpha)",
+   "range": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "name": "nu",
+   "unit": "1",
+   "meaning": "Poisson's ratio",
+   "range": [
+    0.2,
+    0.45
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(3+nu)/8*rho*omega**2*b**2*(1 + alpha**2 + alpha**2/s**2 - (1+3*nu)/(3+nu)*s**2)"
+ },
+ "limits": [
+  {
+   "name": "thin ring (bore radius approaches rim radius)",
+   "at": {
+    "rho": 7800,
+    "omega": 100,
+    "b": 0.5,
+    "alpha": 0.999,
+    "s": 0.9995,
+    "nu": 0.3
+   },
+   "form": "rho*omega**2*b**2*s**2",
+   "tolerance": 0.001
+  },
+  {
+   "name": "pinhole bore, far from the hole (solid-disk field)",
+   "at": {
+    "rho": 7800,
+    "omega": 100,
+    "b": 0.5,
+    "alpha": 0.0001,
+    "s": 0.5,
+    "nu": 0.3
+   },
+   "form": "(3+nu)/8*rho*omega**2*b**2*(1 - (1+3*nu)/(3+nu)*s**2)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "rho": 1,
+    "omega": 1,
+    "b": 1,
+    "alpha": 1e-06,
+    "s": 1e-06,
+    "nu": 0.3
+   },
+   "value": 0.825,
+   "tolerance": 1e-06,
+   "source": "Hoop stress at the edge of a very small central hole is (3+nu)/4*rho*omega^2*b^2, twice the solid-disk maximum: S. Timoshenko and J. N. Goodier, Theory of Elasticity, 3rd ed. (McGraw-Hill, 1970), section on rotating disks (section number to trace)"
+  },
+  {
+   "at": {
+    "rho": 1,
+    "omega": 1,
+    "b": 1,
+    "alpha": 1e-06,
+    "s": 1,
+    "nu": 0.3
+   },
+   "value": 0.175,
+   "tolerance": 1e-06,
+   "source": "Rim hoop stress of a solid (or pinhole) rotating disk, (1-nu)/4*rho*omega^2*b^2: Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970), rotating-disk section (section number to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "radial stress in the same annular disk",
+   "expression": "(3+nu)/8*rho*omega**2*b**2*(1 + alpha**2 - alpha**2/s**2 - s**2)",
+   "source": "Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970)"
+  },
+  {
+   "name": "maximum (bore) hoop stress, design check",
+   "expression": "rho*omega**2*b**2*((3+nu)/4 + (1-nu)/4*alpha**2)",
+   "source": "Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970); also tabulated in Roark's Formulas for Stress and Strain (edition and table number to trace)"
+  },
+  {
+   "name": "thin rotating ring",
+   "expression": "rho*omega**2*b**2*s**2",
+   "source": "standard thin-ring result (rho*v^2 with v the rim speed); e.g. Timoshenko, Strength of Materials, Part II (edition to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "thin rotating ring",
+   "what": "hoop stress rho*v^2 in a spinning ring, the limit this formula reduces to",
+   "source": "to trace"
+  },
+  {
+   "stage": "exact plane-stress solution",
+   "what": "equilibrium of a disk element with centrifugal body force, Hooke's law in plane stress, and free bore and rim give the closed form in a^2, b^2, a^2*b^2/r^2 and r^2",
+   "source": "original author and date to trace (turbine-disk literature, e.g. A. Stodola, is often cited, but the first derivation is not confirmed); textbook form in Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970)"
+  }
+ ],
+ "links": [
+  {
+   "to": "lame-thick-walled-cylinder",
+   "type": "same structure",
+   "note": "the same Lamé-type A + B/r^2 homogeneous solution, with an added r^2 particular term from the centrifugal load"
+  },
+  {
+   "to": "winkler-curved-beam-stress",
+   "type": "related",
+   "note": "both are classical elasticity results for curved bodies in polar coordinates; the mathematical structure differs"
+  }
+ ],
+ "sources": [
+  "S. Timoshenko and J. N. Goodier, Theory of Elasticity, 3rd ed., McGraw-Hill (1970), rotating disks of uniform thickness",
+  "W. C. Young and R. G. Budynas, Roark's Formulas for Stress and Strain, McGraw-Hill (edition and table number to trace)"
+ ],
+ "_rebuttal": "The review did not run: the reviewer's tool hit a usage limit, so it reported no specific issue. Its error message did name two checks, and I tested the spec against both. (1) Known values: each one is a separately published closed-form result, not a number taken from this spec's own formula. One is the stress at a pinhole bore, (3+nu)/4*rho*omega^2*b^2, which shows the stress-concentration factor of 2. The other is the rim stress of a solid disk, (1-nu)/4*rho*omega^2*b^2. Both are stated in their own right in Timoshenko and Goodier. With rho=omega=b=1 and nu=0.3 they give 0.825 and 0.175. I checked by hand that the annular formula reaches both values at the given points (alpha^2/s^2 = 1 at the bore, and s = 1 at the rim). I do not know of a published numerical worked example, so I have not made one up. (2) Limits: each limit tests a different law. The thin ring, rho*v^2, comes from a hoop-equilibrium argument with no Poisson effect. The solid disk has a different boundary condition: the stress is finite at the centre, with no bore. I checked both by hand. The thin-ring case agrees to about 5e-8 relative (tolerance 1e-3), and the pinhole case to about 6e-8 relative (tolerance 1e-6). I also made two changes. I marked the Stodola attribution in the lineage as unconfirmed ('to trace'), because I am not sure who first derived the solution. And I changed the Winkler link from 'same structure' to 'related', because the two solutions do not share a mathematical form.",
+ "_checked": {
+  "checks": {
+   "id": "rotating-disk-stress",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: thin ring (bore radius approaches rim radius)",
+     "passed": true,
+     "note": "form vs exact 2.56e-14 (allowed 0.001)"
+    },
+    {
+     "check": "limit: pinhole bore, far from the hole (solid-disk field)",
+     "passed": true,
+     "note": "form vs exact 5.84e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Hoop stress at the edge of a very small central hole is (3+nu)/4*rho*omega^2*b^2, twice the solid-disk maximum: S. Timoshenko and J. N. Goodier, Theory of Elasticity, 3rd ed. (McGraw-Hill, 1970), section on rotating disks (section number to trace))",
+     "passed": true,
+     "note": "exact 0.825 vs published 0.825 (2.1e-13, allowed 1e-06)"
+    },
+    {
+     "check": "published value (Rim hoop stress of a solid (or pinhole) rotating disk, (1-nu)/4*rho*omega^2*b^2: Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970), rotating-disk section (section number to trace))",
+     "passed": true,
+     "note": "exact 0.175 vs published 0.175 (4.7e-12, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Timoshenko and Goodier, Theory of Elasticity (3rd ed., 1970), plane-stress rotating disk of uniform thickness: σ_θ = (3+ν)/8 · ρ ω² (a² + b² + a² b²/r² − (1+3ν)/(3+ν) r²), with σ_r = (3+ν)/8 · ρ ω² (a² + b² − a² b²/r² − r²), both edges traction-free. Equivalently in α=a/b, s=r/b the spec expression. Solid-disk reduction (α→0, s fixed) is σ_θ = (3+ν)/8 · ρ ω² b² (1 − (1+3ν)/(3+ν) s²): center (3+ν)/8 · ρ ω² b², rim (1−ν)/4 · ρ ω² b². A vanishing hole doubles the center stress to (3+ν)/4 · ρ ω² b² (equibiaxial Kirsch). Bore hoop stress is ρ ω² [(3+ν) b² + (1−ν) a²]/4. Thin-ring limit is ρ ω² r²."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

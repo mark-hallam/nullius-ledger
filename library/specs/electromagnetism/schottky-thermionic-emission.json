@@ -1,0 +1,264 @@
+{
+ "id": "schottky-thermionic-emission",
+ "title": "Thermionic emission with image-force barrier lowering",
+ "computes": "the thermionic current density from a hot metal surface or metal-semiconductor contact when an applied field lowers the barrier through the image force (Richardson-Schottky emission), reducing to the Richardson-Dushman law at zero field",
+ "fields": [
+  "electromagnetism",
+  "materials",
+  "quantum"
+ ],
+ "plain": "How much electric current boils off a hot surface, and how an electric field pulling on the electrons lowers the energy wall they must climb.",
+ "target": {
+  "name": "J",
+  "unit": "A/m**2",
+  "meaning": "emitted current density"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "emitter temperature",
+   "range": [
+    300,
+    3000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "phi",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "zero-field work function or barrier height, in volts (barrier energy is e*phi)",
+   "range": [
+    0.5,
+    5
+   ]
+  },
+  {
+   "name": "Ef",
+   "unit": "kg*m/(s**3*A)",
+   "meaning": "electric field at the surface (for a Schottky contact, the field in the semiconductor at the interface)",
+   "range": [
+    0,
+    100000000.0
+   ]
+  },
+  {
+   "name": "eps_r",
+   "unit": "",
+   "meaning": "relative permittivity of the medium the electron enters (1 for vacuum, the semiconductor's image-force permittivity for a Schottky contact)",
+   "range": [
+    1,
+    12
+   ]
+  },
+  {
+   "name": "lam",
+   "unit": "",
+   "meaning": "ratio of the effective Richardson constant to the free-electron value A0 = 4*pi*m_e*e*k_B^2/h^3",
+   "range": [
+    0.01,
+    1.5
+   ]
+  }
+ ],
+ "constants": [
+  "e",
+  "eps0",
+  "h",
+  "k_B",
+  "m_e"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "lam*4*pi*m_e*e*k_B**2/h**3*T**2*exp(-(e*phi - sqrt(e**3*Ef/(4*pi*eps0*eps_r)))/(k_B*T))"
+ },
+ "limits": [
+  {
+   "name": "near zero field, approaching the Richardson-Dushman law (at Ef = 0.01 V/m the lowering is about 4e-6 V against kT/e = 0.086 V, so the relative difference is about 4e-5)",
+   "at": {
+    "T": 1000,
+    "phi": 2,
+    "Ef": 0.01,
+    "eps_r": 1,
+    "lam": 1
+   },
+   "form": "lam*4*pi*m_e*e*k_B**2/h**3*T**2*exp(-e*phi/(k_B*T))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "weak barrier lowering (first order in the Schottky lowering)",
+   "at": {
+    "T": 2000,
+    "phi": 2,
+    "Ef": 100,
+    "eps_r": 1,
+    "lam": 1
+   },
+   "form": "lam*4*pi*m_e*e*k_B**2/h**3*T**2*exp(-e*phi/(k_B*T))*(1 + sqrt(e**3*Ef/(4*pi*eps0*eps_r))/(k_B*T))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 1000,
+    "phi": 0,
+    "Ef": 0,
+    "eps_r": 1,
+    "lam": 1
+   },
+   "value": 1200000000000.0,
+   "tolerance": 0.002,
+   "source": "Free-electron Richardson constant tabulated as A* = 120 A cm^-2 K^-2 (1.20e6 A m^-2 K^-2) in S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed., Wiley 2007; J = A*T^2 with no barrier and no field. The published value has three significant figures, so the tolerance is set to cover its rounding (the formula gives 1.20173e12, 0.14% above)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Richardson-Dushman law (zero field)",
+   "expression": "lam*1.20173e6*T**2*exp(-e*phi/(k_B*T))",
+   "source": "S. Dushman, Phys. Rev. 21, 623 (1923)"
+  },
+  {
+   "name": "Schottky barrier lowering",
+   "expression": "sqrt(e*Ef/(4*pi*eps0*eps_r))",
+   "source": "S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed., Wiley 2007, ch. 3"
+  },
+  {
+   "name": "Thermionic-emission Schottky diode current",
+   "expression": "lam*1.20173e6*T**2*exp(-e*phi/(k_B*T))*(exp(e*V/(n*k_B*T)) - 1)",
+   "source": "S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed., Wiley 2007, ch. 3 (V applied bias and n ideality factor are not inputs of this spec)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first law",
+   "what": "Richardson's thermionic emission law, first in a T^(1/2) form from classical electron gas theory",
+   "source": "O. W. Richardson, Proc. Cambridge Phil. Soc. 11, 286 (1901)"
+  },
+  {
+   "stage": "T^2 form",
+   "what": "the T^2 law with a universal constant, from thermodynamics and quantum statistics",
+   "source": "S. Dushman, Phys. Rev. 21, 623 (1923); the free-electron constant from Sommerfeld-model theory, exact attribution to trace"
+  },
+  {
+   "stage": "field effect",
+   "what": "the image-force lowering of the barrier by an applied field (Schottky effect)",
+   "source": "W. Schottky, Phys. Z. 15, 872 (1914)"
+  },
+  {
+   "stage": "general theory",
+   "what": "unified thermionic-field emission theory including tunnelling, of which this law is the high-temperature low-field limit",
+   "source": "E. L. Murphy and R. H. Good, Phys. Rev. 102, 1464 (1956)"
+  }
+ ],
+ "links": [
+  {
+   "to": "diode-series-resistance-current",
+   "type": "used by",
+   "note": "Schottky diodes follow the thermionic-emission diode law whose saturation current is this J times the area"
+  },
+  {
+   "to": "free-electron-heat-capacity",
+   "type": "built on",
+   "note": "A0 = 4*pi*m_e*e*k_B^2/h^3 comes from the free-electron (Sommerfeld) model of the metal"
+  },
+  {
+   "to": "saha-ionization-fraction",
+   "type": "same structure",
+   "note": "a power of T times a Boltzmann factor in a binding energy"
+  },
+  {
+   "to": "eyring-transition-state-rate",
+   "type": "same structure",
+   "note": "a prefactor times exp(-barrier/kT), with the barrier here lowered by the field"
+  }
+ ],
+ "sources": [
+  "O. W. Richardson, Proc. Cambridge Phil. Soc. 11, 286 (1901)",
+  "S. Dushman, Phys. Rev. 21, 623 (1923)",
+  "W. Schottky, Phys. Z. 15, 872 (1914)",
+  "E. L. Murphy and R. H. Good, Phys. Rev. 102, 1464 (1956)",
+  "S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed., Wiley (2007)"
+ ],
+ "_rebuttal": {
+  "issue_1_permittivity": "Kept unchanged. The reviewer concludes that the stated form is the standard one, so nothing needs correcting. The lowering is sqrt(e^3*Ef/(4*pi*eps0*eps_r)), with Ef the field at the interface in the medium the electron enters. eps0*eps_r is the absolute permittivity of that medium (eps_s for a semiconductor, the image-force or high-frequency value). For vacuum, eps_r = 1. The only change is that the meaning of Ef now says this.",
+  "issue_2_zero_field": "Accepted. The test is now labelled 'near zero field, approaching the Richardson-Dushman law', and the label states how small the lowering is at Ef = 0.01 V/m (about 4e-6 V, a relative change of about 4e-5). I kept a small nonzero field on purpose: a limit test should check that the formula approaches the limit. Setting Ef = 0 exactly would only repeat the exact expression.",
+  "issue_3_known_value": "Accepted. The value is now the published 120 A cm^-2 K^-2 from Sze and Ng (1.20e12 A/m^2 at T = 1000 K), with a tolerance of 0.002 to cover that figure's three-significant-figure rounding. It no longer uses 1.20173e6, which was computed from CODATA constants rather than quoted. A known value with a nonzero barrier and a published source is still to trace."
+ },
+ "_checked": {
+  "checks": {
+   "id": "schottky-thermionic-emission",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "10 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: near zero field, approaching the Richardson-Dushman law (at Ef = 0.01 V/m the lowering is about 4e-6 V against kT/e = 0.086 V, so the relative difference is about 4e-5)",
+     "passed": true,
+     "note": "form vs exact 4.40e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: weak barrier lowering (first order in the Schottky lowering)",
+     "passed": true,
+     "note": "form vs exact 2.42e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Free-electron Richardson constant tabulated as A* = 120 A cm^-2 K^-2 (1.20e6 A m^-2 K^-2) in S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed., Wiley 2007; J = A*T^2 with no barrier and no field. The published value has three significant figures, so the tolerance is set to cover its rounding (the formula gives 1.20173e12, 0.14% above).)",
+     "passed": true,
+     "note": "exact 1.201732291e+12 vs published 1200000000000.0 (1.4e-03, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The expression is the standard Richardson–Schottky approximation, but the stated input range includes conditions where thermionic emission alone may not describe the current. At low temperature and high field, electron tunnelling can contribute; the spec itself identifies this as thermionic-field emission. Clarify that the formula applies when tunnelling is negligible, or narrow the stated regime. This is a scope issue, not an error in the formula within its stated approximation.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "T": 300,
+       "phi": 0.5,
+       "Ef": 100000000.0,
+       "eps_r": 1,
+       "lam": 1
+      },
+      "form": "thermionic-field emission, including tunnelling; the Richardson–Schottky thermionic-only law is not generally valid in this regime"
+     }
+    }
+   ],
+   "standard_reference": "E. L. Murphy and R. H. Good, “Thermionic Emission, Field Emission, and the Transition Region,” Physical Review 102, 1464 (1956); S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed. (2007), ch. 3."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

@@ -1,0 +1,331 @@
+{
+ "id": "debye-smoluchowski-ionic-rate",
+ "title": "Debye-Smoluchowski rate constant for reacting ions",
+ "computes": "the diffusion-limited second-order rate constant for two ions in a solvent, the neutral Smoluchowski value multiplied by the Coulomb factor x/(exp(x) - 1), where x is the Coulomb energy at contact over k_B*T",
+ "fields": [
+  "chemistry",
+  "electrochemistry",
+  "transport"
+ ],
+ "plain": "How fast two charged particles in a liquid react when every meeting leads to reaction: opposite charges pull each other in and speed it up, like charges push apart and slow it down.",
+ "target": {
+  "name": "k_D",
+  "unit": "m**3/(mol*s)",
+  "meaning": "diffusion-limited second-order rate constant (multiply by 1000 for L/(mol*s))"
+ },
+ "inputs": [
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "relative diffusion coefficient, the sum of the two ions' diffusion coefficients",
+   "range": [
+    1e-10,
+    2e-08
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "reaction (contact) distance between the ion centres",
+   "range": [
+    2e-10,
+    1e-09
+   ]
+  },
+  {
+   "name": "zA",
+   "unit": "1",
+   "meaning": "charge number of ion A (positive over the range; any nonzero value is valid)",
+   "range": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "zB",
+   "unit": "1",
+   "meaning": "charge number of ion B (negative over the range, so the pair attracts; a positive value gives the repulsive case)",
+   "range": [
+    -3,
+    -1
+   ]
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity of the solvent",
+   "range": [
+    20,
+    100
+   ]
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    273,
+    373
+   ]
+  }
+ ],
+ "constants": [
+  "N_A",
+  "e",
+  "eps0",
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "N_A*D*zA*zB*e**2/(eps0*eps_r*k_B*T)/(exp(zA*zB*e**2/(4*pi*eps0*eps_r*k_B*T*a)) - 1)"
+ },
+ "limits": [
+  {
+   "name": "weak Coulomb interaction (very high permittivity): the neutral Smoluchowski rate",
+   "at": {
+    "D": 1e-09,
+    "a": 5e-10,
+    "zA": 1,
+    "zB": -1,
+    "eps_r": 1000000.0,
+    "T": 298.15
+   },
+   "form": "4*pi*N_A*D*a",
+   "tolerance": 0.001
+  },
+  {
+   "name": "strong attraction: the rate is set by the Onsager (Coulomb) distance and no longer depends on the contact distance",
+   "at": {
+    "D": 1e-09,
+    "a": 5e-10,
+    "zA": 1,
+    "zB": -1,
+    "eps_r": 5,
+    "T": 298.15
+   },
+   "form": "-N_A*D*zA*zB*e**2/(eps0*eps_r*k_B*T)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "strong repulsion: the rate is cut by the Boltzmann factor of the Coulomb energy at contact",
+   "at": {
+    "D": 1e-09,
+    "a": 5e-10,
+    "zA": 1,
+    "zB": 1,
+    "eps_r": 5,
+    "T": 298.15
+   },
+   "form": "N_A*D*zA*zB*e**2/(eps0*eps_r*k_B*T)*exp(-zA*zB*e**2/(4*pi*eps0*eps_r*k_B*T*a))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "D": 1.461e-08,
+    "a": 7.5e-10,
+    "zA": 1,
+    "zB": -1,
+    "eps_r": 78.4,
+    "T": 298.15
+   },
+   "value": 130000000.0,
+   "tolerance": 0.15,
+   "source": "Measured rate constant of H+ + OH- -> H2O in water at 25 C, (1.3 +/- 0.2)e11 L/(mol*s): M. Eigen and L. De Maeyer, Z. Elektrochem. 59, 986 (1955). This is a measurement compared with the formula, not a tabulated value of the formula, hence the wide tolerance. D is the sum of the limiting diffusion coefficients of H+ (9.31e-9 m**2/s) and OH- (5.30e-9 m**2/s). The reaction distance of 7.5e-10 m is a point chosen inside the 6 to 8 angstrom range Eigen inferred from this same formula (M. Eigen, Angew. Chem. Int. Ed. 3, 1 (1964)); exact page for that range: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Smoluchowski rate for uncharged reactants",
+   "expression": "4*pi*N_A*D*a",
+   "source": "M. v. Smoluchowski, Z. Phys. Chem. 92, 129 (1917)"
+  },
+  {
+   "name": "Debye form written with the Onsager distance r_c = zA*zB*e**2/(4*pi*eps0*eps_r*k_B*T)",
+   "expression": "4*pi*N_A*D*(zA*zB*e**2/(4*pi*eps0*eps_r*k_B*T))/(exp(zA*zB*e**2/(4*pi*eps0*eps_r*k_B*T*a)) - 1)",
+   "source": "P. Debye, Trans. Electrochem. Soc. 82, 265 (1942)"
+  },
+  {
+   "name": "Strong-attraction (Onsager-distance) estimate for oppositely charged ions",
+   "expression": "-N_A*D*zA*zB*e**2/(eps0*eps_r*k_B*T)",
+   "source": "limiting form of Debye 1942; first use as a stand-alone estimate: to trace"
+  },
+  {
+   "name": "Ionic-strength corrected form (screened Coulomb potential in place of the bare one)",
+   "expression": "(integral form with a Debye-Huckel potential; needs the ionic strength, not an input here)",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "neutral case",
+   "what": "steady-state diffusion to an absorbing sphere gives k = 4*pi*N_A*D*a",
+   "source": "M. v. Smoluchowski, Z. Phys. Chem. 92, 129 (1917)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "steady-state diffusion with drift in a pair potential U(r) gives k = 4*pi*N_A*D / integral from a to infinity of exp(U/(k_B*T))/r**2; for the bare Coulomb potential the integral is closed-form and gives the factor x/(exp(x) - 1)",
+   "source": "P. Debye, Trans. Electrochem. Soc. 82, 265 (1942)"
+  },
+  {
+   "stage": "experimental test",
+   "what": "relaxation measurements of fast ionic reactions in water, including H+ + OH-, agree with the formula for reaction distances of several angstroms",
+   "source": "M. Eigen and L. De Maeyer, Z. Elektrochem. 59, 986 (1955); M. Eigen, Angew. Chem. Int. Ed. 3, 1 (1964)"
+  },
+  {
+   "stage": "scope",
+   "what": "assumes infinite dilution (no ionic screening), reaction on every contact (fully absorbing boundary), a continuum solvent and no hydrodynamic interaction; partially absorbing (Collins-Kimball) and screened versions extend it",
+   "source": "S. A. Rice, Diffusion-Limited Reactions, Comprehensive Chemical Kinetics vol. 25 (Elsevier, 1985)"
+  }
+ ],
+ "links": [
+  {
+   "to": "bjerrum-ion-pair-constant",
+   "type": "same structure",
+   "note": "both are governed by the same Coulomb length zA*zB*e**2/(4*pi*eps0*eps_r*k_B*T) compared with the contact distance"
+  },
+  {
+   "to": "debye-length-electrolyte",
+   "type": "limit of",
+   "note": "this formula is the limit of infinite Debye length (zero ionic strength); screening weakens the Coulomb factor"
+  },
+  {
+   "to": "debye-huckel-activity-coefficient",
+   "type": "related",
+   "note": "the same ionic-atmosphere screening gives the ionic-strength (primary salt effect) correction to ionic rate constants"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "the drift term in the diffusion equation uses mobility = D/(k_B*T)"
+  },
+  {
+   "to": "eyring-transition-state-rate",
+   "type": "related",
+   "note": "the activation-limited counterpart; the observed rate combines the two as 1/k = 1/k_D + 1/k_act"
+  },
+  {
+   "to": "second-order-unequal-concentrations",
+   "type": "used by",
+   "note": "k_D is a second-order rate constant of the kind that integrated rate law takes"
+  },
+  {
+   "to": "smoluchowski-diffusion-limited-rate",
+   "type": "limit of",
+   "note": "the neutral value 4*pi*N_A*D*a is recovered as zA*zB goes to 0 or eps_r goes to infinity"
+  }
+ ],
+ "sources": [
+  "P. Debye, Trans. Electrochem. Soc. 82, 265 (1942)",
+  "M. v. Smoluchowski, Z. Phys. Chem. 92, 129 (1917)",
+  "M. Eigen and L. De Maeyer, Z. Elektrochem. 59, 986 (1955)",
+  "M. Eigen, Angew. Chem. Int. Ed. 3, 1 (1964)",
+  "S. A. Rice, Diffusion-Limited Reactions, Comprehensive Chemical Kinetics vol. 25 (Elsevier, 1985)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "debye-smoluchowski-ionic-rate",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "10 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: weak Coulomb interaction (very high permittivity): the neutral Smoluchowski rate",
+     "passed": true,
+     "note": "form vs exact 5.60e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: strong attraction: the rate is set by the Onsager (Coulomb) distance and no longer depends on the contact distance",
+     "passed": true,
+     "note": "form vs exact 1.84e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: strong repulsion: the rate is cut by the Boltzmann factor of the Coulomb energy at contact",
+     "passed": true,
+     "note": "form vs exact 1.84e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Measured rate constant of H+ + OH- -> H2O in water at 25 C, (1.3 +/- 0.2)e11 L/(mol*s): M. Eigen and L. De Maeyer, Z. Elektrochem. 59, 986 (1955). This is a measurement compared with the formula, not a tabulated value of the formula, hence the wide tolerance. D is the sum of the limiting diffusion coefficients of H+ (9.31e-9 m**2/s) and OH- (5.30e-9 m**2/s). The reaction distance of 7.5e-10 m is a point chosen inside the 6 to 8 angstrom range Eigen inferred from this same formula (M. Eigen, Angew. Chem. Int. Ed. 3, 1 (1964)); exact page for that range: to trace.)",
+     "passed": true,
+     "note": "exact 128626748.2 vs published 130000000.0 (1.1e-02, allowed 0.15)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-fable-5-2)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known value is only partly independent. The rate (1.3 +/- 0.2)e11 L/(mol*s) is a real outside measurement (Eigen and De Maeyer 1955), but the contact distance a = 7.5e-10 m is picked from the 6 to 8 angstrom range that Eigen inferred by fitting this same formula to that same measurement. I recomputed by hand: the spec gives about 1.29e8 m**3/(mol*s) at a = 7.5e-10 m, about 1.14e8 at 6e-10 m and about 1.34e8 at 8e-10 m, so the whole range sits inside the 15% tolerance and the check is not a knife-edge tune. It tests the order of magnitude and the Coulomb enhancement (about 1.55) rather than the formula to precision. The spec already says this, but the page for the 6 to 8 angstrom range is still marked 'to trace'.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Two in_use entries have sources marked 'to trace' (the stand-alone strong-attraction estimate and the ionic-strength-corrected form), and the latter has no expression. They need real citations or should be dropped; the screened form is treated in Rice 1985, already in the source list.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The zA meaning says 'any nonzero value is valid', but the expression is 0/0 at zA*zB = 0. The neutral case exists only as a limit (4*pi*N_A*D*a), and evaluation at very small |x| loses precision unless expm1 or a series is used. The spec should say so.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The link to debye-length-electrolyte is typed 'limit of' in the wrong direction. This formula is the zero-ionic-strength limit of the screened Debye-Smoluchowski rate, not a limit of the Debye length formula. 'related' or 'assumes' would be accurate.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The Eyring link note '1/k = 1/k_D + 1/k_act' is loose for ions. In the Collins-Kimball form with a potential, the activation term carries the contact Boltzmann factor: 1/k = 1/k_D + 1/(k_act*exp(-U(a)/(k_B*T))). It holds as written only if k_act is defined as the equilibrium-pair-weighted rate constant.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The two strong-coupling limits are evaluated at eps_r = 5, outside the declared input range of 20 to 100. That is acceptable for an asymptotic check, but the spec should note it. Both limits are correct: at x = -22.4 and x = +22.4 the relative deviation is about 2e-10, well inside 1e-6.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The limiting diffusion coefficient of OH- is more often tabulated as 5.27e-9 m**2/s than 5.30e-9. The difference is about 0.2% in D, negligible against the 15% tolerance.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "P. Debye, Trans. Electrochem. Soc. 82, 265 (1942): k = 4*pi*N_A*D*r_c/(exp(r_c/a) - 1), with r_c = zA*zB*e**2/(4*pi*eps0*eps_r*k_B*T). The spec's expression is algebraically identical, in SI units of m**3/(mol*s). Also S. A. Rice, Diffusion-Limited Reactions, Comprehensive Chemical Kinetics vol. 25 (Elsevier, 1985), ch. 3; M. Eigen and L. De Maeyer, Z. Elektrochem. 59, 986 (1955) for H+ + OH- at (1.3 +/- 0.2)e11 L/(mol*s). All five listed sources are real and, as far as I can recall without looking them up, correctly cited.",
+   "independence": "same maker, fresh context; a review by a different maker is owed"
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "cursor-cli (grok-4.7-medium)",
+    "verdict": "not reviewed",
+    "issues": [],
+    "error": "RuntimeError: cursor-agent error (exit 1): ActionRequiredError: Weekly usage limit reached. It resets in 3 days. Buy credits to keep going now, or upgrade your plan for more weekly usage.\n"
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

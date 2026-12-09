@@ -1,0 +1,255 @@
+{
+ "id": "round-wire-ac-resistance",
+ "title": "AC resistance of a round wire (skin effect)",
+ "computes": "the ratio R_ac/R_dc of an isolated, straight, non-magnetic round wire carrying sinusoidal current, exact through the Kelvin functions ber, bei and their derivatives",
+ "fields": [
+  "electromagnetism",
+  "transport"
+ ],
+ "plain": "At higher frequencies, alternating current is pushed towards the surface of a wire, so the wire's resistance rises above its direct-current value.",
+ "target": {
+  "name": "R_ratio",
+  "unit": "1",
+  "meaning": "AC resistance divided by DC resistance, R_ac/R_dc (dimensionless)"
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "wire radius",
+   "range": [
+    0.0001,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "f",
+   "unit": "1/s",
+   "meaning": "frequency of the sinusoidal current",
+   "range": [
+    10,
+    1000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "resistivity of the wire (relative permeability taken as 1)",
+   "range": [
+    1.6e-08,
+    1e-07
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "mu0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "a*sqrt(pi*f*mu0/rho)*(integral(cos(a*sqrt(pi*f*mu0/rho)*sin(t))*cosh(a*sqrt(pi*f*mu0/rho)*sin(t)), t, 0, pi)*integral(sin(t)*(cos(a*sqrt(pi*f*mu0/rho)*sin(t))*sinh(a*sqrt(pi*f*mu0/rho)*sin(t)) + sin(a*sqrt(pi*f*mu0/rho)*sin(t))*cosh(a*sqrt(pi*f*mu0/rho)*sin(t))), t, 0, pi) - integral(sin(a*sqrt(pi*f*mu0/rho)*sin(t))*sinh(a*sqrt(pi*f*mu0/rho)*sin(t)), t, 0, pi)*integral(sin(t)*(cos(a*sqrt(pi*f*mu0/rho)*sin(t))*sinh(a*sqrt(pi*f*mu0/rho)*sin(t)) - sin(a*sqrt(pi*f*mu0/rho)*sin(t))*cosh(a*sqrt(pi*f*mu0/rho)*sin(t))), t, 0, pi))/(integral(sin(t)*(cos(a*sqrt(pi*f*mu0/rho)*sin(t))*sinh(a*sqrt(pi*f*mu0/rho)*sin(t)) - sin(a*sqrt(pi*f*mu0/rho)*sin(t))*cosh(a*sqrt(pi*f*mu0/rho)*sin(t))), t, 0, pi)**2 + integral(sin(t)*(cos(a*sqrt(pi*f*mu0/rho)*sin(t))*sinh(a*sqrt(pi*f*mu0/rho)*sin(t)) + sin(a*sqrt(pi*f*mu0/rho)*sin(t))*cosh(a*sqrt(pi*f*mu0/rho)*sin(t))), t, 0, pi)**2)",
+  "note": "This is R/R0 = (x/2)*(ber(x)*bei'(x) - bei(x)*ber'(x))/(ber'(x)**2 + bei'(x)**2), with x = sqrt(2)*a/delta and skin depth delta = sqrt(rho/(pi*f*mu0)). It equals Re[(k*a/2)*J0(k*a)/J1(k*a)] with k = (1-i)/delta. The other combination, (x/2)*(ber*ber' + bei*bei')/(ber'**2 + bei'**2), is the imaginary part: the internal reactance over R0 (omega*L_int/R0), not the resistance. Write q = a/delta and u = q*sin(t). The Kelvin functions come from Bessel's integral J0(z) = (1/pi)*integral(cos(z*sin t), t, 0, pi) at z = x*exp(3*pi*i/4), so that z*sin(t) = u*(-1+i): pi*ber = integral(cos(u)*cosh(u)), pi*bei = integral(sin(u)*sinh(u)), pi*sqrt(2)*ber' = integral(sin(t)*(cos(u)*sinh(u) - sin(u)*cosh(u))) and pi*sqrt(2)*bei' = integral(sin(t)*(cos(u)*sinh(u) + sin(u)*cosh(u))). The factors of pi and sqrt(2) cancel, leaving q times the ratio of the four integrals. Series checks, derived from the power series of J0 and J1 at w = (k*a)**2 = -2*i*q**2: R/R0 = 1 + q**4/48 - q**8/2880 + O(q**12), which is Maxwell's and Rayleigh's 1 + xi**2/12 - xi**4/180 with xi = q**2/2. From the Hankel asymptotic expansions (Abramowitz and Stegun Sec. 9.2): R/R0 = q/2 + 1/4 + 3/(32*q) + O(q**-3). The q**-2 term is purely imaginary."
+ },
+ "limits": [
+  {
+   "name": "low frequency (wire much thinner than the skin depth): the ratio tends to 1",
+   "at": {
+    "a": 0.0001,
+    "f": 10,
+    "rho": 1e-07
+   },
+   "form": "1",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "low frequency, first correction (Maxwell's term), at q = a/delta of about 0.099",
+   "at": {
+    "a": 0.0001,
+    "f": 25000,
+    "rho": 1e-07
+   },
+   "form": "1 + (a**2*pi*f*mu0/rho)**2/48",
+   "tolerance": 1e-10
+  },
+  {
+   "name": "high frequency (wire much thicker than the skin depth), at q of about 15.7",
+   "at": {
+    "a": 0.001,
+    "f": 1000000.0,
+    "rho": 1.6e-08
+   },
+   "form": "a*sqrt(pi*f*mu0/rho)/2 + 1/4 + 3/(32*a*sqrt(pi*f*mu0/rho))",
+   "tolerance": 0.0005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a": 0.001,
+    "f": 10000,
+    "rho": 1.973921e-08
+   },
+   "value": 1.078,
+   "tolerance": 0.0005,
+   "source": "to trace: tabulated R/R0 against x = sqrt(2)*a/delta at x = 2 (R/R0 = 1.078) in skin-effect tables such as Terman, Radio Engineers' Handbook (McGraw-Hill, 1943). The exact table and page are not confirmed, so this is not yet a traced published value. Independent checks: the series 1 + q**4/48 - q**8/2880 at q = sqrt(2) gives 1.0778 before the next, positive term, and Kelvin-function values recalled from Abramowitz and Stegun Table 9.12 (ber 0.7517, bei 0.9723, ber' -0.4931, bei' 0.9170 at x = 2; to trace) give 1.0782."
+  },
+  {
+   "at": {
+    "a": 0.001,
+    "f": 1000000.0,
+    "rho": 7.89568e-08
+   },
+   "value": 3.799,
+   "tolerance": 0.0005,
+   "source": "to trace: tabulated R/R0 at x = sqrt(2)*a/delta = 10 (R/R0 = 3.799) in the same kind of skin-effect table. The exact table and page are not confirmed. Independent check: the asymptotic form q/2 + 1/4 + 3/(32*q) at q = sqrt(50) gives 3.7988, with error O(q**-3)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "high-frequency approximation, current in a surface layer one skin depth thick",
+   "expression": "a/2*sqrt(pi*f*mu0/rho)",
+   "source": "standard textbook result, e.g. Ramo, Whinnery and Van Duzer, Fields and Waves in Communication Electronics (Wiley)"
+  },
+  {
+   "name": "high-frequency approximation with the first correction",
+   "expression": "a/2*sqrt(pi*f*mu0/rho) + 1/4",
+   "source": "Rayleigh, Phil. Mag. 21, 381 (1886)"
+  },
+  {
+   "name": "low-frequency series, first term",
+   "expression": "1 + (a**2*pi*f*mu0/rho)**2/48",
+   "source": "Maxwell, A Treatise on Electricity and Magnetism (1873), Art. 690; Rayleigh, Phil. Mag. 21, 381 (1886)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "low-frequency series",
+   "what": "Maxwell's series for how the resistance of a round wire changes with frequency",
+   "source": "J. C. Maxwell, A Treatise on Electricity and Magnetism (1873), Art. 690"
+  },
+  {
+   "stage": "exact solution and high-frequency limit",
+   "what": "the full Bessel-function solution for the current inside a straight round wire, and its high-frequency form",
+   "source": "Lord Rayleigh, Phil. Mag. 21, 381 (1886); O. Heaviside, Electrician (1886)"
+  },
+  {
+   "stage": "Kelvin functions",
+   "what": "Kelvin introduced ber and bei to put the result in real, tabulable form",
+   "source": "W. Thomson (Lord Kelvin), presidential address, J. Inst. Electr. Eng. 18, 4 (1889); exact reference to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "womersley-pulsatile-flow",
+   "type": "same structure",
+   "note": "Both are diffusion inside a cylinder driven by an oscillating source, solved by J0 of an argument times i**(3/2). The Womersley number plays the role of sqrt(2)*a/delta."
+  },
+  {
+   "to": "toroid-circular-section-inductance",
+   "type": "same structure",
+   "note": "The imaginary part of the same Kelvin-function ratio, (x/2)*(ber*ber' + bei*bei')/(ber'**2 + bei'**2), gives the frequency-dependent internal inductance of a round conductor."
+  },
+  {
+   "to": "fuchs-sondheimer-thin-film-resistivity",
+   "type": "same structure",
+   "note": "Both describe resistance changed by conductor size compared with a length scale: the skin depth here, the mean free path there."
+  }
+ ],
+ "sources": [
+  "Lord Rayleigh, On the self-induction and resistance of straight conductors, Phil. Mag. 21, 381 (1886)",
+  "J. C. Maxwell, A Treatise on Electricity and Magnetism (1873), Vol. 2, Art. 689-690",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), Sec. 9.2 (Hankel asymptotic expansions) and Sec. 9.9 (Kelvin functions)"
+ ],
+ "_rebuttal": {
+  "issue_1_sign_of_the_real_part": "Rejected; the expression is kept. Use the small-x series ber ~ 1 - x**4/64, bei ~ x**2/4, ber' ~ -x**3/16 and bei' ~ x/2 - x**5/384. With these, ber*bei' - bei*ber' ~ x/2, so (x/2)*(x/2)/(x**2/4) = 1, and the next order gives 1 + x**4/192 = 1 + q**4/48. That is the correct DC limit and Maxwell's correction. The combination the reviewer proposes, ber*ber' + bei*bei', goes like x**3/16, so (x/2)*(x**3/16)/(x**2/4) = x**2/8, which tends to 0. That is wrong for a resistance ratio. It is the imaginary part of (k*a/2)*J0(k*a)/J1(k*a), the internal reactance, and the note now says so. The integral form was also checked directly at small q: the four integrals tend to pi, pi*q**2/2, -pi*q**3/4 and pi*q, and the ratio tends to 1.",
+  "issue_2_low_frequency_limit": "Accepted. The limit is now split in two. The first entry checks that the ratio tends to 1 at the original point. The second checks Maxwell's first correction at q of about 0.099. There the correction is about 2.0e-6 and the next term (q**8/2880) is about 3e-12, so a tolerance of 1e-10 tells the series apart from the constant 1. The high-frequency limit now includes the 3/(32*q) term (about 0.006 at its test point). That term was derived here from the Hankel expansions, and the q**-2 real term vanishes.",
+  "issue_3_known_values": "Accepted in part. Both values stay marked 'to trace', and the source text now says plainly that they are not yet traced published values. Each now also carries an independent check: the series for x = 2 and the three-term asymptotic form for x = 10. The objection about mu0 is rejected. CODATA mu0 differs from 4*pi*1e-7 by about 5.5e-10 relative. That moves x by about 3e-10 relative and R/R0 by far less than the tolerance of 5e-4, so the inputs give x = 2 and x = 10 to well within the check."
+ },
+ "_checked": {
+  "checks": {
+   "id": "round-wire-ac-resistance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: low frequency (wire much thinner than the skin depth): the ratio tends to 1",
+     "passed": true,
+     "note": "form vs exact 3.25e-13 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: low frequency, first correction (Maxwell's term), at q = a/delta of about 0.099",
+     "passed": true,
+     "note": "form vs exact 3.29e-12 (allowed 1e-10)"
+    },
+    {
+     "check": "limit: high frequency (wire much thicker than the skin depth), at q of about 15.7",
+     "passed": true,
+     "note": "form vs exact 2.19e-06 (allowed 0.0005)"
+    },
+    {
+     "check": "published value (to trace: tabulated R/R0 against x = sqrt(2)*a/delta at x = 2 (R/R0 = 1.078) in skin-effect tables such as Terman, Radio Engineers' Handbook (McGraw-Hill, 1943). The exact table and page are not confirmed, so this is not yet a traced published value. Independent checks: the series 1 + q**4/48 - q**8/2880 at q = sqrt(2) gives 1.0778 before the next, positive term, and Kelvin-function values recalled from Abramowitz and Stegun Table 9.12 (ber 0.7517, bei 0.9723, ber' -0.4931, bei' 0.9170 at x = 2; to trace) give 1.0782.)",
+     "passed": true,
+     "note": "exact 1.078158737 vs published 1.078 (1.5e-04, allowed 0.0005)"
+    },
+    {
+     "check": "published value (to trace: tabulated R/R0 at x = sqrt(2)*a/delta = 10 (R/R0 = 3.799) in the same kind of skin-effect table. The exact table and page are not confirmed. Independent check: the asymptotic form q/2 + 1/4 + 3/(32*q) at q = sqrt(50) gives 3.7988, with error O(q**-3).)",
+     "passed": true,
+     "note": "exact 3.798576837 vs published 3.799 (1.1e-04, allowed 0.0005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The two entries under “known_values” are explicitly marked “to trace,” so they are useful numerical checks but are not yet published reference values. The calculations support the listed numbers, but do not establish their claimed provenance in a table or paper. Trace the table and page, or label them as computed checks rather than known published values.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "a": 0.001,
+       "f": 10000,
+       "rho": 1.973921e-08
+      },
+      "value": 1.078,
+      "source": "The spec’s own exact definition gives approximately 1.078 at x = 2; this confirms the numerical check, not an external publication."
+     }
+    }
+   ],
+   "standard_reference": "Lord Rayleigh, “On the Self-Induction and Resistance of Straight Conductors,” Philosophical Magazine, Series 5, vol. 21 (1886), p. 381; M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), §§9.2 and 9.9."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

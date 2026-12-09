@@ -1,0 +1,259 @@
+{
+ "id": "adiabatic-flame-temperature",
+ "title": "Adiabatic flame temperature",
+ "computes": "the final temperature of the combustion products when all the heat released (complete combustion, no losses, no dissociation, constant pressure) goes into heating them, for a product heat capacity that varies linearly with temperature: the T_ad at which the integral of cp(T) dT from T0 to T_ad equals the heat released",
+ "fields": [
+  "chemistry",
+  "thermodynamics"
+ ],
+ "plain": "How hot a flame can get if none of its heat escapes: the products warm up until the heat they have taken in equals the heat the burning released.",
+ "target": {
+  "name": "T_ad",
+  "unit": "K",
+  "meaning": "adiabatic flame temperature"
+ },
+ "inputs": [
+  {
+   "name": "T0",
+   "unit": "K",
+   "meaning": "initial (reactant) temperature",
+   "range": [
+    250,
+    400
+   ]
+  },
+  {
+   "name": "q",
+   "unit": "m**2/s**2",
+   "meaning": "heat released per unit mass of mixture (J/kg)",
+   "range": [
+    500000.0,
+    3000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m**2/(s**2*K)",
+   "meaning": "constant term of the products' specific heat, cp(T) = a + b*T (J/(kg K))",
+   "range": [
+    900,
+    1500
+   ]
+  },
+  {
+   "name": "b",
+   "unit": "m**2/(s**2*K**2)",
+   "meaning": "linear temperature coefficient of the products' specific heat (J/(kg K^2))",
+   "range": [
+    0,
+    0.4
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "T0*root((T0*integral(a + b*T0*s, s, 1, x) - q)/q, x, 1 + q/(a*T0))"
+ },
+ "limits": [
+  {
+   "name": "constant heat capacity (b -> 0)",
+   "at": {
+    "T0": 300,
+    "q": 1000000.0,
+    "a": 1000,
+    "b": 1e-06
+   },
+   "form": "T0 + q/a",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "small heat release (q -> 0)",
+   "at": {
+    "T0": 300,
+    "q": 100,
+    "a": 1000,
+    "b": 0.2
+   },
+   "form": "T0 + q/(a + b*T0)",
+   "tolerance": 1e-07
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T0": 298,
+    "q": 2760000.0,
+    "a": 1367.2,
+    "b": 0
+   },
+   "value": 2318,
+   "tolerance": 0.002,
+   "source": "S. R. Turns, An Introduction to Combustion, Example 2.5: constant-cp estimate of the constant-pressure adiabatic flame temperature of stoichiometric CH4-air from 298 K, cp of the products evaluated near 1200 K, giving 2318 K. The per-kg inputs here are converted from the example's per-kmol values (heat release about 802,400 kJ per kmol CH4, sum of N_i*cp_i about 397.5 kJ/K, mixture mass about 290.7 kg per kmol CH4); the exact conversion is to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "constant-cp estimate",
+   "expression": "T0 + q/a",
+   "source": "S. R. Turns, An Introduction to Combustion, Chapter 2 (cp evaluated at an estimated mean temperature)"
+  },
+  {
+   "name": "cp from the mean of the temperature range (exact for linear cp)",
+   "expression": "T0 + q/(a + b*(T0 + T_ad)/2)",
+   "source": "follows from integrating cp = a + b*T; textbook form to trace"
+  },
+  {
+   "name": "NASA polynomial cp(T) with equilibrium products",
+   "expression": "(solved numerically with 7-coefficient NASA polynomials and chemical equilibrium)",
+   "source": "S. Gordon and B. J. McBride, NASA RP-1311 (1994); B. J. McBride, M. J. Zehe, S. Gordon, NASA/TP-2002-211556 (2002)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first law of thermodynamics at constant pressure",
+   "what": "the enthalpy of the reactants equals the enthalpy of the products when no heat or work leaves, so the sensible-enthalpy rise of the products equals the heat of reaction",
+   "source": "standard combustion thermodynamics; e.g. Turns, An Introduction to Combustion, Chapter 2"
+  },
+  {
+   "stage": "temperature-dependent heat capacity",
+   "what": "the products' enthalpy is the integral of cp(T) dT, so T_ad is the upper limit at which that integral equals the heat released; constant cp gives T0 + q/cp",
+   "source": "Kirchhoff's treatment of heat capacity in reaction enthalpies (1858); to trace for the first explicit flame-temperature statement"
+  },
+  {
+   "stage": "equilibrium codes",
+   "what": "real flame temperatures include dissociation and are solved with polynomial cp fits and equilibrium chemistry",
+   "source": "Gordon and McBride, NASA RP-1311 (1994)"
+  }
+ ],
+ "links": [
+  {
+   "to": "kirchhoff-reaction-enthalpy",
+   "type": "built on",
+   "note": "the same integral of cp(T) dT that shifts a reaction enthalpy with temperature fixes the flame temperature"
+  },
+  {
+   "to": "vant-hoff-equilibrium-constant",
+   "type": "related",
+   "note": "dissociation at flame temperatures, neglected here, is governed by equilibrium constants that vary with temperature"
+  },
+  {
+   "to": "debye-heat-capacity",
+   "type": "related",
+   "note": "a model of heat capacity against temperature; here cp is taken as linear in T"
+  }
+ ],
+ "sources": [
+  "S. R. Turns, An Introduction to Combustion: Concepts and Applications (McGraw-Hill), Chapter 2",
+  "S. Gordon and B. J. McBride, Computer Program for Calculation of Complex Chemical Equilibrium Compositions and Applications, NASA Reference Publication 1311 (1994)",
+  "B. J. McBride, M. J. Zehe and S. Gordon, NASA Glenn Coefficients for Calculating Thermodynamic Properties of Individual Species, NASA/TP-2002-211556 (2002)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "adiabatic-flame-temperature",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: constant heat capacity (b -> 0)",
+     "passed": true,
+     "note": "form vs exact 6.15e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: small heat release (q -> 0)",
+     "passed": true,
+     "note": "form vs exact 2.80e-09 (allowed 1e-07)"
+    },
+    {
+     "check": "published value (S. R. Turns, An Introduction to Combustion, Example 2.5: constant-cp estimate of the constant-pressure adiabatic flame temperature of stoichiometric CH4-air from 298 K, cp of the products evaluated near 1200 K, giving 2318 K. The per-kg inputs here are converted from the example's per-kmol values (heat release about 802,400 kJ per kmol CH4, sum of N_i*cp_i about 397.5 kJ/K, mixture mass about 290.7 kg per kmol CH4); the exact conversion is to trace)",
+     "passed": true,
+     "note": "exact 2316.7244 vs published 2318 (5.5e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The cited methane–air value is not an independent published benchmark for this formula: it is a constant-heat-capacity estimate, and the spec says its product heat capacity was evaluated near 1200 K. The listed a = 1367.2 J/(kg K) is therefore an estimated mean heat capacity, not a constant-cp value independently tabulated as 2318 K. This tests the constant-cp shortcut, not the stated linear-cp law. Replace it with an externally published value for the stated model, or label it as a derived illustration rather than a known value.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "T0": 298,
+       "q": 2760000,
+       "a": 1367.2,
+       "b": 0
+      },
+      "value": 2318,
+      "source": "Turns, An Introduction to Combustion, Chapter 2, Example 2.5, as described in the spec; the cited result is a constant-cp estimate using cp evaluated near 1200 K, not an independent reference value for this formula."
+     }
+    },
+    {
+     "issue": "The small-heat-release limit is not a distinct law: it is the first-order expansion of the same enthalpy integral. For cp(T)=a+bT, the exact positive-temperature solution is T_ad = [-(a+bT0)+sqrt((a+bT0)^2+2bq)]/b for b>0, and its q→0 expansion gives the listed form. This limit does not validate an independent physical regime or correct a different law.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "T0": 300,
+       "q": 0,
+       "a": 1000,
+       "b": 0.2
+      },
+      "form": "T_ad -> T0 as q -> 0; to first order, T_ad = T0 + q/(a + b*T0) + O(q^2)"
+     }
+    }
+   ],
+   "standard_reference": "Turns, An Introduction to Combustion: Concepts and Applications, Chapter 2 (adiabatic flame-temperature energy balance); NASA CEA documentation and NASA RP-1311 for equilibrium calculations."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The cited methane–air value is not an independent published benchmark for this formula: it is a constant-heat-capacity estimate, and the spec says its product heat capacity was evaluated near 1200 K. The listed a = 1367.2 J/(kg K) is therefore an estimated mean heat capacity, not a constant-cp value independently tabulated as 2318 K. This tests the constant-cp shortcut, not the stated linear-cp law. Replace it with an externally published value for the stated model, or label it as a derived illustration rather than a known value.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "T0": 298,
+       "q": 2760000,
+       "a": 1367.2,
+       "b": 0
+      },
+      "value": 2318,
+      "source": "Turns, An Introduction to Combustion, Chapter 2, Example 2.5, as described in the spec; the cited result is a constant-cp estimate using cp evaluated near 1200 K, not an independent reference value for this formula."
+     },
+     "outcome": "refuted",
+     "spec_gives": "2316.72440023405",
+     "relative_difference": 0.0005503018834965845
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

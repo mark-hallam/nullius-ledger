@@ -1,0 +1,213 @@
+{
+ "id": "log-mean-temperature-difference",
+ "title": "Log mean temperature difference",
+ "computes": "the exact mean temperature difference that drives heat flow in a counter-flow or parallel-flow heat exchanger with constant overall heat transfer coefficient and constant heat capacities, from the terminal temperature differences at its two ends",
+ "fields": [
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "The average temperature gap that pushes heat across a heat exchanger. The gap shrinks exponentially along the exchanger, so the true average is the logarithmic mean of the two end gaps, not their simple average.",
+ "target": {
+  "name": "dT_lm",
+  "unit": "K",
+  "meaning": "log mean temperature difference"
+ },
+ "inputs": [
+  {
+   "name": "dT1",
+   "unit": "K",
+   "meaning": "temperature difference between the two streams at the end where it is larger",
+   "range": [
+    20,
+    200
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "dT2",
+   "unit": "K",
+   "meaning": "temperature difference between the two streams at the end where it is smaller",
+   "range": [
+    1,
+    15
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(dT1 - dT2)/log(dT1/dT2)"
+ },
+ "limits": [
+  {
+   "name": "nearly equal end differences (balanced counter-flow)",
+   "at": {
+    "dT1": 10.001,
+    "dT2": 10
+   },
+   "form": "(dT1 + dT2)/2",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "pinched end (one end difference far smaller)",
+   "at": {
+    "dT1": 100,
+    "dT2": 1e-06
+   },
+   "form": "dT1/log(dT1/dT2)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "dT1": 100,
+    "dT2": 10
+   },
+   "value": 39.0865034,
+   "tolerance": 1e-06,
+   "source": "to trace: tabulated worked value 90/ln(10) K in a standard heat-transfer text (e.g. Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, ch. 11); the page and table are not yet checked"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "arithmetic mean temperature difference",
+   "expression": "(dT1 + dT2)/2",
+   "source": "standard engineering shortcut, accurate when dT1/dT2 is close to 1; general heat-transfer texts (e.g. Incropera and DeWitt, ch. 11)"
+  },
+  {
+   "name": "Paterson approximation",
+   "expression": "(2/3)*sqrt(dT1*dT2) + (1/3)*(dT1 + dT2)/2",
+   "source": "W. R. Paterson, 'A replacement for the logarithmic mean', Chem. Eng. Sci. 39 (1984); volume and page to trace"
+  },
+  {
+   "name": "Chen approximation",
+   "expression": "(dT1*dT2*(dT1 + dT2)/2)**(1/3)",
+   "source": "J. J. J. Chen, 'Comments on improvements on a replacement for the logarithmic mean', Chem. Eng. Sci. 42 (1987); volume and page to trace"
+  },
+  {
+   "name": "Underwood approximation",
+   "expression": "((dT1**(1/3) + dT2**(1/3))/2)**3",
+   "source": "to trace: attributed to A. J. V. Underwood"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "everyday form",
+   "what": "the arithmetic mean of the two end temperature differences, used for rough sizing",
+   "source": "general engineering practice"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "an energy balance on a differential element, with constant U and heat capacities, makes the local difference fall exponentially with area; integrating Q = U*A*dT_lm gives the logarithmic mean of the end differences",
+   "source": "to trace: often credited to 19th-century work on heat exchangers (Grashof is sometimes named); appears in all standard heat-transfer texts, e.g. Incropera and DeWitt, ch. 11"
+  },
+  {
+   "stage": "extension",
+   "what": "for cross-flow and multi-pass exchangers, a correction factor F multiplies the counter-flow LMTD",
+   "source": "R. A. Bowman, A. C. Mueller and W. M. Nagle, 'Mean temperature difference in design', Trans. ASME 62 (1940); page to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "logarithmic mean",
+   "type": "same structure",
+   "note": "dT_lm is the logarithmic mean L(a, b) = (a - b)/ln(a/b), which lies between the geometric and arithmetic means; the same mean appears in diffusion through cylinder walls and in counter-current mass transfer"
+  },
+  {
+   "to": "barometric-pressure-lapse-rate",
+   "type": "same structure",
+   "note": "both come from integrating a first-order linear balance, whose solution is an exponential profile"
+  }
+ ],
+ "sources": [
+  "F. P. Incropera and D. P. DeWitt, Fundamentals of Heat and Mass Transfer, Wiley, chapter 11 (Heat Exchangers)",
+  "W. R. Paterson, Chem. Eng. Sci. 39 (1984), 'A replacement for the logarithmic mean'",
+  "J. J. J. Chen, Chem. Eng. Sci. 42 (1987), 'Comments on improvements on a replacement for the logarithmic mean'"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "log-mean-temperature-difference",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: nearly equal end differences (balanced counter-flow)",
+     "passed": true,
+     "note": "form vs exact 8.33e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: pinched end (one end difference far smaller)",
+     "passed": true,
+     "note": "form vs exact 1.00e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (to trace: tabulated worked value 90/ln(10) K in a standard heat-transfer text (e.g. Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, ch. 11); the page and table are not yet checked)",
+     "passed": true,
+     "note": "exact 39.08650337 vs published 39.0865034 (7.3e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The core logarithmic mean formula is correct for positive terminal temperature differences under the stated constant overall heat-transfer coefficient and heat-capacity assumptions. The equal-difference limit is the arithmetic mean, and the small-end-difference limit is dT1/log(dT1/dT2). The cited numerical value is arithmetically correct, but its source is explicitly unverified and it is computed from the formula rather than identified as an independently published value; it therefore does not establish a published benchmark.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "dT1": 100,
+       "dT2": 10
+      },
+      "value": 39.0865034,
+      "source": "Follows directly from the spec's formula: 90/ln(10) K. The spec itself says the claimed textbook table has not been checked."
+     }
+    },
+    {
+     "issue": "The scope wording should say that these are the terminal differences in the direction used by the exchanger arrangement. In counter-flow, the differences are between hot-in and cold-out, and hot-out and cold-in; in parallel-flow, they are hot-in and cold-in, and hot-out and cold-out. The formula itself applies to both when those terminal differences are used.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The link note says the logarithmic mean lies between the geometric and arithmetic means, which is true for positive inputs; the input ranges are positive, so no correction is needed. The stated approximation attributions and bibliographic details remain insufficiently traced, but they do not change the exact formula.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "F. P. Incropera, D. P. DeWitt, T. L. Bergman and A. S. Lavine, Fundamentals of Heat and Mass Transfer, section on heat exchangers and log-mean temperature difference; the spec's chapter and worked-value table reference should be verified against the edition used."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

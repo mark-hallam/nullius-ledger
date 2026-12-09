@@ -1,0 +1,248 @@
+{
+ "id": "fuchs-sondheimer-thin-film-resistivity",
+ "title": "Resistivity of a thin metal film",
+ "computes": "the resistivity of a metal film whose thickness is comparable to or smaller than the electron mean free path, from the Fuchs-Sondheimer integral with a specularity parameter p for surface scattering",
+ "fields": [
+  "materials",
+  "transport"
+ ],
+ "plain": "Why a very thin metal film conducts worse than the same metal in bulk: electrons bump into the film's surfaces as well as into the atoms inside it.",
+ "target": {
+  "name": "rho",
+  "unit": "kg*m**3/(s**3*A**2)",
+  "meaning": "resistivity of the film"
+ },
+ "inputs": [
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "film thickness",
+   "range": [
+    1e-09,
+    1e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "lam",
+   "unit": "m",
+   "meaning": "bulk electron mean free path",
+   "range": [
+    1e-08,
+    1e-07
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "p",
+   "unit": "1",
+   "meaning": "specularity parameter: the fraction of electrons reflected specularly at a surface (0 = fully diffuse)",
+   "range": [
+    0,
+    0.9
+   ]
+  },
+  {
+   "name": "rho0",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "bulk resistivity of the same metal",
+   "range": [
+    1e-08,
+    1e-07
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "rho0/(1 - 3*(1 - p)*lam/(2*d)*integral((1/t**3 - 1/t**5)*(1 - exp(-d*t/lam))/(1 - p*exp(-d*t/lam)), t, 1, oo))"
+ },
+ "limits": [
+  {
+   "name": "thick film (d >> lam)",
+   "at": {
+    "d": 1e-05,
+    "lam": 1e-08,
+    "p": 0.5,
+    "rho0": 1.7e-08
+   },
+   "form": "rho0*(1 + 3*lam*(1 - p)/(8*d))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "very thin film, diffuse surfaces (d << lam, p = 0)",
+   "at": {
+    "d": 1e-09,
+    "lam": 1e-06,
+    "p": 0,
+    "rho0": 1.7e-08
+   },
+   "form": "rho0*4*lam/(3*d*(log(lam/d) + 1 - euler_gamma))",
+   "tolerance": 0.02
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "d": 1e-08,
+    "lam": 4e-08,
+    "p": 1,
+    "rho0": 1.7e-08
+   },
+   "value": 1.7e-08,
+   "tolerance": 1e-09,
+   "source": "Fuchs 1938: with fully specular surfaces (p = 1) the film keeps the bulk resistivity at any thickness, rho = rho0. A tabulated value of sigma/sigma0 against kappa = d/lam for p = 0 is in Sondheimer 1952, Table 1: to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "thick-film approximation (Sondheimer)",
+   "expression": "rho0*(1 + 3*lam*(1 - p)/(8*d))",
+   "source": "E. H. Sondheimer, Adv. Phys. 1, 1 (1952)"
+  },
+  {
+   "name": "thick-film approximation, fully diffuse surfaces",
+   "expression": "rho0*(1 + 3*lam/(8*d))",
+   "source": "E. H. Sondheimer, Adv. Phys. 1, 1 (1952)"
+  },
+  {
+   "name": "thin-film approximation, fully diffuse surfaces",
+   "expression": "rho0*4*lam/(3*d*(log(lam/d) + 0.4228))",
+   "source": "E. H. Sondheimer, Adv. Phys. 1, 1 (1952)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "classical size effect, first model",
+   "what": "Boltzmann equation for a free-electron film with partly specular, partly diffuse surfaces (specularity p)",
+   "source": "K. Fuchs, Proc. Cambridge Philos. Soc. 34, 100 (1938)"
+  },
+  {
+   "stage": "exact integral and its limits",
+   "what": "the integral form over 1/t^3 - 1/t^5, with its thick-film and thin-film expansions",
+   "source": "E. H. Sondheimer, Adv. Phys. 1, 1 (1952)"
+  },
+  {
+   "stage": "extension to grain-boundary scattering",
+   "what": "Mayadas-Shatzkes model combined with Fuchs-Sondheimer surface scattering",
+   "source": "A. F. Mayadas and M. Shatzkes, Phys. Rev. B 1, 1382 (1970)"
+  }
+ ],
+ "links": [
+  {
+   "to": "bloch-gruneisen",
+   "type": "uses",
+   "note": "the bulk resistivity rho0 (and so lam) at a given temperature comes from the bulk model"
+  },
+  {
+   "to": "wiedemann-franz",
+   "type": "same structure",
+   "note": "the same surface-scattering suppression applies to the electronic thermal conductivity of a thin film"
+  },
+  {
+   "to": "thomas-fermi-screening-length",
+   "type": "built on",
+   "note": "both rest on the free-electron picture of a metal"
+  },
+  {
+   "to": "exponential-integral",
+   "type": "built on",
+   "note": "for p = 0: rho0/rho = 1 - 3/(8*kappa) + 3/(2*kappa)*(E_3(kappa) - E_5(kappa)), with kappa = d/lam"
+  }
+ ],
+ "sources": [
+  "K. Fuchs, Proc. Cambridge Philos. Soc. 34, 100 (1938)",
+  "E. H. Sondheimer, Adv. Phys. 1, 1 (1952)",
+  "A. F. Mayadas and M. Shatzkes, Phys. Rev. B 1, 1382 (1970)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "fuchs-sondheimer-thin-film-resistivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: thick film (d >> lam)",
+     "passed": true,
+     "note": "form vs exact 3.52e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: very thin film, diffuse surfaces (d << lam, p = 0)",
+     "passed": true,
+     "note": "form vs exact 9.08e-05 (allowed 0.02)"
+    },
+    {
+     "check": "published value (Fuchs 1938: with fully specular surfaces (p = 1) the film keeps the bulk resistivity at any thickness, rho = rho0. A tabulated value of sigma/sigma0 against kappa = d/lam for p = 0 is in Sondheimer 1952, Table 1: to trace)",
+     "passed": true,
+     "note": "exact 1.7e-8 vs published 1.7e-08 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The thin-film limit uses λ = 10⁻⁶ m, outside the declared mean-free-path range of 10⁻⁸ to 10⁻⁷ m. The asymptotic law is correct, but the example point is outside the stated input range.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "d": 1e-09,
+       "lam": 1e-06,
+       "p": 0,
+       "rho0": 1.7e-08
+      },
+      "form": "rho0*4*lam/(3*d*(log(lam/d) + 1 - euler_gamma))"
+     }
+    },
+    {
+     "issue": "The known-value source text ends with the incomplete phrase “to trace,” and the cited table concerns diffuse surfaces (p = 0), while this value tests fully specular surfaces (p = 1). The p = 1 result itself is correct, but the table reference does not support it; cite the original paper's relevant statement more precisely or remove the unrelated table note.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "d": 1e-08,
+       "lam": 4e-08,
+       "p": 1,
+       "rho0": 1.7e-08
+      },
+      "value": 1.7e-08,
+      "source": "For p = 1 the integral correction vanishes, so rho = rho0; this follows directly from the stated Fuchs–Sondheimer expression."
+     }
+    }
+   ],
+   "standard_reference": "E. H. Sondheimer, “The mean free path of electrons in metals,” Advances in Physics 1, 1–42 (1952), https://doi.org/10.1080/00018735200101151; K. Fuchs, Proceedings of the Cambridge Philosophical Society 34, 100 (1938)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

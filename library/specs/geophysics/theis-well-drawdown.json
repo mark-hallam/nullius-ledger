@@ -1,0 +1,263 @@
+{
+ "id": "theis-well-drawdown",
+ "title": "Drawdown around a pumped well (Theis)",
+ "computes": "the drawdown of the water level at distance r from a well pumped at a constant rate Q from a confined aquifer of infinite extent, at time t after pumping starts",
+ "fields": [
+  "geophysics",
+  "fluids",
+  "transport"
+ ],
+ "plain": "How far the water table around a pumped well drops, and how that drop spreads outward and deepens over time.",
+ "target": {
+  "name": "s",
+  "unit": "m",
+  "meaning": "drawdown (drop of the hydraulic head below its initial level)"
+ },
+ "inputs": [
+  {
+   "name": "Q",
+   "unit": "m**3/s",
+   "meaning": "constant pumping rate",
+   "range": [
+    0.001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "m**2/s",
+   "meaning": "aquifer transmissivity (hydraulic conductivity times saturated thickness)",
+   "range": [
+    0.001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "S",
+   "unit": "1",
+   "meaning": "storativity (storage coefficient, dimensionless)",
+   "range": [
+    0.0001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "radial distance from the well axis",
+   "range": [
+    1,
+    30
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since pumping started",
+   "range": [
+    1000,
+    100000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "Q/(4*pi*T)*(-euler_gamma - log(r**2*S/(4*T*t)) + integral((1 - exp(-(r**2*S/(4*T*t))*x))/x, x, 0, 1))"
+ },
+ "limits": [
+  {
+   "name": "small u (late time or close to the well): Cooper-Jacob logarithm",
+   "at": {
+    "Q": 0.01,
+    "T": 0.01,
+    "S": 0.0001,
+    "r": 1,
+    "t": 100000
+   },
+   "form": "Q/(4*pi*T)*(-euler_gamma - log(r**2*S/(4*T*t)))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Q": 0.01,
+    "T": 0.01,
+    "S": 0.01,
+    "r": 20,
+    "t": 1000
+   },
+   "value": 0.14506369,
+   "tolerance": 1e-06,
+   "source": "u = 0.1; W(0.1) = E1(0.1) = 1.8229239584 (Abramowitz and Stegun 1964, Table 5.1), times Q/(4 pi T) = 1/(4 pi)"
+  },
+  {
+   "at": {
+    "Q": 0.01,
+    "T": 0.01,
+    "S": 0.01,
+    "r": 20,
+    "t": 10000
+   },
+   "value": 0.32132823,
+   "tolerance": 1e-06,
+   "source": "u = 0.01; W(0.01) = E1(0.01) = 4.0379295765 (Abramowitz and Stegun 1964, Table 5.1), times Q/(4 pi T) = 1/(4 pi)"
+  },
+  {
+   "at": {
+    "Q": 0.01,
+    "T": 0.01,
+    "S": 0.01,
+    "r": 20,
+    "t": 100
+   },
+   "value": 0.017458018,
+   "tolerance": 1e-06,
+   "source": "u = 1; W(1) = E1(1) = 0.2193839344 (Abramowitz and Stegun 1964, Table 5.1), times Q/(4 pi T) = 1/(4 pi)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Theis well function",
+   "expression": "Q/(4*pi*T)*expint(1, r**2*S/(4*T*t))",
+   "source": "C. V. Theis, Trans. Am. Geophys. Union 16, 519-524 (1935)"
+  },
+  {
+   "name": "Cooper-Jacob straight-line approximation (valid for u below about 0.01 to 0.05)",
+   "expression": "2.30*Q/(4*pi*T)*log(2.25*T*t/(r**2*S), 10)",
+   "source": "H. H. Cooper and C. E. Jacob, Trans. Am. Geophys. Union 27, 526-534 (1946)"
+  },
+  {
+   "name": "Thiem steady-state drawdown difference between two observation wells",
+   "expression": "Q/(2*pi*T)*log(r2/r1)",
+   "source": "G. Thiem, Hydrologische Methoden (Leipzig, 1906)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "analogy",
+   "what": "radial groundwater flow to a well treated as the heat-conduction problem of a continuous line sink in an infinite plane; Theis took the solution from C. I. Lubin's heat-flow work",
+   "source": "C. V. Theis, Trans. Am. Geophys. Union 16, 519-524 (1935)"
+  },
+  {
+   "stage": "steady-state precursor",
+   "what": "Thiem's logarithmic equilibrium drawdown for a well",
+   "source": "G. Thiem, 1906"
+  },
+  {
+   "stage": "exact transient solution",
+   "what": "s = Q/(4 pi T) W(u), u = r^2 S/(4 T t), with W the exponential integral E1; written here through E1(u) = -gamma - ln u + Ein(u), Ein(u) = integral_0^1 (1 - exp(-u x))/x dx",
+   "source": "C. V. Theis, 1935; identity: Abramowitz and Stegun 5.1.39"
+  },
+  {
+   "stage": "everyday approximation",
+   "what": "dropping Ein(u) for small u gives the straight line on a semi-log plot used to read T and S from pumping tests; 2.25 is 4*exp(-euler_gamma) rounded",
+   "source": "H. H. Cooper and C. E. Jacob, 1946"
+  },
+  {
+   "stage": "extensions",
+   "what": "leaky aquifers (Hantush-Jacob 1955), unconfined aquifers (Neuman 1972), wellbore storage (Papadopulos-Cooper 1967)",
+   "source": "to trace (exact citations)"
+  }
+ ],
+ "links": [
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "same structure",
+   "note": "both are solutions of the diffusion equation; Theis is the line-sink solution in radial geometry with hydraulic diffusivity T/S in place of thermal diffusivity"
+  },
+  {
+   "to": "exponential-integral",
+   "type": "built on",
+   "note": "W(u) is the exponential integral E1(u)"
+  }
+ ],
+ "sources": [
+  "C. V. Theis, 'The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well using ground-water storage', Trans. Am. Geophys. Union 16, 519-524 (1935)",
+  "H. H. Cooper and C. E. Jacob, 'A generalized graphical method for evaluating formation constants and summarizing well-field history', Trans. Am. Geophys. Union 27, 526-534 (1946)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (NBS, 1964), section 5.1 and Table 5.1"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "theis-well-drawdown",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: small u (late time or close to the well): Cooper-Jacob logarithm",
+     "passed": true,
+     "note": "form vs exact 1.48e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (u = 0.1; W(0.1) = E1(0.1) = 1.8229239584 (Abramowitz and Stegun 1964, Table 5.1), times Q/(4 pi T) = 1/(4 pi))",
+     "passed": true,
+     "note": "exact 0.1450636794 vs published 0.14506369 (7.3e-08, allowed 1e-06)"
+    },
+    {
+     "check": "published value (u = 0.01; W(0.01) = E1(0.01) = 4.0379295765 (Abramowitz and Stegun 1964, Table 5.1), times Q/(4 pi T) = 1/(4 pi))",
+     "passed": true,
+     "note": "exact 0.321328226 vs published 0.32132823 (1.3e-08, allowed 1e-06)"
+    },
+    {
+     "check": "published value (u = 1; W(1) = E1(1) = 0.2193839344 (Abramowitz and Stegun 1964, Table 5.1), times Q/(4 pi T) = 1/(4 pi))",
+     "passed": true,
+     "note": "exact 0.0174580188 vs published 0.017458018 (4.6e-08, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact expression is algebraically the standard Theis solution: the integral term is Ein(u), so the full bracket is E1(u), with u = r²S/(4Tt). Its units and stated confined, infinite-aquifer, constant-rate regime are correct. The three known values also agree with E1(u) at u = 0.1, 0.01, and 1, respectively. However, the cited Abramowitz and Stegun Table 5.1 may not be an independent published source for these E1 values; the spec should verify the table entry or cite an external tabulation that actually gives them. This is a source-provenance concern, not a demonstrated wrong value.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The small-u limit drops Ein(u), whose leading behavior is u, so the displayed Cooper–Jacob law is the correct leading logarithmic approximation. The selected point has u = 2.5×10⁻⁶, so it does test that limit; the omitted correction is about 2.5×10⁻⁶ in E1, corresponding to drawdown error about 1.99×10⁻⁷ m, within the stated tolerance.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "C. V. Theis (1935), “The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well using ground-water storage,” Transactions, American Geophysical Union 16, 519–524."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

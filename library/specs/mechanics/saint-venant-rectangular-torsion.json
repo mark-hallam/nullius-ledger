@@ -1,0 +1,237 @@
+{
+ "id": "saint-venant-rectangular-torsion",
+ "title": "Saint-Venant torsion constant of a rectangular bar",
+ "computes": "the exact torsion constant J of a solid rectangular cross-section (sides a and b) from Saint-Venant's Fourier series, so that the twist per length is T/(G*J); the maximum shear stress follows from the companion series given under in_use",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How hard it is to twist a solid rectangular bar, worked out exactly rather than read from the usual table of rounded factors.",
+ "target": {
+  "name": "J",
+  "unit": "m**4",
+  "meaning": "Saint-Venant torsion constant (torsional stiffness G*J per unit shear modulus)"
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "full width of the section along the side taken as the longer one",
+   "range": [
+    0.01,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "full thickness of the section along the side taken as the shorter one (the series holds for any a and b, but a >= b is the convention behind the table values)",
+   "range": [
+    0.001,
+    0.01
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "a*b**3*(1/3 - 64/pi**5*(b/a)*nsum(tanh((2*n+1)*pi*a/(2*b))/(2*n+1)**5, n, 0, oo))"
+ },
+ "limits": [
+  {
+   "name": "thin strip, leading term (a/b -> oo)",
+   "at": {
+    "a": 1,
+    "b": 0.001
+   },
+   "form": "a*b**3/3",
+   "tolerance": 0.002
+  },
+  {
+   "name": "thin strip with end correction (tanh -> 1, exponentially small error)",
+   "at": {
+    "a": 0.5,
+    "b": 0.005
+   },
+   "form": "a*b**3*(1/3 - 64/pi**5*(b/a)*(31/32)*zeta(5))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a": 0.01,
+    "b": 0.01
+   },
+   "value": 1.41e-09,
+   "tolerance": 0.005,
+   "source": "Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (McGraw-Hill, 1970), table of k1 for rectangular bars in torsion: a/b = 1, k1 = 0.141 (J = k1*a*b**3)"
+  },
+  {
+   "at": {
+    "a": 0.02,
+    "b": 0.01
+   },
+   "value": 4.58e-09,
+   "tolerance": 0.003,
+   "source": "Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970), same table: a/b = 2, k1 = 0.229"
+  },
+  {
+   "at": {
+    "a": 0.1,
+    "b": 0.01
+   },
+   "value": 3.12e-08,
+   "tolerance": 0.003,
+   "source": "Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970), same table: a/b = 10, k1 = 0.312"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "tabulated factor (beta or k1 table)",
+   "expression": "k1*a*b**3  # k1 interpolated from a table: 0.141 (a/b=1), 0.229 (2), 0.263 (3), 0.281 (4), 0.291 (5), 0.312 (10), 1/3 (oo)",
+   "source": "Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970)"
+  },
+  {
+   "name": "Roark closed-form approximation (written here with full widths)",
+   "expression": "a*b**3*(Rational(1,3) - 0.21*(b/a)*(1 - b**4/(12*a**4)))",
+   "source": "Roark's Formulas for Stress and Strain, torsion table, solid rectangular section (given there with half-widths as K = a*b**3*(16/3 - 3.36*(b/a)*(1 - b**4/(12*a**4)))); edition and table number to trace"
+  },
+  {
+   "name": "thin-strip formula",
+   "expression": "a*b**3/3",
+   "source": "Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970)"
+  },
+  {
+   "name": "maximum shear stress, at the middle of the long side, from the exact series",
+   "expression": "T*b/J*(1 - 8/pi**2*Sum(1/((2*n+1)**2*cosh((2*n+1)*pi*a/(2*b))), (n, 0, oo)))",
+   "source": "Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970); usually tabulated as tau_max = T/(k2*a*b**2)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "the semi-inverse method: warping of the section, the stress function obeys a Poisson equation on the rectangle, and its solution as a Fourier series gives the tanh series for the torsion constant",
+   "source": "A. J. C. B. de Saint-Venant, Memoire sur la torsion des prismes, Memoires presentes par divers savants a l'Academie des Sciences 14 (1856); page range to trace"
+  },
+  {
+   "stage": "physical picture",
+   "what": "membrane (soap-film) analogy: the stress function is the deflection of a stretched membrane under uniform pressure, and J is twice the volume under it",
+   "source": "L. Prandtl, Physikalische Zeitschrift 4 (1903); page to trace"
+  },
+  {
+   "stage": "engineering tables",
+   "what": "the series reduced to tabulated factors k1 and k2 against a/b, the form most designers use",
+   "source": "Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970)"
+  }
+ ],
+ "links": [
+  {
+   "to": "rectangular-duct-poiseuille-flow",
+   "type": "same structure",
+   "note": "both solve a Poisson equation with a uniform source on a rectangle; the duct flow rate is the same 1/3 minus a tanh/n**5 odd-n series"
+  },
+  {
+   "to": "lame-thick-walled-cylinder",
+   "type": "same structure",
+   "note": "another exact solution of linear elasticity for a prismatic body"
+  },
+  {
+   "to": "winkler-curved-beam-stress",
+   "type": "same structure",
+   "note": "an exact beam-theory result that replaces a simpler textbook approximation"
+  }
+ ],
+ "sources": [
+  "S. P. Timoshenko and J. N. Goodier, Theory of Elasticity, 3rd ed., McGraw-Hill, New York (1970), chapter on torsion, rectangular bars",
+  "A. J. C. B. de Saint-Venant, Memoire sur la torsion des prismes, Mem. Savants Etrangers 14 (1856)",
+  "L. Prandtl, Zur Torsion von prismatischen Staeben, Phys. Z. 4 (1903)",
+  "W. C. Young and R. G. Budynas, Roark's Formulas for Stress and Strain (McGraw-Hill), torsion table; edition to trace"
+ ],
+ "_rebuttal": "The review did not run. The codex CLI (the reviewer's command-line tool) stopped with a usage-limit error, so the one 'issue' is a fragment of the reviewer's instructions plus that error, not a finding about this spec. I checked the two concerns the fragment names, and the spec is unchanged. (1) The known values are not computed from the spec's own formula. Each one is the rounded k1 factor printed in the Timoshenko and Goodier table (0.141, 0.229, 0.312) times a*b**3. The exact series gives 0.1406, 0.2287 and 0.3123, which fall inside the stated tolerances, so the check really tests the formula against an outside table. (2) The limits test different, simpler laws. The first is the thin-strip law a*b**3/3: at b/a = 0.001 the series differs from it by about 0.063%, inside the 0.002 tolerance. The second replaces the tanh series with its tanh -> 1 closed form, (31/32)*zeta(5). At a/b = 100 the error is of order exp(-100*pi), far below 1e-6. I also re-derived the Roark full-width form from the half-width form: with A = 2a and B = 2b, A*B**3 = 16*a*b**3, so 16/3 becomes 1/3 and 3.36 becomes 0.21. I re-derived the shear-stress series from G*theta = T/J as well. Both are as written. Please re-run the review once the reviewer has usage again.",
+ "_checked": {
+  "checks": {
+   "id": "saint-venant-rectangular-torsion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: thin strip, leading term (a/b -> oo)",
+     "passed": true,
+     "note": "form vs exact 6.31e-04 (allowed 0.002)"
+    },
+    {
+     "check": "limit: thin strip with end correction (tanh -> 1, exponentially small error)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (McGraw-Hill, 1970), table of k1 for rectangular bars in torsion: a/b = 1, k1 = 0.141 (J = k1*a*b**3))",
+     "passed": true,
+     "note": "exact 1.40577015e-9 vs published 1.41e-09 (3.0e-03, allowed 0.005)"
+    },
+    {
+     "check": "published value (Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970), same table: a/b = 2, k1 = 0.229)",
+     "passed": true,
+     "note": "exact 4.573633542e-9 vs published 4.58e-09 (1.4e-03, allowed 0.003)"
+    },
+    {
+     "check": "published value (Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970), same table: a/b = 10, k1 = 0.312)",
+     "passed": true,
+     "note": "exact 3.123250375e-8 vs published 3.12e-08 (1.0e-03, allowed 0.003)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (McGraw-Hill, 1970), rectangular-section torsion: with a the long full side and b the short full side, J = a*b**3*(1/3 - 64/pi**5*(b/a)*sum_{n=0}^{oo} tanh((2*n+1)*pi*a/(2*b))/(2*n+1)**5), so T = G*J*theta; their k1 table gives J = k1*a*b**3 with k1 = 0.141, 0.229, 0.263, 0.281, 0.291, 0.312, 1/3 at a/b = 1, 2, 3, 4, 5, 10, infinity. As a/b -> oo, tanh -> 1 and the odd sum is (1 - 2**(-5))*zeta(5) = (31/32)*zeta(5), i.e. J -> a*b**3*(1/3 - 0.210*(b/a)). tau_max at the midpoints of the long sides is (T*b/J)*(1 - 8/pi**2*sum_{n=0}^{oo} 1/((2*n+1)**2*cosh((2*n+1)*pi*a/(2*b)))) = T/(k2*a*b**2), with k2(1) = 0.208. Same series: de Saint-Venant, Mem. Savants Etrangers 14 (1855)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

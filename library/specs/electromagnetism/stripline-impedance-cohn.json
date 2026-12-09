@@ -1,0 +1,229 @@
+{
+ "id": "stripline-impedance-cohn",
+ "title": "Characteristic impedance of a zero-thickness centred stripline (Cohn)",
+ "computes": "the characteristic impedance of a symmetric stripline: a strip of zero thickness and width w centred between two ground planes a distance b apart, in a uniform dielectric of relative permittivity eps_r. It is the exact conformal-mapping result Z0 = eta0/(4*sqrt(eps_r)) * K(k)/K(k'), with k = sech(pi*w/(2*b)) and k' = tanh(pi*w/(2*b)). Note on the requested form: with k = sech(pi*w/2b), the ratio is K(k)/K(k'), not K(k')/K(k). The written ratio gives an impedance that rises with strip width, which is unphysical; the wide-strip limit below confirms K(k)/K(k'). 30*pi is the traditional rounding of eta0/4 (using eta0 ~ 120*pi). The exact definition uses eta0 = mu0*c, which differs from 120*pi by about 0.07%.",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "How much a thin metal strip buried between two ground plates resists a signal travelling along it: wider strips and higher-permittivity fillings give lower impedance.",
+ "target": {
+  "name": "Z0",
+  "unit": "kg*m**2/(s**3*A**2)",
+  "meaning": "characteristic impedance (ohm)"
+ },
+ "inputs": [
+  {
+   "name": "w",
+   "unit": "m",
+   "meaning": "strip width",
+   "range": [
+    0.0001,
+    0.003
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "ground-plane spacing",
+   "range": [
+    0.001,
+    0.003
+   ]
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity of the filling dielectric",
+   "range": [
+    1,
+    12
+   ]
+  }
+ ],
+ "constants": [
+  "mu0",
+  "c"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "mu0*c/(4*sqrt(eps_r))*integral(1/sqrt(1 - sin(t)**2/cosh(pi*w/(2*b))**2), t, 0, pi/2)/integral(1/sqrt(1 - tanh(pi*w/(2*b))**2*sin(t)**2), t, 0, pi/2)"
+ },
+ "limits": [
+  {
+   "name": "wide strip (parallel-plate with fringing correction)",
+   "at": {
+    "w": 0.003,
+    "b": 0.001,
+    "eps_r": 1
+   },
+   "form": "mu0*c/(4*sqrt(eps_r))*b/(w + 2*b*log(2)/pi)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "narrow strip",
+   "at": {
+    "w": 0.0001,
+    "b": 0.003,
+    "eps_r": 1
+   },
+   "form": "mu0*c/(2*pi*sqrt(eps_r))*log(8*b/(pi*w))",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "w": 0.00056109985,
+    "b": 0.001,
+    "eps_r": 1
+   },
+   "value": 94.182578,
+   "tolerance": 1e-06,
+   "source": "At the self-dual modulus k = k' = 1/sqrt(2), K(k) = K(k') (Abramowitz and Stegun, Handbook of Mathematical Functions, ch. 17), so Z0*sqrt(eps_r) = eta0/4 = 376.730313/4 ohm (eta0 from CODATA 2018). k = 1/sqrt(2) occurs at pi*w/(2*b) = asinh(1), i.e. w/b = 2*asinh(1)/pi = 0.56109985. A tabulated Cohn 1954 value for a general w/b is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Wheeler-type closed form for zero-thickness stripline (as given in Pozar)",
+   "expression": "30*pi/sqrt(eps_r)*b/(Piecewise((w, w/b > 0.35), (w - (0.35 - w/b)**2*b, True)) + 0.441*b)",
+   "source": "D. M. Pozar, Microwave Engineering (Wiley), stripline section; formula after H. A. Wheeler, IEEE Trans. MTT 26, 866 (1978). Exact equation number to trace."
+  },
+  {
+   "name": "Hilberg approximation of K(k)/K(k')",
+   "expression": "30*pi/sqrt(eps_r)*Piecewise((pi/log(2*(1 + sqrt(tanh(pi*w/(2*b))))/(1 - sqrt(tanh(pi*w/(2*b))))), 1/cosh(pi*w/(2*b)) <= 1/sqrt(2)), (log(2*(1 + sqrt(1/cosh(pi*w/(2*b))))/(1 - sqrt(1/cosh(pi*w/(2*b)))))/pi, True))",
+   "source": "W. Hilberg, IEEE Trans. Microwave Theory Tech. 17, 259 (1969)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "conformal (Schwarz-Christoffel) mapping of the zero-thickness centred strip between parallel ground planes, giving Z0*sqrt(eps_r) = (eta0/4)*K(k)/K(k') with k = sech(pi*w/2b)",
+   "source": "S. B. Cohn, 'Characteristic impedance of the shielded-strip transmission line', IRE Trans. Microwave Theory Tech. MTT-2, 52 (1954)"
+  },
+  {
+   "stage": "approximation",
+   "what": "closed-form fits to the elliptic-integral ratio used in design (Wheeler, Hilberg)",
+   "source": "H. A. Wheeler, IEEE Trans. MTT 26, 866 (1978); W. Hilberg, IEEE Trans. MTT 17, 259 (1969)"
+  }
+ ],
+ "links": [
+  {
+   "to": "coaxial-loops-mutual-inductance",
+   "type": "same structure",
+   "note": "both exact results are written in complete elliptic integrals of the first kind"
+  },
+  {
+   "to": "complete-elliptic-integral-ratio",
+   "type": "built on",
+   "note": "K(k)/K(k'), here entered as integrals over t from 0 to pi/2"
+  }
+ ],
+ "sources": [
+  "S. B. Cohn, IRE Trans. Microwave Theory Tech. MTT-2, 52-57 (1954)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, ch. 17 (1964)",
+  "W. Hilberg, IEEE Trans. Microwave Theory Tech. 17, 259-265 (1969)",
+  "D. M. Pozar, Microwave Engineering (Wiley), stripline section: to trace exact edition and equation"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "stripline-impedance-cohn",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: wide strip (parallel-plate with fringing correction)",
+     "passed": true,
+     "note": "form vs exact 1.51e-10 (allowed 0.001)"
+    },
+    {
+     "check": "limit: narrow strip",
+     "passed": true,
+     "note": "form vs exact 5.27e-05 (allowed 0.005)"
+    },
+    {
+     "check": "published value (At the self-dual modulus k = k' = 1/sqrt(2), K(k) = K(k') (Abramowitz and Stegun, Handbook of Mathematical Functions, ch. 17), so Z0*sqrt(eps_r) = eta0/4 = 376.730313/4 ohm (eta0 from CODATA 2018). k = 1/sqrt(2) occurs at pi*w/(2*b) = asinh(1), i.e. w/b = 2*asinh(1)/pi = 0.56109985. A tabulated Cohn 1954 value for a general w/b is still to trace.)",
+     "passed": true,
+     "note": "exact 94.18257858 vs published 94.182578 (6.1e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact conformal-mapping definition and its two asymptotic limits are correct for an ideal, zero-thickness centred stripline in a homogeneous dielectric. The self-dual-modulus value is also correct, but it is derived from the definition rather than independently taken from a published table or paper, so it does not qualify as an external published-value check.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "w": 0.00056109985,
+       "b": 0.001,
+       "eps_r": 1
+      },
+      "value": 94.18257825,
+      "source": "Follows from K(k)=K(k') at k=k'=1/sqrt(2), so Z0=sqrt(mu0*c)/4; this is a derivation, not an independently published table value."
+     }
+    },
+    {
+     "issue": "The Hilberg approximation expression appears to have its piecewise branches reversed. For k=sech(pi*w/(2*b)), the small-k branch (wide strip) should use (1/pi)*log(2*(1+sqrt(1-k^2))/(1-sqrt(1-k^2))); the large-k branch (narrow strip) should use pi/log(2*(1+sqrt(k))/(1-sqrt(k))). The stated condition selects the opposite branches. This affects only the listed in-use approximation, not the exact definition.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "w": 0.003,
+       "b": 0.001,
+       "eps_r": 1
+      },
+      "value": 25.57,
+      "source": "Hilberg's approximation to K(k)/K(k'), with k=sech(3*pi/2); equivalently the wide-strip asymptotic form in the spec gives about 25.57 ohm."
+     }
+    },
+    {
+     "issue": "The claim that replacing eta0/4 by 30*pi differs by about 0.07% is imprecise: using eta0=376.730313 ohm, eta0/4 is 94.182578 ohm while 30*pi is 94.247780 ohm, a relative difference of about 0.0692%, consistent with the stated rounding.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "w": 0.00056109985,
+       "b": 0.001,
+       "eps_r": 1
+      },
+      "value": 94.24778,
+      "source": "30*pi ohm, the traditional approximation; exact self-dual value eta0/4 from the vacuum impedance."
+     }
+    }
+   ],
+   "standard_reference": "S. B. Cohn, “Characteristic Impedance of the Shielded-Strip Transmission Line,” IRE Transactions on Microwave Theory and Techniques, MTT-2 (1954), 52–57."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

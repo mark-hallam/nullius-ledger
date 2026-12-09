@@ -1,0 +1,235 @@
+{
+ "id": "debye-waller-factor",
+ "title": "Debye-Waller factor: diffraction intensity lost to thermal vibration",
+ "computes": "the fraction of Bragg-peak intensity that survives thermal and zero-point vibration of the atoms, exp(-2M), with the mean-square displacement along the scattering direction <u_x^2> taken from the Debye phonon spectrum for a monatomic cubic crystal",
+ "fields": [
+  "materials",
+  "thermodynamics",
+  "quantum"
+ ],
+ "plain": "Atoms in a crystal are always vibrating, even at absolute zero, and they vibrate more as the crystal warms. The vibration smears out each atom's position, so X-ray and neutron diffraction peaks get weaker. This formula gives how much of each peak's intensity is left. The loss grows with temperature and with scattering angle, and it is larger for light atoms and soft crystals.",
+ "target": {
+  "name": "D",
+  "unit": "1",
+  "meaning": "Debye-Waller intensity factor I/I0 = exp(-2M), where 2M = 16*pi^2*s^2*<u_x^2>"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    1,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Theta",
+   "unit": "K",
+   "meaning": "Debye temperature",
+   "range": [
+    150,
+    500
+   ]
+  },
+  {
+   "name": "m",
+   "unit": "kg",
+   "meaning": "mass of the vibrating atom",
+   "range": [
+    4e-26,
+    4e-25
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "s",
+   "unit": "1/m",
+   "meaning": "scattering variable sin(theta)/lambda (half the scattering-vector magnitude divided by 2*pi)",
+   "range": [
+    1000000000.0,
+    6000000000.0
+   ]
+  }
+ ],
+ "constants": [
+  "hbar",
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "exp(-16*pi^2*s^2*(3*hbar^2*T/(m*k_B*Theta^2))*((T/Theta)*integral(t/(exp(t)-1), t, 0, Theta/T) + Theta/(4*T)))"
+ },
+ "limits": [
+  {
+   "name": "high temperature (classical equipartition, linear in T)",
+   "at": {
+    "T": 5000,
+    "Theta": 150,
+    "m": 1e-25,
+    "s": 1000000000.0
+   },
+   "form": "exp(-16*pi^2*s^2*3*hbar^2*T/(m*k_B*Theta^2))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "low temperature (zero-point motion only)",
+   "at": {
+    "T": 1,
+    "Theta": 500,
+    "m": 1e-25,
+    "s": 5000000000.0
+   },
+   "form": "exp(-16*pi^2*s^2*3*hbar^2/(4*m*k_B*Theta))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 300,
+    "Theta": 300,
+    "m": 1e-25,
+    "s": 5000000000.0
+   },
+   "value": 0.721266,
+   "tolerance": 0.0001,
+   "source": "First-order Debye function D_1(1) = (1/x)*integral_0^x t/(e^t-1) dt at x = 1, equal to 0.777505, from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 27.1. It was combined with exact SI hbar and k_B: <u_x^2> = 3*hbar^2*(0.777505 + 0.25)/(m*k_B*Theta) = 8.27662e-23 m^2, 2M = 0.326748."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "High-temperature (linear-in-T) Debye-Waller factor",
+   "expression": "exp(-16*pi**2*s**2*3*hbar**2*T/(m*k_B*Theta**2))",
+   "source": "Standard classical limit of the Debye result; e.g. B. T. M. Willis and A. W. Pryor, Thermal Vibrations in Crystallography (Cambridge University Press, 1975)"
+  },
+  {
+   "name": "Isotropic displacement parameter B from the Debye model",
+   "expression": "8*pi**2*(3*hbar**2*T/(m*k_B*Theta**2))*((T/Theta)*Integral(t/(exp(t)-1), (t, 0, Theta/T)) + Theta/(4*T))",
+   "source": "B = 8*pi^2*<u_x^2> = (6*h^2*T/(m*k_B*Theta^2))*(phi(x) + x/4); International Tables for Crystallography, Vol. C, to trace (section and table number)"
+  },
+  {
+   "name": "Zero-point Debye-Waller factor",
+   "expression": "exp(-16*pi**2*s**2*3*hbar**2/(4*m*k_B*Theta))",
+   "source": "Waller, 1923 (zero-point term); Willis and Pryor, 1975"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first theory",
+   "what": "Debye showed that thermal motion weakens X-ray interference maxima without broadening them, giving the exponential factor. His first result did not include zero-point motion.",
+   "source": "P. Debye, Ann. Phys. (Leipzig) 348 (Ser. 4, vol. 43), 49 (1913)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Waller corrected the factor of 2 in the exponent and derived the Debye-spectrum integral, including the zero-point x/4 term",
+   "source": "I. Waller, Z. Phys. 17, 398 (1923)"
+  },
+  {
+   "stage": "crystallographic standard",
+   "what": "Written as B = 8*pi^2*<u^2> with the tabulated function phi(x) + x/4, and used to extract Debye temperatures from diffraction data",
+   "source": "B. T. M. Willis and A. W. Pryor, Thermal Vibrations in Crystallography (1975)"
+  }
+ ],
+ "links": [
+  {
+   "to": "debye-heat-capacity",
+   "type": "same structure",
+   "note": "Same Debye phonon spectrum and Debye temperature. Here the spectrum is weighted by coth(hbar*omega/2k_BT)/omega instead of the heat-capacity kernel. The Debye temperatures that diffraction and calorimetry give for one material differ in general."
+  },
+  {
+   "to": "bloch-gruneisen",
+   "type": "same structure",
+   "note": "Both are integrals over the Debye phonon spectrum with a Bose-Einstein kernel, cut off at Theta/T and linear in T at high temperature"
+  },
+  {
+   "to": "einstein-solid-heat-capacity",
+   "type": "same structure",
+   "note": "The Einstein (single-frequency) model gives <u_x^2> = hbar/(2*m*omega_E)*coth(hbar*omega_E/(2*k_B*T)), the one-mode analogue of this integral"
+  },
+  {
+   "to": "debye-function-D1",
+   "type": "uses",
+   "note": "phi(x) = D_1(x) = (1/x)*integral_0^x t/(e^t-1) dt, which goes to 1 as x goes to 0 and to pi^2/(6x) as x goes to infinity"
+  }
+ ],
+ "sources": [
+  "P. Debye, Ann. Phys. (Leipzig) 348, 49 (1913)",
+  "I. Waller, Z. Phys. 17, 398 (1923)",
+  "B. T. M. Willis and A. W. Pryor, Thermal Vibrations in Crystallography, Cambridge University Press (1975)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, Ch. 27.1 Debye functions (1964)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "debye-waller-factor",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: high temperature (classical equipartition, linear in T)",
+     "passed": true,
+     "note": "form vs exact 2.12e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: low temperature (zero-point motion only)",
+     "passed": true,
+     "note": "form vs exact 1.26e-06 (allowed 0.001)"
+    },
+    {
+     "check": "published value (First-order Debye function D_1(1) = (1/x)*integral_0^x t/(e^t-1) dt at x = 1, equal to 0.777505, from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 27.1. It was combined with exact SI hbar and k_B: <u_x^2> = 3*hbar^2*(0.777505 + 0.25)/(m*k_B*Theta) = 8.27662e-23 m^2, 2M = 0.326748.)",
+     "passed": true,
+     "note": "exact 0.7212656812 vs published 0.721266 (4.4e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known value is calculated from the spec’s own formula using a tabulated Debye function value; it is not an independently published Debye–Waller factor. The arithmetic appears consistent, but its provenance should be labelled as a derived check rather than a published value.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The International Tables for Crystallography citation says “to trace” and gives no section or table number, so the stated B-factor convention is difficult to verify from the citation as written.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "I. Waller, Z. Phys. 17, 398 (1923); B. T. M. Willis and A. W. Pryor, Thermal Vibrations in Crystallography (Cambridge University Press, 1975)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

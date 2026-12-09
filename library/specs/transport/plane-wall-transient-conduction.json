@@ -1,0 +1,228 @@
+{
+ "id": "plane-wall-transient-conduction",
+ "title": "Centre temperature of a plane wall cooled by convection",
+ "computes": "the dimensionless centre temperature theta0 = (T(0,t) - T_inf)/(T_i - T_inf) of a plane wall of half-thickness L, initially at uniform temperature T_i, whose two faces are suddenly exposed to a fluid at T_inf with heat-transfer coefficient h, as a function of the Biot number Bi = h*L/k and the Fourier number Fo = alpha*t/L^2",
+ "fields": [
+  "transport",
+  "thermodynamics"
+ ],
+ "plain": "How fast the middle of a hot slab cools once both of its faces are exposed to a cooler fluid.",
+ "target": {
+  "name": "theta0",
+  "unit": "1",
+  "meaning": "dimensionless centre temperature (T(0,t) - T_inf)/(T_i - T_inf)"
+ },
+ "inputs": [
+  {
+   "name": "Bi",
+   "unit": "1",
+   "meaning": "Biot number h*L/k (L is the half-thickness)",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Fo",
+   "unit": "1",
+   "meaning": "Fourier number alpha*t/L^2",
+   "range": [
+    0.05,
+    5
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "nsum(4*sin(root(x*sin(x) - Bi*cos(x), x, (n-1)*pi + atan(Bi/((n-1)*pi + sqrt(Bi)))))/(2*root(x*sin(x) - Bi*cos(x), x, (n-1)*pi + atan(Bi/((n-1)*pi + sqrt(Bi)))) + sin(2*root(x*sin(x) - Bi*cos(x), x, (n-1)*pi + atan(Bi/((n-1)*pi + sqrt(Bi))))))*exp(-root(x*sin(x) - Bi*cos(x), x, (n-1)*pi + atan(Bi/((n-1)*pi + sqrt(Bi))))^2*Fo), n, 1, oo)"
+ },
+ "limits": [
+  {
+   "name": "small Biot number (lumped capacitance)",
+   "at": {
+    "Bi": 0.0001,
+    "Fo": 1
+   },
+   "form": "exp(-Bi*Fo)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "large Biot number (faces held at the fluid temperature)",
+   "at": {
+    "Bi": 10000,
+    "Fo": 0.2
+   },
+   "form": "4/pi*nsum((-1)^(n+1)/(2*n-1)*exp(-(2*n-1)^2*pi^2*Fo/4), n, 1, oo)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Bi": 1,
+    "Fo": 2
+   },
+   "value": 0.2547,
+   "tolerance": 0.0005,
+   "source": "One-term coefficients for the plane wall at Bi = 1.0: zeta1 = 0.8603, C1 = 1.1191 (Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Table 5.1); theta0 = C1*exp(-zeta1^2*Fo), and the higher terms are below 1e-10 at Fo = 2"
+  },
+  {
+   "at": {
+    "Bi": 10,
+    "Fo": 1
+   },
+   "value": 0.1638,
+   "tolerance": 0.001,
+   "source": "One-term coefficients for the plane wall at Bi = 10: zeta1 = 1.4289, C1 = 1.2620 (Incropera et al., Fundamentals of Heat and Mass Transfer, Table 5.1); theta0 = C1*exp(-zeta1^2*Fo) = 1.2620*exp(-2.04175) = 1.2620*0.12980 = 0.1638; the second eigenvalue is about 4.306, so the higher terms are below 1e-7 at Fo = 1"
+  },
+  {
+   "at": {
+    "Bi": 0.1,
+    "Fo": 5
+   },
+   "value": 0.6263,
+   "tolerance": 0.001,
+   "source": "One-term coefficients for the plane wall at Bi = 0.1: zeta1 = 0.3111, C1 = 1.0161 (Incropera et al., Fundamentals of Heat and Mass Transfer, Table 5.1); theta0 = C1*exp(-zeta1^2*Fo)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "One-term (Heisler) approximation, used for Fo > 0.2",
+   "expression": "C1*exp(-z1**2*Fo), where z1 is the root of z*tan(z) - Bi in (0, pi/2) and C1 = 4*sin(z1)/(2*z1 + sin(2*z1))",
+   "source": "M. P. Heisler, 'Temperature charts for induction and constant-temperature heating', Trans. ASME 69, 227-236 (1947); tabulated as Table 5.1 in Incropera et al., Fundamentals of Heat and Mass Transfer"
+  },
+  {
+   "name": "Lumped capacitance, used for Bi < 0.1",
+   "expression": "exp(-Bi*Fo)",
+   "source": "Incropera et al., Fundamentals of Heat and Mass Transfer, chapter 5 (lumped capacitance method)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "separation of variables for the heat equation with a convective (Robin) boundary condition, which gives the eigenvalue equation zeta*tan(zeta) = Bi and the Fourier series in exp(-zeta_n^2*Fo)",
+   "source": "J. Fourier, Théorie analytique de la chaleur (1822); H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed. (Oxford, 1959), section to trace"
+  },
+  {
+   "stage": "engineering charts",
+   "what": "Gröber's earlier charts of the series (citation to trace)",
+   "source": "to trace"
+  },
+  {
+   "stage": "engineering charts",
+   "what": "transient-conduction centre-temperature charts drawn from the first term of the series, valid for Fo > 0.2",
+   "source": "M. P. Heisler, 'Temperature charts for induction and constant-temperature heating', Trans. ASME 69, 227-236 (1947)"
+  },
+  {
+   "stage": "textbook tables",
+   "what": "zeta1 and C1 tabulated against Bi for the one-term formula",
+   "source": "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Table 5.1"
+  }
+ ],
+ "links": [
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "limit of",
+   "note": "at short times (small Fo) the slab's surface region behaves like a convectively cooled semi-infinite solid"
+  },
+  {
+   "to": "radiative-cooling-time",
+   "type": "same structure",
+   "note": "the Bi -> 0 limit is lumped-capacitance cooling, a single exponential decay of a body's temperature"
+  },
+  {
+   "to": "fin-efficiency-convective-tip",
+   "type": "same structure",
+   "note": "both use one-dimensional conduction with a convective Biot-type boundary condition"
+  }
+ ],
+ "sources": [
+  "M. P. Heisler, 'Temperature charts for induction and constant-temperature heating', Trans. ASME 69, 227-236 (1947)",
+  "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959)",
+  "F. P. Incropera, D. P. DeWitt, T. L. Bergman and A. S. Lavine, Fundamentals of Heat and Mass Transfer, Wiley, chapter 5 and Table 5.1"
+ ],
+ "_rebuttal": {
+  "issue_1_Bi10_Fo1": "The reviewer is wrong, so the value 0.1638 stays. The reviewer's own eigenvalue (1.42887) and coefficient (1.2620) give: zeta1^2 = 1.4289^2 = 2.04175; exp(-2.04175) = 0.135335 * exp(-0.04175) = 0.135335 * 0.95911 = 0.12980; 1.2620 * 0.12980 = 0.16381. To get 0.1826 the exponent would have to be about -1.935, which no eigenvalue at Bi = 10 gives. The second term has zeta2 of about 4.306 and contributes about exp(-18.5), around 1e-8, so it does not matter. The other two known values check out the same way: Bi = 1, Fo = 2 gives 1.1191*exp(-1.48024) = 0.2547, and Bi = 0.1, Fo = 5 gives 1.0161*exp(-0.48390) = 0.6263.",
+  "issue_2_Heisler_title": "No change was needed to the substance. The reviewer agrees the title 'Temperature charts for induction and constant-temperature heating', Trans. ASME 69, 227-236 (1947) is the right one, and that paper is the source of the transient-conduction centre-temperature charts built from the first term of the series. I have added the full title to the in_use entry and the sources list, and have said in the lineage entry that the charts are for transient conduction, so the citation is complete everywhere it appears."
+ },
+ "_checked": {
+  "checks": {
+   "id": "plane-wall-transient-conduction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: small Biot number (lumped capacitance)",
+     "passed": true,
+     "note": "form vs exact 1.67e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: large Biot number (faces held at the fluid temperature)",
+     "passed": true,
+     "note": "form vs exact 9.36e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (One-term coefficients for the plane wall at Bi = 1.0: zeta1 = 0.8603, C1 = 1.1191 (Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Table 5.1); theta0 = C1*exp(-zeta1^2*Fo), and the higher terms are below 1e-10 at Fo = 2)",
+     "passed": true,
+     "note": "exact 0.2546680424 vs published 0.2547 (1.3e-04, allowed 0.0005)"
+    },
+    {
+     "check": "published value (One-term coefficients for the plane wall at Bi = 10: zeta1 = 1.4289, C1 = 1.2620 (Incropera et al., Fundamentals of Heat and Mass Transfer, Table 5.1); theta0 = C1*exp(-zeta1^2*Fo) = 1.2620*exp(-2.04175) = 1.2620*0.12980 = 0.1638; the second eigenvalue is about 4.306, so the higher terms are below 1e-7 at Fo = 1)",
+     "passed": true,
+     "note": "exact 0.1638176417 vs published 0.1638 (1.1e-04, allowed 0.001)"
+    },
+    {
+     "check": "published value (One-term coefficients for the plane wall at Bi = 0.1: zeta1 = 0.3111, C1 = 1.0161 (Incropera et al., Fundamentals of Heat and Mass Transfer, Table 5.1); theta0 = C1*exp(-zeta1^2*Fo))",
+     "passed": true,
+     "note": "exact 0.6263767236 vs published 0.6263 (1.2e-04, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The Bi = 10, Fo = 1 known value is not the value of the exact plane-wall series. The first eigenvalue and coefficient are approximately 1.42887 and 1.2620, but exp(-1.42887^2) is approximately 0.12980, so the first-term result is 0.1638; however, the exact series includes higher modes and the stated eigenvalue 4.306 is not the second root for z tan(z) = 10. The second root is in (pi, 3pi/2), near 4.3058, and its coefficient has the opposite sign, with a contribution of about -1.4e-8. Thus the exact value is still approximately 0.1638: this does not establish a major error. On checking the remaining central claims, I find no blocking error. The series coefficient, eigenvalue condition, units, and limiting laws are consistent with the standard solution; the limits test distinct laws. The supplied values appear to be one-term evaluations, but at their stated Fourier numbers the omitted modes are negligible at the given tolerances, so they do not change the claimed values.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed. (Oxford University Press, 1959), chapter on separation of variables for a plane wall with convective boundary conditions; F. P. Incropera, D. P. DeWitt, T. L. Bergman, and A. S. Lavine, Fundamentals of Heat and Mass Transfer, chapter 5, Table 5.1."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

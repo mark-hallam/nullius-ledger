@@ -1,0 +1,198 @@
+{
+ "id": "sphere-plane-capacitance",
+ "title": "Capacitance of a conducting sphere above a grounded plane",
+ "computes": "the capacitance of a conducting sphere at a height above a grounded conducting plane, as the exact image-charge series in bispherical coordinates",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "How much charge a metal ball holds per volt when it sits near a grounded metal floor; it rises without bound as the gap closes, which is why an AFM (atomic force microscope) tip feels a strong electrical pull near a surface.",
+ "target": {
+  "name": "C",
+  "unit": "A**2*s**4/(kg*m**2)",
+  "meaning": "capacitance between the sphere and the grounded plane"
+ },
+ "inputs": [
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "sphere radius (for example an AFM tip apex radius)",
+   "range": [
+    1e-08,
+    1e-07
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "gap between the bottom of the sphere and the plane (the centre is at height R + d)",
+   "range": [
+    1e-09,
+    1e-06
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "4*pi*eps0*R*sinh(acosh(1 + d/R))*nsum(1/sinh(n*acosh(1 + d/R)), n, 1, oo)"
+ },
+ "limits": [
+  {
+   "name": "far from the plane (isolated sphere plus first image correction)",
+   "at": {
+    "R": 1e-08,
+    "d": 1e-06
+   },
+   "form": "4*pi*eps0*R*(1 + R/(2*(R + d)))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "near contact (logarithmic divergence)",
+   "at": {
+    "R": 1e-06,
+    "d": 1e-09
+   },
+   "form": "2*pi*eps0*R*(log(2*R/d) + 2*euler_gamma)",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "R": 1,
+    "d": 1000000.0
+   },
+   "value": 1.112650056e-10,
+   "tolerance": 1e-05,
+   "source": "Capacitance of an isolated conducting sphere, C = 4*pi*eps0*R (J. D. Jackson, Classical Electrodynamics, 3rd ed., Wiley 1999); at d = 1e6 R the plane changes it by about 5e-7 relative"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "AFM sphere-plane model (Hudlet and co-authors)",
+   "expression": "2*pi*eps0*R*log(1 + R/d)",
+   "source": "S. Hudlet, M. Saint Jean, C. Guthmann, J. Berger, Eur. Phys. J. B 2, 5 (1998): the force F = pi*eps0*R**2*V**2/(d*(d + R)), integrated to give a capacitance up to a constant"
+  },
+  {
+   "name": "near-contact logarithm",
+   "expression": "2*pi*eps0*R*(log(2*R/d) + 2*euler_gamma)",
+   "source": "small-alpha asymptote of the image series, sum csch(n*alpha) ~ (euler_gamma + log(2) - log(alpha))/alpha with alpha ~ sqrt(2*d/R); a published statement of this form is to trace"
+  },
+  {
+   "name": "isolated sphere",
+   "expression": "4*pi*eps0*R",
+   "source": "J. D. Jackson, Classical Electrodynamics, 3rd ed. (1999)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "method of images",
+   "what": "the image of a point charge in a plane and in a sphere, which gives an infinite sequence of image charges for a sphere near a plane",
+   "source": "W. Thomson (Lord Kelvin), Cambridge and Dublin Math. J. (1848); exact volume and page to trace"
+  },
+  {
+   "stage": "series for a sphere near a plane",
+   "what": "summing the image charges in closed form as a csch series in the bispherical coordinate alpha = acosh(h/R)",
+   "source": "J. C. Maxwell, A Treatise on Electricity and Magnetism (1873), Vol. 1, chapter on electric images; W. R. Smythe, Static and Dynamic Electricity (McGraw-Hill, 1950); exact sections to trace"
+  },
+  {
+   "stage": "use in scanning probe microscopy",
+   "what": "the sphere-plane capacitance and its gap derivative as the model of the electrostatic force on an AFM or Kelvin probe tip",
+   "source": "S. Hudlet et al., Eur. Phys. J. B 2, 5 (1998)"
+  }
+ ],
+ "links": [
+  {
+   "to": "method of images",
+   "type": "built on",
+   "note": "the series is the sum of the image charges q_n proportional to sinh(alpha)/sinh(n*alpha)"
+  },
+  {
+   "to": "sphere-sphere capacitance",
+   "type": "same structure",
+   "note": "two equal spheres give the same kind of csch series in bispherical coordinates"
+  }
+ ],
+ "sources": [
+  "W. R. Smythe, Static and Dynamic Electricity, McGraw-Hill (1950); section to trace",
+  "J. C. Maxwell, A Treatise on Electricity and Magnetism, Clarendon Press (1873); section to trace",
+  "S. Hudlet, M. Saint Jean, C. Guthmann, J. Berger, Eur. Phys. J. B 2, 5 (1998)",
+  "J. D. Jackson, Classical Electrodynamics, 3rd ed., Wiley (1999)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "sphere-plane-capacitance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: far from the plane (isolated sphere plus first image correction)",
+     "passed": true,
+     "note": "form vs exact 2.45e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: near contact (logarithmic divergence)",
+     "passed": true,
+     "note": "form vs exact 3.59e-04 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Capacitance of an isolated conducting sphere, C = 4*pi*eps0*R (J. D. Jackson, Classical Electrodynamics, 3rd ed., Wiley 1999); at d = 1e6 R the plane changes it by about 5e-7 relative)",
+     "passed": true,
+     "note": "exact 1.112650613e-10 vs published 1.112650056e-10 (5.0e-07, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact series and its near-contact constant are correct. The Hudlet expression is an approximate capacitance obtained by integrating the force; the additive constant is unspecified, and the force magnitude uses the negative gap derivative of capacitance. Clarify that convention so the expression is not mistaken for the exact sphere-plane capacitance.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The Kelvin, Maxwell, and Smythe lineage entries give incomplete bibliographic locations, and the near-contact asymptote is explicitly marked as needing a published citation. These gaps do not change the formula but make the sourcing difficult to verify.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "W. R. Smythe, Static and Dynamic Electricity, 3rd ed., McGraw-Hill (1968), sphere-plane capacitance treatment; see also J. D. Jackson, Classical Electrodynamics, 3rd ed., Wiley (1999), for the isolated-sphere capacitance."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

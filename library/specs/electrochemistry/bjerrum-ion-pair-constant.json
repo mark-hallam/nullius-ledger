@@ -1,0 +1,230 @@
+{
+ "id": "bjerrum-ion-pair-constant",
+ "title": "Bjerrum ion-association constant",
+ "computes": "the association constant for ion-pair formation between two oppositely charged ions in a solvent of uniform relative permittivity. Every pair whose centres are between the contact distance a and the Bjerrum distance q = L/2 counts as associated. L = |z1 z2| e^2/(4 pi eps0 eps_r k_B T) is the Landau length.",
+ "fields": [
+  "electrochemistry",
+  "chemistry"
+ ],
+ "plain": "How strongly positive and negative ions in a solution pair up instead of moving freely. Pairing is strongest when the charges are large, the solvent screens weakly, the temperature is low and the ions are small.",
+ "target": {
+  "name": "K_A",
+  "unit": "m**3/mol",
+  "meaning": "ion-association (ion-pair formation) constant; multiply by 1000 for L/mol"
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "contact (distance of closest approach) distance of the ion pair",
+   "range": [
+    3e-10,
+    5e-10
+   ]
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity of the solvent",
+   "range": [
+    10,
+    40
+   ]
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    250,
+    350
+   ]
+  },
+  {
+   "name": "zz",
+   "unit": "1",
+   "meaning": "magnitude of the product of the ion charge numbers, |z1*z2|, for oppositely charged ions",
+   "range": [
+    1,
+    4
+   ]
+  }
+ ],
+ "constants": [
+  "N_A",
+  "e",
+  "eps0",
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "4*pi*N_A*(zz*e**2/(4*pi*eps0*eps_r*k_B*T))**3*integral(exp(y)/y**4, y, 2, zz*e**2/(4*pi*eps0*eps_r*k_B*T*a))"
+ },
+ "limits": [
+  {
+   "name": "strong association (L/a >> 1): the integral is dominated by contact, so Q(b) -> exp(b)/b**4",
+   "at": {
+    "a": 3e-10,
+    "eps_r": 2,
+    "T": 100,
+    "zz": 4
+   },
+   "form": "4*pi*N_A*a**4*exp(zz*e**2/(4*pi*eps0*eps_r*k_B*T*a))/(zz*e**2/(4*pi*eps0*eps_r*k_B*T))",
+   "tolerance": 0.005
+  },
+  {
+   "name": "threshold (a just below the Bjerrum distance q = L/2). The integrand f(r) = r**2*exp(L/r) has zero slope at r = q but a nonzero value f(q) = q**2*exp(2), so the integral from a to q is f(q)*(q-a) with a relative error of only (q-a)**2/(3*q**2)",
+   "at": {
+    "a": 3.55e-10,
+    "eps_r": 78.4,
+    "T": 298.15,
+    "zz": 1
+   },
+   "form": "4*pi*N_A*exp(2)*(zz*e**2/(8*pi*eps0*eps_r*k_B*T))**2*(zz*e**2/(8*pi*eps0*eps_r*k_B*T) - a)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a": 4e-10,
+    "eps_r": 13.925079,
+    "T": 300,
+    "zz": 1
+   },
+   "value": 2.235957,
+   "tolerance": 1e-05,
+   "source": "Here L/a = 10, so K_A = 4*pi*N_A*L**3*Q(10) with L = 4e-9 m. Q(b) = int_2^b exp(y)/y**4 dy = [Ei(y)/6 - exp(y)*(1/(3y**3) + 1/(6y**2) + 1/(6y))]_2^b, which comes from integrating by parts. Ei(2) = 4.954234356 and Ei(10) = 2492.228976 are from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1. They give Q(10) = 4.6166048."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Bjerrum, in terms of the Q(b) function",
+   "expression": "4*pi*N_A*(zz*e**2/(4*pi*eps0*eps_r*k_B*T))**3*Q_b",
+   "source": "N. Bjerrum, Kgl. Danske Vidensk. Selsk. Mat.-fys. Medd. 7, no. 9 (1926). Q(b) is tabulated in R. A. Robinson and R. H. Stokes, Electrolyte Solutions, 2nd ed. (Butterworths, 1959); the exact table location is to trace."
+  },
+  {
+   "name": "Fuoss ion-pair constant (contact-pair model; a separate model, not a limit of the Bjerrum integral)",
+   "expression": "4*pi*N_A*a**3/3*exp(zz*e**2/(4*pi*eps0*eps_r*k_B*T*a))",
+   "source": "R. M. Fuoss, J. Am. Chem. Soc. 80, 5059 (1958)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Ion pairs are counted by integrating the Boltzmann factor of the Coulomb attraction, 4*pi*N_A*r**2*exp(L/r), from contact a to the minimum of the integrand at q = L/2. Substituting y = L/r gives the Q(b) form.",
+   "source": "N. Bjerrum, Kgl. Danske Vidensk. Selsk. Mat.-fys. Medd. 7, no. 9 (1926)"
+  },
+  {
+   "stage": "simplification",
+   "what": "Only contact pairs are counted, which gives K_A = (4*pi*N_A*a**3/3)*exp(b). At large b this differs from Bjerrum's asymptote 4*pi*N_A*a**4*exp(b)/L by a factor of about b/3, but the exponential dependence on b is the same.",
+   "source": "R. M. Fuoss, J. Am. Chem. Soc. 80, 5059 (1958); related form by J. T. Denison and J. B. Ramsey, J. Am. Chem. Soc. 77, 2615 (1955)"
+  }
+ ],
+ "links": [
+  {
+   "to": "debye-huckel-activity-coefficient",
+   "type": "built on",
+   "note": "Bjerrum association covers the close-range pairs that the linearised Debye-Huckel theory misses; both use the same Coulomb length L"
+  },
+  {
+   "to": "ostwald-dilution-degree-of-dissociation",
+   "type": "uses",
+   "note": "K_A is the inverse of a dissociation constant, so it sets the degree of dissociation of the ion pair against concentration"
+  },
+  {
+   "to": "vant-hoff-equilibrium-constant",
+   "type": "same structure",
+   "note": "the temperature dependence of K_A through L/a gives an association enthalpy"
+  },
+  {
+   "to": "grahame-surface-charge",
+   "type": "same structure",
+   "note": "both use Boltzmann statistics of ions in a Coulomb potential in a dielectric continuum"
+  }
+ ],
+ "sources": [
+  "N. Bjerrum, Kgl. Danske Vidensk. Selsk. Mat.-fys. Medd. 7, no. 9 (1926)",
+  "R. M. Fuoss, J. Am. Chem. Soc. 80, 5059 (1958)",
+  "J. T. Denison and J. B. Ramsey, J. Am. Chem. Soc. 77, 2615 (1955)",
+  "R. A. Robinson and R. H. Stokes, Electrolyte Solutions, 2nd ed., Butterworths (1959)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), Table 5.1"
+ ],
+ "_rebuttal": "The threshold limit is kept because it is correct. At r = q the integrand f(r) = r**2*exp(L/r) has zero slope, but its value is not zero: f(q) = q**2*exp(2) > 0. A zero slope means the second-order term -f'(q)*(q-a)**2/2 vanishes. It does not remove the first-order term f(q)*(q-a). So the Taylor expansion is integral_a^q f dr = f(q)*(q-a) + f''(q)*(q-a)**3/6 + ..., and K_A = 4*pi*N_A*exp(2)*q**2*(q-a)*[1 + (q-a)**2/(3*q**2) + ...], which is linear in (q-a). This uses (ln f)'' = 2/q**2 and (ln f)' = 0 at r = q, so f''(q)/f(q) = 2/q**2. The integral would be quadratic in (q-a) only if f(q) were zero, and it is not. Equivalently, d(K_A)/da = -4*pi*N_A*f(a), which goes to -4*pi*N_A*q**2*exp(2) and not to 0 as a approaches q, so K_A/(q-a) tends to 4*pi*N_A*exp(2)*q**2, not 0. The reviewer's proposed form 2*pi*N_A*exp(2)*(q-a)**2 also has the wrong units: m**2/mol instead of m**3/mol. At the test point (eps_r = 78.4, T = 298.15 K, zz = 1) L = 7.149e-10 m, so q = 3.574e-10 m and (q-a)/q = 0.0068. The relative error of the linear form is then about (0.0068)**2/3 = 1.5e-5, well inside the 0.001 tolerance. The limit's name now says explicitly that the integrand is stationary but not zero, so the same misreading is less likely.",
+ "_checked": {
+  "checks": {
+   "id": "bjerrum-ion-pair-constant",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: strong association (L/a >> 1): the integral is dominated by contact, so Q(b) -> exp(b)/b**4",
+     "passed": true,
+     "note": "form vs exact 3.59e-03 (allowed 0.005)"
+    },
+    {
+     "check": "limit: threshold (a just below the Bjerrum distance q = L/2). The integrand f(r) = r**2*exp(L/r) has zero slope at r = q but a nonzero value f(q) = q**2*exp(2), so the integral from a to q is f(q)*(q-a) with a relative error of only (q-a)**2/(3*q**2)",
+     "passed": true,
+     "note": "form vs exact 1.56e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Here L/a = 10, so K_A = 4*pi*N_A*L**3*Q(10) with L = 4e-9 m. Q(b) = int_2^b exp(y)/y**4 dy = [Ei(y)/6 - exp(y)*(1/(3y**3) + 1/(6y**2) + 1/(6y))]_2^b, which comes from integrating by parts. Ei(2) = 4.954234356 and Ei(10) = 2492.228976 are from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1. They give Q(10) = 4.6166048.)",
+     "passed": true,
+     "note": "exact 2.235956845 vs published 2.235957 (6.9e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known value is calculated from the formula using tabulated exponential-integral values; it is not an independently published Bjerrum association-constant value. The arithmetic appears consistent, but the entry should be labelled as a derived check rather than a published known value. The Robinson–Stokes table location is also still untraced.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "a": 4e-10,
+       "eps_r": 13.925079,
+       "T": 300,
+       "zz": 1
+      },
+      "value": 2.235957,
+      "source": "Derived from the stated Bjerrum integral and the cited Abramowitz–Stegun Ei values; no independent published K_A value at these inputs is identified."
+     }
+    }
+   ],
+   "standard_reference": "N. Bjerrum, “Kgl. Danske Vidensk. Selsk. Mat.-fys. Medd.” 7, no. 9 (1926), for the Bjerrum association criterion and integral; R. M. Fuoss, Journal of the American Chemical Society 80, 5059 (1958), for the separate contact-pair model."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

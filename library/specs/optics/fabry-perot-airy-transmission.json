@@ -1,0 +1,177 @@
+{
+ "id": "fabry-perot-airy-transmission",
+ "title": "Fabry–Pérot etalon transmission (Airy function)",
+ "computes": "the transmitted intensity fraction of an ideal, lossless Fabry–Pérot etalon as a function of round-trip phase",
+ "fields": [
+  "optics",
+  "electromagnetism"
+ ],
+ "plain": "The fraction of incident light transmitted through an ideal etalon, including all repeated internal reflections.",
+ "target": {
+  "name": "T",
+  "unit": "1",
+  "meaning": "transmitted intensity fraction"
+ },
+ "inputs": [
+  {
+   "name": "R",
+   "unit": "1",
+   "meaning": "intensity reflectance of each of the two identical mirrors",
+   "range": [
+    0.01,
+    0.99
+   ]
+  },
+  {
+   "name": "delta",
+   "unit": "1",
+   "meaning": "round-trip phase difference in radians",
+   "range": [
+    0,
+    6.283185307179586
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1/(1+4*R/(1-R)^2*sin(delta/2)^2)"
+ },
+ "limits": [
+  {
+   "name": "resonance",
+   "at": {
+    "R": 0.9,
+    "delta": 0
+   },
+   "form": "1",
+   "tolerance": 1e-12
+  },
+  {
+   "name": "antiresonance at high reflectance",
+   "at": {
+    "R": 0.999,
+    "delta": 3.141592653589793
+   },
+   "form": "(1-R)^2/(1+R)^2",
+   "tolerance": 1e-12
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "R": 0.5,
+    "delta": 3.141592653589793
+   },
+   "value": 0.1111111111111111,
+   "tolerance": 1e-12,
+   "source": "Airy transmission formula: at delta=pi, T=(1-R)^2/(1+R)^2; substitution of the tabulated reflectance R=0.5. Source for formula: Hecht, Optics, 5th ed., section on Fabry–Pérot interferometers."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Fabry–Pérot interferometer transmission",
+   "expression": "1/(1+4*R/(1-R)**2*sin(delta/2)**2)",
+   "source": "E. Hecht, Optics, 5th ed., section on Fabry–Pérot interferometers."
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "multiple-reflection summation",
+   "what": "The transmitted field is the coherent sum of successive beams after zero, one, two, and further round trips inside the etalon; squaring its magnitude gives the Airy transmission with coefficient F=4R/(1-R)^2 for identical, lossless mirrors.",
+   "source": "E. Hecht, Optics, 5th ed., section on Fabry–Pérot interferometers."
+  }
+ ],
+ "links": [
+  {
+   "to": "drude-reflectivity",
+   "type": "related",
+   "note": "Mirror reflectance can be supplied by a material optical model; this etalon formula treats reflectance as an input."
+  }
+ ],
+ "sources": [
+  "M. Born and E. Wolf, Principles of Optics, 7th expanded ed., Cambridge University Press, 1999, section 7.6, Fabry–Pérot interferometer.",
+  "E. Hecht, Optics, 5th ed., Pearson, 2017, section on Fabry–Pérot interferometers."
+ ],
+ "_checked": {
+  "checks": {
+   "id": "fabry-perot-airy-transmission",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: resonance",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-12)"
+    },
+    {
+     "check": "limit: antiresonance at high reflectance",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-12)"
+    },
+    {
+     "check": "published value (Airy transmission formula: at delta=pi, T=(1-R)^2/(1+R)^2; substitution of the tabulated reflectance R=0.5. Source for formula: Hecht, Optics, 5th ed., section on Fabry–Pérot interferometers.)",
+     "passed": true,
+     "note": "exact 0.1111111111 vs published 0.1111111111111111 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-opus-5-5)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The published value (R=0.5, delta=pi gives T=1/9) is not taken from an outside table. The spec's own source line says it comes from substituting R=0.5 into the antiresonance form (1-R)^2/(1+R)^2, which is the spec's definition evaluated at that point. The number is correct, since 0.25/2.25 = 1/9, but it is not independent evidence. A better choice is a tabulated or plotted value from Hecht or Born and Wolf, such as T_min for a stated R, or the coefficient of finesse F = 4R/(1-R)^2 checked against a textbook example.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Both limits are the exact formula evaluated at single points (sin(0)=0 at resonance; at delta=pi the expression reduces algebraically to (1-R)^2/(1+R)^2). Neither checks a different, approximate law. The standard asymptotic regime to test is the high-finesse Lorentzian line shape near resonance: T ≈ 1/(1+F*delta^2/4), with F = 4R/(1-R)^2, which gives a full width at half maximum in phase of 2(1-R)/sqrt(R) and a finesse of pi*sqrt(R)/(1-R). Both point limits are correct as stated. The suggested test should pass, so it does not block the spec.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "R": 0.99,
+       "delta": 0.0001
+      },
+      "form": "1/(1+4*R/(1-R)^2*delta^2/4)"
+     }
+    },
+    {
+     "issue": "Scope wording: the formula assumes identical, lossless, non-absorbing mirrors (R + T_mirror = 1) and plane waves. delta should be understood to include any phase shift on reflection (in general delta = 4*pi*n*l*cos(theta)/lambda + 2*phi_r). The 'computes' and 'lineage' text say lossless and identical, which is correct. With absorbing mirrors the peak transmission becomes (T_m/(1-R))^2 < 1, so the resonance limit T=1 holds only in the lossless case already stated.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Airy transmission function for a lossless symmetric Fabry–Pérot etalon: T = 1/(1 + F sin^2(delta/2)), with coefficient of finesse F = 4R/(1-R)^2. T_max = 1 at delta = 2*pi*m, and T_min = (1-R)^2/(1+R)^2 at delta = (2m+1)*pi. Sources: Born and Wolf, Principles of Optics, 7th ed., section 7.6 (multiple-beam interference with a plane-parallel plate; Fabry–Pérot interferometer), and Hecht, Optics, 5th ed., section 9.6 (multiple-beam interference, Fabry–Pérot interferometer). The spec's expression, limits and value all agree with this."
+  },
+  "author": "codex-cli (gpt-6-luna)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

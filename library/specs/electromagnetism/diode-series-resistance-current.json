@@ -1,0 +1,267 @@
+{
+ "id": "diode-series-resistance-current",
+ "title": "Diode current with series resistance (Lambert W)",
+ "computes": "the current through a Shockley diode in series with a resistor, at a given applied voltage. The implicit equation I = I_s*(exp(e*(V - I*R)/(n*k_B*T)) - 1) is solved exactly with the Lambert W function",
+ "fields": [
+  "electromagnetism",
+  "materials",
+  "mathematics"
+ ],
+ "plain": "How much current flows when a voltage is applied across a diode and a resistor in a row. The resistor takes part of the voltage, which cuts the current; the Lambert W function gives the answer exactly, with no trial and error.",
+ "target": {
+  "name": "I",
+  "unit": "A",
+  "meaning": "current through the diode and the resistor (positive in the forward direction)"
+ },
+ "inputs": [
+  {
+   "name": "V",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "voltage applied across the diode and resistor together",
+   "range": [
+    -1,
+    1.5
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "R",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "series resistance",
+   "range": [
+    0.01,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "I_s",
+   "unit": "A",
+   "meaning": "diode saturation current",
+   "range": [
+    1e-14,
+    1e-08
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "diode ideality factor",
+   "range": [
+    1,
+    2
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "junction temperature",
+   "range": [
+    250,
+    400
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [
+  "k_B",
+  "e"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "n*k_B*T/(e*R)*lambertw(I_s*R*e/(n*k_B*T)*exp((V + I_s*R)*e/(n*k_B*T))) - I_s"
+ },
+ "limits": [
+  {
+   "name": "negligible series resistance (ideal Shockley diode)",
+   "at": {
+    "V": 0.5,
+    "R": 1e-06,
+    "I_s": 1e-12,
+    "n": 1,
+    "T": 300
+   },
+   "form": "I_s*(exp(e*V/(n*k_B*T)) - 1)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "deep reverse bias (current saturates at -I_s)",
+   "at": {
+    "V": -1,
+    "R": 100,
+    "I_s": 1e-12,
+    "n": 1,
+    "T": 300
+   },
+   "form": "-I_s",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "large forward voltage (resistor dominates, Ohm's law)",
+   "at": {
+    "V": 10000,
+    "R": 1,
+    "I_s": 1e-12,
+    "n": 1,
+    "T": 300
+   },
+   "form": "V/R",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "V": -0.02585199978644,
+    "R": 25851999786.44,
+    "I_s": 1e-12,
+    "n": 1,
+    "T": 300
+   },
+   "value": -4.328567095902e-13,
+   "tolerance": 1e-06,
+   "source": "At this point I_s*R = k_B*T/e and V = -k_B*T/e, so the Lambert W argument is exactly 1 and I = I_s*(W(1) - 1). W(1) is the omega constant, 0.5671432904097838 (OEIS A030178; Corless, Gonnet, Hare, Jeffrey and Knuth, Adv. Comput. Math. 5, 329 (1996))"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Ideal Shockley diode (series resistance ignored)",
+   "expression": "I_s*(exp(e*V/(n*k_B*T)) - 1)",
+   "source": "W. Shockley, Bell Syst. Tech. J. 28, 435 (1949)"
+  },
+  {
+   "name": "Explicit Lambert W diode current with series resistance",
+   "expression": "n*k_B*T/(e*R)*LambertW(I_s*R*e/(n*k_B*T)*exp((V + I_s*R)*e/(n*k_B*T))) - I_s",
+   "source": "T. C. Banwell and A. Jayakumar, Electron. Lett. 36, 291 (2000)"
+  },
+  {
+   "name": "Lambert W solution with series and shunt resistance (solar-cell and diode parameter extraction)",
+   "expression": "(to trace: form with an added shunt-resistance term)",
+   "source": "A. Ortiz-Conde, F. J. Garcia Sanchez and J. Muci, Solid-State Electron. 44, 1861 (2000); A. Jain and A. Kapoor, Sol. Energy Mater. Sol. Cells 81, 269 (2004)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "ideal diode law",
+   "what": "exponential current-voltage law of the p-n junction",
+   "source": "W. Shockley, Bell Syst. Tech. J. 28, 435 (1949)"
+  },
+  {
+   "stage": "mathematical tool",
+   "what": "the Lambert W function: its properties and how to compute it",
+   "source": "R. M. Corless et al., Adv. Comput. Math. 5, 329 (1996)"
+  },
+  {
+   "stage": "exact closed form",
+   "what": "the implicit diode-plus-resistor equation solved explicitly with Lambert W",
+   "source": "T. C. Banwell and A. Jayakumar, Electron. Lett. 36, 291 (2000)"
+  }
+ ],
+ "links": [
+  {
+   "to": "lambertw",
+   "type": "uses",
+   "note": "the principal branch W_0 solves w*exp(w) = x"
+  },
+  {
+   "to": "butler-volmer-overpotential",
+   "type": "same structure",
+   "note": "both are exponential current-voltage laws reduced by a resistive drop (compare the ohmic correction to Butler-Volmer)"
+  },
+  {
+   "to": "stern-geary-corrosion-current",
+   "type": "same structure",
+   "note": "exponential current-voltage kinetics"
+  }
+ ],
+ "sources": [
+  "W. Shockley, Bell Syst. Tech. J. 28, 435 (1949)",
+  "T. C. Banwell and A. Jayakumar, Electron. Lett. 36, 291 (2000)",
+  "R. M. Corless, G. H. Gonnet, D. E. G. Hare, D. J. Jeffrey and D. E. Knuth, Adv. Comput. Math. 5, 329 (1996)",
+  "A. Ortiz-Conde, F. J. Garcia Sanchez and J. Muci, Solid-State Electron. 44, 1861 (2000)",
+  "A. Jain and A. Kapoor, Sol. Energy Mater. Sol. Cells 81, 269 (2004)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "diode-series-resistance-current",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: negligible series resistance (ideal Shockley diode)",
+     "passed": true,
+     "note": "form vs exact 9.71e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: deep reverse bias (current saturates at -I_s)",
+     "passed": true,
+     "note": "form vs exact 1.59e-17 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: large forward voltage (resistor dominates, Ohm's law)",
+     "passed": true,
+     "note": "form vs exact 9.53e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (At this point I_s*R = k_B*T/e and V = -k_B*T/e, so the Lambert W argument is exactly 1 and I = I_s*(W(1) - 1). W(1) is the omega constant, 0.5671432904097838 (OEIS A030178; Corless, Gonnet, Hare, Jeffrey and Knuth, Adv. Comput. Math. 5, 329 (1996)))",
+     "passed": true,
+     "note": "exact -4.328567096e-13 vs published -4.328567095902e-13 (1.2e-13, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The ideal Shockley law is described as an exact diode law without stating its model assumptions. It is the ideal-diode equation; real devices may also require recombination, shunt leakage, high-level injection, and temperature-dependent parameters. The spec’s equation and Lambert W solution are correct for the stated ideal model.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "V": 0.5,
+       "R": 1,
+       "I_s": 1e-12,
+       "n": 1,
+       "T": 300
+      },
+      "form": "I = I_s*(exp(e*(V - I*R)/(n*k_B*T)) - 1), under the ideal Shockley model"
+     }
+    }
+   ],
+   "standard_reference": "T. C. Banwell and A. Jayakumar, “流?,” Electronics Letters 36, 291 (2000); R. M. Corless et al., “On the Lambert W function,” Advances in Computational Mathematics 5, 329–359 (1996); W. Shockley, “The Theory of p-n Junctions in Semiconductors and p-n Junction Transistors,” Bell System Technical Journal 28, 435–489 (1949)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

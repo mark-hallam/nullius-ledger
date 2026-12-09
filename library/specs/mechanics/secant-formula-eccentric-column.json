@@ -1,0 +1,275 @@
+{
+ "id": "secant-formula-eccentric-column",
+ "title": "Secant formula for an eccentrically loaded column",
+ "computes": "the peak compressive stress in a pin-ended elastic column whose axial load acts at an eccentricity e from the centroid, from the exact solution of the beam-column equation EI y'' + P y = -P e",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How hard the most-squeezed edge of a slender post is pushed when the load sits a little off-centre. The bending grows faster than the load, and without limit as the load nears the buckling load.",
+ "target": {
+  "name": "sigma_max",
+  "unit": "kg/(m*s**2)",
+  "meaning": "peak compressive stress at the concave face, at mid-height"
+ },
+ "inputs": [
+  {
+   "name": "P",
+   "unit": "kg*m/s**2",
+   "meaning": "axial compressive load",
+   "range": [
+    1000,
+    15000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "A",
+   "unit": "m**2",
+   "meaning": "cross-sectional area",
+   "range": [
+    0.002,
+    0.01
+   ]
+  },
+  {
+   "name": "E_m",
+   "unit": "kg/(m*s**2)",
+   "meaning": "Young's modulus",
+   "range": [
+    150000000000.0,
+    210000000000.0
+   ]
+  },
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "radius of gyration of the section in the bending plane, sqrt(I/A)",
+   "range": [
+    0.02,
+    0.05
+   ]
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "effective length (pin-ended column length)",
+   "range": [
+    1,
+    8
+   ]
+  },
+  {
+   "name": "e",
+   "unit": "m",
+   "meaning": "eccentricity of the load from the centroidal axis",
+   "range": [
+    1e-05,
+    0.05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c",
+   "unit": "m",
+   "meaning": "distance from the centroid to the extreme compressive fibre",
+   "range": [
+    0.05,
+    0.15
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "P/A*(1 + e*c/r**2/cos(L/(2*r)*sqrt(P/(E_m*A))))"
+ },
+ "limits": [
+  {
+   "name": "small load (sec -> 1): direct plus bending stress, P/A + M c/I with M = P e",
+   "at": {
+    "P": 1000,
+    "A": 0.01,
+    "E_m": 210000000000.0,
+    "r": 0.05,
+    "L": 1,
+    "e": 0.05,
+    "c": 0.15
+   },
+   "form": "P/A*(1 + e*c/r**2)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "vanishing eccentricity: uniform axial stress",
+   "at": {
+    "P": 10000,
+    "A": 0.005,
+    "E_m": 200000000000.0,
+    "r": 0.04,
+    "L": 4,
+    "e": 1e-05,
+    "c": 0.05
+   },
+   "form": "P/A",
+   "tolerance": 0.002
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "P": 10000,
+    "A": 0.005,
+    "E_m": 200000000000.0,
+    "r": 0.04,
+    "L": 4,
+    "e": 0.01,
+    "c": 0.08
+   },
+   "value": 3012631.5,
+   "tolerance": 1e-05,
+   "source": "to trace: computed from the secant formula itself (P/A = 2.0e6 Pa, e c/r^2 = 0.5, argument (L/2r) sqrt(P/(E_m A)) = 0.15811388, sec = 1.0126316), not taken from a table. It is a self-consistency check only, and must be replaced by, or checked against, a worked example in Gere & Goodno, Mechanics of Materials (secant-formula section), before it counts as an outside anchor."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "combined axial and bending stress (first-order, ignores the extra moment from deflection)",
+   "expression": "P/A + P*e*c/(A*r**2)",
+   "source": "standard mechanics-of-materials texts, e.g. Gere & Goodno, Mechanics of Materials"
+  },
+  {
+   "name": "moment-amplification approximation",
+   "expression": "P/A + P*e*c/(A*r**2)/(1 - P/(pi**2*E_m*A*r**2/L**2))",
+   "source": "Timoshenko & Gere, Theory of Elastic Stability (amplification factor 1/(1 - P/P_cr)); used in design-code beam-column checks such as AISC 360 (B1 factor). Exact form in each code: to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "solving the beam-column equation EI y'' + P y = -P e for a pin-ended column gives a mid-height deflection of e(sec(kL/2) - 1) with k = sqrt(P/EI), so the peak moment is P e sec(kL/2)",
+   "source": "Timoshenko & Gere, Theory of Elastic Stability, 2nd ed., McGraw-Hill, 1961 (beam-columns chapter)"
+  },
+  {
+   "stage": "origin",
+   "what": "the eccentric-column (secant) result is usually credited to 19th-century work on columns (Young; later Rankine and others)",
+   "source": "to trace"
+  },
+  {
+   "stage": "design use",
+   "what": "design codes replaced it with Euler buckling plus interaction and amplification formulas",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "euler-elastica-postbuckling",
+   "type": "same structure",
+   "note": "the same buckling eigenvalue sets the singularity: sec diverges when P reaches the Euler load pi^2 E_m A r^2 / L^2"
+  },
+  {
+   "to": "elastica-cantilever-large-deflection",
+   "type": "same structure",
+   "note": "both are exact solutions for slender elastic members under end loads. The elastica is geometrically nonlinear, while the secant formula uses the linearised curvature"
+  },
+  {
+   "to": "winkler-curved-beam-stress",
+   "type": "same structure",
+   "note": "both give the exact peak stress where P/A + Mc/I is the simple approximation"
+  }
+ ],
+ "sources": [
+  "S. P. Timoshenko and J. M. Gere, Theory of Elastic Stability, 2nd ed., McGraw-Hill, 1961",
+  "J. M. Gere and B. J. Goodno, Mechanics of Materials, Cengage (secant formula for eccentrically loaded columns)"
+ ],
+ "_rebuttal": "The review did not run: the reviewer's command-line tool hit its usage limit, so the reply holds no finding about this spec. Its cut-off text names two kinds of problem, and I checked the spec for both. (1) A value worked out from the spec's own formula instead of taken from an outside table: the only known value is like that, and it already said so and was marked 'to trace'. I recomputed it to more digits (3012631.5, which was 3012632 before rounding; the difference is 1.7e-7, well inside the tolerance) and added the working. It is still labelled a self-consistency check, not an outside anchor. (2) A limit that does not test a different law: both limits do. The small-load limit tests first-order combined stress, P/A + Mc/I. At those inputs sec - 1 is about 2.4e-5, so the gap is about 1.8e-5, inside the 1e-4 tolerance. The zero-eccentricity limit tests uniform stress P/A. There e c/r^2 sec is about 3.2e-4, inside 0.002. Nothing else changed. The spec still needs a real review from a second AI maker once that tool's usage limit resets.",
+ "_checked": {
+  "checks": {
+   "id": "secant-formula-eccentric-column",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: small load (sec -> 1): direct plus bending stress, P/A + M c/I with M = P e",
+     "passed": true,
+     "note": "form vs exact 1.79e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: vanishing eccentricity: uniform axial stress",
+     "passed": true,
+     "note": "form vs exact 3.16e-04 (allowed 0.002)"
+    },
+    {
+     "check": "published value (to trace: computed from the secant formula itself (P/A = 2.0e6 Pa, e c/r^2 = 0.5, argument (L/2r) sqrt(P/(E_m A)) = 0.15811388, sec = 1.0126316), not taken from a table. It is a self-consistency check only, and must be replaced by, or checked against, a worked example in Gere & Goodno, Mechanics of Materials (secant-formula section), before it counts as an outside anchor.)",
+     "passed": true,
+     "note": "exact 3012631.546 vs published 3012631.5 (1.5e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only known value is computed from this expression (P/A=2e6, ec/r^2=0.5, sec(sqrt(0.025))=1.01263155), not taken from an outside table or worked example. The spec says so. The number itself is the standard pin-ended result, so this does not impeach the definition.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "P": 10000,
+       "A": 0.005,
+       "E_m": 200000000000.0,
+       "r": 0.04,
+       "L": 4,
+       "e": 0.01,
+       "c": 0.08
+      },
+      "value": 3012631.55,
+      "source": "Timoshenko & Gere, Theory of Elastic Stability, beam-columns: EI y''+P y=-P e, y(0)=y(L)=0 gives M_max=P e sec(k L/2), k=sqrt(P/EI), so sigma_max=(P/A)[1+(e c/r^2) sec((L/(2 r)) sqrt(P/(E A)))]. Arithmetic: (L/(2 r)) sqrt(P/(E A))=sqrt(0.025), sec=1.0126315457, (P/A)(1+0.5*sec)=3012631.55 Pa. The spec already lists 3012631.5 within its tolerance."
+     }
+    }
+   ],
+   "standard_reference": "S. P. Timoshenko and J. M. Gere, Theory of Elastic Stability, 2nd ed., McGraw-Hill, 1961, beam-columns: for a pin-ended elastic column, mid-height deflection e(sec(kL/2)-1), k=sqrt(P/EI), peak moment P e sec(kL/2), and sigma_max=(P/A)[1+(e c/r^2) sec((L/(2 r)) sqrt(P/(E A)))], singular at the Euler load pi^2 E I/L^2. Same expression in Gere & Goodno, Mechanics of Materials (secant formula). Both cited books are real; Rankine's column formula is a different empirical interaction, not this result."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

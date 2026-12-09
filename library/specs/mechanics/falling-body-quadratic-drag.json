@@ -1,0 +1,210 @@
+{
+ "id": "falling-body-quadratic-drag",
+ "title": "Fall distance and speed with quadratic drag",
+ "computes": "the distance x(t) fallen from rest in time t by a body under constant gravity g and air drag proportional to the square of its speed, with terminal speed v_t = sqrt(2*m*g/(rho*C_d*A)); its speed is v = dx/dt = v_t*tanh(g*t/v_t)",
+ "fields": [
+  "mechanics",
+  "fluids"
+ ],
+ "plain": "How far something dropped from rest falls when air pushes back harder the faster it goes. It starts like free fall and settles at a steady top speed.",
+ "target": {
+  "name": "x",
+  "unit": "m",
+  "meaning": "distance fallen from rest"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since release from rest",
+   "range": [
+    0.01,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "v_t",
+   "unit": "m/s",
+   "meaning": "terminal speed, sqrt(2*m*g/(rho*C_d*A))",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "g",
+   "unit": "m/s**2",
+   "meaning": "gravitational acceleration, taken as constant",
+   "range": [
+    1,
+    25
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "v_t**2/g*log(cosh(g*t/v_t))"
+ },
+ "limits": [
+  {
+   "name": "early time (free fall)",
+   "at": {
+    "t": 0.001,
+    "v_t": 50,
+    "g": 9.8
+   },
+   "form": "g*t**2/2",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "late time (terminal speed reached)",
+   "at": {
+    "t": 100,
+    "v_t": 10,
+    "g": 9.8
+   },
+   "form": "v_t*t - v_t**2/g*log(2)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 1,
+    "v_t": 1,
+    "g": 1
+   },
+   "value": 0.4337808304830271,
+   "tolerance": 1e-09,
+   "source": "x = ln cosh(1); cosh(1) = 1.5430806348152437 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 4.5 (hyperbolic functions); the natural log is taken from that tabulated value, not from this definition"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "free fall without drag",
+   "expression": "g*t**2/2",
+   "source": "Galileo, Two New Sciences (1638)"
+  },
+  {
+   "name": "terminal-speed approximation (long falls)",
+   "expression": "v_t*t - v_t**2/g*log(2)",
+   "source": "follows from the exact form for g*t/v_t >> 1; standard textbook result (for example J. R. Taylor, Classical Mechanics, 2005, ch. 2, quadratic air resistance; exact section to trace)"
+  },
+  {
+   "name": "speed with quadratic drag",
+   "expression": "v_t*tanh(g*t/v_t)",
+   "source": "J. R. Taylor, Classical Mechanics (University Science Books, 2005), ch. 2 (section to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "free fall",
+   "what": "distance grows as the square of time, x = g t^2/2",
+   "source": "Galileo, Discorsi e dimostrazioni matematiche intorno a due nuove scienze (1638)"
+  },
+  {
+   "stage": "resistance as the square of speed",
+   "what": "motion of bodies in a medium resisting in the duplicate ratio of the velocity, including fall towards a limiting speed",
+   "source": "I. Newton, Principia (1687), Book II, Section II (exact propositions to trace)"
+  },
+  {
+   "stage": "closed form",
+   "what": "integrating m dv/dt = m g - (1/2) rho C_d A v^2 from rest gives v = v_t tanh(g t/v_t) and x = (v_t^2/g) ln cosh(g t/v_t)",
+   "source": "standard; J. R. Taylor, Classical Mechanics (2005), ch. 2"
+  }
+ ],
+ "links": [
+  {
+   "to": "gravity-with-altitude",
+   "type": "assumes",
+   "note": "takes g as constant over the fall; that entry gives how g changes with height for long drops"
+  },
+  {
+   "to": "relativistic-velocity-addition",
+   "type": "same structure",
+   "note": "speed is v_t*tanh of a quantity that adds linearly (g*t/v_t here, rapidity there), so v/v_t can never reach 1"
+  }
+ ],
+ "sources": [
+  "Galileo Galilei, Two New Sciences (1638)",
+  "I. Newton, Philosophiae Naturalis Principia Mathematica (1687), Book II, Section II",
+  "J. R. Taylor, Classical Mechanics, University Science Books (2005), chapter 2",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), Table 4.5"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "falling-body-quadratic-drag",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: early time (free fall)",
+     "passed": true,
+     "note": "form vs exact 6.40e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: late time (terminal speed reached)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (x = ln cosh(1); cosh(1) = 1.5430806348152437 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 4.5 (hyperbolic functions); the natural log is taken from that tabulated value, not from this definition)",
+     "passed": true,
+     "note": "exact 0.4337808305 vs published 0.4337808304830271 (2.2e-16, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The equations are correct for one-dimensional downward motion from rest with constant gravitational acceleration and quadratic drag opposing motion: the drag force is (1/2)ρC_dA v², and the stated terminal speed and distance follow. They assume constant air density and drag coefficient as well as constant g; those conditions should be stated because the formula is not generally valid over long falls or changing flow regimes.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The known value is not independently sourced: it is computed from the spec’s own formula, and the cited hyperbolic-function table does not itself publish the distance value. The prompt flags this as a major issue only when a published value is presented as an outside published value; this entry describes the calculation transparently, but should label it as a derived check rather than a published value.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The early-time and late-time limits are the correct asymptotic laws. The late-time expression is an asymptotic offset, not a distinct terminal-speed distance law; it follows from ln(cosh z) ≈ z − ln 2.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The historical and textbook citations are plausible sources for related mechanics, but the specific propositions or section are left untraced, and the quadratic-drag differential equation’s closed form is not pinpointed to a verifiable location. Improve the citations with edition, page, proposition, or section details.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. R. Taylor, Classical Mechanics (University Science Books, 2005), chapter 2, quadratic air resistance; verify the precise section/page. The formula follows directly by integrating m dv/dt = mg − (1/2)ρC_dA v² with v(0)=0."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

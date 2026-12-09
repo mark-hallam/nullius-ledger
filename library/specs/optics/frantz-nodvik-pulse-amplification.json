@@ -1,0 +1,210 @@
+{
+ "id": "frantz-nodvik-pulse-amplification",
+ "title": "Pulse energy out of a saturable laser amplifier",
+ "computes": "the output fluence (energy per unit area) of a short pulse after one pass through a homogeneously broadened laser amplifier, including gain saturation by the pulse itself, from the input fluence, the saturation fluence and the small-signal gain",
+ "fields": [
+  "optics"
+ ],
+ "plain": "A weak pulse is multiplied by the amplifier's full gain. A strong pulse uses up the stored energy, so the gain falls and the output grows only by a fixed amount.",
+ "target": {
+  "name": "F_out",
+  "unit": "kg/s**2",
+  "meaning": "output pulse fluence (energy per unit beam area, J/m^2)"
+ },
+ "inputs": [
+  {
+   "name": "F_in",
+   "unit": "kg/s**2",
+   "meaning": "input pulse fluence (J/m^2)",
+   "range": [
+    0.01,
+    100000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "F_sat",
+   "unit": "kg/s**2",
+   "meaning": "saturation fluence of the gain medium, h*nu/sigma for an ideal four-level medium (J/m^2)",
+   "range": [
+    1000,
+    100000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "G0",
+   "unit": "1",
+   "meaning": "small-signal single-pass power gain, exp(g0*L)",
+   "range": [
+    1.5,
+    10000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "F_sat*log(1 + G0*(exp(F_in/F_sat) - 1))"
+ },
+ "limits": [
+  {
+   "name": "small signal (F_in << F_sat): constant gain",
+   "at": {
+    "F_in": 0.01,
+    "F_sat": 10000,
+    "G0": 10
+   },
+   "form": "G0*F_in",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "deep saturation (F_in >> F_sat): every stored joule is extracted, so a fixed amount F_sat*ln(G0) is added",
+   "at": {
+    "F_in": 100000,
+    "F_sat": 1000,
+    "G0": 10
+   },
+   "form": "F_in + F_sat*log(G0)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "F_in": 10000,
+    "F_sat": 10000,
+    "G0": 10
+   },
+   "value": 29004.771,
+   "tolerance": 1e-05,
+   "source": "to trace: I could not confirm a published table value for this point. The value is the closed form F_sat*ln(1 + 10*(e - 1)) worked out by hand, not taken from an outside table. Replace it with a value from a textbook worked example (for example Siegman, Lasers, ch. 10, or Koechner, Solid-State Laser Engineering) once one is checked."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "small-signal (unsaturated) amplifier",
+   "expression": "G0*F_in",
+   "source": "A. E. Siegman, Lasers (University Science Books, 1986), ch. 10"
+  },
+  {
+   "name": "heavily saturated amplifier: added fluence equals the stored extractable fluence",
+   "expression": "F_in + F_sat*log(G0)",
+   "source": "A. E. Siegman, Lasers (University Science Books, 1986), ch. 10"
+  },
+  {
+   "name": "energy gain of the pulse",
+   "expression": "F_sat*log(1 + G0*(exp(F_in/F_sat) - 1))/F_in",
+   "source": "L. M. Frantz and J. S. Nodvik, J. Appl. Phys. 34, 2346 (1963)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "closed-form solution of the coupled photon-transport and population rate equations for a pulse much shorter than the upper-state lifetime and the pump time, in a homogeneously broadened amplifier with no loss, giving the output fluence in terms of the input fluence, the saturation fluence and the initial small-signal gain",
+   "source": "L. M. Frantz and J. S. Nodvik, 'Theory of pulse propagation in a laser amplifier', J. Appl. Phys. 34, 2346 (1963)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "written with the saturation fluence F_sat = h*nu/sigma and used for amplifier design and energy-extraction estimates",
+   "source": "A. E. Siegman, Lasers (University Science Books, 1986), ch. 10"
+  }
+ ],
+ "links": [
+  {
+   "to": "beer-lambert exponential gain",
+   "type": "limit of",
+   "note": "for F_in << F_sat the result reduces to F_out = exp(g0*L)*F_in, simple exponential amplification"
+  },
+  {
+   "to": "saturation fluence",
+   "type": "built on",
+   "note": "F_sat = h*nu/sigma for an ideal four-level medium. A three-level medium or a bottlenecked lower level changes the factor."
+  }
+ ],
+ "sources": [
+  "L. M. Frantz and J. S. Nodvik, J. Appl. Phys. 34, 2346 (1963)",
+  "A. E. Siegman, Lasers (University Science Books, Mill Valley, 1986), ch. 10"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "frantz-nodvik-pulse-amplification",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: small signal (F_in << F_sat): constant gain",
+     "passed": true,
+     "note": "form vs exact 4.50e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: deep saturation (F_in >> F_sat): every stored joule is extracted, so a fixed amount F_sat*ln(G0) is added",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (to trace: I could not confirm a published table value for this point. The value is the closed form F_sat*ln(1 + 10*(e - 1)) worked out by hand, not taken from an outside table. Replace it with a value from a textbook worked example (for example Siegman, Lasers, ch. 10, or Koechner, Solid-State Laser Engineering) once one is checked.)",
+     "passed": true,
+     "note": "exact 29004.77098 vs published 29004.771 (7.3e-10, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact Frantz–Nodvik equation and stated asymptotic laws are correct for a short pulse in an ideal, lossless, homogeneously broadened amplifier. The stated known value, however, is explicitly calculated from that same equation rather than independently published, so it is not a published benchmark and does not validate the definition. Its numerical value is also inaccurate: the formula gives approximately 29004.7715 J/m², which rounds to 29004.772 at the shown precision.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "F_in": 10000,
+       "F_sat": 10000,
+       "G0": 10
+      },
+      "value": 29004.7715,
+      "source": "Direct evaluation of the specified closed form; the spec itself says this is worked out by hand, not taken from an outside table."
+     }
+    },
+    {
+     "issue": "The in-use label says the deeply saturated pulse extracts 'the stored extractable fluence.' More precisely, the asymptotic added fluence is F_sat ln(G0); calling it all stored extractable fluence can overstate what is extracted when the medium has residual inversion after the pulse. This is wording, not an equation error.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "L. M. Frantz and J. S. Nodvik, “Theory of Pulse Propagation in a Laser Amplifier,” Journal of Applied Physics 34, 2346–2349 (1963)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

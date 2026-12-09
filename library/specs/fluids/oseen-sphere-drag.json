@@ -1,0 +1,165 @@
+{
+ "id": "oseen-sphere-drag",
+ "title": "Oseen-corrected drag on a sphere",
+ "computes": "the drag coefficient of a sphere in steady flow at small Reynolds number, using the first Oseen correction to Stokes flow",
+ "fields": [
+  "fluids",
+  "mechanics"
+ ],
+ "plain": "How fluid drag on a slowly moving sphere departs from Stokes' law as flow inertia begins to matter.",
+ "target": {
+  "name": "Cd",
+  "unit": "1",
+  "meaning": "sphere drag coefficient"
+ },
+ "inputs": [
+  {
+   "name": "Re",
+   "unit": "1",
+   "meaning": "Reynolds number based on sphere diameter",
+   "range": [
+    0.001,
+    0.1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "24/Re*(1+3*Re/16)"
+ },
+ "limits": [
+  {
+   "name": "Stokes limit",
+   "at": {
+    "Re": 0.001
+   },
+   "form": "24/Re",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Re": 0.1
+   },
+   "value": 244.5,
+   "tolerance": 1e-12,
+   "source": "to trace: this value follows by evaluating the Oseen expression; an independent published tabulation at this point has not been identified"
+  }
+ ],
+ "in_use": [],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "First Oseen correction to the Stokes solution for steady flow past a sphere; the stated expression is a small-Reynolds-number asymptotic approximation, not an exact solution at arbitrary Reynolds number.",
+   "source": "C. W. Oseen, 1910; exact bibliographic details and the original expression to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "linear-drag-projectile-range",
+   "type": "related",
+   "note": "Both concern drag; this formula gives sphere drag coefficient in the low-Reynolds-number regime."
+  }
+ ],
+ "sources": [
+  "C. W. Oseen, 1910, work on the motion of a sphere in a viscous fluid; bibliographic details to trace."
+ ],
+ "_checked": {
+  "checks": {
+   "id": "oseen-sphere-drag",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "1 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: Stokes limit",
+     "passed": true,
+     "note": "form vs exact 1.87e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (to trace: this value follows by evaluating the Oseen expression; an independent published tabulation at this point has not been identified)",
+     "passed": true,
+     "note": "exact 244.5 vs published 244.5 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-opus-5-5)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The published value at Re = 0.1 (244.5) comes from evaluating the spec's own expression, as the spec admits ('to trace'). So it does not check the formula against anything outside it. The number itself is right: with Re based on diameter, 24/0.1 × (1 + 3×0.1/16) = 240 × 1.01875 = 244.5. The source should be an outside derivation. The usual reference for the Oseen drag F = 6πμaU(1 + 3Re_a/8) is Happel & Brenner. Converting from radius-based Re_a to diameter-based Re (Re = 2Re_a) gives Cd = 24/Re × (1 + 3Re/16). The same leading terms appear in Proudman & Pearson's matched-asymptotic expansion.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "Re": 0.1
+      },
+      "value": 244.5,
+      "source": "Happel & Brenner, Low Reynolds Number Hydrodynamics (Prentice-Hall 1965 / Noordhoff), Oseen drag F = 6πμaU(1+3Re_a/8). With Re = 2Re_a (diameter) this gives Cd = (24/Re)(1+3Re/16) = 244.5 at Re = 0.1. Proudman & Pearson, J. Fluid Mech. 2, 237 (1957) give the same first two terms."
+     }
+    },
+    {
+     "issue": "The sources and lineage say the bibliographic details are still 'to trace'. The original is C. W. Oseen, 'Über die Stokes'sche Formel und über eine verwandte Aufgabe in der Hydrodynamik', Arkiv för Matematik, Astronomi och Fysik 6, no. 29 (1910). Lamb, Phil. Mag. 21, 112 (1911) gave a simplified derivation. Happel & Brenner (1965) and Proudman & Pearson (1957) should be added as references.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The spec should say that the Reynolds number is based on diameter (Re = ρUd/μ), because the coefficient 3/16 depends on it. With a radius-based Re the factor would be 3/8. The spec should also note that the next term is (9/160)Re² ln(Re/2) (Proudman & Pearson 1957), so the formula is reliable only for Re well below 1. The chosen range of 0.001 to 0.1 is appropriate.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The Stokes limit at Re = 0.001 is a genuine test of a different law (24/Re). At that point the relative deviation is 3×0.001/16 ≈ 1.9e-4, inside the 1e-3 tolerance. It would be clearer to state the limit as Re → 0 with a relative tolerance.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Oseen drag on a sphere: F = 6πμaU(1 + 3Re_a/8), so Cd = (24/Re)(1 + 3Re/16) with Re = ρUd/μ. Sources: C. W. Oseen, Ark. Mat. Astron. Fys. 6(29) (1910); H. Lamb, Phil. Mag. 21, 112 (1911); I. Proudman & J. R. A. Pearson, J. Fluid Mech. 2, 237 (1957), next term (9/160)Re² ln(Re/2); J. Happel & H. Brenner, Low Reynolds Number Hydrodynamics (1965)."
+  },
+  "author": "codex-cli (gpt-6-luna)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The published value at Re = 0.1 (244.5) comes from evaluating the spec's own expression, as the spec admits ('to trace'). So it does not check the formula against anything outside it. The number itself is right: with Re based on diameter, 24/0.1 × (1 + 3×0.1/16) = 240 × 1.01875 = 244.5. The source should be an outside derivation. The usual reference for the Oseen drag F = 6πμaU(1 + 3Re_a/8) is Happel & Brenner. Converting from radius-based Re_a to diameter-based Re (Re = 2Re_a) gives Cd = 24/Re × (1 + 3Re/16). The same leading terms appear in Proudman & Pearson's matched-asymptotic expansion.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "Re": 0.1
+      },
+      "value": 244.5,
+      "source": "Happel & Brenner, Low Reynolds Number Hydrodynamics (Prentice-Hall 1965 / Noordhoff), Oseen drag F = 6πμaU(1+3Re_a/8). With Re = 2Re_a (diameter) this gives Cd = (24/Re)(1+3Re/16) = 244.5 at Re = 0.1. Proudman & Pearson, J. Fluid Mech. 2, 237 (1957) give the same first two terms."
+     },
+     "outcome": "refuted",
+     "spec_gives": "244.5",
+     "relative_difference": 0.0
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

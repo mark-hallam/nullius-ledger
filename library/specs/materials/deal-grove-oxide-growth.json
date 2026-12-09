@@ -1,0 +1,227 @@
+{
+ "id": "deal-grove-oxide-growth",
+ "title": "Deal-Grove silicon oxide thickness",
+ "computes": "the thickness of thermal silicon dioxide grown on silicon after an oxidation time t, from the linear-parabolic rate law x^2 + A*x = B*(t + tau) solved as a quadratic",
+ "fields": [
+  "materials",
+  "chemistry"
+ ],
+ "plain": "How thick the glass-like oxide layer on a silicon wafer grows in a hot furnace. Growth is fast and steady at first. It then slows to a square-root-of-time crawl, because oxygen has to diffuse through the oxide that has already formed.",
+ "target": {
+  "name": "x",
+  "unit": "m",
+  "meaning": "oxide thickness"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "oxidation time",
+   "range": [
+    60,
+    1000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "A",
+   "unit": "m",
+   "meaning": "linear-parabolic constant A = 2*D_eff*(1/k_s + 1/h); B/A is the linear rate constant",
+   "range": [
+    1e-08,
+    1e-06
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "B",
+   "unit": "m**2/s",
+   "meaning": "parabolic rate constant B = 2*D_eff*C_star/N_1",
+   "range": [
+    1e-18,
+    1e-15
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau",
+   "unit": "s",
+   "meaning": "time shift for the initial oxide x_i, tau = (x_i^2 + A*x_i)/B",
+   "range": [
+    0,
+    3600
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "A/2*(sqrt(1 + 4*B*(t + tau)/A**2) - 1)"
+ },
+ "limits": [
+  {
+   "name": "long times, parabolic (diffusion-limited) growth",
+   "at": {
+    "t": 100000000,
+    "A": 1e-08,
+    "B": 1e-15,
+    "tau": 0
+   },
+   "form": "sqrt(B*(t + tau))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "short times, linear (reaction-limited) growth",
+   "at": {
+    "t": 1,
+    "A": 1e-06,
+    "B": 1e-18,
+    "tau": 0
+   },
+   "form": "B/A*(t + tau)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 0,
+    "A": 1.65e-07,
+    "B": 3.25e-18,
+    "tau": 1332
+   },
+   "value": 2.3e-08,
+   "tolerance": 0.05,
+   "source": "Deal and Grove, J. Appl. Phys. 36, 3770 (1965): for dry O2 the rapid initial regime is represented by x_i of about 230 Angstrom; Table I coefficients for dry O2 at 1000 C: A = 0.165 um, B = 0.0117 um^2/h, tau = 0.37 h (here in SI units). The coefficients and x_i are quoted from memory: to trace against the original table."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Deal-Grove linear-parabolic law, closed form",
+   "expression": "A/2*(sqrt(1 + (t + tau)/(A**2/(4*B))) - 1)",
+   "source": "Deal and Grove, J. Appl. Phys. 36, 3770 (1965)"
+  },
+  {
+   "name": "Arrhenius temperature dependence of the rate constants",
+   "expression": "B = C_1*exp(-E_1/(k_B*T)); B/A = C_2*exp(-E_2/(k_B*T))",
+   "source": "Deal and Grove (1965); standard process-modelling texts such as Plummer, Deal and Griffin, Silicon VLSI Technology (Prentice Hall, 2000)"
+  },
+  {
+   "name": "Massoud thin-oxide correction for dry oxidation",
+   "expression": "dx/dt = B/(2*x + A) + C*exp(-x/L)",
+   "source": "Massoud, Plummer and Irene, J. Electrochem. Soc. 132, 2685 (1985)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "parabolic law",
+   "what": "Growth of a protective scale limited by diffusion through it, x^2 proportional to t",
+   "source": "Tammann (1920); Wagner, Z. Phys. Chem. B21, 25 (1933)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Steady-state balance of gas transfer, diffusion through the oxide and the interface reaction gives dx/dt = B/(2x + A), which integrates to x^2 + A*x = B*(t + tau)",
+   "source": "Deal and Grove, J. Appl. Phys. 36, 3770 (1965)"
+  },
+  {
+   "stage": "refinement",
+   "what": "Extra thin-regime term for dry oxide below about 25 nm",
+   "source": "Massoud, Plummer and Irene, J. Electrochem. Soc. 132, 2685 (1985)"
+  }
+ ],
+ "links": [
+  {
+   "to": "fick-diffusion",
+   "type": "built on",
+   "note": "steady-state Fickian flux of oxidant through the oxide, F = D_eff*(C_0 - C_i)/x"
+  },
+  {
+   "to": "eyring-transition-state-rate",
+   "type": "uses",
+   "note": "the interface rate constant k_s, so B/A, is thermally activated"
+  },
+  {
+   "to": "chapman-enskog-gas-diffusivity",
+   "type": "same structure",
+   "note": "the gas-phase mass-transfer coefficient h is set by gas diffusion, although Deal-Grove treat h as large"
+  }
+ ],
+ "sources": [
+  "B. E. Deal and A. S. Grove, General relationship for the thermal oxidation of silicon, J. Appl. Phys. 36, 3770 (1965)",
+  "H. Z. Massoud, J. D. Plummer and E. A. Irene, J. Electrochem. Soc. 132, 2685 (1985)",
+  "J. D. Plummer, M. D. Deal and P. B. Griffin, Silicon VLSI Technology (Prentice Hall, 2000)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "deal-grove-oxide-growth",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: long times, parabolic (diffusion-limited) growth",
+     "passed": true,
+     "note": "form vs exact 1.58e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: short times, linear (reaction-limited) growth",
+     "passed": true,
+     "note": "form vs exact 1.00e-06 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Deal and Grove, J. Appl. Phys. 36, 3770 (1965): for dry O2 the rapid initial regime is represented by x_i of about 230 Angstrom; Table I coefficients for dry O2 at 1000 C: A = 0.165 um, B = 0.0117 um^2/h, tau = 0.37 h (here in SI units). The coefficients and x_i are quoted from memory: to trace against the original table.)",
+     "passed": true,
+     "note": "exact 2.302369402e-8 vs published 2.3e-08 (1.0e-03, allowed 0.05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The thin-oxide correction is presented as a generic dry-oxidation rate law without defining its empirical parameters C and L or limiting the regime. It is a correction to Deal–Grove, not a universal replacement; the exact definition in this spec remains the Deal–Grove law.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The known-value source note says the coefficients and initial thickness are quoted from memory and need tracing to the original table. The calculation is internally consistent: the stated A, B, and tau imply x_i≈23 nm, but that does not independently verify the published values.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "B. E. Deal and A. S. Grove, “General Relationship for the Thermal Oxidation of Silicon,” Journal of Applied Physics 36, 3770–3778 (1965)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

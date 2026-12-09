@@ -1,0 +1,231 @@
+{
+ "id": "stern-geary-corrosion-current",
+ "title": "Corrosion current from the mixed-potential polarization curve",
+ "computes": "the corrosion current density of a freely corroding metal from the apparent (secant) polarization resistance dE/i_net measured at a finite potential step dE, by solving the two-reaction (Wagner-Traud) mixed-potential equation with Tafel kinetics for both reactions; the Stern-Geary formula, which uses the zero-step polarization resistance, is its dE -> 0 limit",
+ "fields": [
+  "electrochemistry",
+  "materials"
+ ],
+ "plain": "How fast a metal is corroding, worked out from how much current flows when you nudge its voltage by a known small amount away from where it sits on its own.",
+ "target": {
+  "name": "i_corr",
+  "unit": "A/m**2",
+  "meaning": "corrosion current density at the free corrosion potential"
+ },
+ "inputs": [
+  {
+   "name": "R_p",
+   "unit": "kg*m**4/(s**3*A**2)",
+   "meaning": "apparent (secant) specific polarization resistance R_p = dE/i_net, where i_net is the net current density measured at the anodic step dE (ohm m^2). This is the finite-step quantity, not the zero-step slope dE/di at E_corr; the two agree only as dE -> 0 (or, to first order, when b_a = b_c)",
+   "range": [
+    0.01,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "dE",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "the anodic step from the corrosion potential at which i_net was measured (volts), positive",
+   "range": [
+    0.001,
+    0.03
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b_a",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "anodic Tafel slope (volts per decade of current)",
+   "range": [
+    0.03,
+    0.2
+   ]
+  },
+  {
+   "name": "b_c",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "cathodic Tafel slope (volts per decade of current), magnitude",
+   "range": [
+    0.03,
+    0.3
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "dE/(R_p*(exp(log(10)*dE/b_a) - exp(-log(10)*dE/b_c)))"
+ },
+ "limits": [
+  {
+   "name": "small-signal step (Stern-Geary): the secant resistance becomes the zero-step polarization resistance",
+   "at": {
+    "R_p": 1,
+    "dE": 1e-07,
+    "b_a": 0.06,
+    "b_c": 0.12
+   },
+   "form": "b_a*b_c/(log(10)*(b_a + b_c)*R_p)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "large anodic step, cathodic branch negligible (anodic Tafel line)",
+   "at": {
+    "R_p": 1,
+    "dE": 0.6,
+    "b_a": 0.06,
+    "b_c": 0.06
+   },
+   "form": "dE/(R_p*exp(log(10)*dE/b_a))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "R_p": 1,
+    "dE": 1e-07,
+    "b_a": 0.12,
+    "b_c": 0.12
+   },
+   "value": 0.026,
+   "tolerance": 0.005,
+   "source": "Stern-Geary constant B = 26 mV used for actively corroding steel in concrete, so i_corr = B/R_p = 0.026 A/m^2 at R_p = 1 ohm m^2: C. Andrade and J. A. Gonzalez, Werkstoffe und Korrosion 29, 515 (1978). The match to b_a = b_c = 120 mV/decade is the conventional reading of that B value; the paper's B is empirical (fitted against gravimetric loss), so this checks the small-step limit against practice, not the finite-step form"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Stern-Geary linear polarization formula",
+   "expression": "b_a*b_c/(2.303*(b_a + b_c)*R_p)",
+   "source": "M. Stern and A. L. Geary, J. Electrochem. Soc. 104, 56 (1957); ASTM G59 and ASTM G102"
+  },
+  {
+   "name": "Stern-Geary with a fixed B constant (concrete and field practice)",
+   "expression": "B/R_p",
+   "source": "C. Andrade and J. A. Gonzalez, Werkstoffe und Korrosion 29, 515 (1978): B = 26 mV active, 52 mV passive steel"
+  },
+  {
+   "name": "finite-step (nonlinear) correction to linear polarization",
+   "expression": "dE/(R_p*(exp(2.303*dE/b_a) - exp(-2.303*dE/b_c)))",
+   "source": "K. B. Oldham and F. Mansfeld, on the so-called linear polarization method (1971; journal, volume and page to trace); F. Mansfeld, Corros. Sci. 47, 3178 (2005)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "mixed-potential theory",
+   "what": "free corrosion sits where the anodic metal-dissolution current and the cathodic reduction current are equal and opposite; the net current is the sum of the two partial currents, i_net = i_corr[10^(dE/b_a) - 10^(-dE/b_c)]",
+   "source": "C. Wagner and W. Traud, Z. Elektrochem. 44, 391 (1938)"
+  },
+  {
+   "stage": "small-signal approximation",
+   "what": "linearizing the two-Tafel net current at the corrosion potential gives the zero-step resistance R_p = b_a*b_c/(2.303*i_corr*(b_a + b_c)), independent of dE",
+   "source": "M. Stern and A. L. Geary, J. Electrochem. Soc. 104, 56 (1957)"
+  },
+  {
+   "stage": "finite-amplitude analysis",
+   "what": "because the polarization curve is not linear, the secant dE/i_net at a finite step differs from the zero-step slope; dividing dE by the exact two-exponential net current, rather than linearizing, removes that error",
+   "source": "K. B. Oldham and F. Mansfeld (1971; to trace); F. Mansfeld, Corros. Sci. 47, 3178 (2005)"
+  }
+ ],
+ "links": [
+  {
+   "to": "butler-volmer-overpotential",
+   "type": "built on",
+   "note": "each partial reaction is the high-overpotential Tafel branch of Butler-Volmer kinetics; the net curve has the same two-exponential form, with i_corr in place of the exchange current density"
+  },
+  {
+   "to": "nernst-electrode-potential",
+   "type": "uses",
+   "note": "the equilibrium potentials of the two reactions bracket the corrosion potential; the Tafel form assumes E_corr is far from both"
+  },
+  {
+   "to": "Stern-Geary formula",
+   "type": "limit of",
+   "note": "the dE -> 0 limit of this definition, where the secant resistance equals the zero-step polarization resistance"
+  }
+ ],
+ "sources": [
+  "C. Wagner and W. Traud, Z. Elektrochem. 44, 391 (1938)",
+  "M. Stern and A. L. Geary, J. Electrochem. Soc. 104, 56 (1957)",
+  "C. Andrade and J. A. Gonzalez, Werkstoffe und Korrosion 29, 515 (1978)",
+  "F. Mansfeld, Corros. Sci. 47, 3178 (2005)",
+  "ASTM G59 and ASTM G102 (standard practices for polarization resistance and for calculating corrosion rates)"
+ ],
+ "_rebuttal": "Issue 1, partly accepted: the formula was already correct for the quantity it takes, the secant dE/i_net measured at step dE. If R_p were the zero-step resistance, this formula would not apply, and the Stern-Geary limit would be the right one. I reworded the input, the computes line, the lineage and the limit so R_p is only ever the finite-step secant, and the zero-step Stern-Geary resistance appears only as its dE -> 0 limit. The expression is unchanged. Issue 2, accepted: the 13 mV value came from the formula itself plus a source I had not traced, so I removed it. The remaining Andrade-Gonzalez value is now described honestly: it is an empirical B, read conventionally as b_a = b_c = 120 mV/decade, and it checks only the small-step limit.",
+ "_checked": {
+  "checks": {
+   "id": "stern-geary-corrosion-current",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: small-signal step (Stern-Geary): the secant resistance becomes the zero-step polarization resistance",
+     "passed": true,
+     "note": "form vs exact 9.59e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: large anodic step, cathodic branch negligible (anodic Tafel line)",
+     "passed": true,
+     "note": "form vs exact 1.00e-20 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Stern-Geary constant B = 26 mV used for actively corroding steel in concrete, so i_corr = B/R_p = 0.026 A/m^2 at R_p = 1 ohm m^2: C. Andrade and J. A. Gonzalez, Werkstoffe und Korrosion 29, 515 (1978). The match to b_a = b_c = 120 mV/decade is the conventional reading of that B value; the paper's B is empirical (fitted against gravimetric loss), so this checks the small-step limit against practice, not the finite-step form)",
+     "passed": true,
+     "note": "exact 0.02605766891 vs published 0.026 (2.2e-03, allowed 0.005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The finite-step expression is correct under the stated two-Tafel-branch model when R_p is the secant resistance measured at the same anodic step dE. Its dE → 0 limit is the Stern–Geary relation, and the large-step limit is consistent with the anodic Tafel branch. The cited 1971 Oldham and Mansfeld source is not traceable as given, so that source attribution needs a complete citation or removal.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "R_p": 1,
+       "dE": 1e-07,
+       "b_a": 0.06,
+       "b_c": 0.12
+      },
+      "form": "As dE → 0, i_corr approaches b_a*b_c/(ln(10)*(b_a+b_c)*R_p), the Stern–Geary small-signal law."
+     }
+    }
+   ],
+   "standard_reference": "M. Stern and A. L. Geary, “Electrochemical Polarization: I. A Theoretical Analysis of the Shape of Polarization Curves,” Journal of the Electrochemical Society 104 (1957), 56–63; ASTM G59 and ASTM G102."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

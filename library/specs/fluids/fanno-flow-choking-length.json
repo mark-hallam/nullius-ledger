@@ -1,0 +1,296 @@
+{
+ "id": "fanno-flow-choking-length",
+ "title": "Fanno flow choking length",
+ "computes": "the length of a constant-area adiabatic duct with wall friction over which a steady perfect-gas flow at Mach number M reaches Mach 1 (choking), from the Fanno relation 4 f L*/D = (1 - M^2)/(gam M^2) + (gam + 1)/(2 gam) ln[(gam + 1) M^2 / (2 + (gam - 1) M^2)], where f is the Fanning friction factor",
+ "fields": [
+  "fluids",
+  "thermodynamics"
+ ],
+ "plain": "How long a pipe can be before gas flowing through it with friction speeds up (or slows down) to the speed of sound and the flow chokes.",
+ "target": {
+  "name": "L",
+  "unit": "m",
+  "meaning": "choking length L*: the duct length from the station at Mach M to the sonic (M = 1) station"
+ },
+ "inputs": [
+  {
+   "name": "M",
+   "unit": "1",
+   "meaning": "Mach number at the inlet station (below 1 is subsonic, above 1 is supersonic; both branches choke towards M = 1)",
+   "range": [
+    0.05,
+    5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "gam",
+   "unit": "1",
+   "meaning": "ratio of specific heats cp/cv of the perfect gas",
+   "range": [
+    1.1,
+    1.67
+   ]
+  },
+  {
+   "name": "f",
+   "unit": "1",
+   "meaning": "Fanning friction factor, taken as constant along the duct (the Darcy factor is 4 f)",
+   "range": [
+    0.001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m",
+   "meaning": "hydraulic diameter of the duct",
+   "range": [
+    0.01,
+    1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "D/(4*f)*((1 - M^2)/(gam*M^2) + (gam + 1)/(2*gam)*log((gam + 1)*M^2/(2 + (gam - 1)*M^2)))"
+ },
+ "limits": [
+  {
+   "name": "low Mach number (incompressible Darcy-Weisbach)",
+   "at": {
+    "M": 0.001,
+    "gam": 1.4,
+    "f": 0.005,
+    "D": 0.1
+   },
+   "form": "D/(4*f*gam*M^2)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "near sonic",
+   "at": {
+    "M": 1.00001,
+    "gam": 1.4,
+    "f": 0.005,
+    "D": 0.1
+   },
+   "form": "D/(4*f)*(M^2 - 1)^2/(gam*(gam + 1))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "hypersonic inlet (maximum supersonic length)",
+   "at": {
+    "M": 1000,
+    "gam": 1.4,
+    "f": 0.005,
+    "D": 0.1
+   },
+   "form": "D/(4*f)*((gam + 1)/(2*gam)*log((gam + 1)/(gam - 1)) - 1/gam)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "M": 0.5,
+    "gam": 1.4,
+    "f": 0.25,
+    "D": 1
+   },
+   "value": 1.0691,
+   "tolerance": 0.0002,
+   "source": "Fanno-flow table for gamma = 1.4, 4fL*/D at M = 0.5 is 1.0691: J. D. Anderson, Modern Compressible Flow, McGraw-Hill, Appendix A, Fanno-flow table (table number to trace); the same value is in A. H. Shapiro, The Dynamics and Thermodynamics of Compressible Fluid Flow, Vol. 1 (1953), Fanno table (table number to trace)"
+  },
+  {
+   "at": {
+    "M": 0.2,
+    "gam": 1.4,
+    "f": 0.25,
+    "D": 1
+   },
+   "value": 14.533,
+   "tolerance": 0.0002,
+   "source": "Fanno-flow table for gamma = 1.4, 4fL*/D at M = 0.2 is 14.533: J. D. Anderson, Modern Compressible Flow, McGraw-Hill, Appendix A, Fanno-flow table (table number to trace)"
+  },
+  {
+   "at": {
+    "M": 2,
+    "gam": 1.4,
+    "f": 0.25,
+    "D": 1
+   },
+   "value": 0.305,
+   "tolerance": 0.0003,
+   "source": "Fanno-flow table for gamma = 1.4, 4fL*/D at M = 2.0 is 0.30500: J. D. Anderson, Modern Compressible Flow, McGraw-Hill, Appendix A, Fanno-flow table (table number to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "incompressible Darcy-Weisbach estimate of the choking length",
+   "expression": "D/(4*f*gam*M**2)",
+   "source": "the low-Mach leading term: setting the Darcy-Weisbach drop 4 f (L/D) rho V^2/2 equal to half the static pressure p, with rho V^2 = gam p M^2; Darcy (1857), Weisbach (1845)"
+  },
+  {
+   "name": "isothermal pipeline flow (limiting Mach 1/sqrt(gam))",
+   "expression": "D/(4*f)*((1 - gam*M**2)/(gam*M**2) + log(gam*M**2))",
+   "source": "A. H. Shapiro, The Dynamics and Thermodynamics of Compressible Fluid Flow, Vol. 1 (Ronald Press, 1953), chapter on isothermal flow with friction (chapter number to trace)"
+  },
+  {
+   "name": "length between two stations",
+   "expression": "L_12 = L_star(M1) - L_star(M2), the difference of two Fanno choking lengths at the same gam, f and D",
+   "source": "standard Fanno-flow practice; J. D. Anderson, Modern Compressible Flow, chapter on flow with friction"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "incompressible friction law",
+   "what": "head loss in pipes proportional to (L/D) V^2/2 (the Darcy-Weisbach equation)",
+   "source": "J. Weisbach, Lehrbuch der Ingenieur- und Maschinen-Mechanik (1845); H. Darcy, Recherches experimentales relatives au mouvement de l'eau dans les tuyaux (1857)"
+  },
+  {
+   "stage": "adiabatic flow with friction",
+   "what": "Fanno line: states of a constant-area adiabatic flow with friction in the enthalpy-entropy plane, with choking at M = 1",
+   "source": "G. Fanno, diploma thesis, ETH Zurich (1904); exact title and publication details to trace"
+  },
+  {
+   "stage": "closed-form integration and tables",
+   "what": "integration of the momentum, energy and continuity equations with constant f to give 4 f L*/D as a function of M and gam, with the standard tables",
+   "source": "A. H. Shapiro, The Dynamics and Thermodynamics of Compressible Fluid Flow, Vol. 1 (Ronald Press, 1953)"
+  }
+ ],
+ "links": [
+  {
+   "to": "colebrook-friction-factor",
+   "type": "uses",
+   "note": "the Colebrook equation gives the Darcy factor f_D for the duct; the Fanning factor here is f = f_D/4"
+  },
+  {
+   "to": "isentropic-stagnation-pressure",
+   "type": "same structure",
+   "note": "the same perfect-gas Mach-number relations, with the factor 2 + (gam - 1) M^2; Fanno flow is the adiabatic but non-isentropic case"
+  },
+  {
+   "to": "prandtl-meyer-expansion-angle",
+   "type": "same structure",
+   "note": "another closed-form one-dimensional perfect-gas relation in M and gam that is tabulated next to the Fanno table in compressible-flow texts"
+  },
+  {
+   "to": "darcy-weisbach",
+   "type": "limit of",
+   "note": "as M goes to 0, L* tends to D/(4 f gam M^2), the length over which the incompressible Darcy-Weisbach drop equals half the static pressure"
+  }
+ ],
+ "sources": [
+  "A. H. Shapiro, The Dynamics and Thermodynamics of Compressible Fluid Flow, Vol. 1, Ronald Press, New York (1953)",
+  "J. D. Anderson, Modern Compressible Flow: With Historical Perspective, McGraw-Hill (3rd ed. 2003), chapter on flow with friction and Appendix A",
+  "G. Fanno, diploma thesis, ETH Zurich (1904): details to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "fanno-flow-choking-length",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: low Mach number (incompressible Darcy-Weisbach)",
+     "passed": true,
+     "note": "form vs exact 1.74e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: near sonic",
+     "passed": true,
+     "note": "form vs exact 2.89e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: hypersonic inlet (maximum supersonic length)",
+     "passed": true,
+     "note": "form vs exact 4.35e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Fanno-flow table for gamma = 1.4, 4fL*/D at M = 0.5 is 1.0691: J. D. Anderson, Modern Compressible Flow, McGraw-Hill, Appendix A, Fanno-flow table (table number to trace); the same value is in A. H. Shapiro, The Dynamics and Thermodynamics of Compressible Fluid Flow, Vol. 1 (1953), Fanno table (table number to trace))",
+     "passed": true,
+     "note": "exact 1.069060313 vs published 1.0691 (3.7e-05, allowed 0.0002)"
+    },
+    {
+     "check": "published value (Fanno-flow table for gamma = 1.4, 4fL*/D at M = 0.2 is 14.533: J. D. Anderson, Modern Compressible Flow, McGraw-Hill, Appendix A, Fanno-flow table (table number to trace))",
+     "passed": true,
+     "note": "exact 14.53326648 vs published 14.533 (1.8e-05, allowed 0.0002)"
+    },
+    {
+     "check": "published value (Fanno-flow table for gamma = 1.4, 4fL*/D at M = 2.0 is 0.30500: J. D. Anderson, Modern Compressible Flow, McGraw-Hill, Appendix A, Fanno-flow table (table number to trace))",
+     "passed": true,
+     "note": "exact 0.3049965026 vs published 0.305 (1.1e-05, allowed 0.0003)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The Fanno choking-length formula, its stated limits, and the three numerical values are internally consistent with the standard constant-area, adiabatic, perfect-gas relation, using the Fanning friction factor. The source descriptions for the table values are incomplete: they do not identify a table number or page, so the claim that these are independently published values cannot be checked from the citations as written.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "M": 0.5,
+       "gam": 1.4,
+       "f": 0.25,
+       "D": 1
+      },
+      "value": 1.0691,
+      "source": "The formula gives this value; to establish it as an independently published table value, provide the specific Anderson or Shapiro table and page."
+     }
+    },
+    {
+     "issue": "The Fanno thesis reference is not traceable as cited: it lacks the exact title and publication details. This weakens the historical attribution but does not affect the formula.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "M": 1,
+       "gam": 1.4,
+       "f": 0.005,
+       "D": 0.1
+      },
+      "form": "L* = 0"
+     }
+    }
+   ],
+   "standard_reference": "A. H. Shapiro, The Dynamics and Thermodynamics of Compressible Fluid Flow, Vol. 1 (1953), treatment of adiabatic flow with friction; J. D. Anderson, Modern Compressible Flow: With Historical Perspective, 3rd ed. (2003), chapter on flow with friction and Appendix A."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

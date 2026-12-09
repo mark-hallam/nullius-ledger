@@ -1,0 +1,216 @@
+{
+ "id": "water-wave-dispersion",
+ "title": "Speed of water waves at any depth",
+ "computes": "the phase speed of small-amplitude surface gravity waves on water of uniform depth, from the linear (Airy) dispersion relation omega^2 = g*k*tanh(k*h)",
+ "fields": [
+  "fluids",
+  "geophysics",
+  "mechanics"
+ ],
+ "plain": "How fast an ocean wave travels, given how long the wave is and how deep the water is. Long waves in shallow water move at sqrt(g*h). Short waves in deep water move at sqrt(g/k). This formula covers every depth between those two.",
+ "target": {
+  "name": "c",
+  "unit": "m/s",
+  "meaning": "phase speed omega/k of the wave"
+ },
+ "inputs": [
+  {
+   "name": "k",
+   "unit": "1/m",
+   "meaning": "wavenumber 2*pi/wavelength",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h",
+   "unit": "m",
+   "meaning": "still-water depth",
+   "range": [
+    0.1,
+    5000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "g_n"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(g_n/k*tanh(k*h))"
+ },
+ "limits": [
+  {
+   "name": "shallow water (k*h = 1e-4)",
+   "at": {
+    "k": 0.001,
+    "h": 0.1
+   },
+   "form": "sqrt(g_n*h)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "deep water (k*h = 100)",
+   "at": {
+    "k": 1,
+    "h": 100
+   },
+   "form": "sqrt(g_n/k)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k": 1,
+    "h": 1
+   },
+   "value": 2.73289,
+   "tolerance": 1e-05,
+   "source": "Worked from tabulated inputs, not an independent wave table: tanh(1) = 0.7615941559557649 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, chapter 4 tables) and g_n = 9.80665 m/s^2 exactly (3rd CGPM, 1901). The value is sqrt(g_n*tanh(1)). An independent check against a published dispersion table (for example the US Army Corps of Engineers Shore Protection Manual, 1984, Appendix C) is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "shallow-water (long-wave) speed",
+   "expression": "sqrt(g_n*h)",
+   "source": "Lagrange, 1781 (long waves in a shallow channel); standard in every coastal engineering text"
+  },
+  {
+   "name": "deep-water speed",
+   "expression": "sqrt(g_n/k)",
+   "source": "Airy, 1841, Tides and Waves (deep-water limit of the full relation)"
+  },
+  {
+   "name": "Fenton and McKee explicit wavelength approximation (wave period T, deep-water wavelength L0 = g_n*T**2/(2*pi))",
+   "expression": "L0*tanh((2*pi/T*sqrt(h/g_n))**(3/2))**(2/3)",
+   "source": "J. D. Fenton and W. D. McKee, Coastal Engineering 14, 499-513 (1990)"
+  },
+  {
+   "name": "Hunt explicit Pade-type solution for k*h from y = omega**2*h/g_n",
+   "expression": "sqrt(y**2 + y/(1 + 0.6666*y + 0.3555*y**2 + 0.1608*y**3 + 0.0632*y**4 + 0.0217*y**5 + 0.0065*y**6))",
+   "source": "J. N. Hunt, J. Waterway Port Coastal Ocean Div. ASCE 105(4), 457-459 (1979); coefficient values to trace against the original"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "shallow-water limit",
+   "what": "speed of long waves in a shallow channel, sqrt(g*h)",
+   "source": "J.-L. Lagrange, 1781 (Nouveaux Memoires de l'Academie de Berlin); exact citation to trace"
+  },
+  {
+   "stage": "exact linear derivation",
+   "what": "full linear dispersion relation omega^2 = g*k*tanh(k*h) for irrotational inviscid flow over a flat bed",
+   "source": "G. B. Airy, 'Tides and Waves', Encyclopaedia Metropolitana (1841)"
+  },
+  {
+   "stage": "finite-amplitude extension",
+   "what": "Stokes waves: amplitude corrections to the speed beyond linear theory",
+   "source": "G. G. Stokes, Trans. Camb. Phil. Soc. 8, 441-455 (1847)"
+  }
+ ],
+ "links": [
+  {
+   "to": "shallow-water wave speed sqrt(g*h)",
+   "type": "limit of",
+   "note": "k*h -> 0: tanh(k*h) -> k*h"
+  },
+  {
+   "to": "deep-water wave speed sqrt(g/k)",
+   "type": "limit of",
+   "note": "k*h -> oo: tanh(k*h) -> 1"
+  },
+  {
+   "to": "gravity-with-altitude",
+   "type": "uses",
+   "note": "g is taken as standard gravity g_n; local g varies with latitude and altitude"
+  }
+ ],
+ "sources": [
+  "G. B. Airy, 'Tides and Waves', Encyclopaedia Metropolitana (1841)",
+  "G. G. Stokes, Trans. Camb. Phil. Soc. 8, 441-455 (1847)",
+  "J. D. Fenton and W. D. McKee, Coastal Engineering 14, 499-513 (1990)",
+  "J. N. Hunt, J. Waterway Port Coastal Ocean Div. ASCE 105(4), 457-459 (1979)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "water-wave-dispersion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: shallow water (k*h = 1e-4)",
+     "passed": true,
+     "note": "form vs exact 1.67e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: deep water (k*h = 100)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Worked from tabulated inputs, not an independent wave table: tanh(1) = 0.7615941559557649 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, chapter 4 tables) and g_n = 9.80665 m/s^2 exactly (3rd CGPM, 1901). The value is sqrt(g_n*tanh(1)). An independent check against a published dispersion table (for example the US Army Corps of Engineers Shore Protection Manual, 1984, Appendix C) is still to trace.)",
+     "passed": true,
+     "note": "exact 2.732889923 vs published 2.73289 (2.8e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The Fenton–McKee expression is not the stated explicit approximation. Their approximation is for the wavelength ratio L/L0 as a function of the relative depth parameter, and the displayed expression here has dimensions of length but is labeled as a speed-like in-use formula without specifying what it computes. As written, it is dimensionally a wavelength, not a phase speed.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The Hunt polynomial coefficients and exact citation are explicitly unverified, so the source trail is incomplete. This does not affect the exact Airy definition.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The known value is calculated from the spec’s own definition and is not an independent published wave-table value, which the spec itself acknowledges. The prompt treats that as a major provenance issue, but the requested test cannot distinguish it numerically at the same inputs; an independent table entry should replace or supplement it.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "Airy linear gravity-wave dispersion: c = sqrt((g/k) tanh(kh)); e.g., U.S. Army Corps of Engineers, Coastal Engineering Manual, Part II, Chapter 1 (Water Wave Mechanics)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

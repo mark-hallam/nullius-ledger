@@ -1,0 +1,209 @@
+{
+ "id": "particle-in-box-partition-function",
+ "title": "Translational partition function of a particle in a one-dimensional box",
+ "computes": "the exact canonical partition function of one particle in a one-dimensional infinite square well, as a sum over the box levels E_n = n^2 h^2/(8 m L^2), n = 1, 2, 3, ...",
+ "fields": [
+  "thermodynamics",
+  "quantum"
+ ],
+ "plain": "Counts how many energy levels of a particle trapped in a box can be reached at a given temperature. It adds up the levels one by one instead of using the smooth classical approximation.",
+ "target": {
+  "name": "Z",
+  "unit": "1",
+  "meaning": "translational partition function along one axis (dimensionless)"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Theta",
+   "unit": "K",
+   "meaning": "characteristic translational temperature of the box, Theta = h^2/(8*m*L^2*k_B), which is the ground-level energy divided by k_B",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "nsum(exp(-n^2*Theta/T), n, 1, oo)"
+ },
+ "limits": [
+  {
+   "name": "high temperature (Poisson summation: the classical L/lambda_th minus a half-level edge correction; the remaining error is of order sqrt(pi*T/Theta)*exp(-pi^2*T/Theta))",
+   "at": {
+    "T": 100,
+    "Theta": 0.1
+   },
+   "form": "sqrt(pi*T/(4*Theta)) - 1/2",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "low temperature (only the ground level is populated; the relative error is of order exp(-3*Theta/T))",
+   "at": {
+    "T": 1,
+    "Theta": 10
+   },
+   "form": "exp(-Theta/T)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 2,
+    "Theta": 6.283185307179586
+   },
+   "value": 0.04321740560665401,
+   "tolerance": 1e-09,
+   "source": "At Theta/T = pi the sum equals (theta_3(e^-pi) - 1)/2. It uses the classical closed form of the Jacobi theta value, theta_3(e^-pi) = sum over all integers n of e^(-pi n^2) = pi^(1/4)/Gamma(3/4) = 1.0864348112133080 (J. M. Borwein and P. B. Borwein, Pi and the AGM, Wiley 1987; exact page and equation to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "classical (high-temperature) translational partition function, one axis",
+   "expression": "L*sqrt(2*pi*m*k_B*T)/h",
+   "source": "D. A. McQuarrie, Statistical Mechanics (University Science Books, 2000), chapter 5 (section to trace)"
+  },
+  {
+   "name": "the same in terms of the characteristic temperature",
+   "expression": "sqrt(pi*T/(4*Theta))",
+   "source": "follows from Theta = h**2/(8*m*L**2*k_B); standard textbook form (McQuarrie 2000, chapter 5; section to trace)"
+  },
+  {
+   "name": "high-temperature form with the first correction",
+   "expression": "sqrt(pi*T/(4*Theta)) - 1/2",
+   "source": "Poisson summation of the Jacobi theta function theta_3; a source in the statistical-mechanics literature is still to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "energy levels",
+   "what": "particle in an infinite square well: E_n = n^2 h^2/(8 m L^2), n = 1, 2, 3, ...",
+   "source": "E. Schrodinger, Ann. Phys. 79, 361 (1926), the paper that gives the wave equation these levels come from; the first statement of the box problem itself is textbook and still to trace"
+  },
+  {
+   "stage": "mathematics",
+   "what": "the level sum is (theta_3(0, e^(-Theta/T)) - 1)/2, a Jacobi theta function; the Jacobi imaginary transformation (Poisson summation) gives its exact high-temperature expansion",
+   "source": "C. G. J. Jacobi, Fundamenta nova theoriae functionum ellipticarum (1829); see also NIST DLMF chapter 20 (theta functions)"
+  },
+  {
+   "stage": "classical limit",
+   "what": "replacing the sum by an integral gives L/lambda_th with lambda_th = h/sqrt(2 pi m k_B T), the basis of the Sackur-Tetrode entropy",
+   "source": "D. A. McQuarrie, Statistical Mechanics (2000), chapter 5"
+  }
+ ],
+ "links": [
+  {
+   "to": "sackur-tetrode-entropy",
+   "type": "limit of",
+   "note": "the classical limit L/lambda_th, cubed for three axes, is the translational partition function behind the Sackur-Tetrode entropy"
+  },
+  {
+   "to": "rigid-rotor-partition-function",
+   "type": "same structure",
+   "note": "an exact sum over quantised levels whose high-temperature limit is a classical integral plus a constant correction"
+  },
+  {
+   "to": "bose-einstein-condensate-fraction",
+   "type": "related",
+   "note": "the thermal de Broglie wavelength lambda_th that appears in this classical limit also sets the condensation density"
+  },
+  {
+   "to": "jacobi-theta-function",
+   "type": "built on",
+   "note": "Z = (theta_3(0, q) - 1)/2 with q = exp(-Theta/T)"
+  }
+ ],
+ "sources": [
+  "D. A. McQuarrie, Statistical Mechanics, University Science Books (2000), chapter 5",
+  "C. G. J. Jacobi, Fundamenta nova theoriae functionum ellipticarum (1829)",
+  "J. M. Borwein and P. B. Borwein, Pi and the AGM, Wiley (1987)",
+  "NIST Digital Library of Mathematical Functions, chapter 20 (theta functions)"
+ ],
+ "_rebuttal": "The review did not run. The codex CLI (command-line tool) hit its usage limit and returned that error, so it raised no real issue about the physics. Its cut-off text names two general checks, and the spec passes both. (1) The known value does not come from the spec's own sum. It comes from an outside closed form, theta_3(e^-pi) = pi^(1/4)/Gamma(3/4) = 1.0864348112133080, and (1.0864348112133080 - 1)/2 = 0.0432174056066654, which matches. Its exact page and equation are still marked 'to trace'. (2) Both limits are formulas separate from the sum. The high-temperature form comes from the Jacobi/Poisson transformation, sum_{n>=1} e^(-a n^2) = (sqrt(pi/a) - 1)/2 + sqrt(pi/a)*sum_{k>=1} e^(-pi^2 k^2/a) with a = Theta/T. At T/Theta = 1000 its error is about e^(-9870), far below 1e-9. The low-temperature single-level form has a relative error of e^(-3*Theta/T) = e^(-30), about 9e-14, at the chosen point. Changes made anyway: the link to bose-einstein-condensate-fraction is now 'related' instead of 'uses', because this formula does not use that one, and the error estimates in both limit names are stated more precisely.",
+ "_checked": {
+  "checks": {
+   "id": "particle-in-box-partition-function",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: high temperature (Poisson summation: the classical L/lambda_th minus a half-level edge correction; the remaining error is of order sqrt(pi*T/Theta)*exp(-pi^2*T/Theta))",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: low temperature (only the ground level is populated; the relative error is of order exp(-3*Theta/T))",
+     "passed": true,
+     "note": "form vs exact 9.36e-14 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (At Theta/T = pi the sum equals (theta_3(e^-pi) - 1)/2. It uses the classical closed form of the Jacobi theta value, theta_3(e^-pi) = sum over all integers n of e^(-pi n^2) = pi^(1/4)/Gamma(3/4) = 1.0864348112133080 (J. M. Borwein and P. B. Borwein, Pi and the AGM, Wiley 1987; exact page and equation to trace))",
+     "passed": true,
+     "note": "exact 0.04321740561 vs published 0.04321740560665401 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "E_n = n^2 h^2/(8 m L^2), n=1,2,... so Z = sum_{n>=1} exp(-n^2 Theta/T) with Theta = E_1/k_B; equivalently Z = (theta_3(0, exp(-Theta/T)) - 1)/2 (NIST DLMF ch. 20). Jacobi imaginary transformation gives Z = sqrt(pi T/(4 Theta)) - 1/2 + sqrt(pi T/Theta) * sum_{k>=1} exp(-k^2 pi^2 T/Theta), and the leading piece is the 1D phase-space integral L sqrt(2 pi m k_B T)/h (McQuarrie, Statistical Mechanics, University Science Books, 2000, ch. 5). At Theta/T = pi, theta_3(e^{-pi}) = pi^{1/4}/Gamma(3/4) = Gamma(1/4)/(pi^{3/4} sqrt(2)) (Borwein & Borwein, Pi and the AGM, Wiley, 1987), so Z = (theta_3(e^{-pi}) - 1)/2."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

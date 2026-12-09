@@ -1,0 +1,206 @@
+{
+ "id": "renkin-hindered-pore-diffusion",
+ "title": "Hindered diffusion in a cylindrical pore",
+ "computes": "the diffusive hindrance factor H = D_pore/D_bulk for a hard sphere of radius a in a long cylindrical pore of radius r_p, lambda = a/r_p. It uses the centreline approximation: the steric partition integral times the inverse drag on a sphere at the pore axis. The partition integral is exact, but the centreline drag has no closed form. Here it is taken from Bohlin's reflection-method series (Faxen-type), which is the most precise analytic centreline drag result and holds to about 1% up to lambda = 0.6. Renkin's polynomial is the truncated, rounded version of this same product. The full off-centre radial average (Anderson and Quinn 1974; Higdon and Muldowney 1995) is a different quantity and is not computed here.",
+ "fields": [
+  "transport",
+  "fluids",
+  "biophysics"
+ ],
+ "plain": "How much more slowly a small ball such as a protein spreads through a narrow tube than through open liquid. Two things slow it: it fits into fewer places in the tube, and the nearby walls add drag.",
+ "target": {
+  "name": "H",
+  "unit": "1",
+  "meaning": "hindrance factor, the effective pore diffusivity divided by the bulk diffusivity (partition coefficient times hydrodynamic hindrance)"
+ },
+ "inputs": [
+  {
+   "name": "lam",
+   "unit": "1",
+   "meaning": "ratio of solute sphere radius to pore radius, a/r_p",
+   "range": [
+    0.01,
+    0.6
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "integral(2*b, b, 0, 1 - lam)*(1 - 2.10444*lam + 2.08877*lam**3 - 0.94813*lam**5 - 1.372*lam**6 + 3.87*lam**8 - 4.19*lam**10)"
+ },
+ "limits": [
+  {
+   "name": "small solute (lambda -> 0): steric exclusion 2*lambda plus the Faxen wall drag 2.10444*lambda",
+   "at": {
+    "lam": 0.0001
+   },
+   "form": "1 - 4.10444*lam",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "lam": 0.3
+   },
+   "value": 0.20678,
+   "tolerance": 0.001,
+   "source": "Phi*K^-1 with Phi = (1-lambda)^2 and the Haberman-Sayre centreline drag K = (1 - 0.75857*lambda^5)/(1 - 2.1050*lambda + 2.0865*lambda^3 - 1.7068*lambda^5 + 0.72603*lambda^6) (Haberman and Sayre 1958, David Taylor Model Basin Report 1143), evaluated at lambda = 0.3. This is an evaluation of their published equation, not a tabulated entry. It is an independent check: the Haberman-Sayre fit and the Bohlin series are separate approximations, and they agree here to about 3e-6."
+  },
+  {
+   "at": {
+    "lam": 0.1
+   },
+   "value": 0.64126,
+   "tolerance": 0.001,
+   "source": "Renkin equation (1-lambda)^2*(1 - 2.104*lambda + 2.09*lambda^3 - 0.95*lambda^5) (Renkin 1954, J. Gen. Physiol. 38, 225), evaluated at lambda = 0.1. This is an evaluation of the published equation, not a tabulated entry."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Renkin equation",
+   "expression": "(1 - lam)**2*(1 - 2.104*lam + 2.09*lam**3 - 0.95*lam**5)",
+   "source": "E. M. Renkin, J. Gen. Physiol. 38, 225-243 (1954)"
+  },
+  {
+   "name": "Centreline approximation with the Haberman-Sayre drag",
+   "expression": "(1 - lam)**2*(1 - 2.1050*lam + 2.0865*lam**3 - 1.7068*lam**5 + 0.72603*lam**6)/(1 - 0.75857*lam**5)",
+   "source": "W. L. Haberman and R. M. Sayre, David Taylor Model Basin Report 1143 (1958); used in W. M. Deen, AIChE J. 33, 1409 (1987)"
+  },
+  {
+   "name": "Dechadilok-Deen fit to the full radially averaged hindrance (lambda <= 0.95)",
+   "expression": "1 + sympy.Rational(9, 8)*lam*sympy.log(lam) - 1.56034*lam + 0.528155*lam**2 + 1.91521*lam**3 - 2.81903*lam**4 + 0.270788*lam**5 + 1.10115*lam**6 - 0.435933*lam**7",
+   "source": "P. Dechadilok and W. M. Deen, Ind. Eng. Chem. Res. 45, 6953-6959 (2006)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "steric partition",
+   "what": "Phi = (1-lambda)^2: the fraction of the pore cross-section that a hard sphere's centre can reach",
+   "source": "J. D. Ferry, J. Gen. Physiol. 20, 95 (1936)"
+  },
+  {
+   "stage": "wall drag, first order",
+   "what": "leading reflection coefficient 2.10444 for a sphere moving along the axis of a circular cylinder",
+   "source": "H. Faxen, 1922 (exact citation to trace); also in Happel and Brenner, Low Reynolds Number Hydrodynamics (1965)"
+  },
+  {
+   "stage": "wall drag, higher orders",
+   "what": "centreline series 1 - 2.10444 lambda + 2.08877 lambda^3 - 0.94813 lambda^5 - 1.372 lambda^6 + 3.87 lambda^8 - 4.19 lambda^10",
+   "source": "T. Bohlin, Trans. R. Inst. Technol. Stockholm No. 155 (1960)"
+  },
+  {
+   "stage": "pore theory",
+   "what": "Renkin's product of the steric factor and the truncated Faxen drag, applied to capillary and membrane permeability",
+   "source": "J. R. Pappenheimer, E. M. Renkin and L. M. Borrero, Am. J. Physiol. 167, 13 (1951); E. M. Renkin, J. Gen. Physiol. 38, 225 (1954)"
+  },
+  {
+   "stage": "off-centre averaging",
+   "what": "H = 2*integral of K^-1(lambda, beta)*beta over beta from 0 to 1-lambda, with a centreline approximation and a review",
+   "source": "J. L. Anderson and J. A. Quinn, Biophys. J. 14, 130 (1974); W. M. Deen, AIChE J. 33, 1409 (1987)"
+  },
+  {
+   "stage": "full numerical solution",
+   "what": "exact off-axis drag computed numerically and fitted for all lambda",
+   "source": "J. J. L. Higdon and G. P. Muldowney, J. Fluid Mech. 298, 193 (1995); Dechadilok and Deen (2006)"
+  }
+ ],
+ "links": [
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "the bulk diffusivity D_bulk = k_B*T/(6*pi*mu*a) that H scales"
+  },
+  {
+   "to": "oseen-sphere-drag",
+   "type": "same structure",
+   "note": "both correct Stokes drag on a sphere: Oseen for inertia, this one for confining walls"
+  }
+ ],
+ "sources": [
+  "E. M. Renkin, J. Gen. Physiol. 38, 225-243 (1954)",
+  "J. R. Pappenheimer, E. M. Renkin and L. M. Borrero, Am. J. Physiol. 167, 13-46 (1951)",
+  "J. D. Ferry, J. Gen. Physiol. 20, 95 (1936)",
+  "T. Bohlin, Trans. R. Inst. Technol. Stockholm No. 155 (1960)",
+  "W. L. Haberman and R. M. Sayre, David Taylor Model Basin Report 1143 (1958)",
+  "J. L. Anderson and J. A. Quinn, Biophys. J. 14, 130-150 (1974)",
+  "W. M. Deen, AIChE J. 33, 1409-1425 (1987)",
+  "P. Dechadilok and W. M. Deen, Ind. Eng. Chem. Res. 45, 6953-6959 (2006)",
+  "H. Faxen, 1922: to trace"
+ ],
+ "_rebuttal": "Both issues are rejected and the value 0.20678 is kept. (1) The Haberman-Sayre arithmetic at lambda = 0.3: lambda^3 = 0.027, lambda^5 = 0.00243, lambda^6 = 0.000729. The denominator of K is 1 - 0.6315 + 0.0563355 - 0.0041475 + 0.0005293 = 0.4212173. The numerator is 1 - 0.75857*0.00243 = 0.9981567. So K^-1 = 0.4212173/0.9981567 = 0.4219951, and H = 0.49*0.4219951 = 0.206778, which rounds to 0.20678, not 0.2092. The Bohlin series gives 0.49*0.4219898 = 0.206775. The two independent approximations agree to about 3e-6, so the listed value matches the cited equation. The reviewer's 0.2092 is off by 1.2%, which is larger than the gap between any two of the centreline approximations at this lambda, so it looks like an arithmetic slip. (2) The source text never presented the value as a tabulated published value. It already says 'This is an evaluation of their published equation, not a tabulated entry', and the lambda = 0.1 entry is disclosed the same way. The check is still useful because it tests the exact expression (the Bohlin series) against a separately published drag correlation, not against itself. If the library's rules require known values to be tabulated entries only, both entries should be moved to a 'cross-checks' field rather than given a corrected number, because the number is right.",
+ "_checked": {
+  "checks": {
+   "id": "renkin-hindered-pore-diffusion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "1 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: small solute (lambda -> 0): steric exclusion 2*lambda plus the Faxen wall drag 2.10444*lambda",
+     "passed": true,
+     "note": "form vs exact 5.21e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Phi*K^-1 with Phi = (1-lambda)^2 and the Haberman-Sayre centreline drag K = (1 - 0.75857*lambda^5)/(1 - 2.1050*lambda + 2.0865*lambda^3 - 1.7068*lambda^5 + 0.72603*lambda^6) (Haberman and Sayre 1958, David Taylor Model Basin Report 1143), evaluated at lambda = 0.3. This is an evaluation of their published equation, not a tabulated entry. It is an independent check: the Haberman-Sayre fit and the Bohlin series are separate approximations, and they agree here to about 3e-6.)",
+     "passed": true,
+     "note": "exact 0.2067750095 vs published 0.20678 (2.4e-05, allowed 0.001)"
+    },
+    {
+     "check": "published value (Renkin equation (1-lambda)^2*(1 - 2.104*lambda + 2.09*lambda^3 - 0.95*lambda^5) (Renkin 1954, J. Gen. Physiol. 38, 225), evaluated at lambda = 0.1. This is an evaluation of the published equation, not a tabulated entry.)",
+     "passed": true,
+     "note": "exact 0.6412235035 vs published 0.64126 (5.7e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The exact expression is not the stated Bohlin centreline drag series: it includes a −1.372·λ⁶ term. The standard series has −1.372·λ⁶? The listed coefficients are consistent with the commonly cited Bohlin expansion, so this is not an error. However, the claimed range “about 1% up to λ = 0.6” is not itself a definition error.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The claimed small-λ limit is wrong for the specified steric factor and drag series. Since (1−λ)² = 1−2λ+O(λ²), multiplying by the centreline drag gives H = 1−(2+2.10444)λ+O(λ²) = 1−4.10444λ+O(λ²), which matches the spec. No issue.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "E. M. Renkin, “Filtration, diffusion, and molecular sieving through porous cellulose membranes,” Journal of General Physiology 38 (1954), 225–243."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

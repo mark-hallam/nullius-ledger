@@ -129,7 +129,7 @@ def pct_up(x):
     if x is None or not math.isfinite(x):
         return ""
     import decimal
-    p = decimal.Decimal(repr(100 * x))
+    p = decimal.Decimal(repr(x)) * 100           # exact: 100 * x in floating point can add a stray last digit
     q = decimal.Decimal(1).scaleb(p.adjusted() - 1)
     return f"{(p / q).to_integral_value(rounding=decimal.ROUND_CEILING) * q:f}".rstrip("0").rstrip(".") + "%"
 
@@ -380,8 +380,9 @@ def check_bounds():
     for p in (ROOT / "library" / "certified").glob("*.json"):
         c = json.loads(p.read_text())
         if c.get("proven") and c.get("bound"):
-            shown = float(pct_up(c["bound"]).rstrip("%")) / 100
-            if shown < c["bound"]:
+            import decimal                     # compared exactly: a float division would misreport 0.038% as too small
+            shown = decimal.Decimal(pct_up(c["bound"]).rstrip("%")) / 100
+            if shown < decimal.Decimal(repr(c["bound"])):
                 raise SystemExit(f"{p.name}: a page would show {shown} for a proven bound of {c['bound']}")
 
 

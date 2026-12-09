@@ -1,0 +1,267 @@
+{
+ "id": "n-slit-grating-intensity",
+ "title": "Intensity behind N slits of finite width",
+ "computes": "the Fraunhofer (far-field) intensity, relative to the straight-through peak, of monochromatic light behind N identical equally spaced slits of finite width: the single-slit envelope (sin(beta)/beta)^2 times the N-slit interference factor sin^2(N*phi/2)/(N^2*sin^2(phi/2)), with beta = pi*b*sin(theta)/lam and phi = 2*pi*d*sin(theta)/lam; this is the full pattern, including subsidiary maxima and missing orders, rather than only the ideal-grating principal maxima",
+ "fields": [
+  "optics"
+ ],
+ "plain": "How bright the light is at each angle after it passes through a row of N narrow slits: sharp bright peaks from the slits interfering, dimmed by the spread from each single slit.",
+ "target": {
+  "name": "I_rel",
+  "unit": "1",
+  "meaning": "intensity at angle theta divided by the intensity straight through (theta = 0), which is N^2 times the single-slit peak"
+ },
+ "inputs": [
+  {
+   "name": "theta",
+   "unit": "1",
+   "meaning": "diffraction angle from the grating normal, in radians (normal incidence)",
+   "range": [
+    0,
+    0.6
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "lam",
+   "unit": "m",
+   "meaning": "wavelength of the light",
+   "range": [
+    4e-07,
+    8e-07
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "width of each slit",
+   "range": [
+    5e-07,
+    2e-06
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "centre-to-centre slit spacing (grating period); always larger than b",
+   "range": [
+    2.5e-06,
+    1e-05
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "N",
+   "unit": "1",
+   "meaning": "number of slits (a whole number; N = 1 is a single slit)",
+   "range": [
+    1,
+    12
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "integral(cos(pi*b*sin(theta)/lam*u), u, 0, 1)**2 * ((nsum(cos(2*pi*n*d*sin(theta)/lam), n, 0, N-1))**2 + (nsum(sin(2*pi*n*d*sin(theta)/lam), n, 0, N-1))**2) / N**2"
+ },
+ "exact_note": "This is the sum it comes from, with no 0/0 anywhere: the single-slit amplitude sin(beta)/beta is written as integral_0^1 cos(beta*u) du (the Fraunhofer integral across one slit), and the interference factor is |sum_{n=0}^{N-1} exp(i*n*phi)|^2 = (sum cos(n*phi))^2 + (sum sin(n*phi))^2. That equals sin^2(N*phi/2)/sin^2(phi/2) exactly, and it stays finite at the principal maxima (phi = 2*pi*m) and at theta = 0, where the closed form is 0/0. N must be a whole number for the sum to mean N slits.",
+ "limits": [
+  {
+   "name": "narrow slits (b -> 0): ideal N-slit interference with no envelope",
+   "at": {
+    "theta": 0.05,
+    "lam": 5e-07,
+    "b": 1e-10,
+    "d": 5e-06,
+    "N": 5
+   },
+   "form": "(sin(N*pi*d*sin(theta)/lam)/(N*sin(pi*d*sin(theta)/lam)))**2",
+   "tolerance": 0.001
+  },
+  {
+   "name": "straight through (theta -> 0): the central principal maximum",
+   "at": {
+    "theta": 1e-09,
+    "lam": 5e-07,
+    "b": 1e-06,
+    "d": 4e-06,
+    "N": 8
+   },
+   "form": "1",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "theta": 0.365674,
+    "lam": 5e-07,
+    "b": 2e-06,
+    "d": 5e-06,
+    "N": 1
+   },
+   "value": 0.04718,
+   "tolerance": 0.002,
+   "source": "Born & Wolf, Principles of Optics (7th ed.), section 8.5 (Fraunhofer diffraction at a rectangular aperture): first secondary maximum of (sin x/x)^2 at x = 1.430*pi, relative intensity 0.04718. Here N = 1 and b*sin(theta)/lam = 1.4303, the single-slit envelope that multiplies every N-slit pattern"
+  },
+  {
+   "at": {
+    "theta": 0.514156,
+    "lam": 4e-07,
+    "b": 2e-06,
+    "d": 5e-06,
+    "N": 1
+   },
+   "value": 0.01648,
+   "tolerance": 0.003,
+   "source": "Born & Wolf, Principles of Optics (7th ed.), section 8.5: second secondary maximum of (sin x/x)^2 at x = 2.459*pi, relative intensity 0.01648. Here N = 1 and b*sin(theta)/lam = 2.459"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "N-slit Fraunhofer pattern, closed form (textbook)",
+   "expression": "(sin(pi*b*sin(theta)/lam)/(pi*b*sin(theta)/lam))**2*(sin(N*pi*d*sin(theta)/lam)/(N*sin(pi*d*sin(theta)/lam)))**2",
+   "source": "E. Hecht, Optics (4th ed., Addison-Wesley 2002), section 10.2.3 'Diffraction by many slits'; Born & Wolf, Principles of Optics (7th ed.), section 8.6.1"
+  },
+  {
+   "name": "grating equation (positions of the principal maxima only, the ideal-grating view)",
+   "expression": "d*sin(theta) - m*lam",
+   "source": "Hecht, Optics (4th ed.), section 10.2.8 (the grating equation; section number to trace); Born & Wolf, section 8.6.1"
+  },
+  {
+   "name": "missing orders: a principal maximum of order m vanishes where the envelope is zero",
+   "expression": "m*b/d",
+   "source": "Hecht, Optics (4th ed.), section 10.2.3 (missing orders when d/b is a whole-number ratio, e.g. d = 2b removes m = 2, 4, ...)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "experiment",
+   "what": "Fraunhofer's wire and ruled gratings: measured wavelengths from the principal maxima d*sin(theta) = m*lam",
+   "source": "J. Fraunhofer, Denkschriften der Akademie der Wissenschaften München 8 (1821-22), 1-76 (volume and pages to trace)"
+  },
+  {
+   "stage": "theory of many-slit diffraction",
+   "what": "wave-theory treatment of diffraction by several and many apertures, including the subsidiary maxima between principal orders",
+   "source": "F. M. Schwerd, Die Beugungserscheinungen aus den Fundamentalgesetzen der Undulationstheorie analytisch entwickelt (Mannheim, 1835) (exact attribution of the N-slit formula to trace)"
+  },
+  {
+   "stage": "standard form",
+   "what": "envelope (sin beta/beta)^2 times interference factor (sin N*alpha / sin alpha)^2, from the Fraunhofer integral over a periodic aperture",
+   "source": "Born & Wolf, Principles of Optics, section 8.6.1; Hecht, Optics, section 10.2.3"
+  }
+ ],
+ "links": [
+  {
+   "to": "fabry-perot-airy-transmission",
+   "type": "same structure",
+   "note": "both are sums of many phase-shifted beams; Fabry-Perot sums a geometric series with decaying amplitude, the grating sums N equal amplitudes"
+  },
+  {
+   "to": "airy-disk-encircled-energy",
+   "type": "same structure",
+   "note": "Fraunhofer diffraction of a circular aperture; the (sin beta/beta)^2 envelope here is the slit counterpart of the Airy pattern (2*J1(x)/x)^2"
+  },
+  {
+   "to": "thin-film-reflectance",
+   "type": "same structure",
+   "note": "two-beam interference, the N = 2 case of multiple-beam interference with unequal amplitudes"
+  },
+  {
+   "to": "prism-minimum-deviation",
+   "type": "same use",
+   "note": "the other classical way to disperse light into a spectrum"
+  }
+ ],
+ "sources": [
+  "M. Born and E. Wolf, Principles of Optics, 7th ed. (Cambridge University Press, 1999), sections 8.5 and 8.6.1",
+  "E. Hecht, Optics, 4th ed. (Addison-Wesley, 2002), section 10.2.3",
+  "J. Fraunhofer, Denkschriften der Akademie der Wissenschaften München 8 (1821-22) (to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "n-slit-grating-intensity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: narrow slits (b -> 0): ideal N-slit interference with no envelope",
+     "passed": true,
+     "note": "form vs exact 3.29e-10 (allowed 0.001)"
+    },
+    {
+     "check": "limit: straight through (theta -> 0): the central principal maximum",
+     "passed": true,
+     "note": "form vs exact 1.33e-14 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Born & Wolf, Principles of Optics (7th ed.), section 8.5 (Fraunhofer diffraction at a rectangular aperture): first secondary maximum of (sin x/x)^2 at x = 1.430*pi, relative intensity 0.04718. Here N = 1 and b*sin(theta)/lam = 1.4303, the single-slit envelope that multiplies every N-slit pattern)",
+     "passed": true,
+     "note": "exact 0.04719044906 vs published 0.04718 (2.2e-04, allowed 0.002)"
+    },
+    {
+     "check": "published value (Born & Wolf, Principles of Optics (7th ed.), section 8.5: second secondary maximum of (sin x/x)^2 at x = 2.459*pi, relative intensity 0.01648. Here N = 1 and b*sin(theta)/lam = 2.459)",
+     "passed": true,
+     "note": "exact 0.0164800259 vs published 0.01648 (1.6e-06, allowed 0.003)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The second single-slit secondary maximum is misidentified. For (sin x/x)^2, the second secondary maximum is at x ≈ 2.459π, but its relative intensity is about 0.01648 only if intensity is expressed as a fraction of the central peak; the stated angle uses sin(theta) = 2.459λ/b = 0.4918, giving theta ≈ 0.5142 rad, so the value is consistent. However, both listed published values are calculated from the standard formula rather than clearly traced to an external published table or paper, so they do not meet the requested published-value provenance standard.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The “narrow slits” limit is not a physically realizable limit with the other listed parameters held fixed: b → 0 while d stays fixed is mathematically fine and removes the single-slit envelope, but the test point uses b = 10⁻¹⁰ m, far below optical wavelengths and outside the stated input range. This is a formal limit rather than a useful physical regime check.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The stated source section for the grating equation and the detailed historical attribution are given as “to trace” or may need edition-specific page verification. The formula itself is standard; this is a traceability issue, not a physics error.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "E. Hecht, Optics, 4th ed. (Addison-Wesley, 2002), diffraction by many slits; M. Born and E. Wolf, Principles of Optics, 7th ed. (Cambridge University Press, 1999), Fraunhofer diffraction and diffraction gratings."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

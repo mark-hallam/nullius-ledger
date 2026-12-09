@@ -1,0 +1,304 @@
+{
+ "id": "debye-huckel-activity-coefficient",
+ "title": "Extended Debye–Hückel mean ionic activity coefficient",
+ "computes": "the mean ionic activity coefficient of a strong electrolyte from its ionic strength, in the Debye–Hückel model with a finite ion size (linearised Poisson–Boltzmann screening around an ion of closest-approach distance a); log10 gam_pm = -A |z+ z-| sqrt(I) / (1 + B a sqrt(I)), with A and B written out from the fundamental constants. The charge factor |z+ z-| is exact for any stoichiometry once the input is the ionic strength I (not the salt concentration), because electroneutrality (nu+ z+ = nu- z-) makes the stoichiometric average (nu+ z+^2 + nu- z-^2)/(nu+ + nu-) equal to z+ z-",
+ "fields": [
+  "electrochemistry",
+  "chemistry",
+  "thermodynamics"
+ ],
+ "plain": "How much less 'active' the ions in a salt solution behave than their concentration suggests, because each ion is surrounded by a cloud of opposite charge that shields it.",
+ "target": {
+  "name": "gam_pm",
+  "unit": "1",
+  "meaning": "mean ionic activity coefficient (molar scale)"
+ },
+ "inputs": [
+  {
+   "name": "I",
+   "unit": "mol/m**3",
+   "meaning": "ionic strength, 1/2 sum c_i z_i^2 over all ions (1 mol/m^3 = 1 mmol/L); for a salt at concentration c with stoichiometry nu+, nu-, I = c (nu+ z+^2 + nu- z-^2)/2",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    273.15,
+    373.15
+   ]
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity of the solvent",
+   "range": [
+    20,
+    90
+   ]
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "ion size parameter (distance of closest approach)",
+   "range": [
+    3e-10,
+    9e-10
+   ]
+  },
+  {
+   "name": "zz",
+   "unit": "1",
+   "meaning": "charge product |z+ z-| of the electrolyte (1 for 1:1, 2 for 2:1 or 1:2, 4 for 2:2); this is the correct mean-coefficient charge factor for any stoichiometry when the input is I",
+   "range": [
+    1,
+    4
+   ]
+  }
+ ],
+ "constants": [
+  "e",
+  "eps0",
+  "k_B",
+  "N_A"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "exp(-zz*e^2*sqrt(2*e^2*N_A*I/(eps0*eps_r*k_B*T))/(8*pi*eps0*eps_r*k_B*T*(1 + a*sqrt(2*e^2*N_A*I/(eps0*eps_r*k_B*T)))))"
+ },
+ "limits": [
+  {
+   "name": "dilute solution (the Debye–Hückel limiting law, log10 gam = -A zz sqrt(I)); taken below the input range on purpose, where kappa*a = 4e-4 and the relative gap between the two forms is about 1.5e-7",
+   "at": {
+    "I": 0.0001,
+    "T": 298.15,
+    "eps_r": 78.3,
+    "a": 4e-10,
+    "zz": 1
+   },
+   "form": "exp(-zz*e^2*sqrt(2*e^2*N_A*I/(eps0*eps_r*k_B*T))/(8*pi*eps0*eps_r*k_B*T))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "screening length much shorter than the ion size (kappa*a >> 1): ln gam -> -zz*l_B/(2a)",
+   "at": {
+    "I": 10000000000.0,
+    "T": 298.15,
+    "eps_r": 78.3,
+    "a": 9e-10,
+    "zz": 1
+   },
+   "form": "exp(-zz*e^2/(8*pi*eps0*eps_r*k_B*T*a))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "I": 1,
+    "T": 298.15,
+    "eps_r": 78.3,
+    "a": 4e-10,
+    "zz": 1
+   },
+   "value": 0.96487,
+   "tolerance": 0.0001,
+   "source": "Model check, not a measurement: it tests that the formula reproduces the tabulated Debye–Hückel constants for water at 25 °C on the molar scale (epsilon_r = 78.30), A = 0.5115 (dm^3/mol)^(1/2) and B = 0.3291 Angstrom^-1 (dm^3/mol)^(1/2), which were computed independently from the constants of the time, in R. A. Robinson and R. H. Stokes, Electrolyte Solutions, 2nd ed. (Butterworths, 1959), appendix tables of A and B (exact table and page: to trace). At 1 mmol/L, a = 4 Angstrom: log10 gam = -0.5115*0.031623/(1 + 0.3291*4*0.031623) = -0.015529, so gam = 0.96487. With CODATA constants the formula gives A = 0.51155, B = 0.32914 and the same gam to 5 figures."
+  },
+  {
+   "at": {
+    "I": 1,
+    "T": 298.15,
+    "eps_r": 78.3,
+    "a": 4e-10,
+    "zz": 1
+   },
+   "value": 0.965,
+   "tolerance": 0.002,
+   "source": "Measurement cross-check: mean activity coefficient of aqueous NaCl at 0.001 mol/kg and 25 °C is about 0.965 (molal and molar scales differ by under 0.1% here). Compiled in W. J. Hamer and Y.-C. Wu, J. Phys. Chem. Ref. Data 1, 1047 (1972); exact table entry: to trace. The wider tolerance allows for the experimental value and for the choice a = 4 Angstrom."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Debye–Hückel limiting law, water at 25 °C",
+   "expression": "10**(-0.509*zz*sqrt(I/1000))",
+   "source": "P. Debye and E. Hückel, Phys. Z. 24, 185 (1923); A = 0.509 (kg/mol)^(1/2) on the molal scale (standard textbook value)"
+  },
+  {
+   "name": "Güntelberg approximation (B*a taken as 1), water at 25 °C",
+   "expression": "10**(-0.509*zz*sqrt(I/1000)/(1 + sqrt(I/1000)))",
+   "source": "E. Güntelberg, Z. Phys. Chem. 123, 199 (1926)"
+  },
+  {
+   "name": "Davies equation, water at 25 °C",
+   "expression": "10**(-0.509*zz*(sqrt(I/1000)/(1 + sqrt(I/1000)) - 0.3*I/1000))",
+   "source": "C. W. Davies, J. Chem. Soc. 1938, 2093 (coefficient 0.2); revised to 0.3 in C. W. Davies, Ion Association (Butterworths, 1962)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "ionic strength defined",
+   "what": "I = 1/2 sum m_i z_i^2 as the variable that sets the activity coefficients of dilute strong electrolytes",
+   "source": "G. N. Lewis and M. Randall, J. Am. Chem. Soc. 43, 1112 (1921)"
+  },
+  {
+   "stage": "exact derivation within the model",
+   "what": "linearised Poisson–Boltzmann ionic atmosphere around ions of finite size a, giving single-ion ln gam_i = -z_i^2 l_B kappa / (2(1 + kappa a)); the mean coefficient ln gam_pm = (nu+ ln gam+ + nu- ln gam-)/(nu+ + nu-) then carries the factor |z+ z-| by electroneutrality; the limiting law is the a -> 0 (or dilute) form",
+   "source": "P. Debye and E. Hückel, Phys. Z. 24, 185 (1923)"
+  },
+  {
+   "stage": "simplification",
+   "what": "B*a set to 1 for a single working formula",
+   "source": "E. Güntelberg, Z. Phys. Chem. 123, 199 (1926)"
+  },
+  {
+   "stage": "ion size tables",
+   "what": "tabulated effective ion size parameters a for about 130 ions, for use in the extended formula",
+   "source": "J. Kielland, J. Am. Chem. Soc. 59, 1675 (1937)"
+  },
+  {
+   "stage": "empirical extension to higher ionic strength",
+   "what": "a linear term in I added (Davies; Truesdell–Jones b*I term) for use up to about 0.5 mol/kg",
+   "source": "C. W. Davies, J. Chem. Soc. 1938, 2093; A. H. Truesdell and B. F. Jones, J. Res. U.S. Geol. Surv. 2, 233 (1974)"
+  }
+ ],
+ "links": [
+  {
+   "to": "nernst-electrode-potential",
+   "type": "used with",
+   "note": "the Nernst equation takes activities, a_i = gam_i c_i; this formula supplies gam_i"
+  },
+  {
+   "to": "vant-hoff-equilibrium-constant",
+   "type": "used with",
+   "note": "thermodynamic equilibrium constants are written in activities; concentration quotients are corrected with gam"
+  },
+  {
+   "to": "freezing-point-depression",
+   "type": "related",
+   "note": "the same Debye–Hückel theory gives the osmotic coefficient, which corrects colligative properties of electrolyte solutions"
+  },
+  {
+   "to": "boiling-point-elevation",
+   "type": "related",
+   "note": "the osmotic-coefficient correction for electrolytes comes from the same theory"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "same structure",
+   "note": "the screening length 1/kappa = sqrt(eps0 eps_r k_B T / (2 e^2 N_A I)) is the electrolyte form of the Debye length"
+  }
+ ],
+ "sources": [
+  "P. Debye and E. Hückel, Phys. Z. 24, 185 (1923)",
+  "G. N. Lewis and M. Randall, J. Am. Chem. Soc. 43, 1112 (1921)",
+  "R. A. Robinson and R. H. Stokes, Electrolyte Solutions, 2nd ed., Butterworths (1959)",
+  "W. J. Hamer and Y.-C. Wu, J. Phys. Chem. Ref. Data 1, 1047 (1972)",
+  "J. Kielland, J. Am. Chem. Soc. 59, 1675 (1937)",
+  "C. W. Davies, Ion Association, Butterworths (1962)"
+ ],
+ "_rebuttal": {
+  "issue_1_charge_factor": "Kept: the reviewer's claim is wrong. With ionic strength I as the input, the mean coefficient's charge factor is exactly |z+ z-| for every stoichiometry. ln gam_pm = (nu+ ln gam+ + nu- ln gam-)/(nu+ + nu-) with ln gam_i = -z_i^2 l_B kappa/(2(1+kappa a)), so the factor is (nu+ z+^2 + nu- z-^2)/(nu+ + nu-). Electroneutrality gives nu+ z+ = nu- z- = N, so the numerator is N(z+ + z-) and the denominator is N(z+ + z-)/(z+ z-), and the ratio is z+ z-. For CaCl2 (z+ = 2, z- = 1, nu+ = 1, nu- = 2) that is (1*4 + 2*1)/3 = 2 = zz, not 4. The reviewer's factor 2nu+nu-/(nu+ + nu-) is not a charge factor at all: for 1:1 it gives 1, but for 2:1 with nu+ = 1, nu- = 2 it gives 4/3, and the reviewer's '4' cannot be reproduced from it. A stoichiometry-dependent factor only shows up when the formula is written in salt concentration c instead of I, and this spec takes I. Inputs, computes and lineage now state this derivation.",
+  "issue_2_tests": "Partly accepted. (a) The dilute limit is placed below the input range on purpose, because a limit tests an asymptote that the working range does not reach (the kappa*a >> 1 limit is likewise outside it, at I = 1e10). Its tolerance of 1e-6 is not too strict: at I = 1e-4 mol/m^3, kappa*a = 4e-4 and ln gam is about -3.7e-4, so the two forms differ by about 1.5e-7 relative. Both forms use the same CODATA constants, so the molar-scale tables do not come into it. Kept. (b) Accepted that the first known value is a check against the model, not an independent measurement. It is now labelled as such: it checks the formula against independently tabulated A and B, and the exact table is still marked to trace. Added a measured cross-check (NaCl at 0.001 mol/kg, gam about 0.965, Hamer and Wu 1972), with a wider tolerance and its exact table entry marked to trace."
+ },
+ "_checked": {
+  "checks": {
+   "id": "debye-huckel-activity-coefficient",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "9 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: dilute solution (the Debye–Hückel limiting law, log10 gam = -A zz sqrt(I)); taken below the input range on purpose, where kappa*a = 4e-4 and the relative gap between the two forms is about 1.5e-7",
+     "passed": true,
+     "note": "form vs exact 1.55e-07 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: screening length much shorter than the ion size (kappa*a >> 1): ln gam -> -zz*l_B/(2a)",
+     "passed": true,
+     "note": "form vs exact 4.24e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Model check, not a measurement: it tests that the formula reproduces the tabulated Debye–Hückel constants for water at 25 °C on the molar scale (epsilon_r = 78.30), A = 0.5115 (dm^3/mol)^(1/2) and B = 0.3291 Angstrom^-1 (dm^3/mol)^(1/2), which were computed independently from the constants of the time, in R. A. Robinson and R. H. Stokes, Electrolyte Solutions, 2nd ed. (Butterworths, 1959), appendix tables of A and B (exact table and page: to trace). At 1 mmol/L, a = 4 Angstrom: log10 gam = -0.5115*0.031623/(1 + 0.3291*4*0.031623) = -0.015529, so gam = 0.96487. With CODATA constants the formula gives A = 0.51155, B = 0.32914 and the same gam to 5 figures.)",
+     "passed": true,
+     "note": "exact 0.9648697459 vs published 0.96487 (2.6e-07, allowed 0.0001)"
+    },
+    {
+     "check": "published value (Measurement cross-check: mean activity coefficient of aqueous NaCl at 0.001 mol/kg and 25 °C is about 0.965 (molal and molar scales differ by under 0.1% here). Compiled in W. J. Hamer and Y.-C. Wu, J. Phys. Chem. Ref. Data 1, 1047 (1972); exact table entry: to trace. The wider tolerance allows for the experimental value and for the choice a = 4 Angstrom.)",
+     "passed": true,
+     "note": "exact 0.9648697459 vs published 0.965 (1.3e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The definition’s charge factor |z+ z-| is correct for any binary electrolyte when the input is ionic strength I. The author’s derivation is sound; for CaCl2 the factor is 2, not 4. The main caveat is that one common closest-approach distance a for all ions is a model assumption, not a general property of real electrolytes.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "I": 1000,
+       "T": 298.15,
+       "eps_r": 78.3,
+       "a": 4e-10,
+       "zz": 2
+      },
+      "form": "For a 2:1 electrolyte, the extended model has log10 gam_pm = -A*2*sqrt(I)/(1 + B*a*sqrt(I)); the charge factor is 2 when I, rather than salt concentration, is the input."
+     }
+    },
+    {
+     "issue": "The dilute limit is a valid asymptote, but its test point is outside the declared input range. The high-ionic-strength limit is also a mathematical asymptote, not a physically credible electrolyte regime at the specified ionic strength; it cannot validate the model’s physical accuracy there. These are presentation and scope issues because the stated asymptotic laws themselves are correct.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "I": 0.0001,
+       "T": 298.15,
+       "eps_r": 78.3,
+       "a": 4e-10,
+       "zz": 1
+      },
+      "form": "As I approaches zero, log10 gam_pm approaches -A*zz*sqrt(I)."
+     }
+    }
+   ],
+   "standard_reference": "P. Debye and E. Hückel, “The Theory of Electrolytes. I. Lowering of Freezing Point and Related Phenomena,” Physikalische Zeitschrift 24 (1923), 185–206; R. A. Robinson and R. H. Stokes, Electrolyte Solutions, 2nd ed. (Butterworths, 1959)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

@@ -1,0 +1,255 @@
+{
+ "id": "bet-adsorption-isotherm",
+ "title": "BET multilayer adsorption isotherm",
+ "computes": "the amount of gas adsorbed per unit mass of a solid against pressure, when molecules stack in unlimited layers: the first layer is bound with its own adsorption energy, and every higher layer behaves like the bulk liquid",
+ "fields": [
+  "chemistry",
+  "materials",
+  "thermodynamics"
+ ],
+ "plain": "How much gas sticks to a powder as the pressure rises toward the point where the gas condenses. The monolayer amount it gives, multiplied by the area one molecule covers, is how the surface area of powders, catalysts and porous materials is measured.",
+ "target": {
+  "name": "q",
+  "unit": "mol/kg",
+  "meaning": "amount adsorbed per unit mass of adsorbent"
+ },
+ "inputs": [
+  {
+   "name": "P",
+   "unit": "kg/(m*s**2)",
+   "meaning": "equilibrium pressure of the adsorbing gas",
+   "range": [
+    500,
+    45000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "P0",
+   "unit": "kg/(m*s**2)",
+   "meaning": "saturation vapour pressure of the adsorbate at the measurement temperature",
+   "range": [
+    90000,
+    110000
+   ]
+  },
+  {
+   "name": "c",
+   "unit": "1",
+   "meaning": "BET constant, roughly exp((E1 - EL)/(R*T)), where E1 is the first-layer adsorption energy and EL the heat of liquefaction",
+   "range": [
+    10,
+    300
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "n_m",
+   "unit": "mol/kg",
+   "meaning": "monolayer capacity: the amount that covers the surface with exactly one layer",
+   "range": [
+    0.01,
+    20
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "n_m*c*(P/P0)/((1 - P/P0)*(1 - P/P0 + c*P/P0))"
+ },
+ "limits": [
+  {
+   "name": "low pressure (Henry's law)",
+   "at": {
+    "P": 0.1,
+    "P0": 100000,
+    "c": 100,
+    "n_m": 1
+   },
+   "form": "n_m*c*P/P0",
+   "tolerance": 0.001
+  },
+  {
+   "name": "very strong first-layer binding (c to infinity)",
+   "at": {
+    "P": 30000,
+    "P0": 100000,
+    "c": 10000000,
+    "n_m": 1
+   },
+   "form": "n_m/(1 - P/P0)",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "P": 10000,
+    "P0": 110000,
+    "c": 100,
+    "n_m": 1
+   },
+   "value": 1.0,
+   "tolerance": 1e-09,
+   "source": "Standard BET result that the adsorbed amount equals the monolayer capacity at P/P0 = 1/(1 + sqrt(c)); here c = 100 gives P/P0 = 1/11. Stated in S. J. Gregg and K. S. W. Sing, Adsorption, Surface Area and Porosity, 2nd ed., Academic Press (1982), chapter 2 (page to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "BET linear (transformed) plot used to fit n_m and c, normally over P/P0 of about 0.05 to 0.30",
+   "expression": "(P/P0)/(q*(1 - P/P0))",
+   "source": "ISO 9277:2010, Determination of the specific surface area of solids by gas adsorption, BET method; Rouquerol, Llewellyn and Rouquerol, Stud. Surf. Sci. Catal. 160, 49 (2007), for the consistency criteria"
+  },
+  {
+   "name": "specific surface area from the monolayer capacity (sigma is the cross-sectional area of one adsorbate molecule, 0.162 nm^2 for nitrogen at 77 K)",
+   "expression": "n_m*N_A*sigma",
+   "source": "ISO 9277:2010; Gregg and Sing (1982)"
+  },
+  {
+   "name": "GAB (Guggenheim-Anderson-de Boer) isotherm, a BET variant with a third constant k for layers beyond the first, widely used for water sorption in foods",
+   "expression": "n_m*c*k*(P/P0)/((1 - k*P/P0)*(1 - k*P/P0 + c*k*P/P0))",
+   "source": "Guggenheim 1966; Anderson 1946; de Boer 1953 (exact citations to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "built on",
+   "what": "Langmuir monolayer isotherm, the single-layer kinetic balance between adsorption and desorption",
+   "source": "I. Langmuir, J. Am. Chem. Soc. 40, 1361 (1918)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "A Langmuir balance applied to every layer, with all layers above the first taking the liquid's evaporation properties. The surface fractions covered by i layers form a geometric series s_i = c*x^i*s_0; summing sum(i*x^i) and sum(x^i) over unlimited layers gives the closed form. The finite-N-layer version is in the same paper.",
+   "source": "S. Brunauer, P. H. Emmett and E. Teller, J. Am. Chem. Soc. 60, 309 (1938)"
+  },
+  {
+   "stage": "standardisation",
+   "what": "BET nitrogen adsorption at 77 K made the standard method for measuring surface area, with rules for choosing the fitting range",
+   "source": "IUPAC: Sing et al., Pure Appl. Chem. 57, 603 (1985); Thommes et al., Pure Appl. Chem. 87, 1051 (2015); ISO 9277:2010"
+  }
+ ],
+ "links": [
+  {
+   "to": "langmuir-adsorption-isotherm",
+   "type": "built on",
+   "note": "limited to one layer, BET becomes the Langmuir form; at low pressure both reduce to Henry's law n_m*c*P/P0"
+  },
+  {
+   "to": "kelvin-droplet-vapour-pressure",
+   "type": "same physics",
+   "note": "past the BET range, capillary condensation in pores (Kelvin equation) takes over; together they are the basis of pore-size analysis"
+  },
+  {
+   "to": "clausius-clapeyron-vapour-pressure",
+   "type": "uses",
+   "note": "P0 is the saturation vapour pressure at the measurement temperature, and c compares the first-layer energy with the heat of liquefaction"
+  },
+  {
+   "to": "geometric-series",
+   "type": "built on",
+   "note": "the closed form is the sum of the series i*x^i and x^i over unlimited layers"
+  }
+ ],
+ "sources": [
+  "S. Brunauer, P. H. Emmett and E. Teller, Adsorption of gases in multimolecular layers, J. Am. Chem. Soc. 60, 309-319 (1938)",
+  "S. J. Gregg and K. S. W. Sing, Adsorption, Surface Area and Porosity, 2nd ed., Academic Press (1982)",
+  "ISO 9277:2010, Determination of the specific surface area of solids by gas adsorption: BET method",
+  "M. Thommes et al., Pure Appl. Chem. 87, 1051-1069 (2015)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "bet-adsorption-isotherm",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: low pressure (Henry's law)",
+     "passed": true,
+     "note": "form vs exact 9.80e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: very strong first-layer binding (c to infinity)",
+     "passed": true,
+     "note": "form vs exact 2.33e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Standard BET result that the adsorbed amount equals the monolayer capacity at P/P0 = 1/(1 + sqrt(c)); here c = 100 gives P/P0 = 1/11. Stated in S. J. Gregg and K. S. W. Sing, Adsorption, Surface Area and Porosity, 2nd ed., Academic Press (1982), chapter 2 (page to trace))",
+     "passed": true,
+     "note": "exact 1.0 vs published 1.0 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The low-pressure check is a finite-point approximation, not a distinct limiting law. It merely checks the BET expression near zero pressure, so it does not establish a separate Henry-law limit under the stated test rules.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "P": 0.1,
+       "P0": 100000,
+       "c": 100,
+       "n_m": 1
+      },
+      "form": "q approaches n_m*c*P/P0 as P/P0 approaches 0"
+     }
+    },
+    {
+     "issue": "The cited monolayer-equality point is rounded: with P0 = 110000 Pa and c = 100, the exact equality occurs at P = 10000 Pa because P/P0 must equal 1/11; the stated inputs satisfy this exactly. The value q = n_m is correct, but the citation gives no page and the value appears to be a consequence of the formula rather than an independently tabulated published value.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "P": 10000,
+       "P0": 110000,
+       "c": 100,
+       "n_m": 1
+      },
+      "value": 1,
+      "source": "BET equation algebra at P/P0 = 1/(1+sqrt(c)); cite Gregg and Sing, Adsorption, Surface Area and Porosity (1982), chapter 2, with page to trace."
+     }
+    },
+    {
+     "issue": "The area conversion as written omits the unit conversion needed when sigma is supplied in nm^2: n_m*N_A*sigma yields m^2/kg only if sigma is expressed in m^2. For nitrogen, use sigma = 0.162e-18 m^2 per molecule.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "Brunauer, Emmett & Teller, “Adsorption of Gases in Multimolecular Layers,” Journal of the American Chemical Society 60 (1938), 309–319; IUPAC recommendations by Thommes et al., Pure and Applied Chemistry 87 (2015), 1051–1069; ISO 9277:2010."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

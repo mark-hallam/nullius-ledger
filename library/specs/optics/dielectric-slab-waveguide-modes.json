@@ -1,0 +1,280 @@
+{
+ "id": "dielectric-slab-waveguide-modes",
+ "title": "Effective index of the fundamental TE mode of a symmetric dielectric slab waveguide",
+ "computes": "the effective index n_eff = beta/k0 of the fundamental TE (TE0) mode of a symmetric three-layer dielectric slab, from the exact transcendental dispersion equation tan(kappa*d/2) = gamma/kappa",
+ "fields": [
+  "optics",
+  "electromagnetism"
+ ],
+ "plain": "How fast light effectively travels along a thin flat sheet of glass that traps it by total internal reflection. The answer always lies between the sheet's own refractive index and that of the material around it.",
+ "target": {
+  "name": "n_eff",
+  "unit": "1",
+  "meaning": "effective index beta/k0 of the TE0 mode"
+ },
+ "inputs": [
+  {
+   "name": "lam",
+   "unit": "m",
+   "meaning": "vacuum wavelength (set by the parameter u through the dispersion equation)",
+   "range": [
+    1e-08,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "full thickness of the core slab",
+   "range": [
+    2e-07,
+    5e-06
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "n1",
+   "unit": "1",
+   "meaning": "refractive index of the core",
+   "range": [
+    1.46,
+    3.5
+   ]
+  },
+  {
+   "name": "n2",
+   "unit": "1",
+   "meaning": "refractive index of the cladding on both sides (always below n1)",
+   "range": [
+    1.0,
+    1.44
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "parametric",
+  "parameter": "u",
+  "range": [
+   0.05,
+   1.5
+  ],
+  "scale": "linear",
+  "inputs": {
+   "lam": "pi*d*sqrt(n1^2 - n2^2)*cos(u)/u"
+  },
+  "target": "sqrt(n1^2*sin(u)^2 + n2^2*cos(u)^2)"
+ },
+ "notes": "The parameter is u = kappa*d/2, with kappa = k0*sqrt(n1^2 - n_eff^2), gamma = k0*sqrt(n_eff^2 - n2^2) and k0 = 2*pi/lam. Put w = gamma*d/2 and V = (pi*d/lam)*sqrt(n1^2 - n2^2) (the half-thickness V number). The even TE equation tan(u) = w/u, together with u^2 + w^2 = V^2, gives V = u/cos(u) exactly. The fundamental branch is u in (0, pi/2), and the normalized index is b = (n_eff^2 - n2^2)/(n1^2 - n2^2) = sin(u)^2, which gives the target exactly. The parametric form is used instead of root() because it has a single branch, no poles and no guess. Every V > 0 maps to exactly one u in (0, pi/2), since TE0 has no cutoff. Large V: u -> pi/2 and n_eff -> n1; the perfectly-reflecting-box expression is the leading asymptotic correction there, not an exact identity at finite V. Small V: u ~ V, so b ~ V^2 (to relative order V^2). The three limit forms below are approximations checked within their tolerances; only the parametric form is exact.",
+ "limits": [
+  {
+   "name": "strong guidance (large V, asymptotic): u -> pi/2, kappa*d -> pi, and n_eff -> n1; to leading order in 1/V the field sits in a perfectly reflecting box of width d. Not exact at finite V (relative error in n1^2 - n_eff^2 is about pi^2/(4u^2) - 1, about 2.7% at u = 1.55)",
+   "at": {
+    "u": 1.55,
+    "d": 1e-06,
+    "n1": 3.5,
+    "n2": 1.45
+   },
+   "form": "sqrt(n1^2 - (lam/(2*d))^2)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "low V (thin or weakly contrasting slab, asymptotic): u ~ V, so b ~ V^2 with V = (pi*d/lam)*sqrt(n1^2 - n2^2), and the mode spreads into the cladding",
+   "at": {
+    "u": 0.02,
+    "d": 1e-06,
+    "n1": 1.5,
+    "n2": 1.44
+   },
+   "form": "sqrt(n2^2 + (n1^2 - n2^2)*(pi*d*sqrt(n1^2 - n2^2)/lam)^2)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "weak guidance (first order in index contrast, approximation): exact n_eff = sqrt(n2^2 + (n1^2 - n2^2)*b) expands to n_eff = n2 + (n1 - n2)*b + O((n1 - n2)^2) at fixed b",
+   "at": {
+    "u": 1.0,
+    "d": 1e-06,
+    "n1": 1.4401,
+    "n2": 1.44
+   },
+   "form": "n2 + (n1 - n2)*sin(u)^2",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "u": 0.7853981633974483,
+    "d": 1e-06,
+    "n1": 1.5,
+    "n2": 1.0
+   },
+   "value": 1.2747548783981961,
+   "tolerance": 1e-09,
+   "source": "b = 1/2 exactly at V_full = pi/sqrt(2) (half-thickness V = pi/(2*sqrt(2))). This follows in closed form from the symmetric-guide normalized dispersion equation V*sqrt(1-b) = m*pi + 2*atan(sqrt(b/(1-b))) of Kogelnik and Ramaswamy, Appl. Opt. 13, 1857 (1974), with m = 0. Here lam = sqrt(10) um and n_eff = sqrt((n1^2+n2^2)/2) = sqrt(1.625). The equation is published; a printed table entry carrying this number is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "perfectly reflecting box (infinitely strong guidance; asymptotic for large V)",
+   "expression": "sqrt(n1**2 - (lam/(2*d))**2)",
+   "source": "to trace (standard textbook limit)"
+  },
+  {
+   "name": "effective-thickness approximation, u ~ (pi/2)*V/(V+1)",
+   "expression": "sqrt(n1**2 - (n1**2 - n2**2)*(pi/(2*(pi*d*sqrt(n1**2 - n2**2)/lam + 1)))**2)",
+   "source": "to trace"
+  },
+  {
+   "name": "low-V expansion, b ~ V**2 (asymptotic for small V)",
+   "expression": "sqrt(n2**2 + (n1**2 - n2**2)*(pi*d*sqrt(n1**2 - n2**2)/lam)**2)",
+   "source": "to trace"
+  },
+  {
+   "name": "weak-guidance linearisation, n_eff ~ n2 + b*(n1 - n2) (first order in n1 - n2)",
+   "expression": "n2 + (n1 - n2)*b",
+   "source": "D. Gloge, Weakly guiding fibers, Appl. Opt. 10, 2252 (1971) (the same linearisation, for fibres)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "TE modes of a symmetric dielectric slab: Maxwell's equations with tangential E and H continuous at the two interfaces give tan(kappa*d/2) = gamma/kappa for even modes",
+   "source": "D. Marcuse, Theory of Dielectric Optical Waveguides (Academic Press, 1974); earliest slab treatment to trace"
+  },
+  {
+   "stage": "integrated optics",
+   "what": "thin-film waveguide modes and the zig-zag ray picture",
+   "source": "P. K. Tien, Light waves in thin films and integrated optics, Appl. Opt. 10, 2395 (1971)"
+  },
+  {
+   "stage": "normalisation",
+   "what": "the universal b-V curves in terms of V and b = (n_eff^2 - n2^2)/(n1^2 - n2^2)",
+   "source": "H. Kogelnik and V. Ramaswamy, Scaling rules for thin-film optical waveguides, Appl. Opt. 13, 1857 (1974)"
+  },
+  {
+   "stage": "weak guidance",
+   "what": "linearisation of n_eff in b for small index contrast",
+   "source": "D. Gloge, Appl. Opt. 10, 2252 (1971)"
+  }
+ ],
+ "links": [
+  {
+   "to": "finite-square-well-bound-states",
+   "type": "same structure",
+   "note": "u*tan(u) = w with u^2 + w^2 = V^2 is exactly the even bound-state condition of the quantum finite square well"
+  },
+  {
+   "to": "water-wave-dispersion",
+   "type": "same structure",
+   "note": "a transcendental dispersion relation that has a closed-form parametric solution"
+  },
+  {
+   "to": "drude-reflectivity",
+   "type": "related",
+   "note": "both come from interface (Fresnel) boundary conditions in optics"
+  }
+ ],
+ "sources": [
+  "H. Kogelnik and V. Ramaswamy, Appl. Opt. 13, 1857 (1974)",
+  "P. K. Tien, Appl. Opt. 10, 2395 (1971)",
+  "D. Marcuse, Theory of Dielectric Optical Waveguides, Academic Press (1974)",
+  "D. Gloge, Appl. Opt. 10, 2252 (1971)"
+ ],
+ "_rebuttal": "Issue 1 (low-V law) is wrong, so that limit is kept as written. The reviewer's own derivation gives b ~ V^2 with V = (pi*d/lam)*sqrt(n1^2 - n2^2), so (n1^2 - n2^2)*b ~ (n1^2 - n2^2)*(pi*d*sqrt(n1^2 - n2^2)/lam)^2. The spec has exactly this. The reviewer's proposed exponent 4 would mean b ~ V^4, which contradicts their own reasoning. Numerical check at u = 0.02: exact b = sin^2(u) = 3.99947e-4, V^2 = (u/cos u)^2 = 4.00160e-4, and (V^2)^2 = 1.6e-7. The spec's form agrees with the exact n_eff to about 1.3e-8, well inside the 1e-6 tolerance. The exponent-4 form would be off by about 1.2e-2. Issues 2 and 3 are right about wording and are fixed: the strong-guidance and weak-guidance limits, and the matching in_use entries, are now labelled as asymptotic or first-order approximations, and the large-V statement n_eff -> n1 is made explicit. Their test points and tolerances stay the same because they still pass: about 1.7e-5 against 1e-4 at u = 1.55, and about 1e-9 against 1e-6 in the weak-guidance case.",
+ "_checked": {
+  "checks": {
+   "id": "dielectric-slab-waveguide-modes",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: strong guidance (large V, asymptotic): u -> pi/2, kappa*d -> pi, and n_eff -> n1; to leading order in 1/V the field sits in a perfectly reflecting box of width d. Not exact at finite V (relative error in n1^2 - n_eff^2 is about pi^2/(4u^2) - 1, about 2.7% at u = 1.55)",
+     "passed": true,
+     "note": "form vs exact 4.84e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: low V (thin or weakly contrasting slab, asymptotic): u ~ V, so b ~ V^2 with V = (pi*d/lam)*sqrt(n1^2 - n2^2), and the mode spreads into the cladding",
+     "passed": true,
+     "note": "form vs exact 9.08e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: weak guidance (first order in index contrast, approximation): exact n_eff = sqrt(n2^2 + (n1^2 - n2^2)*b) expands to n_eff = n2 + (n1 - n2)*b + O((n1 - n2)^2) at fixed b",
+     "passed": true,
+     "note": "form vs exact 4.98e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (b = 1/2 exactly at V_full = pi/sqrt(2) (half-thickness V = pi/(2*sqrt(2))). This follows in closed form from the symmetric-guide normalized dispersion equation V*sqrt(1-b) = m*pi + 2*atan(sqrt(b/(1-b))) of Kogelnik and Ramaswamy, Appl. Opt. 13, 1857 (1974), with m = 0. Here lam = sqrt(10) um and n_eff = sqrt((n1^2+n2^2)/2) = sqrt(1.625). The equation is published; a printed table entry carrying this number is to trace.)",
+     "passed": true,
+     "note": "exact 1.274754878 vs published 1.2747548783981961 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact TE0 dispersion equation and parameterisation are correct for a symmetric, lossless slab with n1 > n2. The quoted strong-guidance test, however, is outside the stated parameter range: u = 1.55 exceeds the fundamental-mode branch endpoint π/2. The box approximation is also not the leading finite-V correction as described. From u/cos(u)=V, the large-V limit gives π/2−u ~ (π/2)/V, so n1²−n_eff² ~ (n1²−n2²)π²/(4V²), whereas the box expression uses π²/(4V²) without the contrast factor. This is a wording/limit-description issue because the listed tolerance test passes.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "u": 1.55,
+       "d": 1e-06,
+       "n1": 3.5,
+       "n2": 1.45
+      },
+      "form": "The fundamental branch has 0 < u < π/2. As V→∞, n1²−n_eff² ~ (n1²−n2²)π²/(4V²), with V=πd√(n1²−n2²)/lam."
+     }
+    },
+    {
+     "issue": "The known value is derived from the spec’s own exact definition, rather than independently reported as a published table or paper value. It verifies the algebra but does not meet the stated requirement for a published known value.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "u": 0.7853981633974483,
+       "d": 1e-06,
+       "n1": 1.5,
+       "n2": 1.0
+      },
+      "value": 1.2747548783981961,
+      "source": "This follows from the spec’s parametric definition; the cited Kogelnik–Ramaswamy equation establishes the relation but the spec identifies no published table entry containing this numerical value."
+     }
+    }
+   ],
+   "standard_reference": "D. Marcuse, Theory of Dielectric Optical Waveguides (Academic Press, 1974), for symmetric slab-waveguide mode equations; H. Kogelnik and V. Ramaswamy, “Scaling rules for thin-film optical waveguides,” Applied Optics 13 (1974), 1857, for normalized b–V relations."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

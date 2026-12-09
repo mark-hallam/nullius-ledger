@@ -1,0 +1,242 @@
+{
+ "id": "thomas-fermi-screening-length",
+ "title": "Screening length of a free-carrier gas at any degeneracy",
+ "computes": "the static (long-wavelength) screening length of a three-dimensional gas of free carriers in one parabolic band, at any temperature and any degeneracy. It is set by the derivative of the carrier density with respect to the chemical potential, which is a Fermi-Dirac integral of order -1/2",
+ "fields": [
+  "materials",
+  "transport",
+  "electromagnetism",
+  "quantum"
+ ],
+ "plain": "How far an electric charge placed in a metal or semiconductor can be felt before the mobile electrons crowd round and cancel it out. This works whether the electrons behave like a classical gas or like a dense quantum one.",
+ "target": {
+  "name": "lam",
+  "unit": "m",
+  "meaning": "screening length (1/lam is the screening wavenumber)"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    10,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eta",
+   "unit": "1",
+   "meaning": "reduced chemical potential (E_F - E_c)/(k_B*T)",
+   "range": [
+    -20,
+    40
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "m_star",
+   "unit": "kg",
+   "meaning": "density-of-states effective mass of the carriers (spin degeneracy 2, one valley)",
+   "range": [
+    1e-32,
+    1e-29
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity of the host lattice",
+   "range": [
+    1,
+    20
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [
+  "e",
+  "eps0",
+  "k_B",
+  "hbar"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(eps_r*eps0*k_B*T/(e**2*(2*(m_star*k_B*T/(2*pi*hbar**2))**(3/2)/sqrt(pi))*fermi(-1/2, eta)))"
+ },
+ "limits": [
+  {
+   "name": "non-degenerate (Debye-Hückel) limit",
+   "at": {
+    "T": 300,
+    "eta": -20,
+    "m_star": 9.1093837e-31,
+    "eps_r": 11.7
+   },
+   "form": "sqrt(eps_r*eps0*k_B*T/(e**2*2*(m_star*k_B*T/(2*pi*hbar**2))**(3/2)*exp(eta)))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "degenerate (Thomas-Fermi) limit",
+   "at": {
+    "T": 10,
+    "eta": 40,
+    "m_star": 9.1093837e-31,
+    "eps_r": 1
+   },
+   "form": "sqrt(eps_r*eps0*pi**2*hbar**3/(e**2*m_star*sqrt(2*m_star*k_B*T*eta)))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 300,
+    "eta": 0,
+    "m_star": 9.1093837e-31,
+    "eps_r": 1
+   },
+   "value": 3.0679e-10,
+   "tolerance": 0.001,
+   "source": "At eta = 0 the normalised integral F_{-1/2}(0) equals the Dirichlet eta function eta(1/2) = (1 - sqrt(2))*zeta(1/2) = 0.6048986434 (a tabulated constant, DLMF section 25.2). The screening length was worked out by hand from that constant and the CODATA 2018 values of e, eps0, k_B, hbar and m_e (N_c = 2.5094e25 m^-3 at 300 K). It is not a value read from a table, so the table it would come from is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Debye length of a non-degenerate semiconductor",
+   "expression": "sqrt(eps_r*eps0*k_B*T/(e**2*2*(m_star*k_B*T/(2*pi*hbar**2))**(3/2)*exp(eta)))",
+   "source": "S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed. (Wiley, 2007), chapter 1 (extrinsic Debye length L_D = sqrt(eps_s*k_B*T/(q**2*N)))"
+  },
+  {
+   "name": "Thomas-Fermi screening length of a degenerate electron gas",
+   "expression": "sqrt(eps_r*eps0*pi**2*hbar**3/(e**2*m_star*sqrt(2*m_star*k_B*T*eta)))",
+   "source": "N. W. Ashcroft and N. D. Mermin, Solid State Physics (Holt, Rinehart and Winston, 1976), chapter 17 (k0**2 = 4*pi*e**2*dn/dmu, Gaussian units)"
+  },
+  {
+   "name": "Generalised screening with the Fermi-Dirac integral of order -1/2",
+   "expression": "sqrt(eps_r*eps0*k_B*T/(e**2*(2*(m_star*k_B*T/(2*pi*hbar**2))**(3/2)/sqrt(pi))*fermi(-1/2, eta)))",
+   "source": "R. B. Dingle, Phil. Mag. 46, 831 (1955) (to trace: equation number)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "classical screening",
+   "what": "the screening length of a classical gas of ions, lam**2 = eps*k_B*T/(e**2*n)",
+   "source": "P. Debye and E. Hückel, Phys. Z. 24, 185 (1923)"
+  },
+  {
+   "stage": "degenerate screening",
+   "what": "the statistical (Thomas-Fermi) model of a dense electron gas, whose linearised form gives lam**2 = eps/(e**2*g(E_F))",
+   "source": "L. H. Thomas, Proc. Camb. Phil. Soc. 23, 542 (1927); E. Fermi, Rend. Accad. Lincei 6, 602 (1927)"
+  },
+  {
+   "stage": "finite-temperature interpolation",
+   "what": "the screening length for any degeneracy, written as dn/d(mu) = (N_c/(k_B*T))*F_{-1/2}(eta), applied to ionised-impurity scattering in semiconductors",
+   "source": "R. B. Dingle, Phil. Mag. 46, 831 (1955)"
+  },
+  {
+   "stage": "numerics",
+   "what": "approximations and tables of the Fermi-Dirac integrals F_{1/2} and F_{-1/2} for semiconductor work",
+   "source": "J. S. Blakemore, Solid-State Electron. 25, 1067 (1982)"
+  }
+ ],
+ "links": [
+  {
+   "to": "debye-length-electrolyte",
+   "type": "same structure",
+   "note": "When eta -> -oo this is the Debye length of a single carrier species with Boltzmann statistics."
+  },
+  {
+   "to": "einstein-relation",
+   "type": "same structure",
+   "note": "Both need dn/d(mu) proportional to F_{-1/2}(eta). The degenerate Einstein relation D/mu = (k_B*T/e)*F_{1/2}/F_{-1/2} uses the same derivative."
+  },
+  {
+   "to": "pisarenko",
+   "type": "built on",
+   "note": "Both use the same parabolic-band density n = N_c*F_{1/2}(eta) at a given reduced chemical potential."
+  },
+  {
+   "to": "seebeck-mass",
+   "type": "built on",
+   "note": "Same density-of-states effective mass m_star and the same Fermi-Dirac integral machinery."
+  },
+  {
+   "to": "fermi-dirac-integrals",
+   "type": "uses",
+   "note": "d F_{1/2}/d eta = F_{-1/2} in the normalisation 1/Gamma(j+1). In the language's unnormalised fermi(j, eta) this reads d fermi(1/2, eta)/d eta = (1/2)*fermi(-1/2, eta)."
+  }
+ ],
+ "sources": [
+  "P. Debye and E. Hückel, Phys. Z. 24, 185 (1923)",
+  "L. H. Thomas, Proc. Camb. Phil. Soc. 23, 542 (1927)",
+  "E. Fermi, Rend. Accad. Lincei 6, 602 (1927)",
+  "R. B. Dingle, Phil. Mag. 46, 831 (1955)",
+  "J. S. Blakemore, Solid-State Electron. 25, 1067 (1982)",
+  "N. W. Ashcroft and N. D. Mermin, Solid State Physics (1976), chapter 17",
+  "NIST Digital Library of Mathematical Functions, section 25.2 (Dirichlet eta at 1/2)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "thomas-fermi-screening-length",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: non-degenerate (Debye-Hückel) limit",
+     "passed": true,
+     "note": "form vs exact 7.29e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: degenerate (Thomas-Fermi) limit",
+     "passed": true,
+     "note": "form vs exact 1.29e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (At eta = 0 the normalised integral F_{-1/2}(0) equals the Dirichlet eta function eta(1/2) = (1 - sqrt(2))*zeta(1/2) = 0.6048986434 (a tabulated constant, DLMF section 25.2). The screening length was worked out by hand from that constant and the CODATA 2018 values of e, eps0, k_B, hbar and m_e (N_c = 2.5094e25 m^-3 at 300 K). It is not a value read from a table, so the table it would come from is still to trace.)",
+     "passed": true,
+     "note": "exact 3.067883969e-10 vs published 3.0679e-10 (5.2e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "The static, long-wavelength random-phase-approximation screening law: k_s^2 = (e^2/ε) (∂n/∂μ), with n = N_c F_{1/2}(η) for a three-dimensional parabolic band, spin degeneracy 2, and normalized Fermi–Dirac integrals. The spec’s unnormalized-integral convention gives the stated factor of 1/√π. Its classical and zero-temperature degenerate limits are consistent with Debye–Hückel and Thomas–Fermi screening, respectively."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

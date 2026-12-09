@@ -1,0 +1,191 @@
+{
+ "id": "klein-nishina-cross-section",
+ "title": "Klein–Nishina total Compton cross section",
+ "computes": "the total cross section for a photon of any energy scattering off a free electron at rest, from lowest-order quantum electrodynamics",
+ "fields": [
+  "quantum",
+  "nuclear",
+  "electromagnetism"
+ ],
+ "plain": "How likely a photon of a given energy is to bounce off a free electron. At low energies this becomes the Thomson cross section, and it falls off at high energies.",
+ "target": {
+  "name": "sigma",
+  "unit": "m**2",
+  "meaning": "total Compton (Klein–Nishina) cross section per electron"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "1",
+   "meaning": "photon energy divided by the electron rest energy, h*nu/(m_e*c**2)",
+   "range": [
+    1e-06,
+    10000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "e",
+  "eps0",
+  "m_e",
+  "c"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*pi*(e^2/(4*pi*eps0*m_e*c^2))^2*((1+x)/x^2*(2*(1+x)/(1+2*x) - log(1+2*x)/x) + log(1+2*x)/(2*x) - (1+3*x)/(1+2*x)^2)"
+ },
+ "limits": [
+  {
+   "name": "low energy (Thomson)",
+   "at": {
+    "x": 1e-06
+   },
+   "form": "8*pi/3*(e^2/(4*pi*eps0*m_e*c^2))^2",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "high energy (extreme relativistic)",
+   "at": {
+    "x": 10000
+   },
+   "form": "pi*(e^2/(4*pi*eps0*m_e*c^2))^2/x*(log(2*x) + 1/2)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 1e-06
+   },
+   "value": 6.6524587321e-29,
+   "tolerance": 1e-05,
+   "source": "Thomson cross section sigma_e = 6.6524587321(60)e-29 m^2, CODATA 2018 recommended value (NIST); CODATA 2022 gives 6.6524587051(62)e-29 m^2. At x = 1e-6 the Klein–Nishina value is below sigma_T by about 2x = 2e-6 relative, which is inside the tolerance."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Thomson cross section (low-energy limit)",
+   "expression": "8*pi/3*(e**2/(4*pi*eps0*m_e*c**2))**2",
+   "source": "J. J. Thomson, Conduction of Electricity through Gases (1906); CODATA sigma_e"
+  },
+  {
+   "name": "Low-energy expansion",
+   "expression": "8*pi/3*(e**2/(4*pi*eps0*m_e*c**2))**2*(1 - 2*x + 26*x**2/5)",
+   "source": "Heitler, The Quantum Theory of Radiation, 3rd ed. (1954); Rybicki and Lightman, Radiative Processes in Astrophysics (1979), eq. 7.5"
+  },
+  {
+   "name": "Extreme-relativistic form",
+   "expression": "pi*(e**2/(4*pi*eps0*m_e*c**2))**2/x*(log(2*x) + 1/2)",
+   "source": "Rybicki and Lightman, Radiative Processes in Astrophysics (1979), eq. 7.5"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "classical limit",
+   "what": "Thomson scattering of light by a free electron, sigma_T = (8 pi/3) r_e^2",
+   "source": "J. J. Thomson, 1906"
+  },
+  {
+   "stage": "kinematics",
+   "what": "Compton's wavelength shift for photon–electron scattering",
+   "source": "A. H. Compton, Phys. Rev. 21, 483 (1923)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "differential and total cross section from Dirac's relativistic electron theory",
+   "source": "O. Klein and Y. Nishina, Z. Phys. 52, 853 (1929)"
+  }
+ ],
+ "links": [
+  {
+   "to": "relativistic-reaction-threshold",
+   "type": "same structure",
+   "note": "both use relativistic two-body kinematics with energies measured against m_e*c**2"
+  },
+  {
+   "to": "relativistic-electron-wavelength",
+   "type": "uses",
+   "note": "the electron Compton wavelength h/(m_e*c) sets the energy scale x"
+  }
+ ],
+ "sources": [
+  "O. Klein and Y. Nishina, Z. Phys. 52, 853 (1929)",
+  "G. B. Rybicki and A. P. Lightman, Radiative Processes in Astrophysics (Wiley, 1979), eq. 7.5",
+  "CODATA recommended values of the fundamental physical constants (NIST): Thomson cross section"
+ ],
+ "_rebuttal": "The only reported issue is a reviewer tool failure (the codex CLI hit its usage limit), not a finding about the physics, so there was nothing specific to fix. I re-checked the spec against the two criteria quoted in the cut-off error text. (1) The known value is not computed from the spec's own formula. It is CODATA's published Thomson cross section, an outside table. The Klein–Nishina value at x = 1e-6 differs from it by about 2e-6 relative (from the factor 1 - 2x), and CODATA 2018 and 2022 differ by about 4e-9, both well inside the 1e-5 tolerance. (2) Both limits test a different law. Thomson's classical (8 pi/3) r_e^2 comes from J. J. Thomson's classical scattering theory. The high-energy form pi r_e^2/x (ln 2x + 1/2) is the separately published asymptotic law (Rybicki and Lightman eq. 7.5). Expanding the exact expression at large x gives that form with a relative correction of about 2/x, which is 2e-4 at x = 1e4 and inside the 1e-3 tolerance. One change made: I removed the link to csda-range. Its 'same structure' label was not accurate, because the two formulas only share a subject area and not a mathematical form. Note for the checker: near x = 1e-6 the exact expression has terms of size about 1/x^2 that almost cancel, so double-precision arithmetic keeps only about 4 digits there. The multi-precision check (invariant 8) is what makes that point exact.",
+ "_checked": {
+  "checks": {
+   "id": "klein-nishina-cross-section",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: low energy (Thomson)",
+     "passed": true,
+     "note": "form vs exact 2.00e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: high energy (extreme relativistic)",
+     "passed": true,
+     "note": "form vs exact 1.47e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Thomson cross section sigma_e = 6.6524587321(60)e-29 m^2, CODATA 2018 recommended value (NIST); CODATA 2022 gives 6.6524587051(62)e-29 m^2. At x = 1e-6 the Klein–Nishina value is below sigma_T by about 2x = 2e-6 relative, which is inside the tolerance.)",
+     "passed": true,
+     "note": "exact 6.6524454e-29 vs published 6.6524587321e-29 (2.0e-06, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "O. Klein and Y. Nishina, Z. Phys. 52, 853 (1929). Total unpolarized cross section on an electron at rest: σ = 2π r_e² {((1+x)/x²)[2(1+x)/(1+2x) − ln(1+2x)/x] + ln(1+2x)/(2x) − (1+3x)/(1+2x)²}, r_e = e²/(4πε₀ m_e c²), x = hν/(m_e c²). Equivalent form σ = (π r_e²/x){(1 − 2(1+x)/x²) ln(1+2x) + 1/2 + 4/x − 1/(2(1+2x)²)}. Limits: x→0, σ→σ_T=(8π/3)r_e² with σ/σ_T=1−2x+(26/5)x²+… (Heitler, Quantum Theory of Radiation, 3rd ed., 1954); x≫1, σ→(π r_e²/x)[ln(2x)+1/2]. CODATA 2018 σ_e=6.6524587321(60)×10⁻²⁹ m²."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

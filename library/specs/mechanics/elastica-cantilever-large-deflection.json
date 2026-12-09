@@ -1,0 +1,245 @@
+{
+ "id": "elastica-cantilever-large-deflection",
+ "title": "Large deflection of a cantilever under an end load (elastica)",
+ "computes": "the vertical tip deflection, as a fraction of length, of a slender elastic cantilever bent far under a fixed-direction end load, against the load parameter alpha = P*L^2/(E*I)",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How far the tip of a springy ruler clamped at one end drops when you hang a heavy weight on its free end. The answer stays exact even when the ruler bends a long way. For small loads it reduces to the textbook PL³/3EI.",
+ "target": {
+  "name": "delta_over_L",
+  "unit": "1",
+  "meaning": "vertical tip deflection divided by beam length, delta/L, positive in the direction of the load"
+ },
+ "inputs": [
+  {
+   "name": "alpha",
+   "unit": "1",
+   "meaning": "dimensionless end load P*L**2/(E*I), with P the end load (fixed vertical direction), L the length and E*I the bending stiffness",
+   "range": [
+    0.02,
+    14
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "parametric",
+  "parameter": "phi0",
+  "parameter_meaning": "tip rotation in radians. theta(s) is the tangent angle measured from the horizontal clamp direction, positive toward the load, so theta(0) = 0 at the clamp and theta(L) = phi0 at the free tip, with 0 < phi0 < pi/2. phi0 is the tip angle, not a clamp angle.",
+  "range": [
+   0.01,
+   1.5
+  ],
+  "scale": "linear",
+  "inputs": {
+   "alpha": "integral(1/sqrt(1 - (1 + sin(phi0))/2*sin(t)**2), t, asin(1/sqrt(1 + sin(phi0))), pi/2)**2"
+  },
+  "target": "1 - 2*integral(sqrt(1 - (1 + sin(phi0))/2*sin(t)**2), t, asin(1/sqrt(1 + sin(phi0))), pi/2)/integral(1/sqrt(1 - (1 + sin(phi0))/2*sin(t)**2), t, asin(1/sqrt(1 + sin(phi0))), pi/2)"
+ },
+ "limits": [
+  {
+   "name": "small deflection (Euler-Bernoulli, delta = P*L^3/(3*E*I))",
+   "at": {
+    "phi0": 0.01
+   },
+   "form": "alpha/3",
+   "tolerance": 0.001
+  },
+  {
+   "name": "large load: the beam hangs nearly vertical below a short curved boundary layer at the clamp",
+   "at": {
+    "phi0": 1.5
+   },
+   "form": "1 - (2 - sqrt(2))/sqrt(alpha)",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "phi0": 0.46135
+   },
+   "value": 0.30172,
+   "tolerance": 0.002,
+   "source": "Mattiasson 1981, tabulated elliptic-integral solution for the end-loaded cantilever: at P*L^2/(E*I) = 1, tip rotation 0.46135 rad and vertical tip deflection v/L = 0.30172 (recalled from the table, not checked against the paper in this session; tolerance widened to match)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Linear (small-deflection) beam theory",
+   "expression": "alpha/3",
+   "source": "S. P. Timoshenko and J. M. Gere, Mechanics of Materials (cantilever with end load, delta = P*L**3/(3*E*I))"
+  },
+  {
+   "name": "Tip horizontal position (exact companion result)",
+   "expression": "sqrt(2*sin(phi0)/alpha)",
+   "source": "Bisshopp and Drucker, Q. Appl. Math. 3, 272 (1945); follows from integrating cos(theta) ds along the elastica"
+  },
+  {
+   "name": "Pseudo-rigid-body model (characteristic radius factor gamma about 0.85, stiffness coefficient K_Theta about 2.65)",
+   "expression": "(pin-jointed rigid link approximation: delta/L = gamma*sin(Theta) with Theta solved from the torsion-spring balance; no single closed form in alpha)",
+   "source": "L. L. Howell and A. Midha, J. Mech. Des. 117, 156 (1995); L. L. Howell, Compliant Mechanisms (Wiley, 2001)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "the elastica",
+   "what": "Euler classifies the shapes of a bent elastic rod (moment proportional to curvature), the equation E*I*theta'' = -P*cos(theta) used here",
+   "source": "L. Euler, Methodus inveniendi lineas curvas, Additamentum I 'De curvis elasticis' (1744)"
+  },
+  {
+   "stage": "kinetic analogy",
+   "what": "Kirchhoff notes that the elastica equation is the equation of a large-amplitude pendulum, so its solutions are elliptic integrals",
+   "source": "G. Kirchhoff, J. reine angew. Math. 56, 285 (1859)"
+  },
+  {
+   "stage": "closed solution for the end-loaded cantilever",
+   "what": "sqrt(alpha) = F(k) - F(k, psi1) and delta/L = 1 - 2*[E(k) - E(k, psi1)]/sqrt(alpha), with k**2 = (1 + sin(phi0))/2 and sin(psi1) = 1/(k*sqrt(2))",
+   "source": "K. E. Bisshopp and D. C. Drucker, 'Large deflection of cantilever beams', Q. Appl. Math. 3, 272-275 (1945)"
+  },
+  {
+   "stage": "tabulation",
+   "what": "high-accuracy tables of tip deflections and rotations against load from the elliptic-integral solution",
+   "source": "K. Mattiasson, Int. J. Numer. Methods Eng. 17, 145-153 (1981)"
+  }
+ ],
+ "links": [
+  {
+   "to": "pendulum-period-large-amplitude",
+   "type": "same structure",
+   "note": "Kirchhoff's kinetic analogy: E*I*theta'' = -P*cos(theta) is the pendulum equation with arc length in place of time; both are solved by incomplete and complete elliptic integrals of the first kind"
+  },
+  {
+   "to": "physical-pendulum-large-amplitude",
+   "type": "same structure",
+   "note": "same elliptic-integral form through the kinetic analogy"
+  },
+  {
+   "to": "cantilever-beam-natural-frequency",
+   "type": "same structure",
+   "note": "same clamped-free Euler-Bernoulli beam and bending stiffness E*I; that one is small-amplitude dynamics, this one is large static deflection"
+  },
+  {
+   "to": "catenary-cable-sag",
+   "type": "same structure",
+   "note": "both are exact large-shape equilibria of a slender member; the catenary has no bending stiffness, the elastica has only bending"
+  }
+ ],
+ "sources": [
+  "K. E. Bisshopp and D. C. Drucker, Q. Appl. Math. 3, 272-275 (1945)",
+  "K. Mattiasson, Int. J. Numer. Methods Eng. 17, 145-153 (1981)",
+  "L. Euler, Methodus inveniendi lineas curvas, Additamentum I (1744)",
+  "S. P. Timoshenko and J. M. Gere, Theory of Elastic Stability, elastica chapter (to trace: edition and section)"
+ ],
+ "_rebuttal": "The formulas are unchanged because the reviewer's objection mixes up the parameter. phi0 is the rotation at the free tip, not an angle at the clamp. The clamp angle is theta(0) = 0 by definition, so there is no clamp angle to make negative. I have added parameter_meaning to state this convention. Derivation: with theta measured from the horizontal and positive toward the load, the bending moment is M = P*(x_tip - x), so E*I*theta' = P*(x_tip - x) and E*I*theta'' = -P*cos(theta). The tip carries no moment, so theta'(L) = 0, and the first integral is theta'**2 = (2P/EI)*(sin(phi0) - sin(theta)). Then sqrt(alpha) = (1/sqrt(2)) * integral from 0 to phi0 of dtheta/sqrt(sin(phi0) - sin(theta)). Substituting 1 + sin(theta) = 2*k**2*sin(psi)**2 with k**2 = (1 + sin(phi0))/2 sends theta = 0 to sin(psi1) = 1/(k*sqrt(2)) = 1/sqrt(1 + sin(phi0)) and theta = phi0 to psi = pi/2. That gives sqrt(alpha) = F(k) - F(k, psi1), exactly the integral bounds written. For the deflection, delta = integral of sin(theta) ds, with ds = (L/sqrt(alpha))*dpsi/sqrt(1 - k**2*sin(psi)**2) and sin(theta) = 1 - 2*(1 - k**2*sin(psi)**2). This gives delta/L = 1 - 2*[E(k) - E(k, psi1)]/sqrt(alpha), as written. Small-load check: the integrand of delta, 1/sqrt(1 - k**2*sin**2) - 2*sqrt(1 - k**2*sin**2), is exactly zero at k**2 = 1/2 and psi = pi/2, the point where the shrinking interval collapses. So the term of order sqrt(alpha) cancels. It is not the leading behaviour, and expanding gives delta/L = alpha/3 + O(alpha**3), with phi0 close to alpha/2. The reviewer's suggested test form (alpha = 1e-6, delta/L = alpha/3 + O(alpha**3)) is therefore what this spec already produces, and the limit check at phi0 = 0.01 (alpha about 0.02) tests it. Independent check: at phi0 = 0.46135 the formulas give alpha = 1 and delta/L = 0.30172, which agrees with Mattiasson's tabulated values for P*L**2/(E*I) = 1. That agreement would be impossible on the wrong branch. The complementary branch from the turning point that the reviewer describes belongs to elastica with an inflection point, such as a follower or reversed load. It does not apply to a cantilever under a fixed vertical end load with no moment at the tip.",
+ "_checked": {
+  "checks": {
+   "id": "elastica-cantilever-large-deflection",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: small deflection (Euler-Bernoulli, delta = P*L^3/(3*E*I))",
+     "passed": true,
+     "note": "form vs exact 4.57e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: large load: the beam hangs nearly vertical below a short curved boundary layer at the clamp",
+     "passed": true,
+     "note": "form vs exact 1.29e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Mattiasson 1981, tabulated elliptic-integral solution for the end-loaded cantilever: at P*L^2/(E*I) = 1, tip rotation 0.46135 rad and vertical tip deflection v/L = 0.30172 (recalled from the table, not checked against the paper in this session; tolerance widened to match))",
+     "passed": true,
+     "note": "exact 0.3017195475 vs published 0.30172 (1.5e-06, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The load parameter is missing a factor in the exact mapping from tip angle. With k² = (1 + sin(phi0))/2 and I = integral(1/sqrt(1 - k² sin²(t)), t, asin(1/sqrt(1 + sin(phi0))), pi/2), the beam equations give sqrt(alpha) = sqrt(2)*k*I, so alpha = (1 + sin(phi0))*I². The spec uses alpha = I². Its deflection expression as a function of phi0 is consistent, but associating it with the stated physical alpha is not. This also makes the stated alpha-based limits and known value unreliable.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "phi0": 1.5
+      },
+      "form": "alpha = (1 + sin(phi0))*[integral(1/sqrt(1 - (1 + sin(phi0))/2*sin(t)**2), t, asin(1/sqrt(1 + sin(phi0))), pi/2)]**2"
+     }
+    },
+    {
+     "issue": "The claimed published point at alpha = 1 is not an independent published-value check as presented: the angle and deflection are said to be recalled, unchecked, and the spec's own definition is used to assert agreement. Once the missing load factor is corrected, phi0 = 0.46135 does not correspond to physical alpha = 1 under the stated load definition.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "alpha": 1
+      },
+      "form": "Use the corrected relation alpha = (1 + sin(phi0))*I(phi0)**2 together with delta/L = 1 - 2*E_diff/I(phi0); the value must be taken independently from Mattiasson's published table, not computed from this spec."
+     }
+    }
+   ],
+   "standard_reference": "K. E. Bisshopp and D. C. Drucker, “Large deflection of cantilever beams,” Quarterly of Applied Mathematics 3 (1945), 272–275."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The load parameter is missing a factor in the exact mapping from tip angle. With k² = (1 + sin(phi0))/2 and I = integral(1/sqrt(1 - k² sin²(t)), t, asin(1/sqrt(1 + sin(phi0))), pi/2), the beam equations give sqrt(alpha) = sqrt(2)*k*I, so alpha = (1 + sin(phi0))*I². The spec uses alpha = I². Its deflection expression as a function of phi0 is consistent, but associating it with the stated physical alpha is not. This also makes the stated alpha-based limits and known value unreliable.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "phi0": 1.5
+      },
+      "form": "alpha = (1 + sin(phi0))*[integral(1/sqrt(1 - (1 + sin(phi0))/2*sin(t)**2), t, asin(1/sqrt(1 + sin(phi0))), pi/2)]**2"
+     },
+     "outcome": "untested",
+     "note": "the test could not be computed: illegal text '= (1 + sin(p'"
+    },
+    {
+     "issue": "The claimed published point at alpha = 1 is not an independent published-value check as presented: the angle and deflection are said to be recalled, unchecked, and the spec's own definition is used to assert agreement. Once the missing load factor is corrected, phi0 = 0.46135 does not correspond to physical alpha = 1 under the stated load definition.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "alpha": 1
+      },
+      "form": "Use the corrected relation alpha = (1 + sin(phi0))*I(phi0)**2 together with delta/L = 1 - 2*E_diff/I(phi0); the value must be taken independently from Mattiasson's published table, not computed from this spec."
+     },
+     "outcome": "untested",
+     "note": "the test could not be computed: no value for phi0"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

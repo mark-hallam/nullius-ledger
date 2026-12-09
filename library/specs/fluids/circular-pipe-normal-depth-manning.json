@@ -1,0 +1,285 @@
+{
+ "id": "circular-pipe-normal-depth-manning",
+ "title": "Normal depth in a part-full circular pipe",
+ "computes": "the uniform-flow (normal) depth of water in a part-full circular pipe of diameter D, Manning roughness n and bed slope S carrying discharge Q, found by solving Manning's equation through the central angle theta that the free surface subtends at the pipe centre",
+ "fields": [
+  "fluids",
+  "geophysics"
+ ],
+ "plain": "How deep the water runs in a sewer or culvert pipe when a given flow slides steadily down a given slope.",
+ "target": {
+  "name": "y",
+  "unit": "m",
+  "meaning": "normal (uniform-flow) depth of water above the pipe invert"
+ },
+ "inputs": [
+  {
+   "name": "Q",
+   "unit": "m**3/s",
+   "meaning": "volumetric discharge (fixed by the central angle theta through Manning's equation)",
+   "range": [
+    1e-08,
+    200
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m",
+   "meaning": "internal pipe diameter",
+   "range": [
+    0.3,
+    3
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "n",
+   "unit": "s/m**(1/3)",
+   "meaning": "Manning roughness coefficient (SI form)",
+   "range": [
+    0.01,
+    0.02
+   ]
+  },
+  {
+   "name": "S",
+   "unit": "1",
+   "meaning": "bed slope (equal to the friction slope in uniform flow)",
+   "range": [
+    0.0001,
+    0.02
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "parametric",
+  "parameter": "theta",
+  "range": [
+   0.3,
+   5.0
+  ],
+  "scale": "linear",
+  "inputs": {
+   "Q": "(1/n)*(D**2/8*(theta - sin(theta)))*(D/4*(1 - sin(theta)/theta))**(2/3)*sqrt(S)"
+  },
+  "target": "D/2*(1 - cos(theta/2))"
+ },
+ "limits": [
+  {
+   "name": "shallow flow (theta -> 0): A ~ D^2 theta^3/48, R ~ D theta^2/24, y ~ D theta^2/16, so y follows a power law in Q n / (sqrt(S) D^(8/3)) with exponent 6/13",
+   "at": {
+    "theta": 0.02,
+    "D": 1,
+    "n": 0.013,
+    "S": 0.001
+   },
+   "form": "D/16*(48*24**(2/3)*Q*n/(sqrt(S)*D**(8/3)))**(6/13)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "half full (theta = pi): the surface passes through the pipe centre",
+   "at": {
+    "theta": 3.141592653589793,
+    "D": 1.5,
+    "n": 0.013,
+    "S": 0.001
+   },
+   "form": "D/2",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "nearly full (theta -> 2*pi)",
+   "at": {
+    "theta": 6.28,
+    "D": 1,
+    "n": 0.013,
+    "S": 0.001
+   },
+   "form": "D",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "theta": 3.141592653589793,
+    "D": 1,
+    "n": 0.013,
+    "S": 0.001
+   },
+   "value": 0.5,
+   "tolerance": 1e-09,
+   "source": "Geometric check, not an independent measurement: a circular section flowing half full has y/D = 0.5 at central angle pi (the geometric-elements table in V. T. Chow, Open-Channel Hydraulics, McGraw-Hill, 1959; exact table and page to trace)"
+  },
+  {
+   "at": {
+    "theta": 2.0943951023931957,
+    "D": 1,
+    "n": 0.013,
+    "S": 0.001
+   },
+   "value": 0.25,
+   "tolerance": 1e-09,
+   "source": "Geometric check, not an independent measurement: y/D = 0.25 corresponds to theta = 2*acos(1 - 2*y/D) = 2*pi/3 (circular-section hydraulic elements, Chow 1959; page to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Manning's equation, SI form",
+   "expression": "Q = A*R**Rational(2,3)*sqrt(S)/n",
+   "source": "R. Manning, Trans. Inst. Civ. Eng. Ireland 20, 161 (1891); SI form as in Chow 1959"
+  },
+  {
+   "name": "Wetted area, perimeter and hydraulic radius of a circular segment",
+   "expression": "A = D**2/8*(theta - sin(theta)); P = D*theta/2; R = D/4*(1 - sin(theta)/theta); y = D/2*(1 - cos(theta/2))",
+   "source": "Chow, Open-Channel Hydraulics (1959), geometric elements of channel sections"
+  },
+  {
+   "name": "Full-pipe capacity used in partial-flow ratio charts",
+   "expression": "Q_full = pi*D**2/4*(D/4)**Rational(2,3)*sqrt(S)/n",
+   "source": "ASCE Manual of Practice No. 37 / WPCF MOP FD-5, Design and Construction of Sanitary and Storm Sewers (1969 and later editions; partial-flow chart, edition and page to trace)"
+  },
+  {
+   "name": "Explicit approximations for normal depth in circular channels",
+   "expression": "(fitted explicit forms; coefficients to trace)",
+   "source": "to trace (e.g. Swamee and co-workers; citation to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "empirical flow formula",
+   "what": "uniform-flow velocity proportional to R^(2/3) S^(1/2)",
+   "source": "P. G. Gauckler (1867); R. Manning, Trans. Inst. Civ. Eng. Ireland 20, 161 (1891)"
+  },
+  {
+   "stage": "circular-section hydraulic elements",
+   "what": "area, perimeter and hydraulic radius of a part-full circle written through the central angle, and tabulated against y/D; discharge maximum near y/D = 0.938 (to trace)",
+   "source": "V. T. Chow, Open-Channel Hydraulics (1959)"
+  },
+  {
+   "stage": "design practice",
+   "what": "partial-flow ratio charts (Q/Q_full, V/V_full against y/D) for sewer and culvert design",
+   "source": "ASCE MOP No. 37 (1969; to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "colebrook-friction-factor",
+   "type": "related",
+   "note": "the friction-factor (Darcy-Weisbach) alternative to Manning's n for pipe resistance"
+  },
+  {
+   "to": "manning-equation",
+   "type": "uses",
+   "note": "Q = (1/n) A R^(2/3) S^(1/2), applied to a circular segment"
+  }
+ ],
+ "sources": [
+  "R. Manning, 'On the flow of water in open channels and pipes', Trans. Inst. Civ. Eng. Ireland 20, 161-207 (1891)",
+  "V. T. Chow, Open-Channel Hydraulics, McGraw-Hill, New York (1959)",
+  "ASCE Manual of Practice No. 37, Design and Construction of Sanitary and Storm Sewers (edition to trace)"
+ ],
+ "notes": "Discharge rises with depth until about y/D = 0.94 and then falls, so a pipe running near full has two depths for the same flow. The parameter range theta in [0.3, 5.0] (y/D up to about 0.90) stays on the rising branch, where the normal depth is unique. n uses the SI convention (units s/m^(1/3)); in US customary units the 1/n factor becomes 1.486/n. The two known values only check the geometry of the circle (depth from central angle). They do not independently check Manning's equation, and they are labelled that way. The shallow-flow limit is the check that is not just geometry: it tests the asymptotic 6/13 power law that the full parametric solution must reduce to.",
+ "_rebuttal": "The review did not produce a finding. The other reviewer's tool stopped with a usage-limit error, and the text quoted is only part of its instructions (its checklist of what counts as a major issue). I checked the spec against that checklist anyway. (1) Known values computed from the spec's own definition: this is a fair point. Both values are geometric identities, so their source fields now say 'geometric check, not an independent measurement', and the notes say so too. I did not add a tabulated hydraulic value (for example from Chow's partial-flow table), because I cannot give its exact entry and page with certainty. Making one up would be worse than leaving the gap marked. (2) Limits that do not test a different law: the shallow-flow limit does test a different law, an independently derived asymptotic power law y = D/16*(48*24^(2/3) Q n/(sqrt(S) D^(8/3)))^(6/13). I re-derived it from theta - sin(theta) ~ theta^3/6, R = A/P ~ D theta^2/24 and 1 - cos(theta/2) ~ theta^2/8. At theta = 0.02 its relative error is about 1e-5, well inside the 1e-3 tolerance. The half-full and nearly-full limits are exact evaluations of the geometry and are kept as boundary checks. I also checked the input range: Q over the parameter range runs from about 3e-7 to about 90 m^3/s, inside the declared range [1e-8, 200].",
+ "_checked": {
+  "checks": {
+   "id": "circular-pipe-normal-depth-manning",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: shallow flow (theta -> 0): A ~ D^2 theta^3/48, R ~ D theta^2/24, y ~ D theta^2/16, so y follows a power law in Q n / (sqrt(S) D^(8/3)) with exponent 6/13",
+     "passed": true,
+     "note": "form vs exact 7.05e-06 (allowed 0.001)"
+    },
+    {
+     "check": "limit: half full (theta = pi): the surface passes through the pipe centre",
+     "passed": true,
+     "note": "form vs exact 6.12e-17 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: nearly full (theta -> 2*pi)",
+     "passed": true,
+     "note": "form vs exact 6.34e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Geometric check, not an independent measurement: a circular section flowing half full has y/D = 0.5 at central angle pi (the geometric-elements table in V. T. Chow, Open-Channel Hydraulics, McGraw-Hill, 1959; exact table and page to trace))",
+     "passed": true,
+     "note": "exact 0.5 vs published 0.5 (1.1e-16, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Geometric check, not an independent measurement: y/D = 0.25 corresponds to theta = 2*acos(1 - 2*y/D) = 2*pi/3 (circular-section hydraulic elements, Chow 1959; page to trace))",
+     "passed": true,
+     "note": "exact 0.25 vs published 0.25 (2.2e-16, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Exact definition is the standard one: θ the full central angle in radians, A = D^2/8*(θ − sin θ), R = D/4*(1 − sin θ/θ), y = D/2*(1 − cos(θ/2)), and SI Manning Q = (1/n) A R^(2/3) sqrt(S). Half-full reduces to y = D/2 and to Q = Q_full/2 (same R = D/4, half the area). Shallow-flow constants are right: A ~ D^2 θ^3/48, R ~ D θ^2/24, y ~ D θ^2/16, so y = D/16*(48*24^(2/3)*Q*n/(sqrt(S)*D^(8/3)))^(6/13). Rising-limb cutoff θ = 5 (y/D ≈ 0.90) is below the Manning discharge maximum at y/D ≈ 0.938. Known values 0.5 and 0.25 are exact geometry, as labelled. The in_use citation equates ASCE Manual 37 with WPCF MOP FD-5; those are different books. Manual 37 is WPCF MOP 9, Design and Construction of Sanitary and Storm Sewers (2nd ed. 1969). FD-5 is WEF MOP FD-5 / ASCE Manual 60, Gravity Sanitary Sewer Design and Construction (1982). The Q_full expression attached to that citation is still the correct full-pipe Manning discharge.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "theta": 3.141592653589793,
+       "D": 1,
+       "n": 0.013,
+       "S": 0.001
+      },
+      "value": 0.37909077,
+      "source": "Half-full identity, independent of the geometric y check: A = π D^2/8 and R = D/4, so Q = (1/2) * (π D^2/4) * (D/4)^(2/3) * sqrt(S) / n = 0.37909077 m^3/s at these inputs. Same number as the spec's parametric Q at θ = π."
+     }
+    }
+   ],
+   "standard_reference": "V. T. Chow, Open-Channel Hydraulics (McGraw-Hill, 1959), circular-section elements A = (D^2/8)(θ − sin θ), P = D θ/2, R = (D/4)(1 − sin θ/θ), y = (D/2)(1 − cos(θ/2)), with SI Manning Q = (1/n) A R^(2/3) S^(1/2); discharge maximum near y/D = 0.938. Manning's formula as used in practice is the Gauckler–Manning form, R. Manning, Trans. Inst. Civ. Eng. Ireland 20, 161–207 (1891)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

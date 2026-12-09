@@ -1,0 +1,211 @@
+{
+ "id": "blasius-boundary-layer-friction",
+ "title": "Blasius laminar skin friction on a flat plate",
+ "computes": "the local skin-friction coefficient Cf = tau_w/(rho*U^2/2) of the steady, incompressible, zero-pressure-gradient laminar boundary layer on a flat plate, Cf = 2*f''(0)/sqrt(Re_x), where f''(0) is the wall curvature of the Blasius solution of f''' + (1/2)*f*f'' = 0, f(0) = f'(0) = 0, f'(oo) = 1",
+ "fields": [
+  "fluids",
+  "mechanics"
+ ],
+ "plain": "How hard a smooth, steady flow drags on a flat plate, and how that drag fades with distance from the leading edge.",
+ "target": {
+  "name": "C_f",
+  "unit": "1",
+  "meaning": "local skin-friction coefficient, wall shear stress divided by rho*U^2/2"
+ },
+ "inputs": [
+  {
+   "name": "Re_x",
+   "unit": "1",
+   "meaning": "local Reynolds number U*x/nu, with x measured from the leading edge",
+   "range": [
+    1000,
+    500000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*0.332057336215196/sqrt(Re_x)",
+  "note": "TO REVIEW: the exact definition is Cf = 2*kappa/sqrt(Re_x), with kappa = f''(0) the shooting value of the Blasius two-point boundary-value problem f''' + f*f''/2 = 0, f(0) = f'(0) = 0, f'(oo) = 1. kappa has no known closed form. nullius.exactlang has no ODE solver, and the problem cannot be closed with integral/nsum/root: the integral form f''(eta) = kappa*exp(-(1/2)*integral(f, 0, eta)) and the condition kappa*integral(exp(-(1/2)*integral(f)), 0, oo) = 1 still contain the unknown f. The power series in eta (Blasius 1908) has a finite radius of convergence, so it cannot impose f'(oo) = 1. Here kappa is written to the 15 significant figures given by Boyd (1999). The expression is therefore exact only to about 1e-15 relative, not to any precision. A future exactlang primitive for a boundary-value ODE, or for an initial-value ODE inside root(), would make this exact: with the Topfer transformation, kappa = alpha^(-3/2), where alpha = f'(oo) of the initial-value problem with f''(0) = 1."
+ },
+ "limits": [
+  {
+   "name": "everyday engineering form (Blasius coefficient rounded to 0.332)",
+   "at": {
+    "Re_x": 100000
+   },
+   "form": "0.664/sqrt(Re_x)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Re_x": 10000
+   },
+   "value": 0.00664114672430393,
+   "tolerance": 1e-09,
+   "source": "f''(0) = 0.332057336215196... (J. P. Boyd, 'The Blasius function in the complex plane', Experimental Mathematics 8, 381-394 (1999)); value = 2*f''(0)/sqrt(1e4)"
+  },
+  {
+   "at": {
+    "Re_x": 1000000
+   },
+   "value": 0.00066412,
+   "tolerance": 0.0001,
+   "source": "f''(0) = 0.33206 (L. Howarth, 'On the solution of the laminar boundary layer equations', Proc. R. Soc. Lond. A 164, 547-579 (1938)); value = 2*0.33206/sqrt(1e6)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "local laminar skin friction (Blasius)",
+   "expression": "0.664/sqrt(Re_x)",
+   "source": "H. Schlichting and K. Gersten, Boundary-Layer Theory, Springer (Blasius flat-plate chapter); exact edition and page to trace"
+  },
+  {
+   "name": "plate-averaged laminar friction (drag) coefficient over length L",
+   "expression": "1.328/sqrt(Re_L)",
+   "source": "H. Schlichting and K. Gersten, Boundary-Layer Theory, Springer; exact edition and page to trace"
+  },
+  {
+   "name": "wall shear stress",
+   "expression": "0.332*rho*U**2/sqrt(Re_x)",
+   "source": "F. M. White, Viscous Fluid Flow, McGraw-Hill; exact edition and page to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "boundary-layer equations",
+   "what": "Prandtl reduces the Navier-Stokes equations near a wall to the boundary-layer equations",
+   "source": "L. Prandtl, 'Uber Flussigkeitsbewegung bei sehr kleiner Reibung', Verh. III. Int. Math.-Kongr., Heidelberg 1904 (published 1905)"
+  },
+  {
+   "stage": "similarity solution",
+   "what": "Blasius reduces the flat-plate problem to f''' + f*f''/2 = 0 and matches a series to an asymptotic expansion, giving f''(0) of about 0.332",
+   "source": "H. Blasius, 'Grenzschichten in Flussigkeiten mit kleiner Reibung', Z. Math. Phys. 56, 1-37 (1908)"
+  },
+  {
+   "stage": "scaling trick",
+   "what": "Topfer shows that one initial-value integration plus a scaling gives f''(0) without iteration",
+   "source": "C. Topfer, Z. Math. Phys. 60, 397-398 (1912)"
+  },
+  {
+   "stage": "accurate numerics",
+   "what": "Howarth tabulates the solution, with f''(0) = 0.33206",
+   "source": "L. Howarth, Proc. R. Soc. Lond. A 164, 547-579 (1938)"
+  },
+  {
+   "stage": "high-precision value",
+   "what": "f''(0) = 0.332057336215196... and the complex-plane structure of the Blasius function",
+   "source": "J. P. Boyd, Experimental Mathematics 8, 381-394 (1999); J. P. Boyd, SIAM Review 50, 791-804 (2008)"
+  }
+ ],
+ "links": [
+  {
+   "to": "colebrook-friction-factor",
+   "type": "same field",
+   "note": "the turbulent pipe-flow counterpart of a wall-friction law; Blasius also gave the turbulent pipe correlation f = 0.316/Re^(1/4)"
+  },
+  {
+   "to": "rectangular-duct-poiseuille-flow",
+   "type": "same field",
+   "note": "laminar wall friction in a fully developed internal flow, against the developing external boundary layer here"
+  },
+  {
+   "to": "fanno-flow-choking-length",
+   "type": "uses",
+   "note": "Fanno flow needs a wall-friction coefficient as an input"
+  }
+ ],
+ "sources": [
+  "H. Blasius, Z. Math. Phys. 56, 1-37 (1908)",
+  "C. Topfer, Z. Math. Phys. 60, 397-398 (1912)",
+  "L. Howarth, Proc. R. Soc. Lond. A 164, 547-579 (1938)",
+  "J. P. Boyd, Experimental Mathematics 8, 381-394 (1999)",
+  "J. P. Boyd, SIAM Review 50, 791-804 (2008)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "blasius-boundary-layer-friction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "1 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: everyday engineering form (Blasius coefficient rounded to 0.332)",
+     "passed": true,
+     "note": "form vs exact 1.73e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (f''(0) = 0.332057336215196... (J. P. Boyd, 'The Blasius function in the complex plane', Experimental Mathematics 8, 381-394 (1999)); value = 2*f''(0)/sqrt(1e4))",
+     "passed": true,
+     "note": "exact 0.006641146724 vs published 0.00664114672430393 (1.4e-15, allowed 1e-09)"
+    },
+    {
+     "check": "published value (f''(0) = 0.33206 (L. Howarth, 'On the solution of the laminar boundary layer equations', Proc. R. Soc. Lond. A 164, 547-579 (1938)); value = 2*0.33206/sqrt(1e6))",
+     "passed": true,
+     "note": "exact 0.0006641146724 vs published 0.00066412 (8.0e-06, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact expression is a rounded numerical constant, so it is not mathematically exact. The note discloses this limitation, and the value is adequate as a numerical representation, but the form should be labeled approximate or numerical.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The value at Re_x = 10000 is calculated from the spec’s own definition (2*f''(0)/sqrt(1e4)), rather than independently reported by Boyd. It is not an independent published-value check.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The in-use wall-shear-stress expression is algebraically consistent with the stated definition, since tau_w = (rho*U^2/2)*Cf = 0.332057336...*rho*U^2/sqrt(Re_x). The 0.332 rounding is minor.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The listed everyday engineering limit is only a rounded form of the same law, but it tests a different coefficient than the exact expression. Its stated tolerance is consistent with rounding 2*0.332057336... to 0.664.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "H. Schlichting and K. Gersten, Boundary-Layer Theory, Springer, flat-plate laminar boundary-layer treatment; corroborating numerical value: L. Howarth, “On the solution of the laminar boundary layer equations,” Proceedings of the Royal Society of London A 164 (1938), 547–579."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

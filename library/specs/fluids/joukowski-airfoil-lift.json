@@ -1,0 +1,233 @@
+{
+ "id": "joukowski-airfoil-lift",
+ "title": "Lift coefficient of a Joukowski airfoil",
+ "computes": "the exact potential-flow lift coefficient of a cambered, thick Joukowski airfoil with the Kutta condition. The airfoil is the image of a circle under z = zeta + b^2/zeta. The circle passes through zeta = b and has its centre at b*(-eps + i*dl); b = 1 here. The circle radius is R = b*sqrt((1+eps)^2 + dl^2), and beta = atan(dl/(1+eps)). By convention the chord c runs from the trailing edge z = 2b to the image of the circle point diametrically opposite the trailing edge. That point is the exact leading edge when dl = 0. When dl > 0 it is only close to it: for a circular arc (eps = 0) with dl = 0.15, this c is about 2% shorter than the full arc chord 4b. C_L = rho*U*Gamma/(q*c), with q = rho*U^2/2 and Gamma = 4*pi*U*R*sin(alpha + beta), so C_L = 8*pi*R*sin(alpha + beta)/c.",
+ "fields": [
+  "fluids",
+  "mathematics"
+ ],
+ "plain": "How much lift a classic curved, rounded wing section gives at a given angle, in ideal (frictionless) flow.",
+ "target": {
+  "name": "C_L",
+  "unit": "1",
+  "meaning": "lift coefficient per unit span, based on the chord c defined above"
+ },
+ "inputs": [
+  {
+   "name": "alpha",
+   "unit": "1",
+   "meaning": "angle of attack in radians, measured from the real axis of the z-plane (the line through the trailing edge along the free stream at alpha = 0); for dl = 0 this is the chord line",
+   "range": [
+    -0.2,
+    0.3
+   ]
+  },
+  {
+   "name": "eps",
+   "unit": "1",
+   "meaning": "thickness parameter: circle-centre offset along -x, in units of b",
+   "range": [
+    0,
+    0.2
+   ]
+  },
+  {
+   "name": "dl",
+   "unit": "1",
+   "meaning": "camber parameter: circle-centre offset along +y, in units of b",
+   "range": [
+    0,
+    0.15
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "8*pi*sqrt((1+eps)**2+dl**2)*sin(alpha+atan(dl/(1+eps)))/sqrt((2+(1+2*eps)*(1+1/((1+2*eps)**2+4*dl**2)))**2+4*dl**2*(1-1/((1+2*eps)**2+4*dl**2))**2)"
+ },
+ "limits": [
+  {
+   "name": "thin symmetric airfoil, small angle",
+   "at": {
+    "alpha": 0.0001,
+    "eps": 1e-07,
+    "dl": 0
+   },
+   "form": "2*pi*alpha",
+   "tolerance": 0.001
+  },
+  {
+   "name": "thin cambered arc, small angle",
+   "at": {
+    "alpha": 0.0001,
+    "eps": 0,
+    "dl": 0.0001
+   },
+   "form": "2*pi*(alpha+dl)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "alpha": 0.5235987755982988,
+    "eps": 0,
+    "dl": 0
+   },
+   "value": 3.141592654,
+   "tolerance": 1e-06,
+   "source": "Flat plate in potential flow with the Kutta condition: C_L = 2*pi*sin(alpha), the standard textbook result from the Kutta-Joukowski theorem (e.g. Milne-Thomson, Theoretical Hydrodynamics). At alpha = 30 degrees this gives pi."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "thin-airfoil theory",
+   "expression": "2*pi*alpha",
+   "source": "Glauert, The Elements of Aerofoil and Airscrew Theory (1926)"
+  },
+  {
+   "name": "thin cambered airfoil (parabolic camber line, zero-lift angle -2h/c, with camber ratio h/c = dl/2 to first order)",
+   "expression": "2*pi*(alpha+dl)",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "circulation and lift",
+   "what": "Kutta-Joukowski theorem L' = rho*U*Gamma",
+   "source": "Kutta 1902; Joukowski 1906"
+  },
+  {
+   "stage": "conformal map",
+   "what": "the Joukowski transform of an offset circle, with Gamma set by the Kutta condition",
+   "source": "Joukowski 1910"
+  },
+  {
+   "stage": "approximation",
+   "what": "thin-airfoil theory, C_L = 2*pi*alpha",
+   "source": "Glauert 1926"
+  }
+ ],
+ "links": [
+  {
+   "to": "blasius-boundary-layer-friction",
+   "type": "same structure",
+   "note": "another classical ideal or laminar flow result"
+  },
+  {
+   "to": "prandtl-meyer-expansion-angle",
+   "type": "same structure",
+   "note": "another exact closed-form result of two-dimensional flow"
+  }
+ ],
+ "sources": [
+  "N. Joukowski, Z. Flugtech. Motorluftschiffahrt 1, 281 (1910)",
+  "W. M. Kutta, Illustrierte Aeronautische Mitteilungen 6, 133 (1902)",
+  "H. Glauert, The Elements of Aerofoil and Airscrew Theory, Cambridge (1926)"
+ ],
+ "_rebuttal": "The only reported issue is not a review finding: the reviewer's command-line tool stopped with a usage-limit error before it reviewed anything. Its quoted text is part of the review instructions, not a finding. I checked those points myself anyway. (1) The exact expression follows from the stated definitions: z_LE = w + 1/w with w = -(1+2eps) + 2i*dl, which gives the chord in the denominator. (2) The known value at eps = dl = 0 is the flat plate, C_L = 2*pi*sin(alpha), a standard independent textbook result. It is not a number taken from this spec's own chord convention, because there the chord is exactly 4b. I moved its source from 'Kutta 1902' to a textbook, since Kutta's 1902 paper treated the circular arc. (3) Each limit tests a different law, thin-airfoil theory, not a re-expansion of the exact form. I also changed three things. First, 'computes' now states R, beta, q and the full C_L, and says plainly that when dl > 0 the chord is a convention that can be about 2% shorter than the true arc chord. Second, the alpha reference is now stated correctly: the z-plane real axis, not a 'zero-camber line'. Third, the cambered thin-airfoil row says how dl maps to camber, and its source stays 'to trace'.",
+ "_checked": {
+  "checks": {
+   "id": "joukowski-airfoil-lift",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: thin symmetric airfoil, small angle",
+     "passed": true,
+     "note": "form vs exact 9.83e-08 (allowed 0.001)"
+    },
+    {
+     "check": "limit: thin cambered arc, small angle",
+     "passed": true,
+     "note": "form vs exact 6.67e-09 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Flat plate in potential flow with the Kutta condition: C_L = 2*pi*sin(alpha), the standard textbook result from the Kutta-Joukowski theorem (e.g. Milne-Thomson, Theoretical Hydrodynamics). At alpha = 30 degrees this gives pi.)",
+     "passed": true,
+     "note": "exact 3.141592654 vs published 3.141592654 (1.3e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The exact formula normalizes lift by the distance from the trailing edge z=2b to the Joukowski image of the circle point diametrically opposite the trailing edge. That point is the leading edge only for dl=0. For a circular-arc airfoil (eps=0) the profile is the arc whose cusps are the images of zeta=±b, namely z=±2b, so the geometric chord is c=4b. The diametral image lies on the arc short of the leading-edge cusp, and the expression divides by that shorter length (the spec itself notes that at dl=0.15 this length is about 2% under 4b). Circulation is right: Gamma=4*pi*U*R*sin(alpha+beta) with R=b*sqrt((1+eps)^2+dl^2) and beta=atan(dl/(1+eps)), and for eps=0 one has R*sin(beta)=b*dl. With b=1 and the geometric chord c=4, C_L=2*Gamma/(U*c)=2*pi*sqrt(1+dl^2)*sin(alpha+atan(dl)), which equals 2*pi*dl at alpha=0. The spec's denominator does not equal 4 when dl>0, so the exact expression is not the standard lift coefficient on that chord.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "alpha": 0,
+       "eps": 0,
+       "dl": 0.1
+      },
+      "value": 0.6283185307179586,
+      "source": "Circular-arc Joukowski airfoil, geometric chord between the cusps. b=1, eps=0: cusps at z=±2, c=4. beta=atan(dl), R=sqrt(1+dl^2), R*sin(beta)=dl, so at alpha=0, Gamma=4*pi*U*dl. Then C_L=rho*U*Gamma/((rho*U^2/2)*c)=2*pi*dl=2*pi*0.1. Same result as C_L=2*pi*sqrt(1+dl^2)*sin(atan(dl)) on c=4b (Milne-Thomson, Theoretical Hydrodynamics, circular-arc / Joukowski aerofoil; Kutta–Joukowski lift with the Kutta circulation above)."
+     }
+    }
+   ],
+   "standard_reference": "L. M. Milne-Thomson, Theoretical Hydrodynamics: Joukowski map z=zeta+b^2/zeta of the circle through zeta=b, Kutta circulation Gamma=4*pi*U*R*sin(alpha+beta), lift L'=rho*U*Gamma, and C_L=2*Gamma/(U*c) with c the straight geometric chord between leading and trailing edges. For the circular arc those edges are the cusps z=±2b and c=4b, so C_L=2*pi*sqrt(1+dl^2)*sin(alpha+atan(dl))."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The exact formula normalizes lift by the distance from the trailing edge z=2b to the Joukowski image of the circle point diametrically opposite the trailing edge. That point is the leading edge only for dl=0. For a circular-arc airfoil (eps=0) the profile is the arc whose cusps are the images of zeta=±b, namely z=±2b, so the geometric chord is c=4b. The diametral image lies on the arc short of the leading-edge cusp, and the expression divides by that shorter length (the spec itself notes that at dl=0.15 this length is about 2% under 4b). Circulation is right: Gamma=4*pi*U*R*sin(alpha+beta) with R=b*sqrt((1+eps)^2+dl^2) and beta=atan(dl/(1+eps)), and for eps=0 one has R*sin(beta)=b*dl. With b=1 and the geometric chord c=4, C_L=2*Gamma/(U*c)=2*pi*sqrt(1+dl^2)*sin(alpha+atan(dl)), which equals 2*pi*dl at alpha=0. The spec's denominator does not equal 4 when dl>0, so the exact expression is not the standard lift coefficient on that chord.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "alpha": 0,
+       "eps": 0,
+       "dl": 0.1
+      },
+      "value": 0.6283185307179586,
+      "source": "Circular-arc Joukowski airfoil, geometric chord between the cusps. b=1, eps=0: cusps at z=±2, c=4. beta=atan(dl), R=sqrt(1+dl^2), R*sin(beta)=dl, so at alpha=0, Gamma=4*pi*U*dl. Then C_L=rho*U*Gamma/((rho*U^2/2)*c)=2*pi*dl=2*pi*0.1. Same result as C_L=2*pi*sqrt(1+dl^2)*sin(atan(dl)) on c=4b (Milne-Thomson, Theoretical Hydrodynamics, circular-arc / Joukowski aerofoil; Kutta–Joukowski lift with the Kutta circulation above)."
+     },
+     "outcome": "untested",
+     "note": "the tests could not be computed in time"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

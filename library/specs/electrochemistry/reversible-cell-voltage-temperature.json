@@ -1,0 +1,338 @@
+{
+ "id": "reversible-cell-voltage-temperature",
+ "title": "Reversible cell voltage against temperature",
+ "computes": "the reversible (equilibrium, zero-current) voltage of an electrochemical cell at any temperature, from the reaction enthalpy and entropy at a reference temperature and a heat-capacity change of Maier-Kelley form, by integrating Gibbs-Helmholtz exactly",
+ "fields": [
+  "electrochemistry",
+  "thermodynamics",
+  "chemistry"
+ ],
+ "plain": "The smallest voltage that splits water, or the largest voltage a fuel cell can give, changes with temperature. This formula finds that voltage at any temperature. It starts from the reaction's heat and entropy at a known temperature and carries them forward, including how the heat capacities change.",
+ "target": {
+  "name": "E_rev",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "reversible cell voltage, E_rev = -Delta_r G(T)/(n F), for the cell reaction written in the galvanic direction (for water: H2 + 1/2 O2 -> H2O); the reversible electrolysis voltage has the same magnitude"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "cell temperature (no phase change of any species between T0 and T)",
+   "range": [
+    250,
+    1500
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T0",
+   "unit": "K",
+   "meaning": "reference temperature at which dH0 and dS0 are known",
+   "range": [
+    295,
+    300
+   ]
+  },
+  {
+   "name": "dH0",
+   "unit": "kg*m**2/(s**2*mol)",
+   "meaning": "reaction enthalpy at T0, per mole of reaction",
+   "range": [
+    -400000,
+    -100000
+   ]
+  },
+  {
+   "name": "dS0",
+   "unit": "kg*m**2/(s**2*K*mol)",
+   "meaning": "reaction entropy at T0, per mole of reaction",
+   "range": [
+    -200,
+    -20
+   ]
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "electrons transferred per mole of reaction",
+   "range": [
+    1,
+    4
+   ]
+  },
+  {
+   "name": "a",
+   "unit": "kg*m**2/(s**2*K*mol)",
+   "meaning": "constant term of the reaction heat-capacity change, Delta Cp = a + b*T + c/T**2",
+   "range": [
+    -50,
+    50
+   ]
+  },
+  {
+   "name": "b",
+   "unit": "kg*m**2/(s**2*K**2*mol)",
+   "meaning": "linear term of the reaction heat-capacity change",
+   "range": [
+    -0.05,
+    0.05
+   ]
+  },
+  {
+   "name": "c",
+   "unit": "kg*m**2*K/(s**2*mol)",
+   "meaning": "inverse-square term of the reaction heat-capacity change",
+   "range": [
+    -1000000,
+    1000000
+   ]
+  }
+ ],
+ "constants": [
+  "F"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "-((dH0 + T0*integral(a + b*T0*u + c/(T0**2*u**2), u, 1, T/T0)) - T*(dS0 + integral(a/u + b*T0 + c/(T0**2*u**3), u, 1, T/T0)))/(n*F)"
+ },
+ "limits": [
+  {
+   "name": "no heat-capacity change (constant enthalpy and entropy: the linear form)",
+   "at": {
+    "T": 1000,
+    "T0": 298.15,
+    "dH0": -285830,
+    "dS0": -163.305,
+    "n": 2,
+    "a": 0,
+    "b": 0,
+    "c": 0
+   },
+   "form": "-(dH0 - T*dS0)/(n*F)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "temperature close to the reference (first-order slope dE/dT = +dS0/(nF); the second-order term, Delta Cp(T0)*(T - T0)**2/(2*n*F*T0), is about 3e-11 V here)",
+   "at": {
+    "T": 298.16,
+    "T0": 298.15,
+    "dH0": -285830,
+    "dS0": -163.305,
+    "n": 2,
+    "a": 31.77,
+    "b": 0.01,
+    "c": 100000
+   },
+   "form": "-(dH0 - T0*dS0)/(n*F) + dS0*(T - T0)/(n*F)",
+   "tolerance": 1e-08
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 298.15,
+    "T0": 298.15,
+    "dH0": -285830,
+    "dS0": -163.305,
+    "n": 2,
+    "a": 31.77,
+    "b": 0,
+    "c": 0
+   },
+   "value": 1.229,
+   "tolerance": 0.001,
+   "source": "Standard potential of the O2/H2O couple against the standard hydrogen electrode, 1.229 V at 25 C (Bard, Parsons and Jordan, Standard Potentials in Aqueous Solution, IUPAC/Marcel Dekker 1985). Inputs are from the CODATA Key Values (Cox, Wagman and Medvedev 1989): Delta_f H(H2O, l) = -285.830 kJ/mol; S(H2O, l) = 69.95, S(H2) = 130.68 and S(O2) = 205.15 J/(mol K). The exact form gives 1.2289 V."
+  },
+  {
+   "at": {
+    "T": 353.15,
+    "T0": 298.15,
+    "dH0": -285830,
+    "dS0": -163.305,
+    "n": 2,
+    "a": 31.77,
+    "b": 0,
+    "c": 0
+   },
+   "value": 1.1834,
+   "tolerance": 0.002,
+   "source": "Reversible water-electrolysis voltage at 80 C (liquid water, 1 atm), from the independent correlation of LeRoy, Bowen and LeRoy, J. Electrochem. Soc. 127, 1954 (1980), as quoted by Ulleberg, Int. J. Hydrogen Energy 28, 21 (2003). Evaluating that correlation at 353.15 K gives 1.18339 V. The exact form, with these inputs and Delta Cp = Cp(H2O, l) - Cp(H2) - Cp(O2)/2 = 75.3 - 28.84 - 14.69 J/(mol K) from the NIST-JANAF tables, gives 1.1831 V. The 0.0003 V difference falls within the tolerance and comes from the different thermodynamic data behind the two calculations. This is a cross-check against an independent published correlation, not a value derived from this spec's own inputs."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "linear constant-entropy form",
+   "expression": "-(dH0 - T0*dS0)/(n*F) + dS0*(T - T0)/(n*F)",
+   "source": "standard textbook approximation, e.g. Bard and Faulkner, Electrochemical Methods, 2nd ed. (Wiley 2001), section 2.1 (dE/dT = Delta S/(nF))"
+  },
+  {
+   "name": "LeRoy-Bowen-LeRoy correlation for water electrolysis (liquid water, 1 atm; log is the natural logarithm)",
+   "expression": "1.5184 - 1.5421e-3*T + 9.523e-5*T*log(T) + 9.84e-8*T**2",
+   "source": "R. L. LeRoy, C. T. Bowen and D. J. LeRoy, J. Electrochem. Soc. 127, 1954 (1980); used in Ulleberg, Int. J. Hydrogen Energy 28, 21 (2003)"
+  },
+  {
+   "name": "thermoneutral voltage (companion quantity, for constant Delta Cp, i.e. b = c = 0)",
+   "expression": "-(dH0 + T0*(a*(T/T0 - 1)))/(n*F)",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "reaction enthalpy against temperature",
+   "what": "Kirchhoff's law, d(Delta H)/dT = Delta Cp",
+   "source": "G. Kirchhoff, Ann. Phys. 179, 177 (1858)"
+  },
+  {
+   "stage": "cell voltage from free energy",
+   "what": "Gibbs-Helmholtz relation applied to galvanic cells, E = -Delta G/(nF) and dE/dT = Delta S/(nF)",
+   "source": "J. W. Gibbs, Trans. Conn. Acad. 3 (1876-1878); H. von Helmholtz, Sitzungsber. Preuss. Akad. Wiss. Berlin (1882)"
+  },
+  {
+   "stage": "heat-capacity form",
+   "what": "Cp = a + b*T + c/T**2 for heat capacities above room temperature",
+   "source": "C. G. Maier and K. K. Kelley, J. Am. Chem. Soc. 54, 3243 (1932)"
+  }
+ ],
+ "links": [
+  {
+   "to": "kirchhoff-reaction-enthalpy",
+   "type": "built on",
+   "note": "Delta H(T) = dH0 + integral of Delta Cp from T0 to T is the enthalpy half of the definition"
+  },
+  {
+   "to": "nernst-electrode-potential",
+   "type": "uses",
+   "note": "this gives the standard voltage at temperature T that the Nernst equation corrects for activities"
+  },
+  {
+   "to": "vant-hoff-equilibrium-constant",
+   "type": "same structure",
+   "note": "both integrate Gibbs-Helmholtz with a temperature-dependent Delta Cp; ln K = nF E_rev/(R T)"
+  },
+  {
+   "to": "transference-concentration-cell-emf",
+   "type": "related",
+   "note": "another equilibrium cell voltage, set by concentration rather than temperature"
+  },
+  {
+   "to": "butler-volmer-overpotential",
+   "type": "related",
+   "note": "the operating cell voltage is E_rev plus the overpotentials"
+  }
+ ],
+ "sources": [
+  "G. Kirchhoff, Ann. Phys. 179, 177 (1858)",
+  "H. von Helmholtz, Die Thermodynamik chemischer Vorgänge, Sitzungsber. Preuss. Akad. Wiss. Berlin (1882)",
+  "C. G. Maier and K. K. Kelley, J. Am. Chem. Soc. 54, 3243 (1932)",
+  "J. D. Cox, D. D. Wagman and V. A. Medvedev, CODATA Key Values for Thermodynamics (Hemisphere, 1989)",
+  "A. J. Bard, R. Parsons and J. Jordan, Standard Potentials in Aqueous Solution (Marcel Dekker, 1985)",
+  "R. L. LeRoy, C. T. Bowen and D. J. LeRoy, J. Electrochem. Soc. 127, 1954 (1980)",
+  "O. Ulleberg, Int. J. Hydrogen Energy 28, 21 (2003)"
+ ],
+ "_rebuttal": {
+  "issue_1_sign_of_slope": "The spec's sign was already correct, so the limit is unchanged. E = -(Delta H - T Delta S)/(nF) gives dE/dT = +Delta S/(nF). The spec's limit form, -(dH0 - T0*dS0)/(n*F) + dS0*(T - T0)/(n*F), is term for term the same as the reviewer's proposed form. With dS0 = -163.305 J/(mol K), the added term is negative when T > T0, so the voltage falls as temperature rises, as the reviewer expects. The second-order remainder at T - T0 = 0.01 K is about 3e-11 V, well inside the 1e-8 tolerance. The limit name now states the + sign and the size of the remainder.",
+  "issue_2_80C_value": "This issue is partly accepted. The value and tolerance are unchanged, and the source note now says what the 1.1834 V cross-check is. The reviewer's figure of about 1.184 V is not right. With these inputs, the exact form gives Delta H = -284082.6 J/mol and Delta S = -157.926 J/(mol K), so Delta G = -228310.9 J/mol and E = 1.1831 V. Evaluating the LeRoy-Bowen-LeRoy correlation at 353.15 K gives 1.18339 V. The two values differ by 0.0003 V, within the 0.002 V tolerance. The reviewer is right that the correlation is an independent published value, not one derived from this spec's inputs. That is the purpose of the check, and the source note now says so and gives the spec's own result of 1.1831 V."
+ },
+ "_checked": {
+  "checks": {
+   "id": "reversible-cell-voltage-temperature",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "9 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: no heat-capacity change (constant enthalpy and entropy: the linear form)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: temperature close to the reference (first-order slope dE/dT = +dS0/(nF); the second-order term, Delta Cp(T0)*(T - T0)**2/(2*n*F*T0), is about 3e-11 V here)",
+     "passed": true,
+     "note": "form vs exact 2.54e-11 (allowed 1e-08)"
+    },
+    {
+     "check": "published value (Standard potential of the O2/H2O couple against the standard hydrogen electrode, 1.229 V at 25 C (Bard, Parsons and Jordan, Standard Potentials in Aqueous Solution, IUPAC/Marcel Dekker 1985). Inputs are from the CODATA Key Values (Cox, Wagman and Medvedev 1989): Delta_f H(H2O, l) = -285.830 kJ/mol; S(H2O, l) = 69.95, S(H2) = 130.68 and S(O2) = 205.15 J/(mol K). The exact form gives 1.2289 V.)",
+     "passed": true,
+     "note": "exact 1.228894636 vs published 1.229 (8.6e-05, allowed 0.001)"
+    },
+    {
+     "check": "published value (Reversible water-electrolysis voltage at 80 C (liquid water, 1 atm), from the independent correlation of LeRoy, Bowen and LeRoy, J. Electrochem. Soc. 127, 1954 (1980), as quoted by Ulleberg, Int. J. Hydrogen Energy 28, 21 (2003). Evaluating that correlation at 353.15 K gives 1.18339 V. The exact form, with these inputs and Delta Cp = Cp(H2O, l) - Cp(H2) - Cp(O2)/2 = 75.3 - 28.84 - 14.69 J/(mol K) from the NIST-JANAF tables, gives 1.1831 V. The 0.0003 V difference falls within the tolerance and comes from the different thermodynamic data behind the two calculations. This is a cross-check against an independent published correlation, not a value derived from this spec's own inputs.)",
+     "passed": true,
+     "note": "exact 1.183137973 vs published 1.1834 (2.2e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The listed 80 °C value is an independent correlation, but it is not a clean like-for-like check of the stated standard reversible voltage: the LeRoy–Bowen–LeRoy correlation is for water electrolysis under its stated conditions, while the spec's calculation uses a constant reaction heat-capacity change of 31.77 J/(mol·K), a rough constant approximation over 298–353 K. The 0.0003 V agreement does not establish that the formula's temperature correction is standard or accurate for those thermodynamic inputs.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "T": 353.15,
+       "T0": 298.15,
+       "dH0": -285830,
+       "dS0": -163.305,
+       "n": 2,
+       "a": 31.77,
+       "b": 0,
+       "c": 0
+      },
+      "value": 1.18339,
+      "source": "LeRoy, Bowen and LeRoy, Journal of The Electrochemical Society 127, 1954 (1980), as quoted by Ulleberg (2003); independent correlation stated in the spec."
+     }
+    },
+    {
+     "issue": "The claimed second-order correction in the near-reference limit is not generally the stated expression for temperature-dependent ΔCp. For E = -ΔG/(nF), the quadratic term is ΔCp(T0)(T−T0)^2/(2 n F T0), so the quoted approximation is valid only to second order, and the supplied case's ΔCp(T0) must include a +bT0+c/T0². The limit's wording could be read as asserting this is the full remainder.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "T": 298.16,
+       "T0": 298.15,
+       "dH0": -285830,
+       "dS0": -163.305,
+       "n": 2,
+       "a": 31.77,
+       "b": 0.01,
+       "c": 100000
+      },
+      "form": "E(T)=E(T0)+[ΔS(T0)/(nF)](T−T0)+[ΔCp(T0)/(2 n F T0)](T−T0)^2+O((T−T0)^3); ΔCp(T0)=a+bT0+c/T0^2."
+     }
+    }
+   ],
+   "standard_reference": "IUPAC Gold Book, Gibbs energy and Gibbs–Helmholtz relation; Kirchhoff's law for reaction enthalpy and entropy temperature dependence. For the electrochemical sign convention, E_rev=−ΔrG/(nF) for the stated galvanic reaction."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

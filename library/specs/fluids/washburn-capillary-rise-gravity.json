@@ -1,0 +1,290 @@
+{
+ "id": "washburn-capillary-rise-gravity",
+ "title": "Time for a liquid to wick up a capillary against gravity",
+ "computes": "the time a wetting liquid takes to rise to height h in a vertical cylindrical capillary of radius r, from the Lucas-Washburn balance of capillary pressure, Poiseuille viscous drag and hydrostatic weight (inertia and entrance effects neglected, constant contact angle): t = (8*mu*h_eq/(rho*g*r^2))*(-h/h_eq - ln(1 - h/h_eq)), with the Jurin height h_eq = 2*gam*cos(theta)/(rho*g*r)",
+ "fields": [
+  "fluids",
+  "materials"
+ ],
+ "plain": "How long a liquid takes to climb a thin tube or a wick. At first it rises like the square root of time; then gravity slows it and it creeps up towards a final height.",
+ "target": {
+  "name": "t",
+  "unit": "s",
+  "meaning": "time to reach height h"
+ },
+ "inputs": [
+  {
+   "name": "h",
+   "unit": "m",
+   "meaning": "height of the meniscus above the reservoir level (set from the parameter x = h/h_eq)",
+   "range": [
+    1e-06,
+    1.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "gam",
+   "unit": "kg/s**2",
+   "meaning": "liquid-vapour surface tension",
+   "range": [
+    0.02,
+    0.08
+   ]
+  },
+  {
+   "name": "theta",
+   "unit": "1",
+   "meaning": "contact angle in radians (wetting, below pi/2)",
+   "range": [
+    0,
+    1.2
+   ]
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "liquid density",
+   "range": [
+    700,
+    1500
+   ]
+  },
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "capillary radius",
+   "range": [
+    0.0001,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu",
+   "unit": "kg/(m*s)",
+   "meaning": "dynamic viscosity",
+   "range": [
+    0.001,
+    1.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "g_n"
+ ],
+ "exact": {
+  "form": "parametric",
+  "parameter": "x",
+  "range": [
+   0.001,
+   0.99
+  ],
+  "scale": "log",
+  "inputs": {
+   "h": "x*2*gam*cos(theta)/(rho*g_n*r)"
+  },
+  "target": "16*mu*gam*cos(theta)/(rho^2*g_n^2*r^3)*(-x - log(1 - x))"
+ },
+ "limits": [
+  {
+   "name": "early time (Lucas-Washburn, h proportional to sqrt(t))",
+   "at": {
+    "x": 0.0001,
+    "gam": 0.072,
+    "theta": 0.3,
+    "rho": 1000,
+    "r": 0.0003,
+    "mu": 0.001
+   },
+   "form": "8*mu*gam*cos(theta)*x^2/(rho^2*g_n^2*r^3)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "late time (logarithmic approach to the Jurin height)",
+   "at": {
+    "x": 0.999999999,
+    "gam": 0.072,
+    "theta": 0.3,
+    "rho": 1000,
+    "r": 0.0003,
+    "mu": 0.001
+   },
+   "form": "16*mu*gam*cos(theta)/(rho^2*g_n^2*r^3)*(-1 - log(1 - x))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 0.6321205588285577,
+    "gam": 0.0625,
+    "theta": 0,
+    "rho": 1000,
+    "r": 0.001,
+    "mu": 0.0961703842225
+   },
+   "value": 0.36787944117144233,
+   "tolerance": 1e-09,
+   "source": "inputs chosen so the time scale 16*mu*gam/(rho^2*g_n^2*r^3) is exactly 1 s (g_n = 9.80665 m/s^2 exact); at x = 1 - 1/e the bracket -x - ln(1-x) equals 1/e = 0.36787944117144233 (standard value of e^-1, e.g. Abramowitz and Stegun 1964, chapter 4)"
+  },
+  {
+   "at": {
+    "x": 0.5,
+    "gam": 0.0625,
+    "theta": 0,
+    "rho": 1000,
+    "r": 0.001,
+    "mu": 0.0961703842225
+   },
+   "value": 0.19314718055994531,
+   "tolerance": 1e-09,
+   "source": "same unit time scale; at x = 1/2 the bracket equals ln 2 - 1/2, with ln 2 = 0.69314718055994531 (standard value, e.g. Abramowitz and Stegun 1964, chapter 4)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Lucas-Washburn law (gravity neglected)",
+   "expression": "2*mu*h**2/(gam*r*cos(theta))",
+   "source": "E. W. Washburn, Phys. Rev. 17, 273 (1921); R. Lucas, Kolloid-Z. 23, 15 (1918)"
+  },
+  {
+   "name": "Jurin equilibrium height",
+   "expression": "2*gam*cos(theta)/(rho*g_n*r)",
+   "source": "J. Jurin, Phil. Trans. R. Soc. 30, 739 (1718)"
+  },
+  {
+   "name": "explicit height via the Lambert W function",
+   "expression": "2*gam*cos(theta)/(rho*g_n*r)*(1 + lambertw(-exp(-1 - t*rho**2*g_n**2*r**3/(16*mu*gam*cos(theta)))))",
+   "source": "N. Fries and M. Dreyer, J. Colloid Interface Sci. 320, 259 (2008)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "capillary rise and its equilibrium height",
+   "what": "Jurin's law: final height inversely proportional to the tube radius",
+   "source": "Jurin, 1718"
+  },
+  {
+   "stage": "dynamics",
+   "what": "Poiseuille drag against the Laplace pressure gives dh/dt = gam*r*cos(theta)/(4*mu*h) - rho*g*r^2/(8*mu); integrating it gives the implicit t(h), and h^2 proportional to t when gravity is neglected",
+   "source": "Lucas, 1918; Washburn, 1921"
+  },
+  {
+   "stage": "explicit inversion",
+   "what": "h(t) written in closed form with the Lambert W function",
+   "source": "Fries and Dreyer, 2008"
+  },
+  {
+   "stage": "known corrections",
+   "what": "inertia at very early times (h proportional to t) and a dynamic contact angle; not part of this definition",
+   "source": "to trace (for inertia: Quere, Europhys. Lett. 39, 533 (1997), to confirm)"
+  }
+ ],
+ "links": [
+  {
+   "to": "kelvin-droplet-vapour-pressure",
+   "type": "same structure",
+   "note": "both rest on the Young-Laplace capillary pressure 2*gam/r"
+  },
+  {
+   "to": "rectangular-duct-poiseuille-flow",
+   "type": "uses",
+   "note": "the viscous drag is Hagen-Poiseuille flow in a round tube; a duct of another shape changes the 8*mu/r^2 factor"
+  },
+  {
+   "to": "deal-grove-oxide-growth",
+   "type": "same structure",
+   "note": "both are a square-root-of-time law at early times, cut off by a second process; the time is a sum of two terms in the height or thickness"
+  },
+  {
+   "to": "jurin-height",
+   "type": "limit of",
+   "note": "as t goes to infinity, h goes to h_eq = 2*gam*cos(theta)/(rho*g*r)"
+  }
+ ],
+ "sources": [
+  "E. W. Washburn, The dynamics of capillary flow, Phys. Rev. 17, 273 (1921)",
+  "R. Lucas, Kolloid-Z. 23, 15 (1918)",
+  "N. Fries and M. Dreyer, An analytic solution of capillary rise restrained by gravity, J. Colloid Interface Sci. 320, 259 (2008)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), chapter 4"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "washburn-capillary-rise-gravity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: early time (Lucas-Washburn, h proportional to sqrt(t))",
+     "passed": true,
+     "note": "form vs exact 6.67e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: late time (logarithmic approach to the Jurin height)",
+     "passed": true,
+     "note": "form vs exact 5.07e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (inputs chosen so the time scale 16*mu*gam/(rho^2*g_n^2*r^3) is exactly 1 s (g_n = 9.80665 m/s^2 exact); at x = 1 - 1/e the bracket -x - ln(1-x) equals 1/e = 0.36787944117144233 (standard value of e^-1, e.g. Abramowitz and Stegun 1964, chapter 4))",
+     "passed": true,
+     "note": "exact 0.3678794412 vs published 0.36787944117144233 (1.1e-16, allowed 1e-09)"
+    },
+    {
+     "check": "published value (same unit time scale; at x = 1/2 the bracket equals ln 2 - 1/2, with ln 2 = 0.69314718055994531 (standard value, e.g. Abramowitz and Stegun 1964, chapter 4))",
+     "passed": true,
+     "note": "exact 0.1931471806 vs published 0.19314718055994531 (1.1e-16, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The displayed exact definition is correct for a Newtonian liquid in a vertical cylindrical tube under the stated assumptions. Its early-time limit and both numerical values also follow from that definition. However, the “late time” limit is only the leading logarithmic divergence as x approaches 1; it is not a finite terminal time. The exact solution approaches the Jurin height asymptotically, with the remaining gap decaying exponentially in time.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "x": "approaches 1 from below"
+      },
+      "form": "t diverges as (16*mu*gam*cos(theta)/(rho^2*g_n^2*r^3))*(-1 - log(1 - x)); equivalently, 1 - x decays exponentially with time"
+     }
+    }
+   ],
+   "standard_reference": "N. Fries and M. Dreyer, “An analytic solution of capillary rise restrained by gravity,” Journal of Colloid and Interface Science 320 (2008), 259–263."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

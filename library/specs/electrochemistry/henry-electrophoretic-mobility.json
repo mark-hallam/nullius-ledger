@@ -1,0 +1,271 @@
+{
+ "id": "henry-electrophoretic-mobility",
+ "title": "Electrophoretic mobility of a charged sphere at any kappa*a (Henry)",
+ "computes": "the electrophoretic mobility of a rigid, non-conducting charged sphere with a low zeta potential in an electrolyte, for any ratio of particle radius to Debye length, through Henry's function f(kappa*a), which runs from 2/3 (Hückel) to 1 (Smoluchowski)",
+ "fields": [
+  "electrochemistry",
+  "fluids",
+  "biophysics"
+ ],
+ "plain": "How fast a small charged particle drifts in an electric field. Small particles in a thick ion cloud move at 2/3 of the speed that large particles in a thin cloud reach. Henry's formula gives the speed for every size in between.",
+ "target": {
+  "name": "mu_e",
+  "unit": "s**2*A/kg",
+  "meaning": "electrophoretic mobility (drift velocity per unit field, m**2/(V*s))"
+ },
+ "inputs": [
+  {
+   "name": "kappa_D",
+   "unit": "1/m",
+   "meaning": "inverse Debye screening length of the electrolyte",
+   "range": [
+    10000000.0,
+    500000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "particle radius",
+   "range": [
+    1e-08,
+    1e-07
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity of the medium",
+   "range": [
+    2,
+    100
+   ]
+  },
+  {
+   "name": "zeta_p",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "zeta potential (low, |zeta_p| << k_B*T/e, as Henry's linearised theory assumes)",
+   "range": [
+    0.001,
+    0.025
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eta",
+   "unit": "kg/(m*s)",
+   "meaning": "dynamic viscosity of the medium",
+   "range": [
+    0.0001,
+    0.01
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "eps_r*eps0*zeta_p/eta*(2/3)*(1 + (kappa_D*a)^2/16 - 5*(kappa_D*a)^3/48 - (kappa_D*a)^4/96 + (kappa_D*a)^5/96 + ((kappa_D*a)^4/8 - (kappa_D*a)^6/96)*integral(exp(-u)/(kappa_D*a + u), u, 0, oo))"
+ },
+ "limits": [
+  {
+   "name": "Hückel limit (thick double layer, kappa*a -> 0)",
+   "at": {
+    "kappa_D": 1000000.0,
+    "a": 1e-09,
+    "eps_r": 78.5,
+    "zeta_p": 0.01,
+    "eta": 0.00089
+   },
+   "form": "2*eps_r*eps0*zeta_p/(3*eta)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "Smoluchowski limit (thin double layer, kappa*a -> oo; the correction is -3/(kappa*a) relative)",
+   "at": {
+    "kappa_D": 200000000.0,
+    "a": 1e-05,
+    "eps_r": 78.5,
+    "zeta_p": 0.01,
+    "eta": 0.00089
+   },
+   "form": "eps_r*eps0*zeta_p/eta",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "kappa_D": 10000000.0,
+    "a": 1e-07,
+    "eps_r": 3,
+    "zeta_p": 0.01,
+    "eta": 0.001
+   },
+   "value": 1.8180566e-10,
+   "tolerance": 1e-06,
+   "source": "At kappa*a = 1, Henry's closed form reduces to f = 1 + 1/16 - 5/48 + (11/96)*e*E1(1), with e*E1(1) = 0.5963473623 (the Gompertz constant; Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 5.1, x*e^x*E1(x) at x = 1). That gives f = 1.0266648 on the 1 to 3/2 scale and a mobility of (2/3)*f*eps_r*eps0*zeta_p/eta. The tabulated Henry f(1) of about 1.027 still needs to be traced to a published table."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Smoluchowski equation (thin double layer)",
+   "expression": "eps_r*eps0*zeta_p/eta",
+   "source": "M. von Smoluchowski, Bull. Int. Acad. Sci. Cracovie (1903) 184"
+  },
+  {
+   "name": "Hückel equation (thick double layer)",
+   "expression": "2*eps_r*eps0*zeta_p/(3*eta)",
+   "source": "E. Hückel, Phys. Z. 25, 204 (1924)"
+  },
+  {
+   "name": "Ohshima approximation to Henry's function (about 1% accurate)",
+   "expression": "eps_r*eps0*zeta_p/eta*(2/3)*(1 + 1/(2*(1 + 2.5/(kappa_D*a*(1 + 2*exp(-kappa_D*a))))**3))",
+   "source": "H. Ohshima, J. Colloid Interface Sci. 168, 269 (1994)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "thin double-layer limit",
+   "what": "electro-osmotic slip gives a mobility of eps*zeta/eta, whatever the particle's shape",
+   "source": "Smoluchowski, 1903"
+  },
+  {
+   "stage": "point-charge limit",
+   "what": "Stokes drag on a sphere balanced against the electric force gives 2*eps*zeta/(3*eta)",
+   "source": "Hückel, 1924"
+  },
+  {
+   "stage": "exact derivation for any kappa*a",
+   "what": "solves the linearised Poisson-Boltzmann and Stokes equations with the applied field distorted by the sphere, giving f(kappa*a) in closed form with the exponential integral E1",
+   "source": "D. C. Henry, Proc. R. Soc. Lond. A 133, 106 (1931); the E1 closed form as quoted in R. J. Hunter, Zeta Potential in Colloid Science (Academic Press, 1981): exact page to trace"
+  },
+  {
+   "stage": "beyond Henry",
+   "what": "relaxation of the double layer at high zeta, solved numerically; this reduces to Henry's result at low zeta",
+   "source": "R. W. O'Brien and L. R. White, J. Chem. Soc. Faraday Trans. 2 74, 1607 (1978)"
+  },
+  {
+   "stage": "closed-form approximation",
+   "what": "a simple rational fit to f(kappa*a)",
+   "source": "Ohshima, 1994"
+  }
+ ],
+ "links": [
+  {
+   "to": "debye-length-electrolyte",
+   "type": "uses",
+   "note": "kappa_D is the inverse of the Debye length"
+  },
+  {
+   "to": "grahame-surface-charge",
+   "type": "same structure",
+   "note": "both rest on the Poisson-Boltzmann double layer: Grahame links zeta to surface charge, Henry links zeta to mobility"
+  },
+  {
+   "to": "oseen-sphere-drag",
+   "type": "built on",
+   "note": "Henry's derivation uses creeping (Stokes) flow around the sphere; Oseen is the next correction in Reynolds number"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "same structure",
+   "note": "both relate a mobility to drag on a particle in a fluid"
+  }
+ ],
+ "sources": [
+  "D. C. Henry, Proc. R. Soc. Lond. A 133, 106 (1931)",
+  "E. Hückel, Phys. Z. 25, 204 (1924)",
+  "M. von Smoluchowski, Bull. Int. Acad. Sci. Cracovie (1903) 184",
+  "H. Ohshima, J. Colloid Interface Sci. 168, 269 (1994)",
+  "R. W. O'Brien and L. R. White, J. Chem. Soc. Faraday Trans. 2 74, 1607 (1978)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), Table 5.1",
+  "R. J. Hunter, Zeta Potential in Colloid Science (1981): to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "henry-electrophoretic-mobility",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: Hückel limit (thick double layer, kappa*a -> 0)",
+     "passed": true,
+     "note": "form vs exact 6.24e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: Smoluchowski limit (thin double layer, kappa*a -> oo; the correction is -3/(kappa*a) relative)",
+     "passed": true,
+     "note": "form vs exact 1.50e-03 (allowed 0.005)"
+    },
+    {
+     "check": "published value (At kappa*a = 1, Henry's closed form reduces to f = 1 + 1/16 - 5/48 + (11/96)*e*E1(1), with e*E1(1) = 0.5963473623 (the Gompertz constant; Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 5.1, x*e^x*E1(x) at x = 1). That gives f = 1.0266648 on the 1 to 3/2 scale and a mobility of (2/3)*f*eps_r*eps0*zeta_p/eta. The tabulated Henry f(1) of about 1.027 still needs to be traced to a published table.)",
+     "passed": true,
+     "note": "exact 1.818056597e-10 vs published 1.8180566e-10 (1.8e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact expression is the standard Henry mobility formula: μ = (2εζ/3η)f(κa), with f tending to 1 at small κa and 3/2 at large κa. The stated κa = 1 value is computed from that same expression, though, rather than independently taken from a published table or paper. That does not establish it as a published known value; the accompanying note also acknowledges that the table source remains untraced.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The listed Ohshima approximation is not about 1% accurate across the full range. It is a useful approximation, but its error can exceed 1% at intermediate κa; the accuracy claim needs a specified range or a more cautious label.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The thin-double-layer correction is misstated. Henry’s function has f(x) = 3/2 − 9/(2x) + O(x⁻²), so the mobility’s leading relative correction to the Smoluchowski value is −3/x, as the limit description says. The exact formula and stated limit law are consistent.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The Abramowitz–Stegun description names e·E1(1) as the Gompertz constant; it is not generally called that. The numerical value is correct, but this attribution/label is imprecise.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "D. C. Henry, “The Cataphoresis of Suspended Particles. Part I.—The Equation of Cataphoresis,” Proceedings of the Royal Society of London A 133 (1931), 106–129."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

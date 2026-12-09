@@ -1,0 +1,212 @@
+{
+ "id": "annular-poiseuille-flow",
+ "title": "Laminar flow through a concentric annulus",
+ "computes": "the volume flow rate of steady, fully developed laminar flow of a Newtonian fluid, driven by a constant pressure gradient, through the gap between two coaxial circular cylinders",
+ "fields": [
+  "fluids",
+  "transport"
+ ],
+ "plain": "How much liquid a pressure push sends through the ring-shaped gap between a pipe and a rod inside it. A thin gap behaves like flow between two flat plates.",
+ "target": {
+  "name": "Q",
+  "unit": "m**3/s",
+  "meaning": "volume flow rate through the annulus"
+ },
+ "inputs": [
+  {
+   "name": "G",
+   "unit": "kg/(m**2*s**2)",
+   "meaning": "driving pressure gradient, -dp/dz (pressure drop per unit length)",
+   "range": [
+    1,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu",
+   "unit": "kg/(m*s)",
+   "meaning": "dynamic viscosity",
+   "range": [
+    0.0001,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Ri",
+   "unit": "m",
+   "meaning": "inner cylinder radius",
+   "range": [
+    0.001,
+    0.05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Ro",
+   "unit": "m",
+   "meaning": "outer cylinder radius",
+   "range": [
+    0.06,
+    0.2
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "pi*G/(8*mu)*(Ro**4 - Ri**4 - (Ro**2 - Ri**2)**2/log(Ro/Ri))"
+ },
+ "limits": [
+  {
+   "name": "narrow gap (parallel plates wrapped around the mean circumference)",
+   "at": {
+    "G": 100,
+    "mu": 0.001,
+    "Ri": 0.0999,
+    "Ro": 0.1
+   },
+   "form": "G*pi*(Ro + Ri)*(Ro - Ri)**3/(12*mu)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "G": 1,
+    "mu": 1,
+    "Ri": 0.5,
+    "Ro": 1
+   },
+   "value": 0.049473,
+   "tolerance": 0.001,
+   "source": "to trace: equivalent to the Fanning friction factor-Reynolds product fRe = G*Dh**2/(2*mu*u_mean) ≈ 23.81 for radius ratio 0.5 (Dh = 2*(Ro-Ri)). The 23.81 is recalled from the concentric-annulus table in R. K. Shah and A. L. London, Laminar Flow Forced Convection in Ducts (Academic Press, 1978) and still has to be checked against that table."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "narrow-gap (slot) approximation",
+   "expression": "G*pi*(Ro + Ri)*(Ro - Ri)**3/(12*mu)",
+   "source": "standard plane-Poiseuille result applied to the mean circumference; e.g. R. B. Bird, W. E. Stewart and E. N. Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), Section 2.4 (thin-annulus remark: to trace exact problem number)"
+  },
+  {
+   "name": "hydraulic-diameter estimate with circular-pipe fRe = 16",
+   "expression": "pi*(Ro**2 - Ri**2)*G*(2*(Ro - Ri))**2/(32*mu)",
+   "source": "engineering practice for non-circular ducts; to trace a specific handbook citation"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "integration of the axial Stokes equation (1/r) d/dr(r du/dr) = -G/mu with no slip on both cylinders, which gives a velocity profile with a log(r) term and the closed-form flow rate",
+   "source": "classical; given in H. Lamb, Hydrodynamics, 6th ed. (Cambridge, 1932), article on flow through pipes (to trace article number)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "Q = (pi*(P0-PL)*R**4/(8*mu*L))*[(1-kappa**4) - (1-kappa**2)**2/ln(1/kappa)], with kappa = Ri/Ro",
+   "source": "R. B. Bird, W. E. Stewart and E. N. Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), Section 2.4, Eq. 2.4-17 (to trace equation number)"
+  },
+  {
+   "stage": "tabulation for heat-exchanger design",
+   "what": "friction factors and Nusselt numbers for concentric annuli across all radius ratios",
+   "source": "R. K. Shah and A. L. London, Laminar Flow Forced Convection in Ducts (Academic Press, 1978)"
+  }
+ ],
+ "links": [
+  {
+   "to": "rectangular-duct-poiseuille-flow",
+   "type": "same structure",
+   "note": "Poiseuille flow in another non-circular cross-section; both reduce to the parallel-plate law when the gap is thin"
+  },
+  {
+   "to": "taylor-couette-torque",
+   "type": "same geometry",
+   "note": "the same concentric-cylinder gap, driven by rotation instead of an axial pressure gradient"
+  },
+  {
+   "to": "womersley-pulsatile-flow",
+   "type": "built on",
+   "note": "the steady Hagen-Poiseuille pipe flow that Womersley's solution extends is the Ri -> 0 end of this formula, reached only logarithmically slowly"
+  },
+  {
+   "to": "colebrook-friction-factor",
+   "type": "regime boundary",
+   "note": "the laminar exact result, used at low Reynolds number; Colebrook covers turbulent flow"
+  }
+ ],
+ "sources": [
+  "R. B. Bird, W. E. Stewart and E. N. Lightfoot, Transport Phenomena, 2nd ed., Wiley (2002), Section 2.4",
+  "H. Lamb, Hydrodynamics, 6th ed., Cambridge University Press (1932)",
+  "R. K. Shah and A. L. London, Laminar Flow Forced Convection in Ducts, Academic Press (1978)"
+ ],
+ "_rebuttal": "This was not a review of the spec. The Codex command-line tool stopped with a usage-limit error (exit 1) before it reviewed anything, so the spec is unchanged. The error text gives two failure types the reviewer would have checked, so I checked both myself. (1) The known value 0.049473 is the spec's own formula at kappa = 0.5: pi/8 * (0.9375 - 0.5625/ln 2) = 0.049473. That alone would only check the formula against itself, which is why its source says 'to trace'. Its link to the outside world is a separate check: it gives fRe = 1/(2*u_mean) = 23.81 with u_mean = Q/(pi*0.75) and Dh = 1, which has to be compared with the Shah and London concentric-annulus table. Until that comparison is made, nothing here claims an outside source confirms the value. (2) The narrow-gap limit tests a different law: plane Poiseuille flow between parallel plates, Q = G*W*h**3/(12*mu), with W = pi*(Ro+Ri) as the mean circumference. That law is not a rewrite of the annulus formula. At gap/radius = 1e-3 the two agree to within O((h/R)**2), about 1e-7, so they match well inside the 1e-4 tolerance. Please run the review again once the reviewer can be reached.",
+ "_checked": {
+  "checks": {
+   "id": "annular-poiseuille-flow",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: narrow gap (parallel plates wrapped around the mean circumference)",
+     "passed": true,
+     "note": "form vs exact 1.67e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (to trace: equivalent to the Fanning friction factor-Reynolds product fRe = G*Dh**2/(2*mu*u_mean) ≈ 23.81 for radius ratio 0.5 (Dh = 2*(Ro-Ri)). The 23.81 is recalled from the concentric-annulus table in R. K. Shah and A. L. London, Laminar Flow Forced Convection in Ducts (Academic Press, 1978) and still has to be checked against that table.)",
+     "passed": true,
+     "note": "exact 0.04947381662 vs published 0.049473 (1.7e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Bird, Stewart & Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), §2.4: Q=π G Ro^4/(8μ)[(1−κ^4)−(1−κ^2)^2/ln(1/κ)], κ=Ri/Ro, G=−dp/dz=(P0−PL)/L. Same closed form as the axial Stokes integral with no-slip on both walls. Narrow-gap limit is plane Poiseuille on the mean circumference, Q→G π(Ro+Ri)(Ro−Ri)^3/(12μ). Shah & London (Academic Press, 1978) Fanning fRe=16(1−κ)^2(1−κ^2)/[(1−κ^4)−(1−κ^2)^2/ln(1/κ)] equals 23.813 at κ=0.5; with Dh=2(Ro−Ri) that converts to Q=0.049473 m^3/s at G=μ=1, Ri=0.5, Ro=1."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

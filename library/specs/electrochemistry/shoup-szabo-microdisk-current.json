@@ -1,0 +1,280 @@
+{
+ "id": "shoup-szabo-microdisk-current",
+ "title": "Shoup-Szabo chronoamperometric current at a microdisk",
+ "computes": "the diffusion-limited current after a potential step at an inlaid disk ultramicroelectrode, from the Cottrell transient at short times to the steady value 4nFDCr at long times, as given by the Shoup-Szabo expression. The true mixed-boundary diffusion problem has no closed-form solution in time. Shoup and Szabo fitted this expression to their numerical solution and report that it stays within 0.6% of it at all times. The definition here is the Shoup-Szabo expression itself, not that boundary-value solution.",
+ "fields": [
+  "electrochemistry",
+  "chemistry",
+  "transport"
+ ],
+ "plain": "After the voltage is switched on, the current at a microscopic disk electrode starts high and settles to a steady value set by how fast molecules diffuse in from all sides.",
+ "target": {
+  "name": "i",
+  "unit": "A",
+  "meaning": "diffusion-limited current at the disk"
+ },
+ "inputs": [
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "number of electrons transferred per molecule",
+   "range": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "diffusion coefficient of the electroactive species",
+   "range": [
+    1e-10,
+    5e-09
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C",
+   "unit": "mol/m**3",
+   "meaning": "bulk concentration of the electroactive species",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "disk radius",
+   "range": [
+    1e-07,
+    5e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the potential step",
+   "range": [
+    0.0001,
+    100
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "F"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "4*n*F*D*C*r*(0.7854 + 0.8862*(4*D*t/r^2)^(-0.5) + 0.2146*exp(-0.7823*(4*D*t/r^2)^(-0.5)))"
+ },
+ "limits": [
+  {
+   "name": "long time (steady state, Saito)",
+   "at": {
+    "n": 1,
+    "D": 1e-09,
+    "C": 1,
+    "r": 1e-07,
+    "t": 100000
+   },
+   "form": "4*n*F*D*C*r",
+   "tolerance": 0.001
+  },
+  {
+   "name": "short time (Cottrell, planar diffusion)",
+   "at": {
+    "n": 1,
+    "D": 1e-09,
+    "C": 1,
+    "r": 0.001,
+    "t": 1e-06
+   },
+   "form": "n*F*pi*r^2*C*sqrt(D/(pi*t))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "n": 1,
+    "D": 1e-09,
+    "C": 1,
+    "r": 1e-06,
+    "t": 100000
+   },
+   "value": 3.8594133e-10,
+   "tolerance": 0.0001,
+   "source": "Saito steady-state disk current i = 4nFDCr (Y. Saito, Rev. Polarogr. (Japan) 15, 177 (1968)) with F = 96485.33212 C/mol (CODATA 2018, exact) for n = 1, D = 1e-9 m^2/s, C = 1 mol/m^3, r = 1 um. Published tabulated transient values f(tau) at intermediate tau: to trace (Shoup and Szabo 1982; Mahon and Oldham 2004)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Shoup-Szabo interpolation",
+   "expression": "4*n*F*D*C*r*(0.7854 + 0.8862*(4*D*t/r**2)**(-1/2) + 0.2146*exp(-0.7823*(4*D*t/r**2)**(-1/2)))",
+   "source": "D. Shoup and A. Szabo, J. Electroanal. Chem. 140, 237 (1982)"
+  },
+  {
+   "name": "Aoki-Osteryoung short-time series",
+   "expression": "4*n*F*D*C*r*(sqrt(pi)/(2*sqrt(4*D*t/r**2)) + pi/4 + 0.094*sqrt(4*D*t/r**2))",
+   "source": "K. Aoki and J. Osteryoung, J. Electroanal. Chem. 122, 19 (1981); 160, 335 (1984); coefficient 0.094 to trace against the original"
+  },
+  {
+   "name": "long-time asymptote (leading correction)",
+   "expression": "4*n*F*D*C*r*(1 + 2*r/(pi*sqrt(pi*D*t)))",
+   "source": "Aoki and Osteryoung, J. Electroanal. Chem. 160, 335 (1984); C. G. Phillips and K. M. Jansons, Proc. R. Soc. Lond. A 428, 431 (1990)"
+  },
+  {
+   "name": "steady state",
+   "expression": "4*n*F*D*C*r",
+   "source": "Y. Saito, Rev. Polarogr. (Japan) 15, 177 (1968)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "steady state",
+   "what": "Saito solves the steady diffusion problem for an inlaid disk (Weber's disk problem) and obtains i = 4nFDCr",
+   "source": "Y. Saito, Rev. Polarogr. (Japan) 15, 177 (1968)"
+  },
+  {
+   "stage": "asymptotic series",
+   "what": "short-time and long-time expansions of the transient for the mixed-boundary problem",
+   "source": "K. Aoki and J. Osteryoung, J. Electroanal. Chem. 122, 19 (1981); 160, 335 (1984)"
+  },
+  {
+   "stage": "interpolation",
+   "what": "a three-term expression fitted to a numerical solution, valid at all times to within 0.6%",
+   "source": "D. Shoup and A. Szabo, J. Electroanal. Chem. 140, 237 (1982)"
+  },
+  {
+   "stage": "rigorous asymptotics",
+   "what": "matched asymptotics for the long-time behaviour of the disk transient",
+   "source": "C. G. Phillips and K. M. Jansons, Proc. R. Soc. Lond. A 428, 431 (1990)"
+  },
+  {
+   "stage": "high-precision numerical solution",
+   "what": "the transient determined to high precision by the Cope-Tallman method",
+   "source": "P. J. Mahon and K. B. Oldham, Electrochim. Acta 49, 5049 (2004) (volume and page to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "randles-sevcik-peak-current",
+   "type": "same structure",
+   "note": "both are diffusion-limited currents at an electrode, proportional to nFC and set by D; Randles-Sevcik for a potential sweep at a planar electrode, this formula for a potential step at a disk"
+  },
+  {
+   "to": "cottrell-equation",
+   "type": "limit of",
+   "note": "at short times (4Dt/r^2 -> 0) the current reduces to the Cottrell planar-diffusion current nF(pi r^2)C sqrt(D/(pi t))"
+  },
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "same structure",
+   "note": "both describe transient diffusion into a semi-infinite medium; the planar early-time behaviour follows the same erfc and 1/sqrt(t) structure"
+  }
+ ],
+ "sources": [
+  "D. Shoup and A. Szabo, J. Electroanal. Chem. 140, 237 (1982)",
+  "Y. Saito, Rev. Polarogr. (Japan) 15, 177 (1968)",
+  "K. Aoki and J. Osteryoung, J. Electroanal. Chem. 122, 19 (1981)",
+  "K. Aoki and J. Osteryoung, J. Electroanal. Chem. 160, 335 (1984)",
+  "C. G. Phillips and K. M. Jansons, Proc. R. Soc. Lond. A 428, 431 (1990)",
+  "P. J. Mahon and K. B. Oldham, Electrochim. Acta 49, 5049 (2004) (to trace)"
+ ],
+ "notes": "Honesty flag. The true disk transient comes from a mixed-boundary diffusion problem that has no closed-form solution in time. It is known only as asymptotic series and high-precision numerical solutions. The 'exact' block is therefore the Shoup-Szabo expression as published (to within 0.6% of the true current), not the boundary-value solution. 0.7854 + 0.2146 = 1 exactly, so the long-time limit is exactly 4nFDCr. 0.8862 rounds sqrt(pi)/2 = 0.886227, so the short-time limit matches Cottrell to about 3e-5. Hunts against this spec test the Shoup-Szabo form, not the physical transient.",
+ "_checked": {
+  "checks": {
+   "id": "shoup-szabo-microdisk-current",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: long time (steady state, Saito)",
+     "passed": true,
+     "note": "form vs exact 3.59e-06 (allowed 0.001)"
+    },
+    {
+     "check": "limit: short time (Cottrell, planar diffusion)",
+     "passed": true,
+     "note": "form vs exact 2.57e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Saito steady-state disk current i = 4nFDCr (Y. Saito, Rev. Polarogr. (Japan) 15, 177 (1968)) with F = 96485.33212 C/mol (CODATA 2018, exact) for n = 1, D = 1e-9 m^2/s, C = 1 mol/m^3, r = 1 um. Published tabulated transient values f(tau) at intermediate tau: to trace (Shoup and Szabo 1982; Mahon and Oldham 2004))",
+     "passed": true,
+     "note": "exact 3.8595519e-10 vs published 3.8594133e-10 (3.6e-05, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The short-time test uses r = 0.001 m, outside the declared disk-radius range [1e-7, 5e-5] m. Its limit law is physically correct, but the test point is outside the spec’s stated input domain.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "n": 1,
+       "D": 1e-09,
+       "C": 1,
+       "r": 0.001,
+       "t": 1e-06
+      },
+      "form": "n*F*pi*r^2*C*sqrt(D/(pi*t))"
+     }
+    },
+    {
+     "issue": "The known value is calculated directly from the steady-state law and CODATA’s Faraday constant; it is not an independently published transient-table value. The transient-table attribution is too vague to verify a published value at the stated time.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "n": 1,
+       "D": 1e-09,
+       "C": 1,
+       "r": 1e-06,
+       "t": 100000
+      },
+      "value": 3.859413284e-10,
+      "source": "This follows from Saito’s steady-state law i = 4*n*F*D*C*r using F = 96485.33212 C/mol; it is not an independently tabulated transient value."
+     }
+    }
+   ],
+   "standard_reference": "D. Shoup and A. Szabo, “Chronoamperometric current at quasi-reversible microdisk electrodes,” Journal of Electroanalytical Chemistry 140 (1982), 237–245."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

@@ -1,0 +1,259 @@
+{
+ "id": "fin-efficiency-convective-tip",
+ "title": "Straight fin efficiency with a convective tip",
+ "computes": "the efficiency of a straight rectangular fin of uniform thickness that loses heat by convection from its sides and its tip. The model is one-dimensional conduction along the fin, with a constant conductivity and a constant heat transfer coefficient, and the fin is much wider than it is thick",
+ "fields": [
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "How much of a cooling fin's surface does useful work, counting the heat that also leaves from the fin's end face.",
+ "target": {
+  "name": "eta",
+  "unit": "1",
+  "meaning": "fin efficiency: the actual heat flow divided by the heat flow if the whole fin surface (both sides and the tip) were at the base temperature"
+ },
+ "inputs": [
+  {
+   "name": "h",
+   "unit": "kg/(s**3*K)",
+   "meaning": "convection heat transfer coefficient on the sides and tip",
+   "range": [
+    5,
+    500
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity of the fin material",
+   "range": [
+    20,
+    400
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "m",
+   "meaning": "fin thickness",
+   "range": [
+    0.0002,
+    0.005
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "fin length from base to tip",
+   "range": [
+    0.002,
+    0.2
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "k*t*sqrt(2*h/(k*t))*(sinh(sqrt(2*h/(k*t))*L) + h/(k*sqrt(2*h/(k*t)))*cosh(sqrt(2*h/(k*t))*L))/((cosh(sqrt(2*h/(k*t))*L) + h/(k*sqrt(2*h/(k*t)))*sinh(sqrt(2*h/(k*t))*L))*h*(2*L + t))"
+ },
+ "limits": [
+  {
+   "name": "thin fin, negligible tip loss (adiabatic tip)",
+   "at": {
+    "h": 10,
+    "k": 200,
+    "t": 0.0002,
+    "L": 0.2
+   },
+   "form": "tanh(sqrt(2*h/(k*t))*L)/(sqrt(2*h/(k*t))*L)",
+   "tolerance": 0.002
+  },
+  {
+   "name": "very short fin (mL -> 0): the whole surface is at base temperature",
+   "at": {
+    "h": 5,
+    "k": 400,
+    "t": 0.005,
+    "L": 0.002
+   },
+   "form": "1",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "very long fin (mL -> oo): infinite-fin heat flow over the full surface",
+   "at": {
+    "h": 500,
+    "k": 20,
+    "t": 0.0002,
+    "L": 0.2
+   },
+   "form": "k*t*sqrt(2*h/(k*t))/(h*(2*L + t))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "h": 5,
+    "k": 400,
+    "t": 0.0002,
+    "L": 0.08944271909999159
+   },
+   "value": 0.761594156,
+   "tolerance": 0.001,
+   "source": "At mL = 1 with t/L about 0.002, the fin is in the adiabatic-tip regime, so eta = tanh(1)/1. tanh(1) = 0.761594156 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), table of hyperbolic functions (Table 4.19). The tolerance covers the tip and area corrections of about 5e-4."
+  },
+  {
+   "at": {
+    "h": 5,
+    "k": 400,
+    "t": 0.0002,
+    "L": 0.17888543819998318
+   },
+   "value": 0.48201379,
+   "tolerance": 0.001,
+   "source": "At mL = 2 in the adiabatic-tip regime, eta = tanh(2)/2. tanh(2) = 0.96402758 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 4.19. The tolerance covers the tip and area corrections of about 5e-4."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "adiabatic-tip efficiency (everyday form)",
+   "expression": "tanh(sqrt(2*h/(k*t))*L)/(sqrt(2*h/(k*t))*L)",
+   "source": "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, chapter 3 (extended surfaces)"
+  },
+  {
+   "name": "corrected-length approximation for a convective tip",
+   "expression": "tanh(sqrt(2*h/(k*t))*(L + t/2))/(sqrt(2*h/(k*t))*(L + t/2))",
+   "source": "Harper and Brown, NACA Report 158 (1922); recommended in Incropera et al., chapter 3"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "fin equation and tip corrections",
+   "what": "the one-dimensional fin equation for air-cooled engine fins, and the corrected-length treatment of tip loss",
+   "source": "D. R. Harper and W. B. Brown, NACA Report 158 (1922)"
+  },
+  {
+   "stage": "fin efficiency as a standard measure",
+   "what": "efficiency charts for straight and annular fins",
+   "source": "K. A. Gardner, Trans. ASME 67, 621-631 (1945)"
+  },
+  {
+   "stage": "textbook closed form",
+   "what": "the convective-tip heat rate M*(sinh(mL) + (h/(mk))*cosh(mL))/(cosh(mL) + (h/(mk))*sinh(mL)), divided by h*A_f*theta_b with A_f = P*L + A_c",
+   "source": "Incropera et al., Fundamentals of Heat and Mass Transfer, Table 3.4 (to trace: exact table and edition)"
+  }
+ ],
+ "links": [
+  {
+   "to": "fin-efficiency-adiabatic-tip",
+   "type": "limit of",
+   "note": "The everyday form tanh(mL)/mL is the limit h/(mk) -> 0 and t/L -> 0. This id is not yet in the library."
+  },
+  {
+   "to": "tanh(x)/x",
+   "type": "same structure",
+   "note": "The hyperbolic-tangent efficiency also appears in catalyst effectiveness factors (Thiele modulus) for a slab"
+  }
+ ],
+ "sources": [
+  "F. P. Incropera, D. P. DeWitt, T. L. Bergman, A. S. Lavine, Fundamentals of Heat and Mass Transfer, Wiley, chapter 3",
+  "D. R. Harper and W. B. Brown, Mathematical equations for heat conduction in the fins of air-cooled engines, NACA Report 158 (1922)",
+  "K. A. Gardner, Efficiency of extended surface, Trans. ASME 67, 621-631 (1945)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), Table 4.19"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "fin-efficiency-convective-tip",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: thin fin, negligible tip loss (adiabatic tip)",
+     "passed": true,
+     "note": "form vs exact 4.99e-04 (allowed 0.002)"
+    },
+    {
+     "check": "limit: very short fin (mL -> 0): the whole surface is at base temperature",
+     "passed": true,
+     "note": "form vs exact 2.80e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: very long fin (mL -> oo): infinite-fin heat flow over the full surface",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (At mL = 1 with t/L about 0.002, the fin is in the adiabatic-tip regime, so eta = tanh(1)/1. tanh(1) = 0.761594156 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), table of hyperbolic functions (Table 4.19). The tolerance covers the tip and area corrections of about 5e-4.)",
+     "passed": true,
+     "note": "exact 0.7612122409 vs published 0.761594156 (5.0e-04, allowed 0.001)"
+    },
+    {
+     "check": "published value (At mL = 2 in the adiabatic-tip regime, eta = tanh(2)/2. tanh(2) = 0.96402758 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 4.19. The tolerance covers the tip and area corrections of about 5e-4.)",
+     "passed": true,
+     "note": "exact 0.4817839171 vs published 0.48201379 (4.8e-04, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The formula is the standard convective-tip result for a thin rectangular fin with unit width: cross-sectional area per unit width is t, exposed perimeter per unit width is approximately 2, and fin area per unit width is 2L+t. The definition is physically consistent. The short-fin limit is 1, and the infinite-fin limit stated is correct. The adiabatic-tip expression is a valid approximation in the stated thin-fin regime. However, both listed known values are computed from tanh(mL)/(mL), rather than taken from an outside table or paper, and the spec itself labels the values as derived from that law. This does not meet the requirement for an independently published known value.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "h": 5,
+       "k": 400,
+       "t": 0.0002,
+       "L": 0.08944271909999159
+      },
+      "value": 0.761594156,
+      "source": "The spec's own stated adiabatic-tip approximation gives tanh(1)/1; this confirms the arithmetic but is not an independent published validation."
+     }
+    },
+    {
+     "issue": "The corrected-length approximation is attributed to Harper and Brown and to Incropera et al. The attribution is plausible, but the spec does not identify a precise Incropera edition or table, and should verify that these sources support this exact approximation and geometry.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, chapter on extended surfaces; use the edition-specific straight-fin-with-convective-tip solution and its definitions of m, M, and fin area."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

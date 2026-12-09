@@ -1,0 +1,266 @@
+{
+ "id": "marcus-hush-chidsey-rate",
+ "title": "Marcus-Hush-Chidsey electrode rate constant",
+ "computes": "the rate constant for electron transfer from a metal electrode to a dissolved or surface-bound species (reduction) at a given overpotential, found by adding up Marcus transfer from every electron level of the metal, each weighted by its Fermi-Dirac occupancy",
+ "fields": [
+  "electrochemistry",
+  "chemistry",
+  "quantum"
+ ],
+ "plain": "How fast electrons jump from a metal electrode onto a molecule as you push the voltage harder. Unlike the textbook Butler-Volmer law, the rate levels off at large voltage instead of growing without limit.",
+ "target": {
+  "name": "k",
+  "unit": "m/s",
+  "meaning": "heterogeneous rate constant for reduction"
+ },
+ "inputs": [
+  {
+   "name": "eta",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "overpotential, in volts; positive values drive reduction (cathodic)",
+   "range": [
+    -0.5,
+    0.5
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    250,
+    400
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "lam",
+   "unit": "kg*m**2/s**2",
+   "meaning": "reorganization energy (about 0.19 to 1.0 eV)",
+   "range": [
+    3e-20,
+    1.6e-19
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "A",
+   "unit": "m/s",
+   "meaning": "prefactor: electronic coupling, density of states and attempt frequency, all taken as constant over the energy window",
+   "range": [
+    0.0001,
+    0.1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "e",
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "A*integral(exp(-(x - lam/(k_B*T) + e*eta/(k_B*T))**2/(4*lam/(k_B*T)))/(1 + exp(x)), x, -oo, oo)"
+ },
+ "limits": [
+  {
+   "name": "large reorganization energy (Marcus-Gerischer regime; reduces to Butler-Volmer with transfer coefficient 1/2 as eta goes to 0)",
+   "at": {
+    "eta": 0.1034,
+    "T": 12,
+    "lam": 1.6567788e-19,
+    "A": 1
+   },
+   "form": "A*pi*exp(-(lam - e*eta)**2/(4*lam*k_B*T))/sin(pi*(lam - e*eta)/(2*lam))",
+   "tolerance": 0.005
+  },
+  {
+   "name": "large cathodic overpotential (the rate saturates; there is no inverted region at a metal electrode)",
+   "at": {
+    "eta": 1.76,
+    "T": 300,
+    "lam": 3.3135576e-20,
+    "A": 1
+   },
+   "form": "A*sqrt(4*pi*lam/(k_B*T))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "eta": 0.4136319966,
+    "T": 300,
+    "lam": 6.6271152e-20,
+    "A": 1
+   },
+   "value": 7.0898154036,
+   "tolerance": 1e-06,
+   "source": "exact identity: when e*eta = lam, the Gaussian is centred on the Fermi level, and because f(x) + f(-x) = 1 the rate is half the saturated value, A*sqrt(pi*lam/(k_B*T)) = 4*sqrt(pi) for lam/(k_B*T) = 16 (Gaussian integral, Abramowitz and Stegun 7.4.32 family). Published statement of this half-saturation identity: to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Butler-Volmer (cathodic branch, transfer coefficient alpha)",
+   "expression": "k0*exp(alpha*e*eta/(k_B*T))",
+   "source": "J. A. V. Butler, Trans. Faraday Soc. 19, 729 (1924); T. Erdey-Gruz and M. Volmer, Z. Phys. Chem. 150A, 203 (1930)"
+  },
+  {
+   "name": "classical Marcus electrode rate (no Fermi-level integration)",
+   "expression": "A*exp(-(lam - e*eta)**2/(4*lam*k_B*T))",
+   "source": "R. A. Marcus, J. Chem. Phys. 43, 679 (1965)"
+  },
+  {
+   "name": "Zeng-Smith-Bai-Bazant closed-form approximation",
+   "expression": "A*sqrt(pi*lam/(k_B*T))/(1 + exp(-e*eta/(k_B*T)))*erfc((lam/(k_B*T) - sqrt(1 + sqrt(lam/(k_B*T)) + (e*eta/(k_B*T))**2))/(2*sqrt(lam/(k_B*T))))",
+   "source": "Y. Zeng, R. B. Smith, P. Bai and M. Z. Bazant, J. Electroanal. Chem. 735, 77 (2014)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "outer-sphere electron-transfer theory",
+   "what": "a Gaussian free-energy barrier set by the reorganization energy",
+   "source": "R. A. Marcus, J. Chem. Phys. 24, 966 (1956)"
+  },
+  {
+   "stage": "electrode reactions",
+   "what": "the theory carried over to electron transfer at a metal electrode",
+   "source": "N. S. Hush, J. Chem. Phys. 28, 962 (1958); R. A. Marcus, J. Chem. Phys. 43, 679 (1965)"
+  },
+  {
+   "stage": "integration over the Fermi distribution",
+   "what": "the rate summed over the metal's electron levels weighted by their Fermi-Dirac occupancy, checked against long-range transfer through alkanethiol monolayers",
+   "source": "C. E. D. Chidsey, Science 251, 919 (1991)"
+  },
+  {
+   "stage": "closed-form approximation for battery and electrode models",
+   "what": "an erfc formula accurate across the range of overpotential",
+   "source": "Y. Zeng, R. B. Smith, P. Bai and M. Z. Bazant, J. Electroanal. Chem. 735, 77 (2014)"
+  }
+ ],
+ "links": [
+  {
+   "to": "eyring-transition-state-rate",
+   "type": "same structure",
+   "note": "an activated rate whose barrier is (lam - e*eta)**2/(4*lam) per transfer channel"
+  },
+  {
+   "to": "nernst-electrode-potential",
+   "type": "uses",
+   "note": "eta is measured from the formal potential that Nernst gives"
+  },
+  {
+   "to": "randles-sevcik-peak-current",
+   "type": "same structure",
+   "note": "Randles-Sevcik holds only when electrode kinetics are fast; this rate decides whether they are"
+  },
+  {
+   "to": "butler-volmer",
+   "type": "limit of",
+   "note": "at large lam/(k_B*T) and small eta, d ln k/d(e*eta/(k_B*T)) approaches 1/2, the Butler-Volmer form with alpha = 1/2"
+  },
+  {
+   "to": "fermi-dirac-distribution",
+   "type": "built on",
+   "note": "each electron level is weighted by 1/(1 + exp(x)), where x is its energy above the Fermi level divided by k_B*T"
+  }
+ ],
+ "sources": [
+  "C. E. D. Chidsey, Science 251, 919 (1991)",
+  "R. A. Marcus, J. Chem. Phys. 24, 966 (1956)",
+  "R. A. Marcus, J. Chem. Phys. 43, 679 (1965)",
+  "N. S. Hush, J. Chem. Phys. 28, 962 (1958)",
+  "Y. Zeng, R. B. Smith, P. Bai and M. Z. Bazant, J. Electroanal. Chem. 735, 77 (2014)"
+ ],
+ "_rebuttal": "The claim that alpha tends to 1 is wrong, so the alpha = 1/2 limit stays. The reviewer's argument fails at one step. Write u = e*eta/(k_B*T), L = lam/(k_B*T) and c = L - u. On x > 0 they replace the Fermi factor with exp(-x), which is fine. But they then integrate exp(-(x-c)**2/(4L))*exp(-x) over the whole real line. That product is a Gaussian whose peak has moved to x = c - 2L = -L - u. This peak lies deep in x < 0, where the Fermi factor is about 1, not exp(-x). So the approximation breaks down exactly where the integral gets its weight. Done correctly: on x < 0 the Gaussian is largest at x = 0, because its centre c > 0. On x > 0 the product with exp(-x) is also largest at x = 0, because its peak c - 2L < 0. So for large L the integral is dominated by a window of width O(1) around the Fermi level. There, -(x-c)**2/(4L) = -c**2/(4L) + a*x + O(x**2/L), with a = c/(2L) = (L-u)/(2L), which lies in (0,1). This gives k = A*exp(-c**2/(4L))*integral(exp(a*x)/(1+exp(x)), x, -oo, oo)*(1 + O(1/L)). The integral equals A*pi*exp(-(L-u)**2/(4L))/sin(pi*(L-u)/(2L)), which is the spec's stated limit form. Then d ln k/du = (L-u)/(2L) + (pi/(2L))*cot(pi*(L-u)/(2L)), which tends to 1/2 at u = 0 as L goes to infinity. This is the standard symmetric Marcus result: the Marcus-Hush-Chidsey (MHC) transfer coefficient is 1/2 at zero overpotential and decreases as eta grows. Zeng et al. (2014) and Chidsey (1991) both describe it this way. The reviewer's version, k(eta)/k(0) going to exp(u), would mean the rate grows without bound at slope 1. That contradicts the exact large-eta saturation at A*sqrt(4*pi*L) proved in this spec, and the half-saturation identity at e*eta = lam. A quick numerical check of the limit point already in the spec (L = 1000, u = 100) agrees with the stated form to about 0.25%. The first correction is about -Var/(4L), where Var = pi**2/sin(pi*a)**2, roughly 10 at a = 0.45. This is within the 0.005 tolerance.",
+ "_checked": {
+  "checks": {
+   "id": "marcus-hush-chidsey-rate",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: large reorganization energy (Marcus-Gerischer regime; reduces to Butler-Volmer with transfer coefficient 1/2 as eta goes to 0)",
+     "passed": true,
+     "note": "form vs exact 2.64e-03 (allowed 0.005)"
+    },
+    {
+     "check": "limit: large cathodic overpotential (the rate saturates; there is no inverted region at a metal electrode)",
+     "passed": true,
+     "note": "form vs exact 2.41e-23 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (exact identity: when e*eta = lam, the Gaussian is centred on the Fermi level, and because f(x) + f(-x) = 1 the rate is half the saturated value, A*sqrt(pi*lam/(k_B*T)) = 4*sqrt(pi) for lam/(k_B*T) = 16 (Gaussian integral, Abramowitz and Stegun 7.4.32 family). Published statement of this half-saturation identity: to trace)",
+     "passed": true,
+     "note": "exact 7.089815404 vs published 7.0898154036 (9.2e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The “known value” is derived from the spec’s own integral and symmetry argument, not taken from an outside published table or paper. The cited “published statement … to trace” is incomplete, so it does not establish an independent published value.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "eta": 0.4136319966,
+       "T": 300,
+       "lam": 6.6271152e-20,
+       "A": 1
+      },
+      "value": 7.0898154036,
+      "source": "This follows from the spec’s own definition when e*eta = lam; it is not an independent published benchmark."
+     }
+    },
+    {
+     "issue": "The “large reorganization energy” limit is an asymptotic law, not an exact closed form at the listed finite parameter values. The stated tolerance should be described as an approximation check, not as the limit itself.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "eta": 0.1034,
+       "T": 12,
+       "lam": 1.6567788e-19,
+       "A": 1
+      },
+      "form": "As lam/(k_B*T) tends to infinity at fixed e*eta/(k_B*T), k is asymptotic to A*pi*exp(-(lam-e*eta)^2/(4*lam*k_B*T))/sin(pi*(lam-e*eta)/(2*lam))."
+     }
+    }
+   ],
+   "standard_reference": "C. E. D. Chidsey, “Free Energy and Temperature Dependence of Electron Transfer at the Metal-Electrolyte Interface,” Science 251 (1991), 919–922; Y. Zeng, R. B. Smith, P. Bai, and M. Z. Bazant, “Simple formula for Marcus–Hush–Chidsey kinetics,” Journal of Electroanalytical Chemistry 735 (2014), 77–83."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

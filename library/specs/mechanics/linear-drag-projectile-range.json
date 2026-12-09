@@ -1,0 +1,228 @@
+{
+ "id": "linear-drag-projectile-range",
+ "title": "Projectile range with linear air drag",
+ "computes": "the exact horizontal range, back to launch height, of a projectile whose air drag is proportional to its velocity (drag acceleration -k*v), in uniform gravity",
+ "fields": [
+  "mechanics",
+  "fluids"
+ ],
+ "plain": "How far a thrown or fired object lands when slow-speed air resistance holds it back. With no air it reduces to the textbook v^2 sin(2 theta)/g.",
+ "target": {
+  "name": "R",
+  "unit": "m",
+  "meaning": "horizontal range, from launch point to return to launch height"
+ },
+ "inputs": [
+  {
+   "name": "v0",
+   "unit": "m/s",
+   "meaning": "launch speed",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "theta",
+   "unit": "1",
+   "meaning": "launch angle above the horizontal, in radians",
+   "range": [
+    0.1,
+    1.4
+   ]
+  },
+  {
+   "name": "k",
+   "unit": "1/s",
+   "meaning": "linear drag rate: the drag force divided by mass and speed (b/m)",
+   "range": [
+    0.01,
+    10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "g_n"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(v0*cos(theta)/k)*(1 + lambertw(-(1 + k*v0*sin(theta)/g_n)*exp(-(1 + k*v0*sin(theta)/g_n)))/(1 + k*v0*sin(theta)/g_n))"
+ },
+ "derivation_note": "x(t) = (v0 cos(theta)/k)(1 - exp(-k t)); y(t) = (v0 sin(theta)/k + g/k^2)(1 - exp(-k t)) - g t/k. With a = 1 + k v0 sin(theta)/g and s = k T, the flight time satisfies a(1 - exp(-s)) = s. Its nonzero root is s = a + W0(-a exp(-a)), using the principal branch. W(-1) = -1 gives the trivial root s = 0, which lies on the other branch. Then R = x(T) = (v0 cos(theta)/k)(s/a).",
+ "limits": [
+  {
+   "name": "low drag (drag-free range)",
+   "at": {
+    "v0": 10,
+    "theta": 0.7,
+    "k": 1e-06
+   },
+   "form": "v0**2*sin(2*theta)/g_n",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "high drag (horizontal asymptote set by the terminal decay length)",
+   "at": {
+    "v0": 10,
+    "theta": 0.7,
+    "k": 100
+   },
+   "form": "v0*cos(theta)/k",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "v0": 39.2266,
+    "theta": 0.5235987755982988,
+    "k": 1
+   },
+   "value": 31.9492573,
+   "tolerance": 1e-06,
+   "source": "Here a = 1 + k v0 sin(theta)/g_n = 3, so s solves s = 3(1 - exp(-s)). That is the frequency-form Wien displacement equation, whose root x = 2.821439372122078... is published with the CODATA 2018 Wien constant b' (Tiesinga et al., Rev. Mod. Phys. 93, 025010 (2021)). R = v0 cos(theta) * x/3."
+  },
+  {
+   "at": {
+    "v0": 78.4532,
+    "theta": 0.5235987755982988,
+    "k": 1
+   },
+   "value": 67.4684192,
+   "tolerance": 1e-06,
+   "source": "Here a = 5, so s solves s = 5(1 - exp(-s)). That is the wavelength-form Wien displacement equation, whose root x = 4.965114231744276... is published with the CODATA 2018 Wien constant b (Tiesinga et al., Rev. Mod. Phys. 93, 025010 (2021)). R = v0 cos(theta) * x/5."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "drag-free range",
+   "expression": "v0**2*sin(2*theta)/g_n",
+   "source": "standard; e.g. Galileo, Two New Sciences (1638), Fourth Day"
+  },
+  {
+   "name": "first-order drag correction to the range",
+   "expression": "v0**2*sin(2*theta)/g_n*(1 - 4*k*v0*sin(theta)/(3*g_n))",
+   "source": "J. R. Taylor, Classical Mechanics (University Science Books, 2005), section 2.4 (exact equation number: to trace)"
+  },
+  {
+   "name": "Lambert W closed form",
+   "expression": "(v0*cos(theta)/k)*(1 + lambertw(-a*exp(-a))/a) with a = 1 + k*v0*sin(theta)/g_n",
+   "source": "E. W. Packel and D. S. Yuen, College Math. J. 35, 337 (2004); R. D. H. Warburton and J. Wang, Am. J. Phys. 72, 1404 (2004)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "equations of motion",
+   "what": "motion of a body resisted in proportion to its velocity, solved with exponentials (logarithms)",
+   "source": "I. Newton, Principia (1687), Book II, Section I"
+  },
+  {
+   "stage": "the Lambert W function",
+   "what": "properties and branches of W, including the solution of transcendental equations of the form s = a(1 - exp(-s))",
+   "source": "R. M. Corless, G. H. Gonnet, D. E. G. Hare, D. J. Jeffrey and D. E. Knuth, Adv. Comput. Math. 5, 329 (1996)"
+  },
+  {
+   "stage": "exact closed-form range",
+   "what": "flight time and range written with the principal branch W0, with the low- and high-drag asymptotics",
+   "source": "Packel and Yuen, College Math. J. 35, 337 (2004); Warburton and Wang, Am. J. Phys. 72, 1404 (2004)"
+  }
+ ],
+ "links": [
+  {
+   "to": "blackbody",
+   "type": "same structure",
+   "note": "Wien's displacement law solves x = n(1 - exp(-x)), the same equation as the flight time here with a = n. So the Wien roots for n = 3 and n = 5 anchor this spec."
+  },
+  {
+   "to": "falling-body-quadratic-drag",
+   "type": "same structure",
+   "note": "the same drag-on-a-projectile family, but with drag proportional to speed squared, where the two-dimensional range has no closed form"
+  },
+  {
+   "to": "kepler-equation-orbit-position",
+   "type": "same structure",
+   "note": "a transcendental equation for time, solved here in closed form by a special function (Lambert W)"
+  }
+ ],
+ "sources": [
+  "E. W. Packel and D. S. Yuen, 'Projectile motion with resistance and the Lambert W function', College Math. J. 35(5), 337-350 (2004)",
+  "R. D. H. Warburton and J. Wang, 'Analysis of asymptotic projectile motion with air resistance using the Lambert W function', Am. J. Phys. 72(11), 1404-1407 (2004)",
+  "R. M. Corless et al., 'On the Lambert W function', Adv. Comput. Math. 5, 329-359 (1996)",
+  "E. Tiesinga et al., 'CODATA recommended values of the fundamental physical constants: 2018', Rev. Mod. Phys. 93, 025010 (2021)",
+  "J. R. Taylor, Classical Mechanics (University Science Books, 2005), chapter 2"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "linear-drag-projectile-range",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: low drag (drag-free range)",
+     "passed": true,
+     "note": "form vs exact 8.76e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: high drag (horizontal asymptote set by the terminal decay length)",
+     "passed": true,
+     "note": "form vs exact 1.10e-29 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Here a = 1 + k v0 sin(theta)/g_n = 3, so s solves s = 3(1 - exp(-s)). That is the frequency-form Wien displacement equation, whose root x = 2.821439372122078... is published with the CODATA 2018 Wien constant b' (Tiesinga et al., Rev. Mod. Phys. 93, 025010 (2021)). R = v0 cos(theta) * x/3.)",
+     "passed": true,
+     "note": "exact 31.94925726 vs published 31.9492573 (1.3e-09, allowed 1e-06)"
+    },
+    {
+     "check": "published value (Here a = 5, so s solves s = 5(1 - exp(-s)). That is the wavelength-form Wien displacement equation, whose root x = 4.965114231744276... is published with the CODATA 2018 Wien constant b (Tiesinga et al., Rev. Mod. Phys. 93, 025010 (2021)). R = v0 cos(theta) * x/5.)",
+     "passed": true,
+     "note": "exact 67.4684192 vs published 67.4684192 (6.0e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The formula, branch choice, units, and stated limiting laws are correct for linear drag acceleration −k·v in uniform gravity. The example values follow from the established dimensionless Wien peak roots, but describing those roots as “published with” the CODATA constants is imprecise: CODATA publishes the displacement constants, from which the roots can be recovered. Cite the specific published source for the root values or describe them as derived from the constants.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "Packel and Yuen, “Projectile motion with resistance and the Lambert W function,” The College Mathematics Journal 35(5), 337–350 (2004); Corless et al., “On the Lambert W function,” Advances in Computational Mathematics 5, 329–359 (1996)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

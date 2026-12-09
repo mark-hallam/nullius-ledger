@@ -30,7 +30,7 @@ def pct_up(x):
     if x is None or not math.isfinite(x):
         return ""
     import decimal
-    p = decimal.Decimal(repr(100 * x))
+    p = decimal.Decimal(repr(x)) * 100
     q = decimal.Decimal(1).scaleb(p.adjusted() - 1)
     return f"{(p / q).to_integral_value(rounding=decimal.ROUND_CEILING) * q:f}".rstrip("0").rstrip(".") + "%"
 
@@ -391,8 +391,11 @@ def formula_page(lib, v, css):
         tvr = "".join(f'<tr><td><code>{E(", ".join(f"{a}={b}" for a, b in {**(t.get("inputs") or {}), **t["at"]}.items()))}</code></td>'
                       f'<td><code>{E(t["value"])}</code></td></tr>' for t in tv[:5])
         shown = (f'{rows_}<p class="note">Exact master, fingerprint <code>{E(pd["fingerprint"][:22])}&hellip;</code>. '
-                 'Text, LaTeX, MathML and Python are all generated from it, and checked to read back to it exactly and '
-                 'to agree with it to 40 digits.</p>'
+                 + ('Text, LaTeX, MathML and Python are all generated from it, and checked to read back to it exactly and '
+                    'to agree with it to 40 digits.</p>' if all(c.get("passed") for c in pd.get("checks", [])) else
+                    'Text, LaTeX, MathML and Python are generated from it. Not every generated form has passed its '
+                    'read-back check yet: use the exact master and the reference code; the failed checks are listed in '
+                    f'<a href="pure/{v["id"]}.json">its JSON</a>.</p>')
                  + (f'<details><summary>Test values (30 digits) to check any copy against</summary><table class="r">'
                     f'<tr><th>at (inputs in SI units, then the internal variable)</th><th>value</th></tr>{tvr}</table><p class="note">5 shown; all {len(tv)}: '
                     f'<a href="pure/{v["id"]}.json">pure/{v["id"]}.json</a></p></details>' if tv else ""))

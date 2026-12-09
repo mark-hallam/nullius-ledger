@@ -1,0 +1,248 @@
+{
+ "id": "debye-length-electrolyte",
+ "title": "Debye screening length of an electrolyte solution",
+ "computes": "the decay length of the electrostatic potential in an electrolyte solution, from its ionic strength (which sums c_i*z_i^2 over every ion present), its relative permittivity and its temperature",
+ "fields": [
+  "electrochemistry",
+  "chemistry",
+  "biophysics"
+ ],
+ "plain": "How far the electric field of a charge reaches into salty water before the surrounding ions cancel it out.",
+ "target": {
+  "name": "lambda_D",
+  "unit": "m",
+  "meaning": "Debye screening length (1/kappa)"
+ },
+ "inputs": [
+  {
+   "name": "I",
+   "unit": "mol/m**3",
+   "meaning": "ionic strength, I = (1/2)*sum_i c_i*z_i^2 over every ion present (1 mol/L = 1000 mol/m^3)",
+   "range": [
+    0.001,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity (dielectric constant) of the solvent",
+   "range": [
+    2,
+    100
+   ]
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "absolute temperature",
+   "range": [
+    250,
+    400
+   ]
+  }
+ ],
+ "constants": [
+  "eps0",
+  "k_B",
+  "N_A",
+  "e"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(eps0*eps_r*k_B*T/(2*N_A*e**2*I))"
+ },
+ "limits": [
+  {
+   "name": "Bjerrum-length form: lambda_D = 1/sqrt(8*pi*l_B*N_A*I), with l_B = e^2/(4*pi*eps0*eps_r*k_B*T) (water at 25 C, 0.1 M 1:1 salt)",
+   "at": {
+    "I": 100,
+    "eps_r": 78.4,
+    "T": 298.15
+   },
+   "form": "1/sqrt(8*pi*(e**2/(4*pi*eps0*eps_r*k_B*T))*N_A*I)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "very dilute solution (1 micromolar 1:1 salt in water at 25 C): screening length of hundreds of nanometres",
+   "at": {
+    "I": 0.001,
+    "eps_r": 78.4,
+    "T": 298.15
+   },
+   "form": "1/sqrt(8*pi*(e**2/(4*pi*eps0*eps_r*k_B*T))*N_A*I)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "I": 100,
+    "eps_r": 78.4,
+    "T": 298.15
+   },
+   "value": 9.61e-10,
+   "tolerance": 0.01,
+   "source": "J. N. Israelachvili, Intermolecular and Surface Forces, 3rd ed. (Academic Press, 2011), ch. 14: for a 1:1 electrolyte in water at 25 C, 1/kappa = 0.304/sqrt([NaCl] in M) nm, giving 0.961 nm at 0.1 M (exact equation number: to trace)"
+  },
+  {
+   "at": {
+    "I": 1,
+    "eps_r": 78.4,
+    "T": 298.15
+   },
+   "value": 9.61e-09,
+   "tolerance": 0.01,
+   "source": "J. N. Israelachvili, Intermolecular and Surface Forces, 3rd ed. (Academic Press, 2011), ch. 14: 1/kappa = 0.304/sqrt(M) nm for a 1:1 electrolyte in water at 25 C, giving 9.6 nm at 1 mM (exact equation number: to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "water at 25 C, any electrolyte, I in mol/L",
+   "expression": "0.304e-9/sqrt(I/1000)",
+   "source": "J. N. Israelachvili, Intermolecular and Surface Forces, 3rd ed. (2011), ch. 14 (stated there for 1:1 salts; with I in place of the salt concentration it covers any electrolyte)"
+  },
+  {
+   "name": "inverse Debye length from the ion concentrations",
+   "expression": "sqrt(e**2*N_A*sum_i(c_i*z_i**2)/(eps0*eps_r*k_B*T))",
+   "source": "P. Debye and E. Hueckel, Phys. Z. 24, 185 (1923)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "diffuse double layer",
+   "what": "linearised Poisson-Boltzmann screening near a charged wall, with an exponential decay length",
+   "source": "G. Gouy, J. Phys. Theor. Appl. 9, 457 (1910); D. L. Chapman, Philos. Mag. 25, 475 (1913)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "the ionic atmosphere around an ion in a strong electrolyte; kappa^2 = e^2*N_A*sum(c_i*z_i^2)/(eps0*eps_r*k_B*T)",
+   "source": "P. Debye and E. Hueckel, Phys. Z. 24, 185 (1923)"
+  },
+  {
+   "stage": "ionic strength",
+   "what": "the sum over all ions, I = (1/2)*sum c_i*z_i^2, which makes kappa^2 proportional to I",
+   "source": "G. N. Lewis and M. Randall, J. Am. Chem. Soc. 43, 1112 (1921)"
+  }
+ ],
+ "links": [
+  {
+   "to": "debye-huckel-activity-coefficient",
+   "type": "uses",
+   "note": "the Debye-Hueckel limiting law has ln(gamma) proportional to -z^2*l_B*kappa/2, where kappa = 1/lambda_D"
+  },
+  {
+   "to": "grahame-surface-charge",
+   "type": "uses",
+   "note": "the Grahame equation links surface charge to surface potential, with eps0*eps_r*kappa as its scale"
+  },
+  {
+   "to": "saha-ionization-fraction",
+   "type": "same structure",
+   "note": "plasma Debye length: the same screening length, with free electrons and ions in place of dissolved ions"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "same structure",
+   "note": "both compare thermal energy k_B*T with electrostatic energy"
+  }
+ ],
+ "sources": [
+  "P. Debye and E. Hueckel, Phys. Z. 24, 185 (1923)",
+  "J. N. Israelachvili, Intermolecular and Surface Forces, 3rd ed., Academic Press (2011), ch. 14",
+  "G. N. Lewis and M. Randall, J. Am. Chem. Soc. 43, 1112 (1921)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "debye-length-electrolyte",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: Bjerrum-length form: lambda_D = 1/sqrt(8*pi*l_B*N_A*I), with l_B = e^2/(4*pi*eps0*eps_r*k_B*T) (water at 25 C, 0.1 M 1:1 salt)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: very dilute solution (1 micromolar 1:1 salt in water at 25 C): screening length of hundreds of nanometres",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (J. N. Israelachvili, Intermolecular and Surface Forces, 3rd ed. (Academic Press, 2011), ch. 14: for a 1:1 electrolyte in water at 25 C, 1/kappa = 0.304/sqrt([NaCl] in M) nm, giving 0.961 nm at 0.1 M (exact equation number: to trace))",
+     "passed": true,
+     "note": "exact 9.613700802e-10 vs published 9.61e-10 (3.9e-04, allowed 0.01)"
+    },
+    {
+     "check": "published value (J. N. Israelachvili, Intermolecular and Surface Forces, 3rd ed. (Academic Press, 2011), ch. 14: 1/kappa = 0.304/sqrt(M) nm for a 1:1 electrolyte in water at 25 C, giving 9.6 nm at 1 mM (exact equation number: to trace))",
+     "passed": true,
+     "note": "exact 9.613700802e-9 vs published 9.61e-09 (3.9e-04, allowed 0.01)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The two limits are algebraic restatements or evaluations of the exact definition, so they do not independently check it against a different law. The dilute-solution limit is still the correct Debye screening law; this is a weakness in validation coverage, not evidence that the formula is wrong.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "I": 0.001,
+       "eps_r": 78.4,
+       "T": 298.15
+      },
+      "form": "As I → 0 at fixed eps_r and T, lambda_D ∝ I^(-1/2); the spec’s dilute-solution limit states this same law."
+     }
+    },
+    {
+     "issue": "The Israelachvili citations include “exact equation number: to trace,” so the precise location is not yet verified. Also, the 0.304 coefficient is a rounded water-at-25 °C value; the stated 1% tolerance is appropriate for that rounding.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "I": 100,
+       "eps_r": 78.4,
+       "T": 298.15
+      },
+      "value": 9.61e-10,
+      "source": "Israelachvili, Intermolecular and Surface Forces, 3rd ed. (2011), chapter 14, cited 1:1 electrolyte relation 1/kappa = 0.304/sqrt([salt] in M) nm; at 0.1 M this gives 0.961 nm."
+     }
+    }
+   ],
+   "standard_reference": "P. Debye and E. Hückel, “The Theory of Electrolytes. I. Lowering of Freezing Point and Related Phenomena,” Physikalische Zeitschrift 24 (1923), 185. With I in mol/m^3, the standard definition is kappa^2 = 2 e^2 N_A I/(eps0 eps_r k_B T), giving the spec’s lambda_D = 1/kappa."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

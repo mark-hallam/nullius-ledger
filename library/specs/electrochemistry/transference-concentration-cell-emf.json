@@ -1,0 +1,237 @@
+{
+ "id": "transference-concentration-cell-emf",
+ "title": "EMF of a concentration cell with transference",
+ "computes": "the open-circuit voltage of a concentration cell with transference (a 1:1 electrolyte, electrodes reversible to the cation), found by integrating the anion transference number against d ln(mean ionic activity) between the two compartments",
+ "fields": [
+  "electrochemistry",
+  "chemistry",
+  "thermodynamics"
+ ],
+ "plain": "Put the same salt solution at two strengths in contact through a liquid junction. The cell makes a voltage, and the share of current carried by each ion sets how large that voltage is.",
+ "target": {
+  "name": "E_cell",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "cell electromotive force (open-circuit voltage)"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    273.15,
+    373.15
+   ]
+  },
+  {
+   "name": "a1",
+   "unit": "1",
+   "meaning": "mean ionic activity in the dilute compartment",
+   "range": [
+    0.001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a2",
+   "unit": "1",
+   "meaning": "mean ionic activity in the concentrated compartment",
+   "range": [
+    0.05,
+    0.5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t0",
+   "unit": "1",
+   "meaning": "anion transference number extrapolated to zero activity",
+   "range": [
+    0.15,
+    0.5
+   ]
+  },
+  {
+   "name": "b",
+   "unit": "1",
+   "meaning": "coefficient of the square-root-of-activity change in the anion transference number, t_-(a) = t0 + b*sqrt(a)",
+   "range": [
+    -0.1,
+    0.1
+   ]
+  }
+ ],
+ "constants": [
+  "R",
+  "F"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*R*T/F*integral(t0 + b*exp(u/2), u, log(a1), log(a2))"
+ },
+ "limits": [
+  {
+   "name": "constant transference number",
+   "at": {
+    "T": 298.15,
+    "a1": 0.005,
+    "a2": 0.2,
+    "t0": 0.3,
+    "b": 1e-09
+   },
+   "form": "2*t0*R*T/F*log(a2/a1)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 298.15,
+    "a1": 0.005,
+    "a2": 0.05,
+    "t0": 0.5,
+    "b": 0
+   },
+   "value": 0.0591595,
+   "tolerance": 0.0001,
+   "source": "With t_- = 1/2 and a tenfold activity ratio the cell gives one Nernst slope, (RT/F) ln 10 = 59.16 mV at 25 °C (A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley 2001, ch. 2)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "constant transference number (textbook form)",
+   "expression": "2*t_minus*R*T/F*log(a2/a1)",
+   "source": "Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), section 2.3"
+  },
+  {
+   "name": "transference number from cells with and without transference",
+   "expression": "t_minus = E_with_transference/E_without_transference",
+   "source": "D. A. MacInnes, The Principles of Electrochemistry (Reinhold, 1939); page to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "thermodynamics of the liquid junction",
+   "what": "junction potential from ion transport across a concentration gradient",
+   "source": "W. Nernst, Z. Phys. Chem. 4, 129 (1889)"
+  },
+  {
+   "stage": "integral form with a concentration-dependent transference number",
+   "what": "E = 2(RT/F) ∫ t_- d ln a_±, used to measure transference numbers by the EMF method",
+   "source": "D. A. MacInnes, The Principles of Electrochemistry (1939); original papers to trace"
+  },
+  {
+   "stage": "model of t(a) used here",
+   "what": "t_- = t0 + b*sqrt(a), a square-root dependence like that seen in dilute-solution data; it is a modelling choice, not part of the thermodynamic law",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "nernst-electrode-potential",
+   "type": "built on",
+   "note": "each electrode follows the Nernst equation; the transference factor scales the difference"
+  },
+  {
+   "to": "debye-huckel-activity-coefficient",
+   "type": "uses",
+   "note": "turns concentrations into the mean activities a1 and a2"
+  },
+  {
+   "to": "donnan-membrane-potential",
+   "type": "same structure",
+   "note": "another potential set by an ion-activity ratio across a boundary"
+  }
+ ],
+ "sources": [
+  "A. J. Bard and L. R. Faulkner, Electrochemical Methods: Fundamentals and Applications, 2nd ed., Wiley (2001)",
+  "D. A. MacInnes, The Principles of Electrochemistry, Reinhold (1939)",
+  "W. Nernst, Z. Phys. Chem. 4, 129 (1889)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "transference-concentration-cell-emf",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: constant transference number",
+     "passed": true,
+     "note": "form vs exact 6.80e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (With t_- = 1/2 and a tenfold activity ratio the cell gives one Nernst slope, (RT/F) ln 10 = 59.16 mV at 25 °C (A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley 2001, ch. 2))",
+     "passed": true,
+     "note": "exact 0.05915934968 vs published 0.0591595 (2.5e-06, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The formula and numerical check are consistent with the standard concentration-cell relation for electrodes reversible to the cation, assuming the cell polarity is chosen so the concentrated compartment gives positive E_cell. The spec should state that sign convention; otherwise the voltage sign is ambiguous.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "T": 298.15,
+       "a1": 0.005,
+       "a2": 0.05,
+       "t0": 0.5,
+       "b": 0
+      },
+      "form": "For the stated polarity, E_cell = (RT/F) ln(a2/a1); reversing the leads changes the sign."
+     }
+    },
+    {
+     "issue": "The square-root activity dependence is explicitly a model choice, not a standard law. Its source is listed as “to trace,” and the Bard and Faulkner section citation should be checked against the specific concentration-cell equation rather than treated as support for this activity-dependent model.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "T": 298.15,
+       "a1": 0.005,
+       "a2": 0.05,
+       "t0": 0.5,
+       "b": 0
+      },
+      "form": "The stated model integrates to E_cell = (2RT/F)[t0 ln(a2/a1) + 2b(√a2 − √a1)]; the thermodynamic relation alone does not prescribe t_-(a)."
+     }
+    }
+   ],
+   "standard_reference": "D. A. MacInnes, The Principles of Electrochemistry (Reinhold, 1939), concentration cells with transference; see also Bard and Faulkner, Electrochemical Methods: Fundamentals and Applications, 2nd ed. (Wiley, 2001), for the Nernst equation and electrochemical potentials."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

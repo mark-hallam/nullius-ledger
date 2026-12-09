@@ -1,0 +1,236 @@
+{
+ "id": "butler-volmer-overpotential",
+ "title": "Activation overpotential from the Butler-Volmer equation",
+ "computes": "the activation overpotential of an electrode at a given net current density, from the full Butler-Volmer equation solved for the overpotential",
+ "fields": [
+  "electrochemistry",
+  "chemistry"
+ ],
+ "plain": "How far an electrode has to be pushed from equilibrium to drive a chosen current through the reaction at its surface.",
+ "target": {
+  "name": "eta",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "activation overpotential (positive when the net current is anodic)"
+ },
+ "inputs": [
+  {
+   "name": "j",
+   "unit": "A/m**2",
+   "meaning": "net current density (anodic positive)",
+   "range": [
+    0.001,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "j0",
+   "unit": "A/m**2",
+   "meaning": "exchange current density",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    273.15,
+    373.15
+   ]
+  },
+  {
+   "name": "alpha_a",
+   "unit": "1",
+   "meaning": "anodic transfer coefficient",
+   "range": [
+    0.3,
+    0.7
+   ]
+  },
+  {
+   "name": "alpha_c",
+   "unit": "1",
+   "meaning": "cathodic transfer coefficient",
+   "range": [
+    0.3,
+    0.7
+   ]
+  }
+ ],
+ "constants": [
+  "R",
+  "F"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "R*T/F*root(j/j0 - exp(alpha_a*u) + exp(-alpha_c*u), u, 2*asinh(j/(2*j0))/(alpha_a + alpha_c))"
+ },
+ "limits": [
+  {
+   "name": "low field (linear, charge-transfer resistance)",
+   "at": {
+    "j": 0.0001,
+    "j0": 10,
+    "T": 298.15,
+    "alpha_a": 0.5,
+    "alpha_c": 0.5
+   },
+   "form": "R*T*j/(F*j0*(alpha_a + alpha_c))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "high anodic field (Tafel)",
+   "at": {
+    "j": 1000,
+    "j0": 0.001,
+    "T": 298.15,
+    "alpha_a": 0.5,
+    "alpha_c": 0.5
+   },
+   "form": "R*T/(alpha_a*F)*log(j/j0)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "j": 1.0421906109874948,
+    "j0": 1,
+    "T": 298.15,
+    "alpha_a": 0.5,
+    "alpha_c": 0.5
+   },
+   "value": 0.025693,
+   "tolerance": 0.0001,
+   "source": "Thermal voltage RT/F = 25.693 mV at 25 °C (Bard and Faulkner, Electrochemical Methods, 2nd ed., 2001); with alpha_a = alpha_c = 0.5 the point j/j0 = 2*sinh(1/2) sits exactly at eta = RT/F"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Tafel equation (high anodic field)",
+   "expression": "R*T/(alpha_a*F)*log(j/j0)",
+   "source": "J. Tafel, Z. Phys. Chem. 50, 641 (1905); Bard and Faulkner, Electrochemical Methods, 2nd ed., 2001, ch. 3"
+  },
+  {
+   "name": "linear low-field form (charge-transfer resistance)",
+   "expression": "R*T*j/(F*j0*(alpha_a + alpha_c))",
+   "source": "Bard and Faulkner, Electrochemical Methods, 2nd ed., 2001, ch. 3"
+  },
+  {
+   "name": "symmetric closed form (alpha_a = alpha_c = 1/2)",
+   "expression": "2*R*T/F*asinh(j/(2*j0))",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "empirical law",
+   "what": "overpotential grows with the logarithm of current density",
+   "source": "J. Tafel, Z. Phys. Chem. 50, 641 (1905)"
+  },
+  {
+   "stage": "kinetic derivation",
+   "what": "net current as the difference of anodic and cathodic exponential rates",
+   "source": "J. A. V. Butler, Trans. Faraday Soc. 19, 729 (1924); T. Erdey-Grúz and M. Volmer, Z. Phys. Chem. 150A, 203 (1930)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "current-overpotential equation without mass-transfer effects",
+   "source": "Bard and Faulkner, Electrochemical Methods, 2nd ed., 2001, ch. 3"
+  }
+ ],
+ "links": [
+  {
+   "to": "nernst-electrode-potential",
+   "type": "built on",
+   "note": "the overpotential is measured from the equilibrium (Nernst) potential"
+  },
+  {
+   "to": "eyring-transition-state-rate",
+   "type": "built on",
+   "note": "the anodic and cathodic rates are activated rates whose barriers shift by alpha*F*eta"
+  },
+  {
+   "to": "randles-sevcik-peak-current",
+   "type": "same field",
+   "note": "the diffusion-limited counterpart to activation-limited electrode kinetics"
+  }
+ ],
+ "sources": [
+  "J. A. V. Butler, Trans. Faraday Soc. 19, 729 (1924)",
+  "T. Erdey-Grúz and M. Volmer, Z. Phys. Chem. 150A, 203 (1930)",
+  "J. Tafel, Z. Phys. Chem. 50, 641 (1905)",
+  "A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley, 2001"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "butler-volmer-overpotential",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: low field (linear, charge-transfer resistance)",
+     "passed": true,
+     "note": "form vs exact 4.17e-12 (allowed 0.001)"
+    },
+    {
+     "check": "limit: high anodic field (Tafel)",
+     "passed": true,
+     "note": "form vs exact 7.24e-14 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Thermal voltage RT/F = 25.693 mV at 25 °C (Bard and Faulkner, Electrochemical Methods, 2nd ed., 2001); with alpha_a = alpha_c = 0.5 the point j/j0 = 2*sinh(1/2) sits exactly at eta = RT/F)",
+     "passed": true,
+     "note": "exact 0.02569257912 vs published 0.025693 (1.6e-05, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The symmetric closed form is mislabeled as having an untraceable source. It follows directly by setting α_a = α_c = 1/2 in the stated Butler–Volmer equation and solving for η: j/j0 = exp(u/2) − exp(−u/2) = 2 sinh(u/2), where u = Fη/(RT). Thus η = 2RT/F asinh(j/(2j0)).",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "A. J. Bard and L. R. Faulkner, Electrochemical Methods: Fundamentals and Applications, 2nd ed., Wiley, 2001, chapter 3."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

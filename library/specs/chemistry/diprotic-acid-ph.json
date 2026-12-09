@@ -1,0 +1,285 @@
+{
+ "id": "diprotic-acid-ph",
+ "title": "pH of a diprotic acid solution",
+ "computes": "the pH of a solution of a diprotic acid H2A in water, from the exact charge balance with both dissociation steps and the self-ionisation of water (a quartic in the hydrogen-ion concentration)",
+ "fields": [
+  "chemistry"
+ ],
+ "plain": "How acidic a solution is when each acid molecule can give up two hydrogen ions, without the usual shortcut of ignoring the second one.",
+ "target": {
+  "name": "pH",
+  "unit": "1",
+  "meaning": "minus the base-10 logarithm of the hydrogen-ion concentration, in units of the standard concentration 1 mol/L (ideal solution, activity coefficients taken as 1)"
+ },
+ "inputs": [
+  {
+   "name": "c_a",
+   "unit": "1",
+   "meaning": "analytical (total) concentration of the acid divided by the standard concentration 1 mol/L",
+   "range": [
+    0.0001,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K1",
+   "unit": "1",
+   "meaning": "first acid dissociation constant, on the 1 mol/L standard state",
+   "range": [
+    0.0001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K2",
+   "unit": "1",
+   "meaning": "second acid dissociation constant, on the 1 mol/L standard state",
+   "range": [
+    1e-09,
+    1e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Kw",
+   "unit": "1",
+   "meaning": "ion product of water, on the 1 mol/L standard state (1.0e-14 near 25 C)",
+   "range": [
+    1e-15,
+    1e-13
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "root(-2*x*log(10) + log(10**(-2*x) + K1*10**(-x) + K1*K2) - log(Kw*(10**(-2*x) + K1*10**(-x) + K1*K2) + c_a*K1*10**(-x)*(10**(-x) + 2*K2)), x, 2)",
+  "note": "With h = 10**(-x), the charge balance h = Kw/h + [HA-] + 2[A2-] and the mass balance give h^2*(h^2 + K1*h + K1*K2) = Kw*(h^2 + K1*h + K1*K2) + c_a*K1*h*(h + 2*K2), which is the quartic h^4 + K1*h^3 + (K1*K2 - Kw - K1*c_a)*h^2 - (K1*Kw + 2*K1*K2*c_a)*h - K1*K2*Kw = 0. Both sides are positive, so the definition takes the difference of their logarithms, which is monotonic in x and has exactly one root: the single positive root of the quartic."
+ },
+ "limits": [
+  {
+   "name": "second dissociation negligible (the usual monoprotic shortcut)",
+   "at": {
+    "c_a": 0.1,
+    "K1": 0.001,
+    "K2": 1e-15,
+    "Kw": 1e-14
+   },
+   "form": "-log((-K1 + sqrt(K1^2 + 4*K1*c_a))/2)/log(10)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "both steps complete (strong diprotic acid, h = 2*c_a)",
+   "at": {
+    "c_a": 0.001,
+    "K1": 100000000.0,
+    "K2": 1000000.0,
+    "Kw": 1e-14
+   },
+   "form": "-log(2*c_a)/log(10)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "infinite dilution (pure water)",
+   "at": {
+    "c_a": 1e-14,
+    "K1": 0.001,
+    "K2": 1e-07,
+    "Kw": 1e-14
+   },
+   "form": "-log(sqrt(Kw))/log(10)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "c_a": 0.1,
+    "K1": 0.065,
+    "K2": 6.1e-05,
+    "Kw": 1e-14
+   },
+   "value": 1.268,
+   "tolerance": 0.01,
+   "source": "R. Chang, Chemistry (McGraw-Hill), worked example on 0.10 M oxalic acid with Ka1 = 6.5e-2 and Ka2 = 6.1e-5: [H+] = 0.054 M, quoted to two figures, so pH = -log10(0.054) = 1.268. The example number and page vary by edition: to trace."
+  },
+  {
+   "at": {
+    "c_a": 0.01,
+    "K1": 1000,
+    "K2": 0.012,
+    "Kw": 1e-14
+   },
+   "value": 1.84,
+   "tolerance": 0.005,
+   "source": "S. S. Zumdahl, Chemistry (Houghton Mifflin), sample exercise on 1.0e-2 M sulfuric acid with Ka2 = 1.2e-2: [H+] = 0.0145 M, pH = 1.84. The book treats the first dissociation as complete; K1 = 1000 is set here to stand for that. The exercise number and page vary by edition: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "monoprotic shortcut (second dissociation and water ignored)",
+   "expression": "-log((-K1 + sqrt(K1**2 + 4*K1*c_a))/2)/log(10)",
+   "source": "standard general-chemistry treatment of polyprotic acids, for example Chang, Chemistry; Zumdahl, Chemistry"
+  },
+  {
+   "name": "weak-acid square-root rule, pH = (pK1 - log10 c_a)/2",
+   "expression": "-log(sqrt(K1*c_a))/log(10)",
+   "source": "standard general-chemistry approximation for K1 much smaller than c_a; original source to trace"
+  },
+  {
+   "name": "shortcut with first-order second-step correction ([A2-] close to K2)",
+   "expression": "-log((-K1 + sqrt(K1**2 + 4*K1*c_a))/2 + K2)/log(10)",
+   "source": "textbook successive-approximation treatment of the second dissociation; original source to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "law of mass action for a weak electrolyte",
+   "what": "the dissociation constant of a weak acid and its dependence on dilution",
+   "source": "W. Ostwald, Z. Phys. Chem. 2, 36 (1888)"
+  },
+  {
+   "stage": "definition of pH",
+   "what": "the hydrogen-ion exponent as a measure of acidity",
+   "source": "S. P. L. Sorensen, Biochem. Z. 21, 131 (1909)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "mass balance, charge balance and the two dissociation equilibria combined into a single quartic in the hydrogen-ion concentration",
+   "source": "J. N. Butler, Ionic Equilibrium: A Mathematical Approach (Addison-Wesley, 1964); first appearance of the quartic to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "ostwald-dilution-degree-of-dissociation",
+   "type": "limit of",
+   "note": "with K2 = 0 and water's self-ionisation neglected, the quartic reduces to the Ostwald quadratic for a single dissociation"
+  },
+  {
+   "to": "dilute-strong-acid-ph",
+   "type": "same structure",
+   "note": "both solve a charge balance that includes the self-ionisation of water; both tend to pH = -log10(sqrt(Kw)) at infinite dilution"
+  },
+  {
+   "to": "debye-huckel-activity-coefficient",
+   "type": "uses",
+   "note": "this spec takes activity coefficients as 1; in real solutions the constants are corrected with activity coefficients"
+  },
+  {
+   "to": "vant-hoff-equilibrium-constant",
+   "type": "uses",
+   "note": "the temperature dependence of K1, K2 and Kw"
+  }
+ ],
+ "sources": [
+  "J. N. Butler, Ionic Equilibrium: A Mathematical Approach (Addison-Wesley, 1964)",
+  "R. Chang, Chemistry (McGraw-Hill), chapter on acids and bases, diprotic and polyprotic acids",
+  "S. S. Zumdahl, Chemistry (Houghton Mifflin), chapter on acids and bases, polyprotic acids",
+  "W. Ostwald, Z. Phys. Chem. 2, 36 (1888)",
+  "S. P. L. Sorensen, Biochem. Z. 21, 131 (1909)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "diprotic-acid-ph",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: second dissociation negligible (the usual monoprotic shortcut)",
+     "passed": true,
+     "note": "form vs exact 1.25e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: both steps complete (strong diprotic acid, h = 2*c_a)",
+     "passed": true,
+     "note": "form vs exact 2.41e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: infinite dilution (pure water)",
+     "passed": true,
+     "note": "form vs exact 4.65e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (R. Chang, Chemistry (McGraw-Hill), worked example on 0.10 M oxalic acid with Ka1 = 6.5e-2 and Ka2 = 6.1e-5: [H+] = 0.054 M, quoted to two figures, so pH = -log10(0.054) = 1.268. The example number and page vary by edition: to trace.)",
+     "passed": true,
+     "note": "exact 1.263702494 vs published 1.268 (3.4e-03, allowed 0.01)"
+    },
+    {
+     "check": "published value (S. S. Zumdahl, Chemistry (Houghton Mifflin), sample exercise on 1.0e-2 M sulfuric acid with Ka2 = 1.2e-2: [H+] = 0.0145 M, pH = 1.84. The book treats the first dissociation as complete; K1 = 1000 is set here to stand for that. The exercise number and page vary by edition: to trace.)",
+     "passed": true,
+     "note": "exact 1.837911487 vs published 1.84 (1.1e-03, allowed 0.005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-fable-5-2)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both published values lie outside the spec's declared input ranges. The Chang oxalic acid case uses K2 = 6.1e-5, above the K2 upper bound of 1e-5. The Zumdahl sulfuric acid case uses K1 = 1000 and K2 = 0.012, above the bounds of 0.1 and 1e-5. The formula is valid there, so widen the ranges (for example K1 up to 1e3 and K2 up to 1e-1) so the declared domain covers the spec's own benchmarks.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The exact root is slightly different from both textbook figures, which are rounded two-figure results from the textbook shortcut. For oxalic acid the quartic gives h of about 0.0545 and pH of about 1.264, against the quoted 0.054 and 1.268. For sulfuric acid it gives h of about 0.014524 and pH of about 1.838, against the quoted 1.84. Both are within the stated tolerances and the values are genuinely external, but the source notes should say the books solve the quadratic approximation, not the quartic.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The first lineage stage is labelled 'law of mass action for a weak electrolyte' and cited to Ostwald 1888. That paper is Ostwald's dilution law, which applies mass action to electrolytic dissociation. The law of mass action itself is Guldberg and Waage (1864-1879). Relabel the stage 'Ostwald dilution law' or add the Guldberg-Waage stage.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The exact block is labelled form 'explicit', but the definition is an implicit root of a log-difference equation, with a third argument to root() that looks like a starting guess of 2. Label it implicit, or note that uniqueness makes the guess immaterial. The uniqueness claim itself is right: h rises with h while Kw/h + c_a*K1*(h + 2*K2)/(h^2 + K1*h + K1*K2) falls, so there is one positive root.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The third in-use shortcut (h close to h1 + K2) only holds when K2 is much smaller than h1. It fails for the spec's own sulfuric acid benchmark, where the second step contributes 0.0045, not 0.012. State that validity condition. The textbook page and example numbers are still marked 'to trace' and should be pinned to an edition; from memory these are Chang Example 15.11 and Zumdahl Sample Exercise 14.16 or thereabouts.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. N. Butler, Ionic Equilibrium: A Mathematical Approach (Addison-Wesley, 1964), which gives the same charge-balance and mass-balance quartic: h^4 + K1*h^3 + (K1*K2 - Kw - K1*c_a)*h^2 - (K1*Kw + 2*K1*K2*c_a)*h - K1*K2*Kw = 0, with pH = -log10(h) for unit activity coefficients. I re-derived this from h = Kw/h + [HA-] + 2[A2-] and it matches the spec term by term. The three limits (monoprotic quadratic, h = 2*c_a, h = sqrt(Kw)) are the correct distinct laws and hold within tolerance at the stated points. The published values agree with R. Chang, Chemistry (0.10 M oxalic acid, [H+] = 0.054 M) and S. S. Zumdahl, Chemistry (1.0e-2 M H2SO4, [H+] = 0.0145 M, pH 1.84), both recalled from memory, not looked up. The Ostwald (Z. Phys. Chem. 2, 36, 1888) and Sorensen (Biochem. Z. 21, 131, 1909) citations are real.",
+   "independence": "same maker, fresh context; a review by a different maker is owed"
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "cursor-cli (grok-4.7-medium)",
+    "verdict": "not reviewed",
+    "issues": [],
+    "error": "RuntimeError: cursor-agent error (exit 1): ActionRequiredError: Weekly usage limit reached. It resets in 3 days. Buy credits to keep going now, or upgrade your plan for more weekly usage.\n"
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

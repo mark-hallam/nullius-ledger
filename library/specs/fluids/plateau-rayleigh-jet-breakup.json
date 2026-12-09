@@ -1,0 +1,231 @@
+{
+ "id": "plateau-rayleigh-jet-breakup",
+ "title": "Fastest-growing breakup mode of a liquid jet",
+ "computes": "the growth rate of the fastest-growing varicose (axisymmetric) disturbance of an inviscid liquid jet in a passive surrounding gas, found by maximising Rayleigh's Bessel-function dispersion relation over the wavenumber (the maximum lies at ka = 0.697, wavelength about 9.01 a)",
+ "fields": [
+  "fluids"
+ ],
+ "plain": "A thin stream of liquid always breaks into drops. This formula gives how fast the fastest-growing ripple grows. That ripple is about nine jet radii long and sets the drop size.",
+ "target": {
+  "name": "omega_max",
+  "unit": "1/s",
+  "meaning": "maximum exponential growth rate of surface disturbances (the growth rate of the fastest-growing mode)"
+ },
+ "inputs": [
+  {
+   "name": "sigma",
+   "unit": "kg/s**2",
+   "meaning": "surface tension of the liquid against the surrounding gas",
+   "range": [
+    0.01,
+    0.5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "liquid density",
+   "range": [
+    500,
+    15000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "radius of the unperturbed jet",
+   "range": [
+    1e-05,
+    0.01
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(sigma/(rho*a**3) * root((1 - (besseli(1, x)/besseli(0, x))**2)*(1 - x**2) - 2*x*besseli(1, x)/besseli(0, x), x, 0.7) * besseli(1, root((1 - (besseli(1, x)/besseli(0, x))**2)*(1 - x**2) - 2*x*besseli(1, x)/besseli(0, x), x, 0.7)) / besseli(0, root((1 - (besseli(1, x)/besseli(0, x))**2)*(1 - x**2) - 2*x*besseli(1, x)/besseli(0, x), x, 0.7)) * (1 - root((1 - (besseli(1, x)/besseli(0, x))**2)*(1 - x**2) - 2*x*besseli(1, x)/besseli(0, x), x, 0.7)**2))",
+  "notes": "Rayleigh's inviscid dispersion relation is omega**2 = sigma/(rho*a**3) * f(x), where x = k*a and f(x) = x*I1(x)/I0(x)*(1 - x**2) for 0 < x < 1. With r = I1/I0, the Bessel identities I0' = I1 and I1' = I0 - I1/x give d(x*r)/dx = x*(1 - r**2), so f'(x) = x*[(1 - r**2)*(1 - x**2) - 2*x*r]. The bracket has a single zero in (0, 1), at x* = 0.69702 (the root above). Then omega_max = sqrt(sigma/(rho*a**3) * f(x*)) = 0.34334*sqrt(sigma/(rho*a**3)), with f(x*) = 0.11788, and the fastest-growing wavelength is lambda* = 2*pi*a/x* = 9.0145*a. The formula ignores viscosity and the density of the surrounding gas."
+ },
+ "limits": [
+  {
+   "name": "slender-jet (long-wave) approximation: replacing I1(x)/I0(x) by its small-x form x/2 gives the one-dimensional inviscid jet model, omega**2 = sigma/(rho*a**3)*(x**2/2)*(1 - x**2), maximised at x = 1/sqrt(2), so omega_max = sqrt(sigma/(rho*a**3))/(2*sqrt(2)) = 0.35355*sqrt(sigma/(rho*a**3)). This is a different, approximate law, and it should agree with the exact maximum to about 3% (ratio 1.0297)",
+   "at": {
+    "sigma": 0.0728,
+    "rho": 1000,
+    "a": 0.001
+   },
+   "form": "sqrt(sigma/(rho*a**3))/(2*sqrt(2))",
+   "tolerance": 0.035
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "sigma": 0.01,
+    "rho": 10000,
+    "a": 0.01
+   },
+   "value": 0.343,
+   "tolerance": 0.002,
+   "source": "The published coefficient of the fastest-growing mode, omega_max = 0.343*(sigma/(rho*a**3))**(1/2) at ka = 0.697, from Rayleigh, Proc. London Math. Soc. 10, 4 (1878), as quoted in reviews such as Eggers and Villermaux, Rep. Prog. Phys. 71, 036601 (2008) (equation number and exact quoted digits to trace). It is evaluated here at inputs where sigma/(rho*a**3) = 1 s^-2, so the target equals the coefficient itself"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "fastest-growing growth rate (engineering form)",
+   "expression": "0.343*sqrt(sigma/(rho*a**3))",
+   "source": "Rayleigh 1878; Eggers and Villermaux 2008"
+  },
+  {
+   "name": "optimum wavelength (Rayleigh's 4.508 jet diameters)",
+   "expression": "9.016*a",
+   "source": "Rayleigh, Proc. London Math. Soc. 10, 4 (1878)"
+  },
+  {
+   "name": "main drop diameter from one optimum wavelength of jet (volume conservation)",
+   "expression": "(6*a**2*9.016*a)**(1/3)",
+   "source": "Standard result, about 1.89 jet diameters (Eggers and Villermaux 2008; the exact quoted figure is still to trace)"
+  },
+  {
+   "name": "breakup length of a jet moving at speed U from an initial disturbance amplitude delta0",
+   "expression": "U*log(a/delta0)/(0.343*sqrt(sigma/(rho*a**3)))",
+   "source": "Eggers and Villermaux, Rep. Prog. Phys. 71, 036601 (2008) (section to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "observation",
+   "what": "Experiments on how liquid jets break up into drops, with roughly regular spacing between the drops",
+   "source": "F. Savart, Ann. Chim. Phys. 53, 337 (1833)"
+  },
+  {
+   "stage": "static criterion",
+   "what": "A liquid cylinder is unstable to disturbances longer than its circumference (ka < 1), shown by comparing surface areas",
+   "source": "J. Plateau, Statique expérimentale et théorique des liquides soumis aux seules forces moléculaires (1873)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Inviscid linear-stability dispersion relation omega^2 = sigma/(rho a^3) x I1(x)/I0(x) (1 - x^2), maximised at x = 0.697 (wavelength 4.508 diameters)",
+   "source": "Lord Rayleigh, Proc. London Math. Soc. 10, 4 (1878)"
+  },
+  {
+   "stage": "generalisation",
+   "what": "Viscous jets (Rayleigh 1892; Weber's long-wave viscous approximation), jets in a surrounding fluid (Tomotika 1935), and a full treatment in Chandrasekhar's monograph",
+   "source": "Rayleigh, Phil. Mag. 34, 145 (1892); C. Weber, Z. Angew. Math. Mech. 11, 136 (1931); S. Tomotika, Proc. R. Soc. A 150, 322 (1935); S. Chandrasekhar, Hydrodynamic and Hydromagnetic Stability (1961), chapter to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "water-wave-dispersion",
+   "type": "same structure",
+   "note": "Both are linear dispersion relations for small free-surface waves. Here capillarity destabilises the long waves on a cylinder instead of restoring them"
+  },
+  {
+   "to": "kelvin-droplet-vapour-pressure",
+   "type": "built on",
+   "note": "Both rest on the Laplace pressure of a curved interface, sigma*(1/R1 + 1/R2)"
+  },
+  {
+   "to": "washburn-capillary-rise-gravity",
+   "type": "same structure",
+   "note": "Both are surface-tension-driven flows of a liquid column"
+  },
+  {
+   "to": "modified Bessel functions I0, I1",
+   "type": "uses",
+   "note": "Uses d(x I1/I0)/dx = x(1 - (I1/I0)^2), which turns the maximisation into the single root above"
+  }
+ ],
+ "sources": [
+  "Lord Rayleigh, On the instability of jets, Proc. London Math. Soc. 10, 4-13 (1878)",
+  "J. Plateau, Statique expérimentale et théorique des liquides soumis aux seules forces moléculaires, Gauthier-Villars, Paris (1873)",
+  "J. Eggers and E. Villermaux, Physics of liquid jets, Rep. Prog. Phys. 71, 036601 (2008)",
+  "P. G. Drazin and W. H. Reid, Hydrodynamic Stability, 2nd ed., Cambridge University Press (2004) (section to trace)",
+  "S. Chandrasekhar, Hydrodynamic and Hydromagnetic Stability, Oxford (1961) (chapter to trace)"
+ ],
+ "_rebuttal": "The review itself did not run: the Codex CLI stopped at a usage limit, so it raised no real issue. Its error text does list two checks it would have made, and I acted on both. (1) Limit: the old 'capillary-time scaling' limit only restated the formula with a rounded coefficient, so it tested nothing. I replaced it with the slender-jet (long-wave) approximation. That is a different law (I1/I0 replaced by x/2, maximum at ka = 1/sqrt(2), coefficient 1/(2*sqrt(2)) = 0.35355), and it should agree with the exact maximum to about 3% (I computed the ratio as 1.0297). (2) Known value: the old value of 92.55 s^-1 for a water jet was the published coefficient multiplied by my own capillary rate, so part of it was computed from this spec. The known value now sits at inputs where sigma/(rho*a**3) = 1, so it checks the published coefficient 0.343 directly. The spec's coefficient is 0.34334, which I checked by series expansion of I0 and I1 at x = 0.697: f = 0.11788, and the bracket is about 0 there. The exact digits quoted in the review paper are marked 'to trace'. I also corrected the wavelength in 'computes' from 9.02 a to 9.01 a, to match 9.0145 a.",
+ "_checked": {
+  "checks": {
+   "id": "plateau-rayleigh-jet-breakup",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: slender-jet (long-wave) approximation: replacing I1(x)/I0(x) by its small-x form x/2 gives the one-dimensional inviscid jet model, omega**2 = sigma/(rho*a**3)*(x**2/2)*(1 - x**2), maximised at x = 1/sqrt(2), so omega_max = sqrt(sigma/(rho*a**3))/(2*sqrt(2)) = 0.35355*sqrt(sigma/(rho*a**3)). This is a different, approximate law, and it should agree with the exact maximum to about 3% (ratio 1.0297)",
+     "passed": true,
+     "note": "form vs exact 2.98e-02 (allowed 0.035)"
+    },
+    {
+     "check": "published value (The published coefficient of the fastest-growing mode, omega_max = 0.343*(sigma/(rho*a**3))**(1/2) at ka = 0.697, from Rayleigh, Proc. London Math. Soc. 10, 4 (1878), as quoted in reviews such as Eggers and Villermaux, Rep. Prog. Phys. 71, 036601 (2008) (equation number and exact quoted digits to trace). It is evaluated here at inputs where sigma/(rho*a**3) = 1 s^-2, so the target equals the coefficient itself)",
+     "passed": true,
+     "note": "exact 0.3433387019 vs published 0.343 (9.9e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Bibliographic label: Drazin & Reid, Hydrodynamic Stability is the 1981 Cambridge monograph, reissued in 2004 in the Cambridge Mathematical Library, not a 2nd edition. It is not the source of this dispersion relation; the monograph treatment is Chandrasekhar (1961), Chapter XII.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The kelvin-droplet-vapour-pressure link typed \"built on\" overstates the dependence. Both use the Young–Laplace jump σ(1/R1+1/R2); the jet law is not derived from Kelvin's vapour-pressure relation.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The coefficient 0.343 at ka = 0.697 is the modern evaluation of Rayleigh's relation (Eggers & Villermaux 2008; Chandrasekhar 1961). Rayleigh 1878 published the wavelength, 4.508 jet diameters, not the three-digit growth coefficient. The number 0.343 itself is the right published value.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Rayleigh, Proc. London Math. Soc. 10, 4–13 (1878): for an inviscid liquid cylinder in a passive gas, ω² = [σ/(ρ a³)] x (1−x²) I₁(x)/I₀(x), x = ka, unstable for x < 1. The maximum is at x = 0.697 (λ = 4.508 diameters ≈ 9.016 a), with ω_max = 0.343 [σ/(ρ a³)]^{1/2} (Chandrasekhar, Hydrodynamic and Hydromagnetic Stability, 1961, Ch. XII; Eggers & Villermaux, Rep. Prog. Phys. 71, 036601 (2008)). The long-wave reduction I₁/I₀ → x/2 gives ω² = [σ/(ρ a³)](x²/2)(1−x²), maximised at x = 1/√2 by ω = [σ/(ρ a³)]^{1/2}/(2√2) ≈ 0.35355 [σ/(ρ a³)]^{1/2}, about 3% above the exact maximum."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

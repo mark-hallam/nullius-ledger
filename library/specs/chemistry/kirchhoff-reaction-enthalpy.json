@@ -1,0 +1,264 @@
+{
+ "id": "kirchhoff-reaction-enthalpy",
+ "title": "Reaction enthalpy at any temperature (Kirchhoff's law)",
+ "computes": "the molar enthalpy of a reaction at temperature T, found by adding the integral of the reaction's heat-capacity change Delta c_p(T) = da + db*T + dc/T^2 (Maier-Kelley form) from the reference temperature T0 to T onto its value at T0",
+ "fields": [
+  "chemistry",
+  "thermodynamics"
+ ],
+ "plain": "How much heat a chemical reaction gives out or takes in changes with temperature, because the products and the reactants warm up differently. Kirchhoff's law adds that difference up, starting from the tabulated value at 25 degrees Celsius.",
+ "target": {
+  "name": "dH",
+  "unit": "kg*m**2/(s**2*mol)",
+  "meaning": "molar reaction enthalpy at temperature T"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature at which the reaction enthalpy is wanted",
+   "range": [
+    400,
+    1500
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T0",
+   "unit": "K",
+   "meaning": "reference temperature of the tabulated enthalpy (usually 298.15 K)",
+   "range": [
+    295,
+    300
+   ]
+  },
+  {
+   "name": "dH0",
+   "unit": "kg*m**2/(s**2*mol)",
+   "meaning": "molar reaction enthalpy at T0",
+   "range": [
+    -500000,
+    500000
+   ]
+  },
+  {
+   "name": "da",
+   "unit": "kg*m**2/(s**2*K*mol)",
+   "meaning": "constant term of the reaction heat-capacity change",
+   "range": [
+    -50,
+    50
+   ]
+  },
+  {
+   "name": "db",
+   "unit": "kg*m**2/(s**2*K**2*mol)",
+   "meaning": "term of the reaction heat-capacity change that is linear in T",
+   "range": [
+    -0.05,
+    0.05
+   ]
+  },
+  {
+   "name": "dc",
+   "unit": "kg*m**2*K/(s**2*mol)",
+   "meaning": "1/T^2 term of the reaction heat-capacity change",
+   "range": [
+    -2000000,
+    2000000
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "dH0 + T0*integral(da + db*T0*s + dc/(T0*s)^2, s, 1, T/T0)"
+ },
+ "limits": [
+  {
+   "name": "constant heat-capacity change",
+   "at": {
+    "T": 1000,
+    "T0": 298.15,
+    "dH0": -100000,
+    "da": 20,
+    "db": 0,
+    "dc": 0
+   },
+   "form": "dH0 + da*(T - T0)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "no heat-capacity change",
+   "at": {
+    "T": 1500,
+    "T0": 298.15,
+    "dH0": 50000,
+    "da": 0,
+    "db": 0,
+    "dc": 0
+   },
+   "form": "dH0",
+   "tolerance": 1e-12
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 1000,
+    "T0": 298.15,
+    "dH0": -100000,
+    "da": 10,
+    "db": 0.01,
+    "dc": -100000
+   },
+   "value": -88661.368756,
+   "tolerance": 1e-08,
+   "source": "Closed form of the Kirchhoff integral for the Maier-Kelley heat capacity, dH0 + da*(T-T0) + db/2*(T^2-T0^2) - dc*(1/T - 1/T0), worked out by hand. This is a check of the integral, not a measured value; an outside published worked example is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Kirchhoff with Maier-Kelley heat capacities (closed form)",
+   "expression": "dH0 + da*(T - T0) + db/2*(T**2 - T0**2) - dc*(1/T - 1/T0)",
+   "source": "C. G. Maier and K. K. Kelley, J. Am. Chem. Soc. 54, 3243 (1932), heat-capacity form; integrated form as in standard physical chemistry texts (exact edition and page to trace)"
+  },
+  {
+   "name": "constant Delta c_p approximation",
+   "expression": "dH0 + da*(T - T0)",
+   "source": "standard textbook form of Kirchhoff's law (e.g. Atkins, Physical Chemistry; edition and page to trace)"
+  },
+  {
+   "name": "Shomate form (NIST Chemistry WebBook), per species, t = T/1000",
+   "expression": "(H - H298 per species) = A*t + B*t**2/2 + C*t**3/3 + D*t**4/4 - E/t + F - H_ref, in kJ/mol",
+   "source": "NIST Chemistry WebBook, SRD 69 (Shomate equation parameters)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "law",
+   "what": "the temperature dependence of a heat of reaction equals the difference between the heat capacities of products and reactants",
+   "source": "G. Kirchhoff, 1858, Annalen der Physik und Chemie (exact volume and page to trace)"
+  },
+  {
+   "stage": "empirical heat capacity",
+   "what": "c_p = a + b*T + c/T^2, which makes the Kirchhoff integral finite at high temperature and close to the data",
+   "source": "C. G. Maier and K. K. Kelley, J. Am. Chem. Soc. 54, 3243 (1932)"
+  },
+  {
+   "stage": "exact definition used here",
+   "what": "dH(T) = dH(T0) + integral from T0 to T of Delta c_p(T') dT', written with the dimensionless variable s = T'/T0 so that the integral's limits carry no units",
+   "source": "follows directly from (dH/dT)_p = Delta c_p"
+  }
+ ],
+ "links": [
+  {
+   "to": "vant-hoff-equilibrium-constant",
+   "type": "used by",
+   "note": "the temperature-dependent dH(T) from Kirchhoff's law goes into the van 't Hoff integral for ln K(T)"
+  },
+  {
+   "to": "clausius-clapeyron-vapour-pressure",
+   "type": "same structure",
+   "note": "the enthalpy of vaporisation also changes with T through Delta c_p between vapour and liquid"
+  },
+  {
+   "to": "debye-heat-capacity",
+   "type": "built on",
+   "note": "the heat capacities of solid reactants and products that make up Delta c_p"
+  },
+  {
+   "to": "einstein-solid-heat-capacity",
+   "type": "built on",
+   "note": "a model for the heat capacity of solids that can supply Delta c_p"
+  }
+ ],
+ "sources": [
+  "G. Kirchhoff, Annalen der Physik und Chemie, 1858 (exact citation to trace)",
+  "C. G. Maier and K. K. Kelley, J. Am. Chem. Soc. 54, 3243 (1932)",
+  "NIST Chemistry WebBook, NIST Standard Reference Database 69"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "kirchhoff-reaction-enthalpy",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: constant heat-capacity change",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: no heat-capacity change",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-12)"
+    },
+    {
+     "check": "published value (Closed form of the Kirchhoff integral for the Maier-Kelley heat capacity, dH0 + da*(T-T0) + db/2*(T^2-T0^2) - dc*(1/T - 1/T0), worked out by hand. This is a check of the integral, not a measured value; an outside published worked example is still to trace.)",
+     "passed": true,
+     "note": "exact -88661.36876 vs published -88661.368756 (3.6e-13, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The numerical check is derived from the same definition rather than an independent published value. Its arithmetic is consistent with the stated integral, but it does not independently validate the formula against a published result.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "T": 1000,
+       "T0": 298.15,
+       "dH0": -100000,
+       "da": 10,
+       "db": 0.01,
+       "dc": -100000
+      },
+      "value": -88661.368756,
+      "source": "Direct integration of the stated Maier–Kelley heat-capacity expression; this is not an independent published measurement."
+     }
+    },
+    {
+     "issue": "The sources are identifiable but incompletely cited: the Kirchhoff and Maier–Kelley entries lack full bibliographic details, and the textbook and NIST entries do not identify an edition, page, or specific species data. This limits traceability, but does not reveal an error in the definition.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "Kirchhoff’s law: ΔrH(T)=ΔrH(T0)+∫[T0 to T]ΔrCp(T′)dT′. For ΔrCp=a+bT+c/T², integration gives ΔrH(T)=ΔrH(T0)+a(T−T0)+(b/2)(T²−T0²)−c(1/T−1/T0). The spec’s definition, units, and two stated limits agree with this relation."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

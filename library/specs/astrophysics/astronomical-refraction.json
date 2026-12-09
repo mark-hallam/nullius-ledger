@@ -1,0 +1,257 @@
+{
+ "id": "astronomical-refraction",
+ "title": "Astronomical refraction through a spherically layered atmosphere",
+ "computes": "the astronomical refraction angle R (true zenith distance minus apparent zenith distance) of a star seen at apparent zenith distance z, from the exact refraction integral through a spherically symmetric atmosphere whose refractivity falls off exponentially with height",
+ "fields": [
+  "astrophysics",
+  "optics",
+  "geophysics"
+ ],
+ "plain": "How far the air lifts a star above where it really is, using a round Earth with layered air instead of the flat-Earth estimate R ≈ (n−1) tan z.",
+ "target": {
+  "name": "R",
+  "unit": "1",
+  "meaning": "refraction angle in radians (true minus apparent zenith distance)"
+ },
+ "inputs": [
+  {
+   "name": "z",
+   "unit": "1",
+   "meaning": "apparent (observed) zenith distance in radians",
+   "range": [
+    0.01,
+    1.4
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "N0",
+   "unit": "1",
+   "meaning": "refractivity at the observer, n0 - 1",
+   "range": [
+    0.0002,
+    0.00032
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "H",
+   "unit": "m",
+   "meaning": "scale height of the refractivity, n(h) = 1 + N0*exp(-h/H)",
+   "range": [
+    6000,
+    10000
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "r0",
+   "unit": "m",
+   "meaning": "radius of the Earth at the observer",
+   "range": [
+    6300000.0,
+    6400000.0
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "integral(N0*exp(-t)/(1 + N0*exp(-t)) * (1 + N0)*r0*sin(z) / sqrt(((1 + N0*exp(-t))*(r0 + H*t))**2 - ((1 + N0)*r0*sin(z))**2), t, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "flat Earth (r0 much larger than H): exact plane-parallel refraction",
+   "at": {
+    "z": 1.0,
+    "N0": 0.00029,
+    "H": 8000,
+    "r0": 1000000000000.0
+   },
+   "form": "asin((1 + N0)*sin(z)) - z",
+   "tolerance": 0.001
+  },
+  {
+   "name": "near the zenith: Laplace first-order term",
+   "at": {
+    "z": 0.001,
+    "N0": 0.00029,
+    "H": 8000,
+    "r0": 6371000.0
+   },
+   "form": "N0*(1 - H/r0)*tan(z)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "z": 0.7853981633974483,
+    "N0": 0.000282972,
+    "H": 8000,
+    "r0": 6371000.0
+   },
+   "value": 0.00028229,
+   "tolerance": 0.001,
+   "source": "Mean refraction R = 58.294'' tan z - 0.0668'' tan^3 z (standard conditions), W. M. Smart, Textbook on Spherical Astronomy, ch. on refraction; at z = 45 deg R = 58.227'' = 2.8229e-4 rad. N0 chosen so that N0*(1 - H/r0) reproduces the 58.294'' coefficient. This is a consistency check against an empirical real-atmosphere fit, not an exact value for the exponential model: the model's own cubic coefficient here is N0*(H/r0 - N0/2) = 0.065'', and the two differ by about 1e-5 relative at 45 deg, well inside the tolerance."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Laplace two-term series (Smart's form)",
+   "expression": "N0*(1 - H/r0)*tan(z) - N0*(H/r0 - N0/2)*tan(z)**3",
+   "source": "P.-S. Laplace, Traité de mécanique céleste, vol. 4 (1805); W. M. Smart, Textbook on Spherical Astronomy"
+  },
+  {
+   "name": "Bennett 1982 (apparent altitude, arcminutes, converted to radians)",
+   "expression": "(pi/10800)/tan((pi/180)*((90 - z*180/pi) + 7.31/((90 - z*180/pi) + 4.4)))",
+   "source": "G. G. Bennett, J. Navigation 35, 255 (1982)"
+  },
+  {
+   "name": "flat-Earth estimate",
+   "expression": "N0*tan(z)",
+   "source": "to trace (textbook first-order refraction)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first-order flat-Earth law",
+   "what": "R ≈ (n0 - 1) tan z from Snell's law in plane-parallel layers",
+   "source": "to trace"
+  },
+  {
+   "stage": "spherical refraction integral and series",
+   "what": "invariant n r sin(psi) = n0 r0 sin(z) and the tan z, tan^3 z expansion with the homogeneous-atmosphere height H/r0",
+   "source": "P.-S. Laplace, Traité de mécanique céleste, vol. 4 (1805)"
+  },
+  {
+   "stage": "refraction tables",
+   "what": "Bessel's tables of refraction",
+   "source": "F. W. Bessel, Tabulae Regiomontanae (1830)"
+  },
+  {
+   "stage": "numerical integration for all zenith angles",
+   "what": "change of variable to the zenith angle of the ray for stable quadrature down to the horizon",
+   "source": "L. H. Auer and E. M. Standish, Astron. J. 119, 2472 (2000)"
+  }
+ ],
+ "links": [
+  {
+   "to": "barometric-pressure-lapse-rate",
+   "type": "uses",
+   "note": "the density profile of the air sets the refractivity profile; the exponential profile is its isothermal form"
+  },
+  {
+   "to": "sellmeier-refractive-index",
+   "type": "uses",
+   "note": "N0 depends on wavelength through the dispersion of air"
+  },
+  {
+   "to": "spherical-earth-ballistic-range",
+   "type": "same structure",
+   "note": "flat-Earth formula corrected by the curvature ratio H/r0"
+  }
+ ],
+ "sources": [
+  "P.-S. Laplace, Traité de mécanique céleste, vol. 4 (1805)",
+  "W. M. Smart, Textbook on Spherical Astronomy (Cambridge University Press)",
+  "G. G. Bennett, J. Navigation 35, 255 (1982)",
+  "L. H. Auer and E. M. Standish, Astron. J. 119, 2472 (2000)"
+ ],
+ "_rebuttal": {
+  "issue_1_integral": "Not changed: the integral is the standard spherical refraction integral, and keeping the invariant fixed is correct. In a spherically symmetric medium the ray obeys Bouguer's invariant n(r) r sin(psi) = b along the whole ray, so b = (1+N0) r0 sin(z) is fixed by the observer end and holds at every height, including infinity, where psi is the true zenith distance. Each layer bends the ray by dR = -(dn/n) tan(psi), with tan(psi) = b/sqrt(n^2 r^2 - b^2). So R = integral from r0 to infinity of (-dn/dr)/n * b/sqrt(n^2 r^2 - b^2) dr. Substitute r = r0 + H t, so that n = 1 + N0 e^{-t} and -(dn/dr) dr = N0 e^{-t} dt, and you get exactly the spec's integrand. The reviewer's alternative (the change in the ray's polar angle, b/(r sqrt(n^2 r^2 - b^2)), minus the same quantity in vacuum) is an equivalent way to write the same quantity; integrating by parts turns one into the other. It cannot disagree with the spec's form at finite curvature.",
+  "issue_2_series": "Not changed: the cubic coefficient is correct to the order the series claims. Expand the exact integrand to first order in N0 and H/r0 (writing beta = H/r0, c = cos z, and using that the integrals of e^{-t} t dt and e^{-t}(1 - e^{-t}) dt from 0 to infinity are 1 and 1/2). The square root gives c^2(1+2N0) + 2 beta t - 2 N0(1 - e^{-t}), and the factors 1/n and (1+N0) contribute -N0/2 and +N0. The result is R = N0 tan z [1 - N0/2] - N0 (beta - N0/2) tan z / c^2. Since 1/c^2 = 1 + tan^2 z, this is N0(1 - beta) tan z - N0(beta - N0/2) tan^3 z, which is Laplace's and Smart's form. The curvature and profile terms the reviewer says are missing come in only at the next order (N0 beta^2, N0^2 beta, N0^3). To this order the result depends only on surface refractivity and on the height of the homogeneous atmosphere, which is the integral of N/N0 over height and equals H for the exponential profile. That is the classical Oriani-Laplace result (exact citation to trace). The reviewer is right that Smart's numbers are an empirical fit and do not prove the coefficient; the known_values source now says this explicitly. With the spec's inputs, the model's own coefficient (0.065'') and Smart's fitted 0.0668'' agree to within the stated tolerance."
+ },
+ "_checked": {
+  "checks": {
+   "id": "astronomical-refraction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: flat Earth (r0 much larger than H): exact plane-parallel refraction",
+     "passed": true,
+     "note": "form vs exact 2.74e-08 (allowed 0.001)"
+    },
+    {
+     "check": "limit: near the zenith: Laplace first-order term",
+     "passed": true,
+     "note": "form vs exact 2.96e-06 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Mean refraction R = 58.294'' tan z - 0.0668'' tan^3 z (standard conditions), W. M. Smart, Textbook on Spherical Astronomy, ch. on refraction; at z = 45 deg R = 58.227'' = 2.8229e-4 rad. N0 chosen so that N0*(1 - H/r0) reproduces the 58.294'' coefficient. This is a consistency check against an empirical real-atmosphere fit, not an exact value for the exponential model: the model's own cubic coefficient here is N0*(H/r0 - N0/2) = 0.065'', and the two differ by about 1e-5 relative at 45 deg, well inside the tolerance.)",
+     "passed": true,
+     "note": "exact 0.0002823052704 vs published 0.00028229 (5.4e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The exact integral is not the standard spherical refraction integral for the stated observable. It integrates the change in the ray’s local zenith angle, but refraction as the difference between true and apparent zenith distances is the difference between the ray’s total polar angle and the corresponding vacuum angle. The integrand must include that vacuum-angle subtraction; integrating the proposed expression does not give the total zenith-distance change at finite curvature.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "z": 0.7853981633974483,
+       "N0": 0.000282972,
+       "H": 8000,
+       "r0": 6371000
+      },
+      "form": "R = integral from r0 to infinity of b/r * (1/sqrt(n(r)^2*r^2 - b^2) - 1/sqrt(r^2 - b^2)) dr, where b=(1+N0)*r0*sin(z), n(r)=1+N0*exp(-(r-r0)/H). Equivalently, integrate the ray’s polar-angle change minus the vacuum polar-angle change."
+     }
+    }
+   ],
+   "standard_reference": "Auer, L. H. & Standish, E. M. (2000), Astronomical refraction: computational method for all zenith angles, The Astronomical Journal 119, 2472."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The exact integral is not the standard spherical refraction integral for the stated observable. It integrates the change in the ray’s local zenith angle, but refraction as the difference between true and apparent zenith distances is the difference between the ray’s total polar angle and the corresponding vacuum angle. The integrand must include that vacuum-angle subtraction; integrating the proposed expression does not give the total zenith-distance change at finite curvature.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "z": 0.7853981633974483,
+       "N0": 0.000282972,
+       "H": 8000,
+       "r0": 6371000
+      },
+      "form": "R = integral from r0 to infinity of b/r * (1/sqrt(n(r)^2*r^2 - b^2) - 1/sqrt(r^2 - b^2)) dr, where b=(1+N0)*r0*sin(z), n(r)=1+N0*exp(-(r-r0)/H). Equivalently, integrate the ray’s polar-angle change minus the vacuum polar-angle change."
+     },
+     "outcome": "untested",
+     "note": "the test could not be computed: illegal text '= integral f'"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

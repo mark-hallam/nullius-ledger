@@ -1,0 +1,218 @@
+{
+ "id": "winkler-curved-beam-stress",
+ "title": "Bending stress at the inner fibre of a sharply curved beam",
+ "computes": "the circumferential bending stress at the inner (concave) fibre of a curved beam of rectangular cross-section under a pure bending moment, from Winkler's curved-beam theory, in which the neutral axis shifts toward the centre of curvature",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How much harder the inside edge of a crane hook or chain link is stressed than a straight bar would be under the same bending, because the curve pulls the neutral line inward.",
+ "target": {
+  "name": "sigma_i",
+  "unit": "kg/(m*s**2)",
+  "meaning": "bending stress at the inner fibre (radius r_i)"
+ },
+ "inputs": [
+  {
+   "name": "M",
+   "unit": "kg*m**2/s**2",
+   "meaning": "applied bending moment",
+   "range": [
+    1,
+    100000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "width of the rectangular section (along the axis of curvature)",
+   "range": [
+    0.005,
+    0.2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h",
+   "unit": "m",
+   "meaning": "radial depth of the rectangular section (r_o - r_i)",
+   "range": [
+    0.005,
+    0.2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r_i",
+   "unit": "m",
+   "meaning": "inner radius of curvature (concave face)",
+   "range": [
+    0.01,
+    1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "M*(h/log(1 + h/r_i) - r_i)/(b*h*(r_i + h/2 - h/log(1 + h/r_i))*r_i)"
+ },
+ "limits": [
+  {
+   "name": "straight beam (radius much larger than depth): Navier's My/I at the extreme fibre",
+   "at": {
+    "M": 1000,
+    "b": 0.05,
+    "h": 0.01,
+    "r_i": 1000
+   },
+   "form": "6*M/(b*h**2)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "M": 1,
+    "b": 1,
+    "h": 2,
+    "r_i": 1
+   },
+   "value": 2.28,
+   "tolerance": 0.005,
+   "source": "Inner-fibre curved-beam factor K_i = 1.52 for a rectangular section with R/c = 2 (R centroidal radius, c half-depth), times the straight-beam stress 6M/(b h^2) = 1.5 M/(b c^2): tabulated in Roark's Formulas for Stress and Strain, curved-beam table (Table 9.1 in recent editions); edition and table number to trace"
+  },
+  {
+   "at": {
+    "M": 1,
+    "b": 1,
+    "h": 2,
+    "r_i": 0.2
+   },
+   "value": 4.335,
+   "tolerance": 0.005,
+   "source": "Inner-fibre curved-beam factor K_i = 2.89 for a rectangular section with R/c = 1.2, times 1.5 M/(b c^2): same Roark curved-beam table (originating in Seely and Smith, Advanced Mechanics of Materials); edition and table number to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "straight-beam flexure formula (Navier)",
+   "expression": "6*M/(b*h**2)",
+   "source": "Navier, Résumé des leçons (1826); any strength-of-materials text"
+  },
+  {
+   "name": "curved-beam correction factor applied to the straight-beam stress",
+   "expression": "K_i*6*M/(b*h**2)",
+   "source": "Roark's Formulas for Stress and Strain, curved-beam table of K_i and K_o against R/c; edition to trace"
+  },
+  {
+   "name": "approximate eccentricity e ~ I/(A*r_c), for moderate curvature",
+   "expression": "M*(h/2)/(b*h*(h**2/(12*(r_i + h/2)))*r_i)",
+   "source": "Shigley's Mechanical Engineering Design, section on curved members in flexure; edition and equation number to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Winkler's theory of curved bars: plane sections stay plane, so strain, and hence stress, varies hyperbolically with radius. The neutral axis sits at r_n = A / integral(dA/r), which is h/ln(r_o/r_i) for a rectangle",
+   "source": "E. Winkler, Civilingenieur 4, 232-246 (1858), 'Formänderung und Festigkeit gekrümmter Körper, insbesondere der Ringe'"
+  },
+  {
+   "stage": "engineering form",
+   "what": "sigma = M*y/(A*e*(r_n - y)) with e = r_c - r_n; at the inner fibre sigma_i = M*c_i/(A*e*r_i) with c_i = r_n - r_i",
+   "source": "Shigley's Mechanical Engineering Design, curved beams in bending; edition to trace"
+  },
+  {
+   "stage": "tabulation",
+   "what": "stress-concentration-like factors K_i and K_o against R/c for common sections",
+   "source": "Seely and Smith, Advanced Mechanics of Materials; reproduced in Roark's Formulas for Stress and Strain (editions to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "straight-beam-bending-stress",
+   "type": "limit of",
+   "note": "as r_i/h -> oo, e -> h**2/(12*r_c) and sigma_i -> 6*M/(b*h**2) = M*c/I"
+  },
+  {
+   "to": "lame-thick-walled-cylinder",
+   "type": "same structure",
+   "note": "both are curved-geometry elasticity results in which ln(r_o/r_i) sets how stress is spread across the wall"
+  },
+  {
+   "to": "cantilever-beam-natural-frequency",
+   "type": "built on",
+   "note": "both rest on Euler-Bernoulli plane-sections beam kinematics"
+  }
+ ],
+ "sources": [
+  "E. Winkler, Civilingenieur 4, 232-246 (1858)",
+  "Roark's Formulas for Stress and Strain (W. C. Young, R. G. Budynas, A. M. Sadegh), curved-beam table; edition to trace",
+  "Shigley's Mechanical Engineering Design (R. G. Budynas, J. K. Nisbett), curved members in flexure; edition to trace",
+  "F. B. Seely and J. O. Smith, Advanced Mechanics of Materials, 2nd ed. (Wiley, 1952); page to trace"
+ ],
+ "_rebuttal": "Issue 1 (major) is wrong, so the expression stays as it is. The reviewer's formula, sigma_i = M(r_n - r_i)/(A e r_i), is what the spec already uses. Substituting r_n = h/ln(1 + h/r_i), A = b h and e = r_i + h/2 - r_n gives M*(r_n - r_i)/(b*h*e*r_i). This is the spec's expression, and its factor r_i is the r_i of Winkler's denominator, not an extra one. The reviewer's version leaves r_i out, and its units are wrong: (N*m)*m/(m**2*m) = N/m, not a stress in N/m**2. The spec's version gives N/m**2. Numerical check: at M=1, b=1, h=2, r_i=0.2 we have r_o = 2.2, ln 11 = 2.39790, r_n = 0.834064, r_c = 1.2 and e = 0.365936. Then sigma_i = 0.634064/(2*0.365936*0.2) = 4.332. That matches Roark's 2.89*1.5 = 4.335 to within 0.1%. Dividing by r_i a second time would give the 21.68 the reviewer mentions, but the spec does not do that. At M=1, b=1, h=2, r_i=1: e = 0.179509 and sigma_i = 0.820491/(2*0.179509) = 2.285, within 0.005 of 2.28. In the straight-beam limit (r_i=1000, h=0.01), r_n - r_i -> h/2 and e -> h**2/(12*r_c). The expression then goes to M*(h/2)*12*r_c/(b*h**3*r_i) -> 6M/(b h**2), with a relative correction of order h/r_i ~ 1e-5, well inside the 0.001 tolerance, so the limit passes. Issue 2 (minor): the reviewer agrees that both tabulated points are consistent with the exact Winkler expression, and it is the spec's expression that produces them (4.332 and 2.285). The Roark edition and table number were already marked 'to trace', and the spec makes no stronger claim for these sources.",
+ "_checked": {
+  "checks": {
+   "id": "winkler-curved-beam-stress",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: straight beam (radius much larger than depth): Navier's My/I at the extreme fibre",
+     "passed": true,
+     "note": "form vs exact 3.33e-06 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Inner-fibre curved-beam factor K_i = 1.52 for a rectangular section with R/c = 2 (R centroidal radius, c half-depth), times the straight-beam stress 6M/(b h^2) = 1.5 M/(b c^2): tabulated in Roark's Formulas for Stress and Strain, curved-beam table (Table 9.1 in recent editions); edition and table number to trace)",
+     "passed": true,
+     "note": "exact 2.285180994 vs published 2.28 (2.3e-03, allowed 0.005)"
+    },
+    {
+     "check": "published value (Inner-fibre curved-beam factor K_i = 2.89 for a rectangular section with R/c = 1.2, times 1.5 M/(b c^2): same Roark curved-beam table (originating in Seely and Smith, Advanced Mechanics of Materials); edition and table number to trace)",
+     "passed": true,
+     "note": "exact 4.331810339 vs published 4.335 (7.4e-04, allowed 0.005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Winkler curved-beam theory: for a rectangular section, r_n = h/ln(r_o/r_i), e = r_c - r_n, and the inner-fibre stress magnitude is M(r_n-r_i)/(A e r_i), with A = b h and r_c = r_i + h/2. The specified expression, straight-beam limit, and numerical values are consistent with this definition."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

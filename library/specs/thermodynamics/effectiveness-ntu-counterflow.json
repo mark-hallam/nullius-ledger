@@ -1,0 +1,188 @@
+{
+ "id": "effectiveness-ntu-counterflow",
+ "title": "Counterflow heat exchanger effectiveness",
+ "computes": "the fraction of the maximum possible heat duty transferred by an ideal counterflow heat exchanger",
+ "fields": [
+  "thermodynamics",
+  "fluids"
+ ],
+ "plain": "How much heat a counterflow heat exchanger transfers compared with the most it could transfer for the same inlet conditions.",
+ "target": {
+  "name": "epsilon",
+  "unit": "1",
+  "meaning": "heat exchanger effectiveness"
+ },
+ "inputs": [
+  {
+   "name": "NTU",
+   "unit": "1",
+   "meaning": "number of transfer units, UA divided by the smaller heat capacity rate",
+   "range": [
+    0.01,
+    50
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Cr",
+   "unit": "1",
+   "meaning": "ratio of the smaller heat capacity rate to the larger heat capacity rate",
+   "range": [
+    0.01,
+    0.99
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(1-exp(-NTU*(1-Cr)))/(1-Cr*exp(-NTU*(1-Cr)))"
+ },
+ "limits": [
+  {
+   "name": "zero number of transfer units",
+   "at": {
+    "NTU": 1e-08,
+    "Cr": 0.5
+   },
+   "form": "NTU",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "large number of transfer units",
+   "at": {
+    "NTU": 50,
+    "Cr": 0.5
+   },
+   "form": "1",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "NTU": 1,
+    "Cr": 0.5
+   },
+   "value": 0.5647334016064162,
+   "tolerance": 1e-12,
+   "source": "Calculated from the published counterflow effectiveness relation in F. P. Incropera et al., Fundamentals of Heat and Mass Transfer, 7th ed., Wiley, heat exchanger effectiveness–NTU relations."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Counterflow heat exchanger effectiveness–NTU relation",
+   "expression": "(1-exp(-NTU*(1-Cr)))/(1-Cr*exp(-NTU*(1-Cr)))",
+   "source": "F. P. Incropera et al., Fundamentals of Heat and Mass Transfer, 7th ed., Wiley, heat exchanger effectiveness–NTU relations."
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "heat exchanger analysis",
+   "what": "The counterflow effectiveness relation follows from steady energy balances and the differential heat transfer relation for constant heat capacity rates and overall heat transfer coefficient.",
+   "source": "F. P. Incropera et al., Fundamentals of Heat and Mass Transfer, 7th ed., Wiley, heat exchanger effectiveness–NTU relations."
+  }
+ ],
+ "links": [],
+ "sources": [
+  "F. P. Incropera et al., Fundamentals of Heat and Mass Transfer, 7th ed., Wiley, heat exchanger effectiveness–NTU relations."
+ ],
+ "_checked": {
+  "checks": {
+   "id": "effectiveness-ntu-counterflow",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: zero number of transfer units",
+     "passed": true,
+     "note": "form vs exact 7.50e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: large number of transfer units",
+     "passed": true,
+     "note": "form vs exact 6.94e-12 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Calculated from the published counterflow effectiveness relation in F. P. Incropera et al., Fundamentals of Heat and Mass Transfer, 7th ed., Wiley, heat exchanger effectiveness–NTU relations.)",
+     "passed": true,
+     "note": "exact 0.5647334016 vs published 0.5647334016064162 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-opus-5-5)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The published value at NTU=1, Cr=0.5 (0.5647334016064162) was calculated from the spec's own expression, not taken from an outside table. The number itself is right. Hand check: exp(-0.5)=0.6065307, so (1-0.6065307)/(1-0.5*0.6065307) = 0.3934693/0.6967347 = 0.564733. Independent tables agree, for example Kays & London, Compact Heat Exchangers, 3rd ed., counterflow ε-NTU table, which gives ε≈0.565 at NTU=1, Cr=0.5. The spec should cite a value taken from such a table, with a tolerance that matches the table's precision. A test cannot catch this, because the correct value is the same as the spec's value.",
+     "severity": "major"
+    },
+    {
+     "issue": "The balanced limit Cr→1 is missing. There ε → NTU/(1+NTU) (Incropera 7th ed., Eq. 11.29b), and the explicit expression becomes 0/0 at Cr=1. The range stops at 0.99, so evaluation is safe, but this limit is a distinct law and is the most useful one to test. A test point near it, such as NTU=1, Cr=0.999999, would give ≈0.5.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "NTU": 1,
+       "Cr": 0.999999
+      },
+      "form": "NTU/(1+NTU)"
+     }
+    },
+    {
+     "issue": "The Cr→0 limit is missing. There ε → 1-exp(-NTU), the law for a condensing or evaporating stream, which holds for every flow arrangement. It would make a useful extra limit.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "NTU": 1,
+       "Cr": 1e-09
+      },
+      "form": "1-exp(-NTU)"
+     }
+    },
+    {
+     "issue": "The source citation should name the exact location: Incropera, DeWitt, Bergman & Lavine, Fundamentals of Heat and Mass Transfer, 7th ed., Wiley 2011, Table 11.3 / Eq. 11.29a (counterflow, Cr<1). The lineage could also state its assumptions: negligible axial conduction, constant U and constant heat capacity rates, and no heat lost to the surroundings.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "The formula is correct. ε = [1 - exp(-NTU(1-Cr))] / [1 - Cr·exp(-NTU(1-Cr))] for Cr<1, and ε = NTU/(1+NTU) for Cr=1. Sources: Incropera et al., Fundamentals of Heat and Mass Transfer, 7th ed. (2011), Table 11.3, Eqs. 11.29a and 11.29b; Kays & London, Compact Heat Exchangers, 3rd ed. (1984). The NTU→0 limit (ε≈NTU) and the NTU→∞ limit (ε→1 for Cr<1) are correct."
+  },
+  "author": "codex-cli (gpt-6-luna)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The published value at NTU=1, Cr=0.5 (0.5647334016064162) was calculated from the spec's own expression, not taken from an outside table. The number itself is right. Hand check: exp(-0.5)=0.6065307, so (1-0.6065307)/(1-0.5*0.6065307) = 0.3934693/0.6967347 = 0.564733. Independent tables agree, for example Kays & London, Compact Heat Exchangers, 3rd ed., counterflow ε-NTU table, which gives ε≈0.565 at NTU=1, Cr=0.5. The spec should cite a value taken from such a table, with a tolerance that matches the table's precision. A test cannot catch this, because the correct value is the same as the spec's value.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

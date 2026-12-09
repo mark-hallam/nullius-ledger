@@ -1,0 +1,257 @@
+{
+ "id": "lennard-jones-fcc-lattice-constant",
+ "title": "Lennard-Jones fcc lattice constant and cohesive energy",
+ "computes": "the static lattice energy per atom of a face-centred-cubic crystal of Lennard-Jones atoms at nearest-neighbour spacing r, from the exact 12-6 lattice sums A12 and A6 (Jones-Ingham constants). Its minimum gives the equilibrium spacing r0 = (2*A12/A6)^(1/6)*sigma = 1.09017*sigma, the cubic lattice constant a = sqrt(2)*r0 = 1.54173*sigma, and the cohesive energy -A6^2/(2*A12)*eps = -8.6102*eps. The nearest-neighbour approximation (12 pairs only) gives 2^(1/6)*sigma and -6*eps instead.",
+ "fields": [
+  "materials",
+  "chemistry"
+ ],
+ "plain": "How tightly the atoms of a frozen noble gas such as argon pack together, and how much energy holds them in the crystal. It adds up the pull and push from every atom in the crystal, not only from the nearest ones.",
+ "target": {
+  "name": "U",
+  "unit": "kg*m**2/s**2",
+  "meaning": "static lattice energy per atom (no zero-point energy); its minimum over r is minus the cohesive energy"
+ },
+ "inputs": [
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "nearest-neighbour distance in the fcc lattice (cubic lattice constant a = sqrt(2)*r)",
+   "range": [
+    3e-10,
+    6e-10
+   ]
+  },
+  {
+   "name": "sigma",
+   "unit": "m",
+   "meaning": "Lennard-Jones length parameter (the pair potential is zero at r = sigma)",
+   "range": [
+    2.5e-10,
+    4.5e-10
+   ]
+  },
+  {
+   "name": "eps",
+   "unit": "kg*m**2/s**2",
+   "meaning": "Lennard-Jones well depth of the pair potential 4*eps*((sigma/r)^12 - (sigma/r)^6)",
+   "range": [
+    1e-22,
+    5e-21
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*eps*((8/15)*(integral(t^5*((pi/t)^(3/2)*((1+2*nsum(exp(-pi^2*n^2/t), n, 1, oo))^3 + (2*nsum(exp(-pi^2*(n+1/2)^2/t), n, 0, oo))^3)/2 - 1), t, 0, pi) + integral(t^5*(((1+2*nsum(exp(-t*n^2), n, 1, oo))^3 + (1+2*nsum((-1)^n*exp(-t*n^2), n, 1, oo))^3)/2 - 1), t, pi, oo))*(sigma/r)^12 - 4*(integral(t^2*((pi/t)^(3/2)*((1+2*nsum(exp(-pi^2*n^2/t), n, 1, oo))^3 + (2*nsum(exp(-pi^2*(n+1/2)^2/t), n, 0, oo))^3)/2 - 1), t, 0, pi) + integral(t^2*(((1+2*nsum(exp(-t*n^2), n, 1, oo))^3 + (1+2*nsum((-1)^n*exp(-t*n^2), n, 1, oo))^3)/2 - 1), t, pi, oo))*(sigma/r)^6)",
+  "note": "U = (1/2)*sum over all other lattice sites of 4*eps*((sigma/r_j)^12 - (sigma/r_j)^6) = 2*eps*(A12*(sigma/r)^12 - A6*(sigma/r)^6). The fcc sites at nearest-neighbour distance r are (r/sqrt(2))*(i,j,k) with i,j,k integers, i+j+k even, not all zero, so r_j = r*sqrt((i^2+j^2+k^2)/2) and A_p = sum of (2/(i^2+j^2+k^2))^(p/2) = 2^(p/2)*Z(p/2). Here Z(s) = sum over the same triples of (i^2+j^2+k^2)^(-s) = (1/Gamma(s))*integral_0^oo t^(s-1)*[(theta3(e^-t)^3 + theta4(e^-t)^3)/2 - 1] dt. The factor 2^(p/2) appears once: Z(6) = 0.1895606 and Z(3) = 1.806740, so A12 = 64*Z(6) = 12.13188 and A6 = 8*Z(3) = 14.45392. As a check, the 12 nearest neighbours (i^2+j^2+k^2 = 2) give 12/2^6 to Z(6) and 12 to A12. The theta functions are written as their defining sums. On 0 < t < pi they use the Jacobi transformation theta3(e^-t) = sqrt(pi/t)*theta3(e^(-pi^2/t)) and theta4(e^-t) = sqrt(pi/t)*theta2(e^(-pi^2/t)), so that every sum converges quickly. Gamma(3) = 2 and Gamma(6) = 120 give the prefactors 4 = 8/2 for A6 and 8/15 = 64/120 for A12."
+ },
+ "limits": [
+  {
+   "name": "large spacing (dispersion only)",
+   "at": {
+    "r": 1.7e-09,
+    "sigma": 3.4e-10,
+    "eps": 1e-21
+   },
+   "form": "-2*eps*14.45392*(sigma/r)^6",
+   "tolerance": 0.001
+  },
+  {
+   "name": "strong compression (repulsion only)",
+   "at": {
+    "r": 8.5e-11,
+    "sigma": 3.4e-10,
+    "eps": 1e-21
+   },
+   "form": "2*eps*12.13188*(sigma/r)^12",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "r": 3.7065848e-10,
+    "sigma": 3.4e-10,
+    "eps": 1e-21
+   },
+   "value": -8.61019e-21,
+   "tolerance": 0.0001,
+   "source": "Ashcroft and Mermin, Solid State Physics (1976), ch. 20, table of lattice sums for cubic Bravais lattices: fcc A12 = 12.13188, A6 = 14.45392, which give r0 = 1.09017*sigma and u0 = -A6^2*eps/(2*A12) = -8.6102*eps. The text quotes 1.09*sigma and -8.6*eps; Kittel, Introduction to Solid State Physics, ch. 3, gives U = -(2.15)(4N*eps) and R0/sigma = 1.09. Here r = 1.090172*sigma, at the minimum."
+  },
+  {
+   "at": {
+    "r": 3.4e-10,
+    "sigma": 3.4e-10,
+    "eps": 1e-21
+   },
+   "value": -4.64408e-21,
+   "tolerance": 2e-05,
+   "source": "2*eps*(A12 - A6) with the fcc lattice sums A12 = 12.13188 and A6 = 14.45392 tabulated in Ashcroft and Mermin (1976), ch. 20 (originally Lennard-Jones and Ingham, 1925)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "nearest-neighbour approximation (12 neighbours only)",
+   "expression": "24*eps*((sigma/r)**12 - (sigma/r)**6)",
+   "source": "textbook approximation; gives r0 = 2**(1/6)*sigma = 1.1225*sigma and cohesive energy 6*eps, about 30% below the full-sum 8.61*eps (Kittel, ch. 3; Ashcroft and Mermin, ch. 20)"
+  },
+  {
+   "name": "lattice energy with tabulated fcc sums",
+   "expression": "2*eps*(12.13188*(sigma/r)**12 - 14.45392*(sigma/r)**6)",
+   "source": "Ashcroft and Mermin, Solid State Physics (1976), ch. 20"
+  },
+  {
+   "name": "equilibrium nearest-neighbour distance",
+   "expression": "sigma*(2*12.13188/14.45392)**(1/6)",
+   "source": "Ashcroft and Mermin (1976), ch. 20; Kittel, ch. 3 (R0/sigma = 1.09)"
+  },
+  {
+   "name": "equilibrium cubic lattice constant",
+   "expression": "sqrt(2)*sigma*(2*12.13188/14.45392)**(1/6)",
+   "source": "follows from the fcc geometry a = sqrt(2)*r0"
+  },
+  {
+   "name": "static cohesive energy per atom (as a negative energy)",
+   "expression": "-eps*14.45392**2/(2*12.13188)",
+   "source": "Ashcroft and Mermin (1976), ch. 20 (u0 = -8.6*eps); Kittel, ch. 3 (-(2.15)(4*eps) per atom)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "pair potential",
+   "what": "inverse-power repulsion plus attraction between rare-gas atoms, later fixed as the 12-6 form",
+   "source": "J. E. Jones (Lennard-Jones), Proc. R. Soc. Lond. A 106, 463 (1924)"
+  },
+  {
+   "stage": "exact lattice sums",
+   "what": "the crystal potential constants A_n for sc, bcc and fcc lattices, and the cubic lattice of least energy",
+   "source": "J. E. Lennard-Jones and A. E. Ingham, Proc. R. Soc. Lond. A 107, 636 (1925)"
+  },
+  {
+   "stage": "textbook treatment",
+   "what": "equilibrium spacing 1.09*sigma and cohesive energy 8.6*eps of the rare-gas solids, compared with experiment for Ne, Ar, Kr and Xe",
+   "source": "Ashcroft and Mermin, Solid State Physics (1976), ch. 20; Kittel, Introduction to Solid State Physics, ch. 3"
+  },
+  {
+   "stage": "high-precision sums by Epstein zeta functions",
+   "what": "closed lattice-sum expressions for cubic and hcp Lennard-Jones crystals, including zero-point vibration",
+   "source": "P. Schwerdtfeger, A. Burrows and O. R. Smits, J. Phys. Chem. A (2021); volume and pages to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "epstein-zeta-function",
+   "type": "built on",
+   "note": "A_p = 2^(p/2)*Z_fcc(p/2), where Z_fcc is the Epstein zeta function of the fcc lattice in integer coordinates, written here as a Mellin integral of theta functions"
+  },
+  {
+   "to": "chapman-enskog-gas-diffusivity",
+   "type": "same parameters",
+   "note": "the same Lennard-Jones sigma and eps set the collision integrals in the gas phase"
+  },
+  {
+   "to": "van-der-waals-compressibility",
+   "type": "same structure",
+   "note": "short-range repulsion plus r^-6 dispersion attraction, the microscopic origin of the van der Waals a and b"
+  },
+  {
+   "to": "einstein-solid-heat-capacity",
+   "type": "built on",
+   "note": "the curvature of U(r) at r0 sets the lattice vibration frequencies of the rare-gas solid"
+  },
+  {
+   "to": "debye-heat-capacity",
+   "type": "built on",
+   "note": "the elastic constants from U(r) give the sound speeds behind the Debye temperature of the rare-gas solids"
+  }
+ ],
+ "sources": [
+  "J. E. Lennard-Jones and A. E. Ingham, Proc. R. Soc. Lond. A 107, 636 (1925)",
+  "J. E. Jones, Proc. R. Soc. Lond. A 106, 463 (1924)",
+  "N. W. Ashcroft and N. D. Mermin, Solid State Physics (Holt, Rinehart and Winston, 1976), ch. 20",
+  "C. Kittel, Introduction to Solid State Physics, ch. 3 (Crystal binding)",
+  "P. Schwerdtfeger, A. Burrows and O. R. Smits, J. Phys. Chem. A (2021), volume and pages to trace"
+ ],
+ "_rebuttal": "Both issues rest on one misreading, so the formula is unchanged. I made the normalization explicit in the note and added a numerical check there. (1) Z(s) is not the fcc sum at nearest-neighbour spacing. It is the sum of (i^2+j^2+k^2)^(-s) over integer triples whose coordinates add to an even number, so the nearest neighbours sit at squared length 2 and not 1. The theta-function integral divided by Gamma(s) gives exactly that sum: (theta3^3 + theta4^3)/2 - 1 is the sum of exp(-t*(i^2+j^2+k^2)) over those triples. Changing to the scale where the nearest-neighbour distance is r multiplies it by 2^(p/2), and only once. The reviewer says the same thing ('its sum is 2^(p/2) times the unscaled integer-lattice sum'), and that is what A_p = 2^(p/2)*Z(p/2) means. Numbers: Z(6) = 0.1895606 (its 12 nearest neighbours alone give 12/64 = 0.1875) and Z(3) = 1.806740 (12/8 = 1.5 from the nearest neighbours). Then 64*Z(6) = 12.13188 and 8*Z(3) = 14.45392. These are the conventional Lennard-Jones and Ingham values the reviewer quotes, not 8 or 64 times them. In the expression, 8/15 = 2^6/Gamma(6) and 4 = 2^3/Gamma(3), so the factor 2^(p/2) is not applied twice. U(r = sigma) = 2*eps*(A12 - A6) = -4.64408*eps follows from the exact expression as written. (2) The limits are therefore true limits of the exact expression. With the coefficients 14.45392 and 12.13188, the part the limit leaves out is (A12/A6)*(1/5)^6 = 5.4e-5 at r = 5*sigma and (A6/A12)*4^-6 = 2.9e-4 at r = sigma/4. Both are inside the 1e-3 tolerance, and both are far too small to hide a factor of 8 or 64.",
+ "_checked": {
+  "checks": {
+   "id": "lennard-jones-fcc-lattice-constant",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: large spacing (dispersion only)",
+     "passed": true,
+     "note": "form vs exact 5.36e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: strong compression (repulsion only)",
+     "passed": true,
+     "note": "form vs exact 2.91e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Ashcroft and Mermin, Solid State Physics (1976), ch. 20, table of lattice sums for cubic Bravais lattices: fcc A12 = 12.13188, A6 = 14.45392, which give r0 = 1.09017*sigma and u0 = -A6^2*eps/(2*A12) = -8.6102*eps. The text quotes 1.09*sigma and -8.6*eps; Kittel, Introduction to Solid State Physics, ch. 3, gives U = -(2.15)(4N*eps) and R0/sigma = 1.09. Here r = 1.090172*sigma, at the minimum.)",
+     "passed": true,
+     "note": "exact -8.610200156e-21 vs published -8.61019e-21 (1.2e-06, allowed 0.0001)"
+    },
+    {
+     "check": "published value (2*eps*(A12 - A6) with the fcc lattice sums A12 = 12.13188 and A6 = 14.45392 tabulated in Ashcroft and Mermin (1976), ch. 20 (originally Lennard-Jones and Ingham, 1925))",
+     "passed": true,
+     "note": "exact -4.644081694e-21 vs published -4.64408e-21 (3.6e-07, allowed 2e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Lennard-Jones and Ingham, Proc. R. Soc. Lond. A 107, 636 (1925); Ashcroft and Mermin, Solid State Physics (1976), ch. 20. Per atom, U = 2*eps*(A12*(sigma/r)^12 - A6*(sigma/r)^6) with the fcc nearest-neighbour sums A12 = 12.13188 and A6 = 14.45392 (A_p = 2^(p/2)*Z_fcc(p/2)). The minimum is r0 = (2*A12/A6)^(1/6)*sigma = 1.09017*sigma, a = sqrt(2)*r0 = 1.54173*sigma, U0 = -A6^2*eps/(2*A12) = -8.6102*eps. Twelve neighbours only give 24*eps*((sigma/r)^12 - (sigma/r)^6), hence 2^(1/6)*sigma and -6*eps. Kittel, ch. 3, quotes R0/sigma = 1.09 and about -8.6*eps per atom."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: Expecting ',' delimiter: line 1 column 449 (char 448)",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

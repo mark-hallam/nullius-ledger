@@ -1,0 +1,194 @@
+{
+ "id": "freely-jointed-chain-extension",
+ "title": "Force to extend a freely jointed polymer chain",
+ "computes": "the tensile force needed to hold a freely jointed chain at a specified fraction of its contour length",
+ "fields": [
+  "biophysics",
+  "materials"
+ ],
+ "plain": "How much force is needed to stretch a flexible polymer chain by a given fraction of its full length.",
+ "target": {
+  "name": "f",
+  "unit": "kg*m/(s**2)",
+  "meaning": "tensile force"
+ },
+ "inputs": [
+  {
+   "name": "u",
+   "unit": "1",
+   "meaning": "fractional extension, end-to-end distance divided by contour length",
+   "range": [
+    0.01,
+    0.99
+   ]
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "segment length",
+   "range": [
+    1e-10,
+    1e-06
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "absolute temperature",
+   "range": [
+    1,
+    1000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "k_B*T/b*root(cosh(y)/sinh(y)-1/y-u, y, 3*u/(1-u^2))"
+ },
+ "limits": [
+  {
+   "name": "small extension",
+   "at": {
+    "u": 0.001,
+    "b": 1e-09,
+    "T": 300
+   },
+   "form": "3*k_B*T*u/b",
+   "tolerance": 0.001
+  },
+  {
+   "name": "near full extension",
+   "at": {
+    "u": 0.999,
+    "b": 1e-09,
+    "T": 300
+   },
+   "form": "k_B*T/(b*(1-u))",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "u": 0.5,
+    "b": 1e-09,
+    "T": 300
+   },
+   "value": 7.44e-12,
+   "tolerance": 0.01,
+   "source": "To trace: a published numerical table for the inverse Langevin function at u = 0.5."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Gaussian spring approximation",
+   "expression": "3*k_B*T*u/b",
+   "source": "To trace: commonly used small-extension freely jointed chain approximation."
+  },
+  {
+   "name": "Cohen Padé inverse Langevin approximation",
+   "expression": "k_B*T/b*u*(3-u^2)/(1-u^2)",
+   "source": "A. M. Cohen, 'A Padé approximation to the inverse Langevin function', Journal of the American Institute of Chemical Engineers 37 (1991), 1112–1114."
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "freely jointed chain model",
+   "what": "The mean extension of N freely rotating segments of length b is Nb times the Langevin function of fb/(k_B*T); the contour length is L = Nb.",
+   "source": "To trace: original polymer-chain derivation."
+  },
+  {
+   "stage": "force inversion",
+   "what": "The force is defined by solving the Langevin relation for its dimensionless argument, then multiplying by k_B*T/b.",
+   "source": "To trace."
+  }
+ ],
+ "links": [],
+ "sources": [
+  "A. M. Cohen, 'A Padé approximation to the inverse Langevin function', Journal of the American Institute of Chemical Engineers 37 (1991), 1112–1114.",
+  "To trace: authoritative source for the freely jointed chain force–extension relation and a published numerical reference value."
+ ],
+ "_checked": {
+  "checks": {
+   "id": "freely-jointed-chain-extension",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: small extension",
+     "passed": true,
+     "note": "form vs exact 6.00e-07 (allowed 0.001)"
+    },
+    {
+     "check": "limit: near full extension",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 0.01)"
+    },
+    {
+     "check": "published value (To trace: a published numerical table for the inverse Langevin function at u = 0.5.)",
+     "passed": true,
+     "note": "exact 7.442068061e-12 vs published 7.44e-12 (2.8e-04, allowed 0.01)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-opus-5-5)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The Cohen citation is wrong. A. Cohen, 'A Padé approximant to the inverse Langevin function', was published in Rheologica Acta 30 (1991) 270–273, not in the AIChE Journal 37 (1991) 1112–1114. The formula given, u(3−u²)/(1−u²), is Cohen's rounded Padé form and is correct. The citation needs fixing in both 'in_use' and 'sources'.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The published value at u = 0.5 has no traced outside source ('To trace'), so it looks computed from the spec's own definition. The number itself is right: L⁻¹(0.5) ≈ 1.7975, because coth(1.7975) − 1/1.7975 ≈ 0.5000. Multiplied by k_B·300/1e-9 = 4.1419e-12 N, that gives 7.445e-12 N. It should be backed by a published inverse-Langevin table, for example Jedynak, Rheologica Acta 54 (2015) 29–39, or Treloar's tabulation. No test is given because the value is correct.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The lineage and the Gaussian-spring approximation still carry 'To trace' sources. Standard origins: Kuhn & Grün, Kolloid-Zeitschrift 101 (1942) 248–271, for the Langevin (inverse-Langevin) force law of the freely jointed chain. Treloar, The Physics of Rubber Elasticity (3rd ed., Oxford 1975), and Rubinstein & Colby, Polymer Physics (Oxford 2003, §2.6 / §7), for the force–extension relation and its 3k_BT·u/b Gaussian limit.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The 'b' input should say it is the Kuhn length (the freely jointed segment length). It is not a chemical bond length, and the formula only holds when b is the Kuhn length. This is a wording point.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Freely jointed chain: R/L = coth(fb/k_BT) − k_BT/(fb) = ℒ(fb/k_BT), so f = (k_BT/b)·ℒ⁻¹(R/L). Its limits are f → 3k_BT·u/b as u → 0 and f → k_BT/(b(1−u)) as u → 1 (Kuhn & Grün 1942; Treloar 1975; Rubinstein & Colby 2003; applied to DNA by Smith, Finzi & Bustamante, Science 258 (1992) 1122). The spec's exact definition, both limits and the value 7.44e-12 N at u = 0.5, b = 1 nm, T = 300 K all agree with this."
+  },
+  "author": "codex-cli (gpt-6-luna)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

@@ -1,0 +1,258 @@
+{
+ "id": "chapman-enskog-gas-diffusivity",
+ "title": "Chapman–Enskog binary gas diffusivity",
+ "computes": "the binary diffusion coefficient of a dilute gas pair in the first Chapman–Enskog approximation, given the reduced diffusion collision integral Omega_D = Omega^(1,1)* at the operating reduced temperature",
+ "fields": [
+  "transport",
+  "chemistry",
+  "thermodynamics"
+ ],
+ "plain": "How fast two gases mix by diffusion. It depends on temperature, pressure, molecular size and mass, and a collision factor that says how 'soft' the molecular collisions are.",
+ "target": {
+  "name": "D_AB",
+  "unit": "m**2/s",
+  "meaning": "binary diffusion coefficient"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    200,
+    2000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "p",
+   "unit": "kg/(m*s**2)",
+   "meaning": "total pressure",
+   "range": [
+    10000,
+    1000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu",
+   "unit": "kg",
+   "meaning": "reduced molecular mass m_A*m_B/(m_A+m_B)",
+   "range": [
+    1e-27,
+    1e-25
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sigma",
+   "unit": "m",
+   "meaning": "collision diameter sigma_AB (Lennard-Jones size parameter of the pair)",
+   "range": [
+    2e-10,
+    6e-10
+   ]
+  },
+  {
+   "name": "Omega_D",
+   "unit": "1",
+   "meaning": "reduced diffusion collision integral Omega^(1,1)*(T*), with T* = k_B*T/eps_AB (1 for rigid spheres; about 2.66 to 0.44 for Lennard-Jones over T* = 0.3 to 100)",
+   "range": [
+    0.4,
+    2.7
+   ]
+  }
+ ],
+ "constants": [
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(3/16)*sqrt(2*pi*(k_B*T)**3/mu)/(p*pi*sigma**2*Omega_D)"
+ },
+ "limits": [
+  {
+   "name": "rigid elastic spheres (Omega_D = 1): the hard-sphere first Chapman–Enskog result D = 3/(8*n*sigma^2)*sqrt(k_B*T/(2*pi*mu)) with n = p/(k_B*T)",
+   "at": {
+    "T": 1000,
+    "p": 100000,
+    "mu": 2e-26,
+    "sigma": 3.5e-10,
+    "Omega_D": 1
+   },
+   "form": "3/(8*(p/(k_B*T))*sigma**2)*sqrt(k_B*T/(2*pi*mu))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 100,
+    "p": 101325,
+    "mu": 1.66053906717e-27,
+    "sigma": 1e-10,
+    "Omega_D": 1
+   },
+   "value": 0.00018583,
+   "tolerance": 0.001,
+   "source": "Bird, Stewart & Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), practical form D_AB [cm^2/s] = 0.0018583*sqrt(T^3*(1/M_A + 1/M_B))/(p[atm]*sigma[Angstrom]^2*Omega_D) (equation number to trace; constant from Hirschfelder, Bird & Spotz 1949). Here 1/M_A + 1/M_B = 1 mol/g (mu = 1e-3/N_A kg), T = 100 K, p = 1 atm, sigma = 1 Angstrom, Omega_D = 1 give 1.8583 cm^2/s. The published constant rests on older physical constants; today's give 1.8588, inside the tolerance."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Bird–Stewart–Lightfoot practical form (SI conversion of the cm^2/s, atm, Angstrom version)",
+   "expression": "1e-4*0.0018583*sqrt(T**3*1e-3/(mu*N_A))/((p/101325)*(sigma*1e10)**2*Omega_D)",
+   "source": "Bird, Stewart & Lightfoot, Transport Phenomena, 2nd ed. (2002); Hirschfelder, Bird & Spotz, Chem. Rev. 44, 205 (1949)"
+  },
+  {
+   "name": "Poling–Prausnitz–O'Connell form, with M_AB = 2/(1/M_A + 1/M_B) in g/mol and p in bar",
+   "expression": "1e-4*0.00266*T**1.5/((p/1e5)*sqrt(2e3*mu*N_A)*(sigma*1e10)**2*Omega_D)",
+   "source": "Poling, Prausnitz & O'Connell, The Properties of Gases and Liquids, 5th ed. (McGraw-Hill, 2001), chapter 11 (equation number to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Chapman–Enskog solution of the Boltzmann equation for a binary mixture; the first approximation to D_12 is set by the collision integral Omega^(1,1)",
+   "source": "S. Chapman, Phil. Trans. R. Soc. A 216, 279 (1916); D. Enskog, dissertation, Uppsala (1917); Chapman & Cowling, The Mathematical Theory of Non-Uniform Gases (Cambridge, 1939)"
+  },
+  {
+   "stage": "realistic potential",
+   "what": "Omega^(1,1)*(T*) for the Lennard-Jones 12-6 potential, found by numerically integrating the deflection angle over impact parameter and energy and then tabulating it",
+   "source": "Hirschfelder, Bird & Spotz, Chem. Rev. 44, 205 (1949); Hirschfelder, Curtiss & Bird, Molecular Theory of Gases and Liquids (Wiley, 1954)"
+  },
+  {
+   "stage": "correlation",
+   "what": "Neufeld fit to the Lennard-Jones table: Omega_D = 1.06036/T*^0.15610 + 0.19300/exp(0.47635*T*) + 1.03587/exp(1.52996*T*) + 1.76474/exp(3.89411*T*), for 0.3 <= T* <= 100",
+   "source": "P. D. Neufeld, A. R. Janzen & R. A. Aziz, J. Chem. Phys. 57, 1100 (1972)"
+  },
+  {
+   "stage": "scope of this entry",
+   "what": "Omega_D is an input here, not computed. For Lennard-Jones it is a triple integral with a turning-point root inside, which cannot be evaluated quickly or robustly at every precision. The definition is exact for any given Omega_D.",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "einstein-relation",
+   "type": "same structure",
+   "note": "diffusion coefficient set by thermal energy and a friction or collision rate"
+  },
+  {
+   "to": "maxwell-boltzmann-speed-fraction",
+   "type": "built on",
+   "note": "Chapman–Enskog expands about the Maxwell–Boltzmann distribution; the sqrt(k_B*T/mu) factor is the mean relative thermal speed"
+  },
+  {
+   "to": "rigid-sphere collision integral",
+   "type": "limit of",
+   "note": "Omega_D = 1 gives the hard-sphere diffusivity"
+  }
+ ],
+ "sources": [
+  "S. Chapman & T. G. Cowling, The Mathematical Theory of Non-Uniform Gases (Cambridge University Press, 1939)",
+  "J. O. Hirschfelder, C. F. Curtiss & R. B. Bird, Molecular Theory of Gases and Liquids (Wiley, 1954)",
+  "R. B. Bird, W. E. Stewart & E. N. Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002)",
+  "P. D. Neufeld, A. R. Janzen & R. A. Aziz, J. Chem. Phys. 57, 1100 (1972)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "chapman-enskog-gas-diffusivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: rigid elastic spheres (Omega_D = 1): the hard-sphere first Chapman–Enskog result D = 3/(8*n*sigma^2)*sqrt(k_B*T/(2*pi*mu)) with n = p/(k_B*T)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Bird, Stewart & Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), practical form D_AB [cm^2/s] = 0.0018583*sqrt(T^3*(1/M_A + 1/M_B))/(p[atm]*sigma[Angstrom]^2*Omega_D) (equation number to trace; constant from Hirschfelder, Bird & Spotz 1949). Here 1/M_A + 1/M_B = 1 mol/g (mu = 1e-3/N_A kg), T = 100 K, p = 1 atm, sigma = 1 Angstrom, Omega_D = 1 give 1.8583 cm^2/s. The published constant rests on older physical constants; today's give 1.8588, inside the tolerance.)",
+     "passed": true,
+     "note": "exact 0.0001858767611 vs published 0.00018583 (2.5e-04, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The rigid-sphere limit is algebraically correct. The stated hard-sphere law is the first Chapman–Enskog result for elastic spheres, and substituting n = p/(k_B T) gives the spec’s explicit expression. The supplied limit therefore checks the right law.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "T": 1000,
+       "p": 100000,
+       "mu": 2e-26,
+       "sigma": 3.5e-10,
+       "Omega_D": 1
+      },
+      "form": "D = 3/(8*n*sigma**2)*sqrt(k_B*T/(2*pi*mu)), with n = p/(k_B*T)"
+     }
+    },
+    {
+     "issue": "The reported 0.00018583 m²/s is a conversion of a published practical-form constant, not a value independently read from an outside table at the specified molecular parameters. This is a sourcing weakness, but the practical form’s constant is published and the SI conversion is consistent with the exact definition.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "T": 100,
+       "p": 101325,
+       "mu": 1.66053906717e-27,
+       "sigma": 1e-10,
+       "Omega_D": 1
+      },
+      "value": 0.00018583,
+      "source": "Bird, Stewart & Lightfoot, Transport Phenomena, 2nd ed. (2002), practical-form constant 0.0018583 cm²/s for the stated reduced-mass equivalent; SI conversion."
+     }
+    },
+    {
+     "issue": "The second in-use practical expression appears consistent: M_AB = 2e3*mu*N_A in g/mol, so its square-root factor and the stated conversion align with the usual 0.00266 T^1.5 form at pressure in bar and sigma in ångströms. Equation number remains to trace, a minor citation detail.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "T": 300,
+       "p": 100000,
+       "mu": 1.66053906717e-27,
+       "sigma": 3e-10,
+       "Omega_D": 1
+      },
+      "form": "D = 1e-4*0.00266*T**1.5/((p/1e5)*sqrt(2e3*mu*N_A)*(sigma*1e10)**2*Omega_D)"
+     }
+    }
+   ],
+   "standard_reference": "Chapman & Cowling, The Mathematical Theory of Non-Uniform Gases (1939); Hirschfelder, Curtiss & Bird, Molecular Theory of Gases and Liquids (1954); Neufeld, Janzen & Aziz, Journal of Chemical Physics 57, 1100 (1972)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

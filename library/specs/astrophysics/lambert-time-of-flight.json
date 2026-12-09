@@ -1,0 +1,236 @@
+{
+ "id": "lambert-time-of-flight",
+ "title": "Lambert's time of flight between two orbit points",
+ "computes": "the time a body takes to travel between two points of a Keplerian ellipse with given radii, transfer angle and semi-major axis. This is Lagrange's equation for the short-way, short-time branch (alpha <= pi). Lambert's problem inverts it: it finds the semi-major axis a whose time matches a required transfer time.",
+ "fields": [
+  "astrophysics",
+  "mechanics"
+ ],
+ "plain": "How long a spacecraft or planet takes to coast from one point on its orbit to another. It depends only on the two distances from the central body, the straight-line distance between the two points and the size of the orbit.",
+ "target": {
+  "name": "t",
+  "unit": "s",
+  "meaning": "time of flight from the first point to the second"
+ },
+ "inputs": [
+  {
+   "name": "r1",
+   "unit": "m",
+   "meaning": "distance of the first point from the central body",
+   "range": [
+    6500000.0,
+    12000000.0
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "r2",
+   "unit": "m",
+   "meaning": "distance of the second point from the central body",
+   "range": [
+    13000000.0,
+    20000000.0
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "theta",
+   "unit": "1",
+   "meaning": "transfer angle between the two position vectors, short way (radians, below pi)",
+   "range": [
+    0.2,
+    3.0
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "semi-major axis of the transfer ellipse (always above the minimum-energy value s/2 in these ranges)",
+   "range": [
+    17000000.0,
+    100000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu",
+   "unit": "m**3/s**2",
+   "meaning": "gravitational parameter G*M of the central body",
+   "range": [
+    1000000000000.0,
+    1e+21
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "a*sqrt(a/mu)*(2*asin(sqrt((r1 + r2 + sqrt(r1*r1 + r2*r2 - 2*r1*r2*cos(theta)))/(4*a))) - sin(2*asin(sqrt((r1 + r2 + sqrt(r1*r1 + r2*r2 - 2*r1*r2*cos(theta)))/(4*a)))) - 2*asin(sqrt((r1 + r2 - sqrt(r1*r1 + r2*r2 - 2*r1*r2*cos(theta)))/(4*a))) + sin(2*asin(sqrt((r1 + r2 - sqrt(r1*r1 + r2*r2 - 2*r1*r2*cos(theta)))/(4*a)))))"
+ },
+ "limits": [
+  {
+   "name": "parabolic limit (a far larger than the chord): Euler's parabolic time of flight",
+   "at": {
+    "r1": 7000000.0,
+    "r2": 15000000.0,
+    "theta": 1.5,
+    "a": 1000000000000.0,
+    "mu": 398600000000000.0
+   },
+   "form": "((r1 + r2 + sqrt(r1*r1 + r2*r2 - 2*r1*r2*cos(theta)))*sqrt(r1 + r2 + sqrt(r1*r1 + r2*r2 - 2*r1*r2*cos(theta))) - (r1 + r2 - sqrt(r1*r1 + r2*r2 - 2*r1*r2*cos(theta)))*sqrt(r1 + r2 - sqrt(r1*r1 + r2*r2 - 2*r1*r2*cos(theta))))/(6*sqrt(mu))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "r1": 11375850.0,
+    "r2": 16383230.0,
+    "theta": 1.750436,
+    "a": 20003600.0,
+    "mu": 398600000000000.0
+   },
+   "value": 3600,
+   "tolerance": 0.003,
+   "source": "Curtis, Orbital Mechanics for Engineering Students, Lambert worked example (Example 5.2 in the editions I recall; edition and page to trace). Inputs: r1 = (5000, 10000, 2100) km, r2 = (-14600, 2500, 7000) km, a prograde transfer time of 1 h, mu = 398600 km^3/s^2. The radii and transfer angle follow from those vectors. a = 20003.6 km comes from the published departure velocity v1 = (-5.9925, 1.9254, 3.2456) km/s through the vis-viva equation; the tolerance allows for the 5-figure rounding of v1."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Euler's parabolic time of flight",
+   "expression": "((r1 + r2 + c)*sqrt(r1 + r2 + c) - (r1 + r2 - c)*sqrt(r1 + r2 - c))/(6*sqrt(mu)), with c = sqrt(r1**2 + r2**2 - 2*r1*r2*cos(theta))",
+   "source": "L. Euler, 1743; given in Battin, An Introduction to the Mathematics and Methods of Astrodynamics (AIAA)"
+  },
+  {
+   "name": "minimum-energy semi-major axis",
+   "expression": "(r1 + r2 + sqrt(r1**2 + r2**2 - 2*r1*r2*cos(theta)))/4",
+   "source": "Battin, An Introduction to the Mathematics and Methods of Astrodynamics (AIAA), Lambert's problem chapter"
+  },
+  {
+   "name": "Gooding's Lambert solver",
+   "expression": "(iterative solution in Lambert's parameter x, Halley iteration on the time equation)",
+   "source": "R. H. Gooding, Celestial Mechanics and Dynamical Astronomy 48, 145 (1990)"
+  },
+  {
+   "name": "Izzo's Lambert solver",
+   "expression": "(Householder iteration on the time equation in Lancaster-Blanchard variables)",
+   "source": "D. Izzo, Celestial Mechanics and Dynamical Astronomy 121, 1 (2015)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "theorem",
+   "what": "Lambert's theorem: the transfer time depends only on r1 + r2, the chord c and a",
+   "source": "J. H. Lambert, Insigniores orbitae cometarum proprietates (1761)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Lagrange's closed form: sqrt(mu)*t = a**(3/2)*((alpha - sin(alpha)) - (beta - sin(beta)))",
+   "source": "J.-L. Lagrange, 1778 (Berlin memoir; exact reference to trace)"
+  },
+  {
+   "stage": "parabolic special case",
+   "what": "Euler's equation for the parabolic transfer time",
+   "source": "L. Euler, 1743"
+  },
+  {
+   "stage": "universal and numerical solvers",
+   "what": "Lancaster-Blanchard unified form; Gooding and Izzo iteration methods",
+   "source": "E. R. Lancaster and R. C. Blanchard, NASA TN D-5368 (1969); Gooding 1990; Izzo 2015"
+  }
+ ],
+ "links": [
+  {
+   "to": "kepler-equation-orbit-position",
+   "type": "same structure",
+   "note": "Lagrange's equation is the difference of two Kepler-equation terms, E - e*sin(E), written in alpha and beta"
+  },
+  {
+   "to": "hohmann-transfer-delta-v",
+   "type": "limit of",
+   "note": "a Hohmann transfer is the minimum-energy Lambert transfer at theta = pi, taking half the ellipse period"
+  },
+  {
+   "to": "kepler",
+   "type": "built on",
+   "note": "the transfer time scales as a**(3/2)/sqrt(mu), as in Kepler's third law"
+  }
+ ],
+ "sources": [
+  "R. H. Battin, An Introduction to the Mathematics and Methods of Astrodynamics, AIAA (revised edition 1999)",
+  "H. D. Curtis, Orbital Mechanics for Engineering Students, Elsevier (edition to trace)",
+  "R. H. Gooding, Celestial Mechanics and Dynamical Astronomy 48, 145 (1990)",
+  "D. Izzo, Celestial Mechanics and Dynamical Astronomy 121, 1 (2015)"
+ ],
+ "_rebuttal": "The review did not run. The codex CLI (command-line tool) hit its usage limit, and the 'issue' is that error message, so the spec has not changed. The cut-off text in the message names two general risks, and I checked both by hand. (1) Is the known value just computed from the spec's own formula? No. The 1-hour transfer time and the two position vectors are the inputs of Curtis's published worked example. From those vectors: |r1| = 11375.85 km, |r2| = 16383.23 km, angle 100.29 degrees (1.7504 rad; Curtis gives 100.29 degrees). The cross product r1 x r2 has a positive z-component, so the prograde transfer takes the short way. Only a is derived, from Curtis's published departure velocity v1 through vis-viva: a = 20003 km. That agrees with Curtis's own e = 0.4335 and h = 80470 km^2/s, which give about 20005 km. I then evaluated the spec's formula independently: chord c = 21550.4 km, s = 24654.7 km, alpha = 1.8055 rad (below pi, so the short-time branch applies), beta = 0.5646 rad, and t = 4480.97 s x 0.80339 = 3600.0 s. That matches the published 1 h to well within 0.3%. Rounding v1 to 5 figures moves a by only about 4e-5 relative. (2) Does the limit test a different law? Yes. Euler's parabolic equation is a separate classical result, older than Lagrange's equation. At a = 1e12 m the elliptic correction is of order s/a, about 1e-5, well below the 0.001 tolerance. The edition and page of the Curtis example and the exact reference for Lagrange's 1778 memoir are still marked 'to trace'.",
+ "_checked": {
+  "checks": {
+   "id": "lambert-time-of-flight",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: parabolic limit (a far larger than the chord): Euler's parabolic time of flight",
+     "passed": true,
+     "note": "form vs exact 3.01e-06 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Curtis, Orbital Mechanics for Engineering Students, Lambert worked example (Example 5.2 in the editions I recall; edition and page to trace). Inputs: r1 = (5000, 10000, 2100) km, r2 = (-14600, 2500, 7000) km, a prograde transfer time of 1 h, mu = 398600 km^3/s^2. The radii and transfer angle follow from those vectors. a = 20003.6 km comes from the published departure velocity v1 = (-5.9925, 1.9254, 3.2456) km/s through the vis-viva equation; the tolerance allows for the 5-figure rounding of v1.)",
+     "passed": true,
+     "note": "exact 3599.955283 vs published 3600 (1.2e-05, allowed 0.003)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Battin, An Introduction to the Mathematics and Methods of Astrodynamics (AIAA, 1999), Lagrange form for the short-way, short-time ellipse (θ ≤ π, α ≤ π): t = √(a³/μ)[(α − sin α) − (β − sin β)], α = 2 arcsin √(s/(2a)), β = 2 arcsin √((s − c)/(2a)), s = (r1 + r2 + c)/2, c the chord. a → ∞ is Euler’s parabolic time [(r1+r2+c)^{3/2} − (r1+r2−c)^{3/2}]/(6√μ). Minimum-energy a is s/2. Curtis’s prograde 1 h Lambert example (r1 = (5000, 10000, 2100) km, r2 = (−14600, 2500, 7000) km, μ = 398600 km³/s², v1 = (−5.9925, 1.9254, 3.2456) km/s) is a real external check via vis-viva."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

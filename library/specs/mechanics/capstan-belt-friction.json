@@ -1,0 +1,167 @@
+{
+ "id": "capstan-belt-friction",
+ "title": "Capstan (belt friction) equation",
+ "computes": "the limiting ratio of the high-side to low-side tension for a flexible rope or belt sliding at impending motion around a rough drum",
+ "fields": [
+  "mechanics"
+ ],
+ "plain": "How much greater the pulling-side tension can be than the holding-side tension when a rope wraps around a rough drum.",
+ "target": {
+  "name": "ratio",
+  "unit": "1",
+  "meaning": "high-side tension divided by low-side tension, T2/T1"
+ },
+ "inputs": [
+  {
+   "name": "mu",
+   "unit": "1",
+   "meaning": "coefficient of friction at the rope-drum contact",
+   "range": [
+    0.01,
+    2
+   ]
+  },
+  {
+   "name": "theta",
+   "unit": "1",
+   "meaning": "wrap angle in radians",
+   "range": [
+    0.01,
+    12.56
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "exp(mu*theta)"
+ },
+ "limits": [
+  {
+   "name": "small friction or wrap angle",
+   "at": {
+    "mu": 0.001,
+    "theta": 0.01
+   },
+   "form": "1 + mu*theta",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "zero friction",
+   "at": {
+    "mu": 1e-06,
+    "theta": 6
+   },
+   "form": "1",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "mu": 0.3,
+    "theta": 6.283185307179586
+   },
+   "value": 6.586,
+   "tolerance": 0.001,
+   "source": "Machinery's Handbook, 31st ed., capstan equation example for a full turn with coefficient of friction 0.3"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Euler-Eytelwein capstan relation",
+   "expression": "exp(mu*theta)",
+   "source": "Shigley, Mechanical Engineering Design, section on belt friction"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "differential force balance",
+   "what": "For an element of flexible belt subtending dtheta at impending slip, the tension change satisfies dT/T = mu*dtheta; integration over the wrap gives T2/T1 = exp(mu*theta).",
+   "source": "Eytelwein, 1808; Shigley, Mechanical Engineering Design, section on belt friction"
+  }
+ ],
+ "links": [],
+ "sources": [
+  "F. Eytelwein, Handbuch der Mechanik fester Körper und des Maschinenbaues, 1808",
+  "R. G. Budynas and J. K. Nisbett, Shigley's Mechanical Engineering Design, section on belt friction",
+  "Machinery's Handbook, 31st ed., Industrial Press, capstan equation"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "capstan-belt-friction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: small friction or wrap angle",
+     "passed": true,
+     "note": "form vs exact 5.00e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: zero friction",
+     "passed": true,
+     "note": "form vs exact 6.00e-06 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Machinery's Handbook, 31st ed., capstan equation example for a full turn with coefficient of friction 0.3)",
+     "passed": true,
+     "note": "exact 6.586061963 vs published 6.586 (9.4e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-opus-5-5)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The published value of 6.586 is just exp(0.3·2π) = exp(1.88496) = 6.5862, computed from the spec's own formula. The citation, 'Machinery's Handbook, 31st ed., capstan equation example for a full turn with coefficient of friction 0.3', gives no page, table or example number, and I cannot confirm that such a worked example exists. As written it does not check the formula independently. Replace it with a value read from a page-cited table or worked example, for instance a textbook belt-friction example such as Hibbeler's Statics (friction on flat belts) or Beer & Johnston's belt-friction problems, or a measured capstan ratio from an experimental paper.",
+     "severity": "major"
+    },
+    {
+     "issue": "Both limits sit in the same regime: μθ → 0, with μθ = 1e-5 in one and 6e-6 in the other. At these values the 'zero friction' limit (ratio = 1) is just the first-order limit taken one order further, so it adds almost no independent check. A more useful second check would be in a different regime, for example the additive rule over a split wrap, ratio(θ1+θ2) = ratio(θ1)·ratio(θ2), or a large-μθ check against a tabulated value.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The scope statement leaves out the standard conditions for exp(μθ) to hold: a perfectly flexible, massless or slow-moving rope with no bending stiffness, Coulomb friction, and no centrifugal tension. Shigley's flat-belt relation is actually (F1 − mrω²)/(F2 − mrω²) = exp(fφ), which reduces to exp(μθ) only at negligible speed. V-belts use μ/sin(β/2) in place of μ. Citing Shigley's 'in use' entry as plain exp(μθ) should be qualified as the zero-speed case.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The history and bibliography look inaccurate. The relation is usually credited to Euler (c. 1762, Mémoires de l'Académie de Berlin) and Eytelwein, and is called the Euler–Eytelwein formula. Eytelwein's 1808 book is usually given as 'Handbuch der Statik fester Körper'; the title 'Handbuch der Mechanik fester Körper und des Maschinenbaues' does not appear to be the real one. The lineage should credit Euler and give Eytelwein's title correctly.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The Shigley and Machinery's Handbook citations name only a 'section'. They should give the edition and the section or page numbers.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Euler–Eytelwein capstan equation: T_load/T_hold = exp(μθ) at impending slip, with μ the Coulomb friction coefficient and θ the wrap angle in radians. Valid for a flexible, inextensible rope with no bending stiffness and negligible centrifugal effects. See Hibbeler, Engineering Mechanics: Statics, §8.5 (Frictional forces on flat belts); Beer & Johnston, Vector Mechanics for Engineers: Statics, §8.10 (Belt friction); Budynas & Nisbett, Shigley's Mechanical Engineering Design, ch. 17 (flat belts, with the centrifugal term)."
+  },
+  "author": "codex-cli (gpt-6-luna)",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

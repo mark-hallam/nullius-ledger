@@ -1,0 +1,256 @@
+{
+ "id": "levich-rotating-disk-current",
+ "title": "Levich limiting current at a rotating disk electrode (large-Schmidt-number limit)",
+ "computes": "the mass-transport-limited current density at a uniformly accessible rotating disk electrode, in the large-Schmidt-number (Levich) limit. It is the convective-diffusion integral over the diffusion layer with the wall-quadratic von Karman axial velocity H(zeta) = -a*zeta**2, from rotation rate, kinematic viscosity, diffusivity and bulk concentration. Scope: this is the leading term of the asymptotic expansion in Sc**(-1/3), where Sc = nu/D. It is not the finite-Schmidt-number current. At finite Sc the true limiting current is lower by roughly the Newman factor (1 + 0.2980*Sc**(-1/3) + 0.14514*Sc**(-2/3)). Over the input ranges here (Sc from 125 to 25000), that factor runs from about 1.065 down to about 1.010, so the target overestimates the real current by about 1% to 7%. A finite-Sc definition would need the full von Karman velocity profile, a nonlinear boundary-value ODE (ordinary differential equation) solution that nullius.exactlang cannot express (to trace).",
+ "fields": [
+  "electrochemistry",
+  "transport",
+  "fluids"
+ ],
+ "plain": "How much current a spinning disk electrode draws when it uses up the reacting species as fast as the stirred liquid can bring it, in the usual textbook limit where the species diffuses much more slowly than momentum.",
+ "target": {
+  "name": "i_L",
+  "unit": "A/m**2",
+  "meaning": "limiting (mass-transport-limited) current density, leading order in the large-Schmidt-number limit (the Levich law)"
+ },
+ "inputs": [
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "number of electrons transferred per molecule",
+   "range": [
+    1,
+    4
+   ]
+  },
+  {
+   "name": "c",
+   "unit": "mol/m**3",
+   "meaning": "bulk concentration of the reacting species",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "diffusion coefficient of the reacting species",
+   "range": [
+    2e-10,
+    4e-09
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "nu",
+   "unit": "m**2/s",
+   "meaning": "kinematic viscosity of the solution",
+   "range": [
+    5e-07,
+    5e-06
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "omega",
+   "unit": "1/s",
+   "meaning": "angular rotation rate of the disk (rad/s)",
+   "range": [
+    10,
+    1000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "F"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "n*F*c*D/(sqrt(nu/omega)*integral(exp(-0.510232618867*(nu/D)*t**3/3), t, 0, oo))"
+ },
+ "limits": [
+  {
+   "name": "Newman finite-Schmidt-number result at the largest Sc in range (independent check; the leading-order target should exceed it by about 1.0%)",
+   "at": {
+    "n": 1,
+    "c": 1,
+    "D": 2e-10,
+    "nu": 5e-06,
+    "omega": 100
+   },
+   "form": "0.62048*n*F*c*D**(2/3)*omega**(1/2)*nu**(-1/6)/(1 + 0.2980*(nu/D)**(-1/3) + 0.14514*(nu/D)**(-2/3))",
+   "tolerance": 0.012
+  },
+  {
+   "name": "closed form of the wall-quadratic integral",
+   "at": {
+    "n": 2,
+    "c": 10,
+    "D": 1e-09,
+    "nu": 1e-06,
+    "omega": 400
+   },
+   "form": "n*F*c*D**(2/3)*omega**(1/2)*nu**(-1/6)/(gamma(4/3)*(3/0.510232618867)**(1/3))",
+   "tolerance": 1e-08
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "n": 1,
+    "c": 1,
+    "D": 1e-09,
+    "nu": 1e-06,
+    "omega": 100
+   },
+   "value": 5.9821,
+   "tolerance": 0.002,
+   "source": "Not an independent measurement or tabulated value. It is computed from the textbook Levich equation with the rounded coefficient 0.620, i_L = 0.620 n F D^(2/3) omega^(1/2) nu^(-1/6) c (A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley, 2001, section 9.3; equation number to trace), as 0.620*F*1e-4 A/m^2 at these inputs. It checks only that the spec agrees with the textbook coefficient to its stated three figures. An independently published worked example or measured value is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Levich equation",
+   "expression": "0.620*n*F*c*D**(Rational(2,3))*omega**(Rational(1,2))*nu**(Rational(-1,6))",
+   "source": "V. G. Levich, Physicochemical Hydrodynamics, Prentice-Hall, 1962; Bard and Faulkner, Electrochemical Methods, 2nd ed., 2001"
+  },
+  {
+   "name": "Newman finite-Schmidt-number correction",
+   "expression": "0.62048*n*F*c*D**(Rational(2,3))*omega**(Rational(1,2))*nu**(Rational(-1,6))/(1 + 0.2980*(nu/D)**(Rational(-1,3)) + 0.14514*(nu/D)**(Rational(-2,3)))",
+   "source": "J. Newman, J. Phys. Chem. 70, 1327 (1966); coefficients as quoted in Bard and Faulkner, 2nd ed., section 9.3 (the exact digits, and whether 0.62048 is a fitted leading coefficient of this rational form, are to trace against the original)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "flow field",
+   "what": "von Karman similarity solution for the flow over an infinite rotating disk",
+   "source": "T. von Karman, Z. Angew. Math. Mech. 1, 233 (1921)"
+  },
+  {
+   "stage": "near-wall velocity",
+   "what": "numerical solution giving the wall coefficient a = 0.510 of the axial velocity H = -a*zeta**2 + ...",
+   "source": "W. G. Cochran, Proc. Camb. Phil. Soc. 30, 365 (1934)"
+  },
+  {
+   "stage": "large-Sc derivation",
+   "what": "convective-diffusion integral for a uniformly accessible disk with the wall-quadratic velocity, which gives the 0.620 coefficient",
+   "source": "V. G. Levich, Acta Physicochim. URSS 17, 257 (1942); Physicochemical Hydrodynamics, 1962"
+  },
+  {
+   "stage": "finite Schmidt number",
+   "what": "asymptotic series in Sc^(-1/3) from higher terms of the von Karman velocity profile; this spec does not include it",
+   "source": "J. Newman, J. Phys. Chem. 70, 1327 (1966)"
+  }
+ ],
+ "links": [
+  {
+   "to": "randles-sevcik-peak-current",
+   "type": "same structure",
+   "note": "both give a diffusion-limited current proportional to n F c D^p; Randles-Sevcik covers a stationary electrode under a potential sweep, Levich covers steady forced convection"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "related",
+   "note": "not an input identity here, because D is given directly. For a dilute, ideal solution of a charged species, the Nernst-Einstein form relates D to electrical mobility u as D = u k_B T/(|z| e), where u is drift speed per unit field. It does not hold in concentrated or non-ideal electrolytes, and the form changes with the mobility convention (per unit force versus per unit field)."
+  },
+  {
+   "to": "nernst-electrode-potential",
+   "type": "same field",
+   "note": "the limiting current is reached once the electrode potential drives the surface concentration to zero"
+  },
+  {
+   "to": "von-karman-rotating-disk-flow",
+   "type": "built on",
+   "note": "the velocity field whose wall coefficient a = 0.510232618867 sets the leading coefficient 1/(Gamma(4/3)*(3/a)^(1/3)) = 0.620451"
+  }
+ ],
+ "sources": [
+  "V. G. Levich, Physicochemical Hydrodynamics, Prentice-Hall, Englewood Cliffs, 1962",
+  "J. Newman, J. Phys. Chem. 70, 1327 (1966)",
+  "W. G. Cochran, Proc. Camb. Phil. Soc. 30, 365 (1934)",
+  "T. von Karman, Z. Angew. Math. Mech. 1, 233 (1921)",
+  "A. J. Bard and L. R. Faulkner, Electrochemical Methods: Fundamentals and Applications, 2nd ed., Wiley, 2001"
+ ],
+ "_rebuttal": "Issue 1 (major) is accepted, but fixed by narrowing the claim rather than by changing the expression. The spec no longer presents the wall-quadratic integral as the finite-Sc current. The title, computes and target now define the target as the leading-order large-Sc (Levich) law, and state the 1% to 7% overestimate across the input ranges. Issue 2 is accepted: the duplicate limit is replaced by an independent check against Newman's finite-Sc formula, with a tolerance sized to the expected 1.0% gap at Sc = 25000. One part is kept: the spec still uses 0.62045 rather than 0.62048. With a = 0.510232618867, 1/(Gamma(4/3)*(3/a)^(1/3)) evaluates to 0.620451, so 0.62045 is what the stated wall coefficient gives exactly. The 0.62048 quoted with Newman's rational correction may be a leading coefficient fitted together with that form, or it may come from a slightly different value of a; that is to trace against the original paper, and the in_use entry says so. The 3e-5 relative difference is far inside every tolerance here. Issue 3 is accepted: the known value is now labelled honestly as a consistency check against the textbook coefficient, not independent validation, and an independent published value is marked to trace. Issue 4 is accepted: the Einstein link is now 'related', not 'uses', and states its dilute, ideal and mobility-convention assumptions.",
+ "_checked": {
+  "checks": {
+   "id": "levich-rotating-disk-current",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: Newman finite-Schmidt-number result at the largest Sc in range (independent check; the leading-order target should exceed it by about 1.0%)",
+     "passed": true,
+     "note": "form vs exact 1.02e-02 (allowed 0.012)"
+    },
+    {
+     "check": "limit: closed form of the wall-quadratic integral",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-08)"
+    },
+    {
+     "check": "published value (Not an independent measurement or tabulated value. It is computed from the textbook Levich equation with the rounded coefficient 0.620, i_L = 0.620 n F D^(2/3) omega^(1/2) nu^(-1/6) c (A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley, 2001, section 9.3; equation number to trace), as 0.620*F*1e-4 A/m^2 at these inputs. It checks only that the spec agrees with the textbook coefficient to its stated three figures. An independently published worked example or measured value is to trace.)",
+     "passed": true,
+     "note": "exact 5.986442146 vs published 5.9821 (7.3e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only published value is not an outside tabulated or measured result. It is the same Levich law evaluated with the rounded textbook prefactor 0.620 (0.620*F*1e-4 = 5.9821 at the stated point). The wall-quadratic integral with a = F'(0) = 0.510232618867 is the leading large-Sc law and equals n*F*c*D**(2/3)*omega**(1/2)*nu**(-1/6)/(gamma(4/3)*(3/a)**(1/3)) with that prefactor equal to 0.620451, about 0.073% higher; tolerance 0.002 only rechecks the three-figure coefficient. Finite-Sc Newman values must not replace it: this definition is the Sc^(-1/3) leading term, and the true current is lower by the factor (1 + 0.2980*Sc**(-1/3) + 0.14514*Sc**(-2/3)).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Levich (large-Sc) limiting current density i_L = n F c D^{2/3} ω^{1/2} ν^{-1/6} / (Γ(4/3) (3/a)^{1/3}), a = F'(0) = 0.510232618867 so the prefactor is 0.620451 (0.620 to three figures). Equivalent integral: i_L = n F c D / (sqrt(ν/ω) ∫_0^∞ exp(-a (ν/D) t^3/3) dt) with t = z sqrt(ω/ν) and H = -a t^2. V. G. Levich, Physicochemical Hydrodynamics (Prentice-Hall, 1962); Cochran, Proc. Camb. Phil. Soc. 30, 365 (1934); Newman finite-Sc form 0.62048 n F c D^{2/3} ω^{1/2} ν^{-1/6} / (1 + 0.2980 Sc^{-1/3} + 0.14514 Sc^{-2/3}), J. Phys. Chem. 70, 1327 (1966); Bard and Faulkner, Electrochemical Methods, 2nd ed., §9.3."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: Expecting ',' delimiter: line 1 column 1190 (char 1189)",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

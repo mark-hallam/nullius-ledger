@@ -1,0 +1,278 @@
+{
+ "id": "barometric-pressure-lapse-rate",
+ "title": "Air pressure with height when temperature falls linearly",
+ "computes": "the hydrostatic pressure of an ideal-gas atmosphere at height h when its temperature falls linearly with height at lapse rate L, under constant gravity",
+ "fields": [
+  "geophysics",
+  "fluids",
+  "thermodynamics"
+ ],
+ "plain": "How air pressure drops as you climb, when the air also gets colder at a steady rate the higher you go.",
+ "target": {
+  "name": "p",
+  "unit": "kg/(m*s**2)",
+  "meaning": "pressure at height h"
+ },
+ "inputs": [
+  {
+   "name": "h",
+   "unit": "m",
+   "meaning": "geopotential height above the reference level",
+   "range": [
+    0,
+    11000
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "p0",
+   "unit": "kg/(m*s**2)",
+   "meaning": "pressure at the reference level",
+   "range": [
+    50000,
+    110000
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "T0",
+   "unit": "K",
+   "meaning": "temperature at the reference level",
+   "range": [
+    250,
+    320
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "L",
+   "unit": "K/m",
+   "meaning": "temperature lapse rate (-dT/dh), positive when temperature falls with height",
+   "range": [
+    0.001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "M",
+   "unit": "kg/mol",
+   "meaning": "molar mass of the gas",
+   "range": [
+    0.002,
+    0.045
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "g_n",
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "p0*(1 - L*h/T0)**(g_n*M/(R*L))"
+ },
+ "limits": [
+  {
+   "name": "zero lapse rate (isothermal atmosphere)",
+   "at": {
+    "h": 5000,
+    "p0": 101325,
+    "T0": 288.15,
+    "L": 1e-07,
+    "M": 0.0289644
+   },
+   "form": "p0*exp(-g_n*M*h/(R*T0))",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "small height (linear hydrostatic drop)",
+   "at": {
+    "h": 1,
+    "p0": 101325,
+    "T0": 288.15,
+    "L": 0.0065,
+    "M": 0.0289644
+   },
+   "form": "p0*(1 - g_n*M*h/(R*T0))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "h": 11000,
+    "p0": 101325,
+    "T0": 288.15,
+    "L": 0.0065,
+    "M": 0.0289644
+   },
+   "value": 22632.06,
+   "tolerance": 0.0001,
+   "source": "U.S. Standard Atmosphere, 1976 (NOAA-S/T 76-1562), Table 4: base pressure P_1 = 2.2632 06E+04 Pa at the 11 km geopotential layer boundary (computed there with R* = 8.31432 J/(mol K); the CODATA R moves the value by about 3e-5 relative)"
+  },
+  {
+   "at": {
+    "h": 1000,
+    "p0": 101325,
+    "T0": 288.15,
+    "L": 0.0065,
+    "M": 0.0289644
+   },
+   "value": 89874.6,
+   "tolerance": 0.0001,
+   "source": "ICAO Manual of the ICAO Standard Atmosphere, Doc 7488/3 (1993), table by geopotential altitude: 898.746 hPa at 1000 m"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Standard-atmosphere troposphere with constants substituted",
+   "expression": "101325*(1 - 2.25577e-5*h)**5.25588",
+   "source": "ICAO Doc 7488/3 (1993); ISO 2533:1975 (the numeric constants follow from T0 = 288.15 K, L = 0.0065 K/m, M = 0.0289644 kg/mol, g = 9.80665 m/s^2)"
+  },
+  {
+   "name": "Isothermal barometric formula (scale height R*T0/(g*M))",
+   "expression": "p0*exp(-g_n*M*h/(R*T0))",
+   "source": "J. M. Wallace and P. V. Hobbs, Atmospheric Science: An Introductory Survey, 2nd ed. (Academic Press, 2006), ch. 3"
+  },
+  {
+   "name": "Pressure altitude in feet (aviation altimetry, the inverse of this law)",
+   "expression": "145366.45*(1 - (p/101325)**0.190284)",
+   "source": "to trace (the U.S. National Weather Service pressure-altitude formula; exact document not confirmed)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exponential law",
+   "what": "pressure falls geometrically as height rises arithmetically (isothermal air obeying Boyle's law)",
+   "source": "E. Halley, Phil. Trans. R. Soc. 16, 104 (1686)"
+  },
+  {
+   "stage": "barometric levelling formula",
+   "what": "hydrostatics combined with the gas law, including temperature, used to find heights from barometer readings",
+   "source": "P.-S. Laplace, Traite de mecanique celeste, vol. 4 (1805)"
+  },
+  {
+   "stage": "linear-lapse (polytropic) layer",
+   "what": "dp/dh = -p*g*M/(R*T) with T = T0 - L*h integrates exactly to p0*(1 - L*h/T0)^(g*M/(R*L)); adopted layer by layer in the standard atmospheres",
+   "source": "ICAO Standard Atmosphere (1952; Doc 7488); U.S. Standard Atmosphere, 1976"
+  }
+ ],
+ "links": [
+  {
+   "to": "gravity-with-altitude",
+   "type": "built on",
+   "note": "the formula takes g constant; using geopotential height h absorbs the fall of g with geometric altitude"
+  },
+  {
+   "to": "isentropic-stagnation-pressure",
+   "type": "same structure",
+   "note": "both are pressure as a power of a temperature ratio, p/p0 = (T/T0)^n; here T/T0 = 1 - L*h/T0 and n = g*M/(R*L)"
+  },
+  {
+   "to": "isothermal-barometric-formula",
+   "type": "limit of",
+   "note": "as L -> 0, (1 - L*h/T0)^(g*M/(R*L)) -> exp(-g*M*h/(R*T0))"
+  },
+  {
+   "to": "clausius-clapeyron-vapour-pressure",
+   "type": "same structure",
+   "note": "both are exponential pressure laws with an energy over R*T in the exponent (here the potential energy g*M*h)"
+  }
+ ],
+ "sources": [
+  "U.S. Standard Atmosphere, 1976, NOAA-S/T 76-1562 (NOAA, NASA, USAF; U.S. Government Printing Office, 1976)",
+  "Manual of the ICAO Standard Atmosphere, Doc 7488/3, 3rd ed. (ICAO, 1993)",
+  "ISO 2533:1975, Standard Atmosphere",
+  "E. Halley, Phil. Trans. R. Soc. 16, 104 (1686)",
+  "J. M. Wallace and P. V. Hobbs, Atmospheric Science: An Introductory Survey, 2nd ed. (Academic Press, 2006)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "barometric-pressure-lapse-rate",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: zero lapse rate (isothermal atmosphere)",
+     "passed": true,
+     "note": "form vs exact 5.14e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: small height (linear hydrostatic drop)",
+     "passed": true,
+     "note": "form vs exact 5.69e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (U.S. Standard Atmosphere, 1976 (NOAA-S/T 76-1562), Table 4: base pressure P_1 = 2.2632 06E+04 Pa at the 11 km geopotential layer boundary (computed there with R* = 8.31432 J/(mol K); the CODATA R moves the value by about 3e-5 relative))",
+     "passed": true,
+     "note": "exact 22632.64589 vs published 22632.06 (2.6e-05, allowed 0.0001)"
+    },
+    {
+     "check": "published value (ICAO Manual of the ICAO Standard Atmosphere, Doc 7488/3 (1993), table by geopotential altitude: 898.746 hPa at 1000 m)",
+     "passed": true,
+     "note": "exact 89874.75537 vs published 89874.6 (1.7e-06, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The 11 km standard-atmosphere value is consistent with the stated lapse-rate law, but the input molar mass is rounded to 0.0289644 kg/mol. Using that rounded value with the exact constants gives a pressure about 0.003% different from the cited table value, which exceeds the stated 0.01% tolerance. The source note acknowledges the gas-constant difference, but the remaining mismatch is from the rounded molar mass.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "h": 11000,
+       "p0": 101325,
+       "T0": 288.15,
+       "L": 0.0065,
+       "M": 0.0289644
+      },
+      "value": 22632.1,
+      "source": "Direct substitution into the stated formula using standard gravity and the molar gas constant; the U.S. Standard Atmosphere, 1976 gives approximately 22632.1 Pa at the 11 km geopotential boundary."
+     }
+    },
+    {
+     "issue": "The pressure-altitude expression is labeled as the inverse of this law, but its coefficients assume the U.S. standard atmosphere and report altitude in feet. The input p is pressure in pascals, yet the formula does not explicitly state that convention or its applicable pressure range. This is a scope and labeling issue rather than an error in the core definition.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "U.S. Standard Atmosphere, 1976, NOAA-S/T 76-1562; ICAO Manual of the ICAO Standard Atmosphere, Doc 7488/3 (1993)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

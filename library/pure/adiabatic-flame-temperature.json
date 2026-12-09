@@ -1,0 +1,400 @@
+{
+ "id": "adiabatic-flame-temperature",
+ "exact_definition": {
+  "format": "nullius-formula/1",
+  "kind": "exact definition",
+  "symbols": {
+   "T0": {
+    "unit": "K",
+    "meaning": "initial (reactant) temperature",
+    "range": [
+     250,
+     400
+    ]
+   },
+   "q": {
+    "unit": "m**2/s**2",
+    "meaning": "heat released per unit mass of mixture (J/kg)",
+    "range": [
+     500000.0,
+     3000000.0
+    ]
+   },
+   "a": {
+    "unit": "m**2/(s**2*K)",
+    "meaning": "constant term of the products' specific heat, cp(T) = a + b*T (J/(kg K))",
+    "range": [
+     900,
+     1500
+    ]
+   },
+   "b": {
+    "unit": "m**2/(s**2*K**2)",
+    "meaning": "linear temperature coefficient of the products' specific heat (J/(kg K^2))",
+    "range": [
+     0,
+     0.4
+    ]
+   }
+  },
+  "constants": [],
+  "functions": {
+   "integral": "integral(f, t, a, b): the integral of f over t from a to b",
+   "root": "root(f, x, x0): the root x of f = 0 nearest x0, found by Newton's method from x0"
+  },
+  "definition": {
+   "op": "*",
+   "args": [
+    {
+     "sym": "T0"
+    },
+    {
+     "fn": "root",
+     "var": "_b1",
+     "args": [
+      {
+       "op": "*",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": "-1"
+            },
+            {
+             "sym": "q"
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "sym": "T0"
+            },
+            {
+             "fn": "integral",
+             "var": "_b2",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "sym": "a"
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "sym": "T0"
+                  },
+                  {
+                   "sym": "_b2"
+                  },
+                  {
+                   "sym": "b"
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "num": "1"
+              },
+              {
+               "sym": "_b1"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "^",
+         "args": [
+          {
+           "sym": "q"
+          },
+          {
+           "num": "-1"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "op": "+",
+       "args": [
+        {
+         "num": "1"
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "sym": "q"
+          },
+          {
+           "op": "^",
+           "args": [
+            {
+             "sym": "T0"
+            },
+            {
+             "num": "-1"
+            }
+           ]
+          },
+          {
+           "op": "^",
+           "args": [
+            {
+             "sym": "a"
+            },
+            {
+             "num": "-1"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "fingerprint": "nff1:42ebc52848703b23dcff41951d0b936428e41e1a76013a24718c561787804e69",
+  "text": {
+   "target": "T0*root((T0*integral(a + T0*_b2*b, _b2, 1, _b1) - q)/q, _b1, 1 + q/(T0*a))"
+  },
+  "latex": {
+   "target": "\\mathrm{T0} \\operatorname{root}_{u_{1} \\approx 1 + \\frac{q}{\\mathrm{T0} a}}\\left[\\frac{\\left(\\mathrm{T0} \\int_{1}^{u_{1}} a + \\mathrm{T0} u_{2} b \\, du_{2} - q\\right)}{q} = 0\\right]"
+  },
+  "mathml": {
+   "target": "<math display=\"block\"><mrow><msub><mi>T</mi><mi>ad</mi></msub><mo>=</mo><mrow><mi>T0</mi><mo>&#x2062;</mo><mrow><mi mathvariant=\"normal\">root</mi><mrow><mo>(</mo><mrow><mfrac><mrow><mrow><mo>(</mo><mrow><mrow><mi>T0</mi><mo>&#x2062;</mo><mrow><msubsup><mo>&#x222B;</mo><mn>1</mn><msub><mi>u</mi><mn>1</mn></msub></msubsup><mrow><mi>a</mi><mo>+</mo><mrow><mi>T0</mi><mo>&#x2062;</mo><msub><mi>u</mi><mn>2</mn></msub><mo>&#x2062;</mo><mi>b</mi></mrow></mrow><mo>d</mo><msub><mi>u</mi><mn>2</mn></msub></mrow></mrow><mo>&#x2212;</mo><mi>q</mi></mrow><mo>)</mo></mrow></mrow><mrow><mi>q</mi></mrow></mfrac><mo>,</mo><msub><mi>u</mi><mn>1</mn></msub><mo>,</mo><mrow><mn>1</mn><mo>+</mo><mfrac><mrow><mi>q</mi></mrow><mrow><mi>T0</mi><mo>&#x2062;</mo><mi>a</mi></mrow></mfrac></mrow></mrow><mo>)</mo></mrow></mrow></mrow></mrow></math>"
+  },
+  "python": {
+   "target": "def f(T0, a, b, q):\n    return (T0 * mp.findroot(lambda _b1: (((mp.mpf(-1) * q) + (T0 * mp.quad(lambda _b2: (a + (T0 * _b2 * b)), [mp.mpf(1), _b1]))) * mp.power(q, mp.mpf(-1))), (mp.mpf(1) + (q * mp.power(T0, mp.mpf(-1)) * mp.power(a, mp.mpf(-1))))))\n"
+  },
+  "test_values": [
+   {
+    "at": {
+     "T0": "250.0",
+     "q": "500000.0",
+     "a": "900.0",
+     "b": "0.0"
+    },
+    "value": "805.555555555555555555555555556"
+   },
+   {
+    "at": {
+     "T0": "257.89473684210526",
+     "q": "908560.2964160698",
+     "a": "1100.0",
+     "b": "0.13333333333333333"
+    },
+    "value": "1024.30198448522826779274916822"
+   },
+   {
+    "at": {
+     "T0": "265.7894736842105",
+     "q": "1650963.6244473136",
+     "a": "1300.0",
+     "b": "0.26666666666666666"
+    },
+    "value": "1354.76272390026378419031420745"
+   },
+   {
+    "at": {
+     "T0": "273.6842105263158",
+     "q": "3000000.0",
+     "a": "1500.0",
+     "b": "0.4"
+    },
+    "value": "1834.80390220093411906931954314"
+   },
+   {
+    "at": {
+     "T0": "281.57894736842104",
+     "q": "500000.0",
+     "a": "900.0",
+     "b": "0.0"
+    },
+    "value": "837.13450292397659622009895328"
+   },
+   {
+    "at": {
+     "T0": "289.4736842105263",
+     "q": "908560.2964160698",
+     "a": "1100.0",
+     "b": "0.13333333333333333"
+    },
+    "value": "1053.27981141947311153343888713"
+   },
+   {
+    "at": {
+     "T0": "297.36842105263156",
+     "q": "1650963.6244473136",
+     "a": "1300.0",
+     "b": "0.26666666666666666"
+    },
+    "value": "1380.84704628057102379937695483"
+   },
+   {
+    "at": {
+     "T0": "305.2631578947368",
+     "q": "3000000.0",
+     "a": "1500.0",
+     "b": "0.4"
+    },
+    "value": "1857.59835221624918006633836512"
+   },
+   {
+    "at": {
+     "T0": "313.1578947368421",
+     "q": "500000.0",
+     "a": "900.0",
+     "b": "0.0"
+    },
+    "value": "868.713450292397636884642351005"
+   },
+   {
+    "at": {
+     "T0": "321.0526315789474",
+     "q": "908560.2964160698",
+     "a": "1100.0",
+     "b": "0.13333333333333333"
+    },
+    "value": "1082.2745169405216719495985813"
+   },
+   {
+    "at": {
+     "T0": "328.9473684210526",
+     "q": "1650963.6244473136",
+     "a": "1300.0",
+     "b": "0.26666666666666666"
+    },
+    "value": "1406.98180486470771098828951029"
+   },
+   {
+    "at": {
+     "T0": "336.8421052631579",
+     "q": "3000000.0",
+     "a": "1500.0",
+     "b": "0.4"
+    },
+    "value": "1880.47763456634294796006435758"
+   },
+   {
+    "at": {
+     "T0": "344.7368421052631",
+     "q": "500000.0",
+     "a": "900.0",
+     "b": "0.0"
+    },
+    "value": "900.292397660818677549185748729"
+   },
+   {
+    "at": {
+     "T0": "352.63157894736844",
+     "q": "908560.2964160698",
+     "a": "1100.0",
+     "b": "0.13333333333333333"
+    },
+    "value": "1111.28594421426383009797282806"
+   },
+   {
+    "at": {
+     "T0": "360.5263157894737",
+     "q": "1650963.6244473136",
+     "a": "1300.0",
+     "b": "0.26666666666666666"
+    },
+    "value": "1433.16637278052075386199352016"
+   },
+   {
+    "at": {
+     "T0": "368.42105263157896",
+     "q": "3000000.0",
+     "a": "1500.0",
+     "b": "0.4"
+    },
+    "value": "1903.440719310586586869831184"
+   },
+   {
+    "at": {
+     "T0": "376.3157894736842",
+     "q": "500000.0",
+     "a": "900.0",
+     "b": "0.0"
+    },
+    "value": "931.871345029239775057148007262"
+   },
+   {
+    "at": {
+     "T0": "384.2105263157895",
+     "q": "908560.2964160698",
+     "a": "1100.0",
+     "b": "0.13333333333333333"
+    },
+    "value": "1140.31393825485634864460314365"
+   },
+   {
+    "at": {
+     "T0": "392.10526315789474",
+     "q": "1650963.6244473136",
+     "a": "1300.0",
+     "b": "0.26666666666666666"
+    },
+    "value": "1459.4001323361668142640888013"
+   },
+   {
+    "at": {
+     "T0": "400.0",
+     "q": "3000000.0",
+     "a": "1500.0",
+     "b": "0.4"
+    },
+    "value": "1926.48658943188201053582360964"
+   }
+  ],
+  "checks": [
+   {
+    "check": "text form parses back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "LaTeX form reads back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "MathML form reads back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "canonical vs as written: agree at every test point to 1e-40",
+    "passed": true,
+    "largest_difference": 0.0
+   },
+   {
+    "check": "python vs tree: agree at every test point to 1e-40",
+    "passed": true,
+    "largest_difference": 0.0
+   }
+  ],
+  "target": {
+   "name": "T_ad",
+   "unit": "K",
+   "meaning": "adiabatic flame temperature",
+   "role": "target"
+  },
+  "constant_values": {}
+ },
+ "formulas_on_record": [],
+ "all_checks_passed": true
+}

@@ -1,0 +1,284 @@
+{
+ "id": "gaussian-fiber-coupling-efficiency",
+ "title": "Power coupled between two misaligned Gaussian beams",
+ "computes": "the fraction of power transferred from one fundamental Gaussian mode into another, from the normalised overlap integral |∫E1 E2* dA|^2 / (∫|E1|^2 dA ∫|E2|^2 dA). Both beams have their waists in the same plane (flat wavefronts there). The beams have waist radii w1 and w2, a lateral offset d and a tilt theta in the same plane as the offset. The tilt enters as a linear transverse phase (2*pi/lam)*sin(theta)*x, where lam is the wavelength in the medium.",
+ "fields": [
+  "optics",
+  "electromagnetism"
+ ],
+ "plain": "How much light gets from one beam or fibre into another when the spot sizes differ and the beams are shifted sideways or tilted.",
+ "target": {
+  "name": "eta",
+  "unit": "1",
+  "meaning": "power coupling efficiency (fraction of power coupled, 0 to 1)"
+ },
+ "inputs": [
+  {
+   "name": "w1",
+   "unit": "m",
+   "meaning": "1/e^2 intensity waist radius of the first beam (mode-field radius of the first fibre)",
+   "range": [
+    1e-06,
+    2e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "w2",
+   "unit": "m",
+   "meaning": "1/e^2 intensity waist radius of the second beam (mode-field radius of the second fibre)",
+   "range": [
+    1e-06,
+    2e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "lateral offset between the two beam axes at the common waist plane",
+   "range": [
+    0,
+    2e-05
+   ]
+  },
+  {
+   "name": "theta",
+   "unit": "1",
+   "meaning": "tilt angle between the two beam axes, in radians, in the plane of the offset",
+   "range": [
+    0,
+    0.1
+   ]
+  },
+  {
+   "name": "lam",
+   "unit": "m",
+   "meaning": "wavelength in the medium between the beams (vacuum wavelength divided by refractive index)",
+   "range": [
+    3e-07,
+    2e-06
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(2*w1*w2/(w1**2 + w2**2))**2*exp(-2*d**2/(w1**2 + w2**2))*exp(-2*pi**2*sin(theta)**2*w1**2*w2**2/(lam**2*(w1**2 + w2**2)))"
+ },
+ "limits": [
+  {
+   "name": "small misalignment, equal waists",
+   "at": {
+    "w1": 1e-05,
+    "w2": 1e-05,
+    "d": 1e-07,
+    "theta": 1e-05,
+    "lam": 1.55e-06
+   },
+   "form": "1 - d**2/w1**2 - (pi*w1*theta/lam)**2",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "large waist mismatch, aligned",
+   "at": {
+    "w1": 1e-06,
+    "w2": 2e-05,
+    "d": 0,
+    "theta": 0,
+    "lam": 1.55e-06
+   },
+   "form": "4*w1**2/w2**2",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "w1": 5e-06,
+    "w2": 5e-06,
+    "d": 5e-06,
+    "theta": 0,
+    "lam": 1.55e-06
+   },
+   "value": 0.3678794412,
+   "tolerance": 1e-08,
+   "source": "Marcuse, Bell Syst. Tech. J. 56, 703 (1977): the transverse-offset transmission for equal Gaussian spot sizes is T = exp(-d^2/w^2), which gives exp(-1) at d = w. This is evaluated from the paper's closed form. A tabulated value is still to trace."
+  },
+  {
+   "at": {
+    "w1": 5e-06,
+    "w2": 1e-05,
+    "d": 0,
+    "theta": 0,
+    "lam": 1.55e-06
+   },
+   "value": 0.64,
+   "tolerance": 1e-08,
+   "source": "Marcuse, Bell Syst. Tech. J. 56, 703 (1977): the spot-size mismatch transmission is T = (2*w1*w2/(w1^2 + w2^2))^2, which gives 0.64 (about 1.94 dB) for a 2:1 waist ratio. This is evaluated from the paper's closed form. A tabulated value is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Marcuse splice-loss formulas, offset only",
+   "expression": "exp(-d**2/w1**2)",
+   "source": "D. Marcuse, Bell Syst. Tech. J. 56, 703 (1977)"
+  },
+  {
+   "name": "Marcuse splice-loss formulas, tilt only (equal spot sizes; n*theta written as theta in the medium)",
+   "expression": "exp(-(pi*w1*theta/lam)**2)",
+   "source": "D. Marcuse, Bell Syst. Tech. J. 56, 703 (1977)"
+  },
+  {
+   "name": "small-misalignment loss in decibels (quadratic approximation)",
+   "expression": "4.343*(d**2/w1**2 + (pi*w1*theta/lam)**2)",
+   "source": "to trace (common fibre-optics handbook approximation, the first-order expansion of the Marcuse forms)"
+  },
+  {
+   "name": "general mismatch with axial separation of the waists (complex beam parameters)",
+   "expression": "(closed form with longitudinal offset, Joyce and DeLoach)",
+   "source": "W. B. Joyce and B. C. DeLoach, Appl. Opt. 23, 4187 (1984); exact equation to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "coupling between Gaussian modes as the normalised overlap integral of their fields, evaluated in closed form because the integrand is Gaussian",
+   "source": "H. Kogelnik, 'Coupling and conversion coefficients for optical modes', Proc. Symp. Quasi-Optics, Polytechnic Press, Brooklyn (1964)"
+  },
+  {
+   "stage": "application to single-mode fibre splices",
+   "what": "the fibre mode approximated by a Gaussian; separate transmission factors for offset, tilt and spot-size mismatch",
+   "source": "D. Marcuse, Bell Syst. Tech. J. 56, 703 (1977)"
+  },
+  {
+   "stage": "generalisation",
+   "what": "combined offset, tilt, waist mismatch and axial separation of the waists",
+   "source": "W. B. Joyce and B. C. DeLoach, Appl. Opt. 23, 4187 (1984)"
+  }
+ ],
+ "links": [
+  {
+   "to": "dielectric-slab-waveguide-modes",
+   "type": "uses",
+   "note": "the waist radius w is the mode-field radius of the guided mode, which a Gaussian approximates"
+  },
+  {
+   "to": "sellmeier-refractive-index",
+   "type": "uses",
+   "note": "lam is the vacuum wavelength divided by the refractive index of the gap medium"
+  },
+  {
+   "to": "airy-disk-encircled-energy",
+   "type": "same structure",
+   "note": "both give the fraction of optical power captured by an aperture or a mode"
+  },
+  {
+   "to": "gaussian-overlap-integral",
+   "type": "built on",
+   "note": "integral of exp(-a*x^2 + b*x) over the real line, equal to sqrt(pi/a)*exp(b^2/(4*a)); the factors for the two transverse directions multiply"
+  }
+ ],
+ "sources": [
+  "H. Kogelnik, Proc. Symp. Quasi-Optics, Polytechnic Press, Brooklyn (1964)",
+  "D. Marcuse, 'Loss analysis of single-mode fiber splices', Bell Syst. Tech. J. 56, 703 (1977)",
+  "W. B. Joyce and B. C. DeLoach, 'Alignment of Gaussian beams', Appl. Opt. 23, 4187 (1984)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "gaussian-fiber-coupling-efficiency",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: small misalignment, equal waists",
+     "passed": true,
+     "note": "form vs exact 5.00e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: large waist mismatch, aligned",
+     "passed": true,
+     "note": "form vs exact 5.01e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Marcuse, Bell Syst. Tech. J. 56, 703 (1977): the transverse-offset transmission for equal Gaussian spot sizes is T = exp(-d^2/w^2), which gives exp(-1) at d = w. This is evaluated from the paper's closed form. A tabulated value is still to trace.)",
+     "passed": true,
+     "note": "exact 0.3678794412 vs published 0.3678794412 (7.8e-11, allowed 1e-08)"
+    },
+    {
+     "check": "published value (Marcuse, Bell Syst. Tech. J. 56, 703 (1977): the spot-size mismatch transmission is T = (2*w1*w2/(w1^2 + w2^2))^2, which gives 0.64 (about 1.94 dB) for a 2:1 waist ratio. This is evaluated from the paper's closed form. A tabulated value is still to trace.)",
+     "passed": true,
+     "note": "exact 0.64 vs published 0.64 (0.0e+00, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The listed known values are evaluations of the spec’s own overlap formula, and the descriptions explicitly say no tabulated value has been traced. They therefore do not establish independent published-value checks. The numbers themselves are consistent with the stated definition.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "w1": 5e-06,
+       "w2": 5e-06,
+       "d": 5e-06,
+       "theta": 0,
+       "lam": 1.55e-06
+      },
+      "value": 0.3678794412,
+      "source": "Direct evaluation of the stated overlap integral; not an independently published value."
+     }
+    },
+    {
+     "issue": "The small-misalignment limit gives the correct quadratic law for equal waists, but its specified point is not very small for the tilt term: pi*w1*theta/lam is about 0.203. This makes the stated 1e-6 tolerance unsuitable as a close-limit check. The limiting form itself is correct.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "w1": 1e-05,
+       "w2": 1e-05,
+       "d": 1e-07,
+       "theta": 1e-05,
+       "lam": 1.55e-06
+      },
+      "form": "1 - d**2/w1**2 - (pi*w1*theta/lam)**2"
+     }
+    }
+   ],
+   "standard_reference": "H. Kogelnik, “Coupling and conversion coefficients for optical modes,” Proc. Symp. Quasi-Optics (1964); D. Marcuse, “Loss analysis of single-mode fiber splices,” Bell System Technical Journal 56, 703–718 (1977). The stated overlap law follows directly for two fundamental Gaussian fields with common waist plane and linear tilt phase."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

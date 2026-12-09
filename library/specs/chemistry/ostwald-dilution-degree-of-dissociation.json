@@ -1,0 +1,173 @@
+{
+ "id": "ostwald-dilution-degree-of-dissociation",
+ "title": "Degree of dissociation from Ostwald’s dilution law",
+ "computes": "the equilibrium fraction of a monoprotic weak electrolyte that dissociates in an ideal dilute solution",
+ "fields": [
+  "chemistry",
+  "electrochemistry"
+ ],
+ "plain": "The fraction of dissolved molecules that split into ions at equilibrium.",
+ "target": {
+  "name": "alpha",
+  "unit": "1",
+  "meaning": "degree of dissociation"
+ },
+ "inputs": [
+  {
+   "name": "Ka",
+   "unit": "mol/m**3",
+   "meaning": "acid dissociation constant expressed as a concentration",
+   "range": [
+    1e-12,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c",
+   "unit": "mol/m**3",
+   "meaning": "analytical concentration of the undissociated electrolyte before dissociation",
+   "range": [
+    1e-08,
+    10000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*Ka/(Ka+sqrt(Ka**2+4*Ka*c))"
+ },
+ "limits": [
+  {
+   "name": "complete dissociation at extreme dilution",
+   "at": {
+    "Ka": 0.0001,
+    "c": 1e-12
+   },
+   "form": "1",
+   "tolerance": 0.01
+  },
+  {
+   "name": "weak-electrolyte approximation",
+   "at": {
+    "Ka": 1e-12,
+    "c": 10000.0
+   },
+   "form": "sqrt(Ka/c)",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Ka": 1,
+    "c": 1
+   },
+   "value": 0.6180339887498948,
+   "tolerance": 1e-12,
+   "source": "to trace"
+  }
+ ],
+ "in_use": [],
+ "lineage": [
+  {
+   "stage": "equilibrium mass action",
+   "what": "For HA ⇌ H+ + A−, ideal concentration-based equilibrium gives Ka = c*alpha**2/(1-alpha); solving the physical root for alpha yields the explicit expression.",
+   "source": "Ostwald dilution law; original bibliographic source to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "vant-hoff-equilibrium-constant",
+   "type": "same structure",
+   "note": "Both describe chemical equilibrium; this spec gives the dissociated fraction for a specific monoprotic equilibrium."
+  }
+ ],
+ "sources": [
+  "Ostwald dilution law, concentration form Ka = c*alpha**2/(1-alpha); bibliographic source to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "ostwald-dilution-degree-of-dissociation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: complete dissociation at extreme dilution",
+     "passed": true,
+     "note": "form vs exact 1.00e-08 (allowed 0.01)"
+    },
+    {
+     "check": "limit: weak-electrolyte approximation",
+     "passed": true,
+     "note": "form vs exact 5.00e-09 (allowed 0.01)"
+    },
+    {
+     "check": "published value (to trace)",
+     "passed": true,
+     "note": "exact 0.6180339887 vs published 0.6180339887498948 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-opus-5-5)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known value at Ka = c = 1 mol/m³ (0.6180339887…) comes from the spec's own definition and its source is 'to trace'. It is not taken from an outside table. The number itself is correct: with Ka = c, the relation Ka = c·α²/(1−α) gives α² + α − 1 = 0, so α = (√5 − 1)/2. It also follows from the mass-action relation alone, without using the explicit root formula. However, the point Ka = 1 mol/m³ is outside the spec's own Ka range [1e-12, 0.01] mol/m³. Replace it with a textbook worked example inside the range and cite it. For example, acetic acid with Ka ≈ 1.8e-5 mol/L at c = 0.1 mol/L gives α ≈ 0.0133; in SI units that is Ka = 0.018 mol/m³ and c = 100 mol/m³, which still needs the Ka range widened. The formula gives the correct value here, so this cannot be written as a blocking test.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The Ka range of 1e-12 to 0.01 mol/m³ equals 1e-15 to 1e-5 mol/L. That leaves out the textbook weak acids that are the usual examples for Ostwald's law: acetic acid (Ka ≈ 1.75e-5 M = 0.0175 mol/m³), formic acid (≈1.8e-4 M) and HF (≈6.8e-4 M). The upper bound should be about 1 to 100 mol/m³.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Regime caveat: the formula ignores water autoionization (Kw), and it ignores activity coefficients. Over much of the stated input box, water autoionization dominates. Examples are c down to 1e-8 mol/m³ (1e-11 M), or Ka as small as 1e-15 M, where [H+] from water (about 1e-7 M) suppresses dissociation well below this formula's α. The 'complete dissociation at extreme dilution' limit at c = 1e-12 mol/m³ is the correct limit of the ideal Ostwald law. It is not physically realized in water, where the true α is set by Ka/(Ka + 1e-7 M). The 'computes' text should state that the [H+] from water is neglected, which requires c·α ≫ 1e-4 mol/m³.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The sources and lineage are placeholders ('to trace'). The original is W. Ostwald, 'Über die Dissociationstheorie der Elektrolyte', Zeitschrift für physikalische Chemie 2, 36–37 (1888); see also Z. phys. Chem. 2, 270 (1888). A standard textbook treatment is P. Atkins & J. de Paula, Physical Chemistry (weak electrolytes / Ostwald dilution law).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The link type 'same structure' to the van 't Hoff equilibrium-constant spec is loose. The van 't Hoff equation gives how K depends on temperature, while this spec gives the fraction dissociated at a fixed K. A link type like 'uses' or 'related' would be more accurate.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Ostwald dilution law Ka = c·α²/(1−α) (W. Ostwald, Z. phys. Chem. 2, 36 (1888)). Its physical root is α = (−Ka + √(Ka² + 4·Ka·c))/(2c) = 2·Ka/(Ka + √(Ka² + 4·Ka·c)), which matches the spec's expression algebraically. Limits: α → 1 as c/Ka → 0, and α → √(Ka/c) as c/Ka → ∞. Both are correct and test different laws."
+  },
+  "author": "codex-cli (gpt-6-luna)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

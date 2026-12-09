@@ -1,0 +1,269 @@
+{
+ "id": "bloch-spin-wave-magnetization",
+ "title": "Spin-wave loss of magnetization in a ferromagnet",
+ "computes": "the reduction of the spontaneous magnetization of a three-dimensional ferromagnet below its zero-temperature value, from the Bose-Einstein occupation of non-interacting magnons with quadratic dispersion E = D*k^2 + g*mu_B*B (a field gap), summed in closed form as a polylogarithm Li_{3/2}; Bloch's T^(3/2) law is its zero-field limit",
+ "fields": [
+  "materials",
+  "electromagnetism",
+  "thermodynamics",
+  "quantum"
+ ],
+ "plain": "As a magnet warms, thermally excited spin waves each flip one unit of spin, so the magnetization drops. In zero field it falls as T to the power 3/2. A magnetic field gives the waves an energy gap and holds the loss back.",
+ "target": {
+  "name": "dM",
+  "unit": "A/m",
+  "meaning": "loss of magnetization M(0) - M(T), equal to g*mu_B times the number of thermal magnons per unit volume"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    1,
+    200
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "kg*m**4/s**2",
+   "meaning": "spin-wave stiffness (J*m^2), with E = D*k^2 at small wavevector (about 4.5e-40 for Fe and 7e-40 for Ni, from 280 and 430 meV*Angstrom^2)",
+   "range": [
+    1e-40,
+    2e-39
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "g",
+   "unit": "1",
+   "meaning": "spectroscopic splitting factor of the magnetic moments",
+   "range": [
+    1.9,
+    2.3
+   ]
+  },
+  {
+   "name": "B",
+   "unit": "kg/(s**2*A)",
+   "meaning": "effective field on the magnons in tesla (applied field corrected for demagnetization, plus any anisotropy field), which sets the gap g*mu_B*B",
+   "range": [
+    0,
+    10
+   ]
+  }
+ ],
+ "constants": [
+  "e",
+  "hbar",
+  "m_e",
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "g*e*hbar/(2*m_e)*(k_B*T/(4*pi*D))^(3/2)*polylog(3/2, exp(-g*e*hbar*B/(2*m_e*k_B*T)))"
+ },
+ "limits": [
+  {
+   "name": "zero field: Bloch T^(3/2) law",
+   "at": {
+    "T": 50,
+    "D": 5e-40,
+    "g": 2,
+    "B": 1e-06
+   },
+   "form": "g*e*hbar/(2*m_e)*zeta(3/2)*(k_B*T/(4*pi*D))^(3/2)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "large gap (g*mu_B*B >> k_B*T): Boltzmann magnons, exponentially frozen out",
+   "at": {
+    "T": 1,
+    "D": 5e-40,
+    "g": 2,
+    "B": 10
+   },
+   "form": "g*e*hbar/(2*m_e)*(k_B*T/(4*pi*D))^(3/2)*exp(-g*e*hbar*B/(2*m_e*k_B*T))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 100,
+    "D": 1e-39,
+    "g": 2,
+    "B": 0
+   },
+   "value": 1764.588,
+   "tolerance": 0.0001,
+   "source": "Self-consistency value, not an independent measurement. At B = 0, Li_{3/2}(1) = zeta(3/2) = 2.6123753486854883 (NIST DLMF ch. 25); with CODATA 2018 mu_B = 9.2740100783e-24 J/T and exact SI k_B, dM = 2*mu_B*zeta(3/2)*(k_B*100/(4*pi*1e-39))^(3/2) = 1764.588 A/m (hand-computed twice, agreeing to about 1e-6 relative). The outside inputs are zeta(3/2) and the CODATA constants. An outside measured check, such as the Bloch coefficient of Ni from Argyle, Charap and Pugh (1963) compared with the D from neutron scattering, is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Bloch T^(3/2) law (zero field, lowest order)",
+   "expression": "g*e*hbar/(2*m_e)*2.6123753486854883*(k_B*T/(4*pi*D))**1.5",
+   "source": "F. Bloch, Z. Phys. 61, 206 (1930); textbook form in C. Kittel, Introduction to Solid State Physics (chapter on magnons)"
+  },
+  {
+   "name": "Field-gapped Bloch law, as used to fit M(T, H) in soft ferromagnets",
+   "expression": "g*e*hbar/(2*m_e)*(k_B*T/(4*pi*D))**1.5*polylog(1.5, exp(-g*e*hbar*B/(2*m_e*k_B*T)))",
+   "source": "R. Pauthenet, J. Appl. Phys. 53, 8187 (1982), on Ni, Fe and YIG (exact equation numbers to trace)"
+  },
+  {
+   "name": "Bloch law with Dyson T^(5/2) correction (k^4 term of the dispersion)",
+   "expression": "(adds a term proportional to zeta(5/2)*T**2.5; coefficient set by the k^4 dispersion term, to trace)",
+   "source": "F. J. Dyson, Phys. Rev. 102, 1217 and 1230 (1956); fitted to Ni and Fe by B. E. Argyle, S. H. Charap and E. W. Pugh, Phys. Rev. 132, 2051 (1963)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first derivation",
+   "what": "Bloch treats spin waves as independent bosons with quadratic dispersion and finds that the number of reversed spins grows as T^(3/2) times zeta(3/2)",
+   "source": "F. Bloch, Z. Phys. 61, 206 (1930)"
+  },
+  {
+   "stage": "boson formalism",
+   "what": "the Holstein-Primakoff transformation maps spins onto bosons; at linear order magnons are free bosons whose Zeeman gap is g*mu_B*B",
+   "source": "T. Holstein and H. Primakoff, Phys. Rev. 58, 1098 (1940)"
+  },
+  {
+   "stage": "closed-form sum",
+   "what": "integrating n_BE over k-space with E = D*k^2 + Delta gives (k_B*T/(4*pi*D))^(3/2)*Li_{3/2}(exp(-Delta/(k_B*T))) exactly, the same integral as the ideal Bose gas",
+   "source": "standard Bose-gas result; e.g. Kittel, Introduction to Solid State Physics, magnons chapter (exact location to trace)"
+  },
+  {
+   "stage": "interactions",
+   "what": "Dyson shows magnon-magnon interactions first enter at order T^4; the T^(5/2) and T^(7/2) terms come from the dispersion leaving the pure k^2 form",
+   "source": "F. J. Dyson, Phys. Rev. 102, 1217 and 1230 (1956)"
+  }
+ ],
+ "links": [
+  {
+   "to": "bose-einstein-condensate-fraction",
+   "type": "same structure",
+   "note": "both count bosons with quadratic dispersion through Li_{3/2}; zeta(3/2) = 2.612 sets both the Bloch coefficient and the ideal-gas critical density"
+  },
+  {
+   "to": "brillouin-magnetization",
+   "type": "same quantity, other theory",
+   "note": "mean-field theory gives an exponentially small loss at low T; spin waves give the observed T^(3/2) law"
+  },
+  {
+   "to": "debye-heat-capacity",
+   "type": "same structure",
+   "note": "both are Bose-Einstein integrals over a three-dimensional continuum of bosonic modes (phonons there, magnons here)"
+  },
+  {
+   "to": "blackbody",
+   "type": "same structure",
+   "note": "Bose-Einstein occupation integrated over k-space; linear dispersion and zero chemical potential there, quadratic dispersion and a field gap here"
+  },
+  {
+   "to": "ellipsoid-demagnetizing-factor",
+   "type": "uses",
+   "note": "the effective field B on the magnons is the applied field minus the demagnetizing field"
+  }
+ ],
+ "sources": [
+  "F. Bloch, Z. Phys. 61, 206 (1930)",
+  "T. Holstein and H. Primakoff, Phys. Rev. 58, 1098 (1940)",
+  "F. J. Dyson, Phys. Rev. 102, 1217 and 1230 (1956)",
+  "B. E. Argyle, S. H. Charap and E. W. Pugh, Phys. Rev. 132, 2051 (1963)",
+  "R. Pauthenet, J. Appl. Phys. 53, 8187 (1982)",
+  "NIST DLMF, chapter 25 (zeta and polylogarithm functions)",
+  "CODATA 2018 recommended values (mu_B, k_B)"
+ ],
+ "notes": "Exact for an ideal gas of magnons with dispersion D*k^2 + g*mu_B*B in the continuum limit, with k-space extended to infinity. This holds when k_B*T is much smaller than the zone-boundary magnon energy. It leaves out the k^4 dispersion terms (Dyson T^(5/2)), magnon interactions (order T^4) and dipolar effects. The 1764.588 A/m value is a self-consistency check built from zeta(3/2) and CODATA 2018, not an independent measurement; confirm it with Nullius at high precision. Limit margins: at B = 1e-6 T and T = 50 K, Li_{3/2}(exp(-x)) differs from zeta(3/2) by about 2*sqrt(pi*x), about 2e-4 relative with x of about 2.7e-8, which is inside 1e-3. At T = 1 K and B = 10 T, x is about 13.4 and the next polylog term is about exp(-x)/2^(3/2), about 5e-7 relative, which is inside 1e-4.",
+ "_rebuttal": "The review did not run. The message is a codex CLI usage-limit error (exit 1), not a finding about this spec, so nothing in it can be accepted or answered as a defect. Its cut-off text names two checks, so I applied them myself. (1) 'A published value computed from the spec's own definition': partly fair. At B = 0 the formula reduces to constants times zeta(3/2), so the known value only checks the arithmetic against DLMF and CODATA. I recomputed it to confirm it (1764.5878 A/m) and relabelled it as a self-consistency value instead of presenting it as published. An outside measured comparison is marked 'to trace' because I am not sure enough of a tabulated Bloch coefficient to quote one. (2) 'A limit that does not test a different law': both limits do test a different law. Bloch's zeta(3/2) T^(3/2) law and the Boltzmann exp(-gap/kT) law are separate closed forms that do not contain the polylogarithm. Their error margins are now worked out in the notes. No other content changed.",
+ "_checked": {
+  "checks": {
+   "id": "bloch-spin-wave-magnetization",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: zero field: Bloch T^(3/2) law",
+     "passed": true,
+     "note": "form vs exact 2.22e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: large gap (g*mu_B*B >> k_B*T): Boltzmann magnons, exponentially frozen out",
+     "passed": true,
+     "note": "form vs exact 5.18e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Self-consistency value, not an independent measurement. At B = 0, Li_{3/2}(1) = zeta(3/2) = 2.6123753486854883 (NIST DLMF ch. 25); with CODATA 2018 mu_B = 9.2740100783e-24 J/T and exact SI k_B, dM = 2*mu_B*zeta(3/2)*(k_B*100/(4*pi*1e-39))^(3/2) = 1764.588 A/m (hand-computed twice, agreeing to about 1e-6 relative). The outside inputs are zeta(3/2) and the CODATA constants. An outside measured check, such as the Bloch coefficient of Ni from Argyle, Charap and Pugh (1963) compared with the D from neutron scattering, is to trace.)",
+     "passed": true,
+     "note": "exact 1764.587764 vs published 1764.588 (1.3e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only known value is not an outside measurement. 1764.588 A/m is this same definition at B=0, using Li_{3/2}(1)=zeta(3/2)=2.6123753486854883 and CODATA 2018 mu_B, as the spec states. Recomputation of 2*mu_B*zeta(3/2)*(k_B*100/(4*pi*1e-39))^(3/2) gives 1764.588 A/m, so the digits are right, but the entry does not independently check the formula. The exact expression, both limits, and the cited sources are the standard ones.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "T": 100,
+       "D": 1e-39,
+       "g": 2,
+       "B": 0
+      },
+      "value": 1764.588,
+      "source": "Direct evaluation of the zero-field law g*mu_B*zeta(3/2)*(k_B*T/(4*pi*D))^(3/2) with zeta(3/2)=2.6123753486854883 (NIST DLMF 25.6) and CODATA 2018 mu_B=9.2740100783e-24 J/T; same number the spec already lists, so this confirms the arithmetic only."
+     }
+    }
+   ],
+   "standard_reference": "For one ferromagnetic magnon branch with E=D*k^2+Delta and Delta=g*mu_B*B, the thermal density is n=(k_B*T/(4*pi*D))^(3/2)*Li_{3/2}(exp(-Delta/(k_B*T))), and the magnetization loss is dM=g*mu_B*n with mu_B=e*hbar/(2*m_e). This is the ideal-gas integral (m*=hbar^2/(2*D)); B=0 gives Bloch's law n=zeta(3/2)*(k_B*T/(4*pi*D))^(3/2). F. Bloch, Z. Phys. 61, 206 (1930); T. Holstein and H. Primakoff, Phys. Rev. 58, 1098 (1940); C. Kittel, Introduction to Solid State Physics, magnons chapter; F. J. Dyson, Phys. Rev. 102, 1217 and 1230 (1956) for the T^(5/2) dispersion correction and the T^4 interaction term."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

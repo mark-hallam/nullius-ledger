@@ -1,0 +1,208 @@
+{
+ "id": "binary-mass-function-companion",
+ "title": "Companion mass from the spectroscopic binary mass function",
+ "computes": "the mass M2 of the unseen companion in a single-lined spectroscopic binary, found by solving the cubic f(M) = (M2 sin i)^3/(M1+M2)^2 for given mass function, primary mass and inclination. At i = 90 degrees it gives the minimum companion mass.",
+ "fields": [
+  "astrophysics",
+  "mechanics"
+ ],
+ "plain": "When we can see only one star wobbling, this gives the smallest mass its hidden partner can have, or the exact mass if the tilt of the orbit is known.",
+ "target": {
+  "name": "M2",
+  "unit": "kg",
+  "meaning": "companion mass (the minimum companion mass when incl = pi/2)"
+ },
+ "inputs": [
+  {
+   "name": "f_M",
+   "unit": "kg",
+   "meaning": "spectroscopic mass function, P*K1^3/(2*pi*G)",
+   "range": [
+    1e+24,
+    1e+31
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "M1",
+   "unit": "kg",
+   "meaning": "mass of the visible (primary) star",
+   "range": [
+    2e+29,
+    4e+31
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "incl",
+   "unit": "1",
+   "meaning": "orbital inclination in radians (pi/2 = edge-on)",
+   "range": [
+    0.3,
+    1.5707963267948966
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "M1*root(x^3/((f_M/(M1*sin(incl)^3))*(1+x)^2) - 1, x, (f_M/(M1*sin(incl)^3))^(1/3) + f_M/(M1*sin(incl)^3))"
+ },
+ "limits": [
+  {
+   "name": "light companion (f_M << M1): planet or brown-dwarf limit, M2 sin i = (f_M*M1^2)^(1/3)",
+   "at": {
+    "f_M": 1e+18,
+    "M1": 2e+30,
+    "incl": 1.2
+   },
+   "form": "(f_M*M1^2)^(1/3)/sin(incl)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "heavy companion (f_M >> M1): M2 = f_M/sin^3 i + 2*M1 - 3*M1^2*sin^3 i/f_M + ...",
+   "at": {
+    "f_M": 2e+34,
+    "M1": 2e+30,
+    "incl": 1.5
+   },
+   "form": "f_M/sin(incl)^3 + 2*M1",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "f_M": 1e+30,
+    "M1": 1e+30,
+    "incl": 1.5707963267948966
+   },
+   "value": 2.147899035704787e+30,
+   "tolerance": 1e-09,
+   "source": "With f_M = M1 and sin i = 1, x = M2/M1 solves x^3 = (1+x)^2; with x = u^2 this is u^3 = u^2 + 1, whose real root is the supergolden ratio psi = 1.4655712318767680 (OEIS A092526), so M2 = psi^2*M1 = 2.1478990357047874*M1"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "mass function from the radial-velocity orbit",
+   "expression": "P*K1**3*(1 - e_orb**2)**(3/2)/(2*pi*G)",
+   "source": "R. W. Hilditch, An Introduction to Close Binary Stars, Cambridge University Press (2001); chapter to trace"
+  },
+  {
+   "name": "minimum companion mass, planet limit (M2 << M1)",
+   "expression": "(f_M*M1**2)**(1/3)",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Kepler's third law combined with the primary's radial-velocity semi-amplitude K1 gives f(M) = (M2 sin i)^3/(M1+M2)^2; for known M1 and i, M2 is the unique positive root of this cubic (x^3/(1+x)^2 rises monotonically for x > 0)",
+   "source": "R. W. Hilditch, An Introduction to Close Binary Stars, Cambridge University Press (2001)"
+  }
+ ],
+ "links": [
+  {
+   "to": "kepler",
+   "type": "built on",
+   "note": "the mass function is Kepler's third law written with the observed velocity semi-amplitude of one star"
+  },
+  {
+   "to": "kepler-equation-orbit-position",
+   "type": "same structure",
+   "note": "both recover an orbital quantity as the root of a transcendental or polynomial equation with no closed form in general use"
+  }
+ ],
+ "sources": [
+  "R. W. Hilditch, An Introduction to Close Binary Stars, Cambridge University Press (2001)",
+  "OEIS A092526: decimal expansion of the supergolden ratio, the real root of x^3 = x^2 + 1"
+ ],
+ "_rebuttal": "The review did not actually run: the reviewer's tool stopped on a usage limit, so it raised no specific issue. I checked the spec against the two criteria visible in the cut-off error text. (1) Known value: it is not just the spec's own formula evaluated at a point. It reduces exactly to the real root of u^3 = u^2 + 1, the supergolden ratio, which OEIS A092526 tabulates on its own. x = psi^2 = 2.1478990357047874 then follows from that outside constant. (2) Limits: each one tests a different law. The light-companion limit is the planet minimum-mass formula used in radial-velocity planet searches, (f_M*M1^2)^(1/3) = M2 sin i, and its relative error is about (2/3)*M2/M1, roughly 5e-5, well inside the 1e-3 tolerance. The heavy-companion limit is the asymptotic M2 = f/sin^3 i + 2*M1. Its next term is -3*M1^2*sin^3 i/f_M (I corrected the label to give it), a relative error of about 3e-8, inside the 1e-6 tolerance. One change made: I removed the unconfirmed 'chapter 3' citation for Hilditch and marked the chapter 'to trace'.",
+ "_checked": {
+  "checks": {
+   "id": "binary-mass-function-companion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: light companion (f_M << M1): planet or brown-dwarf limit, M2 sin i = (f_M*M1^2)^(1/3)",
+     "passed": true,
+     "note": "form vs exact 5.68e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: heavy companion (f_M >> M1): M2 = f_M/sin^3 i + 2*M1 - 3*M1^2*sin^3 i/f_M + ...",
+     "passed": true,
+     "note": "form vs exact 2.95e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (With f_M = M1 and sin i = 1, x = M2/M1 solves x^3 = (1+x)^2; with x = u^2 this is u^3 = u^2 + 1, whose real root is the supergolden ratio psi = 1.4655712318767680 (OEIS A092526), so M2 = psi^2*M1 = 2.1478990357047874*M1)",
+     "passed": true,
+     "note": "exact 2.147899036e+30 vs published 2.147899035704787e+30 (2.2e-16, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The quantity that satisfies f=(M2 sin i)^3/(M1+M2)^2 is the spectroscopic mass function f=P*K1^3*(1-e^2)^(3/2)/(2*pi*G). The input gloss writes P*K1^3/(2*pi*G) and drops (1-e^2)^(3/2), so it is the mass function only for a circular orbit. The cubic solver, both limits, the special value, and the in_use orbit expression all use the standard relation; the missing factor is only in that gloss.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "f_M": 1e+30,
+       "M1": 4e+30,
+       "incl": 1.5707963267948966
+      },
+      "value": 4e+30,
+      "source": "Edge-on equal-mass check of the standard cubic: sin i=1 and M2=M1 give f=M2^3/(M1+M2)^2=M1/4. With M1=4e30, f_M=1e30 implies M2=4e30. Follows from Hilditch's mass function; the spec's root expression already returns this, so the solver is not in error."
+     }
+    }
+   ],
+   "standard_reference": "R. W. Hilditch, An Introduction to Close Binary Stars, Cambridge University Press (2001): f(M)=P K1^3 (1-e^2)^(3/2)/(2πG)=(M2 sin i)^3/(M1+M2)^2. Unique positive root for M2; i=90° is the minimum companion mass. If M2<<M1, M2 sin i=(f M1^2)^(1/3). If M2>>M1, M2=f/sin^3 i+2*M1-3*M1^2*sin^3 i/f+…. The f_M=M1, i=90° root is psi^2*M1 with psi the supergolden ratio, real root of u^3=u^2+1 (OEIS A092526)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

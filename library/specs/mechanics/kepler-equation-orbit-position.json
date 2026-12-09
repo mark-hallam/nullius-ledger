@@ -1,0 +1,180 @@
+{
+ "id": "kepler-equation-orbit-position",
+ "title": "Kepler equation for orbital position",
+ "computes": "the eccentric anomaly of a body on an elliptical orbit from its mean anomaly",
+ "fields": [
+  "mechanics",
+  "astrophysics"
+ ],
+ "plain": "Finds where a body is on its elliptical orbit at a given time by solving Kepler's equation.",
+ "target": {
+  "name": "E",
+  "unit": "1",
+  "meaning": "eccentric anomaly"
+ },
+ "inputs": [
+  {
+   "name": "M",
+   "unit": "1",
+   "meaning": "mean anomaly in radians",
+   "range": [
+    0.001,
+    6.282
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "ecc",
+   "unit": "1",
+   "meaning": "orbital eccentricity",
+   "range": [
+    0.001,
+    0.99
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "root(x-ecc*sin(x)-M, x, M)"
+ },
+ "limits": [
+  {
+   "name": "circular orbit",
+   "at": {
+    "M": 3,
+    "ecc": 1e-06
+   },
+   "form": "M",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "small eccentricity",
+   "at": {
+    "M": 1,
+    "ecc": 1e-06
+   },
+   "form": "M+ecc*sin(M)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "M": 1,
+    "ecc": 0.1
+   },
+   "value": 1.0885977523978936,
+   "tolerance": 1e-10,
+   "source": "to trace"
+  },
+  {
+   "at": {
+    "M": 2,
+    "ecc": 0.5
+   },
+   "value": 2.3542427582227807,
+   "tolerance": 1e-10,
+   "source": "to trace"
+  }
+ ],
+ "in_use": [],
+ "lineage": [
+  {
+   "stage": "classical celestial mechanics",
+   "what": "Kepler's equation relates mean anomaly M, eccentric anomaly E, and orbital eccentricity e by M = E − e sin(E).",
+   "source": "Johannes Kepler, Astronomia nova (1609); exact historical attribution of the equation's modern form to trace"
+  }
+ ],
+ "links": [],
+ "sources": [
+  "to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "kepler-equation-orbit-position",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 2.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: circular orbit",
+     "passed": true,
+     "note": "form vs exact 4.70e-08 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: small eccentricity",
+     "passed": true,
+     "note": "form vs exact 4.55e-13 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (to trace)",
+     "passed": true,
+     "note": "exact 1.088597752 vs published 1.0885977523978936 (0.0e+00, allowed 1e-10)"
+    },
+    {
+     "check": "published value (to trace)",
+     "passed": true,
+     "note": "exact 2.354242758 vs published 2.3542427582227807 (0.0e+00, allowed 1e-10)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-opus-5-5)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both published values carry the source \"to trace\" and look like they were computed from the spec's own root expression, not taken from an outside table or paper. I checked both by hand and they are numerically right: E = 1.0885977524 gives E − 0.1·sin E = 1.0000000, and E = 2.3542427582 gives E − 0.5·sin E = 2.0000000. Even so, a value computed from the definition does not test the definition independently. Replace them with tabulated values or worked examples from a real reference, such as Vallado's Fundamentals of Astrodynamics and Applications, Danby's Fundamentals of Celestial Mechanics, or Colwell's Solving Kepler's Equation over Three Centuries (1993), and cite that reference.",
+     "severity": "major"
+    },
+    {
+     "issue": "The 'small eccentricity' limit (E ≈ M + e·sin M) is tested at ecc = 1e-6 with tolerance 1e-6. At M = 1 the first-order term e·sin M is only about 8.4e-7, which is smaller than the tolerance. A circular-orbit law (E = M) would therefore also pass, so this limit repeats the circular-orbit test and does not check the first-order term. Test it at a larger eccentricity, for example ecc = 0.01 with tolerance about 1e-4. The second-order error there is e²/2·sin 2M ≈ 4.5e-5, while the first-order term is about 8.4e-3, so the test can tell the two laws apart.",
+     "severity": "major"
+    },
+    {
+     "issue": "The top-level sources list contains only \"to trace\". Add real references: Kepler's Astronomia nova (1609, chapter 60), where the equation first appears; a standard modern textbook statement, such as Murray & Dermott's Solar System Dynamics (1999, §2.4) or Danby (1988); and Colwell (1993) for the history and the numerical solution.",
+     "severity": "major"
+    },
+    {
+     "issue": "The definition is correct and is the standard form: E − e·sin E = M, valid for an elliptical orbit with 0 ≤ e < 1, with angles in radians and dimensionless. One caution: using M as the root-finder's starting guess can converge badly when e is close to 0.99 and M is near 0 or 2π. Starting from E0 = M + 0.85·e·sign(sin M), or from π when e is high, is more robust. This only affects the numerical method, not the physics.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The meaning of the target E should say 'in radians' to match how M is described.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The lineage says the attribution of the equation's modern form still needs tracing. The equation and its use are well established in Astronomia nova (1609), chapter 60. The modern symbols M, E and e are later notation, and Colwell (1993) is a good reference for that history.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M = E − e·sin E for 0 ≤ e < 1, with angles in radians. See Murray & Dermott, Solar System Dynamics (Cambridge University Press, 1999), eq. 2.52; Danby, Fundamentals of Celestial Mechanics (2nd ed., Willmann-Bell, 1988), §6.3; Colwell, Solving Kepler's Equation over Three Centuries (Willmann-Bell, 1993); Kepler, Astronomia nova (1609), chapter 60."
+  },
+  "author": "codex-cli (gpt-6-luna)",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

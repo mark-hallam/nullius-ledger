@@ -1,0 +1,255 @@
+{
+ "id": "csda-range",
+ "title": "CSDA range of a charged particle from the Bethe stopping power",
+ "computes": "the path length a heavy charged particle travels while slowing from kinetic energy T to a cutoff energy T0, in the continuous-slowing-down approximation (CSDA, which assumes the particle loses energy smoothly), using the Bethe stopping power without shell, density, Barkas or Bloch corrections, in the heavy-projectile limit (maximum energy transfer 2 m_e c^2 beta^2 gamma^2)",
+ "fields": [
+  "nuclear",
+  "biophysics",
+  "materials"
+ ],
+ "plain": "How far a fast proton or alpha particle travels through matter before it slows down: add up, step by step in energy, the distance it covers for each bit of energy it loses.",
+ "target": {
+  "name": "R",
+  "unit": "m",
+  "meaning": "CSDA path length from kinetic energy T down to T0"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "kg*m**2/s**2",
+   "meaning": "initial kinetic energy of the projectile (10 MeV to 1 GeV)",
+   "range": [
+    1.602176634e-12,
+    1.602176634e-10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T0",
+   "unit": "kg*m**2/s**2",
+   "meaning": "lower cutoff kinetic energy where the integration stops (1 to 2 MeV); pure Bethe stopping is not valid down to zero energy",
+   "range": [
+    1.602176634e-13,
+    3.204353268e-13
+   ]
+  },
+  {
+   "name": "M",
+   "unit": "kg",
+   "meaning": "projectile rest mass (proton to alpha)",
+   "range": [
+    1.6e-27,
+    6.7e-27
+   ]
+  },
+  {
+   "name": "z",
+   "unit": "1",
+   "meaning": "projectile charge number",
+   "range": [
+    1,
+    2
+   ]
+  },
+  {
+   "name": "n_e",
+   "unit": "1/m**3",
+   "meaning": "electron number density of the absorber",
+   "range": [
+    1e+29,
+    1e+30
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "I",
+   "unit": "kg*m**2/s**2",
+   "meaning": "mean excitation energy of the absorber (about 62 to 312 eV)",
+   "range": [
+    1e-17,
+    5e-17
+   ]
+  }
+ ],
+ "constants": [
+  "c",
+  "m_e",
+  "e",
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "M*c**2*m_e*c**2*(4*pi*eps0)**2/(4*pi*n_e*z**2*e**4)*integral((u*(u+2)/(1+u)**2)/(log(2*m_e*c**2*u*(u+2)/I) - u*(u+2)/(1+u)**2), u, T0/(M*c**2), T/(M*c**2))"
+ },
+ "limits": [
+  {
+   "name": "thin slab (T close to T0): R = (T - T0)/S at the mean energy",
+   "at": {
+    "T": 1.6021e-11,
+    "T0": 1.602e-11,
+    "M": 1.67262192e-27,
+    "z": 1,
+    "n_e": 3.3428e+29,
+    "I": 1.2016e-17
+   },
+   "form": "(T - T0)*m_e*c**2*(4*pi*eps0)**2/(4*pi*n_e*z**2*e**4)*(((T+T0)/(2*M*c**2))*((T+T0)/(2*M*c**2)+2)/(1+(T+T0)/(2*M*c**2))**2)/(log(2*m_e*c**2*((T+T0)/(2*M*c**2))*((T+T0)/(2*M*c**2)+2)/I) - ((T+T0)/(2*M*c**2))*((T+T0)/(2*M*c**2)+2)/(1+(T+T0)/(2*M*c**2))**2)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 1.602176634e-11,
+    "T0": 1.602176634e-13,
+    "M": 1.67262192e-27,
+    "z": 1,
+    "n_e": 3.3428e+29,
+    "I": 1.2016e-17
+   },
+   "value": 0.07716,
+   "tolerance": 0.02,
+   "source": "NIST PSTAR (ICRU Report 49, 1993), protons in liquid water, I = 75 eV: CSDA range 7.718 g/cm^2 at 100 MeV minus 2.46e-3 g/cm^2 at 1 MeV, at density 1 g/cm^3. PSTAR includes shell, Barkas and Bloch corrections that this definition leaves out, hence the 2% tolerance"
+  },
+  {
+   "at": {
+    "T": 3.204353268e-11,
+    "T0": 1.602176634e-13,
+    "M": 1.67262192e-27,
+    "z": 1,
+    "n_e": 3.3428e+29,
+    "I": 1.2016e-17
+   },
+   "value": 0.2596,
+   "tolerance": 0.02,
+   "source": "NIST PSTAR (ICRU Report 49, 1993), protons in liquid water, I = 75 eV: CSDA range 25.96 g/cm^2 at 200 MeV (the 1 MeV residual of 2.46e-3 g/cm^2 is below the tolerance), at density 1 g/cm^3. Corrections as in the 100 MeV value"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Geiger rule for alpha particles in air",
+   "expression": "0.318e-2*(T/1.602176634e-13)**1.5",
+   "source": "Geiger's range-energy rule, R[cm] = 0.318 E[MeV]^1.5 for 4-8 MeV alphas in air, as given in R. D. Evans, The Atomic Nucleus (McGraw-Hill, 1955); Geiger's original paper: to trace"
+  },
+  {
+   "name": "Bragg-Kleeman rule for protons in water",
+   "expression": "0.0022e-2*(T/1.602176634e-13)**1.77",
+   "source": "T. Bortfeld, Med. Phys. 24, 2024 (1997): R = alpha*E^p, with alpha = 0.0022 cm MeV^-p and p = 1.77 for water"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "classical energy loss",
+   "what": "stopping of charged particles by free electrons",
+   "source": "N. Bohr, Phil. Mag. 25, 10 (1913)"
+  },
+  {
+   "stage": "quantum stopping power",
+   "what": "the Bethe formula, non-relativistic then relativistic",
+   "source": "H. Bethe, Ann. Phys. 5, 325 (1930); H. Bethe, Z. Phys. 76, 293 (1932)"
+  },
+  {
+   "stage": "empirical range-energy rules",
+   "what": "power-law fits R proportional to E^1.5 (Geiger, alphas) and E^1.75 (Bragg-Kleeman)",
+   "source": "Geiger: to trace; W. H. Bragg and R. Kleeman, Phil. Mag. 10, 318 (1905)"
+  },
+  {
+   "stage": "tabulated CSDA ranges",
+   "what": "ranges integrated from corrected stopping powers",
+   "source": "ICRU Report 49 (1993); NIST PSTAR/ASTAR"
+  }
+ ],
+ "links": [
+  {
+   "to": "bethe-stopping-power",
+   "type": "built on",
+   "note": "R is the integral of dE/S(E) with S the Bethe formula (no library entry yet)"
+  },
+  {
+   "to": "relativistic-electron-wavelength",
+   "type": "same structure",
+   "note": "both use beta^2 gamma^2 = u(u+2) with u = T/(M c^2)"
+  }
+ ],
+ "sources": [
+  "H. Bethe, Ann. Phys. 5, 325 (1930)",
+  "H. Bethe, Z. Phys. 76, 293 (1932)",
+  "ICRU Report 49, Stopping Powers and Ranges for Protons and Alpha Particles (1993)",
+  "M. J. Berger et al., NIST PSTAR database",
+  "T. Bortfeld, Med. Phys. 24, 2024 (1997)",
+  "R. D. Evans, The Atomic Nucleus (McGraw-Hill, 1955)"
+ ],
+ "_rebuttal": "The only reported issue is not a finding about the spec. It is the reviewer tool failing: the Codex CLI (command-line program) exited because its usage limit was reached, and the quoted text is a cut-off piece of the review instructions, not a defect in this spec. I still checked the spec against the two criteria that piece mentions. (1) Known values come from an outside table, not from this definition: both are NIST PSTAR / ICRU 49 CSDA ranges for protons in liquid water, and PSTAR includes corrections this formula leaves out, so they are a real outside test with a stated 2% tolerance. (2) The limit is a separate law: the thin-slab form R = (T - T0)/S(mean energy) uses the Bethe stopping power directly, with no integral. It agrees with the integral only to second order in (T - T0); here (T - T0)/T is about 6e-5, so the error is about 1e-9, well inside 1e-6. I also re-derived the integrand: with T = M c^2 u, beta^2 = u(u+2)/(1+u)^2 and beta^2 gamma^2 = u(u+2), the relation dR = dT/S gives the expression above. The heavy-projectile Bethe logarithm is ln(2 m_e c^2 beta^2 gamma^2 / I) - beta^2. The inputs match water: n_e = 3.3428e29 m^-3 and I = 1.2016e-17 J = 75 eV. Nothing is changed; the spec needs a working cross-maker review before it is accepted.",
+ "_checked": {
+  "checks": {
+   "id": "csda-range",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "10 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: thin slab (T close to T0): R = (T - T0)/S at the mean energy",
+     "passed": true,
+     "note": "form vs exact 4.79e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (NIST PSTAR (ICRU Report 49, 1993), protons in liquid water, I = 75 eV: CSDA range 7.718 g/cm^2 at 100 MeV minus 2.46e-3 g/cm^2 at 1 MeV, at density 1 g/cm^3. PSTAR includes shell, Barkas and Bloch corrections that this definition leaves out, hence the 2% tolerance)",
+     "passed": true,
+     "note": "exact 0.07707980716 vs published 0.07716 (1.0e-03, allowed 0.02)"
+    },
+    {
+     "check": "published value (NIST PSTAR (ICRU Report 49, 1993), protons in liquid water, I = 75 eV: CSDA range 25.96 g/cm^2 at 200 MeV (the 1 MeV residual of 2.46e-3 g/cm^2 is below the tolerance), at density 1 g/cm^3. Corrections as in the 100 MeV value)",
+     "passed": true,
+     "note": "exact 0.2594711196 vs published 0.2596 (5.0e-04, allowed 0.02)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "CSDA range R=∫_{T0}^{T} dT/S with the relativistic Bethe stopping power in the heavy-projectile limit (no shell, density, Barkas, or Bloch terms): S=(4π n_e z^2 e^4)/((4πε_0)^2 m_e c^2 β^2)[ln(2 m_e c^2 β^2 γ^2/I)-β^2], β^2=u(u+2)/(1+u)^2, β^2 γ^2=u(u+2), u=T/(M c^2), W_max=2 m_e c^2 β^2 γ^2 (PDG Passage of Particles Through Matter; ICRU Report 49, 1993). NIST PSTAR liquid water, I=75 eV, density 1 g/cm^3: CSDA range 7.718 g/cm^2 at 100 MeV and 2.458×10^{-3} g/cm^2 at 1 MeV (difference 0.07716 m) and 25.96 g/cm^2 at 200 MeV."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

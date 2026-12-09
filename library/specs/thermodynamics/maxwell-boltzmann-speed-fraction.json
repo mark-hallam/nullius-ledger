@@ -1,0 +1,231 @@
+{
+ "id": "maxwell-boltzmann-speed-fraction",
+ "title": "Fraction of gas molecules faster than a given speed",
+ "computes": "the fraction of molecules in an ideal classical gas at temperature T whose speed is greater than v, from the Maxwell-Boltzmann speed distribution",
+ "fields": [
+  "thermodynamics",
+  "chemistry"
+ ],
+ "plain": "In a warm gas the molecules move at many different speeds. This gives the share of them that move faster than a chosen speed.",
+ "target": {
+  "name": "F",
+  "unit": "1",
+  "meaning": "fraction of molecules with speed greater than v (dimensionless, between 0 and 1)"
+ },
+ "inputs": [
+  {
+   "name": "v",
+   "unit": "m/s",
+   "meaning": "threshold speed",
+   "range": [
+    1,
+    5000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "gas temperature",
+   "range": [
+    20,
+    3000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "m",
+   "unit": "kg",
+   "meaning": "mass of one molecule",
+   "range": [
+    1e-27,
+    5e-25
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "erfc(v*sqrt(m/(2*k_B*T))) + 2*v*sqrt(m/(2*k_B*T))/sqrt(pi)*exp(-v**2*m/(2*k_B*T))"
+ },
+ "limits": [
+  {
+   "name": "low threshold speed (u -> 0)",
+   "at": {
+    "v": 1,
+    "T": 1000,
+    "m": 3.3e-27
+   },
+   "form": "1 - 4/(3*sqrt(pi))*(v*sqrt(m/(2*k_B*T)))**3",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "high threshold speed (u >> 1), Maxwellian tail",
+   "at": {
+    "v": 2045,
+    "T": 100,
+    "m": 6.6e-26
+   },
+   "form": "2*v*sqrt(m/(2*k_B*T))/sqrt(pi)*exp(-v**2*m/(2*k_B*T))*(1 + 1/(2*v**2*m/(2*k_B*T)))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "v": 1000,
+    "T": 100,
+    "m": 2.761298e-27
+   },
+   "value": 0.5724067044,
+   "tolerance": 1e-08,
+   "source": "u = v/v_p = 1 exactly (k_B = 1.380649e-23 J/K exact, SI 2019); erf(1) = 0.8427007929 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.1, with e^-1 = 0.3678794412: F = 0.1572992071 + 0.4151074974"
+  },
+  {
+   "at": {
+    "v": 2000,
+    "T": 100,
+    "m": 2.761298e-27
+   },
+   "value": 0.04601171,
+   "tolerance": 1e-06,
+   "source": "u = v/v_p = 2 exactly; erf(2) = 0.9953222650 from Abramowitz and Stegun (1964), Table 7.1, with e^-4 = 0.0183156389: F = 0.0046777350 + 4.13339768e-2"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "closed form in the reduced speed u = v/v_p",
+   "expression": "erfc(u) + 2*u/sqrt(pi)*exp(-u**2)",
+   "source": "standard kinetic-theory result; exact textbook citation to trace"
+  },
+  {
+   "name": "integral of the Maxwell-Boltzmann speed distribution above v",
+   "expression": "4/sqrt(pi)*Integral(x**2*exp(-x**2), (x, u, oo))",
+   "source": "follows from Maxwell 1860; exact textbook citation to trace"
+  },
+  {
+   "name": "most probable speed",
+   "expression": "sqrt(2*k_B*T/m)",
+   "source": "Maxwell-Boltzmann distribution; standard"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "speed distribution",
+   "what": "Maxwell derives the distribution of molecular velocities in a gas at equilibrium",
+   "source": "J. C. Maxwell, Phil. Mag. (4th series) 19, 19-32 (1860)"
+  },
+  {
+   "stage": "statistical foundation",
+   "what": "Boltzmann grounds the distribution in kinetic theory (the H-theorem)",
+   "source": "L. Boltzmann, Wien. Ber. 66, 275 (1872)"
+  },
+  {
+   "stage": "closed form",
+   "what": "integrating u^2 e^{-u^2} from u to infinity by parts gives the error-function form",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "maxwell-boltzmann-distribution",
+   "type": "built on",
+   "note": "the integral of f(v) from v to infinity, normalised to 1"
+  },
+  {
+   "to": "sackur-tetrode-entropy",
+   "type": "same structure",
+   "note": "both describe a classical ideal monatomic gas in thermal equilibrium"
+  },
+  {
+   "to": "error-function",
+   "type": "uses",
+   "note": "erfc(u) plus the boundary term from integrating by parts"
+  }
+ ],
+ "sources": [
+  "J. C. Maxwell, Illustrations of the dynamical theory of gases, Phil. Mag. (4th series) 19, 19-32 (1860)",
+  "L. Boltzmann, Weitere Studien über das Wärmegleichgewicht unter Gasmolekülen, Wien. Ber. 66, 275-370 (1872)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), Table 7.1"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "maxwell-boltzmann-speed-fraction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: low threshold speed (u -> 0)",
+     "passed": true,
+     "note": "form vs exact 2.23e-18 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: high threshold speed (u >> 1), Maxwellian tail",
+     "passed": true,
+     "note": "form vs exact 2.45e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (u = v/v_p = 1 exactly (k_B = 1.380649e-23 J/K exact, SI 2019); erf(1) = 0.8427007929 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.1, with e^-1 = 0.3678794412: F = 0.1572992071 + 0.4151074974)",
+     "passed": true,
+     "note": "exact 0.5724067045 vs published 0.5724067044 (1.2e-10, allowed 1e-08)"
+    },
+    {
+     "check": "published value (u = v/v_p = 2 exactly; erf(2) = 0.9953222650 from Abramowitz and Stegun (1964), Table 7.1, with e^-4 = 0.0183156389: F = 0.0046777350 + 4.13339768e-2)",
+     "passed": true,
+     "note": "exact 0.04601170569 vs published 0.04601171 (9.4e-08, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The two “known values” are calculated from this formula at specially chosen reduced speeds; they are not independently published benchmark values. The error-function values are published, but the resulting fractions are derived from them. This is a provenance issue, not a numerical or formula error.",
+     "severity": "minor",
+     "test": {}
+    },
+    {
+     "issue": "The low-speed limit tests a real asymptotic law and has the correct leading term. The high-speed expression is also the correct first correction to the tail asymptotic; its stated point has u≈3.00, so it is only moderately in the asymptotic regime, but that is a tolerance/label issue rather than a wrong law.",
+     "severity": "minor",
+     "test": {}
+    }
+   ],
+   "standard_reference": "Reif, Fundamentals of Statistical and Thermal Physics (1965), chapter on the Maxwell speed distribution; the survival fraction is the integral of the normalized speed density 4u²e^(−u²)/√π from u to infinity, yielding erfc(u)+(2u/√π)e^(−u²), where u=v√(m/(2kBT))."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

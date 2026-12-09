@@ -256,6 +256,21 @@ def _law_row(x):
             f'</td><td>{E(tuned)}</td><td><a href="{E(x["record"])}">record</a></td></tr>')
 
 
+def _proof(v) -> str:
+    c = v.get("proven_error_bound")
+    if not c:
+        return ""
+    if c.get("proven") and c.get("bound"):
+        over = c.get("covers") or c.get("range") or {}
+        where = "; ".join(f"{k} from {a:.4g} to {b:.4g}" for k, (a, b) in over.items())
+        return (f'<p><b>Proven:</b> never more than {pct(c["bound"])} off anywhere for {E(where)} (SI units), '
+                f'a mathematical guarantee from ball arithmetic over {c.get("pieces", 0):,} pieces of the range, not '
+                f'a sample.</p>')
+    if c.get("proven"):
+        return '<p><b>Proven:</b> the formula is the exact definition itself.</p>'
+    return f'<p class="note">Error bound not yet proven: {E(c.get("reason") or "")}. The largest error above is measured.</p>'
+
+
 def formula_page(lib, v, css):
     best, use = v["most_exact_formula"], v["formula_in_use"]
     chips = "".join(f'<span class="chip">{E(lib["fields"][f])}</span>' for f in v["fields"])
@@ -268,7 +283,7 @@ def formula_page(lib, v, css):
                   '<div class="nums"><div class="num"><b>&#x2713;</b><span>agrees with the measurements and the simulation, within their uncertainty</span></div>')
                + f'<div class="num"><b>{len(best["tuned_numbers"])}</b><span>tuned numbers{": " + E(", ".join(best["tuned_numbers"])) if best["tuned_numbers"] else ""}</span></div>'
                + (f'<div class="num old"><b>{E(use["largest_error_text"])}</b><span>the formula in use</span></div>' if use and use.get("largest_error_text") else "")
-               + f'</div>{more}<p class="law">{E(best["name"])}</p>'
+               + f'</div>{more}{_proof(v)}<p class="law">{E(best["name"])}</p>'
                + (f'<p class="kind">{E(best["label"])}</p>' if best["label"] else "")
                + (f'<div class="eq">{(v.get("pure") or {}).get("most_exact_formula", {}).get("mathml", {}).get("target", "")}</div>'
                   if (v.get("pure") or {}).get("most_exact_formula") else "")
@@ -384,6 +399,13 @@ def build(out_dir: Path, meta, by_pack, css):
     d = out_dir / "formulas"
     d.mkdir(parents=True, exist_ok=True)
     pures = pure_forms()
+    certs = {}
+    for p in sorted((ROOT / "library" / "certified").glob("*.json")):
+        try:
+            c = json.loads(p.read_text())
+            certs[c["id"]] = c
+        except (ValueError, KeyError):
+            continue
     (d / "pure").mkdir(exist_ok=True)
     for fid, v in out.items():
         pf = pures.get(fid)
@@ -397,6 +419,10 @@ def build(out_dir: Path, meta, by_pack, css):
             rec = best["record"].rsplit("/", 1)[-1]
             match = next((x for x in pf["formulas_on_record"] if x["record"]["id"] == best["id"]
                           and x["record"]["name"] == best["name"]), None)
+        cert = certs.get(fid)
+        if cert and best and cert.get("formula", {}).get("id") == best["id"]:
+            v["proven_error_bound"] = {k: cert.get(k) for k in ("proven", "bound", "range", "covers", "fixed", "method",
+                                                                 "certified", "reason", "pieces")}
         v["pure"] = {"exact_definition": _pure_summary(pf["exact_definition"]),
                      "most_exact_formula": _pure_summary(match),
                      "all_checks_passed": pf.get("all_checks_passed"),

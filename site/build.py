@@ -321,14 +321,18 @@ def main():
     meta, laws = load()
     by_pack = classify(meta, laws)
     data = feed(meta, laws)
-    (out / "index.html").write_text(page(meta, laws, by_pack))
+    (out / "findings").mkdir(exist_ok=True)
+    (out / "findings" / "index.html").write_text(page(meta, laws, by_pack).replace('href="formulas/"', 'href="../formulas/"')
+                                                 .replace('href="formulas/', 'href="../formulas/'))
     (out / "findings.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
-    (out / "llms.txt").write_text(llms(meta, data) + "\n## Formula library\n\nThe most exact formula on record for each "
-                                  f"problem, with exact definitions and relationships: https://mark-hallam.github.io/nullius-ledger/formulas/llms.txt\n")
+    (out / "findings" / "findings.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+    (out / "findings" / "llms.txt").write_text(llms(meta, data))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from library import build as build_library
     n, k = build_library(out, meta, by_pack, CSS)
     print(f"formula library: {n} formulas, {k} links -> {out / 'formulas'}")
+    from stoodfast import build as build_stoodfast
+    print(f"stoodfast pages: {build_stoodfast(out)} greatest findings on the home page")
     print(f"{len(laws)} laws from {sum(1 + x['replications'] for x in laws)} records ->", out,
           {LEVEL_NAME[k]: sum(1 for x in laws if x["level"] == k) for k in LEVEL_NAME})
 

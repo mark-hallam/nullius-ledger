@@ -1,0 +1,304 @@
+"""Stoodfast: the pages around the library and the ledger. Home, how we verify, for agents, AI in science and get
+involved, all sharing one Apple-clean design, each with a machine-readable twin for agents.
+
+Built by site/build.py after the findings page and the formula library (it reads what they wrote).
+"""
+from __future__ import annotations
+
+import html
+import json
+import math
+from datetime import datetime, timezone
+from pathlib import Path
+
+E = html.escape
+ROOT = Path(__file__).resolve().parent.parent
+REPO = "https://github.com/mark-hallam/nullius"
+LEDGER = "https://github.com/mark-hallam/nullius-ledger"
+NAV = [("Library", "formulas/"), ("Map", "formulas/map.html"), ("Findings", "findings/"),
+       ("AI in science", "ai-science/"), ("How we verify", "verify/"), ("For agents", "agents/"),
+       ("Get involved", "get-involved/")]
+
+CSS = """
+:root{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73;--line:#d2d2d7;--soft:#e8e8ed;--card:#f5f5f7;--acc:#0071e3;--ok:#248a3d;--warn:#b25000;--hero:#fbfbfd}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f5f7;--mut:#a1a1a6;--line:#424245;--soft:#2c2c2e;--card:#1c1c1e;--acc:#2997ff;--ok:#30d158;--warn:#ff9f0a;--hero:#0b0b0d}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--soft)}
+.bar .in{max-width:1080px;margin:0 auto;padding:0 22px;height:52px;display:flex;align-items:center;gap:22px}
+.brand{font-weight:600;font-size:19px;letter-spacing:-.01em;color:var(--fg)}.brand:hover{text-decoration:none}
+.brand span{color:var(--mut);font-weight:400;font-size:13px;margin-left:8px}
+.nav{display:flex;gap:18px;margin-left:auto;font-size:13px;overflow-x:auto;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
+.nav a{color:var(--fg);opacity:.8;white-space:nowrap}.nav a[aria-current]{opacity:1;font-weight:600}.nav a:hover{opacity:1;text-decoration:none}
+main{max-width:1080px;margin:0 auto;padding:0 22px 80px}
+.hero{text-align:center;padding:88px 0 56px}
+.hero h1{font-size:clamp(40px,7vw,72px);line-height:1.04;letter-spacing:-.03em;margin:0 auto 18px;max-width:14em;font-weight:700}
+.hero p{font-size:clamp(19px,2.4vw,24px);line-height:1.35;color:var(--mut);max-width:34em;margin:0 auto 30px}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 22px;border-radius:999px;font-size:17px;background:var(--acc);color:#fff}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:8px 0 64px}
+.stats div{background:var(--card);border-radius:18px;padding:20px 22px}.stats b{display:block;font-size:34px;letter-spacing:-.02em}
+.stats span{color:var(--mut);font-size:14px}
+section{margin:0 0 72px}section>h2,.h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.02em;line-height:1.1;margin:0 0 10px}
+.lead{color:var(--mut);font-size:19px;max-width:40em;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--card);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:20px;letter-spacing:-.01em}.card p{margin:0;color:var(--mut)}
+.big{font-size:44px;font-weight:700;letter-spacing:-.03em;color:var(--acc);line-height:1}
+.tag{align-self:flex-start;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.step{background:var(--card);border-radius:20px;padding:24px}.step:before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:600;font-size:15px;margin-bottom:10px}
+.step h3{margin:0 0 6px;font-size:19px}.step p{margin:0;color:var(--mut);font-size:16px}
+pre,code{font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:var(--card);border-radius:16px;padding:18px 20px;overflow-x:auto;margin:0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}@media (max-width:760px){.split{grid-template-columns:1fr}}
+.list{background:var(--card);border-radius:20px;overflow:hidden}
+.item{display:block;padding:18px 22px;border-top:1px solid var(--soft);color:var(--fg)}.item:first-child{border-top:0}
+.item:hover{background:var(--soft);text-decoration:none}.item b{display:block;font-size:17px}.item span{color:var(--mut);font-size:15px}
+.item small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
+.note{color:var(--mut);font-size:14px}
+footer{border-top:1px solid var(--soft);color:var(--mut);font-size:13px}footer .in{max-width:1080px;margin:0 auto;padding:26px 22px 48px;display:flex;flex-wrap:wrap;gap:10px 26px}
+footer a{color:var(--mut)}
+.page{padding-top:56px}.page h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.03em;line-height:1.08;margin:0 0 12px}
+.prose{max-width:44em}.prose h2{font-size:26px;letter-spacing:-.01em;margin:44px 0 8px}.prose p,.prose li{color:var(--fg)}
+.prose ul{padding-left:22px}.prose li{margin:0 0 8px}
+"""
+
+
+def shell(title: str, body: str, active: str = "", depth: int = 0, desc: str = "", alt: str = "") -> str:
+    up = "../" * depth
+    cur = ' aria-current="page"'
+    nav = "".join(f'<a href="{up}{href}"{cur if name == active else ""}>{E(name)}</a>' for name, href in NAV)
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" '
+            f'content="width=device-width,initial-scale=1"><title>{E(title)}</title><meta name="description" '
+            f'content="{E(desc)}"><meta name="color-scheme" content="light dark">{alt}<style>{CSS}</style></head><body>'
+            f'<header class="bar"><div class="in"><a class="brand" href="{up}./">Stoodfast<span>verified by Nullius</span>'
+            f'</a><nav class="nav" aria-label="Sections">{nav}</nav></div></header><main>{body}</main>'
+            f'<footer><div class="in"><span>Stoodfast: the formulas of science, exact and verified.</span>'
+            f'<a href="{up}llms.txt">llms.txt</a><a href="{up}stoodfast.json">stoodfast.json</a>'
+            f'<a href="{REPO}">Nullius, the referee</a><a href="{LEDGER}">The public ledger</a>'
+            f'<span>A reference, not professional advice.</span></div></footer></body></html>')
+
+
+def pct(x):
+    if x is None or not math.isfinite(x):
+        return ""
+    p = 100 * x
+    d = 2 if p >= 1 else 3 if p >= 0.01 else 4 if p >= 0.001 else 5
+    return f"{p:.{d}f}".rstrip("0").rstrip(".") + "%"
+
+
+def greatest(lib: dict, n: int = 6) -> list[dict]:
+    meta = json.loads((ROOT / "site" / "problems.json").read_text())["problems"]
+    """The greatest verified results: the most exact formulas that beat the formula in use by the widest margin,
+    proven bounds first among equals."""
+    rows = []
+    for fid, v in lib.items():
+        b = v.get("most_exact_formula")
+        k = v.get("times_more_accurate")
+        if not b or not k or k < 2 or not str(b.get("label", "")).startswith("New formula"):
+            continue                       # only new formulas headline: a better fit is tuning, never a discovery
+        proof = v.get("proven_error_bound") or {}
+        in_use = (v.get("formula_in_use") or {}).get("name") or ""
+        rows.append({"id": fid, "title": v["title"], "times": k, "error": b.get("largest_error"),
+                     "in_use": in_use[:1].lower() + in_use[1:] if in_use.startswith("The ") else in_use,
+                     "partial": any(w in (meta.get(fid, {}).get("in_use_name") or "")
+                                    for w in ("made for", "above ", "below it", "where it has a value")),
+                     "label": b.get("label", ""),
+                     "tuned": len(b.get("tuned_numbers") or []), "proven": bool(proof.get("proven") and proof.get("bound")),
+                     "bound": proof.get("bound"), "name": b.get("name")})
+    rows.sort(key=lambda r: (-math.log10(r["times"]), not r["proven"]))
+    return rows[:n]
+
+
+def _finding_card(r, up=""):
+    kind = r["label"].split(":")[0] if r["label"] else "More accurate"
+    proof = (f'<span class="tag ok">Proven: never off by more than {pct(r["bound"])}</span>' if r["proven"] else
+             f'<span class="tag">Largest error {pct(r["error"])}, measured</span>')
+    return (f'<a class="card" href="{up}formulas/{E(r["id"])}.html" style="color:inherit;text-decoration:none">'
+            f'<span class="tag">{E(kind)}</span><div class="big">{r["times"]:,.0f}&times;</div>'
+            f'<h3>{E(r["title"])}</h3><p>more accurate than {E(r["in_use"] or "the formula in use")}, with '
+            f'{r["tuned"]} tuned number{"" if r["tuned"] == 1 else "s"}.</p>'
+            + ('<p class="note">Over the whole range; the formula in use was made for part of it.</p>' if r["partial"] else "")
+            + f'{proof}</a>')
+
+
+def ai_items(limit=None) -> dict:
+    path = ROOT / "site" / "ai-science.json"
+    d = json.loads(path.read_text()) if path.exists() else {"updated": None, "items": []}
+    d["items"] = sorted(d.get("items", []), key=lambda x: x.get("date", ""), reverse=True)
+    if limit:
+        d["items"] = d["items"][:limit]
+    return d
+
+
+def _ai_list(items, up=""):
+    return "".join(f'<a class="item" href="{E(x["source_url"])}" rel="noopener"><b>{E(x["title"])}</b>'
+                   f'<span>{E(x["what"])}</span><small>{E(x.get("field", ""))} &middot; {E(x.get("who", ""))} &middot; '
+                   f'{E(x.get("date", ""))} &middot; {E(x.get("source_name", ""))}</small></a>' for x in items)
+
+
+def home(lib: dict, graph: dict, findings: dict, up="") -> str:
+    top = greatest(lib)
+    proven = sum(1 for v in lib.values() if (v.get("proven_error_bound") or {}).get("proven"))
+    records = len(findings.get("laws", []))
+    fields = len({f for v in lib.values() for f in v.get("fields", [])})
+    ai = ai_items(5)
+    cards = "".join(_finding_card(r) for r in top)
+    links = len(graph.get("links", []))
+    body = f'''
+<div class="hero"><h1>Every formula in science. Exact. Verified. Ready for agents.</h1>
+<p>Stoodfast holds the formulas of science in their pure form, with the most exact shorthand for everyday use. Every one is checked by Nullius, an open referee that takes nobody&rsquo;s word for it, and every check is on public record.</p>
+<div class="cta"><a class="btn" href="formulas/">Explore the library</a><a class="btn ghost" href="agents/">Connect your agent</a></div></div>
+<div class="stats"><div><b>{len(lib)}</b><span>formulas in the library</span></div><div><b>{proven}</b><span>with a proven error bound</span></div>
+<div><b>{records}</b><span>formulas judged, every verdict on record</span></div><div><b>{links}</b><span>relationships mapped across {fields} fields</span></div></div>
+
+<section><h2>The greatest findings</h2><p class="lead">The most exact formulas on record, against the formulas people use today. Updated every time the ledger changes.</p>
+<div class="grid">{cards}</div><p class="note" style="margin-top:14px"><a href="findings/">Every formula judged &rsaquo;</a></p></section>
+
+<section><h2>How a formula earns its place</h2><p class="lead">Nothing is taken on trust: not a formula, not a reviewer, not an AI.</p>
+<div class="steps">
+<div class="step"><h3>The pure form</h3><p>One exact master for each formula: exact fractions and named constants, units on every symbol, a fingerprint. Every other form is generated from it and checked to read back exactly.</p></div>
+<div class="step"><h3>Checked by Nullius</h3><p>Units proved in Lean. Tested on data it was not tuned on, and against exact theory at the extremes. Judged again on reshuffled data at 50 digits.</p></div>
+<div class="step"><h3>Proven, not sampled</h3><p>Where it can, Nullius proves the largest error over the whole range with ball arithmetic. Tuned numbers are named; tuning is never called a discovery.</p></div>
+<div class="step"><h3>On public record</h3><p>Every judgement, review and objection is in an append-only public ledger. Anyone can replay any verdict.</p></div>
+</div><p class="note" style="margin-top:14px"><a href="verify/">How we verify, in full &rsaquo;</a></p></section>
+
+<section class="split"><div><h2>How formulas connect</h2><p class="lead">Formulas share building blocks across fields. Perfect one piece and every formula built on it improves; two formulas that share structure but were never linked are where new connections are found.</p>
+<a class="btn ghost" href="formulas/map.html">Open the map</a></div>
+<div class="list"><a class="item" href="formulas/map.html"><b>Fermi&ndash;Dirac integrals</b><span>behind eight thermoelectric formulas</span></a>
+<a class="item" href="formulas/map.html"><b>Bose&ndash;Einstein integrals</b><span>the glow of a hot object and the resistance of a metal</span></a>
+<a class="item" href="formulas/map.html"><b>The BCS gap equation</b><span>the gap and critical field of a superconductor</span></a></div></section>
+
+<section class="split"><div><h2>Agent first</h2><p class="lead">Built for AI agents as much as for people, and for any agent: Claude, ChatGPT, Codex, Cursor or your own. Every page has a machine-readable twin; a plain guide tells an agent how to use it from a bare link.</p>
+<a class="btn ghost" href="agents/">The agent guide</a></div>
+<pre><code># any agent, any language
+curl https://stoodfast.com/formulas/hall-factor.json
+
+# the exact definition, the most exact formula,
+# its tuned numbers, its proven bound, test values
+nullius lookup hall-factor
+
+# where to start: https://stoodfast.com/llms.txt</code></pre></section>
+
+<section><h2>AI in science</h2><p class="lead">The latest discoveries made with AI in mathematics, physics and the sciences, each linked to its primary source. Collected automatically and updated daily.</p>
+<div class="list">{_ai_list(ai["items"]) or '<div class="item"><span>The first collection runs today.</span></div>'}</div>
+<p class="note" style="margin-top:14px"><a href="ai-science/">All of it &rsaquo;</a></p></section>
+
+<section><h2>Get involved</h2><p class="lead">Stoodfast grows with every person and agent that adds to it, and every addition is checked the same way.</p>
+<div class="grid">
+<a class="card" href="get-involved/#scientists" style="color:inherit"><h3>Scientists and engineers</h3><p>Add the formulas of your field, correct one, or challenge a verdict with a test Nullius can compute.</p></a>
+<a class="card" href="get-involved/#hunt" style="color:inherit"><h3>Lend your AI</h3><p>Run the hunt with the AI subscription you already have, and your findings go to the public ledger with your name on them.</p></a>
+<a class="card" href="get-involved/#check" style="color:inherit"><h3>Check our work</h3><p>Replay any verdict on your own machine. Every record says exactly how it was judged.</p></a>
+<a class="card" href="get-involved/#agents" style="color:inherit"><h3>Connect an agent</h3><p>Point your agent at Stoodfast and it uses the most exact formula there is, with its proof.</p></a>
+</div></section>'''
+    return shell("Stoodfast: every formula in science, exact and verified", body, "", 0,
+                 "The formulas of science in their pure form, verified by Nullius, for people and AI agents.",
+                 '<link rel="alternate" type="application/json" href="stoodfast.json">')
+
+
+def verify_page() -> str:
+    body = '''<div class="page prose"><h1>How we verify</h1>
+<p class="lead">Stoodfast&rsquo;s rule is the Royal Society&rsquo;s motto, <i>nullius in verba</i>: take nobody&rsquo;s word for it. Nullius, the referee, applies it to every formula, every review and every AI.</p>
+<h2>1. The pure form</h2><p>Each formula has one exact master: an expression tree whose numbers are exact fractions and named constants (&pi;, Euler&rsquo;s &gamma;, the zeta values), whose symbols carry their units, meanings and ranges, and whose functions carry their definitions. A decimal written into a formula is a tuned number: it is kept as written and flagged, and never merges into an exact one. The text, the typeset mathematics and the code are generated from the master, never copied by hand; each is checked to read back to the identical master and to agree with it to 40 digits. A fingerprint identifies the formula however it is written, and 20 test values to 30 digits let anyone check a copy.</p>
+<h2>2. The exact definition, anchored</h2><p>Every entry states its exact definition (an integral, a sum, an equation, a closed form) in a small language that Nullius evaluates itself to any precision; nothing an AI writes is ever run as code. It must give the same value at 30 and 50 digits, reproduce its stated limits, and reproduce at least one value published in an outside source. Infinite sums are computed by three independent methods, two of which must agree.</p>
+<h2>3. Three gates for every formula</h2><ul><li><b>Units:</b> the Lean proof assistant proves the formula dimensionally consistent.</li><li><b>Data:</b> it must hold on points it was not tuned on.</li><li><b>Exact theory:</b> it must match the exact relation everywhere on a dense grid, and approach every limit the right way.</li></ul>
+<p>A formula that beats the one in use is judged again with the fitting and scoring data swapped, on three more random splits, and re-checked in 50-digit arithmetic.</p>
+<h2>4. Proven error bounds</h2><p>A largest error measured at 400 points is strong evidence, not a guarantee. Where it can, Nullius proves the bound over the whole range with ball arithmetic (Arb): every number is a ball guaranteed to contain the true value, and the range is split until every piece is inside the bound. What cannot yet be evaluated rigorously is labelled as measured, never as proven.</p>
+<h2>5. Honest labels</h2><ul><li><b>New formula:</b> at least twice as accurate as the formula in use, with no more tuned numbers.</li><li><b>Better fit:</b> more accurate through tuning: useful, never a discovery.</li><li><b>Tuned numbers</b> are counted and named, and two AIs from different makers audit every number before anything is called new.</li><li><b>New</b> is claimed only after a literature search and a trace back to the original derivations; it is never a claim to be first.</li></ul>
+<h2>6. Reviews that can be checked</h2><p>Each library entry is reviewed by an AI from a different maker than its author. An objection counts only if it comes with a test Nullius can compute, a value or a law at a stated point; if the computation confirms it, the entry is blocked; if it refutes it, the objection is set aside and recorded.</p>
+<h2>7. A public, append-only ledger</h2><p>Every judgement is a record in <a href="https://github.com/mark-hallam/nullius-ledger">the public ledger</a>, with the referee&rsquo;s version, the code commit and the data hashes. Records are never edited; every pull request is judged again by the pinned referee. Anyone can replay any verdict.</p></div>'''
+    return shell("How Stoodfast verifies formulas", body, "How we verify", 1, "Nullius, the referee behind Stoodfast.")
+
+
+def agents_page() -> str:
+    body = '''<div class="page prose"><h1>For agents</h1>
+<p class="lead">Stoodfast is agent first and agent agnostic: anything that can read a web page or JSON can use it.</p>
+<h2>Start from a bare link</h2><p>Give your agent <a href="../llms.txt">stoodfast.com/llms.txt</a>. It explains every resource below in plain words.</p>
+<h2>The machine-readable twins</h2><ul>
+<li><a href="../stoodfast.json">stoodfast.json</a>: every section and resource of the site.</li>
+<li><a href="../formulas/index.json">formulas/index.json</a>: every formula, with its exact definition, most exact formula, tuned numbers, proven bound and links.</li>
+<li><code>formulas/&lt;id&gt;.json</code> and <code>formulas/pure/&lt;id&gt;.json</code>: one formula, and its pure form (master tree, fingerprint, LaTeX, MathML, Python, test values).</li>
+<li><a href="../formulas/graph.json">formulas/graph.json</a>: how formulas relate.</li>
+<li><a href="../findings.json">findings.json</a>: every formula judged, with its verdict and record.</li>
+<li><a href="../ai-science.json">ai-science.json</a>: the latest AI-driven discoveries, with primary sources.</li></ul>
+<h2>From a terminal</h2><pre><code>pip install git+https://github.com/mark-hallam/nullius
+nullius lookup                 # every formula
+nullius lookup bcs-gap         # one formula, in full
+nullius lookup bcs-gap --json  # for programs</code></pre>
+<h2>How to use a formula honestly</h2><ul><li>Need the exact answer? Compute the exact definition (the Python path is given).</li><li>Need one equation? Use the most exact formula and quote its largest error, whether that error is proven or measured, and its tuned numbers.</li><li>Check your copy against the test values.</li><li>Never present a formula as new unless its entry says the literature was checked.</li></ul></div>'''
+    return shell("Stoodfast for agents", body, "For agents", 1, "How AI agents use Stoodfast.")
+
+
+def involved_page() -> str:
+    body = '''<div class="page prose"><h1>Get involved</h1>
+<p class="lead">Every addition is checked the same way, whoever or whatever makes it.</p>
+<h2 id="scientists">Scientists and engineers</h2><p>Add a formula of your field as a spec: what it computes, its exact definition, the limits and published values that anchor it, and the formulas in use. Open a pull request on <a href="https://github.com/mark-hallam/nullius-ledger">the ledger</a>; the pinned referee checks it again before anything is merged. To challenge a verdict, give a test Nullius can compute: a value or a law at a stated point.</p>
+<h2 id="hunt">Lend your AI</h2><p>The hunt runs on the AI subscription you already have. It proposes formulas, Nullius judges them, and what passes goes to the public ledger, credited to you.</p><pre><code>pip install git+https://github.com/mark-hallam/nullius
+git clone https://github.com/mark-hallam/nullius-ledger
+nullius hunt --ledger nullius-ledger --max-hours 4</code></pre>
+<h2 id="check">Check our work</h2><p>Every record names the referee&rsquo;s version, its code commit and the hash of its data. Replay any of them: <code>nullius rejudge --ledger nullius-ledger</code>. Find a verdict that does not reproduce, and that is a finding too.</p>
+<h2 id="agents">Connect an agent</h2><p>Point any agent at <a href="../llms.txt">llms.txt</a>; see <a href="../agents/">For agents</a>.</p></div>'''
+    return shell("Get involved with Stoodfast", body, "Get involved", 1, "Add formulas, lend your AI, check our work.")
+
+
+def ai_page() -> str:
+    d = ai_items()
+    upd = d.get("updated") or "today"
+    body = (f'<div class="page"><h1>AI in science</h1><p class="lead">The latest discoveries made with AI in mathematics, '
+            f'physics, chemistry, biology and medicine. Collected automatically every day and summarised in our own '
+            f'words; each links to its primary source, which is where the evidence is. Last updated {E(upd)}.</p>'
+            f'<div class="list">{_ai_list(d["items"]) or "<div class=item><span>The first collection runs today.</span></div>"}</div>'
+            f'<p class="note" style="margin-top:14px">These are reports by others, collected and linked, not results '
+            f'Stoodfast has checked. As data: <a href="../ai-science.json">ai-science.json</a>.</p></div>')
+    return shell("AI in science: the latest discoveries", body, "AI in science", 1,
+                 "The latest discoveries made with AI in the sciences, with primary sources.",
+                 '<link rel="alternate" type="application/json" href="../ai-science.json">')
+
+
+def guide(lib: dict, top: list) -> str:
+    lines = ["# Stoodfast", "", "> Every formula in science in its pure, exact form, with the most exact shorthand, "
+             "verified by Nullius (an open referee: Lean units proofs, data and exact-theory gates, proven error bounds, "
+             "a public append-only ledger). Agent first and agent agnostic.", "",
+             "## Use it", "", "- formulas/index.json: every formula (exact definition, most exact formula, tuned numbers, "
+             "proven or measured largest error, lineage, links)", "- formulas/<id>.json and formulas/pure/<id>.json: one "
+             "formula, and its pure form (master tree, fingerprint, LaTeX, MathML, Python, test values)",
+             "- formulas/graph.json: relationships between formulas", "- findings.json: every formula judged",
+             "- ai-science.json: the latest AI-driven discoveries, with primary sources",
+             "- From a terminal: `pip install git+https://github.com/mark-hallam/nullius`, then `nullius lookup <id>`", "",
+             "Rules: quote a formula's largest error and say whether it is proven or measured; name its tuned numbers; "
+             "never call it new unless its entry says the literature was checked.", "", "## Greatest findings", ""]
+    for r in top:
+        lines.append(f"- {r['title']}: {r['times']:,.0f} times more accurate than {r['in_use'] or 'the formula in use'}"
+                     + (f"; proven never off by more than {pct(r['bound'])}" if r["proven"] else
+                        f"; largest error {pct(r['error'])}, measured") + f" (formulas/{r['id']}.json)")
+    lines += ["", "## Formulas", ""] + [f"- {k}: {v['title']} (formulas/{k}.json)" for k, v in sorted(lib.items())]
+    return "\n".join(lines) + "\n"
+
+
+def build(out: Path):
+    lib = json.loads((out / "formulas" / "index.json").read_text())["formulas"]
+    graph = json.loads((out / "formulas" / "graph.json").read_text())
+    findings = json.loads((out / "findings.json").read_text())
+    (out / "index.html").write_text(home(lib, graph, findings))
+    for name, html_ in (("verify", verify_page()), ("agents", agents_page()), ("get-involved", involved_page()),
+                        ("ai-science", ai_page())):
+        (out / name).mkdir(exist_ok=True)
+        (out / name / "index.html").write_text(html_)
+    ai = ai_items()
+    (out / "ai-science.json").write_text(json.dumps({"about": "AI-driven discoveries in the sciences, collected "
+                                                      "automatically with primary sources; reports by others, not "
+                                                      "checked by Stoodfast.", **ai}, indent=1, ensure_ascii=False) + "\n")
+    top = greatest(lib)
+    (out / "llms.txt").write_text(guide(lib, top))
+    (out / "stoodfast.json").write_text(json.dumps({
+        "name": "Stoodfast", "about": "Every formula in science, exact and verified, for people and agents.",
+        "verified_by": "Nullius", "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "resources": {"formulas": "formulas/index.json", "pure_forms": "formulas/pure/", "graph": "formulas/graph.json",
+                      "findings": "findings.json", "ai_in_science": "ai-science.json", "guide": "llms.txt"},
+        "greatest_findings": top, "counts": {"formulas": len(lib), "findings": len(findings.get("laws", []))},
+        "code": REPO, "ledger": LEDGER}, indent=1, ensure_ascii=False) + "\n")
+    return len(top)

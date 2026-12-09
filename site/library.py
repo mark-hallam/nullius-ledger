@@ -111,12 +111,14 @@ def connections():
 def entries(meta, by_pack):
     """The library entries, judged numbers filled in from the ledger."""
     lib = json.loads((ROOT / "site" / "library.json").read_text())
-    spec_checks = {}
+    spec_checks, spec_known, spec_computes = {}, {}, {}
     for sp in (ROOT / "library" / "specs").glob("**/*.json"):
         try:
             d = json.loads(sp.read_text())
             c = d.get("_checked") or {}
             rev = c.get("review") or {}
+            spec_known[d["id"]] = d.get("known_values") or []
+            spec_computes[d["id"]] = d.get("computes") or ""
             spec_checks[d["id"]] = {"author": c.get("author"), "reviewer": rev.get("by"), "review": rev.get("verdict"),
                                     "status": c.get("status"), "cross_check": c.get("cross_check"),
                                     "spec": REPO + sp.relative_to(ROOT).as_posix()}
@@ -179,7 +181,8 @@ def entries(meta, by_pack):
             "every_formula_by_accuracy": [law(x) for x in passed[:8]],
             "lineage": cur["lineage"],
             "checked": cur.get("checked") or spec_checks.get(fid),
-            "published_values": cur.get("known_values", []),
+            "published_values": cur.get("known_values") or spec_known.get(fid, []),
+            "defined_for": spec_computes.get(fid, ""),
             "newness": (lit.get("note") or "Not yet traced back to the original derivations: until it is, nothing here "
                         "is claimed as new, only as more accurate."),
             "links": [], "page": f"{SITE}formulas/{fid}.html", "json": f"{SITE}formulas/{fid}.json",
@@ -377,15 +380,18 @@ def formula_page(lib, v, css):
         for k, m in pd["mathml"].items():
             rows_ += f'<div class="eq">{m}</div>'
         tv = pd.get("test_values") or []
-        tvr = "".join(f'<tr><td><code>{E(", ".join(f"{a}={b}" for a, b in t["at"].items()))}</code></td>'
+        tvr = "".join(f'<tr><td><code>{E(", ".join(f"{a}={b}" for a, b in {**(t.get("inputs") or {}), **t["at"]}.items()))}</code></td>'
                       f'<td><code>{E(t["value"])}</code></td></tr>' for t in tv[:5])
         shown = (f'{rows_}<p class="note">Exact master, fingerprint <code>{E(pd["fingerprint"][:22])}&hellip;</code>. '
                  'Text, LaTeX, MathML and Python are all generated from it, and checked to read back to it exactly and '
                  'to agree with it to 40 digits.</p>'
                  + (f'<details><summary>Test values (30 digits) to check any copy against</summary><table class="r">'
-                    f'<tr><th>at</th><th>value</th></tr>{tvr}</table><p class="note">All {len(tv)}: '
+                    f'<tr><th>at (inputs in SI units, then the internal variable)</th><th>value</th></tr>{tvr}</table><p class="note">5 shown; all {len(tv)}: '
                     f'<a href="pure/{v["id"]}.json">pure/{v["id"]}.json</a></p></details>' if tv else ""))
-    exact = (f'<div class="box"><h3>Exact definition</h3>{shown}<p>{E(ex["text"])}</p>'
+    dfor = v.get("defined_for") or ""
+    exact = (f'<div class="box"><h3>Exact definition</h3>'
+             + (f'<p><b>What it assumes:</b> this is {E(dfor)}.</p>' if dfor and dfor != v["computes"] else "")
+             + f'{shown}<h4 style="margin:14px 0 4px">As plain text</h4><p>{E(ex["text"])}</p>'
              + ('<p class="note">It has a closed form: the formula above is exact.</p>' if ex.get("closed_form_exists")
                 else '<p class="note">It has no closed form: it is computed numerically, to any precision. The formula above is the closest single equation on record.</p>')
              + (f'<p>Compute it exactly: <code>{E(ex["python"])}</code> in the <a href="https://github.com/mark-hallam/nullius">nullius</a> package.</p>' if ex.get("python") else "")

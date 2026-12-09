@@ -189,12 +189,14 @@ def ai_items(limit=None) -> dict:
 
 
 def _ai_list(items, up=""):
-    return "".join(f'<a class="item" href="{E(x["source_url"])}" target="_blank" rel="noopener">'
-                   f'<span class="status">{E(x.get("status", "Reported"))}</span><span class="sr">: </span><b style="display:inline">{E(x["title"])}</b>'
+    return "".join(f'<div class="item"><span class="status">{E(x.get("status", "Reported"))}</span> '
+                   f'<h3 style="display:inline;font-size:17px;margin:0"><a href="{E(x["source_url"])}" target="_blank" '
+                   f'rel="noopener" style="color:inherit">{E(x["title"])}<span class="sr"> (opens in a new tab)</span></a></h3>'
                    f'<span style="display:block">{E(x["what"])}</span><small>{E(x.get("field", ""))} &middot; '
                    f'{E(x.get("who", ""))} &middot; {E(x.get("date", ""))} &middot; {E(x.get("source_name", ""))} '
-                   f'&middot; <span class="more">Read the source &#x2197;<span class="sr"> (opens in a new tab)</span></span>'
-                   f'</small></a>' for x in items)
+                   f'&middot; <a class="more" href="{E(x["source_url"])}" target="_blank" rel="noopener" '
+                   f'aria-label="Read the source: {E(x["title"])} (opens in a new tab)">Read the source &#x2197;</a>'
+                   f'</small></div>' for x in items)
 
 
 def home(lib: dict, graph: dict, findings: dict, up="") -> str:

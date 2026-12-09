@@ -13,7 +13,7 @@ from pathlib import Path
 
 E = html.escape
 ROOT = Path(__file__).resolve().parent.parent
-BASE = "https://mark-hallam.github.io/nullius-ledger/"   # becomes https://stoodfast.com/ once the domain points here
+BASE = "https://stoodfast.com/"
 REPO = "https://github.com/mark-hallam/nullius"
 LEDGER = "https://github.com/mark-hallam/nullius-ledger"
 NAV = [("Library", "formulas/"), ("Map", "formulas/map.html"), ("Findings", "findings/"),
@@ -47,7 +47,7 @@ main{max-width:1080px;margin:0 auto;padding:0 22px 80px}
 section{margin:0 0 72px}section>h2,.h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.02em;line-height:1.1;margin:0 0 10px}
 .lead{color:var(--mut);font-size:19px;max-width:40em;margin:0 0 28px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.card,.gcard{background:var(--card);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:8px}
+.hide{display:none!important}.card,.gcard{background:var(--card);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:8px}
 .gcard{color:inherit;text-decoration:none}.gcard:hover{text-decoration:none;background:var(--soft)}.gcard h3{margin:0;font-size:20px}.gcard p{margin:0;color:var(--mut)}
 .card h3{margin:0;font-size:20px;letter-spacing:-.01em}.card p{margin:0;color:var(--mut)}
 .big{font-size:44px;font-weight:700;letter-spacing:-.03em;color:var(--acc);line-height:1}
@@ -164,13 +164,14 @@ def greatest(lib: dict, n: int = 6) -> list[dict]:
 
 def _finding_card(r, up=""):
     lit = "Literature-checked" if r["checked_lit"] else "Literature not yet checked"
-    proof = (f'<span class="tag ok">Proven bound: never off by more than {pct_up(r["bound"])}</span>' if r["proven"] else
+    proof = (f'<span class="tag ok">Its own error is also proven: never more than {pct_up(r["bound"])}</span>' if r["proven"] else
              f'<span class="tag">Measured: largest error {pct(r["error"])}</span>')
     where = f' in the range it was made for ({r["range"]})' if r["partial"] else ""
     return (f'<a class="gcard" href="{up}formulas/{E(r["id"])}.html">'
-            f'<div class="big">{"at least " if r["partial"] else ""}{r["times"]:,.0f}&times;</div>{proof}'
-            f'<h3>{E(r["title"])}</h3><p>more accurate than {E(r["in_use"] or "the formula in use")}{E(where)}. This formula '
-            f'uses {r["tuned"]} tuned number{"" if r["tuned"] == 1 else "s"}. New formula, {lit.lower()}.</p>'
+            f'<h3>{E(r["title"])}</h3><div class="big">{"at least " if r["partial"] else ""}{r["times"]:,.0f}&times;</div>'
+            f'<p>more accurate than {E(r["in_use"] or "the formula in use")}{E(where)}: measured, the ratio of the two '
+            f'largest errors on the same points.</p>{proof}<p>This formula uses {r["tuned"]} tuned '
+            f'number{"" if r["tuned"] == 1 else "s"}. New formula, {lit.lower()}.</p>'
             f'<span class="more">Open the formula &rsaquo;</span></a>')
 
 
@@ -213,7 +214,7 @@ def home(lib: dict, graph: dict, findings: dict, up="") -> str:
 <div class="cta"><a class="btn" href="formulas/">Explore the library</a><a class="btn ghost" href="agents/">Connect your agent</a></div>
 <p class="jump"><a href="#greatest">Greatest findings</a> &middot; <a href="ai-science/">AI in science</a> &middot; <a href="get-involved/">Get involved</a></p></div>
 <div class="stats"><a href="formulas/"><div><b>{len(lib)}</b><span>formulas in the library</span></div></a><a href="formulas/"><div><b>{proven}</b><span>with an error bound proven over the whole range, not sampled</span></div></a>
-<a href="findings/"><div><b>{records}</b><span>formulas judged: {passed} passed (several are other versions of the same formula), {records - passed} rejected, every verdict on record</span></div></a><a href="formulas/map.html"><div><b>{links}</b><span>relationships mapped across {fields} fields</span></div></a></div>
+<a href="findings/"><div><b>{records}</b><span>formulas judged: {passed} passed, {records - passed} rejected</span></div></a><a href="formulas/map.html"><div><b>{links}</b><span>relationships mapped across {fields} fields</span></div></a></div>
 
 <section id="greatest"><h2>The greatest findings</h2><p class="lead">The most exact formulas on record, against the formulas people use today. Updated every time the ledger changes.</p>
 <div class="grid">{cards}</div><p class="note" style="margin-top:14px"><a href="findings/">Every formula judged &rsaquo;</a></p></section>
@@ -228,7 +229,7 @@ def home(lib: dict, graph: dict, findings: dict, up="") -> str:
 
 <section class="split"><div><h2>How formulas connect</h2><p class="lead">Formulas share building blocks across fields. Perfect one piece and every formula built on it improves; two formulas that share structure but were never linked are where new connections are found.</p>
 <a class="btn ghost" href="formulas/map.html">Open the map</a></div>
-<div class="list"><a class="item" href="formulas/map.html"><b>Fermi&ndash;Dirac integrals</b><span>behind eight thermoelectric formulas</span></a>
+<div class="list"><a class="item" href="formulas/map.html"><b>Fermi&ndash;Dirac integrals</b><span>behind 8 formulas in the library</span></a>
 <a class="item" href="formulas/map.html"><b>Bose&ndash;Einstein integrals</b><span>the glow of a hot object and the resistance of a metal</span></a>
 <a class="item" href="formulas/map.html"><b>The BCS gap equation</b><span>the gap and critical field of a superconductor</span></a></div></section>
 
@@ -269,8 +270,8 @@ def verify_page() -> str:
 <h2>4. Proven error bounds</h2><p>A largest error measured at 400 points is strong evidence, not a guarantee. Where it can, Nullius proves the bound over the whole range with ball arithmetic (Arb): every number is a ball guaranteed to contain the true value, and the range is split until every piece is inside the bound. What cannot yet be evaluated rigorously is labelled as measured, never as proven.</p>
 <h2>5. Honest labels</h2><ul><li><b>New formula:</b> at least twice as accurate as the formula in use, with no more tuned numbers.</li><li><b>Better fit:</b> more accurate through tuning: useful, never a discovery.</li><li><b>Tuned numbers</b> are counted and named, and two AIs from different makers audit every number before anything is called new.</li><li><b>New</b> is claimed only after a literature search and a trace back to the original derivations; it is never a claim to be first.</li></ul>
 <h2>6. Reviews that can be checked</h2><p>Each library entry is reviewed by an AI from a different maker than its author. An objection counts only if it comes with a test Nullius can compute, a value or a law at a stated point; if the computation confirms it, the entry is blocked; if it refutes it, the objection is set aside and recorded.</p>
-<h2>Audit one verdict yourself</h2><p>Without installing anything: every formula page lists 20 test values to 30 digits; compute the formula at one of them with any tool you trust and compare. To replay the whole judgement:</p><ol>
-<li>Open a formula&rsquo;s record, for example <a href="https://github.com/mark-hallam/nullius-ledger/blob/main/ledger/hall-factor/84.jsonl">the Hall factor&rsquo;s</a>. It names the referee version, its code commit, the hash of the data and every gate&rsquo;s result.</li>
+<h2>Audit one verdict yourself</h2><p>Without installing anything: every formula page shows test values to 30 digits (all 20 are in its JSON file); compute the formula at one of them with any tool you trust and compare. To replay the whole judgement:</p><ol>
+<li>Open a formula&rsquo;s record, for example <a href="records/hall-factor/R8-848f05e3.html">the Hall factor&rsquo;s</a> (or <a href="https://github.com/mark-hallam/nullius-ledger/blob/main/ledger/hall-factor/84.jsonl">the raw line</a>). It names the referee version, its code commit, the hash of the data and every gate&rsquo;s result.</li>
 <li>Install the referee and fetch the ledger (about two minutes):<pre style="margin:10px 0"><button class="copy" type="button">Copy</button><code>pip install git+https://github.com/mark-hallam/nullius
 git clone https://github.com/mark-hallam/nullius-ledger</code></pre></li>
 <li>Replay that one verdict (seconds):<pre style="margin:10px 0"><button class="copy" type="button">Copy</button><code>nullius rejudge --ledger nullius-ledger --record hall-factor/R8</code></pre>It prints the verdict it gets from scratch and whether it matches the record. A verdict that does not reproduce is a finding in itself: please <a href="https://github.com/mark-hallam/nullius-ledger/issues/new?title=A%20verdict%20that%20does%20not%20reproduce%3A%20">report it</a>.</li></ol>
@@ -316,7 +317,7 @@ nullius lookup {v["id"]}</code></pre>
 def involved_page() -> str:
     body = '''<div class="page prose"><h1>Get involved</h1>
 <p class="lead">Every addition is checked the same way, whoever or whatever makes it.</p>
-<h2 id="scientists">Scientists and engineers</h2><p><a class="btn" style="font-size:15px;padding:9px 18px" href="https://github.com/mark-hallam/nullius-ledger/issues/new?title=Propose%20a%20formula%3A%20">Propose a formula</a></p><p>The quickest way, no software needed (a free GitHub account to post): <a href="https://github.com/mark-hallam/nullius-ledger/issues/new?title=Propose%20a%20formula%3A%20&amp;body=What%20it%20computes%3A%0AIts%20exact%20definition%3A%0AA%20published%20value%20and%20its%20source%3A%0AThe%20formula%20in%20use%20and%20its%20source%3A">propose a formula</a> in plain words: what it computes, its exact definition, a published value with its source, and the formula people use today. We turn it into a spec and it goes through the same checks as every other.</p>
+<h2 id="scientists">Scientists and engineers</h2><p><a class="btn" style="font-size:15px;padding:9px 18px" href="https://github.com/mark-hallam/nullius-ledger/issues/new?title=Propose%20a%20formula%3A%20&amp;body=What%20it%20computes%3A%0AIts%20exact%20definition%3A%0AA%20published%20value%20and%20its%20source%3A%0AThe%20formula%20in%20use%20and%20its%20source%3A">Propose a formula on GitHub</a></p><p>The quickest way: nothing to install, just a free GitHub account: <a href="https://github.com/mark-hallam/nullius-ledger/issues/new?title=Propose%20a%20formula%3A%20&amp;body=What%20it%20computes%3A%0AIts%20exact%20definition%3A%0AA%20published%20value%20and%20its%20source%3A%0AThe%20formula%20in%20use%20and%20its%20source%3A">propose a formula</a> in plain words: what it computes, its exact definition, a published value with its source, and the formula people use today. We turn it into a spec and it goes through the same checks as every other.</p>
 <p>If you use GitHub: copy <a href="https://github.com/mark-hallam/nullius-ledger/blob/main/library/specs/thermoelectrics/hall-factor.json">a finished spec</a>, write yours, and open a pull request (a proposed change that others can review) on <a href="https://github.com/mark-hallam/nullius-ledger">the ledger</a>; the pinned referee checks it again before anything is merged. To challenge a verdict, give a test Nullius can compute: a value or a law at a stated point.</p>
 <h2 id="hunt">Lend your AI</h2><p>The hunt runs on the AI subscription you already have. It proposes formulas, Nullius judges them, and what passes goes to the public ledger, credited to you.</p><p>On your computer:</p><pre><button class="copy" type="button">Copy</button><code>pip install git+https://github.com/mark-hallam/nullius
 git clone https://github.com/mark-hallam/nullius-ledger
@@ -375,11 +376,26 @@ def check_bounds():
                 raise SystemExit(f"{p.name}: a page would show {shown} for a proven bound of {c['bound']}")
 
 
+GATE_NAMES = {"formal": "Units (proved in Lean)", "data": "Data", "simulation": "Exact theory"}
+
+
+def _cert_line(r) -> str:
+    p = Path(__file__).resolve().parent.parent / "library" / "certified" / f'{r.get("pack")}.json'
+    if not p.exists():
+        return ""
+    c = json.loads(p.read_text())
+    if not c.get("proven") or (c.get("formula") or {}).get("id") != r.get("id"):
+        return ""
+    return (f'<h2>Proven error bound</h2><p>Never off by more than <b>{pct_up(c["bound"])}</b> anywhere in the range, '
+            f'proved piece by piece ({c.get("pieces", 0):,} pieces) with {E(c["method"].split(":")[0])} on {E(c["certified"])}. The data gate '
+            f'above scores the held-out half of the points; the largest error over all 400 points is on the formula page.</p>')
+
+
 def record_page(law: dict, title: str) -> str:
     r = law["_record"]
     v = r.get("versions") or {}
     gates = "".join(
-        f'<div class="item"><b>{E(g.get("gate", "").capitalize())}: {"passed" if g.get("passed") else "did not pass"}</b>'
+        f'<div class="item"><b>{E(GATE_NAMES.get(g.get("gate", ""), g.get("gate", "").capitalize()))}: {"passed" if g.get("passed") else "did not pass"}</b>'
         f'<span>{E(g.get("summary", ""))}</span></div>' for g in r.get("gates", []))
     data = "; ".join(f"{k} (sha256 {h[:16]}&hellip;)" for k, h in (v.get("data") or {}).items())
     rid = f'{r.get("pack")}/{r.get("id")}'
@@ -387,7 +403,7 @@ def record_page(law: dict, title: str) -> str:
 <h1>Verdict {E(rid)}</h1><p class="lead">{E(r.get("name", ""))}: <b>{"survived every gate" if r.get("survived") else "rejected"}</b>{(" &mdash; " + E(r.get("reason", ""))) if not r.get("survived") and r.get("reason") else ""}.</p>
 <pre>{E(r.get("expression", ""))}</pre>
 <h2>The gates</h2><div class="list">{gates}</div>
-<h2>How it was judged</h2><ul><li>Referee: Nullius {E(v.get("nullius", ""))}, code commit {E(v.get("nullius_commit") or "")}; Lean {E((v.get("lean") or "").split(",")[0])}.</li>
+{_cert_line(r)}<h2>How it was judged</h2><ul><li>Referee: Nullius {E(v.get("nullius", ""))}, code commit {E(v.get("nullius_commit") or "")}; Lean {E((v.get("lean") or "").split(",")[0].replace("Lean (version", "").strip())}.</li>
 <li>Data: {data or "none"}.</li><li>Units proof certificate: sha256 {E(((r.get("certificate") or {}).get("sha256") or "")[:24])}&hellip;</li>
 <li>Judged {E(r.get("time", ""))}, submitted by {E(r.get("contributor", ""))}, proposed by {E(r.get("proposer", ""))}.</li>
 <li>Fingerprint (the formula, however it is written): {E(r.get("fingerprint", "")[:24])}&hellip;</li></ul>
@@ -400,7 +416,7 @@ def build(out: Path):
     global BAR_CSS
     check_bounds()
     keep = [l for l in CSS.splitlines() if l.startswith((":root", "@media (prefers-color-scheme", ".bar", ".brand", ".by",
-                                                         ".nav", ".menu", "@media (max-width:760px)", ".card,.gcard",
+                                                         ".nav", ".menu", "@media (max-width:760px)", ".hide", ".card,.gcard",
                                                          ".gcard", ".grid", ".big", ".tag", ".more"))]
     BAR_CSS = "\n".join(keep)
     for page in (out / "formulas").glob("*.html"):

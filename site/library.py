@@ -14,7 +14,7 @@ from pathlib import Path
 E = html.escape
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/mark-hallam/nullius-ledger/blob/main/"
-SITE = "https://mark-hallam.github.io/nullius-ledger/"
+SITE = "https://stoodfast.com/"
 
 
 def cap(text):
@@ -275,7 +275,7 @@ def index_page(lib, out, css):
 <div class="seg" role="group" aria-label="Field">{seg}</div>
 <div class="list" id="list">{rows}</div>
 <p id="none" class="note hide">No formula matches.</p>
-<div class="box"><h3>How formulas connect</h3><p>Formulas share mathematical pieces: six thermoelectric formulas rest on the same Fermi&ndash;Dirac integrals, and the low-temperature resistance of a metal uses the same integral family as the glow of a hot object. Perfect one piece and every formula built on it can improve.</p><p><a href="map.html">Open the relationship map &#x203A;</a></p></div>
+<div class="box"><h3>How formulas connect</h3><p>Formulas share mathematical pieces: 8 formulas in the library rest on the same Fermi&ndash;Dirac integrals, and the low-temperature resistance of a metal uses the same integral family as the glow of a hot object. Perfect one piece and every formula built on it can improve.</p><p><a href="map.html">Open the relationship map &#x203A;</a></p></div>
 {news}<div class="box"><h3>For AI agents</h3><p>Everything here is machine-readable: <a href="index.json">index.json</a> (every formula), <code>formulas/&lt;id&gt;.json</code> (one formula), <a href="graph.json">graph.json</a> (the relationships), and <a href="llms.txt">llms.txt</a> (how to use them). From a terminal: <code>nullius lookup bcs-gap</code>.</p></div>
 <p class="note">How to read an error: the largest gap between the formula and the exact answer anywhere on the referee&rsquo;s test grid. A tuned number is one chosen to fit rather than derived; each is listed. &ldquo;More accurate&rdquo; is never a claim to be new: a formula is called new only after it is traced back to the original derivations.</p>
 <script>
@@ -421,7 +421,11 @@ def formula_page(lib, v, css):
     body = (f'<p class="crumbs"><a href="index.html">&#x2039; Formula library</a></p><h1>{E(v["title"])}</h1>'
             f'<p class="sub">{E(v["plain"] or cap(v["computes"]))}</p><div class="chips">{chips}</div>'
             f'{top}{exact}{table}{con_}{lin}{con}'
-            f'<p class="note">For agents: <a href="{v["id"]}.json">{v["id"]}.json</a> &middot; <code>nullius lookup {v["id"]}</code></p>')
+            f'<p class="note">For agents: <a href="{v["id"]}.json">{v["id"]}.json</a> &middot; <code>nullius lookup {v["id"]}</code></p>'
+            '<script>document.querySelectorAll(".eq").forEach(e=>{if(e.scrollWidth>e.clientWidth+4){e.tabIndex=0;'
+            'e.setAttribute("role","region");e.setAttribute("aria-label","Formula, wider than the screen: scroll sideways");'
+            'const p=document.createElement("p");p.className="note";p.textContent="Wider than the screen: scroll the formula sideways →";'
+            'e.after(p)}})</script>')
     return _shell(f'{v["title"]} - Stoodfast', body, css, v["computes"],
                   f'<link rel="alternate" type="application/json" href="{v["id"]}.json">')
 

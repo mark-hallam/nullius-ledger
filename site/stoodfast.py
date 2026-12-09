@@ -224,7 +224,7 @@ def home(lib: dict, graph: dict, findings: dict, up="") -> str:
 
 <section id="greatest"><h2>The greatest findings</h2><p class="lead">The most exact formulas on record, against the formulas people use today. Updated every time the ledger changes.</p>
 <div class="grid">{cards}</div><p class="note" style="margin-top:14px"><a href="findings/">Every formula judged &rsaquo;</a></p>
-<div class="card" style="margin-top:22px"><h3 style="margin:0">New: proven errors of formulas engineers use daily</h3><p style="margin:0;color:var(--mut)">The Voigt line width, the Cooper&ndash;Jacob well test, the one-term heat rule, and the Swamee&ndash;Jain and Haaland pipe-friction formulas, each with its worst error proven over the range people quote, beside the claim made for it. Several quoted claims are too optimistic.</p><a class="more" href="findings/#proven-in-use">See the proven errors &rsaquo;</a></div></section>
+<div class="card" style="margin-top:22px"><h3 style="margin:0">New: proven errors of formulas engineers use daily</h3><p style="margin:0;color:var(--mut)">More than twenty formulas from pipe flow, groundwater, heat transfer, spectroscopy, coastal engineering, astronomy, magnetism, bearings and colloids, each with its worst error proven over the range people quote, beside the claim made for it. Several quoted claims are too optimistic.</p><a class="more" href="findings/#proven-in-use">See the proven errors &rsaquo;</a></div></section>
 
 <section><h2>How a formula earns its place</h2><p class="lead">Nothing is taken on trust: not a formula, not a reviewer, not an AI.</p>
 <div class="steps">
@@ -357,8 +357,8 @@ def guide(lib: dict, top: list) -> str:
              "the most exact everyday version, verified by Nullius (an open referee: Lean units proofs, data and exact-theory gates, proven error bounds, "
              "a public append-only ledger). Agent first and agent agnostic.", "",
              "Status: beta. Stoodfast is the work of Mark Hallam (https://markhallam.com.au).", "",
-             "Proven errors of formulas in everyday use (Voigt width, Cooper-Jacob, the one-term heat rule, Swamee-Jain, "
-             "Haaland): published-claims.json gives each proven worst error, the claim as quoted with its source, and "
+             "Proven errors of more than 20 formulas in everyday use (among them Voigt width, Cooper-Jacob, Swamee-Jain, Haaland, "
+             "Shah-London, Fenton-McKee, Sersic b_n, Ohshima, Wheeler): published-claims.json gives each proven worst error, the claim as quoted with its source, and "
              "the verdict.", "",
              "Lean proofs: formulas whose entry has a 'lean' field are machine-checked in the Stoodfast Lean "
              "libraries (https://github.com/mark-hallam/stoodfast-lean); the field says exactly what is proved, "
@@ -431,7 +431,7 @@ def record_page(law: dict, title: str) -> str:
 
 
 PROOFS = "https://github.com/mark-hallam/nullius/tree/main/docs/findings/published-claims"
-IN_USE_PROVEN = [   # from docs/findings/published-claims/results.json, Nullius 0.11.0 (10 December 2026)
+IN_USE_PROVEN = [   # from docs/findings/published-claims (results.json, batch-2a, batch-2b), Nullius 0.12.0 (10 December 2026)
     ("Voigt line width (Olivero and Longbothum)", "spectroscopy", "every width ratio", "0.02368%",
      "0.02%; also quoted as under 0.01%", "Holds only to rounding; the 0.01% figures are too optimistic."),
     ("Cooper&ndash;Jacob well test", "groundwater", "u &le; 0.05", "2.002%", "under 2%", "Holds only to rounding."),
@@ -444,6 +444,33 @@ IN_USE_PROVEN = [   # from docs/findings/published-claims/results.json, Nullius 
      "1% (no checkable source)", "Too optimistic."),
     ("Haaland pipe friction", "fluids", "Re 4,000&ndash;10<sup>8</sup>, &epsilon;/D &le; 0.05", "1.425%",
      "up to 1.5%", "Holds."),
+    ("Shah&ndash;London duct flow (fRe)", "fluids, microchannels", "aspect ratio 0&ndash;1", "0.06337%",
+     "0.05% (usually quoted); 0.1%", "0.05% is too optimistic; 0.1% holds."),
+    ("Roark rectangle torsion constant", "structures", "b/a 0&ndash;1", "0.4881%", "not greater than 4%", "Holds."),
+    ("Forbes barrier function v(f)", "field emission", "f 0&ndash;1", "0.332%", "within 0.33%",
+     "Holds only to rounding."),
+    ("Wheeler single-layer coil", "electronics", "length &gt; 0.8 &times; radius", "0.5851%", "within &plusmn;1%", "Holds."),
+    ("Wheeler single-layer coil", "electronics", "radius/length &lt; 1.5", "at least 1.126%", "within 1%",
+     "Too optimistic."),
+    ("Sato&ndash;Ishii cylinder demagnetizing factor", "magnetism", "length/diameter &lt; 100", "4.255%",
+     "less than 4.25%", "Holds only to rounding."),
+    ("Brewe&ndash;Hamrock contact deformation", "bearings, gears", "R<sub>y</sub>/R<sub>x</sub> 1&ndash;34.9",
+     "5.41%", "within 3%", "Too optimistic near round contacts; holds from R<sub>y</sub>/R<sub>x</sub> = 2.82."),
+    ("Fenton&ndash;McKee wavelength", "coastal engineering", "all depths", "1.66%", "always better than 1.7%",
+     "Holds."),
+    ("Guo wavelength (m = 2.4908)", "coastal engineering", "all depths", "0.7575%", "0.75%",
+     "Slightly too optimistic."),
+    ("Ciotti&ndash;Bertin S&eacute;rsic b<sub>n</sub> (to n<sup>&minus;2</sup>)", "astronomy", "n &ge; 1",
+     "0.000386%", "smaller than about 10<sup>&minus;6</sup> (0.0001%)", "Too optimistic."),
+    ("Ciotti&ndash;Bertin S&eacute;rsic b<sub>n</sub> (full printed series)", "astronomy", "n &gt; 0.36", "0.053%",
+     "better than 10<sup>&minus;4</sup> (0.01%)", "Too optimistic."),
+    ("MacArthur S&eacute;rsic b<sub>n</sub>", "astronomy", "0.1 &le; n &le; 0.36", "4.132% (0.00156 absolute)",
+     "better than two parts in 10<sup>3</sup>", "Too optimistic as a relative error; holds as an absolute one."),
+    ("Ohshima&rsquo;s Henry function", "colloids, zeta potential", "all &kappa;a", "0.9662%", "less than 1%", "Holds."),
+    ("Paterson log-mean temperature difference", "heat exchangers", "end-gap ratio 1&ndash;10", "0.8414%",
+     "within 1%", "Holds."),
+    ("Underwood log-mean temperature difference", "heat exchangers", "end-gap ratio 1&ndash;27", "1.412%",
+     "about 1%", "Holds only to rounding."),
 ]
 
 
@@ -453,8 +480,8 @@ def in_use_section() -> str:
     return (f'<h2 id="proven-in-use">Proven errors of formulas in everyday use</h2><p class="lead">Formulas other people '
             f'published and engineers use daily, checked against the exact answer on the range their users quote. '
             f'Each error is proven: it never exceeds the figure shown anywhere in that range, and a named point shows '
-            f'it reaches almost exactly that size. The claims are tested as later textbooks and papers quote them; the '
-            f'original papers could not be read, so no original author is said to be wrong.</p>'
+            f'it reaches almost exactly that size. Where an original paper could be read, the claim is quoted from it; where it '
+            f'could not, the claim is tested as later textbooks and papers quote it, and no original author is said to be wrong.</p>'
             f'<div style="overflow-x:auto"><table class="r"><tr><th>Formula</th><th>Proven worst error</th>'
             f'<th>Claim quoted for it</th><th>Verdict</th></tr>{rows}</table></div>'
             f'<p class="note">Every proof, claim, source and witness point, and a script that re-runs them: '

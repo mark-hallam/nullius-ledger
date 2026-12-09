@@ -31,7 +31,9 @@ Leave out products, funding news, benchmarks without a scientific result, and an
 Already listed (do not repeat): {known}
 
 Reply with a JSON array only, up to {n} items, newest first. Each item:
-{{"date": "YYYY-MM-DD (publication date)", "title": "a factual title in your own words, at most 14 words",
+{{"date": "YYYY-MM-DD (publication date)", "title": "a factual title in your own words, at most 14 words, saying who
+ reports or claims it ('X reports ...', 'preprint claims ...') unless independent verification is published",
+ "status": "one of: Peer-reviewed, Preprint, Lean-checked, Lean-checked claim, Announcement",
  "what": "what was found and what AI did, in your own words, at most 45 words, no quotation",
  "field": "one of: {fields}", "who": "the team or organisation",
  "source_url": "the primary source", "source_name": "journal, arXiv, or organisation"}}"""
@@ -101,7 +103,10 @@ def main() -> int:
         if why:
             dropped.append((it.get("title", "?") if isinstance(it, dict) else "?", why))
             continue
+        status = it.get("status") if it.get("status") in ("Peer-reviewed", "Preprint", "Lean-checked",
+                                                            "Lean-checked claim", "Announcement") else "Reported"
         it = {k: it[k].strip() for k in ("date", "title", "what", "field", "who", "source_url", "source_name")}
+        it["status"] = status
         it["collected"] = datetime.now(timezone.utc).date().isoformat()
         kept.append(it)
         urls.add(it["source_url"])

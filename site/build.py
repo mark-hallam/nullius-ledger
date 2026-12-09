@@ -187,7 +187,7 @@ def card(law, p, site):
     links.append(f'<a href="{E(site["ledger"])}/blob/main/{E(law["file"])}">Ledger record</a>')
     return f'''<article class="card" data-level="{law["level"]}">
 <div class="tag l{law["level"]}">{LEVEL_NAME[law["level"]]}</div>
-<h3>{E(p.get("title", law["pack"]))}</h3>
+<h3><a href="../formulas/{E(law["pack"])}.html" style="color:inherit">{E(p.get("title", law["pack"]))} &rsaquo;</a></h3>
 <p class="plain">{E(p.get("plain", ""))}</p>
 <div class="nums">{rows}</div>
 <p class="law">{E(law["name"])}</p>
@@ -253,8 +253,9 @@ def page(meta, laws, by_pack):
 <link rel="alternate" type="application/json" href="findings.json" title="Findings, machine-readable">
 <style>{CSS}</style></head><body><main>
 <h1>{E(site["title"])}</h1>
-<p class="sub">AI can propose a formula in a second, and it sounds just as sure when it is wrong. Nullius is an open referee that checks the formula instead of trusting it. This page lists what passed, straight from the public ledger.</p>
-<p><a href="formulas/">The formula library: the most exact formula for each problem, and how they connect &#x203A;</a></p>
+<p class="sub">Every formula Nullius, Stoodfast&rsquo;s open referee, has judged: what passed, what did not and why, straight from the public ledger. The greatest of them are on the <a href="../">home page</a>; each formula&rsquo;s own page has its exact form and proof.</p>
+<p class="note">How the labels fit together: a formula <b>passed the checks</b> if its units are proved and it holds on data and exact theory; it <b>beats the formula in use</b> if it is also more accurate than what people use today; it is <b>literature-checked</b> once a search did not find it in print. Separately, a result is a <b>new formula</b> if it uses no more tuned numbers than the formula in use, and a <b>better fit</b> if it uses more.</p>
+
 <div class="stats"><div><b>{count[3]}</b><span>literature-checked formulas, for {solved} problems</span></div><div><b>{count[3] + count[2] + count[1]}</b><span>formulas that passed the checks</span></div><div><b>{count[0]}</b><span>formulas rejected, with the reason kept</span></div><div><b>{len(by_pack)}</b><span>problems open to anyone</span></div>{crowd}</div>
 <h2>Latest findings</h2>
 <div class="seg" role="group" aria-label="Which formulas to show">

@@ -111,6 +111,17 @@ def connections():
 def entries(meta, by_pack):
     """The library entries, judged numbers filled in from the ledger."""
     lib = json.loads((ROOT / "site" / "library.json").read_text())
+    spec_checks = {}
+    for sp in (ROOT / "library" / "specs").glob("**/*.json"):
+        try:
+            d = json.loads(sp.read_text())
+            c = d.get("_checked") or {}
+            rev = c.get("review") or {}
+            spec_checks[d["id"]] = {"author": c.get("author"), "reviewer": rev.get("by"), "review": rev.get("verdict"),
+                                    "status": c.get("status"), "cross_check": c.get("cross_check"),
+                                    "spec": REPO + sp.relative_to(ROOT).as_posix()}
+        except (ValueError, KeyError):
+            continue
     specs = spec_entries(lib)
     lib["formulas"].update(specs)
     for v in specs.values():
@@ -138,6 +149,8 @@ def entries(meta, by_pack):
 
         def law(x):
             return {"id": x["id"], "name": x["name"], "expression": x["expression"], "largest_error": x["error"],
+                    "error_kind": ("measured: the largest gap from the exact answer over the referee's 400-point grid"
+                                   if x["error"] is not None else "agrees with measurements within their uncertainty"),
                     "largest_error_text": pct(x["error"]) if x["error"] is not None else
                     "within the measurements' uncertainty", "tuned_numbers": x["tuned_names"],
                     "label": x.get("kind") or ("exact: no tuned numbers" if not x["tuned_names"] and x["error"] is not None
@@ -158,9 +171,11 @@ def entries(meta, by_pack):
                                  if cur.get("in_use") else None))),
             "times_more_accurate": (use_best["error"] / best["error"] if best and use_best and use_best["error"]
                                     and math.isfinite(use_best["error"]) and best["error"] > 0 else None),
+            "in_range": ({**p["in_use_in_range"], "times_more_accurate": p["in_use_in_range"]["error"] / best["error"]}
+                         if p.get("in_use_in_range") and best and best["error"] else None),
             "every_formula_by_accuracy": [law(x) for x in passed[:8]],
             "lineage": cur["lineage"],
-            "checked": cur.get("checked"),
+            "checked": cur.get("checked") or spec_checks.get(fid),
             "published_values": cur.get("known_values", []),
             "newness": (lit.get("note") or "Not yet traced back to the original derivations: until it is, nothing here "
                         "is claimed as new, only as more accurate."),
@@ -222,12 +237,19 @@ def index_page(lib, out, css):
     rows = ""
     for fid, v in sorted(out.items(), key=lambda kv: kv[1]["title"]):
         best = v["most_exact_formula"]
-        if best and best["largest_error"] is not None:
-            err = f'{E(best["largest_error_text"])}<span>largest error</span>'
+        proven = (v.get("proven_error_bound") or {})
+        if best and best["largest_error"] is not None and proven.get("proven") and proven.get("bound"):
+            err = f'&le; {E(pct_up(proven["bound"]))}<span>proven bound</span>'
+        elif best and best["largest_error"] is not None:
+            err = f'{E(best["largest_error_text"])}<span>largest error, measured</span>'
         elif best:
             err = '<span>matches the measurements</span>'
-        else:
+        elif v["exact_definition"].get("closed_form_exists"):
+            err = '<span>exact closed form</span>'
+        elif v["exact_definition"].get("text", "").startswith("No exact"):
             err = '<span>open question</span>'
+        else:
+            err = '<span>exact definition</span>'
 
         rows += (f'<a class="row" href="{fid}.html" data-fields="{" ".join(v["fields"])}" data-text="{E((v["title"] + " " + v["computes"]).lower())}">'
                  f'<div class="t"><b>{E(v["title"])}</b><span>{E(cap(v["computes"]))}</span></div>'
@@ -257,7 +279,7 @@ const q=document.getElementById('q'),rows=[...document.querySelectorAll('.row')]
 function show(){{let n=0;rows.forEach(r=>{{const ok=(!f||r.dataset.fields.split(' ').includes(f))&&r.dataset.text.includes(q.value.toLowerCase().trim());r.classList.toggle('hide',!ok);n+=ok}});document.getElementById('none').classList.toggle('hide',n>0)}}
 q.addEventListener('input',show);btns.forEach(b=>b.addEventListener('click',()=>{{btns.forEach(x=>x.setAttribute('aria-pressed',x===b));f=b.dataset.f;show()}}));
 </script>'''
-    return _shell("Nullius formula library", body, css, "The most exact formula on record for each problem, for people and AI agents.",
+    return _shell("Formula library - Stoodfast", body, css, "The most exact formula on record for each problem, for people and AI agents.",
                   '<link rel="alternate" type="application/json" href="index.json">')
 
 
@@ -267,14 +289,22 @@ def _law_row(x):
             f'</td><td>{E(tuned)}</td><td><a href="{E(x["record"])}">record</a></td></tr>')
 
 
+def _friendly(k, a, b) -> str:
+    if k == "S":                                         # a Seebeck coefficient, in volts per kelvin
+        return f"|S| from {a * 1e6:.3g} to {b * 1e6:,.0f} µV/K"
+    if k == "eta":
+        return f"every reduced chemical potential from {a:g} to {b:g}"
+    return f"{k} from {a:.4g} to {b:.4g}"
+
+
 def _proof(v) -> str:
     c = v.get("proven_error_bound")
     if not c:
         return ""
     if c.get("proven") and c.get("bound"):
         over = c.get("covers") or c.get("range") or {}
-        where = "; ".join(f"{k} from {a:.4g} to {b:.4g}" for k, (a, b) in over.items())
-        return (f'<p><b>Proven:</b> never more than {pct_up(c["bound"])} off anywhere for {E(where)} (SI units), '
+        where = "; ".join(_friendly(k, a, b) for k, (a, b) in over.items())
+        return (f'<p><b>Proven bound:</b> never more than {pct_up(c["bound"])} off anywhere for {E(where)}, '
                 f'a mathematical guarantee from ball arithmetic over {c.get("pieces", 0):,} pieces of the range, not '
                 f'a sample.</p>')
     if c.get("proven"):
@@ -286,19 +316,28 @@ def formula_page(lib, v, css):
     best, use = v["most_exact_formula"], v["formula_in_use"]
     chips = "".join(f'<span class="chip">{E(lib["fields"][f])}</span>' for f in v["fields"])
     if best:
-        more = (f'<p><b>{v["times_more_accurate"]:,.0f} times</b> more accurate than the formula in use.</p>'
-                if v["times_more_accurate"] and v["times_more_accurate"] >= 1.5 else "")
+        ir = v.get("in_range")
+        if ir:
+            more = (f'<p><b>At least {ir["times_more_accurate"]:,.0f} times</b> more accurate in the range the formula in use '
+                    f'was made for ({E(ir["range"])}): its error there is {pct(ir["error"])} ({E(ir["source"])}); this '
+                    f'formula&rsquo;s is {pct(best["largest_error"])} over the whole range. Over the whole range the '
+                    f'formula in use is off by {E(use.get("largest_error_text") or "")}, outside what it was made for.</p>')
+        elif v["times_more_accurate"] and v["times_more_accurate"] >= 1.5:
+            more = (f'<p><b>{v["times_more_accurate"]:,.0f} times</b> more accurate than the formula in use, both measured '
+                    'on the same 400-point grid.</p>')
+        else:
+            more = ""
         top = (f'<div class="box"><h3>Most exact formula on record</h3>'
-               + (f'<div class="nums"><div class="num"><b>{E(best["largest_error_text"])}</b><span>largest error</span></div>'
+               + (f'<div class="nums"><div class="num"><b>{E(best["largest_error_text"])}</b><span>largest error, measured at 400 points</span></div>'
                   if best["largest_error"] is not None else
                   '<div class="nums"><div class="num"><b>&#x2713;</b><span>agrees with the measurements and the simulation, within their uncertainty</span></div>')
                + f'<div class="num"><b>{len(best["tuned_numbers"])}</b><span>tuned numbers{": " + E(", ".join(best["tuned_numbers"])) if best["tuned_numbers"] else ""}</span></div>'
-               + (f'<div class="num old"><b>{E(use["largest_error_text"])}</b><span>the formula in use</span></div>' if use and use.get("largest_error_text") else "")
+               + (f'<div class="num old"><b>{E(use["largest_error_text"])}</b><span>the formula in use, same grid</span></div>' if use and use.get("largest_error_text") else "")
                + f'</div>{more}{_proof(v)}<p class="law">{E(best["name"])}</p>'
                + (f'<p class="kind">{E(best["label"])}</p>' if best["label"] else "")
                + (f'<div class="eq">{(v.get("pure") or {}).get("most_exact_formula", {}).get("mathml", {}).get("target", "")}</div>'
                   if (v.get("pure") or {}).get("most_exact_formula") else "")
-               + f'<pre>{E(best["expression"])}</pre><p class="meta">Judged {E(best["judged"])} by referee {E(best["referee"])} &middot; <a href="{E(best["record"])}">ledger record</a></p></div>')
+               + f'<details><summary>The formula as judged, as text</summary><pre>{E(best["expression"])}</pre></details><p class="meta">Judged {E(best["judged"])} by referee {E(best["referee"])} &middot; <a href="{E(best["record"])}">ledger record</a></p></div>')
     else:
         top = '<div class="box"><h3>Most exact formula on record</h3><p>None has passed the checks yet. It is an open question.</p></div>'
     ex = v["exact_definition"]
@@ -355,7 +394,7 @@ def formula_page(lib, v, css):
             f'<p class="sub">{E(v["plain"] or cap(v["computes"]))}</p><div class="chips">{chips}</div>'
             f'{top}{exact}{table}{con_}{lin}{con}'
             f'<p class="note">For agents: <a href="{v["id"]}.json">{v["id"]}.json</a> &middot; <code>nullius lookup {v["id"]}</code></p>')
-    return _shell(f'{v["title"]} - Nullius formula library', body, css, v["computes"],
+    return _shell(f'{v["title"]} - Stoodfast', body, css, v["computes"],
                   f'<link rel="alternate" type="application/json" href="{v["id"]}.json">')
 
 
@@ -384,7 +423,7 @@ G.nodes.forEach(n=>{{const g=document.createElementNS(NS,'g');g.setAttribute('cl
 function draw(){{const near=new Set(sel?[sel]:[]);lines.forEach(([l,e])=>{{const on=sel&&(l.from===sel||l.to===sel);e.classList.toggle('on',!!on);if(on){{near.add(l.from);near.add(l.to)}}}});
  Object.entries(groups).forEach(([id,g])=>g.classList.toggle('dim',!!sel&&!near.has(id)))}}
 </script>'''
-    return _shell("How formulas connect - Nullius formula library", body, css, "Relationship map of the formulas in the Nullius library.")
+    return _shell("How formulas connect - Stoodfast", body, css, "Relationship map of the formulas in the Nullius library.")
 
 
 def guide(out):

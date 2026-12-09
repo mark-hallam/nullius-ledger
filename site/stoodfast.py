@@ -83,6 +83,17 @@ def shell(title: str, body: str, active: str = "", depth: int = 0, desc: str = "
             f'<span>A reference, not professional advice.</span></div></footer></body></html>')
 
 
+def pct_up(x):
+    """A PROVEN bound as a percentage, rounded UP to two significant figures: a page must never print a bound tighter
+    than its certificate."""
+    if x is None or not math.isfinite(x):
+        return ""
+    import decimal
+    p = decimal.Decimal(repr(100 * x))
+    q = decimal.Decimal(1).scaleb(p.adjusted() - 1)
+    return f"{(p / q).to_integral_value(rounding=decimal.ROUND_CEILING) * q:f}".rstrip("0").rstrip(".") + "%"
+
+
 def pct(x):
     if x is None or not math.isfinite(x):
         return ""
@@ -116,7 +127,7 @@ def greatest(lib: dict, n: int = 6) -> list[dict]:
 
 def _finding_card(r, up=""):
     kind = r["label"].split(":")[0] if r["label"] else "More accurate"
-    proof = (f'<span class="tag ok">Proven: never off by more than {pct(r["bound"])}</span>' if r["proven"] else
+    proof = (f'<span class="tag ok">Proven: never off by more than {pct_up(r["bound"])}</span>' if r["proven"] else
              f'<span class="tag">Largest error {pct(r["error"])}, measured</span>')
     return (f'<a class="card" href="{up}formulas/{E(r["id"])}.html" style="color:inherit;text-decoration:none">'
             f'<span class="tag">{E(kind)}</span><div class="big">{r["times"]:,.0f}&times;</div>'
@@ -273,13 +284,24 @@ def guide(lib: dict, top: list) -> str:
              "never call it new unless its entry says the literature was checked.", "", "## Greatest findings", ""]
     for r in top:
         lines.append(f"- {r['title']}: {r['times']:,.0f} times more accurate than {r['in_use'] or 'the formula in use'}"
-                     + (f"; proven never off by more than {pct(r['bound'])}" if r["proven"] else
+                     + (f"; proven never off by more than {pct_up(r['bound'])}" if r["proven"] else
                         f"; largest error {pct(r['error'])}, measured") + f" (formulas/{r['id']}.json)")
     lines += ["", "## Formulas", ""] + [f"- {k}: {v['title']} (formulas/{k}.json)" for k, v in sorted(lib.items())]
     return "\n".join(lines) + "\n"
 
 
+def check_bounds():
+    """Refuse to build if any displayed proven bound would be tighter than its certificate."""
+    for p in (ROOT / "library" / "certified").glob("*.json"):
+        c = json.loads(p.read_text())
+        if c.get("proven") and c.get("bound"):
+            shown = float(pct_up(c["bound"]).rstrip("%")) / 100
+            if shown < c["bound"]:
+                raise SystemExit(f"{p.name}: a page would show {shown} for a proven bound of {c['bound']}")
+
+
 def build(out: Path):
+    check_bounds()
     lib = json.loads((out / "formulas" / "index.json").read_text())["formulas"]
     graph = json.loads((out / "formulas" / "graph.json").read_text())
     findings = json.loads((out / "findings.json").read_text())

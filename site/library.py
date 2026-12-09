@@ -22,6 +22,17 @@ def cap(text):
     return text[:1].upper() + text[1:]
 
 
+def pct_up(x):
+    """A PROVEN bound as a percentage, rounded UP to two significant figures: a page must never print a bound tighter
+    than its certificate."""
+    if x is None or not math.isfinite(x):
+        return ""
+    import decimal
+    p = decimal.Decimal(repr(100 * x))
+    q = decimal.Decimal(1).scaleb(p.adjusted() - 1)
+    return f"{(p / q).to_integral_value(rounding=decimal.ROUND_CEILING) * q:f}".rstrip("0").rstrip(".") + "%"
+
+
 def pct(x):
     if x is None:
         return None
@@ -263,7 +274,7 @@ def _proof(v) -> str:
     if c.get("proven") and c.get("bound"):
         over = c.get("covers") or c.get("range") or {}
         where = "; ".join(f"{k} from {a:.4g} to {b:.4g}" for k, (a, b) in over.items())
-        return (f'<p><b>Proven:</b> never more than {pct(c["bound"])} off anywhere for {E(where)} (SI units), '
+        return (f'<p><b>Proven:</b> never more than {pct_up(c["bound"])} off anywhere for {E(where)} (SI units), '
                 f'a mathematical guarantee from ball arithmetic over {c.get("pieces", 0):,} pieces of the range, not '
                 f'a sample.</p>')
     if c.get("proven"):

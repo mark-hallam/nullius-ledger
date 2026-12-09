@@ -1,0 +1,394 @@
+{
+ "id": "pisarenko",
+ "exact_definition": {
+  "format": "nullius-formula/1",
+  "kind": "exact definition",
+  "symbols": {
+   "n": {
+    "unit": "1/m**3",
+    "meaning": "carrier density"
+   },
+   "N_c": {
+    "unit": "1/m**3",
+    "meaning": "effective density of states",
+    "range": [
+     1e+24,
+     1e+26
+    ]
+   },
+   "eta": {
+    "unit": "1",
+    "meaning": "parameter",
+    "range": [
+     -12,
+     60
+    ]
+   }
+  },
+  "constants": [
+   "k_B",
+   "e"
+  ],
+  "functions": {
+   "fermi": "fermi(j, eta) = integral from 0 to oo of x^j / (1 + exp(x - eta)) dx (the complete Fermi-Dirac integral, without the 1/Gamma(j+1) normalisation)"
+  },
+  "definition": {
+   "target": {
+    "op": "*",
+    "args": [
+     {
+      "sym": "k_B"
+     },
+     {
+      "op": "+",
+      "args": [
+       {
+        "op": "*",
+        "args": [
+         {
+          "num": "-1"
+         },
+         {
+          "sym": "eta"
+         }
+        ]
+       },
+       {
+        "op": "*",
+        "args": [
+         {
+          "num": "2"
+         },
+         {
+          "op": "^",
+          "args": [
+           {
+            "fn": "fermi",
+            "args": [
+             {
+              "num": "0"
+             },
+             {
+              "sym": "eta"
+             }
+            ]
+           },
+           {
+            "num": "-1"
+           }
+          ]
+         },
+         {
+          "fn": "fermi",
+          "args": [
+           {
+            "num": "1"
+           },
+           {
+            "sym": "eta"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "op": "^",
+      "args": [
+       {
+        "sym": "e"
+       },
+       {
+        "num": "-1"
+       }
+      ]
+     }
+    ]
+   },
+   "inputs": {
+    "n": {
+     "op": "*",
+     "args": [
+      {
+       "num": "2"
+      },
+      {
+       "sym": "N_c"
+      },
+      {
+       "op": "^",
+       "args": [
+        {
+         "const": "pi"
+        },
+        {
+         "num": "-1/2"
+        }
+       ]
+      },
+      {
+       "fn": "fermi",
+       "args": [
+        {
+         "num": "1/2"
+        },
+        {
+         "sym": "eta"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "parameter": "eta"
+  },
+  "fingerprint": "nff1:e0c8959b3ab4e728fce9a660e146810a0d31a74a972df662c638f80afa69e8fe",
+  "text": {
+   "target": "k_B*(2*fermi(1, eta)/fermi(0, eta) - eta)/e",
+   "input:n": "2*N_c*fermi(1/2, eta)/sqrt(pi)"
+  },
+  "latex": {
+   "target": "\\frac{k_{B} \\left(\\frac{2 \\mathcal{F}_{1}\\left(\\eta\\right)}{\\mathcal{F}_{0}\\left(\\eta\\right)} - \\eta\\right)}{e}",
+   "input:n": "\\frac{2 N_{c} \\mathcal{F}_{\\frac{1}{2}}\\left(\\eta\\right)}{\\sqrt{\\pi}}"
+  },
+  "mathml": {
+   "target": "<math display=\"block\"><mrow><mi>S</mi><mo>=</mo><mfrac><mrow><msub><mi>k</mi><mi>B</mi></msub><mo>&#x2062;</mo><mrow><mo>(</mo><mrow><mfrac><mrow><mn>2</mn><mo>&#x2062;</mo><mrow><msub><mi mathvariant=\"script\">F</mi><mn>1</mn></msub><mrow><mo>(</mo><mi>&eta;</mi><mo>)</mo></mrow></mrow></mrow><mrow><mrow><msub><mi mathvariant=\"script\">F</mi><mn>0</mn></msub><mrow><mo>(</mo><mi>&eta;</mi><mo>)</mo></mrow></mrow></mrow></mfrac><mo>&#x2212;</mo><mi>&eta;</mi></mrow><mo>)</mo></mrow></mrow><mrow><mi>e</mi></mrow></mfrac></mrow></math>",
+   "input:n": "<math display=\"block\"><mrow><mi>n</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mo>&#x2062;</mo><msub><mi>N</mi><mi>c</mi></msub><mo>&#x2062;</mo><mrow><msub><mi mathvariant=\"script\">F</mi><mfrac><mn>1</mn><mn>2</mn></mfrac></msub><mrow><mo>(</mo><mi>&eta;</mi><mo>)</mo></mrow></mrow></mrow><mrow><msqrt><mi>&#x3C0;</mi></msqrt></mrow></mfrac></mrow></math>"
+  },
+  "python": {
+   "target": "def f(e, eta, k_B):\n    return (k_B * ((mp.mpf(-1) * eta) + (mp.mpf(2) * mp.power(mp.re(-mp.gamma(mp.mpf(0) + 1) * mp.polylog(mp.mpf(0) + 1, -mp.exp(eta))), mp.mpf(-1)) * mp.re(-mp.gamma(mp.mpf(1) + 1) * mp.polylog(mp.mpf(1) + 1, -mp.exp(eta))))) * mp.power(e, mp.mpf(-1)))\n",
+   "input:n": "def f(N_c, eta):\n    return (mp.mpf(2) * N_c * mp.power(mp.pi, mp.mpf(-1)/2) * mp.re(-mp.gamma(mp.mpf(1)/2 + 1) * mp.polylog(mp.mpf(1)/2 + 1, -mp.exp(eta))))\n"
+  },
+  "test_values": [
+   {
+    "at": {
+     "eta": "-12.0",
+     "N_c": "1e+24"
+    },
+    "inputs": {
+     "n": "6144199006256667958.4522127505"
+    },
+    "value": "0.00120642692143331969428358211541"
+   },
+   {
+    "at": {
+     "eta": "-8.210526315789474",
+     "N_c": "4.6415888336127916e+24"
+    },
+    "inputs": {
+     "n": "1261358876883359150315.04962758"
+    },
+    "value": "0.000879886789205765681255106319462"
+   },
+   {
+    "at": {
+     "eta": "-4.421052631578948",
+     "N_c": "2.1544346900318778e+25"
+    },
+    "inputs": {
+     "n": "257903244687702738980930.674416"
+    },
+    "value": "0.000553839068599281764734609173878"
+   },
+   {
+    "at": {
+     "eta": "-0.6315789473684212",
+     "N_c": "1e+26"
+    },
+    "inputs": {
+     "n": "45344088233815712088469628.5672"
+    },
+    "value": "0.000246013496403078209127177984294"
+   },
+   {
+    "at": {
+     "eta": "3.1578947368421044",
+     "N_c": "1e+24"
+    },
+    "inputs": {
+     "n": "4784646507521283255285548.15918"
+    },
+    "value": "0.0000827989151993833024514897343304"
+   },
+   {
+    "at": {
+     "eta": "6.94736842105263",
+     "N_c": "4.6415888336127916e+24"
+    },
+    "inputs": {
+     "n": "65609669959054334908951366.7462"
+    },
+    "value": "0.0000406944077229686934904232779858"
+   },
+   {
+    "at": {
+     "eta": "10.736842105263158",
+     "N_c": "2.1544346900318778e+25"
+    },
+    "inputs": {
+     "n": "576332557669118539328993814.579"
+    },
+    "value": "0.0000264020346955811456551861273385"
+   },
+   {
+    "at": {
+     "eta": "14.526315789473681",
+     "N_c": "1e+26"
+    },
+    "inputs": {
+     "n": "4189282022978109318903984946.73"
+    },
+    "value": "0.0000195161798687790109707546453504"
+   },
+   {
+    "at": {
+     "eta": "18.31578947368421",
+     "N_c": "1e+24"
+    },
+    "inputs": {
+     "n": "59183506414220260602116443.5885"
+    },
+    "value": "0.0000154783872001967207276806437218"
+   },
+   {
+    "at": {
+     "eta": "22.105263157894733",
+     "N_c": "4.6415888336127916e+24"
+    },
+    "inputs": {
+     "n": "363807020300317528572574804.912"
+    },
+    "value": "0.0000128249502580441168941453176664"
+   },
+   {
+    "at": {
+     "eta": "25.89473684210526",
+     "N_c": "2.1544346900318778e+25"
+    },
+    "inputs": {
+     "n": "2139507132080149723966971343.49"
+    },
+    "value": "0.0000109481282887980114500014903011"
+   },
+   {
+    "at": {
+     "eta": "29.684210526315788",
+     "N_c": "1e+26"
+    },
+    "inputs": {
+     "n": "12183169494944978191796861187.3"
+    },
+    "value": "0.00000955049489067795213930896822689"
+   },
+   {
+    "at": {
+     "eta": "33.473684210526315",
+     "N_c": "1e+24"
+    },
+    "inputs": {
+     "n": "145846951410894326644813967.658"
+    },
+    "value": "0.00000846930678985672348810897432014"
+   },
+   {
+    "at": {
+     "eta": "37.26315789473684",
+     "N_c": "4.6415888336127916e+24"
+    },
+    "inputs": {
+     "n": "794942811620716254478110211.738"
+    },
+    "value": "0.00000760802135360033997707838023468"
+   },
+   {
+    "at": {
+     "eta": "41.05263157894736",
+     "N_c": "2.1544346900318778e+25"
+    },
+    "inputs": {
+     "n": "4266056464239532145050021720.84"
+    },
+    "value": "0.00000690574245942185335241723309665"
+   },
+   {
+    "at": {
+     "eta": "44.84210526315789",
+     "N_c": "1e+26"
+    },
+    "inputs": {
+     "n": "22602645732004808881281389618.9"
+    },
+    "value": "0.00000632215858961155577471815135146"
+   },
+   {
+    "at": {
+     "eta": "48.63157894736842",
+     "N_c": "1e+24"
+    },
+    "inputs": {
+     "n": "255251278516399881399258535.901"
+    },
+    "value": "0.00000582952285535610969296912848041"
+   },
+   {
+    "at": {
+     "eta": "52.421052631578945",
+     "N_c": "4.6415888336127916e+24"
+    },
+    "inputs": {
+     "n": "1325818477906005288126246988.8"
+    },
+    "value": "0.00000540811156460747511459363083851"
+   },
+   {
+    "at": {
+     "eta": "56.210526315789465",
+     "N_c": "2.1544346900318778e+25"
+    },
+    "inputs": {
+     "n": "6832713303572456969638719491.54"
+    },
+    "value": "0.00000504351977373506158424632851508"
+   },
+   {
+    "at": {
+     "eta": "60.0",
+     "N_c": "1e+26"
+    },
+    "inputs": {
+     "n": "34973533794597622556881443802.5"
+    },
+    "value": "0.00000472498168276232016103080752727"
+   }
+  ],
+  "checks": [
+   {
+    "check": "text form parses back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "canonical vs as written: agree at every test point to 1e-40",
+    "passed": true,
+    "largest_difference": 0.0
+   },
+   {
+    "check": "python vs tree: agree at every test point to 1e-40",
+    "passed": true,
+    "largest_difference": 2.3045807501642098e-48
+   }
+  ],
+  "target": {
+   "name": "S",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Seebeck coefficient (magnitude)",
+   "role": "target"
+  },
+  "constant_values": {
+   "k_B": "1.380649e-23",
+   "e": "1.602176634e-19"
+  }
+ },
+ "formulas_on_record": [],
+ "all_checks_passed": true
+}

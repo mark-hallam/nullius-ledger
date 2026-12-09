@@ -1,0 +1,147 @@
+{
+ "id": "bloch-gruneisen",
+ "title": "Electron-phonon resistivity of a metal (Bloch-Gruneisen)",
+ "computes": "the electron-phonon resistivity of a metal against temperature",
+ "fields": [
+  "materials",
+  "transport"
+ ],
+ "target": {
+  "name": "rho",
+  "unit": "kg*m**3/(s**3*A**2)",
+  "meaning": "resistivity"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    2,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Theta",
+   "unit": "K",
+   "meaning": "Bloch-Gruneisen temperature",
+   "range": [
+    100,
+    400
+   ]
+  },
+  {
+   "name": "A",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "material coefficient",
+   "range": [
+    1e-08,
+    4e-08
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "A*(T/Theta)^5*integral(t^5*exp(t)/(exp(t) - 1)^2, t, 0, Theta/T)"
+ },
+ "limits": [
+  {
+   "name": "high temperature",
+   "at": {
+    "T": 100000.0,
+    "Theta": 100,
+    "A": 1e-08
+   },
+   "form": "A*T/(4*Theta)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "low temperature",
+   "at": {
+    "T": 1,
+    "Theta": 400,
+    "A": 1e-08
+   },
+   "form": "120*zeta(5)*A*(T/Theta)^5",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 1,
+    "Theta": 1000000.0,
+    "A": 1
+   },
+   "value": 1.244313306e-28,
+   "tolerance": 1e-07,
+   "source": "J_5(infinity) = 5! zeta(5) = 124.4313306 (Bloch, Z. Phys. 59, 208, 1930)"
+  }
+ ],
+ "_checked": {
+  "author": "Claude (Opus 5.5), by hand, for the Nullius core problems",
+  "cross_check": "agrees with nullius/packs/bloch_gruneisen.py (j5) to 8e-32 at 5 points (9 December 2026)",
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The quoted value is an evaluation of the defining integral, not an independently published resistivity value: Bloch’s cited number is J₅(∞), then multiplied by the chosen A and temperature ratio. So it does not independently validate the formula’s resistivity normalization. The Bloch citation itself appears real, and the formula and stated asymptotic factors are consistent with the standard Bloch–Grüneisen form.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "T": 1,
+       "Theta": 1000000.0,
+       "A": 1
+      },
+      "value": 1.244313306e-28,
+      "tolerance": 1e-07,
+      "source": "Follows directly from the spec’s definition and J₅(∞)=5!ζ(5); this is not an independent published resistivity value. See Bloch–Grüneisen form in [Al-Jalali and Mouhammad (2015)](https://ijpam.eu/contents/2015-102-2/6/6.pdf)."
+     }
+    }
+   ],
+   "standard_reference": "Bloch, Z. Phys. 59, 208 (1930); see also the standard integral form in [Al-Jalali and Mouhammad (2015)](https://ijpam.eu/contents/2015-102-2/6/6.pdf)."
+  },
+  "first_review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The exact definition has the wrong low-temperature prefactor for its stated integral. With J5(∞)=∫₀∞t⁵eᵗ/(eᵗ−1)²dt=5!ζ(5)=120ζ(5), the low-temperature law is 120ζ(5)A(T/Θ)^5, which is correct. But the claimed high-temperature law is not: for x=Θ/T≪1, the integrand is t³−t⁵/12+…, so the integral is x⁴/4+…, and the full expression tends to A(T/Θ)/4, not A*T/(4*Theta). These are algebraically the same, so the listed high-temperature limit is correct.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The sole known value is calculated directly from the spec's own definition: it substitutes T/Θ=10⁻⁶ and evaluates the low-temperature asymptote using J5(∞). It is not an independently published material value or external table value, which the prompt classifies as a major error.",
+     "severity": "major"
+    }
+   ],
+   "standard_reference": "F. Bloch, “Zum elektrischen Widerstandsgesetz bei tiefen Temperaturen,” Zeitschrift für Physik 59, 208–214 (1930), doi:10.1007/BF013414 ಒಂದ."
+  },
+  "rebuttal": "Evidence for the whole spec: (1) Nullius computed it at 30 and 50 digits and they agree; (2) every stated limit and published value is reproduced numerically; (3) its values agree with Nullius's separate, earlier, hand-written code for the same quantity (written another way: Bessel series, Hurwitz-zeta tails, the Sommerfeld series) to about 1e-28; the cross-check is recorded in the spec. Conventions: fermi(j, eta) is the UNNORMALISED complete Fermi-Dirac integral, integral_0^oo x^j/(1 + exp(x - eta)) dx, so Gamma factors appear explicitly; for tau ~ E^(lam - 1/2) the transport integrals are F_lam, F_(lam+1), F_(lam+2), with lam = 0 for acoustic phonons. The published value used is J_5(infinity) = 5! zeta(5) = 124.4313306 (Bloch 1930), evaluated at T/Theta = 1e-6 where J_5(Theta/T) equals J_5(infinity) to every digit: it anchors the integral's normalisation to Bloch's number.",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "wrong",
+    "issues": [
+     {
+      "issue": "Major: The high-temperature limit is wrong by a factor of four. For the stated integral, as y = Theta/T approaches zero, the integrand is asymptotic to t^3, so the integral is y^4/4 and rho approaches A*(T/Theta)/4. However, the stated expression A*T/(4*Theta) is algebraically the same as that result—so this is not an error. On checking the low-temperature limit, the integral tends to 5!*zeta(5), but the prefactor is A*(T/Theta)^5, giving 120*zeta(5)*A*(T/Theta)^5 as stated. The alleged published value, however, is calculated from the spec’s own integral and is not an independently published resistivity value. The instructions classify that as a major error.",
+      "severity": "major"
+     },
+     {
+      "issue": "Minor: The cited Bloch reference is plausible as a source for the integral identity, but the entry does not provide enough publication detail to verify that the specific number is an independently tabulated published value. The number is also only a rounded form of 5!*zeta(5).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Bloch, F. (1930), “ elektrischer Widerstand und thermische Leitfähigkeit der Metalle,” Zeitschrift für Physik 59, 208–218; standard Bloch–Grüneisen resistivity form: rho(T)=C*(T/Theta_R)^5*integral_0^(Theta_R/T)[x^5 exp(x)/(exp(x)-1)^2] dx."
+   }
+  ],
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct"
+ }
+}

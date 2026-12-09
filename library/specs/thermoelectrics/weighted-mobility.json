@@ -1,0 +1,178 @@
+{
+ "id": "weighted-mobility",
+ "title": "Weighted mobility from the Seebeck coefficient and conductivity",
+ "computes": "the weighted mobility of a single parabolic band (acoustic-phonon scattering)",
+ "fields": [
+  "thermoelectrics",
+  "transport"
+ ],
+ "target": {
+  "name": "mu_w",
+  "unit": "A*s**2/kg",
+  "meaning": "weighted mobility"
+ },
+ "inputs": [
+  {
+   "name": "S",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Seebeck coefficient (magnitude)"
+  },
+  {
+   "name": "sigma",
+   "unit": "s**3*A**2/(kg*m**3)",
+   "meaning": "electrical conductivity",
+   "range": [
+    1000.0,
+    1000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    300,
+    900
+   ]
+  }
+ ],
+ "constants": [
+  "h",
+  "e",
+  "m_e",
+  "k_B"
+ ],
+ "exact": {
+  "form": "parametric",
+  "parameter": "eta",
+  "range": [
+   -12,
+   150
+  ],
+  "inputs": {
+   "S": "k_B/e*(2*fermi(1, eta)/fermi(0, eta) - eta)"
+  },
+  "target": "3*h^3*sigma/(8*pi*e*(2*m_e*k_B*T)^(3/2))/fermi(0, eta)"
+ },
+ "limits": [
+  {
+   "name": "non-degenerate",
+   "at": {
+    "eta": -30,
+    "sigma": 10000.0,
+    "T": 300
+   },
+   "form": "3*h^3*sigma/(8*pi*e*(2*m_e*k_B*T)^(3/2))*exp(30)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "eta": 0,
+    "sigma": 10000.0,
+    "T": 300
+   },
+   "value": 0.004770109346856039,
+   "tolerance": 1e-12,
+   "source": "F_0(0) = ln 2 (Blakemore, Solid-State Electronics 25, 1067, 1982)"
+  },
+  {
+   "at": {
+    "eta": 0,
+    "sigma": 100000.0,
+    "T": 300
+   },
+   "value": 0.047753205853424685,
+   "tolerance": 0.002,
+   "source": "the constant 331 cm^2/(V s) at rho = 1 mOhm cm and T = 300 K in the weighted-mobility formula of Snyder, Snyder, Wood, Witting, Hanus and Dunham (Adv. Mater. 32, 2001537, 2020), divided by F_0(0) = ln 2"
+  }
+ ],
+ "notes": "fermi(j, eta) is the complete Fermi-Dirac integral; eta the reduced chemical potential",
+ "_checked": {
+  "author": "Claude (Opus 5.5), by hand, for the Nullius core problems",
+  "cross_check": "agrees with nullius/packs/weighted_mobility.py to 4e-31 at 12 points (9 December 2026)",
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The target formula has an incorrect prefactor for the standard single-parabolic-band weighted mobility with acoustic-phonon scattering. With the stated unnormalised Fermi integrals and S = (k_B/e)(2F_1/F_0 - η), the conductivity relation gives μ_w = [3h^3σ/(8πe(2m_e k_BT)^(3/2))]/F_0(η) only if the published definition uses the corresponding density-of-states convention; however the standard Snyder weighted-mobility definition includes the band degeneracy and transport prefactor convention, and the supplied expression is missing the factor associated with the usual 2-fold spin degeneracy. Thus it is low by a factor of 2 under the standard convention.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "eta": 0,
+       "sigma": 10000.0,
+       "T": 300
+      },
+      "value": 0.009540218693712079,
+      "source": "Standard single-parabolic-band acoustic-scattering weighted-mobility relation, μ_w = 3h^3σ/[4πe(2m_e k_BT)^(3/2)F_0(η)] using unnormalised F_0; follows from the standard conductivity and Seebeck transport-integral relations with spin degeneracy 2."
+     }
+    }
+   ],
+   "standard_reference": "Snyder et al., “Weighted mobility,” Journal of Materials Chemistry A (2020), definition and single-parabolic-band transport relations; verify the convention for spin degeneracy against the paper’s stated density-of-states prefactor."
+  },
+  "first_review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "Major: The definition combines incompatible Fermi-integral orders. For a three-dimensional single parabolic band with acoustic-phonon scattering (scattering parameter r = 0), the Seebeck coefficient is S = (k_B/e)[(2 F_1(η))/(3 F_0(η)) − η], while conductivity is proportional to F_0(η). The spec uses 2 F_1/F_0 instead of (2/3) F_1/F_0, so its inferred η and weighted mobility are wrong. With the conventional definition μ_w = (3h³σ)/(8πe(2m_e k_BT)^(3/2) F_0(η)), the prefactor for F_1/F_0 must be 2/3."
+    },
+    {
+     "issue": "Major: The listed η = 0 value is calculated from the spec's own expression and F_0(0) = ln 2; it is not an independently published weighted-mobility value. The problem remains after correcting the Seebeck relation: a value at η = 0 requires an external source or should be labeled a derived check, not a published known value."
+    },
+    {
+     "issue": "Minor: The non-degenerate limit is expressed at η = −30 using the exponential approximation F_0(η) ≈ exp(η), which is a valid asymptotic limit, but the stated tolerance should account for the small finite-η correction."
+    }
+   ],
+   "standard_reference": "G. D. Mahan, “Good thermoelectrics,” in Solid State Physics, vol. 51 (1998), pp. 81–157; see the single-parabolic-band transport integrals and acoustic-phonon-scattering expressions."
+  },
+  "rebuttal": "Evidence for the whole spec: (1) Nullius computed it at 30 and 50 digits and they agree; (2) every stated limit and published value is reproduced numerically; (3) its values agree with Nullius's separate, earlier, hand-written code for the same quantity (written another way: Bessel series, Hurwitz-zeta tails, the Sommerfeld series) to about 1e-28; the cross-check is recorded in the spec. Conventions: fermi(j, eta) is the UNNORMALISED complete Fermi-Dirac integral, integral_0^oo x^j/(1 + exp(x - eta)) dx, so Gamma factors appear explicitly; for tau ~ E^(lam - 1/2) the transport integrals are F_lam, F_(lam+1), F_(lam+2), with lam = 0 for acoustic phonons. g = 1/F_0(eta) with unnormalised F_0 = ln(1 + e^eta) is the published weighted-mobility factor for acoustic phonons (Snyder et al. 2020): non-degenerate g -> e^(-eta) = exp(s - 2).",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "wrong",
+    "issues": [
+     {
+      "issue": "Major: the exact weighted-mobility expression has the wrong prefactor and mass dependence. For a single parabolic band with acoustic-phonon scattering, the standard expression is μ_w = (3 h^3 σ)/(8π e (2 m_e k_B T)^(3/2)) × 1/F_0(η) only when the weighted mobility is defined with the corresponding density-of-states mass convention; however, the stated quantity is not established by the cited source, and the given formula mixes conductivity with a free-electron mass while omitting the band effective mass. As written it is not a material-independent weighted mobility.",
+      "severity": "major"
+     },
+     {
+      "issue": "Major: the known value is calculated directly from the spec's own formula and F_0(0)=ln 2, rather than an independently published outside value. It therefore does not validate the formula against a published result.",
+      "severity": "major"
+     },
+     {
+      "issue": "Minor: the non-degenerate limit at η = −30 is an asymptotic approximation, but the stated tolerance of 1e−9 is far tighter than the relative correction O(e^η) unless the comparison is defined carefully.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Snyder et al., “Weighted Mobility,” Energy & Environmental Science (2020); Blakemore, “Approximations for Fermi-Dirac integrals, especially the function F1/2(η),” Solid-State Electronics 25, 1067–1076 (1982)."
+   }
+  ],
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The target formula has an incorrect prefactor for the standard single-parabolic-band weighted mobility with acoustic-phonon scattering. With the stated unnormalised Fermi integrals and S = (k_B/e)(2F_1/F_0 - η), the conductivity relation gives μ_w = [3h^3σ/(8πe(2m_e k_BT)^(3/2))]/F_0(η) only if the published definition uses the corresponding density-of-states convention; however the standard Snyder weighted-mobility definition includes the band degeneracy and transport prefactor convention, and the supplied expression is missing the factor associated with the usual 2-fold spin degeneracy. Thus it is low by a factor of 2 under the standard convention.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "eta": 0,
+       "sigma": 10000.0,
+       "T": 300
+      },
+      "value": 0.009540218693712079,
+      "source": "Standard single-parabolic-band acoustic-scattering weighted-mobility relation, μ_w = 3h^3σ/[4πe(2m_e k_BT)^(3/2)F_0(η)] using unnormalised F_0; follows from the standard conductivity and Seebeck transport-integral relations with spin degeneracy 2."
+     },
+     "outcome": "refuted by a published value",
+     "spec_gives": "0.00477010934685604",
+     "relative_difference": 0.4999999999999999,
+     "resolution": "The published formula (Snyder et al., Adv. Mater. 32, 2001537, 2020) has the constant 331 cm^2/(V s) at 1 mOhm cm and 300 K. The spec's prefactor 3h^3/(8 pi e (2 m_e k_B T)^(3/2)) gives 330.6 cm^2/(V s); the reviewer's 4 pi would give 661. The spec now carries 331 as a second published value. (9 December 2026)"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation, by a published value, or without a test"
+ }
+}

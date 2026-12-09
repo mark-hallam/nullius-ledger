@@ -70,6 +70,27 @@ def spec_entries(lib):
     return out
 
 
+def pure_forms():
+    """The pure forms written by `nullius pure` (library/pure/<id>.json)."""
+    out = {}
+    for p in sorted((ROOT / "library" / "pure").glob("*.json")):
+        try:
+            d = json.loads(p.read_text())
+            out[d["id"]] = d
+        except (ValueError, KeyError):
+            continue
+    return out
+
+
+def _pure_summary(pf):
+    """What a page and an agent need from a pure form; the whole of it is published as formulas/pure/<id>.json."""
+    if not pf:
+        return None
+    return {"fingerprint": pf["fingerprint"], "format": pf["format"], "text": pf["text"], "latex": pf["latex"],
+            "mathml": pf["mathml"], "python": pf["python"], "symbols": pf["symbols"], "constants": pf["constants"],
+            "functions": pf["functions"], "checks": pf.get("checks"), "test_values": (pf.get("test_values") or [])[:20]}
+
+
 def connections():
     path = ROOT / "library" / "connections.jsonl"
     rows = [json.loads(l) for l in path.read_text().splitlines() if l.strip()] if path.exists() else []
@@ -155,7 +176,8 @@ def graph(lib, out):
 
 
 CSS_EXTRA = """
-.crumbs{font-size:15px;margin:0 0 18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
+.crumbs{font-size:15px;margin:0 0 18px}.eq{overflow-x:auto;margin:10px 0;padding:10px 0}.eq .plain{display:block;font-size:13px}
+math{font-size:19px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
 .chip{font-size:13px;color:var(--mut);background:var(--card);border-radius:999px;padding:3px 10px}
 .search{width:100%;font:inherit;font-size:17px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);margin:0 0 12px}
 .list{background:var(--card);border-radius:16px;overflow:hidden;margin:0 0 30px}
@@ -248,11 +270,29 @@ def formula_page(lib, v, css):
                + (f'<div class="num old"><b>{E(use["largest_error_text"])}</b><span>the formula in use</span></div>' if use and use.get("largest_error_text") else "")
                + f'</div>{more}<p class="law">{E(best["name"])}</p>'
                + (f'<p class="kind">{E(best["label"])}</p>' if best["label"] else "")
+               + (f'<div class="eq">{(v.get("pure") or {}).get("most_exact_formula", {}).get("mathml", {}).get("target", "")}</div>'
+                  if (v.get("pure") or {}).get("most_exact_formula") else "")
                + f'<pre>{E(best["expression"])}</pre><p class="meta">Judged {E(best["judged"])} by referee {E(best["referee"])} &middot; <a href="{E(best["record"])}">ledger record</a></p></div>')
     else:
         top = '<div class="box"><h3>Most exact formula on record</h3><p>None has passed the checks yet. It is an open question.</p></div>'
     ex = v["exact_definition"]
-    exact = (f'<div class="box"><h3>Exact definition</h3><p>{E(ex["text"])}</p>'
+    pure_ = v.get("pure") or {}
+    pd = pure_.get("exact_definition")
+    shown = ""
+    if pd:
+        rows_ = ""
+        for k, m in pd["mathml"].items():
+            rows_ += f'<div class="eq">{m}</div>'
+        tv = pd.get("test_values") or []
+        tvr = "".join(f'<tr><td><code>{E(", ".join(f"{a}={b}" for a, b in t["at"].items()))}</code></td>'
+                      f'<td><code>{E(t["value"])}</code></td></tr>' for t in tv[:5])
+        shown = (f'{rows_}<p class="note">Exact master, fingerprint <code>{E(pd["fingerprint"][:22])}&hellip;</code>. '
+                 'Text, LaTeX, MathML and Python are all generated from it, and checked to read back to it exactly and '
+                 'to agree with it to 40 digits.</p>'
+                 + (f'<details><summary>Test values (30 digits) to check any copy against</summary><table class="r">'
+                    f'<tr><th>at</th><th>value</th></tr>{tvr}</table><p class="note">All {len(tv)}: '
+                    f'<a href="pure/{v["id"]}.json">pure/{v["id"]}.json</a></p></details>' if tv else ""))
+    exact = (f'<div class="box"><h3>Exact definition</h3>{shown}<p>{E(ex["text"])}</p>'
              + ('<p class="note">It has a closed form: the formula above is exact.</p>' if ex.get("closed_form_exists")
                 else '<p class="note">It has no closed form: it is computed numerically, to any precision. The formula above is the closest single equation on record.</p>')
              + (f'<p>Compute it exactly: <code>{E(ex["python"])}</code> in the <a href="https://github.com/mark-hallam/nullius">nullius</a> package.</p>' if ex.get("python") else "")
@@ -343,6 +383,24 @@ def build(out_dir: Path, meta, by_pack, css):
     lib, out = entries(meta, by_pack)
     d = out_dir / "formulas"
     d.mkdir(parents=True, exist_ok=True)
+    pures = pure_forms()
+    (d / "pure").mkdir(exist_ok=True)
+    for fid, v in out.items():
+        pf = pures.get(fid)
+        if not pf:
+            v["pure"] = None
+            continue
+        (d / "pure" / f"{fid}.json").write_text(json.dumps(pf, indent=1, ensure_ascii=False) + "\n")
+        best = v["most_exact_formula"]
+        match = None
+        if best:
+            rec = best["record"].rsplit("/", 1)[-1]
+            match = next((x for x in pf["formulas_on_record"] if x["record"]["id"] == best["id"]
+                          and x["record"]["name"] == best["name"]), None)
+        v["pure"] = {"exact_definition": _pure_summary(pf["exact_definition"]),
+                     "most_exact_formula": _pure_summary(match),
+                     "all_checks_passed": pf.get("all_checks_passed"),
+                     "file": f"{SITE}formulas/pure/{fid}.json"}
     g = graph(lib, out)
     (d / "index.json").write_text(json.dumps({"about": lib["_about"], "fields": lib["fields"], "formulas": out},
                                              indent=1, ensure_ascii=False) + "\n")

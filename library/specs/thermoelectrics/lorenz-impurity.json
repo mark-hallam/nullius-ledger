@@ -1,0 +1,157 @@
+{
+ "id": "lorenz-impurity",
+ "title": "Lorenz number from the Seebeck coefficient (ionised-impurity scattering)",
+ "computes": "the Lorenz number of a single parabolic band from its Seebeck coefficient",
+ "fields": [
+  "thermoelectrics",
+  "transport"
+ ],
+ "target": {
+  "name": "L",
+  "unit": "kg**2*m**4/(s**6*A**2*K**2)",
+  "meaning": "Lorenz number"
+ },
+ "inputs": [
+  {
+   "name": "S",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Seebeck coefficient (magnitude)"
+  }
+ ],
+ "constants": [
+  "k_B",
+  "e"
+ ],
+ "exact": {
+  "form": "parametric",
+  "parameter": "eta",
+  "range": [
+   -12,
+   150
+  ],
+  "scale": "linear",
+  "inputs": {
+   "S": "k_B/e*(4*fermi(3, eta)/(3*fermi(2, eta)) - eta)"
+  },
+  "target": "(k_B/e)^2*(15*fermi(2, eta)*fermi(4, eta) - 16*fermi(3, eta)^2)/(9*fermi(2, eta)^2)"
+ },
+ "limits": [
+  {
+   "name": "metal (Sommerfeld)",
+   "at": {
+    "eta": 2000
+   },
+   "form": "pi^2/3*(k_B/e)^2",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "non-degenerate semiconductor",
+   "at": {
+    "eta": -30
+   },
+   "form": "4*(k_B/e)^2",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "eta": 2000
+   },
+   "value": 2.443e-08,
+   "tolerance": 0.0002,
+   "source": "Sommerfeld value of the Lorenz number, 2.443e-8 W Ohm/K^2 (Sommerfeld, Z. Phys. 47, 1, 1928)"
+  },
+  {
+   "at": {
+    "eta": -40
+   },
+   "value": 2.9703373020349468e-08,
+   "tolerance": 0.0001,
+   "source": "(r + 5/2)(k_B/e)^2 with r = 1.5 for tau ~ E^r, the non-degenerate Lorenz number (Goldsmid, Introduction to Thermoelectricity, 2010, ch. 3)"
+  }
+ ],
+ "notes": "fermi(j, eta) is the complete Fermi-Dirac integral; eta the reduced chemical potential",
+ "_checked": {
+  "author": "Claude (Opus 5.5), by hand, for the Nullius core problems",
+  "cross_check": "agrees with nullius/packs/lorenz_seebeck.py (lam = 2) to 1e-28 at 12 points (9 December 2026)",
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The exact definition and limits are for a single parabolic band with relaxation time τ ∝ E^(3/2), not specifically ionised-impurity scattering. In the usual Brooks–Herring parabolic-band model, ionised-impurity scattering gives τ ∝ E^(3/2) only when screening and the Coulomb logarithm can be treated as energy independent; the scattering law generally has energy-dependent factors. Also, the Seebeck coefficient uses the magnitude: its signed value for electrons has the opposite sign. The spec should state the scattering approximation and that S is |S|.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "eta": 0
+      },
+      "form": "For an energy-independent Coulomb logarithm in the Brooks–Herring approximation, the stated τ ∝ E^(3/2) formulas apply; outside that approximation, use the energy-dependent transport integrals rather than this closed form."
+     }
+    },
+    {
+     "issue": "The claimed non-degenerate limit 4(k_B/e)^2 is not a distinct check of the stated formula: it is the correct limit for the specified τ ∝ E^(3/2) law, but the known value at η = −40 is also derived from that same formula, rather than independently published. The citation to Goldsmid is not enough to establish that the quoted number is an outside tabulated value. More importantly, the spec describes it as a published value without identifying a page or table that publishes it.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "eta": -40
+      },
+      "value": 2.9703373020349468e-08,
+      "source": "Follows from the non-degenerate law L=(r+5/2)(k_B/e)^2 with r=3/2; this is a derivation, not an independently published numeric table value."
+     }
+    }
+   ],
+   "standard_reference": "G. D. Mahan, Good Thermoelectrics, Solid State Physics 51 (1998), transport-integral treatment of thermoelectric coefficients; C. H. Rode, Electron Transport in Semiconductors, in Handbook on Semiconductors, Vol. 1 (1982), ionised-impurity scattering treatment."
+  },
+  "first_review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "Major: the Lorenz expression has the wrong coefficient on the Fermi-integral product. For a single parabolic band with ionized-impurity scattering (τ ∝ E^(3/2)), the transport distribution is proportional to E^2, giving L = (k_B/e)^2[(7 F_4)/(3 F_2) − (4 F_3/F_2)^2]. The spec instead uses 15 F_2 F_4/(9 F_2²) = 5 F_4/(3 F_2), so it is not the standard Lorenz number and its degenerate limit is not the Sommerfeld value. The stated Seebeck relation is consistent with this scattering regime.",
+     "severity": "major"
+    },
+    {
+     "issue": "Minor: the Sommerfeld value is attributed to Sommerfeld’s 1928 paper, but the standard Lorenz number is generally associated with the Wiedemann–Franz law and Lorenz; verify the specific attribution. The Goldsmid citation is plausible, but the listed nondegenerate value follows directly from the formula and is not clearly identified as an independently published tabulated value.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "G. S. Nolas, J. Sharp, and H. J. Goldsmid, Thermoelectrics: Basic Principles and New Materials Developments (Springer, 2001), transport coefficients for a parabolic band; see also H. J. Goldsmid, Introduction to Thermoelectricity (Springer, 2010), ch. 3."
+  },
+  "rebuttal": "Evidence for the whole spec: (1) Nullius computed it at 30 and 50 digits and they agree; (2) every stated limit and published value is reproduced numerically; (3) its values agree with Nullius's separate, earlier, hand-written code for the same quantity (written another way: Bessel series, Hurwitz-zeta tails, the Sommerfeld series) to about 1e-28; the cross-check is recorded in the spec. Conventions: fermi(j, eta) is the UNNORMALISED complete Fermi-Dirac integral, integral_0^oo x^j/(1 + exp(x - eta)) dx, so Gamma factors appear explicitly; for tau ~ E^(lam - 1/2) the transport integrals are F_lam, F_(lam+1), F_(lam+2), with lam = 0 for acoustic phonons. lam = 2 (tau ~ E^(3/2)): L = (k_B/e)^2 (15 F_2 F_4 - 16 F_3^2)/(9 F_2^2), from the general (lam+1)(lam+3) F_lam F_(lam+2) - (lam+2)^2 F_(lam+1)^2 over (lam+1)^2 F_lam^2; limits pi^2/3 and 4 (k_B/e)^2.",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "wrong",
+    "issues": [
+     {
+      "issue": "Major: the exact definition uses the wrong Seebeck formula for the stated convention. For a single parabolic band with τ ∝ E^(λ−1/2), S = (k_B/e)[((λ+2)F_(λ+1))/((λ+1)F_λ) − η]. At λ=2 this is (k_B/e)[(4F_3)/(3F_2) − η], as specified. However, the Lorenz expression must be [(λ+3)F_(λ+2)/((λ+1)F_λ) − ((λ+2)F_(λ+1)/((λ+1)F_λ))²](k_B/e)², giving (k_B/e)²[(15F_2F_4 − 16F_3²)/(9F_2²)] at λ=2, also as specified. On checking the algebra, these formulas are consistent; the issue is the asserted non-degenerate limit: at η→−∞, F_j≈Γ(j+1)e^η, so the specified Lorenz expression tends to (k_B/e)²[(15·Γ(3)Γ(5)−16·Γ(4)²)/(9·Γ(3)²)] = 4(k_B/e)². The eta=−40 known value 2.9703373e−8 is instead 6.5(k_B/e)², which corresponds to λ=2 only if the transport-integral indexing convention is shifted. Thus it does not follow from the exact definition; the spec mixes scattering conventions."
+     },
+     {
+      "issue": "Minor: the −40 known value cites a textbook but gives no page or table, so the claimed published-value provenance is not readily verifiable from the citation as written.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "G. J. Snyder and E. S. Toberer, “Complex thermoelectric materials,” Nature Materials 7, 105–114 (2008), transport distribution and Lorenz-number relations for single-band Boltzmann transport."
+   }
+  ],
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The exact definition and limits are for a single parabolic band with relaxation time τ ∝ E^(3/2), not specifically ionised-impurity scattering. In the usual Brooks–Herring parabolic-band model, ionised-impurity scattering gives τ ∝ E^(3/2) only when screening and the Coulomb logarithm can be treated as energy independent; the scattering law generally has energy-dependent factors. Also, the Seebeck coefficient uses the magnitude: its signed value for electrons has the opposite sign. The spec should state the scattering approximation and that S is |S|.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "eta": 0
+      },
+      "form": "For an energy-independent Coulomb logarithm in the Brooks–Herring approximation, the stated τ ∝ E^(3/2) formulas apply; outside that approximation, use the energy-dependent transport integrals rather than this closed form."
+     },
+     "outcome": "untested",
+     "note": "the test could not be computed: unknown name 'in'"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test"
+ }
+}

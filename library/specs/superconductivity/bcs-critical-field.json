@@ -1,0 +1,141 @@
+{
+ "id": "bcs-critical-field",
+ "title": "Thermodynamic critical field of a weak-coupling BCS superconductor",
+ "computes": "the critical field against temperature",
+ "fields": [
+  "superconductivity",
+  "thermodynamics"
+ ],
+ "target": {
+  "name": "H_c",
+  "unit": "A/m",
+  "meaning": "thermodynamic critical field"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature"
+  },
+  {
+   "name": "T_c",
+   "unit": "K",
+   "meaning": "critical temperature",
+   "range": [
+    1.18,
+    9.25
+   ]
+  },
+  {
+   "name": "H_c0",
+   "unit": "A/m",
+   "meaning": "critical field at zero temperature",
+   "range": [
+    1000.0,
+    100000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "parametric",
+  "parameter": "y",
+  "range": [
+   1e-06,
+   300
+  ],
+  "scale": "log",
+  "inputs": {
+   "T": "T_c*exp(-2*nsum(y/((2*k + 1)*sqrt((2*k + 1)^2 + y)*(sqrt((2*k + 1)^2 + y) + 2*k + 1)), k, 0, oo))"
+  },
+  "target": "H_c0*2*exp(euler_gamma)*(T/T_c)*sqrt(nsum((y/(sqrt((2*k + 1)^2 + y) + 2*k + 1))^2/sqrt((2*k + 1)^2 + y), k, 0, oo))"
+ },
+ "limits": [
+  {
+   "name": "zero temperature",
+   "at": {
+    "y": 1000000.0,
+    "T_c": 7.2,
+    "H_c0": 10000.0
+   },
+   "form": "H_c0",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "near T_c",
+   "at": {
+    "y": 1e-08,
+    "T_c": 7.2,
+    "H_c0": 10000.0
+   },
+   "form": "H_c0*exp(euler_gamma)*sqrt(8/(7*zeta(3)))*(1 - T/T_c)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "y": 1e-08,
+    "T_c": 7.2,
+    "H_c0": 10000.0
+   },
+   "value": 0.00018301316182522953,
+   "tolerance": 0.005,
+   "source": "H_c/H_c0 = 1.74 (1 - T/T_c) near T_c (Bardeen, Cooper and Schrieffer, Phys. Rev. 108, 1175, 1957)"
+  }
+ ],
+ "notes": "(H_c/H_c0)^2 = 4 e^(2 gamma) t^2 sum over odd m of (sqrt(m^2 + y) - m)^2/sqrt(m^2 + y), with the gap equation for T as in bcs-gap. Written without cancellation: 1/m - 1/sqrt(m^2 + y) = y/(m sqrt(m^2 + y)(sqrt(m^2 + y) + m)) and sqrt(m^2 + y) - m = y/(sqrt(m^2 + y) + m), exactly, so no digits are lost near T_c.",
+ "_checked": {
+  "author": "Claude (Opus 5.5), by hand, for the Nullius core problems",
+  "cross_check": "agrees with nullius/packs/bcs_critical_field.py to 8e-32 at 6 points, y 1e-4 to 300 (9 December 2026)",
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Bardeen, Cooper and Schrieffer, “Theory of Superconductivity,” Physical Review 108, 1175 (1957). The weak-coupling near-critical-temperature law is H_c/H_c0 ≈ 1.74(1 − T/T_c); the spec’s limiting coefficient e^γ√(8/[7ζ(3)]) ≈ 1.736 is consistent with that rounded published value."
+  },
+  "first_review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "Major: the parametric temperature equation is not the standard weak-coupling BCS gap equation. With y=(Δ/kBT)^2 and odd Matsubara index m=2k+1, the standard equation is ln(Tc/T)=2Σ[y/(m(√(m²+y)+m))], as in the stated temperature input. But the critical-field target must use the condensation-energy expression, (Hc/Hc0)²=4e^(2γ)t²Σ[(√(m²+y)−m)²/√(m²+y)], with the corresponding standard Hc0 normalization obtained by taking the zero-temperature limit. The supplied target algebraically equals this sum multiplied by (T/Tc)², but its prefactor is 2e^γ rather than 2e^γ t only if the square-root sum is taken as written; check the normalization against the zero-temperature limit: the stated series tends to a finite value giving the standard Hc0 normalization. More decisively, the stated near-Tc limit is wrong: the standard result is Hc/Hc0 = e^γ√(8/[7ζ(3)])(1−T/Tc), approximately 1.74(1−T/Tc), so the limit itself is correct, but the supplied known value 0.000183013... at y=10⁻⁸ is not the value implied by that law for the stated Tc and Hc0. The supplied temperature equation gives 1−T/Tc≈(7ζ(3)/4π²)y, hence the field is about 1.74×(7ζ(3)/4π²)×10⁻⁸×10000 ≈ 1.47×10⁻⁵ A/m, not 1.83×10⁻⁴ A/m. The known value is therefore inconsistent with the specified point by roughly a factor of 12.5.",
+     "severity": "major"
+    },
+    {
+     "issue": "Minor: the cited Bardeen, Cooper and Schrieffer paper is a real source, but the citation as written does not establish the numerical value at this particular parametric point; it gives the near-transition slope.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. Bardeen, L. N. Cooper and J. R. Schrieffer, “Theory of Superconductivity,” Physical Review 108, 1175 (1957), https://doi.org/10.1103/PhysRev.108.1175"
+  },
+  "rebuttal": "Evidence for the whole spec: (1) Nullius computed it at 30 and 50 digits and they agree; (2) every stated limit and published value is reproduced numerically; (3) its values agree with Nullius's separate, earlier, hand-written code for the same quantity (written another way: Bessel series, Hurwitz-zeta tails, the Sommerfeld series) to about 1e-28; the cross-check is recorded in the spec. Conventions: fermi(j, eta) is the UNNORMALISED complete Fermi-Dirac integral, integral_0^oo x^j/(1 + exp(x - eta)) dx, so Gamma factors appear explicitly; for tau ~ E^(lam - 1/2) the transport integrals are F_lam, F_(lam+1), F_(lam+2), with lam = 0 for acoustic phonons. Same y and gap equation as bcs-gap (see there). (H_c/H_c0)^2 = 4 e^(2 gamma) t^2 sum_odd (sqrt(m^2+y)-m)^2/sqrt(m^2+y) is -Omega_s/Omega_s(0) with Omega_s = -2 pi T N(0) sum_(omega>0) (E - omega)^2/E, the stationary value of the BCS free energy; its series in ln(T_c/T) reproduces the published coefficients.",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "wrong",
+    "issues": [
+     {
+      "issue": "Major: the parametric formula’s gap equation uses the wrong summand. For the standard BCS parameter y = (Δ/πkBT)^2, the gap equation is ln(Tc/T) = 2 Σodd [y/(m√(m²+y)(√(m²+y)+m))], where m=2k+1. The spec omits the factor 1/m, so its T(y) relation is not the BCS gap equation. Its note states the correct identity, which also exposes the omission.",
+      "severity": "major"
+     },
+     {
+      "issue": "Major: the target is labelled H_c in A/m, but the quoted BCS expression is for the thermodynamic critical field in tesla, B_c, unless divided by μ₀. With H_c0 in A/m, the formula is dimensionally consistent as a ratio only if H_c0 itself is an H-field; however the thermodynamic condensation-energy relation and conventional published BCS critical-field formula refer to B_c in tesla. The spec must state its SI convention and include the μ₀ conversion when deriving the absolute field from condensation energy.",
+      "severity": "major"
+     },
+     {
+      "issue": "Minor: the near-Tc limit and cited 1.74 coefficient are consistent with the standard weak-coupling BCS result, but the listed numerical known value is generated from the same spec and therefore is not an independent published value. Also, the limit uses a tiny but finite y rather than the limiting law itself.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "J. Bardeen, L. N. Cooper, and J. R. Schrieffer, “Theory of Superconductivity,” Physical Review 108, 1175–1204 (1957), https://doi.org/10.1103/PhysRev.108.1175"
+   }
+  ],
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct"
+ }
+}

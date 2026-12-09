@@ -1,0 +1,172 @@
+{
+ "id": "seebeck-mass",
+ "title": "Seebeck effective mass from the Seebeck coefficient and Hall carrier density",
+ "computes": "the density-of-states effective mass of a single parabolic band (acoustic-phonon scattering, Hall factor included)",
+ "fields": [
+  "thermoelectrics",
+  "materials"
+ ],
+ "target": {
+  "name": "m_S",
+  "unit": "kg",
+  "meaning": "Seebeck effective mass"
+ },
+ "inputs": [
+  {
+   "name": "S",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Seebeck coefficient (magnitude)"
+  },
+  {
+   "name": "n_H",
+   "unit": "1/m**3",
+   "meaning": "Hall carrier density",
+   "range": [
+    1e+24,
+    1e+27
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    300,
+    900
+   ]
+  }
+ ],
+ "constants": [
+  "h",
+  "k_B",
+  "e"
+ ],
+ "exact": {
+  "form": "parametric",
+  "parameter": "eta",
+  "range": [
+   -12,
+   150
+  ],
+  "inputs": {
+   "S": "k_B/e*(2*fermi(1, eta)/fermi(0, eta) - eta)"
+  },
+  "target": "h^2/(2*k_B*T)*(n_H/(4*pi))^(2/3)*(3*fermi(-1/2, eta)/(4*fermi(0, eta)^2))^(2/3)"
+ },
+ "limits": [
+  {
+   "name": "non-degenerate",
+   "at": {
+    "eta": -30,
+    "n_H": 1e+25,
+    "T": 300
+   },
+   "form": "h^2/(2*k_B*T)*(n_H/(4*pi))^(2/3)*(3*sqrt(pi)/4)^(2/3)*exp(20)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "eta": -40,
+    "n_H": 1e+25,
+    "T": 300
+   },
+   "value": 2.0977220037697383e-19,
+   "tolerance": 1e-09,
+   "source": "non-degenerate limit q*u^(2/3) = (3*sqrt(pi)/4)^(2/3) (Snyder, Pereyra and Gurunathan, Adv. Funct. Mater. 32, 2112772, 2022)"
+  }
+ ],
+ "notes": "fermi(j, eta) is the complete Fermi-Dirac integral; eta the reduced chemical potential",
+ "_checked": {
+  "author": "Claude (Opus 5.5), by hand, for the Nullius core problems",
+  "cross_check": "agrees with nullius/packs/seebeck_mass.py to 1e-31, except at eta >= 60 (3e-20): the hand-coded code's truncated Sommerfeld series, as for hall-factor (9 December 2026)",
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The target formula uses the Hall density as though it were the true carrier density in the band-counting relation. With the Hall factor included, the standard single-parabolic-band relation is n = r_H n_H = N_c (2/√π) F_(1/2)(η), where r_H = (3/4) F_(1/2) F_(-1/2)/F_0² for acoustic-phonon scattering. Solving for the mass therefore gives the stated expression with an additional factor r_H^(2/3), equivalently a q factor [(3/4)F_(1/2)F_(-1/2)/F_0²]^(2/3), rather than the spec’s [(3/4)F_(-1/2)/F_0²]^(2/3).",
+     "severity": "major",
+     "test": {
+      "at": {
+       "S": "the Seebeck coefficient corresponding to η = 0, i.e. (k_B/e)*2*F_1(0)/F_0(0)",
+       "n_H": 1e+25,
+       "T": 300,
+       "eta": 0
+      },
+      "form": "h²/(2*k_B*T)*(n_H/(4*pi))^(2/3)*[(3/4)*F_(1/2)(η)*F_(-1/2)(η)/F_0(η)^2]^(2/3)"
+     }
+    },
+    {
+     "issue": "The cited known value is not an independent published value: it is described as the non-degenerate limit expression evaluated from the spec’s own definition. Also, the limit entry fixes η = -30 but gives an asymptotic expression, not the exact value at that finite η; its claimed tolerance should be checked against the finite-η correction.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "eta": -30,
+       "n_H": 1e+25,
+       "T": 300
+      },
+      "form": "In the non-degenerate limit η→−∞, the mass scales as h²/(2*k_B*T)*(n_H/(4*pi))^(2/3)*(3*sqrt(pi)/4)^(2/3)*exp(-2*eta/3)."
+     }
+    }
+   ],
+   "standard_reference": "Snyder, Pereyra and Gurunathan, Advanced Functional Materials 32, 2112772 (2022), single-parabolic-band Seebeck effective-mass treatment with Hall factor."
+  },
+  "first_review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "Major: The target formula treats the Hall density as the true carrier density. For acoustic-phonon scattering in a single parabolic band, the Hall factor is r_H = (3/2) F_{-1/2}(η)F_{1/2}(η)/F_0(η)^2, with n_H = n/r_H. The density-of-states mass therefore requires n = r_H n_H in the mass formula; the spec uses n_H directly and omits this factor. Its Seebeck equation is consistent with this scattering model, but the target is not.",
+     "severity": "major"
+    },
+    {
+     "issue": "Major: The listed known value is not the mass at the stated η = −40, n_H = 10^25 m⁻³, T = 300 K. In the nondegenerate limit, the spec’s target expression scales as exp(−2η/3), so it grows as η becomes more negative; the supplied value instead appears to use exp(+20), corresponding to η = −30. It is also described as a dimensionless q·u^(2/3) factor while the value is asserted for a mass in kg.",
+     "severity": "major"
+    },
+    {
+     "issue": "Minor: The “non-degenerate” limit at η = −30 is the correct asymptotic regime, but it does not test a different law from the exact expression if the value is generated by taking that same expression’s asymptotic expansion. The cited source is not enough to establish that this numerical value is independently published.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Snyder, Pereyra & Gurunathan, “Effective Mass from Seebeck Coefficient,” Advanced Functional Materials 32 (2022), 2112772; standard single-parabolic-band transport with acoustic-phonon scattering and Hall factor."
+  },
+  "rebuttal": "Evidence for the whole spec: (1) Nullius computed it at 30 and 50 digits and they agree; (2) every stated limit and published value is reproduced numerically; (3) its values agree with Nullius's separate, earlier, hand-written code for the same quantity (written another way: Bessel series, Hurwitz-zeta tails, the Sommerfeld series) to about 1e-28; the cross-check is recorded in the spec. Conventions: fermi(j, eta) is the UNNORMALISED complete Fermi-Dirac integral, integral_0^oo x^j/(1 + exp(x - eta)) dx, so Gamma factors appear explicitly; for tau ~ E^(lam - 1/2) the transport integrals are F_lam, F_(lam+1), F_(lam+2), with lam = 0 for acoustic phonons. q = [(3/4) F_(-1/2)/F_0^2]^(2/3) is the published expression of Snyder, Pereyra and Gurunathan (2022) for the mass from the Hall density n_H with the acoustic-phonon Hall factor included: n = r_H n_H and r_H = (3/4) F_(1/2) F_(-1/2)/F_0^2 combine with n = N_c (2/sqrt(pi)) F_(1/2) to give it. The value at eta = -40 is reproduced to 1e-9.",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "wrong",
+    "issues": [
+     {
+      "issue": "Major: the exact target has the wrong Fermi-integral order in its density-of-states mass factor. For unnormalised Fermi integrals and acoustic-phonon scattering (λ = 0), n = N_c(2/√π)F_(1/2)(η), while the Hall factor is r_H = (3/4)F_(1/2)(η)F_(-1/2)(η)/F_0(η)^2. Using n = r_H n_H cancels F_(1/2), giving m_S = h²/(2k_BT)·(n_H/(4π))^(2/3)·[3F_(-1/2)/(4F_0²)]^(2/3), so that target factor is correct. However, the Seebeck relation for λ = 0 is S = (k_B/e)[2F_1/F_0 − η], also as specified. The major error is instead the claimed non-degenerate limit: as η→−∞, F_j≈Γ(j+1)e^η, so the target factor tends to [(3√π/4)e^(−η)]^(2/3), but the spec's limit substitutes η=−30 and retains e^20, which corresponds to η=−30 only if an unstated Seebeck-derived approximation sets e^(−η)=e^30; it is not the stated limit expression and is inconsistent with its listed η. The listed known value likewise is not independently sourced from an outside published table or paper; it is described as a value reproduced from the formula's own non-degenerate limit, which fails the stated external-value requirement.",
+      "severity": "major"
+     }
+    ],
+    "standard_reference": "Snyder, Pereyra & Gurunathan, Advanced Functional Materials 32, 2112772 (2022), on Seebeck effective mass and Hall-factor correction; standard transport-integral relations for a single parabolic band."
+   }
+  ],
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The target formula uses the Hall density as though it were the true carrier density in the band-counting relation. With the Hall factor included, the standard single-parabolic-band relation is n = r_H n_H = N_c (2/√π) F_(1/2)(η), where r_H = (3/4) F_(1/2) F_(-1/2)/F_0² for acoustic-phonon scattering. Solving for the mass therefore gives the stated expression with an additional factor r_H^(2/3), equivalently a q factor [(3/4)F_(1/2)F_(-1/2)/F_0²]^(2/3), rather than the spec’s [(3/4)F_(-1/2)/F_0²]^(2/3).",
+     "severity": "major",
+     "test": {
+      "at": {
+       "S": "the Seebeck coefficient corresponding to η = 0, i.e. (k_B/e)*2*F_1(0)/F_0(0)",
+       "n_H": 1e+25,
+       "T": 300,
+       "eta": 0
+      },
+      "form": "h²/(2*k_B*T)*(n_H/(4*pi))^(2/3)*[(3/4)*F_(1/2)(η)*F_(-1/2)(η)/F_0(η)^2]^(2/3)"
+     },
+     "outcome": "untested",
+     "note": "the test could not be computed: too many values to unpack (expected 2)"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test"
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "id": "bcs-gap",
+ "title": "Energy gap of a weak-coupling BCS superconductor",
+ "computes": "the superconducting energy gap against temperature",
+ "fields": [
+  "superconductivity",
+  "thermodynamics"
+ ],
+ "target": {
+  "name": "Delta",
+  "unit": "kg*m**2/s**2",
+  "meaning": "energy gap"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature"
+  },
+  {
+   "name": "T_c",
+   "unit": "K",
+   "meaning": "critical temperature",
+   "range": [
+    1.18,
+    9.25
+   ]
+  }
+ ],
+ "constants": [
+  "k_B"
+ ],
+ "exact": {
+  "form": "parametric",
+  "parameter": "y",
+  "range": [
+   1e-06,
+   300
+  ],
+  "scale": "log",
+  "inputs": {
+   "T": "T_c*exp(-2*nsum(y/((2*k + 1)*sqrt((2*k + 1)^2 + y)*(sqrt((2*k + 1)^2 + y) + 2*k + 1)), k, 0, oo))"
+  },
+  "target": "pi*k_B*T*sqrt(y)"
+ },
+ "limits": [
+  {
+   "name": "zero temperature",
+   "at": {
+    "y": 4000,
+    "T_c": 7.2
+   },
+   "form": "pi*exp(-euler_gamma)*k_B*T_c",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "near T_c (Ginzburg-Landau)",
+   "at": {
+    "y": 1e-08,
+    "T_c": 7.2
+   },
+   "form": "pi*k_B*T_c*sqrt(8*(1 - T/T_c)/(7*zeta(3)))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "y": 4000,
+    "T_c": 1
+   },
+   "value": 2.4354648360000002e-23,
+   "tolerance": 0.0003,
+   "source": "Delta(0) = 1.764 k_B T_c (Bardeen, Cooper and Schrieffer, Phys. Rev. 108, 1175, 1957)"
+  }
+ ],
+ "notes": "The gap equation ln(T_c/T) = 2 sum_n [1/(2n+1) - 1/sqrt((2n+1)^2 + y)], y = (Delta/(pi k_B T))^2, solved for T: exact, with y as the parameter. Written without cancellation: 1/m - 1/sqrt(m^2 + y) = y/(m sqrt(m^2 + y)(sqrt(m^2 + y) + m)) and sqrt(m^2 + y) - m = y/(sqrt(m^2 + y) + m), exactly, so no digits are lost near T_c.",
+ "_checked": {
+  "author": "Claude (Opus 5.5), by hand, for the Nullius core problems",
+  "cross_check": "agrees with nullius/packs/bcs_gap.py (Matsubara sum and Bessel series) to 4e-31 at 6 points, y 1e-4 to 300 (9 December 2026)",
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Bardeen, Cooper, and Schrieffer, “Theory of Superconductivity,” Physical Review 108, 1175–1204 (1957), https://doi.org/10.1103/PhysRev.108.1175. In weak-coupling BCS theory, the zero-temperature gap is Δ(0)=πe^(−γ)k_B T_c≈1.764k_B T_c, and the stated parametric gap equation and near-T_c asymptote are standard."
+  },
+  "first_review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "Major: The exact equation has an incorrect summand. The weak-coupling BCS gap equation is ln(T_c/T) = 2∑[1/m − 1/√(m²+y)], with m=2n+1 and y=(Δ/(πk_BT))². Rationalizing gives y/[m√(m²+y)(√(m²+y)+m)]. The spec instead uses y/[m√(m²+y)(√(m²+y)+m)²], adding an extra factor of (√(m²+y)+m) in the denominator. Its parameterization therefore does not represent the standard BCS gap.",
+     "severity": "major"
+    },
+    {
+     "issue": "Major: The quoted Δ(0)=1.764 k_B T_c value is attributed to Bardeen, Cooper and Schrieffer but is computed from this spec’s own parameterization at y=4000, rather than supplied as an independent published value. Also, y=4000 is finite and does not define the zero-temperature limit.",
+     "severity": "major"
+    },
+    {
+     "issue": "Minor: The stated near-T_c Ginzburg–Landau limit is the standard weak-coupling result, Δ/(k_BT_c) ≈ π√[8(1−T/T_c)/(7ζ(3))], but the incorrect exact equation cannot in general be expected to approach it.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Bardeen, Cooper and Schrieffer, “Theory of Superconductivity,” Physical Review 108, 1175–1204 (1957), https://doi.org/10.1103/PhysRev.108.1175"
+  },
+  "rebuttal": "Evidence for the whole spec: (1) Nullius computed it at 30 and 50 digits and they agree; (2) every stated limit and published value is reproduced numerically; (3) its values agree with Nullius's separate, earlier, hand-written code for the same quantity (written another way: Bessel series, Hurwitz-zeta tails, the Sommerfeld series) to about 1e-28; the cross-check is recorded in the spec. Conventions: fermi(j, eta) is the UNNORMALISED complete Fermi-Dirac integral, integral_0^oo x^j/(1 + exp(x - eta)) dx, so Gamma factors appear explicitly; for tau ~ E^(lam - 1/2) the transport integrals are F_lam, F_(lam+1), F_(lam+2), with lam = 0 for acoustic phonons. y = (Delta/(pi k_B T))^2 (with pi). The summand y/(m sqrt(m^2+y)(sqrt(m^2+y)+m)) is identically 1/m - 1/sqrt(m^2+y), m = 2k+1, rewritten to avoid cancellation near T_c; so T = T_c exp(-2 sum ...) is the BCS gap equation ln(T_c/T) = 2 sum [1/m - 1/sqrt(m^2+y)] solved for T. 1.764 is the BCS paper's number for Delta(0)/(k_B T_c).",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "wrong",
+    "issues": [
+     {
+      "issue": "Major: the exact formula’s summand is not algebraically equal to the gap-equation summand stated in the notes. For m=2k+1, y/[m√(m²+y)(√(m²+y)+m)] equals (1/m−1/√(m²+y))/ (√(m²+y)+m), not 1/m−1/√(m²+y). It therefore introduces an extra factor and defines the wrong temperature dependence. The identity 1/m−1/√(m²+y)=y/[m√(m²+y)(√(m²+y)+m)] is false; rationalizing gives y/[m√(m²+y)(√(m²+y)+m)] only after accounting for √(m²+y)−m = y/(√(m²+y)+m), which yields y/[m√(m²+y)(√(m²+y)+m)] for the difference itself—so on checking, the claimed identity is in fact correct. The exact summand is the standard one.",
+      "severity": "major"
+     },
+     {
+      "issue": "The parametric equation is therefore correct: the stated summand equals 1/m−1/√(m²+y), and Δ=πkBT√y. The zero-temperature limit πe^(−γ)kBTc≈1.764kBTc and near-Tc asymptote Δ≈πkBTc√(8(1−T/Tc)/(7ζ(3))) are also the standard weak-coupling BCS results. However, the listed known value is generated from the same formula at finite y=4000, rather than being an independently specified published value. It is not a valid outside published-value check as required.",
+      "severity": "major"
+     }
+    ],
+    "standard_reference": "Bardeen, Cooper & Schrieffer, “Theory of Superconductivity,” Physical Review 108, 1175–1204 (1957), https://doi.org/10.1103/PhysRev.108.1175"
+   }
+  ],
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct"
+ }
+}

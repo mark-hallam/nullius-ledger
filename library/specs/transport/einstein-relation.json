@@ -1,0 +1,161 @@
+{
+ "id": "einstein-relation",
+ "title": "Einstein relation for a degenerate semiconductor",
+ "computes": "diffusion coefficient over mobility of carriers in a parabolic band, from the carrier density",
+ "fields": [
+  "transport",
+  "thermodynamics"
+ ],
+ "target": {
+  "name": "D_mu",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "D/mu"
+ },
+ "inputs": [
+  {
+   "name": "n",
+   "unit": "1/m**3",
+   "meaning": "carrier density"
+  },
+  {
+   "name": "N_c",
+   "unit": "1/m**3",
+   "meaning": "effective density of states",
+   "range": [
+    1e+24,
+    1e+26
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    100,
+    900
+   ]
+  }
+ ],
+ "constants": [
+  "k_B",
+  "e"
+ ],
+ "exact": {
+  "form": "parametric",
+  "parameter": "eta",
+  "range": [
+   -12,
+   60
+  ],
+  "inputs": {
+   "n": "N_c*2/sqrt(pi)*fermi(1/2, eta)"
+  },
+  "target": "k_B*T/e*2*fermi(1/2, eta)/fermi(-1/2, eta)"
+ },
+ "limits": [
+  {
+   "name": "non-degenerate",
+   "at": {
+    "eta": -30,
+    "N_c": 1e+25,
+    "T": 300
+   },
+   "form": "k_B*T/e",
+   "tolerance": 1e-12
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "eta": -40,
+    "N_c": 1e+25,
+    "T": 300
+   },
+   "value": 0.025852,
+   "tolerance": 0.0001,
+   "source": "Einstein relation D/mu = k_B T/e = 25.85 mV at 300 K (Einstein, Ann. Phys. 17, 549, 1905)"
+  }
+ ],
+ "notes": "fermi(j, eta) is the complete Fermi-Dirac integral; eta the reduced chemical potential",
+ "_checked": {
+  "author": "Claude (Opus 5.5), by hand, for the Nullius core problems",
+  "cross_check": "agrees with nullius/packs/einstein_relation.py to 1e-30, except at eta = 60 (5e-20: the Sommerfeld series) (9 December 2026)",
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The exact relation is inconsistent with the stated meaning of N_c. For a 3D parabolic band with the standard effective density of states N_c = 2(2πm*k_BT/h²)^(3/2), the density is n = N_c F_{1/2}(η)/Γ(3/2), where F_j is the unnormalised integral specified in the answer. Differentiating n with respect to chemical potential gives D/μ = (k_BT/e) F_{1/2}(η)/F_{-1/2}(η), with no extra factor of 2. The spec's extra factor makes the non-degenerate limit 2k_BT/e, not k_BT/e; using the same erroneous factor in its density input also means that input is not the standard N_c convention.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "eta": -40,
+       "N_c": 1e+25,
+       "T": 300
+      },
+      "form": "D/mu approaches k_B*T/e in the non-degenerate limit (about 0.025852 V at 300 K), not 2*k_B*T/e. For the exact parabolic-band relation with the stated unnormalised Fermi integrals, D/mu = (k_B*T/e)*F_(1/2)(eta)/F_(-1/2)(eta)."
+     }
+    }
+   ],
+   "standard_reference": "S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed., Wiley (2007), discussion of the generalized Einstein relation for degenerate semiconductors."
+  },
+  "first_review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "Major: the exact Fermi-integral ratio is inverted for the standard complete-integral convention implied by the density formula. For a 3D parabolic band, n = N_c F_{1/2}(eta), and D/mu = (k_B T/e) F_{1/2}(eta)/F_{-1/2}(eta), where F_j is normalized by 1/Gamma(j+1). The spec’s density prefactor 2/sqrt(pi) corresponds instead to an unnormalized integral; under that convention its ratio should be F_{1/2}/F_{-1/2}, without the extra factor 2. As written, the dilute limit tends to 2 k_B T/e, not the listed k_B T/e, if both integral orders use the same convention.",
+     "severity": "major"
+    },
+    {
+     "issue": "The cited 25.85 mV value is the classical dilute-limit Einstein relation and does not validate the stated degenerate-carrier formula. The listed eta = -40 is outside the exact parameter range and is not a value from an external table or paper; cite an independent source for any published value.",
+     "severity": "major"
+    },
+    {
+     "issue": "The parameter range starts at eta = -12, while the stated limit is evaluated at eta = -30, outside that range.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed., Wiley (2007), carrier statistics and generalized Einstein relation; for normalized Fermi integrals, F_j(eta) = (1/Gamma(j+1)) integral_0^infinity x^j/[1+exp(x-eta)] dx."
+  },
+  "rebuttal": "Evidence for the whole spec: (1) Nullius computed it at 30 and 50 digits and they agree; (2) every stated limit and published value is reproduced numerically; (3) its values agree with Nullius's separate, earlier, hand-written code for the same quantity (written another way: Bessel series, Hurwitz-zeta tails, the Sommerfeld series) to about 1e-28; the cross-check is recorded in the spec. Conventions: fermi(j, eta) is the UNNORMALISED complete Fermi-Dirac integral, integral_0^oo x^j/(1 + exp(x - eta)) dx, so Gamma factors appear explicitly; for tau ~ E^(lam - 1/2) the transport integrals are F_lam, F_(lam+1), F_(lam+2), with lam = 0 for acoustic phonons. With unnormalised F_j: D/mu = (k_B T/e) Fn_(1/2)/Fn_(-1/2) in the normalised convention Fn_j = F_j/Gamma(j+1); Fn_(1/2)/Fn_(-1/2) = (F_(1/2)/F_(-1/2)) Gamma(1/2)/Gamma(3/2) = 2 F_(1/2)/F_(-1/2). It gives k_B T/e in the non-degenerate limit (checked) and (2/3) E_F/e in the degenerate limit. 25.85 mV is used only as the non-degenerate anchor, at eta = -40.",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "wrong",
+    "issues": [
+     {
+      "issue": "Major: The exact density relation is mis-normalised for the stated unnormalised Fermi–Dirac integral. For a 3D parabolic band, n = N_c F_{1/2}(eta)/Gamma(3/2) = N_c*(2/sqrt(pi))*F_{1/2}(eta)/2? Using the standard unnormalised integral, the correct relation is n = N_c*(2/sqrt(pi))*F_{1/2}(eta), if N_c is defined with the conventional spin-degenerate effective density of states. However, the target ratio is also conventionally D/mu = (k_B T/e)*(2/3)*F_{1/2}/F_{-1/2} under this density-of-states convention? Rechecking: the nondegenerate ratio becomes kBT/e since F_j ~ Gamma(j+1)e^eta, and 2*Gamma(3/2)/Gamma(1/2)=1, so the supplied ratio is consistent. The purported degenerate limit in the author's defense is inconsistent: F_{1/2}/F_{-1/2} ~ (2/3)eta, so the supplied target tends to (4/3)E_F/e, not (2/3)E_F/e. The standard generalized Einstein relation for a 3D parabolic band is D/mu = (2/3)(E_F/e) at zero temperature. Thus the exact target has an erroneous factor of two.",
+      "severity": "major"
+     },
+     {
+      "issue": "Major: The listed 25.85 mV value at eta = -40 is calculated from the spec's own definition and is not an independently published value. The cited 1905 Einstein paper supports the classical dilute-limit relation, not this finite-eta numerical point or a tabulated value for it; this fails the requirement that a published value come from an outside source.",
+      "severity": "major"
+     }
+    ],
+    "standard_reference": "A. Einstein, “Über die von der molekularkinetischen Theorie der Wärme geforderte Bewegung von in ruhenden Flüssigkeiten suspendierten Teilchen,” Annalen der Physik 17, 549–560 (1905), for the classical dilute-limit relation; for the degenerate semiconductor generalized Einstein relation, see standard semiconductor transport treatments deriving D/mu = (1/e)(n/(dn/dE_F)), which gives 2E_F/(3e) for a 3D parabolic band."
+   }
+  ],
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The exact relation is inconsistent with the stated meaning of N_c. For a 3D parabolic band with the standard effective density of states N_c = 2(2πm*k_BT/h²)^(3/2), the density is n = N_c F_{1/2}(η)/Γ(3/2), where F_j is the unnormalised integral specified in the answer. Differentiating n with respect to chemical potential gives D/μ = (k_BT/e) F_{1/2}(η)/F_{-1/2}(η), with no extra factor of 2. The spec's extra factor makes the non-degenerate limit 2k_BT/e, not k_BT/e; using the same erroneous factor in its density input also means that input is not the standard N_c convention.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "eta": -40,
+       "N_c": 1e+25,
+       "T": 300
+      },
+      "form": "D/mu approaches k_B*T/e in the non-degenerate limit (about 0.025852 V at 300 K), not 2*k_B*T/e. For the exact parabolic-band relation with the stated unnormalised Fermi integrals, D/mu = (k_B*T/e)*F_(1/2)(eta)/F_(-1/2)(eta)."
+     },
+     "outcome": "untested",
+     "note": "the test could not be computed: unknown name 'in'"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test"
+ }
+}

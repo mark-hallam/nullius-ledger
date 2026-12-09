@@ -49,7 +49,7 @@ main{max-width:1080px;margin:0 auto;padding:0 22px 80px}
 section{margin:0 0 72px}section>h2,.h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.02em;line-height:1.1;margin:0 0 10px}
 .lead{color:var(--mut);font-size:19px;max-width:40em;margin:0 0 28px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.hide{display:none!important}.card,.gcard{background:var(--card);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:8px}
+.hide{display:none!important}.beta{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:1px 6px;margin-left:8px;vertical-align:middle}.card,.gcard{background:var(--card);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:8px}
 .gcard{color:inherit;text-decoration:none}.gcard:hover{text-decoration:none;background:var(--soft)}.gcard h3{margin:0;font-size:20px}.gcard p{margin:0;color:var(--mut)}
 .card h3{margin:0;font-size:20px;letter-spacing:-.01em}.card p{margin:0;color:var(--mut)}
 .big{font-size:44px;font-weight:700;letter-spacing:-.03em;color:var(--acc);line-height:1}
@@ -90,21 +90,23 @@ def shell(title: str, body: str, active: str = "", depth: int = 0, desc: str = "
             f'content="width=device-width,initial-scale=1"><title>{E(title)}</title><meta name="description" '
             f'content="{E(desc)}"><meta name="color-scheme" content="light dark">{alt}<style>{CSS}</style></head><body>'
             f'<a class="skip" href="#content">Skip to content</a>'
-            f'<header class="bar"><div class="in"><a class="brand" href="{up}./">Stoodfast</a><a class="by" '
+            f'<header class="bar"><div class="in"><a class="brand" href="{up}./">Stoodfast<span class="beta">Beta</span></a><a class="by" '
             f'href="{up}verify/">verified by Nullius</a><nav class="nav" aria-label="Sections">{nav}</nav><details class="menu"><summary aria-label="Menu">Menu</summary>'
             f'<nav class="sheet" aria-label="Sections">{nav}</nav></details></div></header><main id="content">{body}</main>'
             f'<script>document.querySelectorAll(".copy").forEach(b=>b.addEventListener("click",()=>{{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent="Copied"}}))</script>'
             f'<footer><div class="in"><span>Stoodfast: the formulas of science, exact and verified.</span>'
             f'<a href="{up}llms.txt">llms.txt</a><a href="{up}stoodfast.json">stoodfast.json</a>'
             f'<a href="{REPO}">Nullius, the referee</a><a href="{LEDGER}">The public ledger</a>'
-            f'<span>A reference, not professional advice.</span></div></footer></body></html>')
+            f'<span>A reference, not professional advice.</span>'
+            f'<span>Stoodfast is in beta. It is the work of Mark Hallam: more at '
+            f'<a href="https://markhallam.com.au" rel="author">markhallam.com.au</a>.</span></div></footer></body></html>')
 
 
 def header(active: str = "", depth: int = 0) -> str:
     up = "../" * depth
     cur = ' aria-current="page"'
     nav = "".join(f'<a href="{up}{href}"{cur if name == active else ""}>{E(name)}</a>' for name, href in NAV)
-    return (f'<header class="bar"><div class="in"><a class="brand" href="{up}./">Stoodfast</a><a class="by" '
+    return (f'<header class="bar"><div class="in"><a class="brand" href="{up}./">Stoodfast<span class="beta">Beta</span></a><a class="by" '
             f'href="{up}verify/">verified by Nullius</a><nav class="nav" aria-label="Sections">{nav}</nav><details class="menu">'
             f'<summary aria-label="Menu">Menu</summary><nav class="sheet" aria-label="Sections">{nav}</nav></details></div></header>')
 
@@ -213,8 +215,8 @@ def home(lib: dict, graph: dict, findings: dict, up="") -> str:
     links = len(graph.get("links", []))
     n = len(lib)
     body = f'''
-<div class="hero"><h1>The formulas of science. Exact, verified, ready for agents.</h1>
-<p>For scientists, engineers and the AI agents they use: each formula in its exact form, with the most exact everyday version beside it, checked by <a href="verify/">Nullius</a>, our open referee, with every check public. {n} formulas so far, growing across every field.</p>
+<div class="hero"><p class="note" style="margin:0 0 10px"><span class="beta" style="margin:0 8px 0 0">Beta</span>Open to everyone while the library grows.</p><h1>The formulas of science. Exact, verified, ready for agents.</h1>
+<p>For scientists, engineers and the AI agents they use: each formula in its exact form, with the most exact everyday version beside it, checked by <a href="verify/">Nullius</a>, our open referee, with every check public. {n} formulas so far, and growing.</p>
 <div class="cta"><a class="btn" href="formulas/">Explore the library</a><a class="btn ghost" href="agents/">Connect your agent</a></div>
 <p class="jump"><a href="#greatest">Greatest findings</a> &middot; <a href="ai-science/">AI in science</a> &middot; <a href="get-involved/">Get involved</a></p></div>
 <div class="stats"><a href="formulas/"><div><b>{len(lib)}</b><span>formulas in the library</span></div></a><a href="formulas/"><div><b>{proven}</b><span>with an error bound proven over the whole range, not sampled</span></div></a>
@@ -352,6 +354,7 @@ def guide(lib: dict, top: list) -> str:
     lines = ["# Stoodfast", "", f"> The formulas of science in their pure, exact form ({len(lib)} so far, growing), with "
              "the most exact everyday version, verified by Nullius (an open referee: Lean units proofs, data and exact-theory gates, proven error bounds, "
              "a public append-only ledger). Agent first and agent agnostic.", "",
+             "Status: beta. Stoodfast is the work of Mark Hallam (https://markhallam.com.au).", "",
              "## Use it", "", "- formulas/index.json: every formula (exact definition, most exact formula, tuned numbers, "
              "proven or measured largest error, lineage, links)", "- formulas/<id>.json and formulas/pure/<id>.json: one "
              "formula, and its pure form (master tree, fingerprint, LaTeX, MathML, Python, test values)",
@@ -449,7 +452,7 @@ def build(out: Path):
     top = greatest(lib)
     (out / "llms.txt").write_text(guide(lib, top))
     (out / "stoodfast.json").write_text(json.dumps({
-        "name": "Stoodfast", "about": f"The formulas of science, exact and verified, for people and agents: {len(lib)} so far, growing.",
+        "name": "Stoodfast", "status": "beta", "by": {"name": "Mark Hallam", "url": "https://markhallam.com.au"}, "about": f"The formulas of science, exact and verified, for people and agents: {len(lib)} so far, growing.",
         "verified_by": "Nullius", "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "resources": {"formulas": "formulas/index.json", "pure_forms": "formulas/pure/", "graph": "formulas/graph.json",
                       "findings": "findings.json", "ai_in_science": "ai-science.json", "guide": "llms.txt"},

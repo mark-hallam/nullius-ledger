@@ -71,7 +71,7 @@ def load():
                      "contributors": sorted({x["contributor"] for x in recs}),
                      "proposer": r.get("proposer", ""), "first": recs[0]["time"], "last": r["time"],
                      "replications": len(recs) - 1, "file": r["_file"], "referee": r["versions"].get("nullius", "") + (f' (commit {r["versions"]["nullius_commit"]})' if r["versions"].get("nullius_commit") else ""),
-                     "certificate": (r.get("certificate") or {}).get("sha256", "")})
+                     "certificate": (r.get("certificate") or {}).get("sha256", ""), "_record": r})
     for law in laws:
         law["tuned"] = len(law["tuned_names"])
     return meta, laws
@@ -173,7 +173,7 @@ def card(law, p, site):
     err, base = law["error"], law["baseline"]
     rows = ""
     if err is not None:
-        rows += f'<div class="num"><b>{pct(err)}</b><span>largest error of this formula</span></div>'
+        rows += f'<div class="num"><b>{pct(err)}</b><span>largest error of this formula, measured at 400 points</span></div>'
     which = f': {E(", ".join(law["tuned_names"]))}' if law["tuned_names"] else ""
     rows += (f'<div class="num"><b>{law["tuned"]}</b><span>tuned number{"" if law["tuned"] == 1 else "s"} '
              f'(fitted to data, not from theory){which}</span></div>')
@@ -191,6 +191,7 @@ def card(law, p, site):
 <p class="plain">{E(p.get("plain", ""))}</p>
 <div class="nums">{rows}</div>
 <p class="law">{E(law["name"])}</p>
+{f'<p class="kind">Why it was rejected: {E(law["reason"])}</p>' if law["level"] == 0 and law.get("reason") else ''}
 {f'<p class="kind">{E(law["kind"])}</p>' if law.get("kind") else ''}
 {f'<p class="note">{E(note)}</p>' if note else ''}
 <details><summary>The formula, as judged</summary><pre>{E(law["expression"])}</pre></details>
@@ -259,8 +260,8 @@ def page(meta, laws, by_pack):
 <div class="stats"><div><b>{count[3]}</b><span>literature-checked formulas, for {solved} problems</span></div><div><b>{count[3] + count[2] + count[1]}</b><span>formulas that passed the checks</span></div><div><b>{count[0]}</b><span>formulas rejected, with the reason kept</span></div><div><b>{len(by_pack)}</b><span>problems open to anyone</span></div>{crowd}</div>
 <h2>Latest findings</h2>
 <div class="seg" role="group" aria-label="Which formulas to show">
-<button data-min="3" data-max="3" aria-pressed="true">Literature-checked ({count[3]})</button>
-<button data-min="2" data-max="2" aria-pressed="false">Beats the formula in use ({count[2]})</button>
+<button data-min="3" data-max="3" aria-pressed="true">Beat the formula in use, literature-checked ({count[3]})</button>
+<button data-min="2" data-max="2" aria-pressed="false">Beat the formula in use, not yet literature-checked ({count[2]})</button>
 <button data-min="1" data-max="1" aria-pressed="false">Passed the checks ({count[1]})</button>
 <button data-min="0" data-max="0" aria-pressed="false">Rejected ({count[0]})</button>
 </div>
@@ -332,7 +333,12 @@ def main():
     from library import build as build_library
     n, k = build_library(out, meta, by_pack, CSS)
     print(f"formula library: {n} formulas, {k} links -> {out / 'formulas'}")
-    from stoodfast import build as build_stoodfast
+    from stoodfast import build as build_stoodfast, record_page
+    for x in laws:                                         # a readable page for every verdict
+        d = out / "records" / x["pack"]
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f'{x["id"]}-{x["fingerprint"][:8]}.html').write_text(
+            record_page(x, meta["problems"].get(x["pack"], {}).get("title", x["pack"])))
     print(f"stoodfast pages: {build_stoodfast(out)} greatest findings on the home page")
     print(f"{len(laws)} laws from {sum(1 + x['replications'] for x in laws)} records ->", out,
           {LEVEL_NAME[k]: sum(1 for x in laws if x["level"] == k) for k in LEVEL_NAME})

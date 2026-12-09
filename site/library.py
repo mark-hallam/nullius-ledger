@@ -148,14 +148,17 @@ def entries(meta, by_pack):
         use_best = min(use, key=lambda x: x["error"] if x["error"] is not None else math.inf) if use else None
 
         def law(x):
+            data = ((x.get("_record") or {}).get("versions") or {}).get("data") or {}
             return {"id": x["id"], "name": x["name"], "expression": x["expression"], "largest_error": x["error"],
+                    "data_hash": next(iter(data.values()), None), "survived": x["survived"], "reason": x.get("reason", ""),
                     "error_kind": ("measured: the largest gap from the exact answer over the referee's 400-point grid"
                                    if x["error"] is not None else "agrees with measurements within their uncertainty"),
                     "largest_error_text": pct(x["error"]) if x["error"] is not None else
                     "within the measurements' uncertainty", "tuned_numbers": x["tuned_names"],
                     "label": x.get("kind") or ("exact: no tuned numbers" if not x["tuned_names"] and x["error"] is not None
                                                and x["error"] < 1e-9 else ""),
-                    "record": REPO + x["file"], "judged": x["last"][:10], "referee": x["referee"]}
+                    "record": f'{SITE}records/{fid}/{x["id"]}-{x["fingerprint"][:8]}.html', "record_raw": REPO + x["file"],
+                    "judged": x["last"][:10], "referee": x["referee"]}
 
         lit = p.get("literature", {})
         best = passed[0] if passed else None
@@ -202,7 +205,8 @@ def graph(lib, out):
 
 
 CSS_EXTRA = """
-.crumbs{font-size:15px;margin:0 0 18px}.eq{overflow-x:auto;margin:10px 0;padding:10px 0}.eq .plain{display:block;font-size:13px}
+.crumbs{font-size:15px;margin:0 0 18px}.eq{overflow-x:auto;margin:10px 0;padding:10px 0;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+html{scroll-padding-top:68px}.eq .plain{display:block;font-size:13px}
 math{font-size:19px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
 .chip{font-size:13px;color:var(--mut);background:var(--card);border-radius:999px;padding:3px 10px}
 .search{width:100%;font:inherit;font-size:17px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);margin:0 0 12px}
@@ -289,6 +293,20 @@ def _law_row(x):
             f'</td><td>{E(tuned)}</td><td><a href="{E(x["record"])}">record</a></td></tr>')
 
 
+def _marked(pf: dict, tuned: list) -> str:
+    """The typeset formula with its tuned numbers in orange, and its text form as the label screen readers speak."""
+    m = (pf.get("mathml") or {}).get("target", "")
+    for t in tuned:
+        p, _, q = str(t).partition("/")
+        if q:
+            m = m.replace(f"<mfrac><mn>{p}</mn><mn>{q}</mn></mfrac>",
+                          f'<mfrac mathcolor="#c2410c"><mn>{p}</mn><mn>{q}</mn></mfrac>')
+        else:
+            m = m.replace(f"<mn>{p}</mn>", f'<mn mathcolor="#c2410c">{p}</mn>')
+    label = E((pf.get("text") or {}).get("target", ""))
+    return m.replace("<math ", f'<math aria-label="{label}" ', 1)
+
+
 def _friendly(k, a, b) -> str:
     if k == "S":                                         # a Seebeck coefficient, in volts per kelvin
         return f"|S| from {a * 1e6:.3g} to {b * 1e6:,.0f} µV/K"
@@ -323,21 +341,31 @@ def formula_page(lib, v, css):
                     f'formula&rsquo;s is {pct(best["largest_error"])} over the whole range. Over the whole range the '
                     f'formula in use is off by {E(use.get("largest_error_text") or "")}, outside what it was made for.</p>')
         elif v["times_more_accurate"] and v["times_more_accurate"] >= 1.5:
+            same = use and use.get("data_hash") and use.get("data_hash") == best.get("data_hash")
             more = (f'<p><b>{v["times_more_accurate"]:,.0f} times</b> more accurate than the formula in use, both measured '
-                    'on the same 400-point grid.</p>')
+                    + (f'on the same 400-point grid (the same data file, sha256 {E(best["data_hash"][:12])}&hellip;).'
+                       if same else 'by the referee on the same problem.') + '</p>')
         else:
             more = ""
         top = (f'<div class="box"><h3>Most exact formula on record</h3>'
-               + (f'<div class="nums"><div class="num"><b>{E(best["largest_error_text"])}</b><span>largest error, measured at 400 points</span></div>'
+               + ((f'<div class="nums"><div class="num"><b>&le; {E(pct_up(v["proven_error_bound"]["bound"]))}</b><span>proven bound over the whole range</span></div>'
+                   f'<div class="num"><b>{E(best["largest_error_text"])}</b><span>largest error, measured at 400 points</span></div>')
+                  if best["largest_error"] is not None and (v.get("proven_error_bound") or {}).get("bound") else
+                  f'<div class="nums"><div class="num"><b>{E(best["largest_error_text"])}</b><span>largest error, measured at 400 points</span></div>'
                   if best["largest_error"] is not None else
                   '<div class="nums"><div class="num"><b>&#x2713;</b><span>agrees with the measurements and the simulation, within their uncertainty</span></div>')
                + f'<div class="num"><b>{len(best["tuned_numbers"])}</b><span>tuned numbers{": " + E(", ".join(best["tuned_numbers"])) if best["tuned_numbers"] else ""}</span></div>'
-               + (f'<div class="num old"><b>{E(use["largest_error_text"])}</b><span>the formula in use, same grid</span></div>' if use and use.get("largest_error_text") else "")
-               + f'</div>{more}{_proof(v)}<p class="law">{E(best["name"])}</p>'
+               + (f'<div class="num old"><b>{E(use["largest_error_text"])}</b><span>the formula in use, same grid; '
+                  f'{len(use.get("tuned_numbers") or [])} tuned numbers</span></div>' if use and use.get("largest_error_text") else "")
+               + f'</div>{more}{_proof(v)}'
+               + (f'<p class="note">The formula in use, {E(use.get("name") or "")}, did not pass Nullius&rsquo;s checks: '
+                  f'{E(use.get("reason") or "")}.</p>' if use and use.get("survived") is False and use.get("reason") else "")
+               + f'<p class="law">{E(best["name"])}</p>'
                + (f'<p class="kind">{E(best["label"])}</p>' if best["label"] else "")
-               + (f'<div class="eq">{(v.get("pure") or {}).get("most_exact_formula", {}).get("mathml", {}).get("target", "")}</div>'
+               + (f'<div class="eq">{_marked((v.get("pure") or {}).get("most_exact_formula") or {}, best["tuned_numbers"])}</div>'
+                  f'<p class="note">Tuned numbers are shown in orange in the formula.</p>'
                   if (v.get("pure") or {}).get("most_exact_formula") else "")
-               + f'<details><summary>The formula as judged, as text</summary><pre>{E(best["expression"])}</pre></details><p class="meta">Judged {E(best["judged"])} by referee {E(best["referee"])} &middot; <a href="{E(best["record"])}">ledger record</a></p></div>')
+               + f'<details><summary>The formula as judged, as text</summary><pre>{E(best["expression"])}</pre></details><p class="meta">Judged {E(best["judged"])} by referee {E(best["referee"])} &middot; <a href="{E(best["record"])}">the verdict, gate by gate ({E(v["id"])}/{E(best["id"])})</a> &middot; replay it: <code>nullius rejudge --ledger nullius-ledger --record {E(v["id"])}/{E(best["id"])}</code></p></div>')
     else:
         top = '<div class="box"><h3>Most exact formula on record</h3><p>None has passed the checks yet. It is an open question.</p></div>'
     ex = v["exact_definition"]

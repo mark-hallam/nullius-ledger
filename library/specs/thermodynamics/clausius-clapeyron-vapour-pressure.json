@@ -1,0 +1,260 @@
+{
+ "id": "clausius-clapeyron-vapour-pressure",
+ "title": "Saturation vapour pressure from the Clausius-Clapeyron equation",
+ "computes": "the saturation vapour pressure of a pure substance against temperature, from integrating dp/dT = L(T)*p/(R*T^2) with a latent heat that varies linearly with temperature (Kirchhoff's law with constant heat-capacity difference)",
+ "fields": [
+  "thermodynamics",
+  "atmospheric physics",
+  "chemistry"
+ ],
+ "plain": "How the pressure of a vapour sitting over its liquid rises steeply as the liquid warms, worked out from the heat it takes to evaporate it.",
+ "target": {
+  "name": "p",
+  "unit": "kg/(m*s**2)",
+  "meaning": "saturation vapour pressure"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    250,
+    400
+   ]
+  },
+  {
+   "name": "T0",
+   "unit": "K",
+   "meaning": "reference temperature at which the vapour pressure is known",
+   "range": [
+    260,
+    380
+   ]
+  },
+  {
+   "name": "p0",
+   "unit": "kg/(m*s**2)",
+   "meaning": "vapour pressure at the reference temperature",
+   "range": [
+    100,
+    100000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L0",
+   "unit": "kg*m**2/(s**2*mol)",
+   "meaning": "molar latent heat of vaporisation at the reference temperature",
+   "range": [
+    20000,
+    60000
+   ]
+  },
+  {
+   "name": "dCp",
+   "unit": "kg*m**2/(s**2*K*mol)",
+   "meaning": "molar heat capacity of the vapour minus that of the liquid (dL/dT)",
+   "range": [
+    -60,
+    0
+   ]
+  }
+ ],
+ "constants": [
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "p0*exp(integral((L0 + dCp*T0*(u - 1))/(R*T0*u**2), u, 1, T/T0))"
+ },
+ "limits": [
+  {
+   "name": "constant latent heat (dCp -> 0)",
+   "at": {
+    "T": 350,
+    "T0": 273.16,
+    "p0": 611.657,
+    "L0": 45054,
+    "dCp": 0
+   },
+   "form": "p0*exp(-L0/R*(1/T - 1/T0))",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "temperature very close to the reference",
+   "at": {
+    "T": 273.161,
+    "T0": 273.16,
+    "p0": 611.657,
+    "L0": 45054,
+    "dCp": -41.7
+   },
+   "form": "p0*(1 + L0*(T - T0)/(R*T0**2))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 300,
+    "T0": 300,
+    "p0": 3536.8,
+    "L0": 43990,
+    "dCp": -41.7
+   },
+   "value": 3536.8,
+   "tolerance": 1e-12,
+   "source": "identity of the definition: at T = T0 the integral is empty and p = p0"
+  },
+  {
+   "at": {
+    "T": 373.124,
+    "T0": 273.16,
+    "p0": 611.657,
+    "L0": 45054,
+    "dCp": -41.7
+   },
+   "value": 101325,
+   "tolerance": 0.03,
+   "source": "water: triple point 273.16 K, 611.657 Pa, and latent heat 2500.9 kJ/kg there, from IAPWS-95 (Wagner and Pruss, J. Phys. Chem. Ref. Data 31, 387 (2002)); normal boiling point 373.124 K at 101325 Pa (ITS-90). The model (ideal-gas vapour, negligible liquid volume, constant dCp) gives about 99.75 kPa, which is 1.5% low. The loose tolerance reflects the model, not the measurement. dCp = -41.7 J/(mol K) is a rounded value to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "constant-latent-heat exponential (integrated Clausius-Clapeyron)",
+   "expression": "p0*exp(-L0/R*(1/T - 1/T0))",
+   "source": "standard textbook form, for example Atkins, Physical Chemistry; first edition to trace"
+  },
+  {
+   "name": "Kirchhoff closed form (linear L, the same model as the exact definition)",
+   "expression": "p0*exp(-(L0 - dCp*T0)/R*(1/T - 1/T0) + dCp/R*log(T/T0))",
+   "source": "Kirchhoff, Ann. Phys. 179 (1858); page to trace"
+  },
+  {
+   "name": "Magnus formula over water (Alduchov and Eskridge coefficients)",
+   "expression": "610.94*exp(17.625*(T - 273.15)/(T - 30.11))",
+   "source": "Alduchov and Eskridge, J. Appl. Meteorol. 35, 601 (1996); form from Magnus, Ann. Phys. 137, 225 (1844)"
+  },
+  {
+   "name": "Antoine equation",
+   "expression": "10**(A_ant - B_ant/(C_ant + T))",
+   "source": "Antoine, C. R. Acad. Sci. 107, 681 (1888); coefficients are substance-specific and fitted"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "phase-equilibrium relation",
+   "what": "dp/dT = L/(T*dv) for a coexistence curve",
+   "source": "Clapeyron, J. Ecole Polytechnique 14, 153 (1834)"
+  },
+  {
+   "stage": "thermodynamic derivation",
+   "what": "derived from the second law; with ideal-gas vapour and negligible liquid volume it becomes dp/dT = L*p/(R*T^2)",
+   "source": "Clausius, Ann. Phys. 79, 368 and 500 (1850)"
+  },
+  {
+   "stage": "temperature-dependent latent heat",
+   "what": "dL/dT = dCp, which gives L linear in T and the closed form in use",
+   "source": "Kirchhoff (1858); exact citation to trace"
+  },
+  {
+   "stage": "empirical fits",
+   "what": "Magnus (1844) and Antoine (1888) forms, both of which approximate the integrated relation",
+   "source": "Magnus 1844; Antoine 1888"
+  }
+ ],
+ "links": [
+  {
+   "to": "ideal-gas-law",
+   "type": "uses",
+   "note": "treating the vapour as an ideal gas gives v_vap = R*T/p"
+  },
+  {
+   "to": "kirchhoff-latent-heat",
+   "type": "uses",
+   "note": "L(T) = L0 + dCp*(T - T0)"
+  },
+  {
+   "to": "antoine-equation",
+   "type": "limit of",
+   "note": "Antoine with C = 0 is the constant-L exponential; the C term absorbs the curvature that dCp produces"
+  }
+ ],
+ "sources": [
+  "B. P. E. Clapeyron, J. Ecole Polytechnique 14, 153 (1834)",
+  "R. Clausius, Ann. Phys. 79, 368 and 500 (1850)",
+  "W. Wagner and A. Pruss, J. Phys. Chem. Ref. Data 31, 387 (2002)",
+  "O. A. Alduchov and R. E. Eskridge, J. Appl. Meteorol. 35, 601 (1996)",
+  "C. Antoine, C. R. Acad. Sci. 107, 681 (1888)",
+  "G. Magnus, Ann. Phys. 137, 225 (1844)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "clausius-clapeyron-vapour-pressure",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.7e-31 over 5 points"
+    },
+    {
+     "check": "limit: constant latent heat (dCp -> 0)",
+     "passed": true,
+     "note": "form vs exact 8.14e-31 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: temperature very close to the reference",
+     "passed": true,
+     "note": "form vs exact 2.34e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (identity of the definition: at T = T0 the integral is empty and p = p0)",
+     "passed": true,
+     "note": "exact 3536.8 vs published 3536.8 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "published value (water: triple point 273.16 K, 611.657 Pa, and latent heat 2500.9 kJ/kg there, from IAPWS-95 (Wagner and Pruss, J. Phys. Chem. Ref. Data 31, 387 (2002)); normal boiling point 373.124 K at 101325 Pa (ITS-90). The model (ideal-gas vapour, negligible liquid volume, constant dCp) gives about 99.75 kPa, which is 1.5% low. The loose tolerance reflects the model, not the measurement. dCp = -41.7 J/(mol K) is a rounded value to trace.)",
+     "passed": true,
+     "note": "exact 99748.72565 vs published 101325 (1.6e-02, allowed 0.03)"
+    },
+    {
+     "check": "anchored: at least one limit and one sourced published value",
+     "passed": true,
+     "note": "2 limit(s), 2 published value(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "codex-cli (gpt-6-luna)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The Magnus reference appears bibliographically inconsistent: “Ann. Phys. 137, 225 (1844)” does not match the journal’s volume chronology. Verify the journal, volume, page, and year before treating it as a traceable source.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The Antoine link is imprecisely described. Setting C = 0 gives a log-pressure relationship linear in 1/T, equivalent to the constant-latent-heat form after matching units and reference values; it is not generally a limit of the full linear-latent-heat model.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The exact expression and its Kirchhoff closed form are algebraically consistent with the stated assumptions: ideal-gas vapour, negligible liquid volume, and constant ΔCp. The listed limits and numerical reference values are consistent with that model; the boiling-point value is appropriately distinguished from the model’s approximate prediction.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Clapeyron’s phase-coexistence equation, combined with ideal-gas vapour and negligible liquid volume; integrated using L(T)=L0+ΔCp(T−T0), with constant ΔCp."
+  },
+  "author": "claude-cli (claude-opus-5-5)"
+ }
+}

@@ -1,0 +1,180 @@
+{
+ "id": "isentropic-stagnation-pressure",
+ "title": "Isentropic stagnation pressure of a compressible gas",
+ "computes": "the total pressure of an isentropic compressible gas from its static pressure and Mach number",
+ "fields": [
+  "fluids",
+  "thermodynamics"
+ ],
+ "plain": "The pressure a moving gas would have if brought to rest without heat transfer or friction.",
+ "target": {
+  "name": "p0",
+  "unit": "kg/(m*s**2)",
+  "meaning": "stagnation (total) pressure"
+ },
+ "inputs": [
+  {
+   "name": "p",
+   "unit": "kg/(m*s**2)",
+   "meaning": "static pressure",
+   "range": [
+    100,
+    10000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "M",
+   "unit": "1",
+   "meaning": "Mach number",
+   "range": [
+    0,
+    5
+   ]
+  },
+  {
+   "name": "gam",
+   "unit": "1",
+   "meaning": "ratio of specific heats",
+   "range": [
+    1.01,
+    2
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "p*(1 + (gam - 1)*M**2/2)**(gam/(gam - 1))"
+ },
+ "limits": [
+  {
+   "name": "low Mach pressure increment",
+   "at": {
+    "p": 100000,
+    "M": 0.001,
+    "gam": 1.4
+   },
+   "form": "p*(1 + gam*M**2/2)",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "zero Mach",
+   "at": {
+    "p": 100000,
+    "M": 0,
+    "gam": 1.4
+   },
+   "form": "p",
+   "tolerance": 1e-12
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "p": 1,
+    "M": 3,
+    "gam": 1.4
+   },
+   "value": 36.732721804,
+   "tolerance": 1e-09,
+   "source": "NACA Report 1135 (1953), isentropic-flow pressure relation, evaluated from p0/p = (1 + 0.2 M^2)^3.5"
+  },
+  {
+   "at": {
+    "p": 1,
+    "M": 4,
+    "gam": 1.4
+   },
+   "value": 151.835,
+   "tolerance": 0.001,
+   "source": "NACA Report 1135 (1953), isentropic-flow pressure relation, evaluated from p0/p = (1 + 0.2 M^2)^3.5"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Isentropic compressible-flow calculations",
+   "expression": "p0/p = (1 + (gam - 1)*M**2/2)**(gam/(gam - 1))",
+   "source": "NACA Report 1135, Equations, Tables, and Charts for Compressible Flow (1953)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "isentropic ideal-gas relation",
+   "what": "Combines the isentropic pressure-density relation with the stagnation-to-static temperature relation to obtain total pressure as a function of static pressure, Mach number, and specific-heat ratio.",
+   "source": "NACA Report 1135, Equations, Tables, and Charts for Compressible Flow (1953)"
+  }
+ ],
+ "links": [],
+ "sources": [
+  "NACA Report 1135, Equations, Tables, and Charts for Compressible Flow (1953)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "isentropic-stagnation-pressure",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.6e-31 over 5 points"
+    },
+    {
+     "check": "limit: low Mach pressure increment",
+     "passed": true,
+     "note": "form vs exact 1.75e-13 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: zero Mach",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-12)"
+    },
+    {
+     "check": "published value (NACA Report 1135 (1953), isentropic-flow pressure relation, evaluated from p0/p = (1 + 0.2 M^2)^3.5)",
+     "passed": true,
+     "note": "exact 36.7327218 vs published 36.732721804 (2.6e-11, allowed 1e-09)"
+    },
+    {
+     "check": "published value (NACA Report 1135 (1953), isentropic-flow pressure relation, evaluated from p0/p = (1 + 0.2 M^2)^3.5)",
+     "passed": true,
+     "note": "exact 151.8352177 vs published 151.835 (1.4e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit and one sourced published value",
+     "passed": true,
+     "note": "2 limit(s), 2 published value(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-opus-5-5)",
+   "verdict": "correct",
+   "issues": [
+    {
+     "issue": "The formula assumes a calorically perfect ideal gas (constant gam). The spec should say so, because real-gas effects matter at high Mach numbers and high temperatures.",
+     "severity": "minor"
+    },
+    {
+     "issue": "For M > 1 this is the isentropic total pressure of the free stream. It is not what a pitot probe reads, because a normal shock forms in front of the probe and the Rayleigh pitot formula applies instead. The 'meaning' text or a note should make that clear so the formula is not used for supersonic pitot readings.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The two known values are computed from the formula, not read from the published tables. They are right: (2.8)^3.5 = 36.7327 and (4.2)^3.5 = 151.835. NACA 1135 tabulates p/p0 = 0.02722 at M = 3 (giving 36.74) and 0.006586 at M = 4 (giving 151.8), to 4 significant figures. The source note says they were computed, so this is consistent, but the citation supports only about 4 figures.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Ames Research Staff, NACA Report 1135, 'Equations, Tables, and Charts for Compressible Flow' (1953), Eq. 44: p/pt = [1 + (gam-1)/2 M^2]^(-gam/(gam-1)). Also Anderson, Modern Compressible Flow, Eq. 3.30. The low-Mach series p0 = p(1 + gam M^2/2 + gam M^4/8 + ...) confirms the first limit (the next term is about 2e-13 of p at M = 0.001), and p0 = p at M = 0 is exact."
+  },
+  "author": "codex-cli (gpt-6-luna)"
+ }
+}

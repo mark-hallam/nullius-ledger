@@ -34,9 +34,65 @@ def pct(x):
     return f"{p:.{d}f}".rstrip("0").rstrip(".") + "%"
 
 
+NOT_CLOSED = ("integral(", "nsum(", "root(", "fermi(", "polylog(", "lambertw(")
+
+
+def spec_entries(lib):
+    """Formulas added as specs (library/specs/**/*.json, checked by the referee on every pull request), in the
+    shape of the curated entries of library.json. Curated entries take priority."""
+    out = {}
+    for p in sorted((ROOT / "library" / "specs").glob("**/*.json")):
+        try:
+            d = json.loads(p.read_text())
+        except ValueError:
+            continue
+        if d.get("id") in lib["formulas"] or d.get("id") in out:
+            continue
+        ex = d.get("exact", {})
+        if ex.get("form") == "parametric":
+            text = (f"{d['target']['name']} = {ex.get('target')}, with "
+                    + ", ".join(f"{k} = {v}" for k, v in (ex.get("inputs") or {}).items())
+                    + f", as {ex.get('parameter')} runs over {ex.get('range')}")
+        else:
+            text = f"{d['target']['name']} = {ex.get('expression')}"
+        closed = ex.get("form") != "parametric" and not any(f in text for f in NOT_CLOSED)
+        checked = d.get("_checked") or {}
+        rev = checked.get("review") or {}
+        out[d["id"]] = {"fields": d.get("fields") or ["general"], "computes": d.get("computes", ""),
+                        "title": d.get("title"), "plain": d.get("plain", ""),
+                        "exact": {"text": text, "code": REPO + p.relative_to(ROOT).as_posix(),
+                                  "closed_form_exists": closed},
+                        "lineage": d.get("lineage") or [], "in_use": d.get("in_use") or [],
+                        "known_values": d.get("known_values") or [], "sources": d.get("sources") or [],
+                        "checked": {"author": checked.get("author"), "reviewer": rev.get("by"),
+                                    "review": rev.get("verdict"), "reference": rev.get("standard_reference")},
+                        "spec_links": d.get("links") or []}
+    return out
+
+
+def connections():
+    path = ROOT / "library" / "connections.jsonl"
+    rows = [json.loads(l) for l in path.read_text().splitlines() if l.strip()] if path.exists() else []
+    return [r for r in rows if r.get("verdict") == "holds" and r.get("label") != "trivial"]
+
+
 def entries(meta, by_pack):
     """The library entries, judged numbers filled in from the ledger."""
     lib = json.loads((ROOT / "site" / "library.json").read_text())
+    specs = spec_entries(lib)
+    lib["formulas"].update(specs)
+    for v in specs.values():
+        for f in v["fields"]:
+            lib["fields"].setdefault(f, f[:1].upper() + f[1:])
+        for l_ in v["spec_links"]:
+            if isinstance(l_, dict) and l_.get("to"):
+                lib["links"].append({"from": [k for k, x in specs.items() if x is v][0], "to": l_["to"],
+                                     "type": l_.get("type", "related"), "note": l_.get("note", "")})
+    conns = connections()
+    for c in conns:
+        lib["links"].append({"from": c["a"], "to": c["b"], "type": "verified connection",
+                             "note": f"{c.get('statement', '')} [{c.get('label', '')}; holds to 50 digits]",
+                             "connection": c})
     probs = meta["problems"]
     out = {}
     for fid, cur in lib["formulas"].items():
@@ -64,15 +120,22 @@ def entries(meta, by_pack):
             "exact_definition": cur["exact"],
             "most_exact_formula": law(best) if best else None,
             "formula_in_use": ({"name": p.get("in_use_name"), **law(use_best)} if use_best else
-                               ({"name": p.get("in_use_name"), "note": "not in the ledger"} if p.get("in_use_name") else None)),
+                               ({"name": p.get("in_use_name"), "note": "not in the ledger"} if p.get("in_use_name") else
+                                ({"name": cur["in_use"][0].get("name"), "expression": cur["in_use"][0].get("expression"),
+                                  "source": cur["in_use"][0].get("source"), "note": "not yet judged"}
+                                 if cur.get("in_use") else None))),
             "times_more_accurate": (use_best["error"] / best["error"] if best and use_best and use_best["error"]
                                     and math.isfinite(use_best["error"]) and best["error"] > 0 else None),
             "every_formula_by_accuracy": [law(x) for x in passed[:8]],
             "lineage": cur["lineage"],
+            "checked": cur.get("checked"),
+            "published_values": cur.get("known_values", []),
             "newness": (lit.get("note") or "Not yet traced back to the original derivations: until it is, nothing here "
                         "is claimed as new, only as more accurate."),
             "links": [], "page": f"{SITE}formulas/{fid}.html", "json": f"{SITE}formulas/{fid}.json",
         }
+    lib["links"] = [l_ for l_ in lib["links"] if (l_["from"] in out or l_["from"] in lib["pieces"])
+                    and (l_["to"] in out or l_["to"] in lib["pieces"])]
     for l_ in lib["links"]:
         for a, b, way in ((l_["from"], l_["to"], "out"), (l_["to"], l_["from"], "in")):
             if a in out:
@@ -111,7 +174,7 @@ ul.l{padding-left:20px}ul.l li{margin:0 0 8px}.hide{display:none}
 """
 
 
-REVERSE = {"uses": "used by", "built on": "underlies", "limit of": "has as a limit", "same structure": "same structure as",
+REVERSE = {"verified connection": "verified connection", "uses": "used by", "built on": "underlies", "limit of": "has as a limit", "same structure": "same structure as",
            "shared method": "shared method with", "extends": "extended by", "metal limit": "metal limit of",
            "semiconductor limit": "semiconductor limit of"}
 
@@ -137,6 +200,13 @@ def index_page(lib, out, css):
                  f'<div class="t"><b>{E(v["title"])}</b><span>{E(cap(v["computes"]))}</span></div>'
                  f'<div class="e">{err}</div><div class="chev" aria-hidden="true">&#x203A;</div></a>')
     used = sorted({f for v in out.values() for f in v["fields"]}, key=list(lib["fields"]).index)
+    found = [l_["connection"] for l_ in lib["links"] if l_.get("connection")]
+    items = "".join(f'<li><b>{E(c.get("label", ""))}</b>: <a href="{E(c["a"])}.html">{E(out[c["a"]]["title"])}</a> and '
+                    f'<a href="{E(c["b"])}.html">{E(out[c["b"]]["title"])}</a>. {E(c.get("statement", ""))}</li>'
+                    for c in found if c["a"] in out and c["b"] in out)
+    news = (f'<div class="box"><h3>Connections between formulas</h3><p>Each is an identity that holds to 50 digits at '
+            'random points, then checked against the literature. A connection not found in print is a finding of its '
+            f'own.</p><ul class="l">{items}</ul></div>') if items else ""
     seg = '<button data-f="" aria-pressed="true">All</button>' + "".join(
         f'<button data-f="{f}" aria-pressed="false">{E(lib["fields"][f])}</button>' for f in used)
     body = f'''<p class="crumbs"><a href="../">Nullius</a></p>
@@ -147,7 +217,7 @@ def index_page(lib, out, css):
 <div class="list" id="list">{rows}</div>
 <p id="none" class="note hide">No formula matches.</p>
 <div class="box"><h3>How formulas connect</h3><p>Formulas share mathematical pieces: six thermoelectric formulas rest on the same Fermi&ndash;Dirac integrals, and the low-temperature resistance of a metal uses the same integral family as the glow of a hot object. Perfect one piece and every formula built on it can improve.</p><p><a href="map.html">Open the relationship map &#x203A;</a></p></div>
-<div class="box"><h3>For AI agents</h3><p>Everything here is machine-readable: <a href="index.json">index.json</a> (every formula), <code>formulas/&lt;id&gt;.json</code> (one formula), <a href="graph.json">graph.json</a> (the relationships), and <a href="llms.txt">llms.txt</a> (how to use them). From a terminal: <code>nullius lookup bcs-gap</code>.</p></div>
+{news}<div class="box"><h3>For AI agents</h3><p>Everything here is machine-readable: <a href="index.json">index.json</a> (every formula), <code>formulas/&lt;id&gt;.json</code> (one formula), <a href="graph.json">graph.json</a> (the relationships), and <a href="llms.txt">llms.txt</a> (how to use them). From a terminal: <code>nullius lookup bcs-gap</code>.</p></div>
 <p class="note">How to read an error: the largest gap between the formula and the exact answer anywhere on the referee&rsquo;s test grid. A tuned number is one chosen to fit rather than derived; each is listed. &ldquo;More accurate&rdquo; is never a claim to be new: a formula is called new only after it is traced back to the original derivations.</p>
 <script>
 const q=document.getElementById('q'),rows=[...document.querySelectorAll('.row')],btns=[...document.querySelectorAll('.seg button')];let f='';
@@ -200,9 +270,24 @@ def formula_page(lib, v, css):
         verb = l_["type"] if l_["direction"] == "out" else REVERSE.get(l_["type"], l_["type"])
         links += f'<li><b>{E(cap(verb))}</b> {target}{(": " + E(l_["note"])) if l_["note"] else ""}</li>'
     con = f'<div class="box"><h3>Connected to</h3><ul class="l">{links}</ul><p><a href="map.html">The relationship map &#x203A;</a></p></div>' if links else ""
+    chk = v.get("checked")
+    if chk and chk.get("author"):
+        vals = "".join(f'<li>{E(str(k.get("value")))} &mdash; {E(k.get("source", ""))}</li>' for k in v.get("published_values", []))
+        inuse = ""
+        if use and use.get("expression") and not use.get("largest_error_text"):
+            inuse = (f'<p>Formula in use: {E(use.get("name") or "")}: <code>{E(use["expression"])}</code> '
+                     f'<span class="plain">{E(use.get("source") or "")}</span> (not yet judged by the referee)</p>')
+        con_ = (f'<div class="box"><h3>How this entry was checked</h3><p>Written by {E(chk["author"])}; checked by '
+                'Nullius (units, the same value at 30 and 50 digits, every limit, every published value, anchored '
+                f'to outside sources); reviewed by {E(chk.get("reviewer") or "")}, verdict: {E(chk.get("review") or "")}.'
+                + (f' Standard reference: {E(chk["reference"].rstrip("."))}.' if chk.get("reference") else "")
+                + f'</p>{inuse}' + (f'<p>Published values it reproduces:</p><ul class="l">{vals}</ul>' if vals else "")
+                + '</div>')
+    else:
+        con_ = ""
     body = (f'<p class="crumbs"><a href="index.html">&#x2039; Formula library</a></p><h1>{E(v["title"])}</h1>'
             f'<p class="sub">{E(v["plain"] or cap(v["computes"]))}</p><div class="chips">{chips}</div>'
-            f'{top}{exact}{table}{lin}{con}'
+            f'{top}{exact}{table}{con_}{lin}{con}'
             f'<p class="note">For agents: <a href="{v["id"]}.json">{v["id"]}.json</a> &middot; <code>nullius lookup {v["id"]}</code></p>')
     return _shell(f'{v["title"]} - Nullius formula library', body, css, v["computes"],
                   f'<link rel="alternate" type="application/json" href="{v["id"]}.json">')

@@ -223,7 +223,8 @@ def home(lib: dict, graph: dict, findings: dict, up="") -> str:
 <a href="findings/"><div><b>{records}</b><span>formulas judged: {passed} passed, {records - passed} rejected</span></div></a><a href="formulas/map.html"><div><b>{links}</b><span>relationships mapped across {fields} fields</span></div></a></div>
 
 <section id="greatest"><h2>The greatest findings</h2><p class="lead">The most exact formulas on record, against the formulas people use today. Updated every time the ledger changes.</p>
-<div class="grid">{cards}</div><p class="note" style="margin-top:14px"><a href="findings/">Every formula judged &rsaquo;</a></p></section>
+<div class="grid">{cards}</div><p class="note" style="margin-top:14px"><a href="findings/">Every formula judged &rsaquo;</a></p>
+<div class="card" style="margin-top:22px"><h3 style="margin:0">New: proven errors of formulas engineers use daily</h3><p style="margin:0;color:var(--mut)">The Voigt line width, the Cooper&ndash;Jacob well test, the one-term heat rule, and the Swamee&ndash;Jain and Haaland pipe-friction formulas, each with its worst error proven over the range people quote, beside the claim made for it. Several quoted claims are too optimistic.</p><a class="more" href="findings/#proven-in-use">See the proven errors &rsaquo;</a></div></section>
 
 <section><h2>How a formula earns its place</h2><p class="lead">Nothing is taken on trust: not a formula, not a reviewer, not an AI.</p>
 <div class="steps">
@@ -356,6 +357,9 @@ def guide(lib: dict, top: list) -> str:
              "the most exact everyday version, verified by Nullius (an open referee: Lean units proofs, data and exact-theory gates, proven error bounds, "
              "a public append-only ledger). Agent first and agent agnostic.", "",
              "Status: beta. Stoodfast is the work of Mark Hallam (https://markhallam.com.au).", "",
+             "Proven errors of formulas in everyday use (Voigt width, Cooper-Jacob, the one-term heat rule, Swamee-Jain, "
+             "Haaland): published-claims.json gives each proven worst error, the claim as quoted with its source, and "
+             "the verdict.", "",
              "Lean proofs: formulas whose entry has a 'lean' field are machine-checked in the Stoodfast Lean "
              "libraries (https://github.com/mark-hallam/stoodfast-lean); the field says exactly what is proved, "
              "what is assumed and what is not proved, pinned to a commit.", "",
@@ -426,6 +430,37 @@ def record_page(law: dict, title: str) -> str:
     return shell(f"Verdict {rid} - Stoodfast", body, "Findings", 2, f"The verdict on {rid}, gate by gate.")
 
 
+PROOFS = "https://github.com/mark-hallam/nullius/tree/main/docs/findings/published-claims"
+IN_USE_PROVEN = [   # from docs/findings/published-claims/results.json, Nullius 0.11.0 (10 December 2026)
+    ("Voigt line width (Olivero and Longbothum)", "spectroscopy", "every width ratio", "0.02368%",
+     "0.02%; also quoted as under 0.01%", "Holds only to rounding; the 0.01% figures are too optimistic."),
+    ("Cooper&ndash;Jacob well test", "groundwater", "u &le; 0.05", "2.002%", "under 2%", "Holds only to rounding."),
+    ("Cooper&ndash;Jacob well test", "groundwater", "u &le; 0.1", "5.354%", "under 5%", "Too optimistic."),
+    ("One-term heat rule, plane wall, centre", "heat transfer", "Bi 0.01&ndash;100, Fo &ge; 0.2", "1.817%",
+     "under 2%", "Holds."),
+    ("One-term heat rule, plane wall, surface", "heat transfer", "Bi 0.01&ndash;100, Fo &ge; 0.2", "3.655%",
+     "under 2%", "Too optimistic as a share of the temperature; holds as a share of the starting difference."),
+    ("Swamee&ndash;Jain pipe friction", "fluids", "Re 5,000&ndash;10<sup>8</sup>, &epsilon;/D &le; 0.01", "2.83%",
+     "1% (no checkable source)", "Too optimistic."),
+    ("Haaland pipe friction", "fluids", "Re 4,000&ndash;10<sup>8</sup>, &epsilon;/D &le; 0.05", "1.425%",
+     "up to 1.5%", "Holds."),
+]
+
+
+def in_use_section() -> str:
+    rows = "".join(f'<tr><td><b>{n}</b><br><span class="note">{fld} &middot; {rng}</span></td><td><b>&le; {e}</b></td>'
+                   f'<td>{c}</td><td>{v}</td></tr>' for n, fld, rng, e, c, v in IN_USE_PROVEN)
+    return (f'<h2 id="proven-in-use">Proven errors of formulas in everyday use</h2><p class="lead">Formulas other people '
+            f'published and engineers use daily, checked against the exact answer on the range their users quote. '
+            f'Each error is proven: it never exceeds the figure shown anywhere in that range, and a named point shows '
+            f'it reaches almost exactly that size. The claims are tested as later textbooks and papers quote them; the '
+            f'original papers could not be read, so no original author is said to be wrong.</p>'
+            f'<div style="overflow-x:auto"><table class="r"><tr><th>Formula</th><th>Proven worst error</th>'
+            f'<th>Claim quoted for it</th><th>Verdict</th></tr>{rows}</table></div>'
+            f'<p class="note">Every proof, claim, source and witness point, and a script that re-runs them: '
+            f'<a href="{PROOFS}">the proofs</a> &middot; <a href="../published-claims.json">published-claims.json</a></p>')
+
+
 def build(out: Path):
     global BAR_CSS
     check_bounds()
@@ -440,7 +475,7 @@ def build(out: Path):
     lib0 = json.loads((out / "formulas" / "index.json").read_text())["formulas"]
     fh = rebrand(fp.read_text(), "Findings", 1)
     fh = fh.replace("<h2>Latest findings</h2>", '<h2>The greatest findings</h2>' + greatest_grid(lib0, "../")
-                    + "<h2>Every formula judged</h2>", 1)
+                    + in_use_section() + "<h2>Every formula judged</h2>", 1)
     fp.write_text(fh)
     lib = json.loads((out / "formulas" / "index.json").read_text())["formulas"]
     graph = json.loads((out / "formulas" / "graph.json").read_text())
@@ -450,6 +485,7 @@ def build(out: Path):
                         ("ai-science", ai_page())):
         (out / name).mkdir(exist_ok=True)
         (out / name / "index.html").write_text(html_)
+    (out / "published-claims.json").write_text((ROOT / "site" / "published-claims.json").read_text())
     ai = ai_items()
     (out / "ai-science.json").write_text(json.dumps({"about": "AI-driven discoveries in the sciences, collected "
                                                       "automatically with primary sources; reports by others, not "
@@ -460,7 +496,7 @@ def build(out: Path):
         "name": "Stoodfast", "status": "beta", "by": {"name": "Mark Hallam", "url": "https://markhallam.com.au"}, "about": f"The formulas of science, exact and verified, for people and agents: {len(lib)} so far, growing.",
         "verified_by": "Nullius", "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "resources": {"formulas": "formulas/index.json", "pure_forms": "formulas/pure/", "graph": "formulas/graph.json",
-                      "findings": "findings.json", "ai_in_science": "ai-science.json", "guide": "llms.txt"},
+                      "findings": "findings.json", "proven_errors_in_use": "published-claims.json", "ai_in_science": "ai-science.json", "guide": "llms.txt"},
         "greatest_findings": top, "counts": {"formulas": len(lib), "findings": len(findings.get("laws", []))},
         "code": REPO, "ledger": LEDGER}, indent=1, ensure_ascii=False) + "\n")
     return len(top)

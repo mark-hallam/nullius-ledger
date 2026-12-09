@@ -70,7 +70,7 @@ def load():
                                           "tuned_names": reviewed(meta, pack, r["id"], list(r.get("params") or {}) + tuned_numbers(r["expression"])), "survived": bool(r["survived"]), "reason": r.get("reason", ""), "error": largest_error(r),
                      "contributors": sorted({x["contributor"] for x in recs}),
                      "proposer": r.get("proposer", ""), "first": recs[0]["time"], "last": r["time"],
-                     "replications": len(recs) - 1, "file": r["_file"], "referee": r["versions"].get("nullius", ""),
+                     "replications": len(recs) - 1, "file": r["_file"], "referee": r["versions"].get("nullius", "") + (f' (commit {r["versions"]["nullius_commit"]})' if r["versions"].get("nullius_commit") else ""),
                      "certificate": (r.get("certificate") or {}).get("sha256", "")})
     for law in laws:
         law["tuned"] = len(law["tuned_names"])
@@ -254,6 +254,7 @@ def page(meta, laws, by_pack):
 <style>{CSS}</style></head><body><main>
 <h1>{E(site["title"])}</h1>
 <p class="sub">AI can propose a formula in a second, and it sounds just as sure when it is wrong. Nullius is an open referee that checks the formula instead of trusting it. This page lists what passed, straight from the public ledger.</p>
+<p><a href="formulas/">The formula library: the most exact formula for each problem, and how they connect &#x203A;</a></p>
 <div class="stats"><div><b>{count[3]}</b><span>literature-checked formulas, for {solved} problems</span></div><div><b>{count[3] + count[2] + count[1]}</b><span>formulas that passed the checks</span></div><div><b>{count[0]}</b><span>formulas rejected, with the reason kept</span></div><div><b>{len(by_pack)}</b><span>problems open to anyone</span></div>{crowd}</div>
 <h2>Latest findings</h2>
 <div class="seg" role="group" aria-label="Which formulas to show">
@@ -322,7 +323,12 @@ def main():
     data = feed(meta, laws)
     (out / "index.html").write_text(page(meta, laws, by_pack))
     (out / "findings.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
-    (out / "llms.txt").write_text(llms(meta, data))
+    (out / "llms.txt").write_text(llms(meta, data) + "\n## Formula library\n\nThe most exact formula on record for each "
+                                  f"problem, with exact definitions and relationships: https://mark-hallam.github.io/nullius-ledger/formulas/llms.txt\n")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from library import build as build_library
+    n, k = build_library(out, meta, by_pack, CSS)
+    print(f"formula library: {n} formulas, {k} links -> {out / 'formulas'}")
     print(f"{len(laws)} laws from {sum(1 + x['replications'] for x in laws)} records ->", out,
           {LEVEL_NAME[k]: sum(1 for x in laws if x["level"] == k) for k in LEVEL_NAME})
 

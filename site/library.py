@@ -1,0 +1,271 @@
+"""The Nullius formula library: one page and one JSON file per formula, a relationship map, and a plain-text guide
+for AI agents. Built from site/library.json (curated: exact definitions, lineage, links) and the ledger (judged:
+every formula on record and how accurate it is).
+
+    python site/build.py _site      (builds the findings page and, through this module, _site/formulas/)
+"""
+from __future__ import annotations
+
+import html
+import json
+import math
+from pathlib import Path
+
+E = html.escape
+ROOT = Path(__file__).resolve().parent.parent
+REPO = "https://github.com/mark-hallam/nullius-ledger/blob/main/"
+SITE = "https://mark-hallam.github.io/nullius-ledger/"
+
+
+def cap(text):
+    """First letter upper case, the rest as written (str.capitalize would lower 'Seebeck')."""
+    return text[:1].upper() + text[1:]
+
+
+def pct(x):
+    if x is None:
+        return None
+    if not math.isfinite(x):
+        return "no value in part of the range"
+    p = 100 * x
+    if p >= 100:
+        return f"{p:,.0f}%"
+    d = 2 if p >= 1 else 3 if p >= 0.01 else 4 if p >= 0.001 else 5 if p >= 1e-4 else 7
+    return f"{p:.{d}f}".rstrip("0").rstrip(".") + "%"
+
+
+def entries(meta, by_pack):
+    """The library entries, judged numbers filled in from the ledger."""
+    lib = json.loads((ROOT / "site" / "library.json").read_text())
+    probs = meta["problems"]
+    out = {}
+    for fid, cur in lib["formulas"].items():
+        p, items = probs.get(fid, {}), by_pack.get(fid, [])
+        # most exact first; formulas judged against measurements (no exact answer to compare with) come after,
+        # fewest tuned numbers first
+        passed = sorted((x for x in items if x["survived"] and (x["error"] is None or math.isfinite(x["error"]))),
+                        key=lambda x: (x["error"] is None, x["error"] or 0, x["tuned"]))
+        use = [x for x in items if x["id"] in p.get("in_use", [])]
+        use_best = min(use, key=lambda x: x["error"] if x["error"] is not None else math.inf) if use else None
+
+        def law(x):
+            return {"id": x["id"], "name": x["name"], "expression": x["expression"], "largest_error": x["error"],
+                    "largest_error_text": pct(x["error"]) if x["error"] is not None else
+                    "within the measurements' uncertainty", "tuned_numbers": x["tuned_names"],
+                    "label": x.get("kind") or ("exact: no tuned numbers" if not x["tuned_names"] and x["error"] is not None
+                                               and x["error"] < 1e-9 else ""),
+                    "record": REPO + x["file"], "judged": x["last"][:10], "referee": x["referee"]}
+
+        lit = p.get("literature", {})
+        best = passed[0] if passed else None
+        out[fid] = {
+            "id": fid, "title": p.get("title") or cur.get("title") or cap(cur["computes"]), "computes": cur["computes"],
+            "plain": p.get("plain", ""), "fields": cur["fields"],
+            "exact_definition": cur["exact"],
+            "most_exact_formula": law(best) if best else None,
+            "formula_in_use": ({"name": p.get("in_use_name"), **law(use_best)} if use_best else
+                               ({"name": p.get("in_use_name"), "note": "not in the ledger"} if p.get("in_use_name") else None)),
+            "times_more_accurate": (use_best["error"] / best["error"] if best and use_best and use_best["error"]
+                                    and math.isfinite(use_best["error"]) and best["error"] > 0 else None),
+            "every_formula_by_accuracy": [law(x) for x in passed[:8]],
+            "lineage": cur["lineage"],
+            "newness": (lit.get("note") or "Not yet traced back to the original derivations: until it is, nothing here "
+                        "is claimed as new, only as more accurate."),
+            "links": [], "page": f"{SITE}formulas/{fid}.html", "json": f"{SITE}formulas/{fid}.json",
+        }
+    for l_ in lib["links"]:
+        for a, b, way in ((l_["from"], l_["to"], "out"), (l_["to"], l_["from"], "in")):
+            if a in out:
+                name = out[b]["title"] if b in out else lib["pieces"].get(b, {}).get("title", b)
+                out[a]["links"].append({"type": l_["type"], "direction": way, "to": b, "to_title": name,
+                                        "kind": "formula" if b in out else "piece", "note": l_.get("note", "")})
+    return lib, out
+
+
+def graph(lib, out):
+    nodes = [{"id": k, "title": v["title"], "kind": "formula", "field": v["fields"][0],
+              "error": (v["most_exact_formula"] or {}).get("largest_error_text")} for k, v in out.items()]
+    nodes += [{"id": k, "title": v["title"], "kind": "piece", "field": "shared", "about": v["about"]}
+              for k, v in lib["pieces"].items()]
+    return {"about": "Nodes are formulas and the shared mathematical pieces they are built on; links say how they relate.",
+            "fields": lib["fields"], "nodes": nodes, "links": lib["links"]}
+
+
+CSS_EXTRA = """
+.crumbs{font-size:15px;margin:0 0 18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
+.chip{font-size:13px;color:var(--mut);background:var(--card);border-radius:999px;padding:3px 10px}
+.search{width:100%;font:inherit;font-size:17px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);margin:0 0 12px}
+.list{background:var(--card);border-radius:16px;overflow:hidden;margin:0 0 30px}
+.row{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line);color:var(--fg);text-decoration:none}
+.row:first-child{border-top:0}.row:hover{background:var(--line);text-decoration:none}.row .t{flex:1}.row .t b{display:block}
+.row .t span{color:var(--mut);font-size:14px}.row .e{text-align:right;font-size:15px;color:var(--acc);white-space:nowrap}
+.row .e span{display:block;color:var(--mut);font-size:12px}.chev{color:var(--mut);font-size:20px}
+.box{background:var(--card);border-radius:18px;padding:20px 22px;margin:0 0 18px}.box h3{margin-top:0}
+table.r{width:100%;border-collapse:collapse;font-size:14px}table.r td,table.r th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+table.r th{color:var(--mut);font-weight:500;border-top:0}code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace}
+ul.l{padding-left:20px}ul.l li{margin:0 0 8px}.hide{display:none}
+#map{width:100%;height:auto;background:var(--card);border-radius:18px}
+#map text{font:12px -apple-system,BlinkMacSystemFont,sans-serif;fill:var(--fg)}#map .p text{fill:var(--mut)}
+#map line{stroke:var(--line);stroke-width:1.5}#map line.on{stroke:var(--acc);stroke-width:2.5}
+#map circle{fill:var(--acc)}#map .p circle{fill:var(--mut)}#map g{cursor:pointer}#map g.dim{opacity:.25}
+"""
+
+
+REVERSE = {"uses": "used by", "built on": "underlies", "limit of": "has as a limit", "same structure": "same structure as",
+           "shared method": "shared method with", "extends": "extended by", "metal limit": "metal limit of",
+           "semiconductor limit": "semiconductor limit of"}
+
+
+def _shell(title, body, css, desc="", alt=""):
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" '
+            f'content="width=device-width,initial-scale=1"><title>{E(title)}</title><meta name="description" '
+            f'content="{E(desc)}">{alt}<style>{css}{CSS_EXTRA}</style></head><body><main>{body}</main></body></html>')
+
+
+def index_page(lib, out, css):
+    rows = ""
+    for fid, v in sorted(out.items(), key=lambda kv: kv[1]["title"]):
+        best = v["most_exact_formula"]
+        if best and best["largest_error"] is not None:
+            err = f'{E(best["largest_error_text"])}<span>largest error</span>'
+        elif best:
+            err = '<span>matches the measurements</span>'
+        else:
+            err = '<span>open question</span>'
+
+        rows += (f'<a class="row" href="{fid}.html" data-fields="{" ".join(v["fields"])}" data-text="{E((v["title"] + " " + v["computes"]).lower())}">'
+                 f'<div class="t"><b>{E(v["title"])}</b><span>{E(cap(v["computes"]))}</span></div>'
+                 f'<div class="e">{err}</div><div class="chev" aria-hidden="true">&#x203A;</div></a>')
+    used = sorted({f for v in out.values() for f in v["fields"]}, key=list(lib["fields"]).index)
+    seg = '<button data-f="" aria-pressed="true">All</button>' + "".join(
+        f'<button data-f="{f}" aria-pressed="false">{E(lib["fields"][f])}</button>' for f in used)
+    body = f'''<p class="crumbs"><a href="../">Nullius</a></p>
+<h1>Formula library</h1>
+<p class="sub">The most exact formula on record for each problem, with its exact definition, where every piece comes from, and how it connects to other formulas. For people and AI agents.</p>
+<input class="search" id="q" type="search" placeholder="Search formulas" aria-label="Search formulas">
+<div class="seg" role="group" aria-label="Field">{seg}</div>
+<div class="list" id="list">{rows}</div>
+<p id="none" class="note hide">No formula matches.</p>
+<div class="box"><h3>How formulas connect</h3><p>Formulas share mathematical pieces: six thermoelectric formulas rest on the same Fermi&ndash;Dirac integrals, and the low-temperature resistance of a metal uses the same integral family as the glow of a hot object. Perfect one piece and every formula built on it can improve.</p><p><a href="map.html">Open the relationship map &#x203A;</a></p></div>
+<div class="box"><h3>For AI agents</h3><p>Everything here is machine-readable: <a href="index.json">index.json</a> (every formula), <code>formulas/&lt;id&gt;.json</code> (one formula), <a href="graph.json">graph.json</a> (the relationships), and <a href="llms.txt">llms.txt</a> (how to use them). From a terminal: <code>nullius lookup bcs-gap</code>.</p></div>
+<p class="note">How to read an error: the largest gap between the formula and the exact answer anywhere on the referee&rsquo;s test grid. A tuned number is one chosen to fit rather than derived; each is listed. &ldquo;More accurate&rdquo; is never a claim to be new: a formula is called new only after it is traced back to the original derivations.</p>
+<script>
+const q=document.getElementById('q'),rows=[...document.querySelectorAll('.row')],btns=[...document.querySelectorAll('.seg button')];let f='';
+function show(){{let n=0;rows.forEach(r=>{{const ok=(!f||r.dataset.fields.split(' ').includes(f))&&r.dataset.text.includes(q.value.toLowerCase().trim());r.classList.toggle('hide',!ok);n+=ok}});document.getElementById('none').classList.toggle('hide',n>0)}}
+q.addEventListener('input',show);btns.forEach(b=>b.addEventListener('click',()=>{{btns.forEach(x=>x.setAttribute('aria-pressed',x===b));f=b.dataset.f;show()}}));
+</script>'''
+    return _shell("Nullius formula library", body, css, "The most exact formula on record for each problem, for people and AI agents.",
+                  '<link rel="alternate" type="application/json" href="index.json">')
+
+
+def _law_row(x):
+    tuned = ", ".join(x["tuned_numbers"]) or "none"
+    return (f'<tr><td>{E(x["largest_error_text"] or "")}</td><td>{E(x["name"])}<br><span class="plain">{E(x["label"])}</span>'
+            f'</td><td>{E(tuned)}</td><td><a href="{E(x["record"])}">record</a></td></tr>')
+
+
+def formula_page(lib, v, css):
+    best, use = v["most_exact_formula"], v["formula_in_use"]
+    chips = "".join(f'<span class="chip">{E(lib["fields"][f])}</span>' for f in v["fields"])
+    if best:
+        more = (f'<p><b>{v["times_more_accurate"]:,.0f} times</b> more accurate than the formula in use.</p>'
+                if v["times_more_accurate"] and v["times_more_accurate"] >= 1.5 else "")
+        top = (f'<div class="box"><h3>Most exact formula on record</h3>'
+               + (f'<div class="nums"><div class="num"><b>{E(best["largest_error_text"])}</b><span>largest error</span></div>'
+                  if best["largest_error"] is not None else
+                  '<div class="nums"><div class="num"><b>&#x2713;</b><span>agrees with the measurements and the simulation, within their uncertainty</span></div>')
+               + f'<div class="num"><b>{len(best["tuned_numbers"])}</b><span>tuned numbers{": " + E(", ".join(best["tuned_numbers"])) if best["tuned_numbers"] else ""}</span></div>'
+               + (f'<div class="num old"><b>{E(use["largest_error_text"])}</b><span>the formula in use</span></div>' if use and use.get("largest_error_text") else "")
+               + f'</div>{more}<p class="law">{E(best["name"])}</p>'
+               + (f'<p class="kind">{E(best["label"])}</p>' if best["label"] else "")
+               + f'<pre>{E(best["expression"])}</pre><p class="meta">Judged {E(best["judged"])} by referee {E(best["referee"])} &middot; <a href="{E(best["record"])}">ledger record</a></p></div>')
+    else:
+        top = '<div class="box"><h3>Most exact formula on record</h3><p>None has passed the checks yet. It is an open question.</p></div>'
+    ex = v["exact_definition"]
+    exact = (f'<div class="box"><h3>Exact definition</h3><p>{E(ex["text"])}</p>'
+             + ('<p class="note">It has a closed form: the formula above is exact.</p>' if ex.get("closed_form_exists")
+                else '<p class="note">It has no closed form: it is computed numerically, to any precision. The formula above is the closest single equation on record.</p>')
+             + (f'<p>Compute it exactly: <code>{E(ex["python"])}</code> in the <a href="https://github.com/mark-hallam/nullius">nullius</a> package.</p>' if ex.get("python") else "")
+             + f'<p><a href="{E(ex["code"])}">The reference code</a></p></div>')
+    ranked = "".join(_law_row(x) for x in v["every_formula_by_accuracy"])
+    table = (f'<div class="box"><h3>Every formula that passed, most exact first</h3><table class="r"><tr><th>Largest error</th>'
+             f'<th>Formula</th><th>Tuned numbers</th><th></th></tr>{ranked}</table></div>') if ranked else ""
+    lineage = "".join(f'<li><b>{E(cap(s["stage"]))}:</b> {E(s["what"])}. <span class="plain">{E(s["source"])}</span></li>'
+                      for s in v["lineage"])
+    lin = (f'<div class="box"><h3>Where it comes from</h3><ul class="l">{lineage}</ul>'
+           f'<p class="note">{E(v["newness"])}</p></div>')
+    links = ""
+    for l_ in v["links"]:
+        target = f'<a href="{l_["to"]}.html">{E(l_["to_title"])}</a>' if l_["kind"] == "formula" else E(l_["to_title"])
+        verb = l_["type"] if l_["direction"] == "out" else REVERSE.get(l_["type"], l_["type"])
+        links += f'<li><b>{E(cap(verb))}</b> {target}{(": " + E(l_["note"])) if l_["note"] else ""}</li>'
+    con = f'<div class="box"><h3>Connected to</h3><ul class="l">{links}</ul><p><a href="map.html">The relationship map &#x203A;</a></p></div>' if links else ""
+    body = (f'<p class="crumbs"><a href="index.html">&#x2039; Formula library</a></p><h1>{E(v["title"])}</h1>'
+            f'<p class="sub">{E(v["plain"] or cap(v["computes"]))}</p><div class="chips">{chips}</div>'
+            f'{top}{exact}{table}{lin}{con}'
+            f'<p class="note">For agents: <a href="{v["id"]}.json">{v["id"]}.json</a> &middot; <code>nullius lookup {v["id"]}</code></p>')
+    return _shell(f'{v["title"]} - Nullius formula library', body, css, v["computes"],
+                  f'<link rel="alternate" type="application/json" href="{v["id"]}.json">')
+
+
+def map_page(g, css):
+    data = json.dumps(g).replace("</", "<\\/")
+    body = f'''<p class="crumbs"><a href="index.html">&#x2039; Formula library</a></p>
+<h1>How formulas connect</h1>
+<p class="sub">Blue: formulas. Grey: the shared mathematical pieces they are built on. Tap a formula to see its links; tap again to open it.</p>
+<svg id="map" viewBox="-130 0 1220 760" role="img" aria-label="Relationship map of the formulas"></svg>
+<p class="note">Machine-readable: <a href="graph.json">graph.json</a>.</p>
+<script>
+const G={data};const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
+const order=Object.keys(G.fields).concat(['shared']);const by={{}};G.nodes.forEach(n=>(by[n.field]=by[n.field]||[]).push(n));
+const used=order.filter(f=>by[f]);const pos={{}};const cx=480,cy=380;
+// shared pieces on an inner ring, formulas on an outer ring grouped by field
+const inner=by['shared']||[];inner.forEach((n,i)=>{{const a=2*Math.PI*i/inner.length-Math.PI/2;pos[n.id]=[cx+150*Math.cos(a),cy+130*Math.sin(a)]}});
+const outer=used.filter(f=>f!=='shared').flatMap(f=>by[f]);outer.forEach((n,i)=>{{const a=2*Math.PI*i/outer.length-Math.PI/2;pos[n.id]=[cx+300*Math.cos(a),cy+320*Math.sin(a)]}});
+const lines=G.links.filter(l=>pos[l.from]&&pos[l.to]).map(l=>{{const e=document.createElementNS(NS,'line');const[a,b]=[pos[l.from],pos[l.to]];
+ e.setAttribute('x1',a[0]);e.setAttribute('y1',a[1]);e.setAttribute('x2',b[0]);e.setAttribute('y2',b[1]);const t=document.createElementNS(NS,'title');t.textContent=l.type+(l.note?': '+l.note:'');e.appendChild(t);svg.appendChild(e);return [l,e]}});
+let sel=null;const groups={{}};
+G.nodes.forEach(n=>{{const g=document.createElementNS(NS,'g');g.setAttribute('class',n.kind==='piece'?'p':'f');const[x,y]=pos[n.id];
+ const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',n.kind==='piece'?7:9);g.appendChild(c);
+ const t=document.createElementNS(NS,'text');t.setAttribute('x',x+(x>=cx?13:-13));t.setAttribute('y',y+4);t.setAttribute('text-anchor',x>=cx?'start':'end');t.textContent=n.title.length>38?n.title.slice(0,36)+'…':n.title;g.appendChild(t);
+ const tt=document.createElementNS(NS,'title');tt.textContent=n.title+(n.error?' — largest error '+n.error:'')+(n.about?' — '+n.about:'');g.appendChild(tt);
+ g.addEventListener('click',()=>{{if(sel===n.id&&n.kind==='formula'){{location.href=n.id+'.html';return}}sel=sel===n.id?null:n.id;draw()}});groups[n.id]=g;svg.appendChild(g)}});
+function draw(){{const near=new Set(sel?[sel]:[]);lines.forEach(([l,e])=>{{const on=sel&&(l.from===sel||l.to===sel);e.classList.toggle('on',!!on);if(on){{near.add(l.from);near.add(l.to)}}}});
+ Object.entries(groups).forEach(([id,g])=>g.classList.toggle('dim',!!sel&&!near.has(id)))}}
+</script>'''
+    return _shell("How formulas connect - Nullius formula library", body, css, "Relationship map of the formulas in the Nullius library.")
+
+
+def guide(out):
+    lines = ["# Nullius formula library", "",
+             "> The most exact formula on record for each problem, judged by the Nullius referee, with the exact "
+             "definition (computable to any precision), where every piece comes from, and how formulas connect.", "",
+             "Use it like this: look up a formula; if you need the exact answer, compute the exact definition (Python "
+             "path given); if you need one equation, use most_exact_formula and quote its largest_error and its "
+             "tuned_numbers. Never present a formula here as new unless its 'newness' says the literature was checked.", "",
+             f"- All formulas: {SITE}formulas/index.json",
+             f"- Relationships: {SITE}formulas/graph.json",
+             "- From a terminal: `pip install git+https://github.com/mark-hallam/nullius` then `nullius lookup <id>`", "",
+             "## Formulas", ""]
+    for fid, v in sorted(out.items()):
+        b = v["most_exact_formula"]
+        lines.append(f"- [{v['title']}]({SITE}formulas/{fid}.json): {v['computes']}" +
+                     (f"; most exact on record: largest error {b['largest_error_text']}, {len(b['tuned_numbers'])} tuned number(s)" if b else "; open question"))
+    return "\n".join(lines) + "\n"
+
+
+def build(out_dir: Path, meta, by_pack, css):
+    lib, out = entries(meta, by_pack)
+    d = out_dir / "formulas"
+    d.mkdir(parents=True, exist_ok=True)
+    g = graph(lib, out)
+    (d / "index.json").write_text(json.dumps({"about": lib["_about"], "fields": lib["fields"], "formulas": out},
+                                             indent=1, ensure_ascii=False) + "\n")
+    (d / "graph.json").write_text(json.dumps(g, indent=1, ensure_ascii=False) + "\n")
+    (d / "llms.txt").write_text(guide(out))
+    (d / "index.html").write_text(index_page(lib, out, css))
+    (d / "map.html").write_text(map_page(g, css))
+    for fid, v in out.items():
+        (d / f"{fid}.json").write_text(json.dumps(v, indent=1, ensure_ascii=False) + "\n")
+        (d / f"{fid}.html").write_text(formula_page(lib, v, css))
+    return len(out), len(g["links"])

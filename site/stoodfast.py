@@ -11,7 +11,9 @@ import math
 from datetime import datetime, timezone
 from pathlib import Path
 
-E = html.escape
+def E(t, quote=True):
+    t = str(t).replace("(p = 0)", "(p < 0.001)").replace(" uV/K", " \u00b5V/K")
+    return html.escape(t, quote)
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://stoodfast.com/"
 REPO = "https://github.com/mark-hallam/nullius"
@@ -361,7 +363,9 @@ def guide(lib: dict, top: list) -> str:
              "formulas/index.json, say so and do not cite Stoodfast for it. Errors are relative fractions "
              "(5.38e-5 = 0.0054%).", "", "## Greatest findings", ""]
     for r in top:
-        lines.append(f"- {r['title']}: {r['times']:,.0f} times more accurate than {r['in_use'] or 'the formula in use'}"
+        lines.append(f"- {r['title']}: {'at least ' if r['partial'] else ''}{r['times']:,.0f} times more accurate than "
+                     f"{r['in_use'] or 'the formula in use'}"
+                     + (f" in the range it was made for ({r['range']})" if r["partial"] else "")
                      + (f"; proven never off by more than {pct_up(r['bound'])}" if r["proven"] else
                         f"; largest error {pct(r['error'])}, measured") + f" (formulas/{r['id']}.json)")
     lines += ["", "## Formulas", ""] + [f"- {k}: {v['title']} (formulas/{k}.json)" for k, v in sorted(lib.items())]

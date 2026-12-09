@@ -11,7 +11,9 @@ import json
 import math
 from pathlib import Path
 
-E = html.escape
+def E(t, quote=True):
+    t = str(t).replace("(p = 0)", "(p < 0.001)").replace(" uV/K", " \u00b5V/K")
+    return html.escape(t, quote)
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/mark-hallam/nullius-ledger/blob/main/"
 SITE = "https://stoodfast.com/"
@@ -179,6 +181,8 @@ def entries(meta, by_pack):
             "in_range": ({**p["in_use_in_range"], "times_more_accurate": p["in_use_in_range"]["error"] / best["error"]}
                          if p.get("in_use_in_range") and best and best["error"] else None),
             "every_formula_by_accuracy": [law(x) for x in passed[:8]],
+            "comparison_note": p.get("comparison_note", ""),
+            "error_unit": "relative fraction (multiply by 100 for percent)",
             "lineage": cur["lineage"],
             "checked": cur.get("checked") or spec_checks.get(fid),
             "published_values": cur.get("known_values") or spec_known.get(fid, []),
@@ -208,7 +212,9 @@ def graph(lib, out):
 
 
 CSS_EXTRA = """
-.crumbs{font-size:15px;margin:0 0 18px}.eq{overflow-x:auto;margin:10px 0;padding:10px 0;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.crumbs{font-size:15px;margin:0 0 18px}.eq{overflow-x:auto;margin:10px 0;padding:10px 0}
+.eq.wide{-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.eq .tn{color:#c2410c;text-decoration:underline}@media (prefers-color-scheme:dark){.eq .tn{color:#fdba74}}
 html{scroll-padding-top:68px}.eq .plain{display:block;font-size:13px}
 math{font-size:19px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
 .chip{font-size:13px;color:var(--mut);background:var(--card);border-radius:999px;padding:3px 10px}
@@ -303,9 +309,9 @@ def _marked(pf: dict, tuned: list) -> str:
         p, _, q = str(t).partition("/")
         if q:
             m = m.replace(f"<mfrac><mn>{p}</mn><mn>{q}</mn></mfrac>",
-                          f'<mfrac mathcolor="#c2410c"><mn>{p}</mn><mn>{q}</mn></mfrac>')
+                          f'<mfrac class="tn"><mn>{p}</mn><mn>{q}</mn></mfrac>')
         else:
-            m = m.replace(f"<mn>{p}</mn>", f'<mn mathcolor="#c2410c">{p}</mn>')
+            m = m.replace(f"<mn>{p}</mn>", f'<mn class="tn">{p}</mn>')
     label = E((pf.get("text") or {}).get("target", ""))
     return m.replace("<math ", f'<math aria-label="{label}" ', 1)
 
@@ -360,13 +366,13 @@ def formula_page(lib, v, css):
                + f'<div class="num"><b>{len(best["tuned_numbers"])}</b><span>tuned numbers{": " + E(", ".join(best["tuned_numbers"])) if best["tuned_numbers"] else ""}</span></div>'
                + (f'<div class="num old"><b>{E(use["largest_error_text"])}</b><span>the formula in use, same grid; '
                   f'{len(use.get("tuned_numbers") or [])} tuned numbers</span></div>' if use and use.get("largest_error_text") else "")
-               + f'</div>{more}{_proof(v)}'
+               + f'</div>{more}' + (f'<p class="note">{E(v["comparison_note"])}</p>' if v.get("comparison_note") else "") + f'{_proof(v)}'
                + (f'<p class="note">The formula in use, {E(use.get("name") or "")}, did not pass Nullius&rsquo;s checks: '
                   f'{E(use.get("reason") or "")}.</p>' if use and use.get("survived") is False and use.get("reason") else "")
                + f'<p class="law">{E(best["name"])}</p>'
                + (f'<p class="kind">{E(best["label"])}</p>' if best["label"] else "")
                + (f'<div class="eq">{_marked((v.get("pure") or {}).get("most_exact_formula") or {}, best["tuned_numbers"])}</div>'
-                  f'<p class="note">Tuned numbers are shown in orange in the formula.</p>'
+                  f'<p class="note">Tuned numbers are shown in orange and underlined in the formula.</p>'
                   if (v.get("pure") or {}).get("most_exact_formula") else "")
                + f'<details><summary>The formula as judged, as text</summary><pre>{E(best["expression"])}</pre></details><p class="meta">Judged {E(best["judged"])} by referee {E(best["referee"])} &middot; <a href="{E(best["record"])}">the verdict, gate by gate ({E(v["id"])}/{E(best["id"])})</a> &middot; replay it: <code>nullius rejudge --ledger nullius-ledger --record {E(v["id"])}/{E(best["id"])}</code></p></div>')
     else:
@@ -428,7 +434,7 @@ def formula_page(lib, v, css):
             f'<p class="sub">{E(v["plain"] or cap(v["computes"]))}</p><div class="chips">{chips}</div>'
             f'{top}{exact}{table}{con_}{lin}{con}'
             f'<p class="note">For agents: <a href="{v["id"]}.json">{v["id"]}.json</a> &middot; <code>nullius lookup {v["id"]}</code></p>'
-            '<script>document.querySelectorAll(".eq").forEach(e=>{if(e.scrollWidth>e.clientWidth+4){e.tabIndex=0;'
+            '<script>document.querySelectorAll(".eq").forEach(e=>{if(e.scrollWidth>e.clientWidth+4){e.classList.add("wide");e.tabIndex=0;'
             'e.setAttribute("role","region");e.setAttribute("aria-label","Formula, wider than the screen: scroll sideways");'
             'const p=document.createElement("p");p.className="note";p.textContent="Wider than the screen: scroll the formula sideways →";'
             'e.after(p)}})</script>')

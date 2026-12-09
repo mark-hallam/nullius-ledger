@@ -104,8 +104,8 @@ def classify(meta, laws):
                     x["kind"] = (f"Better fit: {extra} more tuned number{'' if extra == 1 else 's'} than the formula in "
                                  "use. More accurate, but tuning is not a discovery.")
                 elif x["error"] * 2 <= base_err:
-                    x["kind"] = ("New formula: at least twice as accurate as the formula in use, with no more tuned "
-                                 "numbers than it.")
+                    x["kind"] = ("New formula (the label's rule: at least twice as accurate as the formula in use, with no more tuned "
+                                 "numbers than it).")
                 else:
                     x["kind"] = "More accurate than the formula in use, but by less than a factor of two."
             if not x["survived"]:
@@ -119,7 +119,10 @@ def classify(meta, laws):
     return by_pack
 
 
-E = html.escape
+def E(t, quote=True):
+    """Escape, and write the referee's terse statistics in readable form."""
+    t = str(t).replace("(p = 0)", "(p < 0.001)").replace(" uV/K", " \u00b5V/K")
+    return html.escape(t, quote)
 
 
 # Tuned numbers, counted the way the referee counts them (nullius/tuning.py): declared fitted constants, every decimal
@@ -333,6 +336,12 @@ def main():
     from library import build as build_library
     n, k = build_library(out, meta, by_pack, CSS)
     print(f"formula library: {n} formulas, {k} links -> {out / 'formulas'}")
+    (out / "404.html").write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" '
+        'content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Not found - '
+        'Stoodfast</title><body style="font:17px -apple-system,system-ui,sans-serif;max-width:560px;margin:18vh auto;'
+        'padding:0 24px"><h1 style="font-size:34px">That page is not here.</h1><p>The address may have changed.</p>'
+        '<p><a href="https://stoodfast.com/formulas/">Open the formula library</a> &middot; '
+        '<a href="https://stoodfast.com/">Stoodfast home</a></p></body></html>')
     from stoodfast import build as build_stoodfast, record_page
     for x in laws:                                         # a readable page for every verdict
         d = out / "records" / x["pack"]

@@ -113,6 +113,7 @@ def connections():
 def entries(meta, by_pack):
     """The library entries, judged numbers filled in from the ledger."""
     lib = json.loads((ROOT / "site" / "library.json").read_text())
+    lean_ix = json.loads((ROOT / "site" / "lean-links.json").read_text()) if (ROOT / "site" / "lean-links.json").exists() else {}
     spec_checks, spec_known, spec_computes = {}, {}, {}
     for sp in (ROOT / "library" / "specs").glob("**/*.json"):
         try:
@@ -183,6 +184,8 @@ def entries(meta, by_pack):
             "every_formula_by_accuracy": [law(x) for x in passed[:8]],
             "comparison_note": p.get("comparison_note", ""),
             "error_unit": "relative fraction (multiply by 100 for percent)",
+            "lean": ({"repository": lean_ix["repository"], "commit": lean_ix["commit"],
+                      **lean_ix["specs"][fid]} if fid in lean_ix.get("specs", {}) else None),
             "lineage": cur["lineage"],
             "checked": cur.get("checked") or spec_checks.get(fid),
             "published_values": cur.get("known_values") or spec_known.get(fid, []),
@@ -341,6 +344,30 @@ def _proof(v) -> str:
     return f'<p class="note">Error bound not yet proven: {E(c.get("reason") or "")}. The largest error above is measured.</p>'
 
 
+KIND_WORDS = {"derived": "derived from the definitions it rests on", "limits": "its limits proved",
+              "solves-model": "proved to solve its model exactly (a fitted model: proved consistent, not proved true)",
+              "identity": "an exact identity proved"}
+
+
+def _lean_box(v) -> str:
+    """What the Lean libraries prove about this formula: each theorem links to its line of the pinned commit."""
+    lean = v.get("lean")
+    if not lean or not lean.get("links"):
+        return ""
+    base = f'{lean["repository"]}/blob/{lean["commit"]}/'
+    rows = ""
+    for l in lean["links"]:
+        names = ", ".join(f'<code>{E(t.rsplit(".", 1)[-1])}</code>' for t in (l.get("theorems") or [])[:4])
+        rows += (f'<li><p><b>{E(cap(KIND_WORDS.get(l.get("kind"), l.get("kind") or "proved")))}.</b> {E(l.get("proved") or "")}</p>'
+                 + (f'<p class="note">Assumed: {E(l["assumed"])}</p>' if l.get("assumed") else "")
+                 + (f'<p class="note">Not proved here: {E(l["not_proved"])}</p>' if l.get("not_proved") else "")
+                 + f'<p class="note">Theorems {names} in <a href="{E(base + l["lean_file"])}">{E(l["lean_file"])}</a></p></li>')
+    return (f'<div class="box"><h3>Proved in Lean</h3><p>Machine-checked in the <a href="{E(lean["repository"])}">'
+            f'Stoodfast Lean libraries</a> (Lean 4 with Mathlib, every step checked by the Lean kernel, no unfinished '
+            f'proofs), at commit <code>{E(lean["commit"][:10])}</code>. Exactly what is and is not proved:</p>'
+            f'<ul class="l">{rows}</ul></div>')
+
+
 def formula_page(lib, v, css):
     best, use = v["most_exact_formula"], v["formula_in_use"]
     chips = "".join(f'<span class="chip">{E(lib["fields"][f])}</span>' for f in v["fields"])
@@ -437,7 +464,7 @@ def formula_page(lib, v, css):
         con_ = ""
     body = (f'<p class="crumbs"><a href="index.html">&#x2039; Formula library</a></p><h1>{E(v["title"])}</h1>'
             f'<p class="sub">{E(v["plain"] or cap(v["computes"]))}</p><div class="chips">{chips}</div>'
-            f'{top}{exact}{table}{con_}{lin}{con}'
+            f'{top}{exact}{_lean_box(v)}{table}{con_}{lin}{con}'
             f'<p class="note">For agents: <a href="{v["id"]}.json">{v["id"]}.json</a> &middot; <code>nullius lookup {v["id"]}</code></p>'
             '<script>document.querySelectorAll(".eq").forEach(e=>{if(e.scrollWidth>e.clientWidth+4){e.classList.add("wide");e.tabIndex=0;'
             'e.setAttribute("role","region");e.setAttribute("aria-label","Formula, wider than the screen: scroll sideways");'

@@ -82,7 +82,7 @@ pre{background:var(--card);border-radius:16px;padding:1.125rem 1.25rem;overflow-
 .fchips{display:flex;flex-wrap:wrap;gap:0.5rem;margin:0 0 1rem}.fchips button,.chipf{font:inherit;font-size:0.875rem;min-height:2.25rem;padding:0 0.875rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
 .fchips button[aria-pressed=true],.chipf[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .copy{float:right;font:0.8125rem -apple-system,BlinkMacSystemFont,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--acc);border-radius:8px;padding:0.25rem 0.625rem;min-height:2rem;cursor:pointer}
-.copies{display:flex;flex-wrap:wrap;gap:0.5rem;margin:0.5rem 0}.copies .copy{float:none}.copyfall{width:100%;font:0.8125rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0.5rem 0;padding:0.5rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.copies{display:flex;flex-wrap:wrap;gap:0.5rem;margin:0.5rem 0}.copies .copy{float:none}.copyfall{width:100%;font:0.875rem/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0.5rem 0;padding:0.75rem 1rem;border-radius:12px;border:0;background:var(--card);color:var(--fg);resize:none}
 footer{border-top:1px solid var(--soft);color:var(--mut);font-size:0.8125rem}footer .in{max-width:67.5rem;margin:0 auto;padding:1.625rem 1.375rem 3rem;display:flex;flex-wrap:wrap;gap:0.625rem 1.625rem}
 footer a{color:var(--mut)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
@@ -102,6 +102,8 @@ const m=document.querySelector('.menu'),s=m&&m.querySelector('summary');
 if(m){const set=()=>{s.setAttribute('aria-expanded',m.open?'true':'false');s.textContent=m.open?'Close':'Menu'};set();
  m.addEventListener('toggle',()=>{set();if(m.open){const f=m.querySelector('.sheet a');if(f)f.focus()}});
  m.addEventListener('focusout',e=>{if(m.open&&e.relatedTarget&&!m.contains(e.relatedTarget))m.open=false});
+ let y0=0;m.addEventListener('toggle',()=>{y0=scrollY});
+ addEventListener('scroll',()=>{if(m.open&&Math.abs(scrollY-y0)>24)m.open=false},{passive:true});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){m.open=false;s.focus()}});
  document.addEventListener('click',e=>{if(m.open&&!m.contains(e.target))m.open=false})}
 document.querySelectorAll('.copy').forEach(b=>{const idle=b.textContent;b.addEventListener('click',()=>{

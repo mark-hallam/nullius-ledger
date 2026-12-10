@@ -124,6 +124,7 @@ def entries(meta, by_pack):
             spec_computes[d["id"]] = d.get("computes") or ""
             spec_checks[d["id"]] = {"author": c.get("author"), "reviewer": rev.get("by"), "review": rev.get("verdict"),
                                     "status": c.get("status"), "cross_check": c.get("cross_check"),
+                                    "settled": c.get("settled"),
                                     "spec": REPO + sp.relative_to(ROOT).as_posix()}
         except (ValueError, KeyError):
             continue
@@ -458,7 +459,10 @@ def formula_page(lib, v, css):
                 'Nullius (units, the same value at 30 and 50 digits, every limit, every published value, anchored '
                 f'to outside sources); reviewed by {E(chk.get("reviewer") or "")}, verdict: {E(chk.get("review") or "")}.'
                 + (f' Standard reference: {E(chk["reference"].rstrip("."))}.' if chk.get("reference") else "")
-                + f'</p>{inuse}' + (f'<p>Published values it reproduces:</p><ul class="l">{vals}</ul>' if vals else "")
+                + '</p>' + (f'<p><b>Settled {E(chk["settled"].get("date", ""))}:</b> {E(chk["settled"].get("outcome", ""))} '
+                            f'{E(chk["settled"].get("note", ""))} <a href="{E(chk["settled"].get("lean_file", ""))}">The Lean proof</a>.</p>'
+                            if chk.get("settled") else "")
+                + f'{inuse}' + (f'<p>Published values it reproduces:</p><ul class="l">{vals}</ul>' if vals else "")
                 + '</div>')
     else:
         con_ = ""

@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from safety import DATA_NOTE, E, clean, load_json, one_line, safe_url  # noqa: E402
+from map_page import resting_on  # noqa: E402 - counts from the graph, never typed in
 from build import NEW_FORMULA_RULE  # noqa: E402 - one definition of "New formula", shared with the findings page
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -316,9 +317,9 @@ def home(lib: dict, graph: dict, findings: dict, up="") -> str:
 
 <section class="split"><div><h2>How formulas connect</h2><p class="lead">Formulas share building blocks across fields. Perfect one piece and every formula built on it improves; two formulas that share structure but were never linked are where new connections are found.</p>
 <a class="btn ghost" href="formulas/map.html">Open the map</a></div>
-<div class="list"><a class="item" href="formulas/map.html"><b>Fermi&ndash;Dirac integrals</b><span>behind 8 formulas in the library</span></a>
-<a class="item" href="formulas/map.html"><b>Bose&ndash;Einstein integrals</b><span>the glow of a hot object and the resistance of a metal</span></a>
-<a class="item" href="formulas/map.html"><b>The BCS gap equation</b><span>the gap and critical field of a superconductor</span></a></div></section>
+<div class="list"><a class="item" href="formulas/map.html#fermi-dirac-integrals"><b>Fermi&ndash;Dirac integrals</b><span>behind {resting_on(graph.get("links", []), "fermi-dirac-integrals", {x["id"] for x in graph.get("nodes", []) if x.get("kind") == "formula"})} formulas in the library</span></a>
+<a class="item" href="formulas/map.html#bose-einstein-integrals"><b>Bose&ndash;Einstein integrals</b><span>the glow of a hot object and the resistance of a metal</span></a>
+<a class="item" href="formulas/map.html#bcs-gap-equation"><b>The BCS gap equation</b><span>the gap and critical field of a superconductor</span></a></div></section>
 
 <section class="split"><div><h2>Agent first</h2><p class="lead">Built for AI agents as much as for people, and for any agent: Claude, ChatGPT, Codex, Cursor or your own. The library, every formula, the findings, the map and the AI in science list each have a machine-readable twin, and a plain guide tells an agent how to use it all from a bare link.</p>
 <a class="btn ghost" href="agents/">The agent guide</a></div>

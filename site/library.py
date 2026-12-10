@@ -12,7 +12,7 @@ import math
 from pathlib import Path
 
 from safety import DATA_NOTE, E, FIELD, check_id, clean, link, load_json, one_line, sanitize_mathml
-from map_page import map_page as atlas_page
+from map_page import map_back, map_page as atlas_page, resting_on
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/mark-hallam/nullius-ledger/blob/main/"
@@ -307,7 +307,7 @@ def index_page(lib, out, css):
 <div class="seg" role="group" aria-label="Field">{seg}</div>
 <div class="list" id="list">{rows}</div>
 <p id="none" class="note hide">No formula matches.</p>
-<div class="box"><h3>How formulas connect</h3><p>Formulas share mathematical pieces: 8 formulas in the library rest on the same Fermi&ndash;Dirac integrals, and the low-temperature resistance of a metal uses the same integral family as the glow of a hot object. Perfect one piece and every formula built on it can improve.</p><p><a href="map.html">Open the relationship map &#x203A;</a></p></div>
+<div class="box"><h3>How formulas connect</h3><p>Formulas share mathematical pieces: {resting_on(lib["links"], "fermi-dirac-integrals", out)} formulas in the library rest on the same Fermi&ndash;Dirac integrals, and the low-temperature resistance of a metal uses the same integral family as the glow of a hot object. Perfect one piece and every formula built on it can improve.</p><p><a href="map.html#fermi-dirac-integrals">Open the relationship map &#x203A;</a></p></div>
 {news}<div class="box"><h3>For AI agents</h3><p>Everything here is machine-readable: <a href="catalog.json">catalog.json</a> (the catalogue), <a href="index.json">index.json</a> (every formula in full; also at all.json), <code>formulas/&lt;id&gt;.json</code> (one formula), <a href="graph.json">graph.json</a> (the relationships), and <a href="llms.txt">llms.txt</a> (how to use them). From a terminal: <code>nullius lookup bcs-gap</code>.</p></div>
 <p class="note">How to read an error: the largest gap between the formula and the exact answer anywhere on the referee&rsquo;s test grid. A tuned number is one chosen to fit rather than derived; each is listed. &ldquo;More accurate&rdquo; is never a claim to be new: a formula is called new only after it is traced back to the original derivations.</p>
 <script>
@@ -582,7 +582,7 @@ def formula_page(lib, v, css):
                 + '</div>')
     else:
         con_ = ""
-    body = (f'<p class="crumbs"><a href="index.html">&#x2039; Formula library</a></p><h1>{E(v["title"])}</h1>'
+    body = (f'<p class="crumbs"><a href="index.html">&#x2039; Formula library</a></p>{map_back(v["id"])}<h1>{E(v["title"])}</h1>'
             f'<p class="sub">{E(v["plain"] or cap(v["computes"]))}</p><div class="chips">{chips}</div>'
             f'{exact}{top}{_lean_box(v)}{table}{con_}{lin}{con}'
             f'<p class="note">For agents: <a href="{E(v["id"])}.json">{E(v["id"])}.json</a> &middot; <code>nullius lookup {E(v["id"])}</code></p>'
@@ -711,7 +711,7 @@ def build(out_dir: Path, meta, by_pack, css):
     (d / "graph.json").write_text(json.dumps(g, indent=1, ensure_ascii=False) + "\n")
     (d / "llms.txt").write_text(guide(out))
     (d / "index.html").write_text(index_page(lib, out, css))
-    (d / "map.html").write_text(atlas_page(g, css, _shell, REVERSE))
+    (d / "map.html").write_text(atlas_page(g, css, _shell, REVERSE, out))
     for fid, v in out.items():
         (d / f"{fid}.json").write_text(json.dumps(v, indent=1, ensure_ascii=False) + "\n")
         (d / f"{fid}.html").write_text(formula_page(lib, v, css))

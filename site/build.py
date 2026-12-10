@@ -14,7 +14,6 @@ A law is placed at the highest level it reaches:
                  literature-checked
 Outputs: index.html, findings.json (the same content for programs and AI agents), llms.txt.
 """
-import html
 import json
 import math
 import sys
@@ -23,6 +22,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from safety import (E, FINGERPRINT, RECORD_ID, DATA_NOTE, check_id, clean, link, load_json,  # noqa: E402
+                    one_line, safe_url)
+
 NEW_FORMULA_RULE = "at least twice as accurate as the formula in use, with no more tuned numbers than it"
 LEVEL_NAME = {3: "Literature-checked", 2: "Beats the formula in use", 1: "Passed the checks", 0: "Rejected"}
 
@@ -51,14 +54,18 @@ def pct(x):
 
 
 def load():
-    meta = json.loads((ROOT / "site" / "problems.json").read_text())
+    meta = load_json(ROOT / "site" / "problems.json")
     by_fp = {}
     for f in sorted((ROOT / "ledger").glob("*/*.jsonl")):
         for line in f.read_text().splitlines():
             if not line.strip():
                 continue
-            r = json.loads(line)
+            r = clean(json.loads(line))
             r["_file"] = f.relative_to(ROOT).as_posix()
+            where = r["_file"]                       # pack, id and fingerprint name the record's page
+            check_id(r.get("pack"), "problem (pack) id", where)
+            check_id(r.get("id"), "record id", where, RECORD_ID)
+            check_id(r.get("fingerprint"), "fingerprint", where, FINGERPRINT)
             e = by_fp.setdefault((r["pack"], r["fingerprint"]), {"records": []})
             e["records"].append(r)
     laws = []
@@ -117,12 +124,6 @@ def classify(meta, laws):
             else:
                 x["level"] = 1
     return by_pack
-
-
-def E(t, quote=True):
-    """Escape, and write the referee's terse statistics in readable form."""
-    t = str(t).replace("(p = 0)", "(p < 0.001)").replace(" uV/K", " \u00b5V/K")
-    return html.escape(t, quote)
 
 
 # Tuned numbers, counted the way the referee counts them (nullius/tuning.py): declared fitted constants, every decimal
@@ -186,8 +187,8 @@ def card(law, p, site):
         rows += f'<div class="num old"><b>&nbsp;</b><span>in use: {E(p["in_use_name"])}</span></div>'
     note = p.get("literature", {}).get("note", "") if law["level"] == 3 else ""
     who = ", ".join(law["contributors"])
-    links = [f'<a href="{E(p["writeup"])}">Write-up and proof</a>'] if p.get("writeup") else []
-    links.append(f'<a href="{E(site["ledger"])}/blob/main/{E(law["file"])}">Ledger record</a>')
+    links = [link(p["writeup"], "Write-up and proof")] if p.get("writeup") else []
+    links.append(link(f'{site["ledger"]}/blob/main/{law["file"]}', "Ledger record"))
     return f'''<article class="card" data-level="{law["level"]}">
 <div class="tag l{law["level"]}">{LEVEL_NAME[law["level"]]}</div>
 <h3><a href="../formulas/{E(law["pack"])}.html" style="color:inherit">{E(p.get("title", law["pack"]))} &rsaquo;</a></h3>
@@ -287,7 +288,7 @@ def page(meta, laws, by_pack):
 pip install -e ".[all]"
 nullius loop bcs-gap --rounds 3                      # your own Claude proposes, the referee judges
 nullius submit runs/bcs-gap/&lt;run&gt; --ledger ../nullius-ledger --contributor &lt;you&gt; --open-pr</pre>
-<p><a href="{E(site["article"])}">The story, in plain words</a> &nbsp; <a href="{E(site["repo"])}">The referee</a> &nbsp; <a href="{E(site["ledger"])}">The ledger</a> &nbsp; <a href="findings.json">This page as data</a></p>
+<p>{link(site["article"], "The story, in plain words")} &nbsp; {link(site["repo"], "The referee")} &nbsp; {link(site["ledger"], "The ledger")} &nbsp; <a href="findings.json">This page as data</a></p>
 <p class="foot">{records} records in the ledger. Built from them on {updated}. For AI agents: <a href="llms.txt">llms.txt</a> and <a href="findings.json">findings.json</a> carry the same content.</p>
 </main><script>{JS}</script></body></html>'''
 
@@ -303,19 +304,22 @@ def feed(meta, laws):
                     "formula_in_use_error": None if x["baseline"] is None or not math.isfinite(x["baseline"]) else x["baseline"],
                     "formula_in_use": p.get("in_use_name"), "tuned_numbers": x["tuned"], "tuned": x["tuned_names"], "label": x.get("kind", ""), "literature_note": p.get("literature", {}).get("note") if x["level"] == 3 else None,
                     "contributors": x["contributors"], "proposer": x["proposer"], "judged": x["last"], "replications": x["replications"],
-                    "fingerprint": x["fingerprint"], "record": f'{meta["site"]["ledger"]}/blob/main/{x["file"]}', "writeup": p.get("writeup")})
-    return {"about": "Every law in the Nullius ledger with its level. Level 3 means 'not found in the sources checked', never 'first'.",
+                    "fingerprint": x["fingerprint"], "record": f'{meta["site"]["ledger"]}/blob/main/{x["file"]}', "writeup": safe_url(p.get("writeup"))})
+    return {"about": "Every law in the Nullius ledger with its level. Level 3 means 'not found in the sources checked', never 'first'. "
+                     + DATA_NOTE,
             "levels": LEVEL_NAME, "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "laws": out}
 
 
 def llms(meta, data):
-    lines = [f'# {meta["site"]["title"]}', "", f'> {meta["site"]["tagline"]} Level 3 means "not found in the sources checked", never "first".', "",
-             "## Literature-checked findings", ""]
+    lines = [f'# {one_line(meta["site"]["title"])}', "", f'> {one_line(meta["site"]["tagline"])} Level 3 means "not found in the sources checked", never "first".', "",
+             DATA_NOTE, "", "## Literature-checked findings", ""]
     for x in data["laws"]:
         if x["level"] == 3:
             err = "" if x["largest_error"] is None else f' Largest error {pct(x["largest_error"])}.'
             base = "" if x["formula_in_use_error"] is None else f' Formula in use ({x["formula_in_use"]}): {pct(x["formula_in_use_error"])}.'
-            lines.append(f'- [{x["title"]}: {x["law"]}]({x["writeup"] or x["record"]}): {x["plain"]}{err}{base} Formula: `{x["expression"]}`')
+            name = one_line(f'{x["title"]}: {x["law"]}').replace("]", "\\]")
+            lines.append(f'- [{name}]({safe_url(x["writeup"]) or safe_url(x["record"]) or ""}): {one_line(x["plain"])}{(" " + one_line(err)) if err else ""}{(" " + one_line(base)) if base else ""}'
+                         f' Formula: `{one_line(x["expression"]).replace("`", "")}`')
     lines += ["", "## Everything, as data", "", "- [findings.json](findings.json): every law judged, with level, error, contributor and record link",
               f'- [The referee]({meta["site"]["repo"]})', f'- [The ledger]({meta["site"]["ledger"]})']
     return "\n".join(lines) + "\n"

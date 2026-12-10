@@ -39,10 +39,17 @@ MAKERS = (("claude", "anthropic"), ("opus", "anthropic"), ("sonnet", "anthropic"
           ("fable", "anthropic"), ("gpt", "openai"), ("codex", "openai"), ("chatgpt", "openai"),
           ("gemini", "google"), ("agy", "google"), ("antigravity", "google"), ("grok", "xai"), ("llama", "meta"),
           ("mistral", "mistral"), ("deepseek", "deepseek"), ("qwen", "alibaba"), ("kimi", "moonshot"))
+# The same filter as nullius.spec.SELF_MADE: a check whose source says its value was computed from the spec's own
+# definition is recorded and shown as the reviewer's word, never counted as an independent confirmation.
+SELF_MADE = re.compile(r"(computed|calculated|derived|evaluated|follows)\s+(directly\s+)?(from|with|using|by)\s+(the|this|"
+                       r"its|our)?\s*(stated|spec|own|closed|definition|formula|exact|above|same)|identity of the "
+                       r"definition|by definition", re.I)
 PRIORITY = {"wrong": 1, "unsure": 1, "minor issues": 2, "correct": 3}
 
 JUDGED = {
-    "review": "Nullius computes every test in the review. A check it reproduces (to 1e-3) confirms the spec; an "
+    "review": "Nullius computes every test in the review. A check it reproduces (to 1e-3) confirms the spec, and counts "
+              "only if its source is outside the spec (a value computed from the spec's own definition is recorded as "
+              "the reviewer's word, not counted); an "
               "objection counts only if the spec does not give the reviewer's value or law there (it stands); an "
               "objection with no test, or a refuted one, decides nothing. At least one test must be computable. The "
               "reviewer must be the pull request's author, the review must be of the spec as published, and the review "
@@ -124,9 +131,15 @@ def load(root: Path = ROOT) -> dict:
 
 
 def _outcomes(r: dict) -> dict:
+    """The same tally as nullius.contribute.tally: a confirmation counts only when its source is not self-made."""
     outs = [i.get("outcome") for i in r.get("issues") or [] if isinstance(i, dict) and "test" in i]
-    outs += [c.get("outcome") for c in r.get("checks") or [] if isinstance(c, dict)]
-    return {k: outs.count(k) for k in ("confirmed", "contradicted", "stands", "refuted", "untested")}
+    for c in r.get("checks") or []:
+        if isinstance(c, dict):
+            own = c.get("outcome") == "confirmed" and SELF_MADE.search(str(c.get("source") or ""))
+            outs.append("confirmed_self_made" if own else c.get("outcome"))
+    t = {k: outs.count(k) for k in ("confirmed", "confirmed_self_made", "contradicted", "stands", "refuted", "untested")}
+    t["counted"] = t["confirmed"] + t["contradicted"] + t["stands"] + t["refuted"]
+    return t
 
 
 def review_state(s: dict, community: list[dict]) -> dict:
@@ -137,7 +150,8 @@ def review_state(s: dict, community: list[dict]) -> dict:
     by = [(ch.get("review") or {}).get("by"), (ch.get("first_review") or {}).get("by")]
     by += [(r or {}).get("by") for r in ch.get("earlier_reviews") or [] if isinstance(r, dict)]
     makers = {maker(b) for b in by if b}
-    current = [r for r in community if r.get("spec_sha256") == s["sha256"]]
+    # a contributed review adds its maker only if Nullius counted something in it (not self-made confirmations alone)
+    current = [r for r in community if r.get("spec_sha256") == s["sha256"] and _outcomes(r)["counted"]]
     makers |= {maker(r.get("model")) for r in current}
     indep = sorted(makers - {author, "unknown"})
     return {"author_maker": author, "independent_makers": indep, "reviewed_by": sorted({r["reviewer"] for r in current}),
@@ -361,7 +375,9 @@ def page(j: dict, d: dict, people: list[dict]) -> str:
             sid = str(r.get("spec", ""))
             href = f"../formulas/{E(sid)}.html" if ID.match(sid) else ""
             line = (f"checks confirmed {o['confirmed']}, contradicted {o['contradicted']}; objections standing "
-                    f"{o['stands']}, refuted {o['refuted']}")
+                    f"{o['stands']}, refuted {o['refuted']}"
+                    + (f"; {o['confirmed_self_made']} confirmation(s) from the spec's own definition, the reviewer's "
+                       "word, not counted" if o["confirmed_self_made"] else ""))
             items.append(f'<a class="item" href="{href}"><b>{E(sid)}</b><span>{E(r["reviewer"])} with '
                          f'{E(one_line(r.get("model", "")))}: {E(r.get("verdict", ""))}</span><small>{E(line)}</small></a>')
         recent_html = ('<h2 id="reviews">Latest reviews</h2><p>What Nullius computed for each review, again, before it '

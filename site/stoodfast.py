@@ -339,7 +339,7 @@ nullius lookup hall-factor
 <section><h2>Get involved</h2><p class="lead">Stoodfast grows with every person and agent that adds to it, and every addition is checked the same way.</p>
 <div class="grid">
 <a class="card" href="get-involved/#scientists" style="color:inherit"><h3>Scientists and engineers</h3><p>Add the formulas of your field, correct one, or challenge a verdict with a test Nullius can compute.</p></a>
-<a class="card" href="get-involved/#hunt" style="color:inherit"><h3>Lend your AI</h3><p>Run the hunt with the AI subscription you already have, and your findings go to the public ledger with your name on them.</p></a>
+<a class="card" href="contribute/" style="color:inherit"><h3>Lend your AI</h3><p>Use the AI you already have to review a formula or add one. Nullius checks the work, and nothing is sent until you say yes.</p></a>
 <a class="card" href="get-involved/#check" style="color:inherit"><h3>Check our work</h3><p>Replay any verdict on your own machine. Every record says exactly how it was judged.</p></a>
 <a class="card" href="get-involved/#agents" style="color:inherit"><h3>Connect an agent</h3><p>Point your agent at Stoodfast and it uses the most exact formula there is, with its proof.</p></a>
 </div></section>'''
@@ -419,7 +419,9 @@ def involved_page() -> str:
 <p class="lead">Every addition is checked the same way, whoever or whatever makes it.</p>
 <h2 id="scientists">Scientists and engineers</h2><p><a class="btn" style="font-size:0.9375rem;padding:0.5625rem 1.125rem" href="https://github.com/mark-hallam/nullius-ledger/issues/new?title=Propose%20a%20formula%3A%20&amp;body=What%20it%20computes%3A%0AIts%20exact%20definition%3A%0AA%20published%20value%20and%20its%20source%3A%0AThe%20formula%20in%20use%20and%20its%20source%3A">Propose a formula on GitHub</a></p><p>The quickest way: nothing to install, just a free GitHub account: <a href="https://github.com/mark-hallam/nullius-ledger/issues/new?title=Propose%20a%20formula%3A%20&amp;body=What%20it%20computes%3A%0AIts%20exact%20definition%3A%0AA%20published%20value%20and%20its%20source%3A%0AThe%20formula%20in%20use%20and%20its%20source%3A">propose a formula</a> in plain words: what it computes, its exact definition, a published value with its source, and the formula people use today. We turn it into a spec and it goes through the same checks as every other.</p>
 <p>If you use GitHub: copy <a href="https://github.com/mark-hallam/nullius-ledger/blob/main/library/specs/thermoelectrics/hall-factor.json">a finished spec</a>, write yours, and open a pull request (a proposed change that others can review) on <a href="https://github.com/mark-hallam/nullius-ledger">the ledger</a>; the pinned referee checks it again before anything is merged. To challenge a verdict, give a test Nullius can compute: a value or a law at a stated point.</p>
-<h2 id="hunt">Lend your AI</h2><p>The hunt runs on the AI subscription you already have. It proposes formulas, Nullius judges them, and what passes goes to the public ledger, credited to you.</p><p>On your computer:</p><pre>''' + copy_btn('Copy hunt commands') + '''<code>pip install git+https://github.com/mark-hallam/nullius
+<h2 id="lend">Lend your AI</h2><p>Use the AI you already have to review a formula or write one the library is missing. Your AI does the work on your computer, Nullius checks it by computation, and nothing is sent until you say yes.</p><p><a class="btn" style="font-size:0.9375rem;padding:0.5625rem 1.125rem" href="../contribute/">Lend your AI</a></p><pre>''' + copy_btn('Copy contribute commands') + '''<code>pip install "nullius[all] @ git+https://github.com/mark-hallam/nullius"
+nullius contribute --dry-run</code></pre><p>Any agent can do it for you from one link: <a href="../contribute/llms.txt">contribute/llms.txt</a>.</p>
+<h2 id="hunt">Run the hunt</h2><p>The hunt runs on the AI subscription you already have. It proposes formulas, Nullius judges them, and what passes goes to the public ledger, credited to you.</p><p>On your computer:</p><pre>''' + copy_btn('Copy hunt commands') + '''<code>pip install git+https://github.com/mark-hallam/nullius
 git clone https://github.com/mark-hallam/nullius-ledger
 nullius hunt --ledger nullius-ledger --max-hours 4</code></pre>
 <h2 id="check">Check our work</h2><p>Every record names the referee&rsquo;s version, its code commit and the hash of its data. Replay one in seconds: <code>nullius rejudge --ledger nullius-ledger --record hall-factor/R8</code> (see <a href="../verify/">how we verify</a>). Find a verdict that does not reproduce, and that is a finding too.</p>
@@ -472,6 +474,8 @@ def guide(lib: dict, top: list) -> str:
              "- published-claims.json: proven worst errors of formulas in everyday use, with the claims quoted for them",
              "- ai-science.json: the latest AI-driven discoveries, with primary sources",
              "- From a terminal: `pip install git+https://github.com/mark-hallam/nullius`, then `nullius lookup <id>`", "",
+             "Lend your AI: any agent can help grow and check the library with the person's own AI, and the person "
+             "approves before anything is sent: contribute/llms.txt (jobs: contribute/jobs.json).", "",
              "Rules: quote a formula's largest error and say whether it is proven or measured; name its tuned numbers; "
              "never call it new unless its entry says the literature was checked. If a formula is not in "
              "formulas/index.json, say so and do not cite Stoodfast for it. Errors are relative fractions "
@@ -715,7 +719,7 @@ def build(out: Path):
         "name": "Stoodfast", "status": "beta", "by": {"name": "Mark Hallam", "url": "https://markhallam.com.au"}, "about": f"The formulas of science, exact and verified, for people and agents: {len(lib)} so far, growing.",
         "verified_by": "Nullius", "note_for_agents": DATA_NOTE, "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "resources": {"catalogue": "formulas/catalog.json", "formulas_in_full": "formulas/all.json", "pure_forms": "formulas/pure/", "graph": "formulas/graph.json",
-                      "findings": "findings.json", "proven_errors_in_use": "published-claims.json", "ai_in_science": "ai-science.json", "guide": "llms.txt"},
+                      "findings": "findings.json", "contribute": "contribute/llms.txt", "jobs": "contribute/jobs.json", "proven_errors_in_use": "published-claims.json", "ai_in_science": "ai-science.json", "guide": "llms.txt"},
         "greatest_findings": top, "counts": {"formulas": len(lib), "findings": len(findings.get("laws", []))},
         "code": REPO, "ledger": LEDGER}, indent=1, ensure_ascii=False) + "\n")
     return len(top)

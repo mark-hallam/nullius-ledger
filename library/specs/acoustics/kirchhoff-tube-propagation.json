@@ -1,0 +1,319 @@
+{
+ "id": "kirchhoff-tube-propagation",
+ "title": "Sound attenuation in a narrow tube (Kirchhoff / Zwikker-Kosten viscothermal propagation)",
+ "computes": "the amplitude attenuation coefficient alpha = |Im k| (nepers per metre) of a plane sound wave in a rigid, isothermal-walled circular tube of radius R, from the low-reduced-frequency (Zwikker-Kosten / Tijdeman) form of Kirchhoff's solution: k = (omega/c0)*sqrt(W), with W = [gam - (gam-1)*F(s*sqrt(Pr))]/F(s), F(x) = 1 - 2*J1(x*i^(3/2))/(x*i^(3/2)*J0(x*i^(3/2))) = -J2(x*i^(3/2))/J0(x*i^(3/2)), and shear number s = R*sqrt(rho*omega/mu); valid for k0*R << 1 and R much larger than the mean free path",
+ "fields": [
+  "acoustics",
+  "fluids"
+ ],
+ "plain": "How quickly sound fades as it travels down a thin tube, because of the air's friction and heat exchange with the tube wall. It covers everything from capillaries, where the air is dragged almost to a stop, to wide pipes, where the losses sit only in a thin layer at the wall.",
+ "target": {
+  "name": "alpha",
+  "unit": "1/m",
+  "meaning": "amplitude attenuation coefficient, |Im k| (Np/m)"
+ },
+ "inputs": [
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "tube radius",
+   "range": [
+    3e-05,
+    0.003
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "omega",
+   "unit": "1/s",
+   "meaning": "angular frequency",
+   "range": [
+    10,
+    30000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "equilibrium gas density",
+   "range": [
+    1.0,
+    1.3
+   ]
+  },
+  {
+   "name": "mu",
+   "unit": "kg/(m*s)",
+   "meaning": "shear (dynamic) viscosity of the gas",
+   "range": [
+    1.7e-05,
+    2e-05
+   ]
+  },
+  {
+   "name": "c0",
+   "unit": "m/s",
+   "meaning": "adiabatic free-field speed of sound",
+   "range": [
+    330,
+    350
+   ]
+  },
+  {
+   "name": "gam",
+   "unit": "1",
+   "meaning": "ratio of specific heats cp/cv",
+   "range": [
+    1.3,
+    1.67
+   ]
+  },
+  {
+   "name": "Pr",
+   "unit": "1",
+   "meaning": "Prandtl number mu*cp/kappa",
+   "range": [
+    0.66,
+    0.8
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "omega/(2*c0)*sqrt((abs((gam+(gam-1)*besselj(2,R*sqrt(rho*omega*Pr/mu)*sqrt(-sqrt(-1)))/besselj(0,R*sqrt(rho*omega*Pr/mu)*sqrt(-sqrt(-1))))*besselj(0,R*sqrt(rho*omega/mu)*sqrt(-sqrt(-1)))/besselj(2,R*sqrt(rho*omega/mu)*sqrt(-sqrt(-1))))+1)**2-abs(1-(gam+(gam-1)*besselj(2,R*sqrt(rho*omega*Pr/mu)*sqrt(-sqrt(-1)))/besselj(0,R*sqrt(rho*omega*Pr/mu)*sqrt(-sqrt(-1))))*besselj(0,R*sqrt(rho*omega/mu)*sqrt(-sqrt(-1)))/besselj(2,R*sqrt(rho*omega/mu)*sqrt(-sqrt(-1))))**2)"
+ },
+ "notes": "Here W = -(gam+(gam-1)*J2(zh)/J0(zh))*J0(zv)/J2(zv), with zv = s*e^(-i*pi/4) and zh = s*sqrt(Pr)*e^(-i*pi/4). F depends only on z**2, so e^(-i*pi/4) gives the same result as i^(3/2). The real target uses |Im sqrt(W)| = sqrt(((|W|+1)**2 - |1+W|**2)/4), so it needs only abs() of complex intermediates. The answer does not depend on the e^(+i*omega*t) or e^(-i*omega*t) convention. The definition needs complex arithmetic inside besselj and abs, through sqrt(-1). If the evaluator works over the reals only, this spec cannot be evaluated and must be rewritten with Kelvin functions ber, bei, ber' and bei'. Near the wide-tube end the target is a small difference of two large terms, so it must be evaluated in multiple precision.",
+ "limits": [
+  {
+   "name": "wide tube, large shear number (Kirchhoff/Helmholtz boundary-layer attenuation), s ~ 134",
+   "at": {
+    "R": 0.003,
+    "omega": 30000,
+    "rho": 1.2,
+    "mu": 1.8e-05,
+    "c0": 343,
+    "gam": 1.4,
+    "Pr": 0.71
+   },
+   "form": "(1/(R*c0))*sqrt(omega*mu/(2*rho))*(1+(gam-1)/sqrt(Pr))",
+   "tolerance": 0.02
+  },
+  {
+   "name": "narrow tube, small shear number (isothermal Poiseuille flow), s ~ 0.024",
+   "at": {
+    "R": 3e-05,
+    "omega": 10,
+    "rho": 1.2,
+    "mu": 1.8e-05,
+    "c0": 343,
+    "gam": 1.4,
+    "Pr": 0.71
+   },
+   "form": "(2/(R*c0))*sqrt(gam*omega*mu/rho)",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "R": 0.003,
+    "omega": 6283.185307,
+    "rho": 1.21,
+    "mu": 1.81e-05,
+    "c0": 343,
+    "gam": 1.402,
+    "Pr": 0.71
+   },
+   "value": 0.316,
+   "tolerance": 0.05,
+   "source": "Kinsler, Frey, Coppens & Sanders, Fundamentals of Acoustics, 4th ed. (Wiley, 2000), section on absorption from viscosity and thermal conduction at a pipe wall: for air at room conditions, alpha_w is about 3.0e-5*sqrt(f)/a Np/m (f in Hz, a in m). Here f = 1000 Hz and a = 3 mm. The exact printed coefficient and its section number are to trace. The tolerance covers the rounded coefficient and the O(1/s) correction at s ~ 61."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Kirchhoff wide-tube attenuation (boundary-layer limit)",
+   "expression": "(1/(R*c0))*sqrt(omega*mu/(2*rho))*(1+(gam-1)/sqrt(Pr))",
+   "source": "G. Kirchhoff, Ann. Phys. Chem. 134, 177 (1868); Rayleigh, The Theory of Sound, vol. II, section 350"
+  },
+  {
+   "name": "Narrow-tube isothermal Poiseuille limit",
+   "expression": "(2/(R*c0))*sqrt(gam*omega*mu/rho)",
+   "source": "C. Zwikker and C. W. Kosten, Sound Absorbing Materials (Elsevier, 1949)"
+  },
+  {
+   "name": "Keefe large-shear-number series for the series impedance and shunt admittance of a duct",
+   "expression": "(asymptotic expansions in 1/s up to third order; coefficients to trace)",
+   "source": "D. H. Keefe, J. Acoust. Soc. Am. 75, 58 (1984)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "wide-tube viscous attenuation",
+   "what": "attenuation from the viscous boundary layer at a tube wall",
+   "source": "H. von Helmholtz, 1863 (Verh. naturhist.-med. Ver. Heidelberg; exact citation to trace)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "full linearized viscothermal solution in a cylinder: the dispersion relation, with the wide-tube result including heat conduction",
+   "source": "G. Kirchhoff, Ann. Phys. Chem. 134, 177 (1868)"
+  },
+  {
+   "stage": "low-reduced-frequency model",
+   "what": "Bessel-ratio effective density and compressibility: J2/J0 viscous and thermal functions",
+   "source": "C. Zwikker and C. W. Kosten, Sound Absorbing Materials (1949)"
+  },
+  {
+   "stage": "comparison and validation",
+   "what": "showed that the low-reduced-frequency solution matches Kirchhoff's full solution wherever k0*R << 1 and k0*R/s << 1",
+   "source": "H. Tijdeman, J. Sound Vib. 39, 1 (1975)"
+  },
+  {
+   "stage": "arbitrary cross-section generalization",
+   "what": "F functions for general duct shapes",
+   "source": "M. R. Stinson, J. Acoust. Soc. Am. 89, 550 (1991)"
+  }
+ ],
+ "links": [
+  {
+   "to": "womersley-pulsatile-flow",
+   "type": "same structure",
+   "note": "the viscous function F(s) = -J2/J0 of argument s*i^(3/2) is Womersley's oscillatory pipe-flow function"
+  },
+  {
+   "to": "stokes-second-problem",
+   "type": "limit of",
+   "note": "the wide-tube attenuation comes from the Stokes oscillating boundary layer of thickness sqrt(2*mu/(rho*omega))"
+  },
+  {
+   "to": "stokes-kirchhoff-classical-absorption",
+   "type": "same structure",
+   "note": "the same viscous and thermal mechanisms in free space, without walls"
+  },
+  {
+   "to": "ideal-gas-sound-speed",
+   "type": "uses",
+   "note": "c0 is the adiabatic sound speed; small tubes tend to the isothermal speed c0/sqrt(gam)"
+  },
+  {
+   "to": "round-wire-ac-resistance",
+   "type": "same structure",
+   "note": "Bessel functions of argument x*i^(3/2) (Kelvin functions), crossing over from a uniform-field limit to a skin-layer limit"
+  },
+  {
+   "to": "rectangular-duct-poiseuille-flow",
+   "type": "limit of",
+   "note": "at small shear number the viscous loss tends to steady Poiseuille resistance"
+  }
+ ],
+ "sources": [
+  "G. Kirchhoff, Ueber den Einfluss der Waermeleitung in einem Gase auf die Schallbewegung, Ann. Phys. Chem. 134, 177-193 (1868)",
+  "C. Zwikker and C. W. Kosten, Sound Absorbing Materials, Elsevier, Amsterdam (1949)",
+  "H. Tijdeman, On the propagation of sound waves in cylindrical tubes, J. Sound Vib. 39, 1-33 (1975)",
+  "M. R. Stinson, The propagation of plane sound waves in narrow and wide circular tubes, and generalization to uniform tubes of arbitrary cross-sectional shape, J. Acoust. Soc. Am. 89, 550-558 (1991)",
+  "D. H. Keefe, Acoustical wave propagation in cylindrical ducts: transmission line parameter approximations for isothermal and nonisothermal boundary conditions, J. Acoust. Soc. Am. 75, 58-62 (1984)",
+  "Lord Rayleigh, The Theory of Sound, vol. II, 2nd ed. (Macmillan, 1896), section 350",
+  "L. E. Kinsler, A. R. Frey, A. B. Coppens and J. V. Sanders, Fundamentals of Acoustics, 4th ed. (Wiley, 2000)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "kirchhoff-tube-propagation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: wide tube, large shear number (Kirchhoff/Helmholtz boundary-layer attenuation), s ~ 134",
+     "passed": true,
+     "note": "form vs exact 7.70e-03 (allowed 0.02)"
+    },
+    {
+     "check": "limit: narrow tube, small shear number (isothermal Poiseuille flow), s ~ 0.024",
+     "passed": true,
+     "note": "form vs exact 4.24e-05 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Kinsler, Frey, Coppens & Sanders, Fundamentals of Acoustics, 4th ed. (Wiley, 2000), section on absorption from viscosity and thermal conduction at a pipe wall: for air at room conditions, alpha_w is about 3.0e-5*sqrt(f)/a Np/m (f in Hz, a in m). Here f = 1000 Hz and a = 3 mm. The exact printed coefficient and its section number are to trace. The tolerance covers the rounded coefficient and the O(1/s) correction at s ~ 61.)",
+     "passed": true,
+     "note": "exact 0.3164735915 vs published 0.316 (1.5e-03, allowed 0.05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Several bibliographic and formula details are left as 'to trace' placeholders: the exact printed coefficient and section number in Kinsler et al. (known_values[0].source; 4th ed. section 8.9), the third-order asymptotic coefficients in Keefe 1984 (in_use[2].expression), and the volume/pages for Helmholtz 1863 (lineage[0].source; Verh. naturhist.-med. Ver. Heidelberg 3, 16-20, 1863).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The only known_value (0.316 Np/m at s ~ 61 with 5% tolerance) is evaluated from Kinsler et al.'s rounded wide-tube room-air approximation (~3.0e-5*sqrt(f)/a) rather than a tabulated value of the full Zwikker-Kosten/Kirchhoff dispersion relation (e.g. from Tijdeman 1975 or Stinson 1991), and does not cover the intermediate or narrow-tube regime.",
+     "severity": "minor"
+    },
+    {
+     "issue": "At the upper corner of the input domain (R = 0.003 m, omega = 30000 1/s, c0 = 330 m/s), the reduced frequency k0*R reaches ~0.27, which is near the upper edge of the k0*R << 1 low-reduced-frequency validity condition stated in computes.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. Tijdeman, On the propagation of sound waves in cylindrical tubes, J. Sound Vib. 39(1), 1-33 (1975); M. R. Stinson, J. Acoust. Soc. Am. 89(2), 550-558 (1991); C. Zwikker and C. W. Kosten, Sound Absorbing Materials (Elsevier, 1949)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The 'known value' 0.316 Np/m is Kinsler et al.'s rounded boundary-layer formula, alpha_w ≈ 3.0e-5*sqrt(f)/a. That is the same law as the wide-tube limit, not an independent tabulated or measured value of the full Bessel-function attenuation. It checks the asymptote rather than the exact Zwikker-Kosten value at s ≈ 61. The number is correct for that formula: (1/(a*c0))*sqrt(omega*mu/(2*rho))*(1+0.402/sqrt(0.71)) ≈ 0.311, and 3.0e-5*sqrt(1000)/0.003 = 0.316. The 5% tolerance covers the O(1/s) correction, so nothing is wrong. Still, a published exact value would be a stronger check, such as one from Tijdeman (1975) or Stinson (1991) tables, or a measured value. The printed coefficient and section in Kinsler are still to be traced.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input box reaches k0*R = 30000*0.003/343 ≈ 0.26 at its top corner. The low-reduced-frequency model assumes k0*R << 1, so 0.26 is marginal: the error against Kirchhoff's full dispersion relation is small but not zero there. Either narrow the stated validity, for example to k0*R ≲ 0.3, or say plainly that the corner is borderline.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Keefe (1984) in_use entry has no expression ('coefficients to trace') and the Helmholtz 1863 citation is incomplete (likely Verh. naturhist.-med. Ver. Heidelberg 3, 16). These are citation and bookkeeping gaps only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Wording: the narrow-tube limit is better described as 'isothermal Poiseuille regime with sound speed c0/sqrt(gam)'. The physics and the formula, 2*sqrt(gam*omega*mu/rho)/(R*c0), are correct: small z gives F_v ≈ i*s^2/8 and F_h → 0, so W ≈ -8i*gam/s^2 and |Im sqrt(W)| = 2*sqrt(gam)/s.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Zwikker & Kosten (1949), and Tijdeman, J. Sound Vib. 39, 1 (1975), low-reduced-frequency solution: k^2 = (omega/c0)^2 * [gam + (gam-1)*2J1(zh)/(zh*J0(zh))] / [1 - 2J1(zv)/(zv*J0(zv))], with zv = s*i^(3/2), zh = s*sqrt(Pr)*i^(3/2), s = R*sqrt(rho*omega/mu). Using J2 = (2/z)J1 - J0, the numerator equals gam - (gam-1)*F(s*sqrt(Pr)), with F(x) = -J2(x*i^(3/2))/J0(x*i^(3/2)). The spec's |Im sqrt(W)| = sqrt(((|W|+1)^2 - |1+W|^2)/4) reduces to sqrt((|W| - Re W)/2), which is correct. Wide-tube limit, Kirchhoff (1868) and Rayleigh, Theory of Sound II §350: alpha = (1/(R*c0))*sqrt(omega*mu/(2*rho))*(1+(gam-1)/sqrt(Pr)). Narrow-tube limit, isothermal Poiseuille: alpha = (2/(R*c0))*sqrt(gam*omega*mu/rho). Cross-checks: Stinson, JASA 89, 550 (1991); Keefe, JASA 75, 58 (1984).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

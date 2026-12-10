@@ -1,0 +1,264 @@
+{
+ "id": "impedance-tube-two-microphone-absorption",
+ "title": "Two-microphone impedance tube (transfer-function method)",
+ "computes": "the normal-incidence sound absorption coefficient alpha = 1 - |R|^2 of a sample at the end of an impedance tube, from the complex transfer function H = H_r + i*H_i measured between two wall microphones a distance s apart. The reflection coefficient is R = (H - exp(-i*k*s))/(exp(i*k*s) - H)*exp(2*i*k*(l + s)), where l is the distance from the sample to the nearer microphone. For a lossless tube (real k) the phase factor has modulus 1, so the absorption depends only on H, k and s.",
+ "fields": [
+  "acoustics"
+ ],
+ "plain": "Two microphones in a tube in front of a material sample record how sound reaches each of them. Comparing the two signals tells you how much of the sound the sample absorbs, from 0 (a hard wall reflects everything) to 1 (nothing comes back).",
+ "target": {
+  "name": "alpha",
+  "unit": "1",
+  "meaning": "normal-incidence sound absorption coefficient, 1 - |R|^2"
+ },
+ "inputs": [
+  {
+   "name": "k",
+   "unit": "1/m",
+   "meaning": "wavenumber in the tube, real (lossless plane waves), omega/c",
+   "range": [
+    10,
+    40
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "s",
+   "unit": "m",
+   "meaning": "spacing between the two microphones",
+   "range": [
+    0.03,
+    0.06
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "H_r",
+   "unit": "1",
+   "meaning": "real part of the transfer function H12 = p2/p1 (p1 at the microphone farther from the sample, p2 at the nearer one)",
+   "range": [
+    -1,
+    1
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "H_i",
+   "unit": "1",
+   "meaning": "imaginary part of H12 (negative for a passive absorber when 0 < k*s < pi, under the ISO 10534-2 sign convention)",
+   "range": [
+    -1,
+    -0.05
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1 - ((H_r - cos(k*s))**2 + (H_i + sin(k*s))**2)/((cos(k*s) - H_r)**2 + (sin(k*s) - H_i)**2)"
+ },
+ "limits": [
+  {
+   "name": "nearly rigid termination (H almost real, R -> 1)",
+   "at": {
+    "k": 20,
+    "s": 0.05,
+    "H_r": 0.42035353,
+    "H_i": -1e-07
+   },
+   "form": "-4*H_i*sin(k*s)/((H_r - cos(k*s))**2 + sin(k*s)**2)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "anechoic termination (H -> H_I = exp(-i*k*s), R -> 0)",
+   "at": {
+    "k": 10,
+    "s": 0.05,
+    "H_r": 0.8775825619,
+    "H_i": -0.4794255386
+   },
+   "form": "1",
+   "tolerance": 1e-08
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k": 20,
+    "s": 0.05,
+    "H_r": 0.5403023059,
+    "H_i": -0.8414709848
+   },
+   "value": 1.0,
+   "tolerance": 1e-08,
+   "source": "Chung and Blaser 1980 and ISO 10534-2: a purely incident wave gives H = H_I = exp(-j*k*s), so R = 0 and alpha = 1 (here k*s = 1). A numerical table from an outside source has not been found yet (to trace)."
+  },
+  {
+   "at": {
+    "k": 20,
+    "s": 0.05,
+    "H_r": 0.43392134,
+    "H_i": -0.28554507
+   },
+   "value": 0.75,
+   "tolerance": 1e-06,
+   "source": "Constructed independently, not from a published table: the standing-wave field p(x) = exp(j*k*x) + R*exp(-j*k*x) with R = 0.5, sampled at x2 = l = 0.1 m and x1 = l + s = 0.15 m, gives H12 = p(x2)/p(x1) = 0.43392134 - 0.28554507j, and 1 - R^2 = 0.75. A published worked example is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "ISO 10534-2 reflection factor and absorption",
+   "expression": "1 - ((H_r - cos(k*s))**2 + (H_i + sin(k*s))**2)/((H_r - cos(k*s))**2 + (H_i - sin(k*s))**2)",
+   "source": "ISO 10534-2:1998 (revised 2023), Acoustics: determination of acoustic properties in impedance tubes, Part 2: two-microphone technique; R = (H12 - H_I)/(H_R - H12)*exp(2*j*k0*x1)"
+  },
+  {
+   "name": "Simplified closed form (algebraically equal for real k)",
+   "expression": "-4*H_i*sin(k*s)/((H_r - cos(k*s))**2 + (H_i - sin(k*s))**2)",
+   "source": "follows from the ISO 10534-2 expression by expanding |H - exp(-i*k*s)|^2 and |exp(i*k*s) - H|^2"
+  },
+  {
+   "name": "ASTM E1050 transfer-function method",
+   "expression": "1 - ((H_r - cos(k*s))**2 + (H_i + sin(k*s))**2)/((H_r - cos(k*s))**2 + (H_i - sin(k*s))**2)",
+   "source": "ASTM E1050, Standard test method for impedance and absorption of acoustical materials using a tube, two microphones and a digital frequency analysis system"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "two-microphone idea",
+   "what": "splitting the standing wave in a tube into incident and reflected parts from two fixed wall microphones, with random excitation",
+   "source": "A. F. Seybert and D. F. Ross, J. Acoust. Soc. Am. 61, 1362 (1977)"
+  },
+  {
+   "stage": "transfer-function method",
+   "what": "R written directly in terms of the transfer function H12, with no need to measure the incident wave separately",
+   "source": "J. Y. Chung and D. A. Blaser, J. Acoust. Soc. Am. 68, 907 and 914 (1980)"
+  },
+  {
+   "stage": "standardisation",
+   "what": "ASTM E1050, then ISO 10534-2 (1998, revised 2023). The usable band is set by 0.05*lambda < s < 0.45*lambda and by the plane-wave cutoff of the tube",
+   "source": "ASTM E1050; ISO 10534-2:1998; ISO 10534-2:2023"
+  }
+ ],
+ "links": [
+  {
+   "to": "duct-higher-order-mode-cutoff",
+   "type": "limit of",
+   "note": "the method assumes plane waves only, so frequencies stay below the first cross-mode cutoff of the tube"
+  },
+  {
+   "to": "kirchhoff-tube-propagation",
+   "type": "uses",
+   "note": "with tube wall losses k becomes complex, |exp(2*i*k*(l+s))| is no longer 1, and l enters the absorption; this spec takes the lossless case"
+  },
+  {
+   "to": "maa-microperforated-panel-absorption",
+   "type": "measured by",
+   "note": "the normal-incidence absorption that impedance tubes are used to measure for absorbers such as microperforated panels"
+  },
+  {
+   "to": "potential-step-reflection-coefficient",
+   "type": "same structure",
+   "note": "reflection coefficient from splitting a field into incident and reflected plane waves"
+  }
+ ],
+ "sources": [
+  "ISO 10534-2:1998 / ISO 10534-2:2023, Acoustics: determination of acoustic properties in impedance tubes, Part 2: two-microphone technique",
+  "J. Y. Chung and D. A. Blaser, J. Acoust. Soc. Am. 68, 907-913 and 914-921 (1980)",
+  "A. F. Seybert and D. F. Ross, J. Acoust. Soc. Am. 61, 1362-1370 (1977)",
+  "ASTM E1050"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "impedance-tube-two-microphone-absorption",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: nearly rigid termination (H almost real, R -> 1)",
+     "passed": true,
+     "note": "form vs exact 2.33e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: anechoic termination (H -> H_I = exp(-i*k*s), R -> 0)",
+     "passed": true,
+     "note": "form vs exact 1.20e-22 (allowed 1e-08)"
+    },
+    {
+     "check": "published value (Chung and Blaser 1980 and ISO 10534-2: a purely incident wave gives H = H_I = exp(-j*k*s), so R = 0 and alpha = 1 (here k*s = 1). A numerical table from an outside source has not been found yet (to trace).)",
+     "passed": true,
+     "note": "exact 1.0 vs published 1.0 (0.0e+00, allowed 1e-08)"
+    },
+    {
+     "check": "published value (Constructed independently, not from a published table: the standing-wave field p(x) = exp(j*k*x) + R*exp(-j*k*x) with R = 0.5, sampled at x2 = l = 0.1 m and x1 = l + s = 0.15 m, gives H12 = p(x2)/p(x1) = 0.43392134 - 0.28554507j, and 1 - R^2 = 0.75. A published worked example is still to trace.)",
+     "passed": true,
+     "note": "exact 0.7499999936 vs published 0.75 (8.6e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Neither entry in known_values comes from a published numerical table or worked example in an outside paper or standard (both are explicitly marked 'to trace'): the first is the analytical anechoic special case H = exp(-i*k*s) (alpha = 1), which duplicates the second limit, and the second is self-constructed from the forward standing-wave field.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "ISO 10534-2:1998 / ISO 10534-2:2023; ASTM E1050; J. Y. Chung and D. A. Blaser, J. Acoust. Soc. Am. 68, 907-913 and 914-921 (1980)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Neither known value comes from an outside table or worked example. The first (H = exp(-i*k*s) gives alpha = 1) is the defining identity of the method. It is the same check as the 'anechoic termination' limit, only at k*s = 1 instead of 0.5, so it adds no independent evidence. The second (R = 0.5 giving alpha = 0.75) was built independently from the standing-wave field p(x) = exp(jkx) + R*exp(-jkx), not from the spec's formula. I recomputed it by hand: p(0.1) = -0.6242202 + 0.4546487j and p(0.15) = -1.4849888 + 0.0705600j, so H12 = 0.43393 - 0.28555j and alpha = 0.75. It checks the formula's mapping from H to R, including the exp(2ik(l+s)) phase and the choice of microphone 1 as the farther one. It is still not a published number. A measured or tabulated value should be added (for example from Chung and Blaser 1980 Part II, or an ISO 10534-2 round-robin). I cannot quote such a value with confidence, so I give no test and this cannot block.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'nearly rigid termination' limit drops only the H_i terms from the denominator (H_i - sin)^2. At H_i = -1e-7 its form differs from the exact expression by a relative amount of about 2*|H_i|/sin(k*s), roughly 2.4e-7. Both values are about 1e-7, so an absolute tolerance of 1e-5 makes the check almost empty. The chosen H_r = 0.42035353 = cos(k*l)/cos(k*(l+s)) with l = 0.1 m is the correct rigid-wall transfer function, so the physics is right. But this limit does not test a law that is really different. A sharper rigid-end check would be a relative tolerance, or the statement alpha ≈ 4*|H_i|*sin(ks)/((H_r - cos ks)^2 + sin^2 ks) with a relative tolerance.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'ASTM E1050' in_use entry repeats the ISO expression word for word. That is correct, because both standards use the same transfer-function reflection factor, but it adds nothing as an independent form. The sources should also name a current edition (for example ASTM E1050-19) rather than the bare designation.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "ISO 10534-2:1998/2023 (eq. for the reflection factor): R = (H12 - H_I)/(H_R - H12) * exp(2j*k0*x1), with H_I = exp(-j*k0*s), H_R = exp(j*k0*s), and x1 the distance from the sample to the farther microphone (x1 = l + s here); alpha = 1 - |R|^2. For real k this gives |R|^2 = [(H_r - cos ks)^2 + (H_i + sin ks)^2]/[(H_r - cos ks)^2 + (H_i - sin ks)^2], and alpha = -4*H_i*sin(ks)/[(H_r - cos ks)^2 + (H_i - sin ks)^2]. This matches the spec exactly, including the sign condition H_i < 0 for a passive absorber when 0 < ks < pi. Chung and Blaser, J. Acoust. Soc. Am. 68, 907-913 (Part I, theory) and 914-921 (Part II, experiment) (1980), and Seybert and Ross, J. Acoust. Soc. Am. 61, 1362-1370 (1977), are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

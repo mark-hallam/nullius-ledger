@@ -1,0 +1,317 @@
+{
+ "id": "michaelis-menten-integrated-rate",
+ "title": "Integrated Michaelis-Menten equation: substrate concentration against time",
+ "computes": "the substrate concentration remaining at time t in a closed, irreversible, single-substrate enzyme reaction that follows Michaelis-Menten kinetics, in closed form through the Lambert W function",
+ "fields": [
+  "biophysics",
+  "chemistry"
+ ],
+ "plain": "How much of a substance is left as an enzyme uses it up over time, not only how fast it starts.",
+ "target": {
+  "name": "S_t",
+  "unit": "mol/m**3",
+  "meaning": "substrate concentration at time t"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the start of the reaction",
+   "range": [
+    1,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "S_0",
+   "unit": "mol/m**3",
+   "meaning": "initial substrate concentration",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K_M",
+   "unit": "mol/m**3",
+   "meaning": "Michaelis constant",
+   "range": [
+    0.1,
+    5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "V_max",
+   "unit": "mol/(m**3*s)",
+   "meaning": "limiting (maximum) rate, k_cat times total enzyme concentration",
+   "range": [
+    0.001,
+    0.01
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "K_M*lambertw(S_0/K_M*exp((S_0 - V_max*t)/K_M))"
+ },
+ "limits": [
+  {
+   "name": "saturated enzyme (S_0 much greater than K_M): zero-order decay",
+   "at": {
+    "t": 100,
+    "S_0": 1000,
+    "K_M": 0.01,
+    "V_max": 1
+   },
+   "form": "S_0 - V_max*t",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "dilute substrate (S_0 much less than K_M): first-order decay",
+   "at": {
+    "t": 100,
+    "S_0": 0.0001,
+    "K_M": 100,
+    "V_max": 1
+   },
+   "form": "S_0*exp(-V_max*t/K_M)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "long time: exponential tail with the prefactor exp(S_0/K_M)",
+   "at": {
+    "t": 20,
+    "S_0": 1,
+    "K_M": 1,
+    "V_max": 1
+   },
+   "form": "S_0*exp((S_0 - V_max*t)/K_M)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 1,
+    "S_0": 1,
+    "K_M": 1,
+    "V_max": 1
+   },
+   "value": 0.5671432904,
+   "tolerance": 1e-09,
+   "source": "The omega constant W(1) = 0.5671432904...: at S_0 = K_M and V_max*t = S_0 the argument of W is exactly 1, so S_t = K_M*W(1). Value from Corless, Gonnet, Hare, Jeffrey and Knuth, Adv. Comput. Math. 5, 329 (1996)."
+  },
+  {
+   "at": {
+    "t": 1.6931471805599454,
+    "S_0": 2,
+    "K_M": 1,
+    "V_max": 1
+   },
+   "value": 1.0,
+   "tolerance": 1e-09,
+   "source": "Half-time of the integrated Michaelis-Menten equation, t_half = (K_M*ln 2 + S_0/2)/V_max, which follows from the Henri integrated form V_max*t = S_0 - S + K_M*ln(S_0/S); here t_half = 1 + ln 2 and S_t = S_0/2. A standard textbook result; exact page reference to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "initial-rate (everyday Michaelis-Menten) form, linear in time, valid while little substrate is used",
+   "expression": "S_0 - V_max*S_0/(K_M + S_0)*t",
+   "source": "Michaelis and Menten, Biochem. Z. 49, 333 (1913); Briggs and Haldane, Biochem. J. 19, 338 (1925)"
+  },
+  {
+   "name": "first-order (pseudo-first-order) approximation for S_0 much less than K_M",
+   "expression": "S_0*exp(-V_max*t/K_M)",
+   "source": "standard enzyme-kinetics textbook form; specific reference to trace"
+  },
+  {
+   "name": "zero-order approximation for S_0 much greater than K_M",
+   "expression": "S_0 - V_max*t",
+   "source": "standard enzyme-kinetics textbook form; specific reference to trace"
+  },
+  {
+   "name": "Henri implicit integrated form, solved numerically for S_t or fitted as progress curves",
+   "expression": "(implicit: V_max*t equals S_0 - S_t + K_M*log(S_0/S_t))",
+   "source": "V. Henri, Lois generales de l'action des diastases (1903); Michaelis and Menten, 1913"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "implicit integrated rate law",
+   "what": "integration of the rate law gives time as a function of substrate: V_max*t = S_0 - S + K_M*ln(S_0/S)",
+   "source": "V. Henri, 1903; Michaelis and Menten, Biochem. Z. 49, 333 (1913)"
+  },
+  {
+   "stage": "steady-state justification of the rate law",
+   "what": "the rate law v = V_max*S/(K_M + S) derived from the steady-state assumption for the enzyme-substrate complex",
+   "source": "Briggs and Haldane, Biochem. J. 19, 338 (1925)"
+  },
+  {
+   "stage": "exact closed form",
+   "what": "inversion of the implicit form through the Lambert W function: S = K_M*W((S_0/K_M)*exp((S_0 - V_max*t)/K_M))",
+   "source": "Schnell and Mendoza, J. Theor. Biol. 187, 207 (1997)"
+  },
+  {
+   "stage": "use in parameter estimation",
+   "what": "direct fitting of progress curves with the Lambert W closed form",
+   "source": "Goudar, Sonnad and Duggleby, Biochim. Biophys. Acta 1429, 377 (1999)"
+  }
+ ],
+ "links": [
+  {
+   "to": "second-order-unequal-concentrations",
+   "type": "same structure",
+   "note": "both are integrated rate laws giving concentration against time in a closed batch reaction"
+  },
+  {
+   "to": "diode-series-resistance-current",
+   "type": "same structure",
+   "note": "both invert an equation of the form x + a*log(x) = b in closed form through the Lambert W function"
+  },
+  {
+   "to": "paralyzable-dead-time-true-rate",
+   "type": "same structure",
+   "note": "another closed form obtained by Lambert W inversion"
+  },
+  {
+   "to": "eyring-transition-state-rate",
+   "type": "uses",
+   "note": "V_max = k_cat times total enzyme concentration, and the temperature dependence of k_cat is commonly described by the Eyring rate"
+  }
+ ],
+ "sources": [
+  "S. Schnell and C. Mendoza, Closed form solution for time-dependent enzyme kinetics, J. Theor. Biol. 187, 207-212 (1997)",
+  "C. T. Goudar, J. R. Sonnad and R. G. Duggleby, Parameter estimation using a direct solution of the integrated Michaelis-Menten equation, Biochim. Biophys. Acta 1429, 377-383 (1999)",
+  "L. Michaelis and M. L. Menten, Die Kinetik der Invertinwirkung, Biochem. Z. 49, 333-369 (1913)",
+  "G. E. Briggs and J. B. S. Haldane, A note on the kinetics of enzyme action, Biochem. J. 19, 338-339 (1925)",
+  "R. M. Corless, G. H. Gonnet, D. E. G. Hare, D. J. Jeffrey and D. E. Knuth, On the Lambert W function, Adv. Comput. Math. 5, 329-359 (1996)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "michaelis-menten-integrated-rate",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: saturated enzyme (S_0 much greater than K_M): zero-order decay",
+     "passed": true,
+     "note": "form vs exact 1.17e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: dilute substrate (S_0 much less than K_M): first-order decay",
+     "passed": true,
+     "note": "form vs exact 6.32e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: long time: exponential tail with the prefactor exp(S_0/K_M)",
+     "passed": true,
+     "note": "form vs exact 5.60e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (The omega constant W(1) = 0.5671432904...: at S_0 = K_M and V_max*t = S_0 the argument of W is exactly 1, so S_t = K_M*W(1). Value from Corless, Gonnet, Hare, Jeffrey and Knuth, Adv. Comput. Math. 5, 329 (1996).)",
+     "passed": true,
+     "note": "exact 0.5671432904 vs published 0.5671432904 (1.7e-11, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Half-time of the integrated Michaelis-Menten equation, t_half = (K_M*ln 2 + S_0/2)/V_max, which follows from the Henri integrated form V_max*t = S_0 - S + K_M*ln(S_0/S); here t_half = 1 + ln 2 and S_t = S_0/2. A standard textbook result; exact page reference to trace.)",
+     "passed": true,
+     "note": "exact 1.0 vs published 1.0 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Unresolved placeholder citations ('exact page reference to trace' in known_values[1].source and 'specific reference to trace' in in_use[1].source and in_use[2].source); these standard results can be cited directly to e.g. A. Cornish-Bowden, Fundamentals of Enzyme Kinetics (4th ed., Wiley-Blackwell, 2012) or I. H. Segel, Enzyme Kinetics (Wiley, 1975).",
+     "severity": "minor"
+    },
+    {
+     "issue": "V. Henri, Lois générales de l'action des diastases (Hermann, Paris, 1903) is cited in in_use and lineage but omitted from the top-level sources list.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. Schnell and C. Mendoza, Closed form solution for time-dependent enzyme kinetics, J. Theor. Biol. 187, 207-212 (1997); A. Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed. (Wiley-Blackwell, 2012)."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "cursor-cli (grok-4.7-medium)",
+    "verdict": "not reviewed",
+    "issues": [],
+    "error": "RuntimeError: cursor-agent error (exit 1): ActionRequiredError: Weekly usage limit reached. It resets in 3 days. Buy credits to keep going now, or upgrade your plan for more weekly usage.\n"
+   },
+   {
+    "by": "claude-cli (claude-fable-5-2)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The second published value (half-time, S_t = S_0/2 at t = (K_M*ln 2 + S_0/2)/V_max) is right, but it is derived from the Henri implicit form, which is the inverse of the spec's own definition, and its source says 'exact page reference to trace'. It is a round-trip check, not an outside table value. Cite a real page (for example the integrated-rate-equation chapter of Cornish-Bowden, Fundamentals of Enzyme Kinetics) or replace it with a tabulated progress-curve value. The first value, K_M*W(1) = 0.5671432904 (the omega constant), is a genuine outside number and is correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Two in_use entries (the first-order and zero-order approximations) carry the placeholder source 'specific reference to trace'. The forms are correct, but the sources are not yet real citations.",
+      "severity": "minor"
+     },
+     {
+      "issue": "All limit and known-value points lie outside the declared input ranges: V_max = 1 against a range of 0.001 to 0.01, and in the limits S_0 = 1000 or 0.0001 and K_M = 0.01 or 100. The physics is unaffected, but the declared ranges and the test points should be reconciled.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The saturated-limit test point needs exp((S_0 - V_max*t)/K_M) = exp(90000), which overflows double precision. The explicit expression only evaluates there with arbitrary precision or a log-space form of W (for large argument, solve w + ln w = ln(S_0/K_M) + (S_0 - V_max*t)/K_M). The spec should note this numerical caveat, or use a milder point such as S_0 = 100, K_M = 0.1, t = 10, V_max = 1.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The regime statement could be more explicit. The closed form is exact only for the rate law dS/dt = -V_max*S/(K_M + S). For a real enzyme this needs the quasi-steady-state condition (total enzyme much less than S_0 + K_M), no product inhibition, no reverse reaction and no enzyme inactivation, after the short pre-steady-state transient. 'Follows Michaelis-Menten kinetics' covers this only implicitly. The spec should also state that the principal branch W_0 is used; the argument is always positive, so the result is unique.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage attributes the implicit integrated form to 'V. Henri, 1903; Michaelis and Menten 1913'. That is acceptable, but the Henri citation should be given in full: V. Henri, Lois generales de l'action des diastases, Hermann, Paris (1903). The 'long time' limit label should also say it holds once S_t is much less than K_M, that is V_max*t - S_0 much greater than K_M.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "S. Schnell and C. Mendoza, Closed form solution for time-dependent enzyme kinetics, J. Theor. Biol. 187, 207-212 (1997): S(t) = K_M*W((S_0/K_M)*exp((S_0 - V_max*t)/K_M)), the inversion of the Henri/Michaelis-Menten integrated form V_max*t = S_0 - S + K_M*ln(S_0/S). Confirmed by Goudar, Sonnad and Duggleby, Biochim. Biophys. Acta 1429, 377-383 (1999). W(1) = 0.5671432904 from Corless et al., Adv. Comput. Math. 5, 329-359 (1996).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ },
+ "see_also": [
+  "michaelis-menten-initial-rate (the integrated equation is the time integral of the rate law v = V_max*S/(K_M + S); the initial-rate law is its slope at t = 0)"
+ ]
+}

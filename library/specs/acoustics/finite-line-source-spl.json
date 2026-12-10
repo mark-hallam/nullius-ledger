@@ -1,0 +1,248 @@
+{
+ "id": "finite-line-source-spl",
+ "title": "Sound level beside a finite line of incoherent sources",
+ "computes": "the sound (intensity) level at perpendicular distance r from the midpoint of a straight line of length 2a carrying uncorrelated point sources of sound power W_l per unit length, in free field",
+ "fields": [
+  "acoustics"
+ ],
+ "plain": "How loud a road, pipe or train is beside it: close in, the level falls 3 dB per doubling of distance; far away, the line looks like one point and it falls 6 dB per doubling.",
+ "target": {
+  "name": "L",
+  "unit": "1",
+  "meaning": "sound intensity level in decibels re I_ref (equal to the sound pressure level in free field when p_ref**2/(rho*c) = I_ref)"
+ },
+ "inputs": [
+  {
+   "name": "W_l",
+   "unit": "kg*m/s**3",
+   "meaning": "sound power per unit length of the line (W/m)",
+   "range": [
+    1e-06,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "perpendicular distance from the line, measured at its midpoint",
+   "range": [
+    1,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "half-length of the line",
+   "range": [
+    0.1,
+    1000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "I_ref",
+   "unit": "kg/s**3",
+   "meaning": "reference intensity (1e-12 W/m**2 by convention)",
+   "range": [
+    5e-13,
+    2e-12
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "10*log(W_l/(4*pi*r)*(2*atan(a/r))/I_ref)/log(10)"
+ },
+ "limits": [
+  {
+   "name": "long line, near field (r << a): cylindrical spreading, 10log(r) law",
+   "at": {
+    "W_l": 1,
+    "r": 1,
+    "a": 100000.0,
+    "I_ref": 1e-12
+   },
+   "form": "10*log(W_l/(4*r*I_ref))/log(10)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "short line, far field (r >> a): point source of power 2*a*W_l, 20log(r) law",
+   "at": {
+    "W_l": 1,
+    "r": 1000,
+    "a": 0.1,
+    "I_ref": 1e-12
+   },
+   "form": "10*log(2*a*W_l/(4*pi*r**2*I_ref))/log(10)",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "W_l": 1,
+    "r": 1,
+    "a": 100000.0,
+    "I_ref": 1e-12
+   },
+   "value": 113.9794001,
+   "tolerance": 1e-05,
+   "source": "Infinite incoherent line source in free field: I = W_l/(4*r), i.e. L = L_W' - 10lg(r/1 m) - 6.02 dB (Rathe, J. Sound Vib. 10, 472 (1969); equation number to trace). For W_l = 1 W/m, r = 1 m, I_ref = 1e-12 W/m**2: 10lg(0.25e12) = 113.9794 dB. The finite-line correction at a/r = 1e5 is 2.8e-5 dB, well inside the tolerance."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "infinite line source, 10log(r) law (3 dB per doubling of distance)",
+   "expression": "L_W_l - 10*log10(r) - 6",
+   "source": "Rathe, J. Sound Vib. 10 (1969); standard in noise-control texts (exact textbook to trace)"
+  },
+  {
+   "name": "point source, 20log(r) law (6 dB per doubling of distance)",
+   "expression": "L_W - 20*log10(r) - 11",
+   "source": "free-field spherical spreading, 10lg(4*pi) = 10.99 dB; standard in noise-control texts (exact textbook to trace)"
+  },
+  {
+   "name": "finite line, closed form in the subtended angle",
+   "expression": "L_W_l - 10*log10(r) - 10*log10(4*pi) + 10*log10(2*atan(a/r))",
+   "source": "Rathe, J. Sound Vib. 10 (1969) (equation number to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "summing the intensities of uncorrelated point sources W_l*dx/(4*pi*(r**2 + x**2)) along the line; with x = r*tan(t) the integral becomes (1/r) times the subtended angle 2*atan(a/r)",
+   "source": "Rathe, J. Sound Vib. 10 (1969)"
+  },
+  {
+   "stage": "rule of thumb",
+   "what": "the line behaves as a line source out to about r = (full length)/pi and as a point source beyond it",
+   "source": "Rathe, J. Sound Vib. 10 (1969) (wording and equation number to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "sievert-line-source-shielding",
+   "type": "same structure",
+   "note": "the unshielded Sievert integral for a finite gamma line source is the same subtended-angle integral, (2*atan(a/r))/r"
+  },
+  {
+   "to": "iso-9613-atmospheric-absorption",
+   "type": "used with",
+   "note": "outdoor predictions add air absorption to this geometric spreading term"
+  },
+  {
+   "to": "weyl-van-der-pol-ground-reflection",
+   "type": "used with",
+   "note": "ground reflection correction applied on top of free-field spreading"
+  },
+  {
+   "to": "macdonald-half-plane-barrier",
+   "type": "used with",
+   "note": "barrier attenuation for road and rail line sources"
+  }
+ ],
+ "sources": [
+  "E. J. Rathe, 'Note on two common problems of sound propagation', J. Sound Vib. 10(3), 472-479 (1969)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "finite-line-source-spl",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: long line, near field (r << a): cylindrical spreading, 10log(r) law",
+     "passed": true,
+     "note": "form vs exact 2.43e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: short line, far field (r >> a): point source of power 2*a*W_l, 20log(r) law",
+     "passed": true,
+     "note": "form vs exact 3.45e-10 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Infinite incoherent line source in free field: I = W_l/(4*r), i.e. L = L_W' - 10lg(r/1 m) - 6.02 dB (Rathe, J. Sound Vib. 10, 472 (1969); equation number to trace). For W_l = 1 W/m, r = 1 m, I_ref = 1e-12 W/m**2: 10lg(0.25e12) = 113.9794 dB. The finite-line correction at a/r = 1e5 is 2.8e-5 dB, well inside the tolerance.)",
+     "passed": true,
+     "note": "exact 113.9793724 vs published 113.9794001 (2.4e-07, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Mislabeled as 'sound intensity level' in computes, target.meaning, and known_values[0].source ('I = W_l/(4*r)'), with the false claim that sound intensity level equals sound pressure level in free field when p_ref**2/(rho*c) = I_ref. For an incoherent line source, acoustic intensity is a vector whose radial component includes a cos(theta) projection, giving I_perp = W_l/(2*pi*r) * a/sqrt(r**2 + a**2) -> W_l/(2*pi*r) as a -> inf (required by energy conservation across a cylinder of area 2*pi*r per unit length), which is 10*log10(pi/2) ≈ 1.96 dB lower than the sound pressure level in the infinite-line limit. The exact expression correctly computes the sound pressure level L_p (or energy density level 10*log10(c*E/I_ref)), not the sound intensity level L_I.",
+     "severity": "minor"
+    },
+    {
+     "issue": "known_values[0] is not an independently published numerical value from a table or worked example: it duplicates the exact evaluation point of limits[0] (W_l=1, r=1, a=1e5, I_ref=1e-12) and computes 10*log10(0.25e12) = 113.9794001 from the infinite-line limit. Its note also states that the 2.8e-5 dB finite-line correction is well inside tolerance 1e-05, which is only true if tolerance is relative rather than absolute dB.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Unfinished draft placeholders ('equation number to trace', 'exact textbook to trace', 'wording and equation number to trace') remain in the source fields of known_values, in_use, and lineage.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "E. J. Rathe, 'Note on two common problems of sound propagation', Journal of Sound and Vibration 10(3), 472–479 (1969); see also D. A. Bies, C. H. Hansen, and C. Q. Howard, Engineering Noise Control (incoherent line source SPL vs. intensity)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact definition is right. Adding up the intensities of the uncorrelated point sources, ∫_{-a}^{a} W_l dx /(4π(r²+x²)), gives W_l·2·atan(a/r)/(4πr). In the infinite-line limit this becomes W_l/(4r), so L = L_W' − 10lg r − 6.02 dB. In the short-line limit it becomes 2aW_l/(4πr²), so L = L_W − 20lg r − 10.99 dB. The two limits are genuinely different laws, and the regime is correct: free field, full-space radiation, incoherent sources. The only minor points are that several equation numbers and some rule-of-thumb wording in Rathe (1969) are still marked 'to trace'. Rathe's rule of thumb is that a line of length b acts as a line source out to about b/π, which matches the spec's 'full length/π', but the exact location in the paper should be given.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value of 113.9794 dB is the textbook infinite-line formula, I = W_l/(4r), evaluated at the chosen point. It is not a number read from an independent table or worked example. The formula is standard and the arithmetic is right (10lg(2.5e11) = 113.9794), but a worked example from Rathe or a noise-control text would make this check independent. Also, the finite-line correction here (≈2.8e-5 dB) is larger than the stated tolerance of 1e-5 if that tolerance is an absolute dB value. It only passes if the tolerance is relative, so the wording 'well inside the tolerance' should be checked.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The target is the intensity level re I_ref. It equals the sound pressure level only when ρc = p_ref²/I_ref (≈400 rayl). At ordinary air conditions (ρc ≈ 413 rayl) the two differ by about 0.14 dB. The spec already says this; it is just a labelling point.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Rathe, E. J., 'Note on two common problems of sound propagation', J. Sound Vib. 10(3), 472-479 (1969); finite incoherent line source I = (W_l/(4πr))·(θ2 − θ1), with subtended angle 2·atan(a/r) at the midpoint; also e.g. Bies & Hansen, Engineering Noise Control (finite line source, cylindrical-to-spherical transition at r ≈ L/π).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

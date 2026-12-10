@@ -1,0 +1,244 @@
+{
+ "id": "bimolecular-duplex-melting-fraction",
+ "title": "Melting curve of a two-strand DNA or RNA duplex",
+ "computes": "the equilibrium fraction of strands paired in a non-self-complementary two-state duplex A + B <=> AB, with equal amounts of A and B, at each temperature. It is the smaller root of the quadratic K*(C_T/2)*(1-theta)^2 = theta, written in a cancellation-free form. Melting (theta = 1/2) happens where K = 4/C_T, so the melting temperature rises as strand concentration rises",
+ "fields": [
+  "biophysics",
+  "chemistry",
+  "thermodynamics"
+ ],
+ "plain": "How much of a DNA or RNA double strand stays zipped together as it warms. Because two separate strands must find each other, a more concentrated solution melts at a higher temperature.",
+ "target": {
+  "name": "theta",
+  "unit": "1",
+  "meaning": "fraction of strands in the duplex (0 = all single strands, 1 = all paired)"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "absolute temperature",
+   "range": [
+    280,
+    380
+   ]
+  },
+  {
+   "name": "dH",
+   "unit": "kg*m**2/(s**2*mol)",
+   "meaning": "standard enthalpy of duplex formation (negative; assumed independent of temperature)",
+   "range": [
+    -400000,
+    -150000
+   ]
+  },
+  {
+   "name": "dS",
+   "unit": "kg*m**2/(s**2*mol*K)",
+   "meaning": "standard entropy of duplex formation at the 1 mol/L standard state (negative; assumed independent of temperature)",
+   "range": [
+    -1100,
+    -400
+   ]
+  },
+  {
+   "name": "C",
+   "unit": "1",
+   "meaning": "total strand concentration C_T divided by the 1 mol/L standard state (each strand is present at C_T/2)",
+   "range": [
+    1e-07,
+    0.001
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "C*exp(dS/R - dH/(R*T))/(C*exp(dS/R - dH/(R*T)) + 1 + sqrt(2*C*exp(dS/R - dH/(R*T)) + 1))"
+ },
+ "limits": [
+  {
+   "name": "low temperature (almost fully paired): theta -> 1 - 1/sqrt(K*C_T/2)",
+   "at": {
+    "T": 280,
+    "dH": -300000,
+    "dS": -850,
+    "C": 0.0001
+   },
+   "form": "1 - sqrt(2/(C*exp(dS/R - dH/(R*T))))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "high temperature (almost fully melted): theta -> K*C_T/2",
+   "at": {
+    "T": 380,
+    "dH": -300000,
+    "dS": -850,
+    "C": 1e-06
+   },
+   "form": "C/2*exp(dS/R - dH/(R*T))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 300,
+    "dH": -300000,
+    "dS": -885.13146,
+    "C": 4e-06
+   },
+   "value": 0.5,
+   "tolerance": 0.0001,
+   "source": "Definition of the melting temperature of a non-self-complementary duplex: theta = 1/2 where K = 4/C_T, i.e. T_m = dH/(dS + R ln(C_T/4)) (Borer, Dengler, Tinoco and Uhlenbeck, J. Mol. Biol. 86, 843 (1974); Marky and Breslauer, Biopolymers 26, 1601 (1987)). dS here is chosen so that T_m = 300 K at C_T = 4 micromolar"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "melting temperature against strand concentration (non-self-complementary strands)",
+   "expression": "dH/(dS + R*log(C/4))",
+   "source": "Borer et al., J. Mol. Biol. 86, 843 (1974); Marky and Breslauer, Biopolymers 26, 1601 (1987)"
+  },
+  {
+   "name": "melting temperature for a self-complementary strand (K = 1/C_T at theta = 1/2)",
+   "expression": "dH/(dS + R*log(C))",
+   "source": "Marky and Breslauer, Biopolymers 26, 1601 (1987)"
+  },
+  {
+   "name": "van't Hoff concentration plot: 1/T_m linear in ln C_T",
+   "expression": "R/dH*log(C/4) + dS/dH",
+   "source": "Borer et al., J. Mol. Biol. 86, 843 (1974)"
+  },
+  {
+   "name": "nearest-neighbour T_m prediction (dH, dS summed from tabulated doublet parameters)",
+   "expression": "dH/(dS + R*log(C/4))",
+   "source": "SantaLucia, Proc. Natl. Acad. Sci. USA 95, 1460 (1998)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "two-state equilibrium for oligonucleotide duplexes; concentration dependence of T_m",
+   "what": "1/T_m against ln C_T gives dH and dS for the duplex",
+   "source": "Borer, Dengler, Tinoco and Uhlenbeck, J. Mol. Biol. 86, 843 (1974)"
+  },
+  {
+   "stage": "fitting melting curves with the exact bimolecular fraction",
+   "what": "how to calculate theta(T) and T_m from the quadratic equilibrium, for self-complementary and non-self-complementary strands",
+   "source": "Marky and Breslauer, Biopolymers 26, 1601 (1987)"
+  },
+  {
+   "stage": "unified nearest-neighbour thermodynamics",
+   "what": "tabulated dH and dS that are put into the same two-state T_m formula",
+   "source": "SantaLucia, Proc. Natl. Acad. Sci. USA 95, 1460 (1998)"
+  }
+ ],
+ "links": [
+  {
+   "to": "vant-hoff-equilibrium-constant",
+   "type": "uses",
+   "note": "K(T) = exp(dS/R - dH/(R*T)) with dH and dS fixed"
+  },
+  {
+   "to": "one-to-one-binding-isotherm-exact",
+   "type": "same structure",
+   "note": "both are the exact quadratic for 1:1 association with depletion of free species"
+  },
+  {
+   "to": "gas-dissociation-degree-pressure",
+   "type": "same structure",
+   "note": "degree of association from a quadratic mass-action equation, with a midpoint that depends on concentration"
+  },
+  {
+   "to": "ostwald-dilution-degree-of-dissociation",
+   "type": "same structure",
+   "note": "quadratic mass-action fraction; dilution moves the equilibrium toward the separated species"
+  }
+ ],
+ "sources": [
+  "P. N. Borer, B. Dengler, I. Tinoco Jr. and O. C. Uhlenbeck, J. Mol. Biol. 86, 843 (1974)",
+  "L. A. Marky and K. J. Breslauer, Biopolymers 26, 1601 (1987)",
+  "J. SantaLucia Jr., Proc. Natl. Acad. Sci. USA 95, 1460 (1998)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "bimolecular-duplex-melting-fraction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: low temperature (almost fully paired): theta -> 1 - 1/sqrt(K*C_T/2)",
+     "passed": true,
+     "note": "form vs exact 2.72e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: high temperature (almost fully melted): theta -> K*C_T/2",
+     "passed": true,
+     "note": "form vs exact 6.89e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Definition of the melting temperature of a non-self-complementary duplex: theta = 1/2 where K = 4/C_T, i.e. T_m = dH/(dS + R ln(C_T/4)) (Borer, Dengler, Tinoco and Uhlenbeck, J. Mol. Biol. 86, 843 (1974); Marky and Breslauer, Biopolymers 26, 1601 (1987)). dS here is chosen so that T_m = 300 K at C_T = 4 micromolar)",
+     "passed": true,
+     "note": "exact 0.499999878 vs published 0.5 (2.4e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "L. A. Marky and K. J. Breslauer, Biopolymers 26, 1601 (1987); P. N. Borer, B. Dengler, I. Tinoco Jr. and O. C. Uhlenbeck, J. Mol. Biol. 86, 843 (1974)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The published value (theta = 1/2 at T = 300 K) was built from the published melting-temperature relation T_m = dH/(dS + R ln(C_T/4)): dS was solved so that T_m = 300 K at C_T = 4 micromolar. That relation comes from Borer 1974 and Marky-Breslauer 1987, so it does check the factor of 4 independently. Still, it is a value constructed from a formula, not a measured or tabulated one. A stronger anchor would be a worked example taken from a table, such as a SantaLucia 1998 nearest-neighbour T_m with its quoted dH, dS and C_T. I checked the arithmetic: dS = -1000 + R ln(1e6) = -885.1315 J/(mol K), which matches the spec.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'computes' field calls theta the 'fraction of strands paired'. With equal amounts of A and B, theta = [AB]/(C_T/2), which is the same as the fraction of strands in the duplex, so the wording is fine. The equal-amounts assumption (C_A = C_B = C_T/2) could be stated more prominently, because the factor of 4 in T_m depends on it. With unequal amounts the factor becomes C_A - C_B/2.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Two-state bimolecular equilibrium A + B <=> AB with [A]0 = [B]0 = C_T/2. Setting a = K*C_T/2 gives a(1-theta)^2 = theta, whose physical root is theta = [(2a+1) - sqrt(4a+1)]/(2a) = 2a/(2a+1+sqrt(4a+1)) = K C/(K C + 1 + sqrt(2 K C + 1)). This is identical to the spec. At theta = 1/2, K = 4/C_T, so T_m = dH/(dS + R ln(C_T/4)). For a self-complementary strand T_m = dH/(dS + R ln C_T), and 1/T_m = (R/dH) ln(C_T/4) + dS/dH (Borer et al. 1974; Marky & Breslauer 1987; SantaLucia 1998). The limits are correct: theta -> 1 - 1/sqrt(a) for large a, and theta -> a for small a, and each tests a different law. At the stated points a is about 1.9e7 and 3.5e-10, so the next-order corrections fall below the 1e-6 tolerance. All three citations are real: Borer, Dengler, Tinoco & Uhlenbeck, J. Mol. Biol. 86, 843 (1974); Marky & Breslauer, Biopolymers 26, 1601 (1987); SantaLucia, PNAS 95, 1460 (1998).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

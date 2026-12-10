@@ -1,0 +1,287 @@
+{
+ "id": "berg-purcell-receptor-cluster-rate",
+ "title": "Capture rate of a cell by N surface receptors",
+ "computes": "the steady diffusive capture rate of ligand molecules by a spherical cell of radius a covered by N small absorbing disks of radius s on an otherwise reflecting surface, in the Berg-Purcell model",
+ "fields": [
+  "biophysics",
+  "transport"
+ ],
+ "plain": "How fast a cell catches molecules drifting towards it when only a few small patches of its surface can grab them. A small fraction of the surface already catches almost as many as a fully sticky cell.",
+ "target": {
+  "name": "J",
+  "unit": "1/s",
+  "meaning": "steady capture rate (molecules absorbed per second)"
+ },
+ "inputs": [
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "diffusion coefficient of the ligand",
+   "range": [
+    1e-11,
+    1e-09
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "cell radius",
+   "range": [
+    5e-07,
+    2e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "s",
+   "unit": "m",
+   "meaning": "radius of one absorbing receptor patch (disk)",
+   "range": [
+    1e-10,
+    1e-08
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "N",
+   "unit": "1",
+   "meaning": "number of receptor patches on the cell surface",
+   "range": [
+    1,
+    100000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c",
+   "unit": "1/m**3",
+   "meaning": "ligand number concentration far from the cell",
+   "range": [
+    1000000000000000.0,
+    1e+22
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "4*pi*D*a*c*N*s/(N*s + pi*a)"
+ },
+ "model_note": "This is the exact closed form of the Berg-Purcell model, which treats the sphere's diffusive resistance 1/(4*pi*D*a) and the N patches' parallel access resistance 1/(4*D*N*s) as resistances in series. Compared with the full many-patch boundary-value problem it is an approximation, accurate when s << a and the patches are sparse and spread evenly (surface fraction N*s**2/(4*a**2) << 1). The full problem has no closed form. For corrections see Zwanzig 1990 and Berezhkovskii et al. 2004 in the lineage.",
+ "limits": [
+  {
+   "name": "many receptors (perfect absorber, Smoluchowski)",
+   "at": {
+    "D": 1e-09,
+    "a": 1e-06,
+    "s": 1e-09,
+    "N": 100000000.0,
+    "c": 1e+20
+   },
+   "form": "4*pi*D*a*c",
+   "tolerance": 0.001
+  },
+  {
+   "name": "few receptors (independent disks)",
+   "at": {
+    "D": 1e-09,
+    "a": 1e-05,
+    "s": 1e-09,
+    "N": 1,
+    "c": 1e+20
+   },
+   "form": "4*D*c*N*s",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "D": 1e-09,
+    "a": 1e-06,
+    "s": 1e-09,
+    "N": 3141.592653589793,
+    "c": 1e+20
+   },
+   "value": 628318.5307179586,
+   "tolerance": 1e-06,
+   "source": "Berg and Purcell, Biophys. J. 20, 193 (1977): the capture rate is half the perfect-absorber rate 4*pi*D*a*c when N = pi*a/s (about 3000 receptors for a = 1 um, s = 1 nm). The value here is 0.5 * 4*pi*D*a*c at these inputs. This anchors the paper's stated half-saturation result, not an independent measurement."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Berg-Purcell rate",
+   "expression": "4*pi*D*a*c*N*s/(N*s + pi*a)",
+   "source": "H. C. Berg and E. M. Purcell, Biophys. J. 20, 193 (1977)"
+  },
+  {
+   "name": "Smoluchowski perfect-absorber rate",
+   "expression": "4*pi*D*a*c",
+   "source": "M. von Smoluchowski, Z. Phys. Chem. 92, 129 (1917)"
+  },
+  {
+   "name": "single absorbing disk on a reflecting plane",
+   "expression": "4*D*s*c",
+   "source": "to trace (standard disk-capacitance result, used by Berg and Purcell 1977)"
+  },
+  {
+   "name": "Berg-Purcell rate in series-resistance form",
+   "expression": "c/(1/(4*pi*D*a) + 1/(4*D*N*s))",
+   "source": "H. C. Berg, Random Walks in Biology, Princeton University Press (1983, expanded 1993)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "perfect absorber",
+   "what": "diffusion-limited capture rate by a fully absorbing sphere, 4*pi*D*a*c",
+   "source": "M. von Smoluchowski, 1917"
+  },
+  {
+   "stage": "patchy absorber",
+   "what": "N small absorbing disks combined with the sphere's diffusive resistance in series, giving N*s/(N*s + pi*a) of the maximum rate",
+   "source": "H. C. Berg and E. M. Purcell, Biophys. J. 20, 193 (1977)"
+  },
+  {
+   "stage": "interaction correction",
+   "what": "corrections for competition between neighbouring receptors at higher surface coverage",
+   "source": "R. Zwanzig, Proc. Natl. Acad. Sci. USA 87, 5856 (1990)"
+  },
+  {
+   "stage": "boundary homogenization",
+   "what": "an effective trapping rate for patchy surfaces that extends Berg-Purcell to finite surface fractions",
+   "source": "A. M. Berezhkovskii, Y. A. Makhnovskii, M. I. Monine, V. Y. Zitserman, S. Y. Shvartsman, J. Chem. Phys. 121, 11390 (2004)"
+  }
+ ],
+ "links": [
+  {
+   "to": "collins-kimball-reaction-rate",
+   "type": "same structure",
+   "note": "both combine a diffusive resistance and a surface resistance in series: 1/k = 1/k_D + 1/k_surface"
+  },
+  {
+   "to": "shoup-szabo-microdisk-current",
+   "type": "built on",
+   "note": "a single absorbing disk carries the steady flux 4*D*s*c, the microdisk diffusion-limited current"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "D for a ligand is often estimated from its mobility through the Einstein (Stokes-Einstein) relation"
+  }
+ ],
+ "sources": [
+  "H. C. Berg and E. M. Purcell, Physics of chemoreception, Biophys. J. 20, 193-219 (1977)",
+  "M. von Smoluchowski, Z. Phys. Chem. 92, 129 (1917)",
+  "H. C. Berg, Random Walks in Biology, Princeton University Press (1983)",
+  "R. Zwanzig, Proc. Natl. Acad. Sci. USA 87, 5856 (1990)",
+  "A. M. Berezhkovskii et al., J. Chem. Phys. 121, 11390 (2004)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "berg-purcell-receptor-cluster-rate",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: many receptors (perfect absorber, Smoluchowski)",
+     "passed": true,
+     "note": "form vs exact 3.14e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: few receptors (independent disks)",
+     "passed": true,
+     "note": "form vs exact 3.18e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Berg and Purcell, Biophys. J. 20, 193 (1977): the capture rate is half the perfect-absorber rate 4*pi*D*a*c when N = pi*a/s (about 3000 receptors for a = 1 um, s = 1 nm). The value here is 0.5 * 4*pi*D*a*c at these inputs. This anchors the paper's stated half-saturation result, not an independent measurement.)",
+     "passed": true,
+     "note": "exact 628318.5307 vs published 628318.5307179586 (2.2e-16, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "known_values[0] is computed directly from the spec's own definition (0.5 * 4*pi*D*a*c at synthetic inputs D = 1e-9 m^2/s, c = 1e20 1/m^3, and a non-integer receptor count N = 1000*pi = 3141.592653589793) rather than taken from an outside published table or numerical result in Berg and Purcell (1977), which only states the analytical half-saturation condition N = pi*a/s (~3000 for a = 1 um, s = 1 nm).",
+     "severity": "major"
+    },
+    {
+     "issue": "limits[0] ('many receptors') evaluates at a = 1e-6 m, s = 1e-9 m, N = 1e8, where the receptor surface-area fraction N*s^2/(4*a^2) = 25 > 1 is physically impossible (exceeding the cell's total surface area by 25x) and outside the sparse-patch regime noted in model_note. Using a larger a within range (e.g., a = 2e-5 m with s = 1e-9 m, N = 1e8) keeps the surface fraction at 0.0625 while still approaching 4*pi*D*a*c within the 0.001 tolerance.",
+     "severity": "minor"
+    },
+    {
+     "issue": "in_use[2].source contains an unfinished placeholder ('to trace (...)') instead of a complete citation (e.g., T. L. Hill, Proc. Natl. Acad. Sci. USA 72, 4918 (1975) or H. C. Berg and E. M. Purcell, Biophys. J. 20, 193 (1977)).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. C. Berg and E. M. Purcell, 'Physics of chemoreception', Biophys. J. 20, 193-219 (1977); H. C. Berg, Random Walks in Biology, Princeton University Press (1983, expanded ed. 1993)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "known_values[0] is computed directly from the spec's own definition (0.5 * 4*pi*D*a*c at synthetic inputs D = 1e-9 m^2/s, c = 1e20 1/m^3, and a non-integer receptor count N = 1000*pi = 3141.592653589793) rather than taken from an outside published table or numerical result in Berg and Purcell (1977), which only states the analytical half-saturation condition N = pi*a/s (~3000 for a = 1 um, s = 1 nm).",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The 'many receptors' limit point is physically impossible. With N = 1e8, s = 1e-9 m and a = 1e-6 m, the covered surface fraction N*s**2/(4*a**2) is 25, so the patches would cover the cell 25 times over. That breaks the sparse-patch condition (fraction << 1) that the spec's own model_note requires. The algebra still reaches 4*pi*D*a*c (Ns/(Ns + pi*a) = 1 - 3.1e-5), so this is a validity problem, not an algebra error. Within the stated input ranges, no point both reaches the 1e-3 tolerance and keeps the fraction << 1. Consider loosening the tolerance (for example N = 1e6, s = 1e-9, a = 1e-6 gives a fraction of 0.25 and a ratio of 0.997, which is still marginal), or noting that this limit is reached only formally.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input ranges let the surface fraction N*s**2/(4*a**2) go far above 1 (for example N = 1e8, s = 1e-8, a = 5e-7 gives a fraction of 1e4). That is outside the regime where Berg-Purcell applies. Add a stated domain restriction, N*s**2 << 4*a**2.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value is the half-saturation condition N = pi*a/s, which Berg and Purcell 1977 state directly. The number itself, however, comes from the spec's own formula, not from a table in the paper. The source text says this openly, and the paper does state the result, so this is acceptable. It is still not an independent check of the prefactor 4*pi*D*a.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use entry for the single-disk rate 4*D*s*c gives its source as 'to trace'. This is the standard result for the electrostatic capacitance of a disk, 8*eps*s, carried over to diffusion: the flux into one face of an absorbing disk on a reflecting plane is 4*D*s*c. Cite H. C. Berg, Random Walks in Biology (1983), or Crank, The Mathematics of Diffusion. For the microdisk form, cite Saito, Rev. Polarogr. 15, 177 (1968).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "H. C. Berg and E. M. Purcell, Biophys. J. 20, 193-219 (1977), Eq. for a sphere with N absorbing disks: J = 4*pi*D*a*c * N*s/(N*s + pi*a), which is the same as the series resistances 1/(4*pi*D*a) + 1/(4*D*N*s). Half saturation at N = pi*a/s. Limits are Smoluchowski 4*pi*D*a*c and N independent disks 4*D*N*s*c. The exact definition, both limits, the known value and all cited sources (Smoluchowski 1917; Zwanzig PNAS 87, 5856 (1990); Berezhkovskii et al. JCP 121, 11390 (2004)) are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

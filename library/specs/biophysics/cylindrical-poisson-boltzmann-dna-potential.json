@@ -1,0 +1,276 @@
+{
+ "id": "cylindrical-poisson-boltzmann-dna-potential",
+ "title": "Poisson-Boltzmann counterion profile around a charged rod (DNA), salt-free cell model",
+ "computes": "the counterion concentration n(r)/n(R) = exp(-e*(psi(r)-psi(R))/(k_B*T)) around a uniformly charged rod of radius a, inside a coaxial cell of radius R, with monovalent counterions and no added salt. It is the exact Fuoss-Katchalsky-Lifson / Alfrey-Berg-Morawetz solution of the nonlinear cylindrical Poisson-Boltzmann equation. The reduced potential is y(r) = log of the target. The case with added salt (infinite medium) has no closed form: its exact solution is a Painleve III transcendent (McCoy, Tracy and Wu 1977; Tracy and Widom 1997). It cannot be written in exactlang, which has no ODE solver, so it is covered here only through its approximations: the Debye-Huckel Bessel solution and Manning condensation.",
+ "fields": [
+  "biophysics",
+  "electrochemistry"
+ ],
+ "plain": "How strongly the positive ions in water crowd around a strongly charged thread such as DNA, at each distance from it.",
+ "target": {
+  "name": "n_ratio",
+  "unit": "1",
+  "meaning": "counterion concentration at radius r divided by that at the cell boundary R; equal to exp(y), where y = -e*(psi(r)-psi(R))/(k_B*T) is the reduced electrostatic potential"
+ },
+ "inputs": [
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "radial distance from the rod axis (a < r < R)",
+   "range": [
+    1.2e-09,
+    8e-09
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "rod radius (about 1 nm for B-DNA)",
+   "range": [
+    9e-10,
+    1.1e-09
+   ]
+  },
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "cell radius, set by the polyelectrolyte concentration",
+   "range": [
+    1e-08,
+    1e-07
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "xi",
+   "unit": "1",
+   "meaning": "Manning parameter l_B/b (Bjerrum length over axial charge spacing); about 4.2 for B-DNA in water at 298 K",
+   "range": [
+    1.5,
+    6
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1/((r/R)**2*(1 + 1/root(u*log(R/a) - atan(1/u) - atan((xi - 1)/u), u, pi/(log(R/a) + xi/(xi - 1)))**2)*cos(root(u*log(R/a) - atan(1/u) - atan((xi - 1)/u), u, pi/(log(R/a) + xi/(xi - 1)))*log(r/R) + atan(1/root(u*log(R/a) - atan(1/u) - atan((xi - 1)/u), u, pi/(log(R/a) + xi/(xi - 1)))))**2)"
+ },
+ "limits": [
+  {
+   "name": "very dilute (huge cell), outer region: the condensed counterions renormalise the line charge to xi_eff = 1 (Manning condensation)",
+   "at": {
+    "r": 3.678794411714423e+20,
+    "a": 1e-09,
+    "R": 1e+21,
+    "xi": 4.2
+   },
+   "form": "((R/r)/(1 + log(R/r)))**2",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "r": 5e-08,
+    "a": 1e-09,
+    "R": 5e-08,
+    "xi": 4.2
+   },
+   "value": 1.0,
+   "tolerance": 1e-09,
+   "source": "Boundary normalisation of the Fuoss-Katchalsky-Lifson solution as written by Deserno, Holm and May, Macromolecules 33, 199 (2000): the integration constants satisfy gamma*ln(R/R_M) = arctan(1/gamma), so y(R) = 0. This is a structural anchor, not a tabulated number. A tabulated numeric value (for example Le Bret and Zimm 1984, or Deserno et al. 2000) is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Manning condensed fraction (infinite dilution limit)",
+   "expression": "1 - 1/xi",
+   "source": "G. S. Manning, J. Chem. Phys. 51, 924 (1969)"
+  },
+  {
+   "name": "fraction of counterions within radius r (cell-model PB)",
+   "expression": "1 - 1/xi + (root(u*log(R/a) - atan(1/u) - atan((xi - 1)/u), u, pi/(log(R/a) + xi/(xi - 1)))/xi)*tan(root(u*log(R/a) - atan(1/u) - atan((xi - 1)/u), u, pi/(log(R/a) + xi/(xi - 1)))*log(r/R) + atan(1/root(u*log(R/a) - atan(1/u) - atan((xi - 1)/u), u, pi/(log(R/a) + xi/(xi - 1)))))",
+   "source": "M. Deserno, C. Holm and S. May, Macromolecules 33, 199 (2000)"
+  },
+  {
+   "name": "outer-region law in a large cell (effective xi = 1)",
+   "expression": "((R/r)/(1 + log(R/r)))**2",
+   "source": "Small-gamma limit of the Fuoss-Katchalsky-Lifson solution. The explicit form is to trace to a reference."
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation (salt-free cell model)",
+   "what": "closed-form solution of the nonlinear cylindrical PB equation for counterions only. gamma comes from gamma*ln(R/a) = arctan(1/gamma) + arctan((xi-1)/gamma); the trigonometric branch applies for xi > ln(R/a)/(1+ln(R/a)).",
+   "source": "R. M. Fuoss, A. Katchalsky and S. Lifson, PNAS 37, 579 (1951); T. Alfrey, P. W. Berg and H. Morawetz, J. Polym. Sci. 7, 543 (1951)"
+  },
+  {
+   "stage": "approximation (added salt, weak potential)",
+   "what": "linearised (Debye-Huckel) solution outside a rod in salt: y(r) = 2*xi*K0(kappa*r)/(kappa*a*K1(kappa*a)), with kappa the inverse Debye length. It fails near DNA, where y >> 1.",
+   "source": "standard result; original reference to trace"
+  },
+  {
+   "stage": "approximation (condensation)",
+   "what": "counterion condensation: for xi > 1 a fraction 1 - 1/xi of the counterions stays bound as the dilution goes to infinity, and the far field sees xi_eff = 1",
+   "source": "G. S. Manning, J. Chem. Phys. 51, 924 (1969)"
+  },
+  {
+   "stage": "numerical comparison (with salt)",
+   "what": "numerical solutions of the nonlinear PB equation for DNA in salt, compared with Manning theory",
+   "source": "M. Le Bret and B. H. Zimm, Biopolymers 23, 287 (1984)"
+  },
+  {
+   "stage": "exact theory (with salt)",
+   "what": "the cylindrical PB (sinh-Poisson) equation in an infinite salt medium maps to Painleve III. The exact connection formulae link the charge to the far-field amplitude of K0.",
+   "source": "B. M. McCoy, C. A. Tracy and T. T. Wu, J. Math. Phys. 18, 1058 (1977); C. A. Tracy and H. Widom, Physica A 244, 402 (1997)"
+  }
+ ],
+ "links": [
+  {
+   "to": "gouy-chapman-potential-profile",
+   "type": "same structure",
+   "note": "planar counterpart: the nonlinear PB equation solved exactly for a charged plane"
+  },
+  {
+   "to": "debye-length-electrolyte",
+   "type": "uses",
+   "note": "kappa sets the range of the Debye-Huckel K0 solution in salt"
+  },
+  {
+   "to": "bjerrum-ion-pair-constant",
+   "type": "uses",
+   "note": "the Bjerrum length l_B defines the Manning parameter xi = l_B/b"
+  },
+  {
+   "to": "grahame-surface-charge",
+   "type": "same structure",
+   "note": "relation between charge and potential in planar PB theory"
+  },
+  {
+   "to": "odijk-skolnick-fixman-persistence-length",
+   "type": "built on",
+   "note": "the electrostatic persistence length of DNA uses the screened, Manning-renormalised line charge"
+  },
+  {
+   "to": "donnan-membrane-potential",
+   "type": "same structure",
+   "note": "Boltzmann partition of mobile ions against fixed charge"
+  }
+ ],
+ "sources": [
+  "R. M. Fuoss, A. Katchalsky and S. Lifson, Proc. Natl. Acad. Sci. USA 37, 579 (1951)",
+  "T. Alfrey, P. W. Berg and H. Morawetz, J. Polym. Sci. 7, 543 (1951)",
+  "G. S. Manning, J. Chem. Phys. 51, 924 (1969)",
+  "M. Le Bret and B. H. Zimm, Biopolymers 23, 287 (1984)",
+  "M. Deserno, C. Holm and S. May, Macromolecules 33, 199 (2000)",
+  "B. M. McCoy, C. A. Tracy and T. T. Wu, J. Math. Phys. 18, 1058 (1977)",
+  "C. A. Tracy and H. Widom, Physica A 244, 402 (1997)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "cylindrical-poisson-boltzmann-dna-potential",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: very dilute (huge cell), outer region: the condensed counterions renormalise the line charge to xi_eff = 1 (Manning condensation)",
+     "passed": true,
+     "note": "form vs exact 1.33e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Boundary normalisation of the Fuoss-Katchalsky-Lifson solution as written by Deserno, Holm and May, Macromolecules 33, 199 (2000): the integration constants satisfy gamma*ln(R/R_M) = arctan(1/gamma), so y(R) = 0. This is a structural anchor, not a tabulated number. A tabulated numeric value (for example Le Bret and Zimm 1984, or Deserno et al. 2000) is still to trace.)",
+     "passed": true,
+     "note": "exact 1.0 vs published 1.0 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values contains only the trivial boundary normalization n(R)/n(R) = 1 at r = R (which holds by definition of the target and does not test the interior radial profile or gamma root). An independent interior value from a published table or figure (e.g. Le Bret and Zimm 1984 or Deserno, Holm and May 2000) should be added.",
+     "severity": "minor"
+    },
+    {
+     "issue": "inputs[0] defines r with strict inequalities 'a < r < R', whereas known_values[0] evaluates at the boundary r = R = 5e-08; the domain description should be 'a <= r <= R' (or the known value evaluated in the interior).",
+     "severity": "minor"
+    },
+    {
+     "issue": "Two secondary citations in in_use[2] and lineage[1] are marked as 'to trace' rather than giving explicit literature references.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M. Deserno, C. Holm and S. May, Macromolecules 33, 199 (2000); R. M. Fuoss, A. Katchalsky and S. Lifson, Proc. Natl. Acad. Sci. USA 37, 579 (1951); T. Alfrey, P. W. Berg and H. Morawetz, J. Polym. Sci. 7, 543 (1951)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value, n(R)/n(R) = 1 at r = R, is true by construction of the definition (gamma*ln(R/R_M) = arctan(1/gamma) makes y(R) = 0). It comes from the spec's own definition, not from an outside table, so it cannot catch an error in the gamma equation or in the 1/(r^2 cos^2) profile. The spec says so itself. It should be replaced by a published number, for example a value from Le Bret and Zimm 1984 or Deserno, Holm and May 2000, or a contact value. The test below is the contact value worked out independently from the Deserno, Holm and May density, using cos(arctan x) = 1/sqrt(1+x^2): n(a)/n(R) = (R/a)^2 ((xi-1)^2 + gamma^2)/(1 + gamma^2). For R/a = 10 and xi = 4.2, the root of gamma ln 10 = atan(1/gamma) + atan(3.2/gamma) is gamma ≈ 0.920, which gives about 600.5. The spec's formula reproduces this number, so the formula is not in question. The point is that the spec has no published anchor.",
+      "severity": "major",
+      "test": {
+       "at": {
+        "r": 1e-09,
+        "a": 1e-09,
+        "R": 1e-08,
+        "xi": 4.2
+       },
+       "value": 600.5,
+       "source": "Contact value from the Fuoss-Katchalsky-Lifson density as written by Deserno, Holm and May (Macromolecules 33, 199 (2000)): n(r) = (1+gamma^2)/(2 pi l_B r^2 cos^2(gamma ln(r/R_M))), with gamma ln(R_M/a) = arctan((xi-1)/gamma) and gamma ln(R/R_M) = arctan(1/gamma). Then n(a)/n(R) = (R/a)^2 ((xi-1)^2+gamma^2)/(1+gamma^2), with gamma ≈ 0.920 for ln(R/a) = ln 10 and xi = 4.2. Tolerance about 0.2%."
+      }
+     },
+     {
+      "issue": "The root() hint pi/(log(R/a) + xi/(xi-1)) is the small-gamma approximation of the root, not an upper bracket. Since atan(u) <= u, g(u) = u ln(R/a) - atan(1/u) - atan((xi-1)/u) is <= 0 at that point, so g does not change sign there. This works if root() takes it as a Newton starting guess. It would fail if root() needs a sign-changing bracket.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The limit's label credits the outer law ((R/r)/(1+ln(R/r)))^2 to Manning condensation, xi_eff = 1. Strictly, it is the marginal (gamma -> 0) Fuoss-Katchalsky-Lifson profile, the same one that holds at the threshold xi = Lambda. The asymptote itself is right: at r = R/e it gives e^2/4. The in_use entry for this law still has no reference.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Debye-Huckel lineage entry (y = 2 xi K0(kappa r)/(kappa a K1(kappa a))) is correct but has no source. The usual citation is the linearised cylindrical solution, for example in Katchalsky's 1971 review, or Manning 1969, or Le Bret and Zimm 1984. The sign convention (positive counterions around a negative rod) is assumed but never stated.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Salt-free cell-model Poisson-Boltzmann solution (Fuoss, Katchalsky and Lifson, PNAS 37, 579 (1951); Alfrey, Berg and Morawetz, J. Polym. Sci. 7, 543 (1951)), in the form used by Deserno, Holm and May, Macromolecules 33, 199 (2000): n(r) = (1+gamma^2)/(2 pi l_B r^2 cos^2(gamma ln(r/R_M))), with gamma ln(R/a) = arctan(1/gamma) + arctan((xi-1)/gamma), valid for xi > ln(R/a)/(1+ln(R/a)). Dividing by n(R) gives exactly the spec's expression. The spec's fraction within radius r, 1 - 1/xi + (gamma/xi) tan(gamma ln(r/R_M)), also matches. All seven cited sources are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,288 @@
+{
+ "id": "rayleigh-lamb-plate-waves",
+ "title": "Speed of bending waves in an elastic plate (Rayleigh-Lamb A0 mode)",
+ "computes": "the phase velocity of the fundamental antisymmetric (A0, flexural) guided wave in a free, isotropic, linear-elastic plate, as the exact root of the antisymmetric branch of the Rayleigh-Lamb frequency equation; the symmetric branch has the same structure with the ratio inverted",
+ "fields": [
+  "acoustics",
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How fast a bending ripple travels along a metal or glass sheet: slow ripples at low pitch, speeding up with frequency until they move like surface waves on a thick block.",
+ "target": {
+  "name": "c_ph",
+  "unit": "m/s",
+  "meaning": "phase velocity of the A0 (fundamental antisymmetric) Lamb mode"
+ },
+ "inputs": [
+  {
+   "name": "omega",
+   "unit": "1/s",
+   "meaning": "angular frequency",
+   "range": [
+    20000,
+    2000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "plate thickness (full thickness, 2h)",
+   "range": [
+    0.001,
+    0.005
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c_T",
+   "unit": "m/s",
+   "meaning": "bulk shear (transverse) wave speed of the plate material",
+   "range": [
+    2500,
+    3500
+   ]
+  },
+  {
+   "name": "nu",
+   "unit": "1",
+   "meaning": "Poisson's ratio (sets c_T**2/c_L**2 = (1-2*nu)/(2*(1-nu)))",
+   "range": [
+    0.15,
+    0.45
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "c_T*root((2-x**2)**2*tanh(omega*d/(2*c_T*x)*sqrt(1-(1-2*nu)/(2*(1-nu))*x**2)) - 4*sqrt(1-(1-2*nu)/(2*(1-nu))*x**2)*sqrt(1-x**2)*tanh(omega*d/(2*c_T*x)*sqrt(1-x**2)), x, sqrt(omega*d/(c_T*sqrt(6*(1-nu))))*((0.87+1.12*nu)/(1+nu))/sqrt(omega*d/(c_T*sqrt(6*(1-nu))) + ((0.87+1.12*nu)/(1+nu))**2))"
+ },
+ "limits": [
+  {
+   "name": "low frequency: thin-plate (Kirchhoff) bending wave, c proportional to sqrt(omega)",
+   "at": {
+    "omega": 10000,
+    "d": 0.001,
+    "c_T": 3000,
+    "nu": 0.3
+   },
+   "form": "sqrt(omega*c_T*d/sqrt(6*(1-nu)))",
+   "tolerance": 0.005
+  },
+  {
+   "name": "high frequency: Rayleigh surface wave on each face",
+   "at": {
+    "omega": 100000000,
+    "d": 0.01,
+    "c_T": 3000,
+    "nu": 0.25
+   },
+   "form": "c_T*root((2-x**2)**2 - 4*sqrt(1-(1-2*nu)/(2*(1-nu))*x**2)*sqrt(1-x**2), x, 0.92)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "omega": 100000000,
+    "d": 0.01,
+    "c_T": 3000,
+    "nu": 0.25
+   },
+   "value": 2758.205,
+   "tolerance": 1e-05,
+   "source": "Lord Rayleigh, Proc. London Math. Soc. 17, 4-11 (1885): for a Poisson solid (nu = 1/4), c_R/c_T = sqrt(2 - 2/sqrt(3)) = 0.9194016; the A0 velocity tends to this at large frequency-thickness (here omega*d/(2*c_T) is about 167, so tanh terms equal 1 to better than 1e-50)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Kirchhoff thin-plate bending wave",
+   "expression": "sqrt(omega)*(E*d**2/(12*rho*(1-nu**2)))**(1/4)",
+   "source": "classical plate theory (Kirchhoff, 1850); e.g. K. F. Graff, Wave Motion in Elastic Solids (Ohio State Univ. Press, 1975; Dover 1991), ch. 4"
+  },
+  {
+   "name": "Mindlin plate (shear deformation and rotary inertia)",
+   "expression": "(quartic dispersion relation in k with shear correction factor kappa_s; to trace exact form for referee syntax)",
+   "source": "R. D. Mindlin, J. Appl. Mech. 18, 31-38 (1951)"
+  },
+  {
+   "name": "S0 low-frequency plate (extensional) wave speed",
+   "expression": "c_T*sqrt(2/(1-nu))",
+   "source": "Graff 1975; J. L. Rose, Ultrasonic Waves in Solid Media (Cambridge Univ. Press, 1999)"
+  },
+  {
+   "name": "Viktorov approximation to the Rayleigh speed (used only as the root guess here)",
+   "expression": "c_T*(0.87+1.12*nu)/(1+nu)",
+   "source": "I. A. Viktorov, Rayleigh and Lamb Waves (Plenum, 1967)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "surface-wave limit",
+   "what": "Rayleigh's surface wave on a half-space, the large-thickness limit of A0 and S0",
+   "source": "Lord Rayleigh, Proc. London Math. Soc. 17, 4-11 (1885)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "frequency equation for free vibrations of an infinite isotropic plate, split into symmetric and antisymmetric families: tan(q*h)/tan(p*h) = -4*k**2*p*q/(k**2-q**2)**2 (symmetric) and its inverse (antisymmetric)",
+   "source": "Lord Rayleigh, Proc. London Math. Soc. 20, 225-234 (1889); H. Lamb, Proc. R. Soc. Lond. A 93, 114-128 (1917)"
+  },
+  {
+   "stage": "approximate plate theory",
+   "what": "thick-plate flexural theory that matches the A0 branch beyond the Kirchhoff limit",
+   "source": "R. D. Mindlin, J. Appl. Mech. 18, 31-38 (1951)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "dispersion curves and the hyperbolic form used for c < c_T, which is the form given here: (k**2+beta**2)**2*tanh(alpha*h) = 4*k**2*alpha*beta*tanh(beta*h)",
+   "source": "K. F. Graff, Wave Motion in Elastic Solids (1975), ch. 8; J. L. Rose, Ultrasonic Waves in Solid Media (1999)"
+  }
+ ],
+ "links": [
+  {
+   "to": "rayleigh-wave-velocity",
+   "type": "limit of",
+   "note": "as omega*d/c_T grows, A0 (from below) and S0 (from above) both tend to the Rayleigh speed"
+  },
+  {
+   "to": "love-wave-dispersion-layer",
+   "type": "same structure",
+   "note": "guided elastic waves in a layer; transcendental dispersion relation solved for phase velocity"
+  },
+  {
+   "to": "dielectric-slab-waveguide-modes",
+   "type": "same structure",
+   "note": "symmetric/antisymmetric modes of a slab from a tan/tanh transverse-resonance condition"
+  },
+  {
+   "to": "water-wave-dispersion",
+   "type": "same structure",
+   "note": "tanh dispersion with a thin-layer and a deep-layer limit"
+  },
+  {
+   "to": "cantilever-beam-natural-frequency",
+   "type": "uses",
+   "note": "Euler-Bernoulli/Kirchhoff bending, the low-frequency limit of A0, sets beam and plate modal frequencies"
+  },
+  {
+   "to": "stiff-string-inharmonicity",
+   "type": "same structure",
+   "note": "bending stiffness makes dispersion depend on frequency"
+  }
+ ],
+ "sources": [
+  "Lord Rayleigh, On the free vibrations of an infinite plate of homogeneous isotropic elastic matter, Proc. London Math. Soc. 20, 225-234 (1889)",
+  "H. Lamb, On waves in an elastic plate, Proc. R. Soc. Lond. A 93, 114-128 (1917)",
+  "Lord Rayleigh, On waves propagated along the plane surface of an elastic solid, Proc. London Math. Soc. 17, 4-11 (1885)",
+  "R. D. Mindlin, Influence of rotatory inertia and shear on flexural motions of isotropic, elastic plates, J. Appl. Mech. 18, 31-38 (1951)",
+  "K. F. Graff, Wave Motion in Elastic Solids (Ohio State University Press, 1975; Dover, 1991)",
+  "J. L. Rose, Ultrasonic Waves in Solid Media (Cambridge University Press, 1999)",
+  "I. A. Viktorov, Rayleigh and Lamb Waves: Physical Theory and Applications (Plenum, 1967)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rayleigh-lamb-plate-waves",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: low frequency: thin-plate (Kirchhoff) bending wave, c proportional to sqrt(omega)",
+     "passed": true,
+     "note": "form vs exact 6.06e-04 (allowed 0.005)"
+    },
+    {
+     "check": "limit: high frequency: Rayleigh surface wave on each face",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Lord Rayleigh, Proc. London Math. Soc. 17, 4-11 (1885): for a Poisson solid (nu = 1/4), c_R/c_T = sqrt(2 - 2/sqrt(3)) = 0.9194016; the A0 velocity tends to this at large frequency-thickness (here omega*d/(2*c_T) is about 167, so tanh terms equal 1 to better than 1e-50))",
+     "passed": true,
+     "note": "exact 2758.20506 vs published 2758.205 (2.2e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The 'Mindlin plate (shear deformation and rotary inertia)' entry in in_use contains an unfinished draft placeholder ('(quartic dispersion relation in k with shear correction factor kappa_s; to trace exact form for referee syntax)') instead of an expression.",
+     "severity": "minor"
+    },
+    {
+     "issue": "known_values only includes a single point at the high-frequency Rayleigh limit (identical to the second limit's evaluation point), so no published dispersive A0 value at intermediate frequency-thickness is tested.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "K. F. Graff, Wave Motion in Elastic Solids (Ohio State Univ. Press, 1975; Dover, 1991), ch. 8; J. L. Rose, Ultrasonic Waves in Solid Media (Cambridge Univ. Press, 1999); I. A. Viktorov, Rayleigh and Lamb Waves (Plenum, 1967); H. Lamb, Proc. R. Soc. Lond. A 93, 114-128 (1917)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The published value and the high-frequency limit sit at the same point (omega*d/(2*c_T) about 167). There the tanh terms equal 1, so both only check Rayleigh's half-space equation for nu = 1/4. No published value tests the finite-thickness A0 dispersion in between (omega*d/c_T of about 0.5 to 5), which is where the tanh structure and the half-thickness argument actually matter. The low-frequency Kirchhoff limit catches the factor of 2 in h, but nothing checks the transition region. Adding a tabulated A0 value would close this gap. Good sources are Viktorov (1967), Graff (1975, ch. 8) or Rose (1999), for example A0 at f*d = 1 MHz*mm for steel or aluminium.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The 'computes' text says the symmetric branch has 'the same structure with the ratio inverted'. That holds in the trigonometric form. In the hyperbolic (tanh) form used here, it only holds for c < c_T. The S0 mode starts at c_T*sqrt(2/(1-nu)), which is above c_T, so there sqrt(1-x**2) is imaginary and the tanh form does not apply directly. This is a wording issue only, because the spec computes A0 alone, and A0 always stays below c_R < c_T.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Citation detail. In Graff, Wave Motion in Elastic Solids, thin-plate (Kirchhoff) flexural waves are in the chapter on membranes, thin plates and shells (ch. 5). Ch. 4 covers flexural waves in beams. The in_use entry cites ch. 4.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The in_use entry for Mindlin's plate has a placeholder expression, '(quartic dispersion relation ... to trace exact form ...)', not an actual formula. Either give the Mindlin frequency equation, with shear correction factor kappa_s = pi**2/12 or the nu-dependent Rayleigh-root value, or drop the entry.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "In the nondimensional equation, x = 0 is also a root: 4*1 - 4*1*1 = 0 as the tanh terms go to 1. The Rayleigh limit form has the same trivial root. The blended Kirchhoff/Viktorov starting guess keeps the solver near the physical A0 root across the stated input box, but the spec should say which root it means: the nonzero root with 0 < x < c_R/c_T.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "Rayleigh-Lamb frequency equation for a free isotropic plate of half-thickness h = d/2. With alpha**2 = k**2 - omega**2/c_L**2 and beta**2 = k**2 - omega**2/c_T**2, the antisymmetric modes satisfy tanh(beta*h)/tanh(alpha*h) = (k**2+beta**2)**2/(4*k**2*alpha*beta). This is the inverse of the symmetric ratio 4*k**2*alpha*beta/(k**2+beta**2)**2, which gives the correct S0 low-frequency speed c_T*sqrt(2/(1-nu)). With x = c/c_T, k = omega/c and c_T**2/c_L**2 = (1-2*nu)/(2*(1-nu)), this becomes the spec's (2-x**2)**2*tanh(alpha*h) = 4*sqrt(1-kappa*x**2)*sqrt(1-x**2)*tanh(beta*h). The arguments omega*d/(2*c_T*x)*sqrt(...) are correct. The low-frequency limit c = sqrt(omega*c_T*d/sqrt(6*(1-nu))) equals sqrt(omega)*(E*d**2/(12*rho*(1-nu**2)))**(1/4) with E/rho = 2*(1+nu)*c_T**2, and at omega*d/c_T of about 3e-3 its correction is about 1e-3, inside the 0.005 tolerance. The large-thickness limit is Rayleigh's equation: for nu = 1/4, c_R/c_T = sqrt(2-2/sqrt(3)) = 0.9194016, so c_R = 2758.205 m/s at c_T = 3000 m/s. Sources: Rayleigh 1885 and 1889 (Proc. London Math. Soc. 17, 20), Lamb 1917 (Proc. R. Soc. A 93, 114), Mindlin 1951 (J. Appl. Mech. 18, 31), Graff 1975 ch. 8, Viktorov 1967, Rose 1999. All are real and correctly cited apart from the Graff chapter number noted above.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

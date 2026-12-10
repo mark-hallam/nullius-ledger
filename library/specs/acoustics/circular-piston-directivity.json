@@ -1,0 +1,269 @@
+{
+ "id": "circular-piston-directivity",
+ "title": "Far-field beam pattern of a baffled circular piston",
+ "computes": "the far-field pressure directivity of a rigid circular piston in an infinite rigid baffle, D = p(r, theta)/p(r, 0) = 2 J1(ka sin theta)/(ka sin theta), whose half-power (-3 dB) angle and first-null angle follow exactly from ka sin theta = 1.616340 and ka sin theta = j_{1,1} = 3.831706",
+ "fields": [
+  "acoustics",
+  "optics"
+ ],
+ "plain": "How the loudness of a flat round loudspeaker or sonar face falls off as you move off its axis, and the exact angles where it drops to half power and to silence.",
+ "target": {
+  "name": "D",
+  "unit": "1",
+  "meaning": "far-field pressure directivity, the ratio of the pressure amplitude at angle theta to that on axis at the same distance (negative values are side lobes of opposite phase)"
+ },
+ "inputs": [
+  {
+   "name": "ka",
+   "unit": "1",
+   "meaning": "wavenumber times piston radius, 2*pi*a/lambda",
+   "range": [
+    0.1,
+    50
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "theta",
+   "unit": "1",
+   "meaning": "angle from the piston axis, in radians",
+   "range": [
+    0.001,
+    1.5707963267948966
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*besselj(1, ka*sin(theta))/(ka*sin(theta))"
+ },
+ "limits": [
+  {
+   "name": "near the axis or small piston (ka sin theta -> 0)",
+   "at": {
+    "ka": 0.01,
+    "theta": 1.5707963267948966
+   },
+   "form": "1 - (ka*sin(theta))**2/8",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "far side lobes (ka sin theta -> oo), Hankel asymptotic form of J1",
+   "at": {
+    "ka": 200,
+    "theta": 1.5707963267948966
+   },
+   "form": "2*sqrt(2/(pi*ka*sin(theta)))*cos(ka*sin(theta) - 3*pi/4)/(ka*sin(theta))",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "ka": 1,
+    "theta": 1.5707963267948966
+   },
+   "value": 0.8801011714,
+   "tolerance": 1e-09,
+   "source": "J1(1) = 0.4400505857 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 9.1), so 2*J1(1)/1"
+  },
+  {
+   "at": {
+    "ka": 2,
+    "theta": 1.5707963267948966
+   },
+   "value": 0.5767248078,
+   "tolerance": 1e-09,
+   "source": "J1(2) = 0.5767248078 (Abramowitz and Stegun, 1964, Table 9.1), so 2*J1(2)/2"
+  },
+  {
+   "at": {
+    "ka": 5.1356223,
+    "theta": 1.5707963267948966
+   },
+   "value": -0.1323,
+   "tolerance": 0.002,
+   "source": "First side lobe of the Airy pattern: intensity 0.0175 of the central peak at x = 1.635*pi = 5.136 (Born and Wolf, Principles of Optics, section 8.5.2, table of maxima and minima); amplitude -sqrt(0.0175) = -0.1323, i.e. -17.6 dB. The position is the first zero of J2, j_{2,1} = 5.13562 (Abramowitz and Stegun, Table 9.5)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "first-null angle, exact",
+   "expression": "asin(3.8317059702/ka)",
+   "source": "J1 first zero j_{1,1} = 3.8317059702 (Abramowitz and Stegun, Table 9.5); exists only for ka > 3.8317"
+  },
+  {
+   "name": "first-null angle, the small-angle rule theta = 0.61 lambda/a",
+   "expression": "0.61*2*pi/ka",
+   "source": "Kinsler, Frey, Coppens and Sanders, Fundamentals of Acoustics, 4th ed. (2000), section 7.4 (page to trace); 0.61 = j_{1,1}/(2*pi) = 0.6098 rounded. It also drops the arcsine, so it underestimates the angle; the error grows as ka falls toward 3.83, where the exact angle is 90 degrees"
+  },
+  {
+   "name": "half-power (-3 dB) half-angle, exact",
+   "expression": "asin(1.6163399/ka)",
+   "source": "2*J1(x)/x = 1/sqrt(2) at x = 1.61634 (half-maximum point of the Airy intensity pattern; standard result, exact table source to trace); exists only for ka > 1.6163"
+  },
+  {
+   "name": "half-power half-angle, small-angle rule theta = 0.257 lambda/a",
+   "expression": "0.2572*2*pi/ka",
+   "source": "1.61634/(2*pi) = 0.2572; small-angle form (handbook citation to trace)"
+  },
+  {
+   "name": "small-angle beam pattern",
+   "expression": "2*besselj(1, ka*theta)/(ka*theta)",
+   "source": "sin(theta) ~ theta; the paraxial Airy form used in optics (Born and Wolf, section 8.5.2)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "diffraction by a circular aperture",
+   "what": "the same Fraunhofer integral gives the Airy pattern 2*J1(x)/x of light through a round opening",
+   "source": "G. B. Airy, Trans. Cambridge Phil. Soc. 5, 283 (1835)"
+  },
+  {
+   "stage": "acoustic piston in a rigid baffle",
+   "what": "the Rayleigh integral over a uniformly vibrating disk in an infinite baffle gives the far-field pattern 2*J1(ka sin theta)/(ka sin theta)",
+   "source": "Lord Rayleigh, The Theory of Sound, vol. 2, 2nd ed. (1896), section 302 (section number to trace)"
+  },
+  {
+   "stage": "textbook beam-width rules",
+   "what": "first null sin(theta) = 0.61 lambda/a, side lobe -17.6 dB, the -3 dB beam width",
+   "source": "Kinsler, Frey, Coppens and Sanders, Fundamentals of Acoustics, 4th ed., Wiley (2000), chapter 7"
+  }
+ ],
+ "links": [
+  {
+   "to": "circular-piston-on-axis-pressure",
+   "type": "same source",
+   "note": "the same baffled piston: that entry is the near-field on-axis pressure, this one is the far-field angular pattern"
+  },
+  {
+   "to": "airy-disk-encircled-energy",
+   "type": "same structure",
+   "note": "the Airy intensity is D squared with x = ka sin(theta); the first null at j_{1,1} = 3.8317 is the Airy-disk radius 1.22 lambda/(2a)"
+  },
+  {
+   "to": "n-slit-grating-intensity",
+   "type": "same structure",
+   "note": "Fraunhofer pattern of an aperture; the line-source analogue is sin(x)/x"
+  },
+  {
+   "to": "dipole-antenna-radiation-resistance",
+   "type": "same structure",
+   "note": "far-field radiation pattern of an extended source"
+  }
+ ],
+ "sources": [
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), Tables 9.1 and 9.5",
+  "M. Born and E. Wolf, Principles of Optics, Cambridge University Press, section 8.5.2",
+  "L. E. Kinsler, A. R. Frey, A. B. Coppens and J. V. Sanders, Fundamentals of Acoustics, 4th ed., Wiley (2000), chapter 7",
+  "Lord Rayleigh, The Theory of Sound, vol. 2, 2nd ed., Macmillan (1896) (section to trace)",
+  "G. B. Airy, Trans. Cambridge Phil. Soc. 5, 283 (1835)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "circular-piston-directivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: near the axis or small piston (ka sin theta -> 0)",
+     "passed": true,
+     "note": "form vs exact 5.21e-11 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: far side lobes (ka sin theta -> oo), Hankel asymptotic form of J1",
+     "passed": true,
+     "note": "form vs exact 5.35e-04 (allowed 0.01)"
+    },
+    {
+     "check": "published value (J1(1) = 0.4400505857 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 9.1), so 2*J1(1)/1)",
+     "passed": true,
+     "note": "exact 0.8801011715 vs published 0.8801011714 (1.0e-10, allowed 1e-09)"
+    },
+    {
+     "check": "published value (J1(2) = 0.5767248078 (Abramowitz and Stegun, 1964, Table 9.1), so 2*J1(2)/2)",
+     "passed": true,
+     "note": "exact 0.5767248078 vs published 0.5767248078 (7.5e-11, allowed 1e-09)"
+    },
+    {
+     "check": "published value (First side lobe of the Airy pattern: intensity 0.0175 of the central peak at x = 1.635*pi = 5.136 (Born and Wolf, Principles of Optics, section 8.5.2, table of maxima and minima); amplitude -sqrt(0.0175) = -0.1323, i.e. -17.6 dB. The position is the first zero of J2, j_{2,1} = 5.13562 (Abramowitz and Stegun, Table 9.5))",
+     "passed": true,
+     "note": "exact -0.1322794874 vs published -0.1323 (1.6e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Several source fields still contain unresolved citation placeholders ('page to trace', 'exact table source to trace', 'handbook citation to trace', 'section number to trace', 'section to trace') in in_use, lineage, and sources.",
+     "severity": "minor"
+    },
+    {
+     "issue": "target.meaning describes D as 'the ratio of the pressure amplitude at angle theta to that on axis', whereas 'amplitude' is usually non-negative; since D is signed (as the parenthetical correctly notes), wording it as the normalized far-field pressure ratio p(r, theta)/p(r, 0) (after removing the common radial phase factor) would be cleaner.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "L. E. Kinsler, A. R. Frey, A. B. Coppens, and J. V. Sanders, Fundamentals of Acoustics, 4th ed., Wiley (2000), Section 7.4; M. Born and E. Wolf, Principles of Optics, 7th ed., Cambridge University Press (1999), Section 8.5.2; Lord Rayleigh, The Theory of Sound, Vol. 2, 2nd ed., Macmillan (1896), Section 302."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The half-power point x = 1.616340 and the small-angle rule 0.257 lambda/a have no outside source yet ('to trace'). The number itself is right: the series 1 - x^2/8 + x^4/192 - x^6/9216 + x^8/737280 gives 0.70712 at x = 1.6163, which matches 1/sqrt(2). A source is Kinsler et al. 4th ed. section 7.4, whose beam-pattern discussion gives the -3 dB point near ka sin(theta) = 1.6, or any table of 2J1(x)/x. Until one is cited, this is an in-use value derived inside the spec, not one taken from a published table.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The section numbers are still marked 'to trace'. Kinsler et al. 4th ed. section 7.4 is correct: it is the baffled circular piston section, with the directivity and the first null at sin(theta) = 0.61 lambda/a. In Rayleigh vol. 2, section 302 is the usual citation for the baffled piston. Confirm which section holds the far-field directivity (2J1(x)/x) and which holds the radiation reaction on the piston.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The tolerance of 0.01 on the Hankel limit at ka = 200 is loose. There |D| is only about 1.6e-3, so an absolute tolerance of 0.01 would accept almost anything. The next asymptotic term has relative size about 3/(8x), roughly 2e-3 at x = 200, so a relative tolerance near 5e-3 would make this limit a real test.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The first-side-lobe value is correct and comes from outside tables. The extremum of 2J1(x)/x is at the first zero of J2 (j_{2,1} = 5.13562), because d/dx[J1(x)/x] = -J2(x)/x. There J1 = -0.33976, giving D = -0.13232. Born and Wolf list an intensity of 0.0175 at x = 1.635*pi, which is -17.6 dB. This is noted only as checked: no fault.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Far-field pattern of a rigid baffled circular piston: p(r, theta) is proportional to (e^{ikr}/r) * [2 J1(ka sin theta)/(ka sin theta)] (Kinsler, Frey, Coppens and Sanders, Fundamentals of Acoustics, 4th ed., section 7.4; Rayleigh, Theory of Sound, vol. 2). It is the same function as the Airy (Fraunhofer) pattern of a circular aperture (Born and Wolf, section 8.5.2). Values: first null at ka sin theta = j_{1,1} = 3.831706, so sin theta = 0.61 lambda/a; first side lobe at j_{2,1} = 5.13562 with D = -0.1323 (-17.6 dB); half power at ka sin theta = 1.61634. Checked against Abramowitz and Stegun: J1(1) = 0.4400505857 and J1(2) = 0.5767248078 (Table 9.1). The small-argument expansion 1 - x^2/8 and the large-argument Hankel form sqrt(2/(pi x)) cos(x - 3pi/4) are both standard.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

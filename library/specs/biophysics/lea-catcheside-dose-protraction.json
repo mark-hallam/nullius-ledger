@@ -1,0 +1,228 @@
+{
+ "id": "lea-catcheside-dose-protraction",
+ "title": "Lea–Catcheside dose-protraction factor",
+ "computes": "the Lea–Catcheside factor G that scales the quadratic (beta) term of linear-quadratic cell survival, S = exp(-alpha*D - G*beta*D^2), when a dose is delivered at a constant rate over a time T while sublethal damage is repaired at a first-order rate mu",
+ "fields": [
+  "biophysics",
+  "nuclear"
+ ],
+ "plain": "When radiation is given slowly instead of all at once, cells repair part of the damage while the dose is still arriving. This number says how much of the 'two hits combine' killing is left: 1 for an instant dose, and less the longer the delivery lasts.",
+ "target": {
+  "name": "G",
+  "unit": "1",
+  "meaning": "Lea–Catcheside dose-protraction factor (dimensionless; G = 1 for an instantaneous dose)"
+ },
+ "inputs": [
+  {
+   "name": "mu",
+   "unit": "1/s",
+   "meaning": "first-order repair rate of sublethal damage (mu = ln 2 / repair half-time)",
+   "range": [
+    3.85e-05,
+    0.0019
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "s",
+   "meaning": "duration of the constant-dose-rate irradiation",
+   "range": [
+    60,
+    300000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*integral(integral(exp(-mu*T*(u - v)), v, 0, u), u, 0, 1)"
+ },
+ "limits": [
+  {
+   "name": "instantaneous (acute) dose, mu*T -> 0",
+   "at": {
+    "mu": 0.0001,
+    "T": 1
+   },
+   "form": "1",
+   "tolerance": 0.001
+  },
+  {
+   "name": "long protracted delivery, mu*T >> 1",
+   "at": {
+    "mu": 0.01,
+    "T": 100000
+   },
+   "form": "2/(mu*T)",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "mu": 0.001,
+    "T": 1000
+   },
+   "value": 0.7357588823,
+   "tolerance": 1e-06,
+   "source": "published closed form for continuous irradiation, G = 2(x - 1 + e^-x)/x^2 with x = mu*T (Dale, Br. J. Radiol. 58, 515 (1985); Thames, Int. J. Radiat. Biol. 47, 319 (1985)); evaluated at x = 1, which gives 2/e"
+  },
+  {
+   "at": {
+    "mu": 0.001,
+    "T": 2000
+   },
+   "value": 0.5676676416,
+   "tolerance": 1e-06,
+   "source": "same published closed form (Dale 1985; Thames 1985), evaluated at x = 2: (1 + e^-2)/2"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "closed form for constant dose rate",
+   "expression": "2*(mu*T - 1 + exp(-mu*T))/(mu*T)**2",
+   "source": "R. G. Dale, Br. J. Radiol. 58, 515 (1985); H. D. Thames, Int. J. Radiat. Biol. 47, 319 (1985)"
+  },
+  {
+   "name": "acute (instantaneous) linear-quadratic model",
+   "expression": "1",
+   "source": "standard linear-quadratic model; to trace a specific primary reference"
+  },
+  {
+   "name": "long-exposure asymptote",
+   "expression": "2/(mu*T)",
+   "source": "follows from the closed form of Dale 1985 for mu*T >> 1"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "origin",
+   "what": "dose-time factor for two-hit chromosome aberrations made by two separate tracks, with the first lesion repaired at an exponential rate before the second arrives",
+   "source": "D. E. Lea and D. G. Catcheside, J. Genet. 44, 216 (1942); D. E. Lea, Actions of Radiations on Living Cells (Cambridge University Press, 1946)"
+  },
+  {
+   "stage": "general form",
+   "what": "G = (2/D^2) * integral over t of Ddot(t) * integral from -oo to t of exp(-mu*(t - t')) * Ddot(t') dt' dt; here specialised to a constant dose rate over [0, T] and rescaled to dimensionless times u = t/T, v = t'/T",
+   "source": "D. J. Brenner, L. R. Hlatky, P. J. Hahnfeldt, Y. Huang and R. K. Sachs, Radiat. Res. 150, 83 (1998)"
+  },
+  {
+   "stage": "radiotherapy use",
+   "what": "closed forms for continuous low-dose-rate irradiation and incomplete repair, used in biologically effective dose (BED) calculations",
+   "source": "R. G. Dale, Br. J. Radiol. 58, 515 (1985); H. D. Thames, Int. J. Radiat. Biol. 47, 319 (1985)"
+  }
+ ],
+ "links": [
+  {
+   "to": "bortfeld-bragg-peak",
+   "type": "same field",
+   "note": "radiotherapy dosimetry: Bortfeld gives where the dose lands, G gives how delivery time changes its biological effect"
+  },
+  {
+   "to": "neutron-activation-saturation",
+   "type": "same structure",
+   "note": "both come from first-order decay acting while a constant source is on, which gives terms in (1 - exp(-x))/x"
+  }
+ ],
+ "sources": [
+  "D. E. Lea and D. G. Catcheside, J. Genet. 44, 216 (1942)",
+  "D. E. Lea, Actions of Radiations on Living Cells, Cambridge University Press (1946)",
+  "R. G. Dale, Br. J. Radiol. 58, 515 (1985)",
+  "H. D. Thames, Int. J. Radiat. Biol. 47, 319 (1985)",
+  "D. J. Brenner, L. R. Hlatky, P. J. Hahnfeldt, Y. Huang and R. K. Sachs, Radiat. Res. 150, 83 (1998)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "lea-catcheside-dose-protraction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: instantaneous (acute) dose, mu*T -> 0",
+     "passed": true,
+     "note": "form vs exact 3.33e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: long protracted delivery, mu*T >> 1",
+     "passed": true,
+     "note": "form vs exact 1.00e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (published closed form for continuous irradiation, G = 2(x - 1 + e^-x)/x^2 with x = mu*T (Dale, Br. J. Radiol. 58, 515 (1985); Thames, Int. J. Radiat. Biol. 47, 319 (1985)); evaluated at x = 1, which gives 2/e)",
+     "passed": true,
+     "note": "exact 0.7357588823 vs published 0.7357588823 (5.8e-11, allowed 1e-06)"
+    },
+    {
+     "check": "published value (same published closed form (Dale 1985; Thames 1985), evaluated at x = 2: (1 + e^-2)/2)",
+     "passed": true,
+     "note": "exact 0.5676676416 vs published 0.5676676416 (3.2e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "in_use[1].source contains an unfinished placeholder note ('to trace a specific primary reference') instead of citing a standard primary reference for the acute linear-quadratic survival model (e.g., Kellerer and Rossi, Curr. Top. Radiat. Res. Q. 8, 85 (1972); Chadwick and Leenhouts, Phys. Med. Biol. 18, 78 (1973); or Barendsen, Int. J. Radiat. Oncol. Biol. Phys. 8, 1981 (1982)).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "D. E. Lea and D. G. Catcheside, J. Genet. 44, 216 (1942); R. G. Dale, Br. J. Radiol. 58, 515 (1985); H. D. Thames, Int. J. Radiat. Biol. 47, 319 (1985); D. J. Brenner et al., Radiat. Res. 150, 83 (1998)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both limit test points lie outside the spec's own input ranges: T = 1 s is below the 60 s minimum, and mu = 0.01 1/s is above the 0.0019 1/s maximum. The physics of both limits is right. At x = mu*T = 1e-4, G ≈ 1 - x/3 ≈ 0.99997. At x = 1000, G = 2(x - 1 + e^-x)/x^2 ≈ 0.001998 against 2/x = 0.002, a relative difference of about 0.1%, inside the 1% tolerance. Points inside the ranges would be cleaner. Acute limit: mu = 3.85e-5, T = 60, so x ≈ 2.3e-3 and G ≈ 0.99923, which passes at the 0.001 tolerance. Long-delivery limit: mu = 0.0019, T = 300000, so x = 570; 2/x gives a relative error of about 0.18%, which passes.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both known values come from evaluating the published Dale/Thames closed form, not from a number printed in a table. The closed form is an outside result, separate from the spec's double-integral definition, so this is acceptable. A tabulated G or a dose-rate-effect factor quoted directly from Dale 1985 or Thames 1985 would still be stronger evidence. Both numbers are correct: 2/e = 0.7357588823 and (1 + e^-2)/2 = 0.5676676416.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use entry for the acute linear-quadratic model says 'to trace a specific primary reference' as its source. A real citation is needed, for example Lea 1946 or Kellerer & Rossi, Curr. Top. Radiat. Res. Q. 8, 85 (1972).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "I checked the definition directly. Over 0 < v < u < 1, the inner integral of exp(-x(u - v)) dv is (1 - e^{-xu})/x. Integrating that over u from 0 to 1 gives (x - 1 + e^{-x})/x^2, so G = 2(x - 1 + e^{-x})/x^2 with x = mu*T. This is the standard Lea–Catcheside factor for a constant dose rate. It matches the general form G = (2/D^2) ∫ Ddot(t) ∫_{-inf}^{t} e^{-mu(t - t')} Ddot(t') dt' dt given by Brenner et al., Radiat. Res. 150, 83–91 (1998), and the continuous-irradiation results of Dale, Br. J. Radiol. 58, 515–528 (1985) and Thames, Int. J. Radiat. Biol. 47, 319–339 (1985). The origin paper, Lea & Catcheside, J. Genet. 44, 216–245 (1942), is correctly cited. The input range for mu matches repair half-times of 6 minutes to 5 hours.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

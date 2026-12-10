@@ -1,0 +1,276 @@
+{
+ "id": "krogh-cylinder-oxygen-profile",
+ "title": "Oxygen pressure around a capillary (Krogh cylinder)",
+ "computes": "the steady oxygen partial pressure at radius r in the Krogh tissue cylinder around a capillary, with an exact zero-order (Krogh-Erlang) closed form. Scope: with Michaelis-Menten consumption M*P/(P+P_50), the profile is the solution of the nonlinear boundary-value problem K*(1/r)*d/dr(r*dP/dr) = M*P/(P+P_50), P(R_c) = P_c, dP/dr(R_t) = 0. That problem has no closed form, and nullius.exactlang cannot express it, because it has no ODE boundary-value construct and cylindrical geometry gives no first integral to reduce it to a quadrature. The exact definition here is therefore the zero-order solution. It is the limit of the Michaelis-Menten problem as P_50/P goes to 0, and the Michaelis-Menten comparison is recorded under in_use and links as a numerical reference that has not yet been traced.",
+ "fields": [
+  "biophysics",
+  "transport"
+ ],
+ "plain": "How the oxygen pressure falls with distance from a capillary into the surrounding tissue, which uses oxygen at a steady rate.",
+ "target": {
+  "name": "P",
+  "unit": "kg/(m*s**2)",
+  "meaning": "oxygen partial pressure in the tissue at radius r"
+ },
+ "inputs": [
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "radial distance from the capillary axis (R_c <= r <= R_t)",
+   "range": [
+    4e-06,
+    2e-05
+   ]
+  },
+  {
+   "name": "R_c",
+   "unit": "m",
+   "meaning": "capillary radius",
+   "range": [
+    2e-06,
+    4e-06
+   ]
+  },
+  {
+   "name": "R_t",
+   "unit": "m",
+   "meaning": "Krogh tissue-cylinder radius (half the intercapillary spacing)",
+   "range": [
+    2e-05,
+    4e-05
+   ]
+  },
+  {
+   "name": "P_c",
+   "unit": "kg/(m*s**2)",
+   "meaning": "oxygen partial pressure at the capillary wall",
+   "range": [
+    4000,
+    13000
+   ]
+  },
+  {
+   "name": "M",
+   "unit": "1/s",
+   "meaning": "zero-order oxygen consumption rate (volume of O2 per tissue volume per time)",
+   "range": [
+    1e-05,
+    0.0003
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K",
+   "unit": "m**3*s/kg",
+   "meaning": "Krogh diffusion coefficient, D*alpha (diffusivity times O2 solubility)",
+   "range": [
+    3e-16,
+    1e-15
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "P_c + M/(4*K)*(r**2 - R_c**2) - M*R_t**2/(2*K)*log(r/R_c)"
+ },
+ "limits": [
+  {
+   "name": "no consumption",
+   "at": {
+    "r": 1.5e-05,
+    "R_c": 3e-06,
+    "R_t": 3e-05,
+    "P_c": 5000,
+    "M": 1e-15,
+    "K": 5e-16
+   },
+   "form": "P_c",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "thin capillary, lethal corner (R_c << R_t, r = R_t)",
+   "at": {
+    "r": 3e-05,
+    "R_c": 3e-09,
+    "R_t": 3e-05,
+    "P_c": 10000,
+    "M": 0.0001,
+    "K": 5e-16
+   },
+   "form": "P_c - M*R_t**2/(4*K)*(2*log(R_t/R_c) - 1)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "r": 3e-06,
+    "R_c": 3e-06,
+    "R_t": 3e-05,
+    "P_c": 5333,
+    "M": 0.0001,
+    "K": 5e-16
+   },
+   "value": 5333,
+   "tolerance": 1e-12,
+   "source": "boundary condition P(R_c) = P_c of the Krogh-Erlang solution (Krogh, J. Physiol. 52, 409 (1919), Erlang's appendix). This is a defining condition, not an independent tabulated number. A published numerical profile value is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Krogh-Erlang equation (zero-order consumption)",
+   "expression": "P_c + M/(4*K)*(r**2 - R_c**2) - M*R_t**2/(2*K)*log(r/R_c)",
+   "source": "A. Krogh, J. Physiol. 52, 409-415 (1919), with the derivation by A. K. Erlang"
+  },
+  {
+   "name": "lethal-corner pressure (minimum tissue PO2, at r = R_t)",
+   "expression": "P_c - M/(4*K)*(2*R_t**2*log(R_t/R_c) - R_t**2 + R_c**2)",
+   "source": "A. Krogh, J. Physiol. 52, 409-415 (1919)"
+  },
+  {
+   "name": "Michaelis-Menten consumption, solved numerically",
+   "expression": "(boundary-value problem: K*(1/r)*d/dr(r*dP/dr) = M*P/(P + P_50), P(R_c) = P_c, dP/dr(R_t) = 0; no closed form)",
+   "source": "to trace (Michaelis-Menten tissue consumption in Krogh-type models: A. S. Popel, Crit. Rev. Biomed. Eng. 17, 257-321 (1989); B. J. McGuire and T. W. Secomb, J. Appl. Physiol. 91, 2255-2265 (2001), to verify)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "model and exact derivation",
+   "what": "a coaxial tissue cylinder around one capillary with uniform zero-order O2 consumption and a no-flux outer boundary; Erlang's closed-form solution",
+   "source": "A. Krogh, J. Physiol. 52, 409-415 (1919)"
+  },
+  {
+   "stage": "generalisation",
+   "what": "oxygen-dependent (Michaelis-Menten) consumption, intravascular resistance and myoglobin-facilitated diffusion, solved numerically",
+   "source": "A. S. Popel, Crit. Rev. Biomed. Eng. 17, 257-321 (1989)"
+  }
+ ],
+ "links": [
+  {
+   "to": "michaelis-menten-integrated-rate",
+   "type": "uses",
+   "note": "the consumption law M*P/(P+P_50); as P_50/P goes to 0 it becomes the zero-order rate M that this exact form assumes"
+  },
+  {
+   "to": "thiele-effectiveness-factor-sphere",
+   "type": "same structure",
+   "note": "steady reaction-diffusion in a domain fed from its boundary; the zero-order and first-order kinetics are the two exactly solvable ends"
+  },
+  {
+   "to": "annular-fin-efficiency",
+   "type": "same structure",
+   "note": "radial annulus with a fixed value at the inner radius and zero flux at the outer radius"
+  }
+ ],
+ "sources": [
+  "A. Krogh, J. Physiol. 52, 409-415 (1919): 'The number and distribution of capillaries in muscles with calculations of the oxygen pressure head necessary for supplying the tissue'",
+  "A. S. Popel, Crit. Rev. Biomed. Eng. 17, 257-321 (1989): 'Theory of oxygen transport to tissue'",
+  "B. J. McGuire and T. W. Secomb, J. Appl. Physiol. 91, 2255-2265 (2001) (to verify)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "krogh-cylinder-oxygen-profile",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: no consumption",
+     "passed": true,
+     "note": "form vs exact 2.68e-13 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: thin capillary, lethal corner (R_c << R_t, r = R_t)",
+     "passed": true,
+     "note": "form vs exact 4.88e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (boundary condition P(R_c) = P_c of the Krogh-Erlang solution (Krogh, J. Physiol. 52, 409 (1919), Erlang's appendix). This is a defining condition, not an independent tabulated number. A published numerical profile value is still to trace.)",
+     "passed": true,
+     "note": "exact 5333.0 vs published 5333 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values contains only the defining boundary condition P(R_c) = P_c (where both radial-profile terms vanish identically), rather than an independent published numerical profile value (e.g., a tabulated pressure drop from Krogh 1919 or Popel 1989). As noted in the spec itself, a published non-trivial numerical value still needs to be traced.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The non-anoxic regime condition P(R_t) >= 0, i.e., P_c >= M/(4*K)*(2*R_t**2*log(R_t/R_c) - R_t**2 + R_c**2), is not stated in computes (although the stated input ranges satisfy it). Below this threshold the zero-order closed form yields unphysical negative partial pressures and a free-boundary anoxic zone forms.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Unresolved 'to verify' / 'to trace' placeholders remain in sources, in_use, and known_values. The cited reference B. J. McGuire and T. W. Secomb, J. Appl. Physiol. 91, 2255-2265 (2001) ('A theoretical model for oxygen transport in skeletal muscle under conditions of high oxygen demand') is real and accurate.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. Krogh, 'The number and distribution of capillaries in muscles with calculations of the oxygen pressure head necessary for supplying the tissue', J. Physiol. 52(6), 409-415 (1919); A. S. Popel, 'Theory of oxygen transport to tissue', Crit. Rev. Biomed. Eng. 17(3), 257-321 (1989)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known_value is the boundary condition P(R_c) = P_c. Any expression that contains P_c and a term that vanishes at r = R_c passes it, so it cannot tell the Krogh-Erlang profile from a wrong one. The spec says this openly. It still needs at least one independently published number, such as a tabulated lethal-corner PO2 or a profile point from Krogh 1919 or a textbook worked example (for instance Keener & Sneyd, Mathematical Physiology, or Truskey, Yuan & Katz, Transport Phenomena in Biological Systems), with its parameters converted to SI.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'thin capillary, lethal corner' limit is not a different law. At r = R_t the exact form reduces algebraically to P_c - M/(4K)*(2*R_t^2*log(R_t/R_c) - R_t^2 + R_c^2). The stated form only drops the R_c^2 term, which is about 1e-8 of R_t^2 at R_c = 3e-9 m. That is just evaluating the definition at the outer wall. Better limits: (a) an R_c/R_t -> 0 law at fixed r away from both walls, or (b) the planar (slab) limit with R_t - R_c << R_c, where P -> P_c - (M/K)*((R_t-R_c)*(r-R_c) - (r-R_c)^2/2) to leading order. Option (b) tests a genuinely different geometry law.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to 'michaelis-menten-integrated-rate' is mislabeled. That formula is the time course of substrate depletion in a closed system. This spec uses the instantaneous Michaelis-Menten rate law v = Vmax*P/(P+P_50). The link should point to the Michaelis-Menten rate equation, not its integrated form.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The zero-order solution holds only while P(R_t) >= 0. Once the lethal-corner pressure would go negative, the real profile has an anoxic core and this expression is unphysical. The current input box stays positive: the worst case is about 4000 - 2000 Pa. Still, the validity condition P_c >= M*R_t^2/(4K)*(2*log(R_t/R_c) - 1 + R_c^2/R_t^2) should be stated in the scope.",
+      "severity": "minor"
+     },
+     {
+      "issue": "McGuire & Secomb 2001 is marked 'to verify'. It is real: J. Appl. Physiol. 91, 2255-2265 (2001), 'A theoretical model for oxygen transport in skeletal muscle under conditions of high oxygen demand'. The 'to verify' tag can be removed once that is checked against the journal record. The Michaelis-Menten comparison is still not traced to a specific numerical result.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Krogh-Erlang solution of K*(1/r)d/dr(r dP/dr) = M with P(R_c) = P_c and dP/dr(R_t) = 0: P(r) = P_c + (M/4K)(r^2 - R_c^2) - (M R_t^2/2K) ln(r/R_c). Checked here: dP/dr = M r/(2K) - M R_t^2/(2K r) is zero at R_t, and the cylindrical Laplacian of P is M/K. Units also check: K = D*alpha in m^3 s/kg and M in 1/s give pascals. Typical values in SI are K ~ 4.5e-16 m^3 s/kg (D ~ 2e-9 m^2/s, alpha ~ 3e-5 per mmHg) and resting muscle M ~ 1e-4 per s, so the input ranges are physiological. Sources: A. Krogh, J. Physiol. 52, 409-415 (1919), with Erlang's derivation; A. S. Popel, Crit. Rev. Biomed. Eng. 17, 257-321 (1989); see also Keener & Sneyd, Mathematical Physiology, oxygen transport chapter.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

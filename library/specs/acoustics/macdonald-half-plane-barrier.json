@@ -1,0 +1,265 @@
+{
+ "id": "macdonald-half-plane-barrier",
+ "title": "Insertion loss of a thin rigid noise barrier from exact half-plane diffraction",
+ "computes": "the insertion loss, in decibels, of a thin, acoustically hard (rigid) half-plane barrier for a receiver in its shadow zone. The barrier is lit by a plane wave, and the loss comes from Sommerfeld's exact Fresnel-integral solution. The incident (direct) and image (reflected) diffracted waves are both included.",
+ "fields": [
+  "acoustics",
+  "optics"
+ ],
+ "plain": "How many decibels a thin wall takes off a sound when you stand behind it, worked out exactly from how waves bend round a sharp edge. The engineers' rule 10 log(3 + 20N) is a fit to this.",
+ "target": {
+  "name": "IL",
+  "unit": "1",
+  "meaning": "insertion loss, -10*log10(|p/p_free|^2), in dB, where p_free is the incident plane wave with no barrier"
+ },
+ "inputs": [
+  {
+   "name": "lam",
+   "unit": "m",
+   "meaning": "wavelength of the sound",
+   "range": [
+    0.1,
+    3
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "distance from the barrier edge to the receiver",
+   "range": [
+    0.5,
+    20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "phi0",
+   "unit": "1",
+   "meaning": "direction the plane wave arrives from, in radians, measured from the lit face of the half-plane (the screen lies along phi = 0 and phi = 2*pi)",
+   "range": [
+    0,
+    0.9
+   ]
+  },
+  {
+   "name": "phi",
+   "unit": "1",
+   "meaning": "receiver angle about the edge, in radians, measured from the same face. The definition holds in the shadow zone, phi >= phi0 + pi.",
+   "range": [
+    4.1,
+    6.2
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "10*log(pi**2/(integral((exp(-2*pi*r*(1+cos(phi-phi0))*s**2/lam)+exp(-2*pi*r*(1+cos(phi+phi0))*s**2/lam))/(1+s**4), s, 0, oo)**2 + integral(s**2*(exp(-2*pi*r*(1+cos(phi-phi0))*s**2/lam)+exp(-2*pi*r*(1+cos(phi+phi0))*s**2/lam))/(1+s**4), s, 0, oo)**2))/log(10)"
+ },
+ "limits": [
+  {
+   "name": "deep shadow (geometrical theory of diffraction, the Keller edge-diffraction coefficient for a hard edge)",
+   "at": {
+    "lam": 0.1,
+    "r": 20,
+    "phi0": 0.5,
+    "phi": 5.5
+   },
+   "form": "10*log(2*pi**2/(sqrt(lam/(4*r*(1+cos(phi-phi0))))+sqrt(lam/(4*r*(1+cos(phi+phi0)))))**2)/log(10)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "lam": 2,
+    "r": 1,
+    "phi0": 0,
+    "phi": 4.18879020478639
+   },
+   "value": 7.8435,
+   "tolerance": 0.0001,
+   "source": "Grazing incidence (phi0 = 0): the two diffracted terms coincide, so |u|^2 = 2*[(1/2 - C(1))^2 + (1/2 - S(1))^2]. Uses the Fresnel integrals C(1) = 0.7798934, S(1) = 0.4382591 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.7."
+  },
+  {
+   "at": {
+    "lam": 1,
+    "r": 2,
+    "phi0": 0,
+    "phi": 4.18879020478639
+   },
+   "value": 13.07036,
+   "tolerance": 0.0001,
+   "source": "As above, with C(2) = 0.4882534 and S(2) = 0.3434157 from Abramowitz and Stegun (1964), Table 7.7."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Maekawa chart as fitted in ISO 9613-2 (single diffraction, no ground or meteorological terms)",
+   "expression": "10*log(3+40*r*(1+cos(phi-phi0))/lam)/log(10)",
+   "source": "Z. Maekawa, Applied Acoustics 1, 157-173 (1968); ISO 9613-2:1996, eq. 14 with C2 = 20, C3 = 1, Kmet = 1 (Fresnel number N = 2*delta/lam, delta = r*(1+cos(phi-phi0)))"
+  },
+  {
+   "name": "Kurze-Anderson formula",
+   "expression": "5+20*log(sqrt(4*pi*r*(1+cos(phi-phi0))/lam)/tanh(sqrt(4*pi*r*(1+cos(phi-phi0))/lam)))/log(10)",
+   "source": "U. J. Kurze and G. S. Anderson, Applied Acoustics 4, 35-53 (1971)"
+  },
+  {
+   "name": "Kirchhoff knife-edge loss approximation (ITU-R P.526), v = sqrt(4*delta/lam)",
+   "expression": "6.9+20*log(sqrt((sqrt(4*r*(1+cos(phi-phi0))/lam)-0.1)**2+1)+sqrt(4*r*(1+cos(phi-phi0))/lam)-0.1)/log(10)",
+   "source": "Recommendation ITU-R P.526, Propagation by diffraction, eq. for J(v) (valid for v > -0.78)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact solution",
+   "what": "Sommerfeld's exact solution for a plane wave diffracted by a perfectly conducting or rigid half-plane: u = exp(-i*k*r*cos(phi-phi0))*F(sqrt(2kr)*cos((phi-phi0)/2)) + exp(-i*k*r*cos(phi+phi0))*F(sqrt(2kr)*cos((phi+phi0)/2)), with F a complex Fresnel integral. The + sign is for the rigid (Neumann) screen.",
+   "source": "A. Sommerfeld, Math. Ann. 47, 317-374 (1896); restated in Born and Wolf, Principles of Optics, section 11.5"
+  },
+  {
+   "stage": "point-source extension",
+   "what": "Macdonald's exact solution for a point source near a half-plane, in which the Fresnel argument becomes sqrt(k*(path via edge - direct path)). This spec uses the plane-wave (far-source) case only.",
+   "source": "H. M. Macdonald, Proc. London Math. Soc. (2) 14, 410 (1915) (volume and page to trace); see Bowman, Senior and Uslenghi, Electromagnetic and Acoustic Scattering by Simple Shapes (1969), ch. 8"
+  },
+  {
+   "stage": "shadow-zone reduction used in the definition",
+   "what": "For negative Fresnel argument, write 1/2 - C and 1/2 - S through the auxiliary functions f, g. Both diffracted terms then carry the same edge phase, which gives |u|^2 = [(f1+f2)^2 + (g1+g2)^2]/2 with f = (sqrt(2)/pi)*integral(exp(-w s^2)/(1+s^4)), g = (sqrt(2)/pi)*integral(s^2 exp(-w s^2)/(1+s^4)) and w = k*delta.",
+   "source": "integral forms of f and g: NIST DLMF section 7.7 (to trace: exact equation numbers); the reduction was derived for this spec (to trace in print)"
+  },
+  {
+   "stage": "high-frequency asymptote",
+   "what": "Edge-diffraction coefficient proportional to sec((phi-phi0)/2) + sec((phi+phi0)/2) for a hard edge",
+   "source": "J. B. Keller, J. Opt. Soc. Am. 52, 116-130 (1962)"
+  },
+  {
+   "stage": "empirical engineering fit",
+   "what": "Maekawa's measured barrier-attenuation chart against Fresnel number N, later fitted as 10 log(3 + 20N) and adopted in ISO 9613-2",
+   "source": "Z. Maekawa, Applied Acoustics 1, 157 (1968); ISO 9613-2:1996"
+  }
+ ],
+ "links": [
+  {
+   "to": "fresnel-knife-edge-diffraction",
+   "type": "same structure",
+   "note": "The Kirchhoff knife-edge is the single-term (incident-wave-only) small-angle version of this exact two-term result. Both give 1/(4*pi^2*N) for one term in deep shadow."
+  },
+  {
+   "to": "iso-9613-atmospheric-absorption",
+   "type": "used alongside",
+   "note": "ISO 9613-2 outdoor propagation combines barrier attenuation (the Maekawa fit) with atmospheric absorption"
+  },
+  {
+   "to": "expansion-chamber-muffler-loss",
+   "type": "same quantity",
+   "note": "Another exact noise-control insertion or transmission loss in dB"
+  }
+ ],
+ "sources": [
+  "A. Sommerfeld, Mathematische Theorie der Diffraction, Math. Ann. 47, 317-374 (1896)",
+  "H. M. Macdonald, A class of diffraction problems, Proc. London Math. Soc. (2) 14 (1915) (pages to trace)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), section 7.3 and Table 7.7",
+  "NIST Digital Library of Mathematical Functions, section 7.7",
+  "J. B. Keller, Geometrical theory of diffraction, J. Opt. Soc. Am. 52, 116 (1962)",
+  "Z. Maekawa, Noise reduction by screens, Applied Acoustics 1, 157-173 (1968)",
+  "U. J. Kurze and G. S. Anderson, Sound attenuation by barriers, Applied Acoustics 4, 35-53 (1971)",
+  "ISO 9613-2:1996, Acoustics - Attenuation of sound during propagation outdoors - Part 2",
+  "Recommendation ITU-R P.526, Propagation by diffraction"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "macdonald-half-plane-barrier",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: deep shadow (geometrical theory of diffraction, the Keller edge-diffraction coefficient for a hard edge)",
+     "passed": true,
+     "note": "form vs exact 4.13e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Grazing incidence (phi0 = 0): the two diffracted terms coincide, so |u|^2 = 2*[(1/2 - C(1))^2 + (1/2 - S(1))^2]. Uses the Fresnel integrals C(1) = 0.7798934, S(1) = 0.4382591 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.7.)",
+     "passed": true,
+     "note": "exact 7.8435055 vs published 7.8435 (7.0e-07, allowed 0.0001)"
+    },
+    {
+     "check": "published value (As above, with C(2) = 0.4882534 and S(2) = 0.3434157 from Abramowitz and Stegun (1964), Table 7.7.)",
+     "passed": true,
+     "note": "exact 13.07036247 vs published 13.07036 (1.9e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In `in_use[0]`, the source note states ISO 9613-2:1996 eq. 14 with C2 = 20, but eq. 14 is 10*log10(3 + (C2/lam)*C3*z*Kmet) with z = delta. To match the given Maekawa expression 10*log10(3 + 40*delta/lam) = 10*log10(3 + 20*N) (no ground reflection), ISO 9613-2 uses C2 = 40 (C2 = 20 includes ground reflections and gives 20*delta/lam = 10*N).",
+     "severity": "minor"
+    },
+    {
+     "issue": "At exact grazing incidence phi0 = 0 on a rigid (Neumann) half-plane, a plane wave exp(-i*k*r*cos(phi)) already satisfies the zero-normal-derivative boundary condition on both faces and is undiffracted (IL = 0 dB). The spec's formula and known_values at phi0 = 0 actually represent the one-sided grazing limit phi0 -> 0+ (where the incident and reflected waves coalesce on the lit face to amplitude 2). The domain/notes should clarify phi0 -> 0+ (or phi0 > 0) rather than literal phi0 = 0.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Unresolved '(to trace)' editorial placeholders remain in `lineage` and `sources` (e.g., Macdonald 1915 pages 410-427, and exact DLMF 7.7 equation numbers).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. Sommerfeld, Math. Ann. 47, 317-374 (1896); M. Born and E. Wolf, Principles of Optics, section 11.5; J. J. Bowman, T. B. A. Senior, and P. L. E. Uslenghi, Electromagnetic and Acoustic Scattering by Simple Shapes (1969), ch. 8; M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), section 7.3 and Table 7.7; J. B. Keller, J. Opt. Soc. Am. 52, 116-130 (1962)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The ISO 9613-2 citation does not match the expression. ISO 9613-2 eq. 14 is Dz = 10 lg[3 + (C2/lambda)*C3*z*Kmet], where z is the path difference. With C2 = 20, C3 = 1 and Kmet = 1 this gives 10 lg(3 + 20*delta/lambda) = 10 lg(3 + 10N). The spec's expression, 10*log10(3 + 40*delta/lambda) = 10 lg(3 + 20N), is Maekawa's own fit. In ISO 9613-2 it corresponds to C2 = 40, the value the standard uses when ground reflections are handled separately by image sources. Either cite C2 = 40 or say the expression is Maekawa's fit rather than ISO eq. 14 with C2 = 20.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both published values sit at grazing incidence (phi0 = 0). There the incident and reflected terms of Sommerfeld's rigid-screen solution coincide, so the field on the lit side is 2 times the incident wave. Because IL is measured against the incident wave alone, the lit-side reference differs by 6 dB from the usual grazing-incidence normalisation, which uses the total lit field. This is consistent with the spec's stated definition of p_free, but the spec should say so, because a reader comparing with barrier tables normalised to the lit field will see a 6 dB offset. The A&S values C(1) = 0.7798934, S(1) = 0.4382591, C(2) = 0.4882534 and S(2) = 0.3434157 are correct, and they reproduce 7.8435 dB and 13.07036 dB.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Some references are still marked 'to trace'. The Macdonald paper is Proc. London Math. Soc. (2) 14, 410-427 (1915). The DLMF equations for the integral forms of f and g are in section 7.7, the Laplace-type integrals f(z) = (1/(pi*sqrt2)) * integral of exp(-pi z^2 t/2)/(sqrt(t)(1+t^2)) dt and the matching integral for g. With t = s^2 these become the spec's (sqrt2/pi) integral of exp(-w s^2)/(1+s^4) and of s^2 exp(-w s^2)/(1+s^4), with w = pi*x^2/2 = k*delta. I checked this and it is correct; only the citations need completing.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Sommerfeld's half-plane solution for a rigid (Neumann) screen lit by a plane wave, as in Born and Wolf, Principles of Optics, section 11.5, and Bowman, Senior and Uslenghi (1969), ch. 8. In the shadow zone each diffracted term is (1/sqrt2) times e^{ikr}(f + i*g) of v_j, with v_j^2 = 4*delta_j/lambda, delta_1 = r(1+cos(phi-phi0)) and delta_2 = r(1+cos(phi+phi0)). This gives |u|^2 = [(f1+f2)^2 + (g1+g2)^2]/2 = (I_f^2 + I_g^2)/pi^2, using the DLMF 7.7 Laplace-type integrals for f and g, so IL = 10 log10(pi^2/(I_f^2 + I_g^2)), as the spec states. The deep-shadow limit uses f ~ 1/(pi*v) and g = O(v^-3), which gives IL -> 10 log10(2*pi^2/(1/v1 + 1/v2)^2), consistent with Keller's hard-edge coefficient (JOSA 52, 116-130, 1962). Checked against the standard forms: Maekawa 10 lg(3 + 20N) with N = 2*delta/lambda; Kurze-Anderson 5 + 20 lg(sqrt(2*pi*N)/tanh(sqrt(2*pi*N))); and ITU-R P.526 J(v) with v = sqrt(4*delta/lambda) = sqrt(2N). All match the spec's expressions. The link note's one-term deep-shadow value 1/(4*pi^2*N) is also correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

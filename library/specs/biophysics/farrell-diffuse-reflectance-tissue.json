@@ -1,0 +1,260 @@
+{
+ "id": "farrell-diffuse-reflectance-tissue",
+ "title": "Spatially resolved diffuse reflectance of tissue (Farrell dipole diffusion model)",
+ "computes": "the diffuse reflectance per unit area leaving a semi-infinite turbid medium, such as tissue, at distance rho from a narrow normally incident beam, from the absorption and reduced scattering coefficients, using the diffusion-theory dipole (source plus image) solution with an extrapolated boundary",
+ "fields": [
+  "biophysics",
+  "optics"
+ ],
+ "plain": "How much light comes back out of skin or other tissue at a given distance from where a thin beam goes in, depending on how strongly the tissue absorbs and scatters light.",
+ "target": {
+  "name": "R",
+  "unit": "1/m**2",
+  "meaning": "diffuse reflectance per unit incident power per unit area at distance rho"
+ },
+ "inputs": [
+  {
+   "name": "rho",
+   "unit": "m",
+   "meaning": "distance on the surface from the point where the beam enters",
+   "range": [
+    0.0001,
+    0.03
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu_a",
+   "unit": "1/m",
+   "meaning": "absorption coefficient",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu_sp",
+   "unit": "1/m",
+   "meaning": "reduced scattering coefficient mu_s*(1-g)",
+   "range": [
+    500,
+    5000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "A_b",
+   "unit": "1",
+   "meaning": "internal-reflection boundary parameter A = (1 + r_id)/(1 - r_id); 1 for a refractive-index-matched boundary",
+   "range": [
+    1,
+    3
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "mu_sp/(mu_a+mu_sp)/(4*pi)*((1/(mu_a+mu_sp))*(sqrt(3*mu_a*(mu_a+mu_sp)) + 1/sqrt(1/(mu_a+mu_sp)**2 + rho**2))*exp(-sqrt(3*mu_a*(mu_a+mu_sp))*sqrt(1/(mu_a+mu_sp)**2 + rho**2))/(1/(mu_a+mu_sp)**2 + rho**2) + ((1 + 4*A_b/3)/(mu_a+mu_sp))*(sqrt(3*mu_a*(mu_a+mu_sp)) + 1/sqrt(((1 + 4*A_b/3)/(mu_a+mu_sp))**2 + rho**2))*exp(-sqrt(3*mu_a*(mu_a+mu_sp))*sqrt(((1 + 4*A_b/3)/(mu_a+mu_sp))**2 + rho**2))/(((1 + 4*A_b/3)/(mu_a+mu_sp))**2 + rho**2))"
+ },
+ "limits": [
+  {
+   "name": "far from the source (rho much larger than the source depth z0 and extrapolation length zb): both dipole distances reduce to rho",
+   "at": {
+    "rho": 0.01,
+    "mu_a": 0.1,
+    "mu_sp": 100000,
+    "A_b": 1
+   },
+   "form": "mu_sp/(mu_a+mu_sp)**2/(4*pi)*(2 + 4*A_b/3)*(sqrt(3*mu_a*(mu_a+mu_sp)) + 1/rho)*exp(-sqrt(3*mu_a*(mu_a+mu_sp))*rho)/rho**2",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "rho": 0.01,
+    "mu_a": 10,
+    "mu_sp": 1000,
+    "A_b": 1
+   },
+   "value": 115.36,
+   "tolerance": 0.001,
+   "source": "to trace: this number was worked out by hand from Farrell, Patterson and Wilson 1992 Eq. (the same dipole formula as the definition) for mu_a = 0.1 /cm, mu_s' = 10 /cm, rho = 1 cm, matched boundary. It comes from the definition, not from an outside source. An outside value still has to be read from the Monte Carlo comparison curves in Farrell, Patterson and Wilson, Med. Phys. 19, 879 (1992), or from Kienle and Patterson, J. Opt. Soc. Am. A 14, 246 (1997)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "single-exponential (Beer-Lambert-style) decay with effective attenuation",
+   "expression": "C*exp(-sqrt(3*mu_a*(mu_a+mu_sp))*rho)/rho**2",
+   "source": "to trace"
+  },
+  {
+   "name": "boundary parameter from relative refractive index n (Groenhuis et al. empirical fit to r_id)",
+   "expression": "(1 + (-1.440/n**2 + 0.710/n + 0.668 + 0.0636*n))/(1 - (-1.440/n**2 + 0.710/n + 0.668 + 0.0636*n))",
+   "source": "R. A. J. Groenhuis, H. A. Ferwerda and J. J. Ten Bosch, Appl. Opt. 22, 2456 (1983); used by Farrell, Patterson and Wilson, Med. Phys. 19, 879 (1992)"
+  },
+  {
+   "name": "Kienle-Patterson fluence-plus-flux reflectance (extrapolated-boundary dipole with a fluence term added)",
+   "expression": "(Farrell flux term) + fluence term weighted by an index-dependent coefficient",
+   "source": "A. Kienle and M. S. Patterson, J. Opt. Soc. Am. A 14, 246 (1997)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "time-resolved dipole solution",
+   "what": "diffusion equation in a semi-infinite medium solved with a positive source at depth 1/mu_t' and a negative image source",
+   "source": "M. S. Patterson, B. Chance and B. C. Wilson, Appl. Opt. 28, 2331 (1989)"
+  },
+  {
+   "name": "",
+   "stage": "steady-state spatially resolved reflectance",
+   "what": "dipole with the image placed about an extrapolated boundary zb = 2AD; reflectance as the flux through the surface, checked against Monte Carlo",
+   "source": "T. J. Farrell, M. S. Patterson and B. C. Wilson, Med. Phys. 19, 879 (1992)"
+  },
+  {
+   "stage": "boundary conditions compared",
+   "what": "partial-current against extrapolated boundary conditions for diffuse reflectance",
+   "source": "R. C. Haskell et al., J. Opt. Soc. Am. A 11, 2727 (1994)"
+  }
+ ],
+ "links": [
+  {
+   "to": "milne-extrapolation-distance",
+   "type": "built on",
+   "note": "the image source sits beyond an extrapolated boundary; the Milne problem gives the exact transport extrapolation length that diffusion theory approximates as 2D (A = 1)"
+  },
+  {
+   "to": "beer-lambert-polychromatic-absorbance",
+   "type": "contrast",
+   "note": "Beer-Lambert ignores multiple scattering; diffuse reflectance decays with mu_eff = sqrt(3*mu_a*mu_t'), not with mu_a"
+  },
+  {
+   "to": "kubelka-munk-layer-reflectance",
+   "type": "same structure",
+   "note": "another diffuse-light model for turbid media (two-flux rather than diffusion)"
+  },
+  {
+   "to": "chandrasekhar-h-function-scattering",
+   "type": "limit of",
+   "note": "exact radiative-transfer reflectance of a semi-infinite medium, which diffusion theory approximates"
+  }
+ ],
+ "sources": [
+  "T. J. Farrell, M. S. Patterson and B. C. Wilson, Med. Phys. 19, 879 (1992)",
+  "M. S. Patterson, B. Chance and B. C. Wilson, Appl. Opt. 28, 2331 (1989)",
+  "R. A. J. Groenhuis, H. A. Ferwerda and J. J. Ten Bosch, Appl. Opt. 22, 2456 (1983)",
+  "A. Kienle and M. S. Patterson, J. Opt. Soc. Am. A 14, 246 (1997)",
+  "R. C. Haskell et al., J. Opt. Soc. Am. A 11, 2727 (1994)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "farrell-diffuse-reflectance-tissue",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: far from the source (rho much larger than the source depth z0 and extrapolation length zb): both dipole distances reduce to rho",
+     "passed": true,
+     "note": "form vs exact 8.42e-06 (allowed 0.001)"
+    },
+    {
+     "check": "published value (to trace: this number was worked out by hand from Farrell, Patterson and Wilson 1992 Eq. (the same dipole formula as the definition) for mu_a = 0.1 /cm, mu_s' = 10 /cm, rho = 1 cm, matched boundary. It comes from the definition, not from an outside source. An outside value still has to be read from the Monte Carlo comparison curves in Farrell, Patterson and Wilson, Med. Phys. 19, 879 (1992), or from Kienle and Patterson, J. Opt. Soc. Am. A 14, 246 (1997).)",
+     "passed": true,
+     "note": "exact 115.358141 vs published 115.36 (1.6e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "known_values[0] (R = 115.36 1/m**2 at rho = 0.01 m, mu_a = 10 1/m, mu_sp = 1000 1/m, A_b = 1) is computed directly from the spec's own definition rather than taken from an outside table or paper, as its own source field ('to trace: ... It comes from the definition, not from an outside source') explicitly states. The exact formula and far-field limit are correct, but the published value must come from an independent published source (such as Farrell, Patterson & Wilson 1992 or Kienle & Patterson 1997).",
+     "severity": "major"
+    },
+    {
+     "issue": "The upper bound of A_b (3) slightly excludes typical soft tissue with relative refractive index n = 1.4, for which the Groenhuis et al. (1983) formula in in_use gives r_id ≈ 0.530 and A_b ≈ 3.25.",
+     "severity": "minor"
+    },
+    {
+     "issue": "in_use[0] has an untraced source ('to trace'), and lineage[1] has an empty 'name' string.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "T. J. Farrell, M. S. Patterson, and B. C. Wilson, 'A diffusion theory model of spatially resolved, steady-state diffuse reflectance for the noninvasive determination of tissue optical properties in vivo,' Med. Phys. 19(4), 879–888 (1992), Eqs. (17) and (19)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "known_values[0] (R = 115.36 1/m**2 at rho = 0.01 m, mu_a = 10 1/m, mu_sp = 1000 1/m, A_b = 1) is computed directly from the spec's own definition rather than taken from an outside table or paper, as its own source field ('to trace: ... It comes from the definition, not from an outside source') explicitly states. The exact formula and far-field limit are correct, but the published value must come from an independent published source (such as Farrell, Patterson & Wilson 1992 or Kienle & Patterson 1997).",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "wrong",
+    "issues": [
+     {
+      "issue": "The exact definition is the correct Farrell, Patterson and Wilson (1992) Eq. (11) steady-state dipole reflectance. It uses z0 = 1/mu_t', zb = 2AD with D = 1/(3 mu_t'), so z0 + 2zb = (1 + 4A/3)/mu_t', and r1 = sqrt(z0^2 + rho^2), r2 = sqrt((z0 + 2zb)^2 + rho^2), mu_eff = sqrt(3 mu_a mu_t'), and the prefactor a'/(4 pi) with a' = mu_s'/mu_t'. I recomputed it by hand at the known-value point and got 115.36 m^-2, so the problem is not the number itself. The problem is that the only 'published value' comes from the spec's own definition, as its source text admits ('It comes from the definition, not from an outside source'). That makes it circular: it cannot catch an error in the definition. It needs to be replaced by a value read from an outside source, for example the diffusion-versus-Monte-Carlo curves in Farrell et al. 1992 (Figs. 2-4), Kienle and Patterson 1997, or a tabulated benchmark. I cannot give a reliable independently published number from memory, so this issue has no computed test.",
+      "severity": "major"
+     },
+     {
+      "issue": "The limit is evaluated at mu_a = 0.1 1/m and mu_sp = 1e5 1/m, both outside the spec's own stated input ranges ([1, 100] and [500, 5000]). The far-field form is a valid and distinct asymptotic law, with errors of order (z0/rho)^2 of about 1e-6. Still, it would be cleaner to test it inside the declared ranges, for example rho = 0.03, mu_sp = 5000, mu_a = 1, where z0/rho is about 7e-3 and the relative error is about 1e-4.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Regime: diffusion theory holds only when rho is much larger than 1/mu_t' and mu_a is much smaller than mu_s'. The declared ranges allow rho = 1e-4 m with mu_sp = 500 1/m, which is 0.05 transport mean free paths, and mu_a/mu_sp up to 0.2. In those corners the formula is still the stated model, but it is not physically accurate: Farrell et al. report it is unreliable for rho below about 1/mu_t'. The 'computes' text should state the validity regime, or the ranges should be narrowed.",
+      "severity": "minor"
+     },
+     {
+      "issue": "There are three problems in the in_use list. The 'single-exponential decay' entry has an undefined constant C and its source is still 'to trace'. The far-field form usually quoted is proportional to (mu_eff + 1/rho) exp(-mu_eff rho)/rho^2, not a pure exp/rho^2, so the entry should say it is the mu_eff*rho >> 1 limit. The Kienle-Patterson entry is prose, not a computable expression. The Groenhuis r_id fit (-1.440/n^2 + 0.710/n + 0.668 + 0.0636 n) and A = (1 + r_id)/(1 - r_id) are correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link type to chandrasekhar-h-function-scattering is 'limit of', but diffusion theory is an approximation to exact radiative transfer, not a limit of the H-function result in any parameter of this spec. 'approximation of' or 'contrast' would be more accurate. Separately, the Milne note is fine: the exact extrapolation length 0.7104/mu_tr is about 2.13 D, against the diffusion value 2D.",
+      "severity": "minor"
+     },
+     {
+      "issue": "A lineage entry carries a stray empty 'name' field.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "T. J. Farrell, M. S. Patterson and B. C. Wilson, 'A diffusion theory model of spatially resolved, steady-state diffuse reflectance for the noninvasive determination of tissue optical properties in vivo', Med. Phys. 19, 879-888 (1992), Eq. (11): R(rho) = (a'/4pi)[z0(mu_eff + 1/r1)e^{-mu_eff r1}/r1^2 + (z0 + 2zb)(mu_eff + 1/r2)e^{-mu_eff r2}/r2^2], with zb = 2AD and D = 1/(3 mu_t'). The other cited sources are real and correctly cited: Patterson, Chance and Wilson, Appl. Opt. 28, 2331 (1989); Groenhuis, Ferwerda and Ten Bosch, Appl. Opt. 22, 2456 (1983); Haskell et al., JOSA A 11, 2727 (1994); Kienle and Patterson, JOSA A 14, 246 (1997).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

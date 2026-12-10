@@ -1,0 +1,260 @@
+{
+ "id": "equation-of-time",
+ "title": "Equation of time",
+ "computes": "the equation of time (apparent minus mean solar time) of a planet on a Keplerian orbit with a tilted spin axis, from Kepler's equation and the obliquity",
+ "fields": [
+  "astrophysics",
+  "geophysics"
+ ],
+ "plain": "How far a sundial runs ahead of or behind a clock through the year, because the orbit is an ellipse and the axis is tilted.",
+ "target": {
+  "name": "EoT",
+  "unit": "s",
+  "meaning": "equation of time: apparent solar time minus mean solar time (positive when the sundial is ahead), as mean sun longitude minus the true sun's right ascension, converted to time at 2*pi per mean solar day"
+ },
+ "inputs": [
+  {
+   "name": "M",
+   "unit": "1",
+   "meaning": "mean anomaly of the planet (rad)",
+   "range": [
+    0.05,
+    6.2
+   ]
+  },
+  {
+   "name": "ecc",
+   "unit": "1",
+   "meaning": "orbital eccentricity",
+   "range": [
+    0.001,
+    0.1
+   ]
+  },
+  {
+   "name": "eps",
+   "unit": "1",
+   "meaning": "obliquity of the ecliptic (rad)",
+   "range": [
+    0.01,
+    0.5
+   ]
+  },
+  {
+   "name": "varpi",
+   "unit": "1",
+   "meaning": "longitude of perihelion measured from the vernal equinox (rad); the mean longitude is L = M + varpi",
+   "range": [
+    0.05,
+    6.2
+   ]
+  },
+  {
+   "name": "D",
+   "unit": "s",
+   "meaning": "length of the mean solar day",
+   "range": [
+    86000,
+    87000
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "D/(2*pi)*(M - (root(x - ecc*sin(x) - M, x, M + ecc*sin(M)) + 2*atan(ecc/(1 + sqrt(1 - ecc**2))*sin(root(x - ecc*sin(x) - M, x, M + ecc*sin(M)))/(1 - ecc/(1 + sqrt(1 - ecc**2))*cos(root(x - ecc*sin(x) - M, x, M + ecc*sin(M)))))) + atan(tan(eps/2)**2*sin(2*(root(x - ecc*sin(x) - M, x, M + ecc*sin(M)) + 2*atan(ecc/(1 + sqrt(1 - ecc**2))*sin(root(x - ecc*sin(x) - M, x, M + ecc*sin(M)))/(1 - ecc/(1 + sqrt(1 - ecc**2))*cos(root(x - ecc*sin(x) - M, x, M + ecc*sin(M))))) + varpi))/(1 + tan(eps/2)**2*cos(2*(root(x - ecc*sin(x) - M, x, M + ecc*sin(M)) + 2*atan(ecc/(1 + sqrt(1 - ecc**2))*sin(root(x - ecc*sin(x) - M, x, M + ecc*sin(M)))/(1 - ecc/(1 + sqrt(1 - ecc**2))*cos(root(x - ecc*sin(x) - M, x, M + ecc*sin(M))))) + varpi)))))",
+  "note": "E solves Kepler's equation E - ecc*sin(E) = M. The true anomaly is nu = E + 2*atan(beta*sin(E)/(1 - beta*cos(E))) with beta = ecc/(1 + sqrt(1 - ecc^2)), and the true longitude is lambda = nu + varpi. The equation of time is L - alpha = (M - nu) + (lambda - alpha), where the reduction to the equator lambda - alpha = atan(y*sin(2*lambda)/(1 + y*cos(2*lambda))) with y = tan(eps/2)^2. Both atan forms are branch-free because their denominators stay positive (beta < 1, y < 1). The range of M starts above 0, so the Kepler root never sits at exactly zero."
+ },
+ "limits": [
+  {
+   "name": "small eccentricity and obliquity (first order)",
+   "at": {
+    "M": 1,
+    "ecc": 1e-05,
+    "eps": 0.001,
+    "varpi": 0.3,
+    "D": 86400
+   },
+   "form": "D/(2*pi)*(-2*ecc*sin(M) + tan(eps/2)**2*sin(2*(M + varpi)))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "circular orbit (reduction to the equator only)",
+   "at": {
+    "M": 1,
+    "ecc": 1e-09,
+    "eps": 0.4,
+    "varpi": 0.3,
+    "D": 86400
+   },
+   "form": "D/(2*pi)*atan(tan(eps/2)**2*sin(2*(M + varpi))/(1 + tan(eps/2)**2*cos(2*(M + varpi))))",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "M": 4.86936337,
+    "ecc": 0.016711668,
+    "eps": 0.40910919,
+    "varpi": 4.93602202,
+    "D": 86400
+   },
+   "value": 822.56,
+   "tolerance": 0.003,
+   "source": "J. Meeus, Astronomical Algorithms, 2nd ed. (Willmann-Bell, 1998), Example 28.a: E = +3.427351 deg = +13m42.6s on 1992 October 13.0 TD. The inputs are that date's M = 278.99397 deg, e = 0.016711668, L0 = 201.80720 deg (so varpi = L0 - M) and eps0 = 23.44023 deg from Example 25.a. Meeus's value includes nutation, aberration and VSOP87 perturbations, which the Keplerian definition leaves out (about 5e-4 relative), hence the tolerance."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Everyday two-sine approximation (about 7.7 and 9.9 minutes)",
+   "expression": "-7.659*60*sin(M) + 9.863*60*sin(2*M + 3.5932)",
+   "source": "Widely quoted, e.g. the Wikipedia article 'Equation of time'; its primary source is still to trace. Here M is the Earth's mean anomaly in radians, and 3.5932 = 2*varpi for varpi of about 102.9 deg."
+  },
+  {
+   "name": "Smart's second-order series",
+   "expression": "D/(2*pi)*(tan(eps/2)**2*sin(2*(M + varpi)) - 2*ecc*sin(M) + 4*ecc*tan(eps/2)**2*sin(M)*cos(2*(M + varpi)) - tan(eps/2)**4*sin(4*(M + varpi))/2 - 5*ecc**2*sin(2*M)/4)",
+   "source": "W. M. Smart, Text-Book on Spherical Astronomy (Cambridge University Press); quoted as eq. 28.3 in Meeus, Astronomical Algorithms, 2nd ed. (1998)"
+  },
+  {
+   "name": "First-order form",
+   "expression": "D/(2*pi)*(-2*ecc*sin(M) + tan(eps/2)**2*sin(2*(M + varpi)))",
+   "source": "Leading terms of Smart's series (Meeus 1998, ch. 28)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "ancient tables",
+   "what": "Unequal solar days, from the Sun's anomaly and the obliquity, tabulated for astronomical reckoning",
+   "source": "Ptolemy, Almagest, Book III (exact chapter to trace)"
+  },
+  {
+   "stage": "modern statement",
+   "what": "Correct two-cause account (eccentricity and obliquity) and tables for setting clocks",
+   "source": "J. Flamsteed, 1672 tract on the inequality of natural days (exact citation to trace)"
+  },
+  {
+   "stage": "series expansion",
+   "what": "Expansion in powers of e and y = tan^2(eps/2)",
+   "source": "W. M. Smart, Text-Book on Spherical Astronomy"
+  },
+  {
+   "stage": "exact Keplerian definition",
+   "what": "L - alpha, with alpha from the true longitude obtained through Kepler's equation",
+   "source": "Meeus, Astronomical Algorithms, 2nd ed. (1998), ch. 25 and 28"
+  }
+ ],
+ "links": [
+  {
+   "to": "kepler-equation-orbit-position",
+   "type": "uses",
+   "note": "The eccentric and true anomalies come from Kepler's equation"
+  },
+  {
+   "to": "kepler",
+   "type": "built on",
+   "note": "Keplerian elliptical orbit of the Earth"
+  },
+  {
+   "to": "astronomical-refraction",
+   "type": "same field",
+   "note": "Another everyday correction in positional astronomy"
+  }
+ ],
+ "sources": [
+  "J. Meeus, Astronomical Algorithms, 2nd ed., Willmann-Bell (1998), chapters 25 and 28",
+  "W. M. Smart, Text-Book on Spherical Astronomy, Cambridge University Press (edition to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "equation-of-time",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: small eccentricity and obliquity (first order)",
+     "passed": true,
+     "note": "form vs exact 7.24e-06 (allowed 0.001)"
+    },
+    {
+     "check": "limit: circular orbit (reduction to the equator only)",
+     "passed": true,
+     "note": "form vs exact 8.22e-08 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (J. Meeus, Astronomical Algorithms, 2nd ed. (Willmann-Bell, 1998), Example 28.a: E = +3.427351 deg = +13m42.6s on 1992 October 13.0 TD. The inputs are that date's M = 278.99397 deg, e = 0.016711668, L0 = 201.80720 deg (so varpi = L0 - M) and eps0 = 23.44023 deg from Example 25.a. Meeus's value includes nutation, aberration and VSOP87 perturbations, which the Keplerian definition leaves out (about 5e-4 relative), hence the tolerance.)",
+     "passed": true,
+     "note": "exact 822.1269349 vs published 822.56 (5.3e-04, allowed 0.003)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The prose mixes two conventions for varpi that differ by pi: inputs defines varpi as the longitude of perihelion (and in_use cites varpi ≈ 102.9 deg, Earth's heliocentric longitude of perihelion), whereas known_values sets varpi = L0 - M ≈ 282.81 deg (the Sun's geocentric longitude of perigee). Because the exact formula depends on varpi only through 2*(nu + varpi), shifting varpi by pi leaves the value unchanged, so the math is unaffected, but the input description should note this pi-invariance or state one convention consistently.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Placeholder citations remain in sources and lineage ('edition to trace', 'exact chapter to trace', 'exact citation to trace', 'its primary source is still to trace'); the underlying works are real (e.g., Ptolemy's Almagest Book III ch. 9, Flamsteed's 1672 De inaequalitate dierum solarium, Smart's Text-Book on Spherical Astronomy ch. VI).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. Meeus, Astronomical Algorithms, 2nd ed. (Willmann-Bell, 1998), ch. 25 and 28; W. M. Smart, Text-Book on Spherical Astronomy, 6th ed. (Cambridge University Press, 1977), ch. VI, §89."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "Meeus's own definition (eq. 28.1) is E = L0 - 0.0057183 deg - alpha + delta_psi*cos(eps). It uses the apparent right ascension, so it includes aberration and nutation, and L0 is the VSOP87 mean longitude. The spec's purely Keplerian L - alpha is the standard idealised form. The note says this and gives a tolerance (0.003 relative, about 2.5 s) that covers it. Meeus's 822.6 s (13m42.6s, 3.427351 deg x 240 s/deg) is consistent with this.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage citations are incomplete. Flamsteed's tract is 'De Inaequalitate Dierum Solarium' (1672), printed with Horrocks's Opera Posthuma (London, 1672/1673). Smart's book needs an edition: 1st ed. 1931, or the 6th ed. revised by R. M. Green (CUP, 1977), which carries the series Meeus quotes as eq. 28.3.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The two-sine approximation is checked correctly: Wikipedia's Delta t = -7.659 sin D + 9.863 sin(2D + 3.5932) minutes uses D as the mean anomaly, and 3.5932/2 = 1.7966 rad = 102.9 deg = varpi. Its primary source is still to trace, and the coefficients are fitted for Earth (ecc about 0.0167, eps about 23.44 deg), so the formula holds only for Earth parameters.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The exact definition is right. Every term was checked by hand against standard results: equation of time = L - alpha = (M - nu) + (lambda - alpha), with E from Kepler's equation; nu from the beta = e/(1 + sqrt(1 - e^2)) form; and the reduction to the equator tan(lambda - alpha) = y sin 2lambda / (1 + y cos 2lambda), y = tan^2(eps/2), which follows from tan alpha = cos eps tan lambda. Expanding to second order reproduces Smart's series exactly: y sin 2L - 2e sin M + 4ey sin M cos 2L - (y^2/2) sin 4L - (5/4) e^2 sin 2M (Meeus, Astronomical Algorithms, 2nd ed., 1998, eq. 28.3). Both limits test different laws (the first-order series, and reduction to the equator only). The known value comes from an outside source: Meeus Example 28.a, E = +3.427351 deg = +13m42.6s on 1992 October 13.0 TD, with M = 278.99397 deg, L0 = 201.80720 deg, e = 0.016711668 and eps0 = 23.44023 deg from Example 25.a. Converting to radians gives M = 4.86936 and varpi = 282.81323 deg = 4.93602.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

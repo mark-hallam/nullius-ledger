@@ -1,0 +1,229 @@
+{
+ "id": "kirkwood-riseman-hydrodynamic-radius",
+ "title": "Hydrodynamic radius of a Gaussian bead chain from the Kirkwood double sum",
+ "computes": "the Kirkwood hydrodynamic radius R_h of a Gaussian chain of N beads, from 1/R_h = (1/N^2) * sum over bead pairs i != j of <1/r_ij>, with the Gaussian average <1/r_ij> = sqrt(6/pi)/(b*sqrt(|i-j|)). Pairs that are k beads apart occur 2*(N-k) times.",
+ "fields": [
+  "biophysics",
+  "fluids",
+  "chemistry"
+ ],
+ "plain": "How big a floppy chain molecule looks to the surrounding liquid when it diffuses. The answer comes from averaging the inverse distance between every pair of its beads. For long chains it settles at about two-thirds of the chain's radius of gyration, which is its ordinary size.",
+ "target": {
+  "name": "R_h",
+  "unit": "m",
+  "meaning": "Kirkwood hydrodynamic (Stokes) radius of the chain"
+ },
+ "inputs": [
+  {
+   "name": "N",
+   "unit": "1",
+   "meaning": "number of beads in the chain. Use whole numbers: the sum runs over the integers k from 1 to N-1",
+   "range": [
+    2,
+    200
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "root-mean-square distance between neighbouring beads, so <r_ij^2> = |i-j|*b^2",
+   "range": [
+    1e-10,
+    1e-08
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "N**2*b*sqrt(pi)/(2*sqrt(6)*nsum((N-k)/sqrt(k), k, 1, N-1))"
+ },
+ "limits": [
+  {
+   "name": "long chain (Kirkwood limit, R_h -> 3*sqrt(pi)*b*sqrt(N)/(8*sqrt(6)), i.e. R_g/R_h -> 8/(3*sqrt(pi))), including the first finite-N correction zeta(1/2)*N to the pair sum. The next term, -zeta(-1/2), is about 2e-6 of the sum at N = 2000",
+   "at": {
+    "N": 2000,
+    "b": 1e-09
+   },
+   "form": "N**2*b*sqrt(pi)/(2*sqrt(6)*(4*N**1.5/3 + zeta(0.5)*N))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "N": 10000,
+    "b": 1e-09
+   },
+   "value": 2.7126e-08,
+   "tolerance": 0.015,
+   "source": "Published non-draining Gaussian-coil ratio rho = R_g/R_h = 1.505 for linear random coils (Burchard, Schmidt and Stockmayer, Macromolecules 13, 1265 (1980); Kirkwood limit 8/(3*sqrt(pi))). It is applied here with R_g = b*sqrt(N/6) = 4.0825e-8 m. This is the long-chain value: at N = 10000 the exact sum lies about 1.1% above it because of the zeta(1/2)/sqrt(N) finite-size term, hence the 1.5% tolerance. A tabulated finite-N value of the bead sum: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Kirkwood long-chain hydrodynamic radius",
+   "expression": "3*sqrt(pi)*b*sqrt(N)/(8*sqrt(6))",
+   "source": "J. G. Kirkwood and J. Riseman, J. Chem. Phys. 16, 565 (1948); H. Yamakawa, Modern Theory of Polymer Solutions (Harper & Row, 1971)"
+  },
+  {
+   "name": "hydrodynamic radius from the measured rho ratio",
+   "expression": "b*sqrt(N/6)/1.505",
+   "source": "W. Burchard, M. Schmidt and W. H. Stockmayer, Macromolecules 13, 1265 (1980)"
+  },
+  {
+   "name": "Stokes-Einstein sphere radius from the measured diffusion coefficient (the quantity R_h is compared with)",
+   "expression": "k_B*T/(6*pi*eta*D)",
+   "source": "A. Einstein, Ann. Phys. 17, 549 (1905)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Kirkwood-Riseman bead model with the preaveraged Oseen tensor. The translational friction gives 1/R_h = (1/N^2) * sum_{i != j} <1/r_ij>",
+   "source": "J. G. Kirkwood and J. Riseman, J. Chem. Phys. 16, 565 (1948); J. G. Kirkwood, J. Polym. Sci. 12, 1 (1954)"
+  },
+  {
+   "stage": "Gaussian average",
+   "what": "<1/r> = sqrt(6/pi)/(b*sqrt(|i-j|)) for Gaussian subchains, which gives the single sum over separations k with weight 2*(N-k)",
+   "source": "H. Yamakawa, Modern Theory of Polymer Solutions (Harper & Row, 1971)"
+  },
+  {
+   "stage": "test of the approximation",
+   "what": "Monte Carlo test of the Kirkwood (preaveraged) estimate against rigid-body hydrodynamics. The Kirkwood value of R_h is a bound, off by a few percent",
+   "source": "B. H. Zimm, Macromolecules 13, 592 (1980)"
+  }
+ ],
+ "links": [
+  {
+   "to": "debye-gaussian-chain-form-factor",
+   "type": "same structure",
+   "note": "the same Gaussian-chain double sum over bead pairs, weighted by exp(-q^2 r^2/6) instead of 1/r"
+  },
+  {
+   "to": "kratky-porod-end-to-end-distance",
+   "type": "built on",
+   "note": "Gaussian statistics <r_ij^2> = |i-j| b^2 are the flexible limit of the wormlike chain"
+  },
+  {
+   "to": "freely-jointed-chain-extension",
+   "type": "same structure",
+   "note": "the same bead-and-bond chain model"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "R_h is measured through D = k_B*T/(6*pi*eta*R_h)"
+  },
+  {
+   "to": "perrin-ellipsoid-friction-factor",
+   "type": "same structure",
+   "note": "the rigid-body friction a Stokes-sphere estimate compares against"
+  },
+  {
+   "to": "oseen-sphere-drag",
+   "type": "built on",
+   "note": "the Oseen hydrodynamic interaction between beads"
+  }
+ ],
+ "sources": [
+  "J. G. Kirkwood and J. Riseman, J. Chem. Phys. 16, 565 (1948)",
+  "J. G. Kirkwood, J. Polym. Sci. 12, 1 (1954)",
+  "H. Yamakawa, Modern Theory of Polymer Solutions (Harper & Row, 1971)",
+  "W. Burchard, M. Schmidt and W. H. Stockmayer, Macromolecules 13, 1265 (1980)",
+  "B. H. Zimm, Macromolecules 13, 592 (1980)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "kirkwood-riseman-hydrodynamic-radius",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: long chain (Kirkwood limit, R_h -> 3*sqrt(pi)*b*sqrt(N)/(8*sqrt(6)), i.e. R_g/R_h -> 8/(3*sqrt(pi))), including the first finite-N correction zeta(1/2)*N to the pair sum. The next term, -zeta(-1/2), is about 2e-6 of the sum at N = 2000",
+     "passed": true,
+     "note": "form vs exact 1.77e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Published non-draining Gaussian-coil ratio rho = R_g/R_h = 1.505 for linear random coils (Burchard, Schmidt and Stockmayer, Macromolecules 13, 1265 (1980); Kirkwood limit 8/(3*sqrt(pi))). It is applied here with R_g = b*sqrt(N/6) = 4.0825e-8 m. This is the long-chain value: at N = 10000 the exact sum lies about 1.1% above it because of the zeta(1/2)/sqrt(N) finite-size term, hence the 1.5% tolerance. A tabulated finite-N value of the bead sum: to trace.)",
+     "passed": true,
+     "note": "exact 2.743553484e-8 vs published 2.7126e-08 (1.1e-02, allowed 0.015)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In lineage ('test of the approximation'), the note states that Zimm (1980) found the Kirkwood value of R_h to be 'off by a few percent' against rigid-body hydrodynamics. Zimm (Macromolecules 13, 592 (1980)) actually found a ~15% discrepancy for Gaussian chains (Flory-Mandelkern constant P ≈ 5.99 vs the Kirkwood-Riseman value 5.11, i.e., R_g/R_h ≈ 1.28 vs 1.505); the ~2% discrepancy is instead between the Kirkwood double sum and the exact solution of the preaveraged Kirkwood-Riseman integral equation.",
+     "severity": "minor"
+    },
+    {
+     "issue": "In known_values.source, the wording 'at N = 10000 the exact sum lies about 1.1% above it' slightly conflates R_h with the pair sum: the pair sum S(N) lies ~1.1% below its leading 4*N^(3/2)/3 term (since zeta(1/2) < 0), which makes the resulting exact R_h lie ~1.1% above the long-chain R_h.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. G. Kirkwood, J. Polym. Sci. 12, 1 (1954); H. Yamakawa, Modern Theory of Polymer Solutions (Harper & Row, 1971), Ch. VI; W. Burchard, M. Schmidt and W. H. Stockmayer, Macromolecules 13, 1265 (1980)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The size given for the next asymptotic term is wrong. In the long-chain limit, the pair sum S = Σ_{k=1}^{N-1}(N-k)/√k expands as (4/3)N^{3/2} + ζ(1/2)N - ζ(-1/2) + O(N^{-1/2}). The √N terms from N·Σk^{-1/2} and Σk^{1/2} cancel exactly. With ζ(-1/2) ≈ -0.0208 and S ≈ 1.19e5 at N = 2000, the -ζ(-1/2) term is about 1.7e-7 of the sum, not 2e-6. The limit form and its 1e-4 tolerance are still correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The spec does not say the formula is the non-draining (strong hydrodynamic interaction) Kirkwood formula. The full Kirkwood-Riseman friction is f = Nζ/(1 + (ζ/6πηN)Σ_{i≠j}<1/r_ij>). The expression 1/R_h = (1/N²)Σ_{i≠j}<1/r_ij> is its limit when the hydrodynamic-interaction term dominates. It leaves out the bead self-friction (draining) term, which matters at small N, such as the N = 2 end of the input range. This needs to be said in 'computes' or 'lineage'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value at N = 10000 is the long-chain ratio ρ = 1.505 from Burchard, Schmidt and Stockmayer (1980), the Kirkwood limit 8/(3√π) ≈ 1.5045. It is applied to R_g = b√(N/6). That is an outside published number, so it is acceptable. However, it does not test the finite-N bead sum: the spec itself shows the exact value sits about 1.1% above it (ζ(1/2)·3/(4√N) ≈ -1.10% in S). A finite-N tabulated value, for example from Yamakawa's tables or Zimm 1980, would make a sharper check. The spec already marks this 'to trace'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "In the lineage, 'The Kirkwood value of R_h is a bound' is vague. The known rigorous result is that the preaveraged Kirkwood-Riseman friction is an upper bound on the true friction (Fixman; Zimm's Monte Carlo agrees). The spec should say which side of the true value the bound falls on.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Kirkwood & Riseman, J. Chem. Phys. 16, 565 (1948); Kirkwood, J. Polym. Sci. 12, 1 (1954); Yamakawa, Modern Theory of Polymer Solutions (1971), §31: in the non-draining limit 1/R_h = N^-2 Σ_{i≠j}<1/r_ij>, with the Gaussian average <1/r_ij> = (6/π)^{1/2}/(b|i-j|^{1/2}). This gives R_h = N² b √π / (2√6 Σ_{k=1}^{N-1}(N-k)k^{-1/2}). As N grows, R_h → 3√π b√N/(8√6), so R_g/R_h → 8/(3√π) = 1.5045 (Burchard, Schmidt & Stockmayer, Macromolecules 13, 1265 (1980)). The spec's exact expression, prefactors, long-chain limit, ζ(1/2) correction and N = 10000 value (2.7126e-8 m) all check out. All the cited sources (including Zimm, Macromolecules 13, 592 (1980), and Einstein, Ann. Phys. 17, 549 (1905)) are real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

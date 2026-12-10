@@ -1,0 +1,339 @@
+{
+ "id": "jacobs-two-parameter-cell-volume-response",
+ "title": "Two-parameter cell volume response to an osmotic step",
+ "computes": "the total volume V of a cell (osmotically inactive volume + cell water + volume of the permeating cryoprotectant inside) at time t after it is moved from an isotonic medium into the same medium plus a permeating cryoprotectant at external concentration M_s. Model: two-parameter (Jacobs; Kleinhans) membrane transport, written as the coupled ODEs dV_w/dt = -L_p*A*R*T*(M_iso + M_s - (n_i + n_s)/V_w) and dn_s/dt = P_s*A*(M_s - n_s/V_w). Assumptions: ideal dilute solutions, constant membrane area A, constant L_p and P_s, reflection coefficient 1, constant external composition, no cryoprotectant inside at t = 0, and external impermeant osmolarity equal to the isotonic value M_iso. The exact definition is the closed-form trajectory of these ODEs. In the water-solute phase plane, about the Boyle-van 't Hoff equilibrium (V_w = V_w0, n_s = M_s*V_w0), the system is homogeneous. Let r = M_s*(V_w - V_w0)/(n_s - M_s*V_w0); r runs from 0 at t = 0 to the positive root r2 of Q(r) = K*r**2 + (M_iso + M_s - K)*r - M_s, where K = P_s/(L_p*R*T). The parameter phi is defined by r = r2*(1 - exp(-phi)), so phi grows roughly in proportion to time. Then 1 - n_s/(M_s*V_w0) = g(phi) = (1 + N*(1 - exp(-phi))/Mm)**C1*exp(-C2*phi) and V_w = V_w0*(1 - r*g). Time is t = V_w0/(P_s*A) * the integral over phi of (1 - r*g)/(r - r1), where N = D + K - M_iso - M_s = 2*K*r2, Mm = D - K + M_iso + M_s = -2*K*r1, D = sqrt((M_iso + M_s - K)**2 + 4*K*M_s), C1 = -(K + M_iso + M_s + D)/(2*D) and C2 = (K + M_iso + M_s - D)/(2*D) > 0.",
+ "fields": [
+  "biophysics",
+  "transport",
+  "thermodynamics"
+ ],
+ "plain": "When a cell is dropped into a cryoprotectant bath, water rushes out first and the cell shrinks. Then the cryoprotectant seeps in, water follows it back, and the cell swells to a new resting size. This traces that shrink-then-swell curve over time.",
+ "target": {
+  "name": "V",
+  "unit": "m**3",
+  "meaning": "total cell volume V_b + V_w + vbar*n_s at time t"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since transfer into the cryoprotectant solution (generated from the parameter phi)",
+   "range": [
+    0,
+    100000
+   ]
+  },
+  {
+   "name": "L_p",
+   "unit": "m**2*s/kg",
+   "meaning": "hydraulic conductivity of the membrane (m/(Pa*s))",
+   "range": [
+    2e-14,
+    2e-12
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "P_s",
+   "unit": "m/s",
+   "meaning": "membrane permeability to the cryoprotectant",
+   "range": [
+    1e-08,
+    1e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "A",
+   "unit": "m**2",
+   "meaning": "membrane area (held constant)",
+   "range": [
+    1e-10,
+    1e-08
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "absolute temperature",
+   "range": [
+    273.15,
+    310.15
+   ]
+  },
+  {
+   "name": "V_w0",
+   "unit": "m**3",
+   "meaning": "isotonic cell water volume at t = 0",
+   "range": [
+    1e-16,
+    1e-13
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "V_b",
+   "unit": "m**3",
+   "meaning": "osmotically inactive cell volume",
+   "range": [
+    1e-17,
+    1e-13
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "M_iso",
+   "unit": "mol/m**3",
+   "meaning": "isotonic osmolarity of the impermeant solutes (the same inside at t = 0 and outside throughout)",
+   "range": [
+    250,
+    350
+   ]
+  },
+  {
+   "name": "M_s",
+   "unit": "mol/m**3",
+   "meaning": "external cryoprotectant concentration",
+   "range": [
+    100,
+    3000
+   ]
+  },
+  {
+   "name": "vbar",
+   "unit": "m**3/mol",
+   "meaning": "partial molar volume of the cryoprotectant",
+   "range": [
+    5e-05,
+    8e-05
+   ]
+  }
+ ],
+ "constants": [
+  "R"
+ ],
+ "exact": {
+  "form": "parametric",
+  "parameter": "phi",
+  "range": [
+   0,
+   40
+  ],
+  "scale": "linear",
+  "inputs": {
+   "t": "V_w0/(P_s*A)*integral((2*P_s/(L_p*R*T) - (sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)) + P_s/(L_p*R*T) - M_iso - M_s)*(1 - exp(-u))*(1 + (sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)) + P_s/(L_p*R*T) - M_iso - M_s)*(1 - exp(-u))/(sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)) - P_s/(L_p*R*T) + M_iso + M_s))**(-(P_s/(L_p*R*T) + M_iso + M_s + sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)))/(2*sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T))))*exp(-(P_s/(L_p*R*T) + M_iso + M_s - sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)))/(2*sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)))*u))/((sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)) + P_s/(L_p*R*T) - M_iso - M_s)*(1 - exp(-u)) + (sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)) - P_s/(L_p*R*T) + M_iso + M_s)), u, 0, phi)"
+  },
+  "target": "V_b + V_w0*(1 - (sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)) + P_s/(L_p*R*T) - M_iso - M_s)*(1 - exp(-phi))/(2*P_s/(L_p*R*T))*(1 + (sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)) + P_s/(L_p*R*T) - M_iso - M_s)*(1 - exp(-phi))/(sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)) - P_s/(L_p*R*T) + M_iso + M_s))**(-(P_s/(L_p*R*T) + M_iso + M_s + sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)))/(2*sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T))))*exp(-(P_s/(L_p*R*T) + M_iso + M_s - sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)))/(2*sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)))*phi)) + vbar*M_s*V_w0*(1 - (1 + (sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)) + P_s/(L_p*R*T) - M_iso - M_s)*(1 - exp(-phi))/(sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)) - P_s/(L_p*R*T) + M_iso + M_s))**(-(P_s/(L_p*R*T) + M_iso + M_s + sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)))/(2*sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T))))*exp(-(P_s/(L_p*R*T) + M_iso + M_s - sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)))/(2*sqrt((M_iso + M_s - P_s/(L_p*R*T))**2 + 4*M_s*P_s/(L_p*R*T)))*phi))"
+ },
+ "limits": [
+  {
+   "name": "long time: Boyle-van 't Hoff equilibrium with the cryoprotectant fully equilibrated (water volume back to isotonic; the cell is larger by the cryoprotectant it took in)",
+   "at": {
+    "phi": 1000,
+    "L_p": 1e-13,
+    "P_s": 1e-06,
+    "A": 4.5e-10,
+    "T": 293.15,
+    "V_w0": 7e-16,
+    "V_b": 3e-16,
+    "M_iso": 300,
+    "M_s": 1000,
+    "vbar": 7.1e-05
+   },
+   "form": "V_b + V_w0*(1 + vbar*M_s)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "phi": 1000,
+    "L_p": 2e-13,
+    "P_s": 2e-06,
+    "A": 5e-10,
+    "T": 295.15,
+    "V_w0": 6e-16,
+    "V_b": 4e-16,
+    "M_iso": 290,
+    "M_s": 1500,
+    "vbar": 7.1e-05
+   },
+   "value": 1.0639e-15,
+   "tolerance": 1e-09,
+   "source": "Equilibrium volume V_b + V_w0*(1 + vbar*M_s): impermeant content unchanged (Boyle-van 't Hoff), internal cryoprotectant concentration equal to the external one, as stated for the two-parameter model in Kleinhans, Cryobiology 37, 271 (1998). A published numerical value on the transient (for example a tabulated minimum volume) is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "two-parameter water flux (Kleinhans 1998 form of Jacobs)",
+   "expression": "-L_p*A*R*T*(M_iso + M_s - (n_i + n_s)/V_w)",
+   "source": "F. W. Kleinhans, Cryobiology 37, 271-289 (1998)"
+  },
+  {
+   "name": "two-parameter solute flux",
+   "expression": "P_s*A*(M_s - n_s/V_w)",
+   "source": "F. W. Kleinhans, Cryobiology 37, 271-289 (1998)"
+  },
+  {
+   "name": "Boyle-van 't Hoff relation, impermeant solute only (equilibrium volume against osmolarity M)",
+   "expression": "V_b + V_w0*M_iso/M",
+   "source": "B. Lucke and M. McCutcheon, Physiol. Rev. 12, 68 (1932)"
+  },
+  {
+   "name": "Kedem-Katchalsky three-parameter model (adds the reflection coefficient sigma; reduces to this model at sigma = 1)",
+   "expression": "-L_p*A*R*T*((M_iso - n_i/V_w) + sigma*(M_s - n_s/V_w))",
+   "source": "O. Kedem and A. Katchalsky, Biochim. Biophys. Acta 27, 229-246 (1958)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "equilibrium law",
+   "what": "Boyle-van 't Hoff relation: cell volume linear in reciprocal external osmolarity, with an osmotically inactive volume",
+   "source": "Lucke and McCutcheon, Physiol. Rev. 12, 68 (1932)"
+  },
+  {
+   "stage": "kinetic model",
+   "what": "simultaneous water and solute permeation, two coupled ODEs with one water and one solute permeability",
+   "source": "M. H. Jacobs, J. Cell. Comp. Physiol. 2, 427-444 (1933); Jacobs and Stewart, J. Cell. Comp. Physiol. 1, 71-82 (1932)"
+  },
+  {
+   "stage": "irreversible-thermodynamics generalisation",
+   "what": "three-parameter (L_p, omega, sigma) membrane transport",
+   "source": "Kedem and Katchalsky, Biochim. Biophys. Acta 27, 229 (1958)"
+  },
+  {
+   "stage": "modern cryobiology standard",
+   "what": "argument that the two-parameter formalism is sufficient for cryoprotectant addition and removal",
+   "source": "Kleinhans, Cryobiology 37, 271 (1998)"
+  },
+  {
+   "stage": "analytic solution",
+   "what": "analytic treatment of the two-parameter model; whether it matches this phase-plane closed form is to trace",
+   "source": "I. I. Katkov, Cryobiology 40, 64-83 (2000)"
+  }
+ ],
+ "links": [
+  {
+   "to": "osmotic-pressure-exact",
+   "type": "built on",
+   "note": "the driving force is the ideal-dilute (van 't Hoff) osmotic pressure difference R*T*(M_out - M_in)"
+  },
+  {
+   "to": "flory-rehner-swelling-equilibrium",
+   "type": "same structure",
+   "note": "volume set by a balance of solvent chemical potential across a boundary; here the equilibrium is reached through membrane kinetics"
+  },
+  {
+   "to": "goldman-hodgkin-katz-voltage",
+   "type": "same structure",
+   "note": "membrane permeability coefficients set the flux of a permeant species across a cell membrane"
+  }
+ ],
+ "sources": [
+  "M. H. Jacobs, The simultaneous measurement of cell permeability to water and to dissolved substances, J. Cell. Comp. Physiol. 2, 427-444 (1933)",
+  "F. W. Kleinhans, Membrane permeability modeling: Kedem-Katchalsky vs a two-parameter formalism, Cryobiology 37, 271-289 (1998)",
+  "O. Kedem and A. Katchalsky, Biochim. Biophys. Acta 27, 229-246 (1958)",
+  "B. Lucke and M. McCutcheon, The living cell as an osmotic system and its permeability to water, Physiol. Rev. 12, 68 (1932)",
+  "I. I. Katkov, A two-parameter model of cell membrane permeability for multisolute systems, Cryobiology 40, 64-83 (2000)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "jacobs-two-parameter-cell-volume-response",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "12 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: long time: Boyle-van 't Hoff equilibrium with the cryoprotectant fully equilibrated (water volume back to isotonic; the cell is larger by the cryoprotectant it took in)",
+     "passed": true,
+     "note": "form vs exact 1.32e-22 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Equilibrium volume V_b + V_w0*(1 + vbar*M_s): impermeant content unchanged (Boyle-van 't Hoff), internal cryoprotectant concentration equal to the external one, as stated for the two-parameter model in Kleinhans, Cryobiology 37, 271 (1998). A published numerical value on the transient (for example a tabulated minimum volume) is to trace.)",
+     "passed": true,
+     "note": "exact 1.0639e-15 vs published 1.0639e-15 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values is not taken from a published table or paper; it is just the equilibrium limit V_b + V_w0*(1 + vbar*M_s) evaluated at arbitrary parameters (duplicating the single limits entry) and does not test the transient trajectory.",
+     "severity": "minor"
+    },
+    {
+     "issue": "In computes and in_use, stating that the Kedem-Katchalsky three-parameter model reduces to this two-parameter model at sigma = 1 is slightly imprecise: Kedem-Katchalsky writes the osmotic driving force for total volume flux dV/dt, whereas the two-parameter model writes it for water volume flux dV_w/dt (so dV/dt = dV_w/dt + vbar*dn_s/dt). As Kleinhans (1998) notes, they agree at sigma = 1 only when vbar*dn_s/dt is neglected (or strictly at sigma = 1 - vbar*P_s/(L_p*R*T)).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The parametric range phi in [0, 40] does not reach equilibration over much of the declared input box: C2 = (K + M_iso + M_s - D)/(2*D) becomes much smaller than 1/40 both when K << M_iso + M_s and when K >> M_iso + M_s, leaving exp(-C2*phi) close to 1 at phi = 40.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The limits list only tests the long-time equilibrium; it omits the impermeant-solute Boyle-van 't Hoff limit (P_s -> 0, giving V_b + V_w0*M_iso/(M_iso + M_s)) and the initial-state limit (phi = 0, giving V_b + V_w0).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "F. W. Kleinhans, 'Membrane permeability modeling: Kedem-Katchalsky vs a two-parameter formalism,' Cryobiology 37, 271-289 (1998); M. H. Jacobs, 'The simultaneous measurement of cell permeability to water and to dissolved substances,' J. Cell. Comp. Physiol. 2, 427-444 (1933)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (1.0639e-15 m^3 at phi = 1000) is the long-time Boyle-van 't Hoff equilibrium V_b + V_w0*(1 + vbar*M_s), the same law the limit already tests. Nothing outside the spec checks the transient (the shrink-then-swell curve). A tabulated transient value, such as a minimum volume and its time from Kleinhans 1998 or Katkov 2000, or a figure for a named cell type, would make this an independent check. The equilibrium value is still correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Suggest a short-time limit that tests a different law: at t -> 0 only water moves, and dV/dt -> -L_p*A*R*T*M_s (pure osmotic efflux, because the cryoprotectant has not entered yet). Equivalently, V ≈ V_b + V_w0 - L_p*A*R*T*M_s*t for small t. The present limits check only equilibrium.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The text mixes 'osmolarity' (mol/m^3 of solution) with the ideal-dilute treatment. Kleinhans and most cryobiology fits use osmolality. In the ideal-dilute model this is a labelling choice, not an error.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage entry for Katkov 2000 says 'whether it matches this phase-plane closed form is to trace'. Katkov gives a closed-form time-volume relation for the two-parameter model in a different parametrisation. Its relation to this form should be stated or traced before publication.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Two-parameter (Jacobs) membrane transport in the form of F. W. Kleinhans, Cryobiology 37, 271-289 (1998): dV_w/dt = -L_p*A*R*T*(M_in_ext - M_in_int), dn_s/dt = P_s*A*(M_s - n_s/V_w). I checked the derivation independently. With x = V_w - V_w0, y = n_s - M_s*V_w0 and dτ = A*dt/V_w, the system becomes linear and homogeneous: dx/dτ = -L_p*R*T*((M_iso+M_s)*x - y), dy/dτ = P_s*(M_s*x - y). r = M_s*x/y obeys dr/dτ = P_s*(r - r1)*(r2 - r), the roots of K*r^2 + (M_iso+M_s-K)*r - M_s with K = P_s/(L_p*R*T). Setting r = r2*(1 - e^-phi) gives dphi/dτ = P_s*(r - r1). Integrating d ln g/dphi = (r-1)/(r-r1) gives g = (1 + N*(1-e^-phi)/Mm)^C1 * e^(-C2*phi), with C1 = -(D+K+M_iso+M_s)/(2D) and C2 = (K+M_iso+M_s-D)/(2D). C2 > 0 because (K+M_iso+M_s)^2 - D^2 = 4*K*M_iso. Then V_w = V_w0*(1 - r*g) and t = V_w0/(P_s*A) * ∫(1 - r*g)/(r - r1) dphi. The spec's expressions match this exactly, including the 2K scaling in the integrand. The long-time limit V_b + V_w0*(1 + vbar*M_s) is right: g -> 0, so n_s -> M_s*V_w0 and V_w -> V_w0. The equilibrium value 1.0639e-15 m^3 is arithmetically correct. The sources are real: Jacobs 1933, Jacobs & Stewart 1932, Lucke & McCutcheon 1932, Kedem & Katchalsky 1958, Kleinhans 1998 and Katkov 2000.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

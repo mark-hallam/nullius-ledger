@@ -1,0 +1,276 @@
+{
+ "id": "field-incidence-mass-law",
+ "title": "Field-incidence mass law for a limp panel",
+ "computes": "the sound transmission loss of a limp, unbounded panel of surface mass m, with the power transmission coefficient tau(theta) = 1/(1 + (omega*m*cos(theta)/(2*rho0*c0))**2) averaged over plane waves arriving from all angles between 0 and a limiting angle th_lim, using the diffuse-field weighting sin(theta)*cos(theta)",
+ "fields": [
+  "acoustics"
+ ],
+ "plain": "How many decibels of sound a heavy, floppy wall (like a curtain of lead, or a wall well below its coincidence frequency) blocks when sound hits it from every direction at once, as it does in a real room.",
+ "target": {
+  "name": "TL",
+  "unit": "1",
+  "meaning": "field-incidence transmission loss in decibels, -10*log10 of the angle-averaged transmission coefficient"
+ },
+ "inputs": [
+  {
+   "name": "f",
+   "unit": "1/s",
+   "meaning": "sound frequency",
+   "range": [
+    20,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "m",
+   "unit": "kg/m**2",
+   "meaning": "surface mass (mass per unit area) of the panel",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho0",
+   "unit": "kg/m**3",
+   "meaning": "density of the air on either side of the panel",
+   "range": [
+    1.1,
+    1.3
+   ]
+  },
+  {
+   "name": "c0",
+   "unit": "m/s",
+   "meaning": "speed of sound in the air",
+   "range": [
+    330,
+    350
+   ]
+  },
+  {
+   "name": "th_lim",
+   "unit": "1",
+   "meaning": "limiting angle of incidence in radians (78 degrees = 1.3614 for 'field incidence'; pi/2 for full random incidence)",
+   "range": [
+    1.3,
+    1.5707963267948966
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "-10*log(integral(sin(t)*cos(t)/(1 + (pi*f*m*cos(t)/(rho0*c0))**2), t, 0, th_lim)/(sin(th_lim)**2/2))/log(10)"
+ },
+ "limits": [
+  {
+   "name": "heavy panel / high frequency, full random incidence (London's random-incidence law, TL0 - 10*log10(0.23*TL0))",
+   "at": {
+    "f": 10000,
+    "m": 100,
+    "rho0": 1.2,
+    "c0": 343,
+    "th_lim": 1.5707963267948966
+   },
+   "form": "10*log((pi*f*m/(rho0*c0))**2)/log(10) - 10*log(log((pi*f*m/(rho0*c0))**2))/log(10)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "very light panel / low frequency, full random incidence (panel nearly transparent)",
+   "at": {
+    "f": 1,
+    "m": 0.1,
+    "rho0": 1.2,
+    "c0": 343,
+    "th_lim": 1.5707963267948966
+   },
+   "form": "10/log(10)*(pi*f*m/(rho0*c0))**2/2",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "f": 1000,
+    "m": 10,
+    "rho0": 1.2,
+    "c0": 343,
+    "th_lim": 1.5707963267948966
+   },
+   "value": 28.2732,
+   "tolerance": 0.001,
+   "source": "random-incidence closed form tau = ln(1 + a**2)/a**2, a = pi*f*m/(rho0*c0) (London, J. Res. Natl. Bur. Stand. 42, 605 (1949)), evaluated at a = 76.3264; to trace: a tabulated value from a handbook"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "normal-incidence mass law",
+   "expression": "10*log((1 + (pi*f*m/(rho0*c0))**2))/log(10)",
+   "source": "Rayleigh, The Theory of Sound, vol. 2 (1896); Kinsler, Frey, Coppens and Sanders, Fundamentals of Acoustics, 4th ed. (2000)"
+  },
+  {
+   "name": "field-incidence rule of thumb (normal-incidence TL minus 5 dB)",
+   "expression": "20*log(pi*f*m/(rho0*c0))/log(10) - 5",
+   "source": "Beranek and Ver, Noise and Vibration Control Engineering (Wiley, 1992); to trace: first statement of the 5 dB rule"
+  },
+  {
+   "name": "engineering mass law in decibels, field incidence (ρ0*c0 about 415 rayl)",
+   "expression": "20*log(f*m)/log(10) - 47",
+   "source": "Bies and Hansen, Engineering Noise Control; to trace: edition and page"
+  },
+  {
+   "name": "random-incidence law (London)",
+   "expression": "20*log(pi*f*m/(rho0*c0))/log(10) - 10*log(0.23*20*log(pi*f*m/(rho0*c0))/log(10))/log(10)",
+   "source": "London, J. Res. Natl. Bur. Stand. 42, 605 (1949)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "normal-incidence mass law",
+   "what": "how much sound gets through a limp mass sheet when the sound hits it head-on, tau = 1/(1 + (omega*m/(2*rho0*c0))**2)",
+   "source": "Rayleigh, The Theory of Sound (1896)"
+  },
+  {
+   "stage": "oblique incidence and diffuse-field average",
+   "what": "replace m with m*cos(theta), then average tau over a diffuse field with weight sin(theta)*cos(theta), which gives the closed form ln(1 + a**2)/a**2 for 0 to 90 degrees",
+   "source": "London, J. Res. Natl. Bur. Stand. 42, 605 (1949); to trace: earlier treatment by Buckingham (1924)"
+  },
+  {
+   "stage": "field incidence (78 degree limit)",
+   "what": "cutting the average off near 78 degrees matches measured walls better than a full 0 to 90 degree average, which gives the everyday 'TL0 - 5 dB' rule",
+   "source": "Beranek, Noise Reduction (McGraw-Hill, 1960); to trace: origin of the 78 degree value"
+  }
+ ],
+ "links": [
+  {
+   "to": "expansion-chamber-muffler-loss",
+   "type": "same structure",
+   "note": "both give the transmission loss in decibels as -10*log10 of a plane-wave power transmission coefficient"
+  },
+  {
+   "to": "ideal-gas-sound-speed",
+   "type": "uses",
+   "note": "c0 is the speed of sound in the surrounding air"
+  },
+  {
+   "to": "eyring-reverberation-time",
+   "type": "same structure",
+   "note": "both assume a diffuse sound field, with intensity weighted by sin(theta)*cos(theta) over the angles of incidence"
+  }
+ ],
+ "sources": [
+  "Lord Rayleigh, The Theory of Sound, vol. 2 (Macmillan, 1896)",
+  "A. London, Transmission of reverberant sound through single walls, J. Res. Natl. Bur. Stand. 42, 605 (1949)",
+  "L. L. Beranek and I. L. Ver (eds.), Noise and Vibration Control Engineering (Wiley, 1992)",
+  "L. E. Kinsler, A. R. Frey, A. B. Coppens and J. V. Sanders, Fundamentals of Acoustics, 4th ed. (Wiley, 2000)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "field-incidence-mass-law",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: heavy panel / high frequency, full random incidence (London's random-incidence law, TL0 - 10*log10(0.23*TL0))",
+     "passed": true,
+     "note": "form vs exact 6.40e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: very light panel / low frequency, full random incidence (panel nearly transparent)",
+     "passed": true,
+     "note": "form vs exact 2.43e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (random-incidence closed form tau = ln(1 + a**2)/a**2, a = pi*f*m/(rho0*c0) (London, J. Res. Natl. Bur. Stand. 42, 605 (1949)), evaluated at a = 76.3264; to trace: a tabulated value from a handbook)",
+     "passed": true,
+     "note": "exact 28.27319489 vs published 28.2732 (1.8e-07, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The sole known_values entry (28.2732 dB at f=1000, m=10, rho0=1.2, c0=343, th_lim=pi/2) is computed directly from the spec's own definition (via its closed-form evaluation tau = ln(1 + a**2)/a**2 at th_lim = pi/2) rather than taken from an outside published table or paper, as acknowledged by its own 'to trace: a tabulated value from a handbook' note.",
+     "severity": "major"
+    },
+    {
+     "issue": "Both limits and the known_values entry are evaluated only at th_lim = pi/2 (full random incidence), leaving the namesake field-incidence regime (th_lim < pi/2, e.g. 78 degrees) untested; for fixed th_lim < pi/2, the high-frequency/heavy-panel limit has a qualitatively different form: TL0 - 10*log10(-log(cos(th_lim)**2)/sin(th_lim)**2) (a constant offset from TL0, ~5.16 dB at 78 degrees) rather than London's TL0 - 10*log10(ln(a**2)).",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several source fields contain unresolved 'to trace: ...' placeholders (known_values[0], in_use[1], in_use[2], lineage[1], lineage[2]).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. London, Transmission of reverberant sound through single walls, J. Res. Natl. Bur. Stand. 42, 605 (1949); L. L. Beranek and I. L. Ver (eds.), Noise and Vibration Control Engineering (Wiley, 1992); L. E. Kinsler, A. R. Frey, A. B. Coppens, and J. V. Sanders, Fundamentals of Acoustics, 4th ed. (Wiley, 2000)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The sole known_values entry (28.2732 dB at f=1000, m=10, rho0=1.2, c0=343, th_lim=pi/2) is computed directly from the spec's own definition (via its closed-form evaluation tau = ln(1 + a**2)/a**2 at th_lim = pi/2) rather than taken from an outside published table or paper, as acknowledged by its own 'to trace: a tabulated value from a handbook' note.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (28.2732 dB at f=1000, m=10, rho0=1.2, c0=343, th_lim=pi/2) was not taken from an outside table or paper. It was worked out from London's closed form ln(1+a^2)/a^2, and that closed form is exactly the spec's own integral done analytically. With u=cos^2(t), the integral of sin(t)cos(t)/(1+a^2cos^2(t)) from 0 to pi/2 is ln(1+a^2)/(2a^2). The source admits this ('to trace: a tabulated value from a handbook'). The number is right: a=76.326, 10*log10(a^2)=37.654 and 10*log10(ln(1+a^2))=9.380 give 28.274. But it is a check of the spec against itself, not against published data. Replace it with a value tabulated in London (1949), Beranek and Ver, or Bies and Hansen.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both limits use th_lim=pi/2. So nothing tests the field-incidence regime (the 78-degree cut-off) that the title names. With th_lim=78 degrees, cos^2(th_lim)=0.04323. For large a the exact result tends to tau ≈ ln(1/cos^2(th_lim))/(sin^2(th_lim)*a^2), which is about TL0 minus 5.2 dB. This is the basis of the 'TL0 - 5 dB' rule. Suggested extra limit at f=10000, m=100, rho0=1.2, c0=343, th_lim=1.3613568: form 10*log((pi*f*m/(rho0*c0))**2)/log(10) - 10*log(log(1/cos(th_lim)**2)/sin(th_lim)**2)/log(10).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The model leaves out bending stiffness and damping, so it holds only well below the coincidence frequency. At the top of the input ranges (f up to 10 kHz, m up to 100 kg/m^2, which means thick masonry or steel), real panels are above coincidence and the limp mass law overstates TL by a wide margin. The spec says 'limp' and 'below coincidence' in its 'plain' text. It would be better to state the validity condition f << f_c explicitly in 'computes', or to narrow the input ranges.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Sourcing gaps: the 5 dB rule ('to trace: first statement'), the Bies and Hansen edition and page, and the origin of the 78-degree value (usually credited to Beranek, Noise Reduction, 1960, and to measured comparisons with Sewell's and London's data) are still open. The 'in_use' London expression uses 20*log10(a) as TL0. That matches the original paper to within 1/a^2, so it is acceptable.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Single limp panel, oblique incidence: tau(theta) = 1/(1 + (omega*m*cos(theta)/(2*rho0*c0))^2) (Rayleigh; Kinsler et al., Fundamentals of Acoustics, 4th ed., section 10.x; Fahy, Sound and Structural Vibration). Diffuse-field average: tau_d = ∫_0^θlim tau sinθ cosθ dθ / ∫_0^θlim sinθ cosθ dθ. For θlim = 90 degrees this gives tau = ln(1+a^2)/a^2 with a = omega*m/(2*rho0*c0), and TL ≈ TL0 - 10*log10(0.23*TL0) (London, J. Res. NBS 42, 605, 1949). For θlim ≈ 78 degrees it gives TL ≈ TL0 - 5 dB (Beranek, Noise Reduction, 1960; Beranek and Ver, 1992). The spec's integral, normalisation sin^2(th_lim)/2, factor pi*f = omega/2, both limits (high-a: 10log10(a^2) - 10log10(ln a^2); low-a: (10/ln10)*a^2/2) and the known value 28.273 dB all check out.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

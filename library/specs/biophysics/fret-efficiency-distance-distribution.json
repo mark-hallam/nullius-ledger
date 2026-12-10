@@ -1,0 +1,249 @@
+{
+ "id": "fret-efficiency-distance-distribution",
+ "title": "FRET efficiency averaged over a distance distribution",
+ "computes": "the mean Förster resonance energy transfer (FRET) efficiency <E> = <1/(1+(r/R0)^6)> of a donor-acceptor pair whose separation r follows a Gaussian distance distribution truncated at r = 0 and normalised (mean-position parameter r0, width s), to compare with the single-distance Förster law 1/(1+(r0/R0)^6). A worm-like-chain distribution can be averaged the same way, but this spec computes only the Gaussian case.",
+ "fields": [
+  "biophysics",
+  "optics"
+ ],
+ "plain": "How much energy a dye passes to a neighbouring dye when the linker between them flexes, so their distance is spread out rather than fixed.",
+ "target": {
+  "name": "E_mean",
+  "unit": "1",
+  "meaning": "mean FRET efficiency averaged over the distance distribution"
+ },
+ "inputs": [
+  {
+   "name": "R0",
+   "unit": "m",
+   "meaning": "Förster radius (distance at which single-distance transfer is 50%)",
+   "range": [
+    2e-09,
+    8e-09
+   ]
+  },
+  {
+   "name": "r0",
+   "unit": "m",
+   "meaning": "centre of the Gaussian distance distribution",
+   "range": [
+    2e-09,
+    1e-08
+   ]
+  },
+  {
+   "name": "s",
+   "unit": "m",
+   "meaning": "width (standard deviation parameter) of the Gaussian distance distribution",
+   "range": [
+    1e-10,
+    2e-09
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(integral(exp(-u**2/2)/(1+((r0+s*u)/R0)**6), u, -r0/s, -10) + integral(exp(-u**2/2)/(1+((r0+s*u)/R0)**6), u, -10, 0) + integral(exp(-u**2/2)/(1+((r0+s*u)/R0)**6), u, 0, oo)) / (sqrt(pi/2)*(1+erf(r0/(sqrt(2)*s))))"
+ },
+ "limits": [
+  {
+   "name": "narrow distribution (rigid linker): reduces to the single-distance Förster law",
+   "at": {
+    "R0": 5e-09,
+    "r0": 6e-09,
+    "s": 6e-12
+   },
+   "form": "1/(1+(r0/R0)**6)",
+   "tolerance": 0.01
+  },
+  {
+   "name": "short Förster radius (far pair): transfer set by the mean of r**-6, to second order in s/r0",
+   "at": {
+    "R0": 1e-09,
+    "r0": 1e-08,
+    "s": 1e-10
+   },
+   "form": "(R0/r0)**6*(1+21*(s/r0)**2)",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "R0": 5e-09,
+    "r0": 5e-09,
+    "s": 5e-12
+   },
+   "value": 0.5,
+   "tolerance": 0.0001,
+   "source": "Definition of the Förster radius: E = 1/2 at r = R0 (Förster, Ann. Phys. 1948). The width ratio s/R0 = 0.001 shifts the mean by about 0.75*(s/R0)**2 = 7.5e-7, far below the tolerance."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "single-distance Förster efficiency",
+   "expression": "1/(1+(r/R0)**6)",
+   "source": "T. Förster, Ann. Phys. (Leipzig) 437, 55 (1948)"
+  },
+  {
+   "name": "efficiency from donor lifetimes",
+   "expression": "1 - tau_DA/tau_D",
+   "source": "J. R. Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed., Springer (2006), energy-transfer chapters"
+  },
+  {
+   "name": "Gaussian distance-distribution average used in time-resolved FRET analysis",
+   "expression": "integral(P(r)/(1+(r/R0)**6), r, 0, oo) with P(r) proportional to exp(-(r-r0)**2/(2*s**2))",
+   "source": "E. Haas, M. Wilchek, E. Katchalski-Katzir, I. Z. Steinberg, Proc. Natl. Acad. Sci. USA 72, 1807 (1975)"
+  },
+  {
+   "name": "worm-like-chain distance distribution for flexible linkers",
+   "expression": "(worm-like-chain P(r) in place of the Gaussian)",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "dipole-dipole transfer rate proportional to r**-6, giving E = 1/(1+(r/R0)**6) for a fixed distance",
+   "source": "T. Förster, Ann. Phys. (Leipzig) 437, 55 (1948)"
+  },
+  {
+   "stage": "extension",
+   "what": "averaging over a distribution of end-to-end distances for flexible chains",
+   "source": "E. Haas et al., Proc. Natl. Acad. Sci. USA 72, 1807 (1975)"
+  },
+  {
+   "stage": "textbook treatment",
+   "what": "distance distributions in FRET analysis",
+   "source": "J. R. Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed. (2006)"
+  }
+ ],
+ "links": [
+  {
+   "to": "kratky-porod-end-to-end-distance",
+   "type": "related",
+   "note": "the worm-like-chain model that sets the linker's distance spread"
+  },
+  {
+   "to": "debye-gaussian-chain-form-factor",
+   "type": "same structure",
+   "note": "an average over a Gaussian chain's distance distribution"
+  },
+  {
+   "to": "freely-jointed-chain-extension",
+   "type": "related",
+   "note": "another polymer-chain model for a flexible linker"
+  }
+ ],
+ "sources": [
+  "T. Förster, Ann. Phys. (Leipzig) 437, 55 (1948)",
+  "E. Haas, M. Wilchek, E. Katchalski-Katzir, I. Z. Steinberg, Proc. Natl. Acad. Sci. USA 72, 1807 (1975)",
+  "J. R. Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed., Springer (2006)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "fret-efficiency-distance-distribution",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: narrow distribution (rigid linker): reduces to the single-distance Förster law",
+     "passed": true,
+     "note": "form vs exact 8.97e-06 (allowed 0.01)"
+    },
+    {
+     "check": "limit: short Förster radius (far pair): transfer set by the mean of r**-6, to second order in s/r0",
+     "passed": true,
+     "note": "form vs exact 2.77e-06 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Definition of the Förster radius: E = 1/2 at r = R0 (Förster, Ann. Phys. 1948). The width ratio s/R0 = 0.001 shifts the mean by about 0.75*(s/R0)**2 = 7.5e-7, far below the tolerance.)",
+     "passed": true,
+     "note": "exact 0.50000075 vs published 0.5 (1.5e-06, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The fourth `in_use` entry (`worm-like-chain distance distribution for flexible linkers`) has an unresolved placeholder `\"source\": \"to trace\"`.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The `computes` description omits key physical regime assumptions: averaging `1/(1+(r/R0)^6)` over `P(r)` holds in the static (slow-diffusion) limit where donor-acceptor separation does not change appreciably during the donor excited-state lifetime, and assumes a fixed `R0` (e.g., fast isotropic orientational averaging with `kappa^2 = 2/3`).",
+     "severity": "minor"
+    },
+    {
+     "issue": "In the second limit (`short Förster radius`), at `r0 = 1e-8` and `s = 1e-10`, the second-order correction `21*(s/r0)^2 = 0.0021` is smaller than the stated `tolerance` of `0.01`, so the test does not distinguish `(R0/r0)**6*(1+21*(s/r0)**2)` from the leading-order `(R0/r0)**6`.",
+     "severity": "minor"
+    },
+    {
+     "issue": "In `in_use`, the unweighted 1D Gaussian `P(r) proportional to exp(-(r-r0)**2/(2*s**2))` is attributed to Haas et al. (1975), whereas Haas et al. (1975) used a skewed (`r^2`-weighted) Gaussian fitted to time-resolved donor decay curves; the truncated 1D Gaussian form is standard in Lakowicz (2006).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. R. Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed., Springer (2006), Ch. 13-14; T. Förster, Ann. Phys. (Leipzig) 437, 55 (1948)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Attribution of the Gaussian form. Haas, Wilchek, Katchalski-Katzir & Steinberg (PNAS 1975) used a distribution with an r² factor, P(r) ∝ 4πr² exp(-a(r-b)²). They did not use the plain truncated Gaussian that this spec uses. The plain Gaussian P(r) ∝ exp(-(r-r0)²/(2s²)) is the form given in Lakowicz (3rd ed., distance-distribution chapter). Credit Lakowicz for that expression, or say that Haas et al. used a related form with an r² factor. The exact definition is unaffected: it correctly normalises the truncated Gaussian over r ≥ 0, since the integral of exp(-u²/2) from -r0/s to infinity is sqrt(π/2)(1+erf(r0/(√2 s))). Splitting the integral at u = -10 is harmless because integration is additive whichever way the limits are ordered.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The far-pair limit barely tests the width correction. At s/r0 = 0.01 the second-order term 21(s/r0)² = 0.0021 is smaller than the 0.01 tolerance. The check would still pass if that term were dropped or had the wrong coefficient. The expansion itself is right: <(1+x)^-6> = 1 + 21<x²> + ..., and the correction from 1/(1+y) is of order y ≈ 1e-6. Use s/r0 near 0.05, where the term is about 0.05, or tighten the tolerance to about 1e-3.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The published value only checks the single-distance definition E = 1/2 at r = R0. At s/R0 = 0.001 the distribution average plays no part. The stated shift 0.75(s/R0)² is correct: d²/dx² of 1/(1+x^6) at x = 1 is -7.5 + 9 = 1.5, and half of that is 0.75. But no outside value checks the averaging over a finite width. A tabulated Gaussian-averaged efficiency from the literature, for example at s/R0 around 0.2, would strengthen the spec.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The source for the worm-like-chain entry in in_use is 'to trace'. That model is outside this spec's computation, but the entry should cite a real source or be removed.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The mean FRET efficiency over a distance distribution is <E> = ∫P(r)/(1+(r/R0)^6) dr, with P(r) a Gaussian truncated at r = 0 and normalised. See J. R. Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed., Springer (2006), the distance-distribution chapter. The single-distance law is from T. Förster, Ann. Phys. (Leipzig) 437, 55 (1948). Distance distributions from energy transfer were measured by E. Haas et al., Proc. Natl. Acad. Sci. USA 72, 1807 (1975), using a Gaussian with an r² factor.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

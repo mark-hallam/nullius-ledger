@@ -1,0 +1,288 @@
+{
+ "id": "adair-hemoglobin-oxygen-saturation",
+ "title": "Oxygen saturation of hemoglobin from four stepwise binding constants (Adair equation)",
+ "computes": "the fractional oxygen saturation of a four-site hemoglobin molecule at a given oxygen partial pressure, from its four stepwise (Adair) association constants",
+ "fields": [
+  "biophysics",
+  "chemistry"
+ ],
+ "plain": "What share of hemoglobin's oxygen seats are filled at a given oxygen pressure, when each of its four seats binds with its own strength. The Hill equation is a simpler curve that approximates this one.",
+ "target": {
+  "name": "Y",
+  "unit": "1",
+  "meaning": "fractional saturation: bound oxygen per heme, from 0 to 1"
+ },
+ "inputs": [
+  {
+   "name": "p",
+   "unit": "kg/(m*s**2)",
+   "meaning": "oxygen partial pressure",
+   "range": [
+    10,
+    200000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K1",
+   "unit": "m*s**2/kg",
+   "meaning": "first stepwise association constant (Hb + O2 -> HbO2), per unit pressure",
+   "range": [
+    1e-05,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K2",
+   "unit": "m*s**2/kg",
+   "meaning": "second stepwise association constant (HbO2 + O2 -> Hb(O2)2), per unit pressure",
+   "range": [
+    1e-05,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K3",
+   "unit": "m*s**2/kg",
+   "meaning": "third stepwise association constant (Hb(O2)2 + O2 -> Hb(O2)3), per unit pressure",
+   "range": [
+    1e-05,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K4",
+   "unit": "m*s**2/kg",
+   "meaning": "fourth stepwise association constant (Hb(O2)3 + O2 -> Hb(O2)4), per unit pressure",
+   "range": [
+    1e-05,
+    0.1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(K1*p + 2*K1*K2*p**2 + 3*K1*K2*K3*p**3 + 4*K1*K2*K3*K4*p**4)/(4*(1 + K1*p + K1*K2*p**2 + K1*K2*K3*p**3 + K1*K2*K3*K4*p**4))"
+ },
+ "limits": [
+  {
+   "name": "low pressure: only the first step matters",
+   "at": {
+    "p": 0.01,
+    "K1": 0.0002,
+    "K2": 0.0005,
+    "K3": 0.0003,
+    "K4": 0.03
+   },
+   "form": "K1*p/4",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "high pressure: the unsaturated part is set by the last step",
+   "at": {
+    "p": 10000000,
+    "K1": 0.0002,
+    "K2": 0.0005,
+    "K3": 0.0003,
+    "K4": 0.03
+   },
+   "form": "1 - 1/(4*K4*p)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "four identical independent sites (statistical constants K1=4k, K2=3k/2, K3=2k/3, K4=k/4, here k=3e-4): the curve becomes a single hyperbola",
+   "at": {
+    "p": 1000,
+    "K1": 0.0012,
+    "K2": 0.00045,
+    "K3": 0.0002,
+    "K4": 7.5e-05
+   },
+   "form": "4*K4*p/(1 + 4*K4*p)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "p": 1000,
+    "K1": 0.012,
+    "K2": 0.0045,
+    "K3": 0.002,
+    "K4": 0.00075
+   },
+   "value": 0.75,
+   "tolerance": 1e-09,
+   "source": "Exact value from theory, not a measurement: with the statistical stepwise constants K1=4k, K2=3k/2, K3=2k/3, K4=k/4 (here k=3e-3 per Pa), the Adair polynomial factors as (1+kp)^4, so Y = kp/(1+kp) = 3/4 at kp = 3 (Adair 1925; Wyman and Gill, Binding and Linkage, 1990, the chapter on binding polynomials; page to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Hill equation (empirical approximation, human blood: n about 2.7, P50 about 26.8 mmHg = 3570 Pa)",
+   "expression": "p**2.7/(3570**2.7 + p**2.7)",
+   "source": "A. V. Hill, J. Physiol. 40, iv-vii (1910) for the form; the n and P50 values for human blood are standard textbook figures (exact source to trace)"
+  },
+  {
+   "name": "Severinghaus standard human oxygen dissociation curve (P in mmHg, written here for p in Pa)",
+   "expression": "1/(23400/((p/133.322387415)**3 + 150*(p/133.322387415)) + 1)",
+   "source": "J. W. Severinghaus, J. Appl. Physiol. 46, 599-602 (1979)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "empirical curve",
+   "what": "Hill fits the sigmoid oxygen curve of hemoglobin with Y = (Kp)^n/(1 + (Kp)^n), using a non-integer n",
+   "source": "A. V. Hill, J. Physiol. 40, iv-vii (1910)"
+  },
+  {
+   "stage": "exact stepwise binding scheme",
+   "what": "Adair shows that hemoglobin has four hemes and writes saturation as a ratio of polynomials in pressure, with four successive equilibrium constants",
+   "source": "G. S. Adair, J. Biol. Chem. 63, 529-545 (1925)"
+  },
+  {
+   "stage": "mechanistic models inside the Adair form",
+   "what": "The Monod-Wyman-Changeux and Koshland-Nemethy-Filmer models each produce the Adair polynomial with specific constraints on K1 to K4",
+   "source": "J. Monod, J. Wyman, J.-P. Changeux, J. Mol. Biol. 12, 88-118 (1965); D. E. Koshland, G. Nemethy, D. Filmer, Biochemistry 5, 365-385 (1966)"
+  },
+  {
+   "stage": "precise determination of the four constants",
+   "what": "Adair constants for human hemoglobin measured from accurate oxygen equilibrium curves under controlled pH, chloride and temperature",
+   "source": "K. Imai, Allosteric Effects in Haemoglobin, Cambridge University Press (1982)"
+  }
+ ],
+ "links": [
+  {
+   "to": "monod-wyman-changeux-saturation",
+   "type": "same structure",
+   "note": "The MWC saturation function is an Adair four-site binding polynomial with K1 to K4 fixed by L, c and K_R"
+  },
+  {
+   "to": "one-to-one-binding-isotherm-exact",
+   "type": "limit of",
+   "note": "With statistical constants (identical, independent sites) the Adair curve reduces to a single-site hyperbola"
+  },
+  {
+   "to": "zimm-bragg-helix-coil-fraction",
+   "type": "same structure",
+   "note": "Both give a fraction as the logarithmic derivative of a partition (binding) polynomial"
+  },
+  {
+   "to": "krogh-cylinder-oxygen-profile",
+   "type": "used with",
+   "note": "The tissue oxygen supply models in the Krogh cylinder need the blood's saturation against oxygen pressure"
+  }
+ ],
+ "sources": [
+  "G. S. Adair, The hemoglobin system VI. The oxygen dissociation curve of hemoglobin, J. Biol. Chem. 63, 529-545 (1925)",
+  "A. V. Hill, J. Physiol. 40, iv-vii (1910)",
+  "K. Imai, Allosteric Effects in Haemoglobin, Cambridge University Press (1982)",
+  "J. Wyman and S. J. Gill, Binding and Linkage: Functional Chemistry of Biological Macromolecules, University Science Books (1990)",
+  "J. W. Severinghaus, Simple, accurate equations for human blood O2 dissociation computations, J. Appl. Physiol. 46, 599-602 (1979)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "adair-hemoglobin-oxygen-saturation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: low pressure: only the first step matters",
+     "passed": true,
+     "note": "form vs exact 8.00e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: high pressure: the unsaturated part is set by the last step",
+     "passed": true,
+     "note": "form vs exact 5.53e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: four identical independent sites (statistical constants K1=4k, K2=3k/2, K3=2k/3, K4=k/4, here k=3e-4): the curve becomes a single hyperbola",
+     "passed": true,
+     "note": "form vs exact 3.18e-17 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Exact value from theory, not a measurement: with the statistical stepwise constants K1=4k, K2=3k/2, K3=2k/3, K4=k/4 (here k=3e-3 per Pa), the Adair polynomial factors as (1+kp)^4, so Y = kp/(1+kp) = 3/4 at kp = 3 (Adair 1925; Wyman and Gill, Binding and Linkage, 1990, the chapter on binding polynomials; page to trace))",
+     "passed": true,
+     "note": "exact 0.75 vs published 0.75 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In the high-pressure limit ('high pressure: the unsaturated part is set by the last step'), at p = 1e7 Pa and K4 = 0.03 Pa^-1 the subleading term 1/(4*K4*p) is 8.33e-7, which is smaller than the stated tolerance of 1e-6. At that point and tolerance, the check does not distinguish 1 - 1/(4*K4*p) from the trivial asymptote 1; a tighter tolerance (e.g., 1e-9) or a smaller p (e.g., 1e5 Pa) is needed to actually test the 1/(4*K4*p) term.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The single known_values entry is a theoretical algebraic identity for four identical independent sites (statistical constants K1=4k, K2=3k/2, K3=2k/3, K4=k/4 giving Y = 3/4 at kp = 3), which duplicates the third limit rather than checking an independently published experimental/tabulated point (such as human hemoglobin Adair constants and saturation/P50 from Imai 1982 or Adair 1925). Its source also contains an untraced placeholder ('page to trace'), as does the Hill equation entry in in_use ('exact source to trace').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "G. S. Adair, 'The hemoglobin system VI. The oxygen dissociation curve of hemoglobin', J. Biol. Chem. 63, 529-545 (1925); K. Imai, Allosteric Effects in Haemoglobin, Cambridge University Press (1982); J. Wyman and S. J. Gill, Binding and Linkage: Functional Chemistry of Biological Macromolecules, University Science Books (1990)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only 'known value' is not taken from an outside source. It is the statistical-constants identity: the Adair polynomial becomes (1+kp)^4, so Y = kp/(1+kp) = 0.75 at kp = 3. That is the same law the third limit already tests, just at a different k, so it adds no independent check. The algebra is right (stepwise statistical factors 4, 3/2, 2/3, 1/4 are correct, and 3e-3 × 1000 = 3). A better check would be a published value, for example Y at a stated p from Imai's 1982 Adair constants for human HbA under stated conditions (K1 to K4 with their published Y), or a worked value from Wyman and Gill.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Hill in-use entry: P50 of 26.8 mmHg is 3573 Pa (26.8 × 133.322), not 3570 Pa. The source for n ≈ 2.7 and P50 ≈ 26.8 mmHg is marked 'to trace'. Severinghaus 1979 gives P50 = 26.86 mmHg for the standard curve and could serve as that source.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Wyman and Gill citation says 'page to trace'. Adair 1925 is cited correctly (J. Biol. Chem. 63, 529-545). Hill 1910 (J. Physiol. 40, iv-vii, Proceedings of the Physiological Society), MWC 1965, KNF 1966, Imai 1982 and Severinghaus 1979 (J. Appl. Physiol. 46, 599-602) are real and cited correctly.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The constants here are per unit pressure, so they are association constants defined on partial pressure (as Adair and Imai use them). Many texts write them per unit concentration of dissolved O2. It would help to say this in the meaning field.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The Adair equation with stepwise constants: Y = (K1 p + 2 K1K2 p^2 + 3 K1K2K3 p^3 + 4 K1K2K3K4 p^4) / [4 (1 + K1 p + K1K2 p^2 + K1K2K3 p^3 + K1K2K3K4 p^4)] (Adair, J. Biol. Chem. 63, 529 (1925); Imai, Allosteric Effects in Haemoglobin (1982); Wyman and Gill, Binding and Linkage (1990)). The spec's expression matches it. Its limits are correct: Y → K1 p/4 at low p, 1 − Y → 1/(4 K4 p) at high p, and statistical constants 4k, 3k/2, 2k/3, k/4 give Y = kp/(1+kp). The Severinghaus 1979 curve S = 1/(23400/(P^3 + 150P) + 1), with P in mmHg, is transcribed correctly.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

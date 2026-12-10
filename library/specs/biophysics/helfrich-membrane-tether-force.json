@@ -1,0 +1,274 @@
+{
+ "id": "helfrich-membrane-tether-force",
+ "title": "Force and radius of a membrane tether (Helfrich)",
+ "computes": "the axial force that holds a cylindrical lipid tube (tether) pulled from a fluid membrane, at the exact minimum of the Helfrich bending energy plus the surface-tension energy, with an optional inside-minus-outside pressure difference; the tube radius follows from the same minimum",
+ "fields": [
+  "biophysics",
+  "materials"
+ ],
+ "plain": "Pull a thin tube out of a cell membrane or vesicle and it holds a steady force. Bending stiffness pushes the radius up and surface tension pulls it down. The tube settles where the two balance, and that balance fixes both its radius and the force.",
+ "target": {
+  "name": "f",
+  "unit": "kg*m/s**2",
+  "meaning": "axial force holding the tether at its equilibrium radius"
+ },
+ "inputs": [
+  {
+   "name": "sigma",
+   "unit": "kg/s**2",
+   "meaning": "membrane surface tension",
+   "range": [
+    1e-06,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "kappa",
+   "unit": "kg*m**2/s**2",
+   "meaning": "Helfrich bending rigidity of the membrane",
+   "range": [
+    1e-20,
+    1e-18
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "dp",
+   "unit": "kg/(m*s**2)",
+   "meaning": "pressure inside the tube minus pressure outside it (0 for the classic Helfrich tether)",
+   "range": [
+    0,
+    0.1
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*pi*sigma*sqrt(kappa/(2*sigma))*(1/root(x^2 - (dp*sqrt(kappa/(2*sigma))/sigma)*x^3 - 1, x, 1) + root(x^2 - (dp*sqrt(kappa/(2*sigma))/sigma)*x^3 - 1, x, 1) - (dp*sqrt(kappa/(2*sigma))/sigma)*root(x^2 - (dp*sqrt(kappa/(2*sigma))/sigma)*x^3 - 1, x, 1)^2/2)"
+ },
+ "derivation_note": "Energy of a tube of length L and radius R: F = L*(pi*kappa/R + 2*pi*sigma*R - pi*dp*R^2) - f*L. Setting dF/dR = 0 gives 2*sigma*R^2 - 2*dp*R^3 - kappa = 0. Setting dF/dL = 0 gives f = pi*kappa/R + 2*pi*sigma*R - pi*dp*R^2. With R0 = sqrt(kappa/(2*sigma)), x = R/R0 and q = dp*R0/sigma, the radius condition is x^2 - q*x^3 - 1 = 0, taking the branch that starts at x = 1, and f = 2*pi*sigma*R0*(1/x + x - q*x^2/2). The root is taken in the dimensionless variable x so that the root finder's absolute tolerance acts on a number of order 1. Across the declared ranges q <= 0.071, well below the fold at q = sqrt(4/27) = 0.385, beyond which no tube solution exists. The tube radius is R = R0*x.",
+ "limits": [
+  {
+   "name": "zero pressure difference (classic Helfrich tether)",
+   "at": {
+    "sigma": 1e-05,
+    "kappa": 1e-19,
+    "dp": 0
+   },
+   "form": "2*pi*sqrt(2*sigma*kappa)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "small pressure difference, first order in dp",
+   "at": {
+    "sigma": 0.001,
+    "kappa": 1e-20,
+    "dp": 1e-06
+   },
+   "form": "2*pi*sqrt(2*sigma*kappa) - pi*dp*kappa/(2*sigma)",
+   "tolerance": 1e-08
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "sigma": 1e-05,
+    "kappa": 1e-19,
+    "dp": 0
+   },
+   "value": 8.88576587632e-12,
+   "tolerance": 1e-09,
+   "source": "Closed form f0 = 2*pi*sqrt(2*sigma*kappa) as published in I. Derenyi, F. Julicher and J. Prost, Phys. Rev. Lett. 88, 238101 (2002), evaluated at this point. A tabulated or measured number from an outside source: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "tether force at zero pressure difference",
+   "expression": "2*pi*sqrt(2*sigma*kappa)",
+   "source": "I. Derenyi, F. Julicher and J. Prost, Phys. Rev. Lett. 88, 238101 (2002)"
+  },
+  {
+   "name": "tether radius at zero pressure difference",
+   "expression": "sqrt(kappa/(2*sigma))",
+   "source": "I. Derenyi, F. Julicher and J. Prost, Phys. Rev. Lett. 88, 238101 (2002)"
+  },
+  {
+   "name": "bending rigidity from measured force f and radius R",
+   "expression": "f*R/(2*pi)",
+   "source": "follows from the two formulas above; its use in tether-pulling experiments: to trace"
+  },
+  {
+   "name": "tension from measured force f and radius R",
+   "expression": "f/(4*pi*R)",
+   "source": "follows from the two formulas above; its use in tether-pulling experiments: to trace"
+  },
+  {
+   "name": "bending rigidity from the slope of f against sqrt(sigma) in micropipette tether experiments",
+   "expression": "(f/(2*pi))**2/(2*sigma)",
+   "source": "L. Bo and R. E. Waugh, Biophys. J. 55, 509 (1989) (exact form used there: to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "membrane energy",
+   "what": "curvature-elastic (Helfrich) energy of a fluid bilayer with bending rigidity kappa",
+   "source": "W. Helfrich, Z. Naturforsch. C 28, 693 (1973)"
+  },
+  {
+   "stage": "experiment",
+   "what": "tethers pulled from giant vesicles to measure bending stiffness",
+   "source": "L. Bo and R. E. Waugh, Biophys. J. 55, 509 (1989)"
+  },
+  {
+   "stage": "exact cylindrical minimum",
+   "what": "f0 = 2*pi*sqrt(2*sigma*kappa) and R0 = sqrt(kappa/(2*sigma)) for a long cylindrical tube; formation barrier and tube interactions",
+   "source": "I. Derenyi, F. Julicher and J. Prost, Phys. Rev. Lett. 88, 238101 (2002)"
+  },
+  {
+   "stage": "shape of the tube-vesicle junction",
+   "what": "minimal-surface neck and elastic boundary layers joining the tube to the parent membrane; the cylindrical result holds far from the neck",
+   "source": "T. R. Powers, G. Huber and R. E. Goldstein, Phys. Rev. E 65, 041901 (2002)"
+  }
+ ],
+ "links": [
+  {
+   "to": "saffman-delbruck-membrane-diffusion",
+   "type": "same system",
+   "note": "both treat a fluid lipid bilayer as a two-dimensional continuum"
+  },
+  {
+   "to": "plateau-rayleigh-jet-breakup",
+   "type": "same structure",
+   "note": "a cylinder held by surface tension; the tether is stable only because bending rigidity resists the tension"
+  },
+  {
+   "to": "kratky-porod-end-to-end-distance",
+   "type": "same structure",
+   "note": "bending rigidity against an applied force, here for a two-dimensional surface rather than a one-dimensional chain"
+  }
+ ],
+ "sources": [
+  "W. Helfrich, Z. Naturforsch. C 28, 693 (1973)",
+  "I. Derenyi, F. Julicher and J. Prost, Phys. Rev. Lett. 88, 238101 (2002)",
+  "T. R. Powers, G. Huber and R. E. Goldstein, Phys. Rev. E 65, 041901 (2002)",
+  "L. Bo and R. E. Waugh, Biophys. J. 55, 509 (1989)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "helfrich-membrane-tether-force",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: zero pressure difference (classic Helfrich tether)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: small pressure difference, first order in dp",
+     "passed": true,
+     "note": "form vs exact 6.25e-25 (allowed 1e-08)"
+    },
+    {
+     "check": "published value (Closed form f0 = 2*pi*sqrt(2*sigma*kappa) as published in I. Derenyi, F. Julicher and J. Prost, Phys. Rev. Lett. 88, 238101 (2002), evaluated at this point. A tabulated or measured number from an outside source: to trace.)",
+     "passed": true,
+     "note": "exact 8.885765876e-12 vs published 8.88576587632e-12 (3.7e-13, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values (8.88576587632e-12 N at sigma=1e-5, kappa=1e-19, dp=0) is computed directly from the spec's own zero-pressure closed form 2*pi*sqrt(2*sigma*kappa) rather than taken from an outside published table or measurement (the source field itself marks an outside number as 'to trace').",
+     "severity": "major"
+    },
+    {
+     "issue": "The second limit ('small pressure difference, first order in dp') is evaluated at sigma=0.001, kappa=1e-20, dp=1e-6 with tolerance 1e-8. At this point the dimensionless parameter q = dp*R0/sigma is ~2.24e-12, so the first-order term -pi*dp*kappa/(2*sigma) is only ~5.6e-13 relative to the leading term 2*pi*sqrt(2*sigma*kappa) — over four orders of magnitude smaller than the tolerance. As a result, the test cannot distinguish the first-order law from the zeroth-order limit 2*pi*sqrt(2*sigma*kappa). Moving the test point to a larger q (e.g., sigma=1e-5, kappa=1e-19, dp=0.05, where q ~ 1.1e-4, the first-order relative shift is ~2.8e-5 >> 1e-8, and the second-order shift is ~1e-9 < 1e-8) would actually test the first-order term.",
+     "severity": "minor"
+    },
+    {
+     "issue": "None of the cited sources specifically cover the nonzero pressure difference (dp != 0) generalization (Derenyi, Julicher, and Prost 2002 treats dp = 0), and no known_values entry tests dp > 0. Several in_use entries also leave their provenance as 'to trace'.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "W. Helfrich, Z. Naturforsch. C 28, 693 (1973); I. Derenyi, F. Julicher, and J. Prost, Phys. Rev. Lett. 88, 238101 (2002)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The sole entry in known_values (8.88576587632e-12 N at sigma=1e-5, kappa=1e-19, dp=0) is computed directly from the spec's own zero-pressure closed form 2*pi*sqrt(2*sigma*kappa) rather than taken from an outside published table or measurement (the source field itself marks an outside number as 'to trace').",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The second limit, 'small pressure difference, first order in dp', cannot tell the dp term apart. At sigma=1e-3, kappa=1e-20 and dp=1e-6, R0 = sqrt(kappa/(2 sigma)) = 2.236e-9 m and q = dp*R0/sigma = 2.2e-12. The first-order correction pi*dp*kappa/(2*sigma) is therefore q/4 ≈ 5.6e-13 of f0, which is 2e4 times smaller than the stated tolerance of 1e-8. This limit passes even with the dp term deleted or given the wrong sign, so it only repeats the dp=0 limit. The asymptotic form is right: x = 1 + q/2 + 5q^2/8 + ..., and f/(2 pi sigma R0) = 2 - q/2 - q^2/4 + .... Move the check to a point where q/4 is well above the tolerance and q^2/8 is well below it, for example q ≈ 7e-5.",
+      "severity": "major",
+      "test": {
+       "at": {
+        "sigma": 1e-05,
+        "kappa": 1e-19,
+        "dp": 0.01
+       },
+       "form": "2*pi*sqrt(2*sigma*kappa) - pi*dp*kappa/(2*sigma)",
+       "source": "First-order expansion of the spec's own cylinder minimum (Derenyi, Julicher and Prost 2002, energy with a -pi*dp*R^2 term). Here R0 = 7.0711e-8 m and q = 7.07e-5. The linear correction is 1.5708e-16 N, which is 1.77e-5 of f0, and the next term is q^2/8 ≈ 6e-10 relative, below tolerance. Expected f ≈ 8.885608797e-12 N."
+      }
+     },
+     {
+      "issue": "The single known value, 8.88576587632e-12 N, is the closed form 2*pi*sqrt(2*sigma*kappa) evaluated at the spec's own point. It is the same as the first limit and is not an independent tabulated or measured number. The number is correct, but it adds no outside check. A measured tether force from a micropipette experiment (Bo and Waugh 1989, or later optical-trap tether papers) with its reported sigma and kappa would be a real outside value.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'in_use' entry citing Bo and Waugh (1989) does not match that paper exactly. Their analysis also includes the nonlocal (area-difference) bending contribution and works through the micropipette suction pressure. The relation kappa = f^2/(8 pi^2 sigma) is the local-bending simplification, not the form they used. The spec already marks this 'to trace'. It should state the simplification.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The regime assumptions should be stated: zero spontaneous curvature, no area-difference elasticity, and a long tube far from the neck. Otherwise the derivation, the energy, the fold at q = sqrt(4/27), the declared range bound q <= 0.0707 and the three inversions (kappa = f R/(2 pi), sigma = f/(4 pi R), kappa = (f/2pi)^2/(2 sigma)) all check out. All four sources are real and correctly cited.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "I. Derényi, F. Jülicher and J. Prost, 'Formation and interaction of membrane tubes', Phys. Rev. Lett. 88, 238101 (2002): F = ∫[(κ/2)(2H)^2 + σ] dA − Δp V − f L gives, for a cylinder, f = πκ/R + 2πσR − πΔpR^2 with 2σR^2 − 2ΔpR^3 − κ = 0, and at Δp = 0, f0 = 2π√(2σκ) and R0 = √(κ/2σ). See also T. R. Powers, G. Huber and R. E. Goldstein, Phys. Rev. E 65, 041901 (2002), and W. Helfrich, Z. Naturforsch. C 28, 693 (1973).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,285 @@
+{
+ "id": "bortfeld-bragg-peak",
+ "title": "Bortfeld analytical proton Bragg curve",
+ "computes": "the depth-dose curve of a broad monoenergetic proton beam in water: the power-law (Bragg-Kleeman) unstraggled dose, made of a primary-proton term and a linear nuclear-loss term, convolved exactly with a Gaussian range straggling. The closed form uses parabolic cylinder functions D_(-1/p) and D_(-1/p-1)",
+ "fields": [
+  "biophysics",
+  "nuclear"
+ ],
+ "plain": "How the radiation dose from a proton therapy beam builds up with depth in the body. It stays low and flat, rises to a sharp peak just before the protons stop, and then falls to almost nothing.",
+ "target": {
+  "name": "f",
+  "unit": "1",
+  "meaning": "relative dose: the absorbed dose at depth z divided by the unstraggled primary-proton dose at the surface, Phi0*R0**(1/p-1)/(rho*p*alpha**(1/p)*(1+beta*R0)) (Bortfeld 1997, eq. 29, before the convolution)"
+ },
+ "inputs": [
+  {
+   "name": "y",
+   "unit": "1",
+   "meaning": "depth beyond the mean range in straggling widths, (z - R0)/sigma; negative values lie before the peak",
+   "range": [
+    -10,
+    4
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "s",
+   "unit": "1",
+   "meaning": "relative range straggling sigma/R0 (about 0.012*R0**(-0.065) with R0 in cm for water, Bortfeld 1997)",
+   "range": [
+    0.008,
+    0.016
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "p",
+   "unit": "1",
+   "meaning": "exponent of the Bragg-Kleeman range-energy rule R0 = alpha*E0**p (1.77 for water in the therapy range)",
+   "range": [
+    1.6,
+    1.9
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "k",
+   "unit": "1",
+   "meaning": "dimensionless weight of the term that is linear in residual range: k = beta*R0 + p*gam*beta*R0 + p*eps, where beta is the nuclear-interaction slope, gam the fraction of nuclear-interaction energy deposited locally and eps the low-energy fluence tail",
+   "range": [
+    0.2,
+    1.5
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "p/sqrt(2*pi)*integral(exp(-(w**p + y)**2/2)*(s**(1/p - 1) + k*s**(1/p)*w**p), w, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "plateau far before the peak: straggling negligible, the curve returns to the unstraggled power law (R0 - z)/R0 = -y*s",
+   "at": {
+    "y": -20,
+    "s": 0.01,
+    "p": 1.77,
+    "k": 0.7
+   },
+   "form": "(-y*s)**(1/p - 1) + k*(-y*s)**(1/p)",
+   "tolerance": 0.005
+  },
+  {
+   "name": "distal tail far beyond the range: D_v(x) ~ x**v*exp(-x**2/4) for large x",
+   "at": {
+    "y": 20,
+    "s": 0.01,
+    "p": 1.77,
+    "k": 0.7
+   },
+   "form": "exp(-y**2/2)/sqrt(2*pi)*(s**(1/p - 1)*gamma(1/p)*y**(-1/p) + k*s**(1/p)*gamma(1/p + 1)*y**(-1/p - 1))",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "y": 0,
+    "s": 1,
+    "p": 2,
+    "k": 0
+   },
+   "value": 0.86004,
+   "tolerance": 0.0001,
+   "source": "At z = R0 the primary term is s**(nu-1)*Gamma(nu)*D_(-nu)(0)/sqrt(2*pi), with D_(-nu)(0) = sqrt(pi)*2**(-nu/2)/Gamma((1+nu)/2) (DLMF 12.2.6 with D_v = U(-v-1/2, .)). For nu = 1/2 this is Gamma(1/2)*2**(-1/4)/(sqrt(2)*Gamma(3/4)) = 0.86004"
+  },
+  {
+   "at": {
+    "y": 1,
+    "s": 0.01,
+    "p": 1,
+    "k": 0
+   },
+   "value": 0.158655254,
+   "tolerance": 1e-06,
+   "source": "For p = 1 the unstraggled primary term is a step, so the curve is erfc(y/sqrt(2))/2 = 1 - Phi(1) = 0.1586552539 (normal probability table, Abramowitz and Stegun 1964, table 26.1; D_(-1)(x) = exp(x**2/4)*sqrt(pi/2)*erfc(x/sqrt(2)), DLMF 12.7.5)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Bortfeld closed form with parabolic cylinder functions (eq. 29)",
+   "expression": "Phi0*exp(-zeta**2/4)*sigma**(1/p)*gamma(1/p)/(sqrt(2*pi)*rho*p*alpha**(1/p)*(1 + beta*R0))*(D(-1/p, -zeta)/sigma + (beta/p + gam*beta + eps/R0)*D(-1/p - 1, -zeta)), with zeta = (R0 - z)/sigma",
+   "source": "T. Bortfeld, Med. Phys. 24, 2024 (1997), eq. 29"
+  },
+  {
+   "name": "Bortfeld plateau approximation for water (z well before R0, lengths in cm)",
+   "expression": "Phi0*(17.93*(R0 - z)**(-0.435) + (0.444 + 31.7*eps/R0)*(R0 - z)**0.565)/(1 + 0.012*R0)",
+   "source": "T. Bortfeld, Med. Phys. 24, 2024 (1997); to trace: the exact equation number and dose units"
+  },
+  {
+   "name": "Bragg-Kleeman range-energy rule (water)",
+   "expression": "R0 = alpha*E0**p, with alpha = 0.0022 cm/MeV**p and p = 1.77",
+   "source": "W. H. Bragg and R. Kleeman, Phil. Mag. 10, 318 (1905); water parameters from Bortfeld 1997"
+  },
+  {
+   "name": "range straggling width in water",
+   "expression": "sigma = sqrt(sigma_mono**2 + sigma_E0**2*alpha**2*p**2*E0**(2*p - 2)), with sigma_mono = 0.012*R0**0.935 (cm)",
+   "source": "T. Bortfeld, Med. Phys. 24, 2024 (1997)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "range-energy power law",
+   "what": "an empirical power law between range and energy; it gives an unstraggled dose proportional to (R0 - z)**(1/p - 1)",
+   "source": "Bragg and Kleeman, 1905"
+  },
+  {
+   "stage": "integral representation",
+   "what": "parabolic cylinder function as a Laplace-type integral, U(a,x) = exp(-x**2/4)/Gamma(a+1/2)*integral(t**(a-1/2)*exp(-t**2/2 - x*t)), valid for Re a > -1/2; a Gaussian convolution of a power of the residual range has exactly this form",
+   "source": "NIST DLMF 12.5.1"
+  },
+  {
+   "stage": "analytical Bragg curve",
+   "what": "an unstraggled dose (primary plus nuclear-loss terms) convolved with Gaussian range straggling, which gives D_(-1/p) and D_(-1/p-1); this spec writes that convolution exactly, after the substitution t = w**p to remove the endpoint singularity",
+   "source": "T. Bortfeld, Med. Phys. 24, 2024 (1997)"
+  },
+  {
+   "stage": "extensions",
+   "what": "Bortfeld-type models are refitted for clinical beams and extended to lateral profiles and other ions",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "csda-range",
+   "type": "built on",
+   "note": "R0 is the CSDA (continuous slowing-down approximation) range; the Bragg-Kleeman power law is a fit to it"
+  },
+  {
+   "to": "fick-erfc-carburization-depth",
+   "type": "same structure",
+   "note": "for p = 1 the curve becomes the erfc profile of a Gaussian-smeared step"
+  },
+  {
+   "to": "voigt-line-profile",
+   "type": "same structure",
+   "note": "a sharp profile convolved with a Gaussian of known width"
+  }
+ ],
+ "sources": [
+  "T. Bortfeld, An analytical approximation of the Bragg curve for therapeutic proton beams, Med. Phys. 24(12), 2024-2033 (1997)",
+  "W. H. Bragg and R. Kleeman, Phil. Mag. 10, 318 (1905)",
+  "NIST Digital Library of Mathematical Functions, chapter 12 (parabolic cylinder functions), eqs. 12.2.6, 12.5.1, 12.7.5",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), table 26.1"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "bortfeld-bragg-peak",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: plateau far before the peak: straggling negligible, the curve returns to the unstraggled power law (R0 - z)/R0 = -y*s",
+     "passed": true,
+     "note": "form vs exact 6.50e-04 (allowed 0.005)"
+    },
+    {
+     "check": "limit: distal tail far beyond the range: D_v(x) ~ x**v*exp(-x**2/4) for large x",
+     "passed": true,
+     "note": "form vs exact 1.52e-04 (allowed 0.005)"
+    },
+    {
+     "check": "published value (At z = R0 the primary term is s**(nu-1)*Gamma(nu)*D_(-nu)(0)/sqrt(2*pi), with D_(-nu)(0) = sqrt(pi)*2**(-nu/2)/Gamma((1+nu)/2) (DLMF 12.2.6 with D_v = U(-v-1/2, .)). For nu = 1/2 this is Gamma(1/2)*2**(-1/4)/(sqrt(2)*Gamma(3/4)) = 0.86004)",
+     "passed": true,
+     "note": "exact 0.8600399873 vs published 0.86004 (1.5e-08, allowed 0.0001)"
+    },
+    {
+     "check": "published value (For p = 1 the unstraggled primary term is a step, so the curve is erfc(y/sqrt(2))/2 = 1 - Phi(1) = 0.1586552539 (normal probability table, Abramowitz and Stegun 1964, table 26.1; D_(-1)(x) = exp(x**2/4)*sqrt(pi/2)*erfc(x/sqrt(2)), DLMF 12.7.5))",
+     "passed": true,
+     "note": "exact 0.1586552539 vs published 0.158655254 (4.3e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In target.meaning, the quoted normalization factor Phi0*R0**(1/p-1)/(rho*p*alpha**(1/p)*(1+beta*R0)) is described as 'the unstraggled primary-proton dose at the surface'. At z = 0 the primary fluence is Phi(0) = Phi0, so the unstraggled primary-proton dose at the surface is Phi0*R0**(1/p-1)/(rho*p*alpha**(1/p)) without the (1 + beta*R0) denominator; the factor with (1 + beta*R0) is the (R0 - z)**(1/p - 1) term alone evaluated at z = 0 (i.e., surface primary dose divided by 1 + beta*R0). The math in exact, limits, and in_use is self-consistent with the quoted algebraic factor.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Both known_values set k = 0 and lie outside the stated clinical input ranges (p = 2, s = 1 and p = 1, s = 0.01), so no known_value directly checks the k-dependent nuclear-loss/low-energy-tail term (though both limits include k = 0.7).",
+     "severity": "minor"
+    },
+    {
+     "issue": "Unresolved 'to trace' placeholders remain in the source fields of in_use[1] (plateau approximation equation number and dose units, which are MeV/g when Phi0 is in cm^-2) and lineage[3].",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "T. Bortfeld, 'An analytical approximation of the Bragg curve for therapeutic proton beams,' Med. Phys. 24(12), 2024-2033 (1997), eq. (29); NIST DLMF ch. 12 (12.2.6, 12.5.1, 12.7.5)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The first known value (y=0, s=1, p=2, k=0 gives 0.86004) is correct: Gamma(1/2)*2**(-1/4)/(sqrt(2)*Gamma(3/4)) = sqrt(pi)*2**(-3/4)/Gamma(3/4) = 0.86004. It also matches the direct integral (2*pi)**(-1/2)*2**(-3/4)*Gamma(1/4). But it is derived from DLMF identities, not taken from a published table or paper. It also sits far outside the stated ranges (s=1 against 0.008 to 0.016; p=2 against 1.6 to 1.9). Neither known value checks a physical Bortfeld number in the therapy regime. A better anchor would be a published peak-to-plateau ratio or a tabulated D_(-1/p)(x) value at p=1.77.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The target says the normalising surface dose is 'Bortfeld 1997, eq. 29, before the convolution'. Eq. 29 is the convolved closed form. The unstraggled dose with the primary and nuclear terms is Bortfeld's earlier equation, which should be cited instead.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The plateau-approximation source is marked 'to trace' for its equation number and dose units, and so is the 'extensions' lineage stage. The plateau form 17.93*(R0-z)**-0.435 + (0.444+31.7*eps/R0)*(R0-z)**0.565 over (1+0.012*R0) matches Bortfeld's water approximation, which holds for z well before R0 (about R0-10*sigma) and is in MeV/g per cm^2 per unit fluence. Those details should be written in.",
+      "severity": "minor"
+     },
+     {
+      "issue": "A check of the definition found it correct. Bortfeld's unstraggled dose, relative to the surface primary dose, is r**(1/p-1) + k*r**(1/p), with r=(R0-z)/R0 and k = beta*R0 + p*gam*beta*R0 + p*eps. Mapping eq. 29's bracket (1/sigma)*D_(-1/p) + (beta/p + gam*beta + eps/R0)*D_(-1/p-1) through the Gaussian-convolution identity sigma**(a)*Gamma(a)*... gives exactly this k. Convolving with a Gaussian of width sigma, setting t=(R0-z')/sigma and then t=w**p (t**(1/p-1)dt = p dw, t**(1/p)dt = p*w**p dw) gives the spec's integral term for term. The plateau limit's leading correction is about (1/p-1)(1/p-2)/(2*y**2) ≈ 8e-4. The tail limit's correction is about (1/p)(1/p+1)/(2*y**2) ≈ 1e-3. Both are inside 0.005 and each tests a different law. The p=1 check (y=1, k=0) correctly gives the step convolved with a Gaussian, 1-Phi(1) = 0.1586552539.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "T. Bortfeld, 'An analytical approximation of the Bragg curve for therapeutic proton beams', Med. Phys. 24(12), 2024-2033 (1997), eqs. for the unstraggled dose and eq. 29 (parabolic cylinder closed form with zeta=(R0-z)/sigma, D_(-1/p)(-zeta)/sigma + (beta/p + gamma*beta + eps/R0)*D_(-1/p-1)(-zeta)); water parameters alpha=0.0022 cm MeV^-p, p=1.77, beta=0.012 cm^-1, sigma_mono=0.012*R0^0.935; W. H. Bragg and R. Kleeman, Phil. Mag. 10, 318 (1905); NIST DLMF 12.2.6, 12.5.1, 12.7.5.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "parabolic-cylinder-functions (D_(-1/p) and D_(-1/p-1) from the integral representation DLMF 12.5.1)"
+ ]
+}

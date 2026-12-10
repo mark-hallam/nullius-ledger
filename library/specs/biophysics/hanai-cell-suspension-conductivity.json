@@ -1,0 +1,251 @@
+{
+ "id": "hanai-cell-suspension-conductivity",
+ "title": "Conductivity of a concentrated cell suspension (Hanai-Bruggeman)",
+ "computes": "the effective conductivity of a suspension of spherical particles (cells) at any volume fraction, from the Hanai-Bruggeman implicit equation (sigma - sigma_p)/(sigma_m - sigma_p) * (sigma_m/sigma)^(1/3) = 1 - phi",
+ "fields": [
+  "biophysics",
+  "electromagnetism",
+  "materials"
+ ],
+ "plain": "How well a thick suspension of cells (or droplets, or grains) conducts electricity, given how well the cells and the surrounding liquid each conduct and how much of the volume the cells fill.",
+ "target": {
+  "name": "sigma",
+  "unit": "A**2*s**3/(kg*m**3)",
+  "meaning": "effective conductivity of the suspension"
+ },
+ "inputs": [
+  {
+   "name": "phi",
+   "unit": "1",
+   "meaning": "volume fraction of the suspended particles (cells)",
+   "range": [
+    0.01,
+    0.9
+   ]
+  },
+  {
+   "name": "sigma_m",
+   "unit": "A**2*s**3/(kg*m**3)",
+   "meaning": "conductivity of the continuous medium",
+   "range": [
+    0.1,
+    2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sigma_p",
+   "unit": "A**2*s**3/(kg*m**3)",
+   "meaning": "conductivity of the particles (cells), kept below the medium's",
+   "range": [
+    1e-06,
+    0.05
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sigma_m*root((x - sigma_p/sigma_m)/(1 - sigma_p/sigma_m)*x^(-1/3) - (1 - phi), x, (1 + 2*phi*(sigma_p/sigma_m - 1)/(sigma_p/sigma_m + 2))/(1 - phi*(sigma_p/sigma_m - 1)/(sigma_p/sigma_m + 2)))"
+ },
+ "limits": [
+  {
+   "name": "dilute suspension (Maxwell)",
+   "at": {
+    "phi": 0.001,
+    "sigma_m": 1,
+    "sigma_p": 0.01
+   },
+   "form": "sigma_m*(1 + 2*phi*(sigma_p/sigma_m - 1)/(sigma_p/sigma_m + 2))/(1 - phi*(sigma_p/sigma_m - 1)/(sigma_p/sigma_m + 2))",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "insulating particles (Bruggeman 3/2 law)",
+   "at": {
+    "phi": 0.5,
+    "sigma_m": 1,
+    "sigma_p": 1e-06
+   },
+   "form": "sigma_m*(1 - phi)^(3/2)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "phi": 0.5,
+    "sigma_m": 1,
+    "sigma_p": 1e-06
+   },
+   "value": 0.353553,
+   "tolerance": 0.0001,
+   "source": "Bruggeman's result for non-conducting spheres, sigma/sigma_m = (1 - phi)^(3/2) (Archie exponent 3/2): D. A. G. Bruggeman, Ann. Phys. (Leipzig) 416, 636 (1935); P. N. Sen, C. Scala, M. H. Cohen, Geophysics 46, 781 (1981). Value (0.5)^1.5 with a correction of order sigma_p/sigma_m = 1e-6"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Maxwell (Maxwell-Wagner) dilute formula",
+   "expression": "sigma_m*(1 + 2*phi*(sigma_p - sigma_m)/(sigma_p + 2*sigma_m))/(1 - phi*(sigma_p - sigma_m)/(sigma_p + 2*sigma_m))",
+   "source": "J. C. Maxwell, A Treatise on Electricity and Magnetism (1873), vol. 1, art. 314"
+  },
+  {
+   "name": "Insulating-cell form used for cell volume fraction from conductivity",
+   "expression": "sigma_m*(1 - phi)**(3/2)",
+   "source": "Bruggeman 1935; to trace: specific biophysics usage reference"
+  },
+  {
+   "name": "Maxwell form for non-conducting spheres (used for hematocrit)",
+   "expression": "sigma_m*2*(1 - phi)/(2 + phi)",
+   "source": "H. Fricke, Phys. Rev. 24, 575 (1924)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "dilute theory",
+   "what": "Maxwell's conductivity of a dilute dispersion of spheres; Wagner extends it to complex permittivity (interfacial polarization)",
+   "source": "Maxwell, 1873; K. W. Wagner, Arch. Elektrotech. 2, 371 (1914)"
+  },
+  {
+   "stage": "differential effective medium",
+   "what": "Bruggeman builds the concentrated suspension by adding particles step by step, integrating Maxwell's dilute result; closed form (1 - phi)^(3/2) for insulating spheres",
+   "source": "D. A. G. Bruggeman, Ann. Phys. (Leipzig) 416, 636 (1935)"
+  },
+  {
+   "stage": "complex permittivity of emulsions and cell suspensions",
+   "what": "Hanai extends Bruggeman's integration to complex permittivity, giving the implicit equation used for concentrated emulsions and cell suspensions",
+   "source": "T. Hanai, Kolloid-Z. 171, 23 (1960)"
+  },
+  {
+   "stage": "review for biological cells",
+   "what": "application to dielectric spectroscopy of concentrated cell suspensions",
+   "source": "K. Asami, Prog. Polym. Sci. 27, 1617 (2002)"
+  }
+ ],
+ "links": [
+  {
+   "to": "bruggeman-effective-medium-permittivity",
+   "type": "same structure",
+   "note": "symmetric Bruggeman effective medium; Hanai's is the asymmetric (differential) version where the medium stays continuous"
+  },
+  {
+   "to": "maxwell-garnett-effective-permittivity",
+   "type": "limit of",
+   "note": "the dilute limit of the Hanai equation is the Maxwell-Garnett / Maxwell-Wagner formula"
+  },
+  {
+   "to": "maxwell-eucken-effective-conductivity",
+   "type": "limit of",
+   "note": "same dilute Maxwell form for thermal conductivity"
+  },
+  {
+   "to": "single-shell-dielectrophoresis-factor",
+   "type": "uses",
+   "note": "the cell's effective complex conductivity sigma_p comes from the single-shell model"
+  },
+  {
+   "to": "cole-cole-tissue-permittivity",
+   "type": "related",
+   "note": "empirical description of tissue dispersions that Hanai mixing explains in part"
+  }
+ ],
+ "sources": [
+  "T. Hanai, Kolloid-Z. 171, 23 (1960)",
+  "D. A. G. Bruggeman, Ann. Phys. (Leipzig) 416, 636 (1935)",
+  "J. C. Maxwell, A Treatise on Electricity and Magnetism (1873)",
+  "P. N. Sen, C. Scala, M. H. Cohen, Geophysics 46, 781 (1981)",
+  "K. Asami, Prog. Polym. Sci. 27, 1617 (2002)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "hanai-cell-suspension-conductivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: dilute suspension (Maxwell)",
+     "passed": true,
+     "note": "form vs exact 3.59e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: insulating particles (Bruggeman 3/2 law)",
+     "passed": true,
+     "note": "form vs exact 2.74e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Bruggeman's result for non-conducting spheres, sigma/sigma_m = (1 - phi)^(3/2) (Archie exponent 3/2): D. A. G. Bruggeman, Ann. Phys. (Leipzig) 416, 636 (1935); P. N. Sen, C. Scala, M. H. Cohen, Geophysics 46, 781 (1981). Value (0.5)^1.5 with a correction of order sigma_p/sigma_m = 1e-6)",
+     "passed": true,
+     "note": "exact 0.3535543603 vs published 0.353553 (3.8e-06, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values[0] evaluates the analytical insulating-sphere limit (1 - phi)^(3/2) = 0.5^1.5 at the exact same point (phi=0.5, sigma_m=1, sigma_p=1e-6) already tested by limits[1], rather than citing an independent published numerical value (e.g., for finite sigma_p/sigma_m where the implicit Hanai-Bruggeman root-finding is actually exercised).",
+     "severity": "minor"
+    },
+    {
+     "issue": "in_use[1].source contains an unfinished placeholder: 'Bruggeman 1935; to trace: specific biophysics usage reference'.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "T. Hanai, Kolloid-Z. 171, 23 (1960); D. A. G. Bruggeman, Ann. Phys. (Leipzig) 416, 636 (1935); K. Asami, Prog. Polym. Sci. 27, 1617 (2002)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The 'insulating particles (Bruggeman 3/2 law)' limit and the only known_value sit at the same point (phi=0.5, sigma_m=1, sigma_p=1e-6) and check the same closed form, (1-phi)^(3/2). The known value adds no independent check. A published value at a point where sigma_p is not negligible would be better, for example a tabulated Hanai or Bruggeman result for conducting particles (sigma_p/sigma_m around 0.1 to 0.5), taken from Hanai 1960 or Asami 2002.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use entry 'Insulating-cell form used for cell volume fraction from conductivity' gives the placeholder source 'to trace: specific biophysics usage reference'. It needs a real citation, for example Asami's reviews on estimating cell volume fraction or other work using the Hanai/Bruggeman relation for cell suspensions.",
+      "severity": "minor"
+     },
+     {
+      "issue": "In cell biophysics, Hanai's equation is normally applied to complex permittivities or conductivities (sigma* = sigma + i*omega*eps), not real DC conductivities. The spec's real-valued, DC form is a correct special case. The 'computes' text and the single-shell link should say that sigma_p is then an effective real (DC or low-frequency) conductivity.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Hanai-Bruggeman equation: (sigma - sigma_p)/(sigma_m - sigma_p) * (sigma_m/sigma)^(1/3) = 1 - phi (T. Hanai, Kolloid-Z. 171, 23 (1960); D. A. G. Bruggeman, Ann. Phys. 416, 636 (1935); K. Asami, Prog. Polym. Sci. 27, 1617 (2002)). With x = sigma/sigma_m and r = sigma_p/sigma_m, the spec's root equation is the same as this. For r < 1 the function (x - r)x^(-1/3) is strictly increasing on [r, 1], so the root is unique. When sigma_p = 0 it reduces to (1-phi)^(3/2), the result in Sen, Scala and Cohen (1981). To first order in phi it reduces to Maxwell's formula (Treatise, art. 314), and the difference at phi = 0.001 is of order phi^2, well inside the 1e-4 tolerance. Fricke's form 2(1-phi)/(2+phi) is Maxwell's formula with sigma_p = 0, and it checks out. All the cited sources (Hanai 1960, Bruggeman 1935, Wagner 1914, Fricke 1924, Sen-Scala-Cohen 1981, Asami 2002) have the right journals, volumes and pages.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

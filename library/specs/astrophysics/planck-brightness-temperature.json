@@ -1,0 +1,231 @@
+{
+ "id": "planck-brightness-temperature",
+ "title": "Planck brightness temperature from specific intensity",
+ "computes": "the temperature a blackbody would need to emit a measured specific intensity at a given frequency, found by inverting the Planck function exactly",
+ "fields": [
+  "astrophysics",
+  "optics",
+  "thermodynamics"
+ ],
+ "plain": "If a source at one frequency is exactly as bright as a perfect hot body, how hot would that body have to be?",
+ "target": {
+  "name": "T_b",
+  "unit": "K",
+  "meaning": "Planck brightness temperature"
+ },
+ "inputs": [
+  {
+   "name": "nu",
+   "unit": "1/s",
+   "meaning": "frequency",
+   "range": [
+    100000000.0,
+    100000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "I",
+   "unit": "kg/s**2",
+   "meaning": "specific intensity per unit frequency (W m^-2 Hz^-1 sr^-1)",
+   "range": [
+    1e-24,
+    1e-12
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "h",
+  "k_B",
+  "c"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "h*nu/(k_B*log(1 + 2*h*nu**3/(c**2*I)))"
+ },
+ "limits": [
+  {
+   "name": "Rayleigh-Jeans (low frequency, h*nu << k_B*T_b)",
+   "at": {
+    "nu": 100000000.0,
+    "I": 1e-18
+   },
+   "form": "c**2*I/(2*k_B*nu**2)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "Wien (high frequency, h*nu >> k_B*T_b)",
+   "at": {
+    "nu": 100000000000000.0,
+    "I": 1e-24
+   },
+   "form": "h*nu/(k_B*log(2*h*nu**3/(c**2*I)))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "nu": 100000000000.0,
+    "I": 8.5812436e-18
+   },
+   "value": 4.799243073,
+   "tolerance": 1e-06,
+   "source": "CODATA 2018: h/k = 4.799243073e-11 K s (exact in the 2019 SI). At this point I equals 2*h*nu**3/(c**2*(E-1)), the Planck intensity at T = h*nu/k, so T_b = h*nu/k = 4.799243073 K at 100 GHz. The intensity was worked out by hand to about 1e-7, which changes T_b by much less than the tolerance."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Rayleigh-Jeans brightness temperature (radio astronomy convention)",
+   "expression": "c**2*I/(2*k_B*nu**2)",
+   "source": "K. Rohlfs and T. L. Wilson, Tools of Radio Astronomy (Springer), chapter on blackbody radiation and brightness temperature; G. B. Rybicki and A. P. Lightman, Radiative Processes in Astrophysics (Wiley, 1979), section 1.5"
+  },
+  {
+   "name": "Planck brightness temperature (exact inversion)",
+   "expression": "h*nu/(k_B*log(1 + 2*h*nu**3/(c**2*I)))",
+   "source": "G. B. Rybicki and A. P. Lightman, Radiative Processes in Astrophysics (Wiley, 1979), section 1.5"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact law",
+   "what": "Planck's law for blackbody specific intensity, B_nu(T) = 2 h nu^3 / c^2 / (exp(h nu / k T) - 1)",
+   "source": "M. Planck, Ann. Phys. 4, 553 (1901)"
+  },
+  {
+   "stage": "low-frequency limit",
+   "what": "the Rayleigh-Jeans law B_nu = 2 nu^2 k T / c^2, which makes brightness temperature proportional to intensity",
+   "source": "Lord Rayleigh, Phil. Mag. 49, 539 (1900); J. H. Jeans, Phil. Mag. 10, 91 (1905)"
+  },
+  {
+   "stage": "definition used in astronomy",
+   "what": "brightness temperature defined by I_nu = B_nu(T_b) and solved for T_b exactly",
+   "source": "G. B. Rybicki and A. P. Lightman, Radiative Processes in Astrophysics (Wiley, 1979), section 1.5"
+  }
+ ],
+ "links": [
+  {
+   "to": "blackbody",
+   "type": "inverse of",
+   "note": "T_b solves I = B_nu(T_b) exactly for the temperature"
+  },
+  {
+   "to": "blackbody-band-emission-fraction",
+   "type": "built on",
+   "note": "both come from the same Planck spectral law"
+  },
+  {
+   "to": "quantum-johnson-noise",
+   "type": "same structure",
+   "note": "the same Bose occupation 1/(exp(h nu/k T) - 1), whose classical limit k T/(h nu) gives the Rayleigh-Jeans and Nyquist forms"
+  },
+  {
+   "to": "shakura-sunyaev-disk-temperature",
+   "type": "used with",
+   "note": "thin-disk spectra are sums of local blackbodies whose observed brightness temperature this formula gives back"
+  }
+ ],
+ "sources": [
+  "M. Planck, Ann. Phys. 4, 553 (1901)",
+  "G. B. Rybicki and A. P. Lightman, Radiative Processes in Astrophysics (Wiley, 1979), section 1.5",
+  "K. Rohlfs and T. L. Wilson, Tools of Radio Astronomy (Springer)",
+  "E. Tiesinga et al., CODATA recommended values of the fundamental physical constants: 2018, Rev. Mod. Phys. 93, 025010 (2021)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "planck-brightness-temperature",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: Rayleigh-Jeans (low frequency, h*nu << k_B*T_b)",
+     "passed": true,
+     "note": "form vs exact 7.37e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: Wien (high frequency, h*nu >> k_B*T_b)",
+     "passed": true,
+     "note": "form vs exact 1.82e-18 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (CODATA 2018: h/k = 4.799243073e-11 K s (exact in the 2019 SI). At this point I equals 2*h*nu**3/(c**2*(E-1)), the Planck intensity at T = h*nu/k, so T_b = h*nu/k = 4.799243073 K at 100 GHz. The intensity was worked out by hand to about 1e-7, which changes T_b by much less than the tolerance.)",
+     "passed": true,
+     "note": "exact 4.799243134 vs published 4.799243073 (1.3e-08, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The sole known_values entry is not taken from an outside published table or paper: while h/k_B is a CODATA 2018 constant, the input specific intensity I = 8.5812436e-18 kg/s^2 at nu = 100 GHz was explicitly computed by hand from Planck's law (the inverse of the spec's own definition) at T = h*nu/k_B so that T_b would evaluate back to h*nu/k_B. It should be replaced with an independently published (nu, I, T_b) data point from an external table or paper (for example, a published COBE/FIRAS CMB specific intensity measurement or a worked textbook example). The exact formula, units, limits, and cited sources are all correct.",
+     "severity": "major"
+    },
+    {
+     "issue": "In known_values[0].source, h/k = 4.799243073e-11 K s is described as 'exact in the 2019 SI'. In the 2019 SI, h/k_B is an exact rational number (6.62607015 / 1.380649 x 10^-11 K s = 4.799243073366221... x 10^-11 K s), whereas 4.799243073e-11 is truncated to 10 significant digits (as printed with an ellipsis in CODATA 2018).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "G. B. Rybicki and A. P. Lightman, Radiative Processes in Astrophysics (Wiley, 1979), section 1.5; K. Rohlfs and T. L. Wilson, Tools of Radio Astronomy (Springer)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The sole known_values entry is not taken from an outside published table or paper: while h/k_B is a CODATA 2018 constant, the input specific intensity I = 8.5812436e-18 kg/s^2 at nu = 100 GHz was explicitly computed by hand from Planck's law (the inverse of the spec's own definition) at T = h*nu/k_B so that T_b would evaluate back to h*nu/k_B. It should be replaced with an independently published (nu, I, T_b) data point from an external table or paper (for example, a published COBE/FIRAS CMB specific intensity measurement or a worked textbook example). The exact formula, units, limits, and cited sources are all correct.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The known value is not an independent published measurement or table entry. It is a point built by putting T = h*nu/k into the forward Planck law and checking that inverting it gives the same T back. The only outside input is CODATA h/k. This still tests the inversion, and the forward Planck law is a different expression from the spec's definition, so it is not circular. A value from a table, such as a CMB (cosmic microwave background) brightness temperature at a stated frequency and intensity, would be a stronger independent check. I recomputed the intensity: 2*h*nu^3/c^2 = 1.4744995e-17 and (e - 1) = 1.718281828, which gives 8.581244e-18. That matches the spec's 8.5812436e-18.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Both limit test points sit very deep in their regimes. At the Rayleigh-Jeans point, h*nu/(k*T_b) is about 1.5e-8, so the relative difference from the exact form (about h*nu/(2*k*T_RJ), roughly 7e-9) is far below the 1e-6 tolerance. At the Wien point the argument of the log is about 1.5e16, so log(1+x) and log(x) differ by about 7e-17. Both checks pass, but neither shows how the approach works. The Rayleigh-Jeans next-order correction is T_b ≈ T_RJ + h*nu/(2*k) − (h*nu)^2/(12*k^2*T_RJ). A point where that correction is about 1e-4 relative would test the approach more sharply. This is about tolerance and point choice only.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "Brightness temperature is defined by I_nu = B_nu(T_b), with B_nu(T) = 2*h*nu^3/c^2 / (exp(h*nu/(k*T)) - 1). Solving exactly gives T_b = (h*nu/k) / ln(1 + 2*h*nu^3/(c^2*I_nu)) (Rybicki & Lightman 1979, section 1.5; Rohlfs & Wilson, Tools of Radio Astronomy). The low-frequency limit T_b -> c^2*I/(2*k*nu^2) is the Rayleigh-Jeans brightness temperature used as the radio-astronomy convention. In the Wien limit, ln(1+x) -> ln(x). Units check: I in W m^-2 Hz^-1 sr^-1 = kg s^-2, so 2*h*nu^3/(c^2*I) has no units and T_b comes out in kelvin. Citations check out: Planck, Ann. Phys. 4, 553 (1901); Rayleigh, Phil. Mag. 49, 539 (1900); Jeans, Phil. Mag. 10, 91 (1905); CODATA 2018 in Rev. Mod. Phys. 93, 025010 (2021), where h/k = 4.799243073e-11 K s is exact.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

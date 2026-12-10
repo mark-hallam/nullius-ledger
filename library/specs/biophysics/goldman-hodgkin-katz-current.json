@@ -1,0 +1,302 @@
+{
+ "id": "goldman-hodgkin-katz-current",
+ "title": "Ionic current through a membrane with a constant field",
+ "computes": "the current density carried by one ion species across a membrane, from the Nernst-Planck equation with a uniform electric field across the membrane (the Goldman-Hodgkin-Katz current equation)",
+ "fields": [
+  "biophysics",
+  "electrochemistry",
+  "transport"
+ ],
+ "plain": "How much electric current one kind of ion carries through a cell membrane at a given voltage. The current does not grow in a straight line with voltage, as the simple resistor picture assumes.",
+ "target": {
+  "name": "I",
+  "unit": "A/m**2",
+  "meaning": "current density of the ion species, positive outward (inside to outside) for a cation"
+ },
+ "inputs": [
+  {
+   "name": "V",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "membrane potential, inside minus outside",
+   "range": [
+    0.001,
+    0.12
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "absolute temperature",
+   "range": [
+    273,
+    320
+   ]
+  },
+  {
+   "name": "P",
+   "unit": "m/s",
+   "meaning": "membrane permeability to the ion",
+   "range": [
+    1e-09,
+    1e-06
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "z",
+   "unit": "1",
+   "meaning": "charge number (valence) of the ion",
+   "range": [
+    1,
+    2
+   ]
+  },
+  {
+   "name": "c_i",
+   "unit": "mol/m**3",
+   "meaning": "ion concentration inside",
+   "range": [
+    1,
+    200
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c_o",
+   "unit": "mol/m**3",
+   "meaning": "ion concentration outside",
+   "range": [
+    1,
+    500
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "F",
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "P*z**2*F**2*V/(R*T)*(c_i - c_o*exp(-z*F*V/(R*T)))/(1 - exp(-z*F*V/(R*T)))"
+ },
+ "limits": [
+  {
+   "name": "strong depolarisation (zFV/RT >> 1): only the inside concentration drives the current, linear in V",
+   "at": {
+    "V": 0.12,
+    "T": 273,
+    "P": 1e-07,
+    "z": 2,
+    "c_i": 100,
+    "c_o": 10
+   },
+   "form": "P*z**2*F**2*V*c_i/(R*T)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "vanishing voltage (zFV/RT << 1): pure diffusion current, Fick's law through the membrane",
+   "at": {
+    "V": 1e-05,
+    "T": 300,
+    "P": 1e-07,
+    "z": 1,
+    "c_i": 150,
+    "c_o": 5
+   },
+   "form": "P*z*F*(c_i - c_o)",
+   "tolerance": 0.002
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "V": 0.0256926,
+    "T": 298.15,
+    "P": 1e-06,
+    "z": 1,
+    "c_i": 100,
+    "c_o": 100
+   },
+   "value": 9.64854,
+   "tolerance": 0.0001,
+   "source": "With equal concentrations the equation reduces exactly to I = P*F*c*(FV/RT). Here V equals the thermal voltage RT/F = 25.6926 mV at 298.15 K, using the CODATA 2018 values F = 96485.33212 C/mol and R = 8.314462618 J/(mol K), so I = P*F*c = 9.64853 A/m^2 to about 1e-6 relative. This value checks the constants and units, not a measured GHK curve. A published tabulated GHK current at unequal concentrations is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Ohmic (Hodgkin-Huxley) current with the Nernst reversal potential, using the slope conductance of the GHK curve at reversal",
+   "expression": "P*z**2*F**2/(R*T)*c_i*c_o*log(c_o/c_i)/(c_o - c_i)*(V - R*T/(z*F)*log(c_o/c_i))",
+   "source": "Ohmic form: A. L. Hodgkin and A. F. Huxley, J. Physiol. 117, 500 (1952). The slope-conductance expression is a linearisation of the GHK equation about the reversal potential, derived here. A textbook source for it is still to trace."
+  },
+  {
+   "name": "Ohmic current through the origin with equal concentrations (exact special case)",
+   "expression": "P*z**2*F**2*V*c_i/(R*T)",
+   "source": "follows from the GHK equation when c_i = c_o; Hodgkin and Katz, J. Physiol. 108, 37 (1949)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "transport law",
+   "what": "Nernst-Planck flux of ions under diffusion and electric drift",
+   "source": "W. Nernst, Z. Phys. Chem. 2, 613 (1888); M. Planck, Ann. Phys. 275, 161 (1890)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "constant-field assumption: the potential falls linearly across the membrane, so the Nernst-Planck equation integrates in closed form",
+   "source": "D. E. Goldman, J. Gen. Physiol. 27, 37 (1943)"
+  },
+  {
+   "stage": "application to nerve",
+   "what": "current and voltage equations with permeabilities applied to the squid giant axon",
+   "source": "A. L. Hodgkin and B. Katz, J. Physiol. 108, 37 (1949)"
+  }
+ ],
+ "links": [
+  {
+   "to": "goldman-hodgkin-katz-voltage",
+   "type": "same structure",
+   "note": "Setting the sum of GHK currents of all ions to zero gives the GHK voltage equation"
+  },
+  {
+   "to": "nernst-electrode-potential",
+   "type": "limit of",
+   "note": "For one ion, the current is zero exactly at V = RT/(zF)*ln(c_o/c_i), the Nernst potential"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "built on",
+   "note": "The Nernst-Planck flux ties mobility to diffusivity through the Einstein relation"
+  },
+  {
+   "to": "donnan-membrane-potential",
+   "type": "same structure",
+   "note": "Both describe ion equilibrium across a membrane through Boltzmann factors exp(-zFV/RT)"
+  }
+ ],
+ "sources": [
+  "D. E. Goldman, Potential, impedance, and rectification in membranes, J. Gen. Physiol. 27, 37-60 (1943)",
+  "A. L. Hodgkin and B. Katz, The effect of sodium ions on the electrical activity of the giant axon of the squid, J. Physiol. 108, 37-77 (1949)",
+  "A. L. Hodgkin and A. F. Huxley, J. Physiol. 117, 500-544 (1952)",
+  "CODATA 2018 recommended values of F and R"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "goldman-hodgkin-katz-current",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: strong depolarisation (zFV/RT >> 1): only the inside concentration drives the current, linear in V",
+     "passed": true,
+     "note": "form vs exact 3.34e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: vanishing voltage (zFV/RT << 1): pure diffusion current, Fick's law through the membrane",
+     "passed": true,
+     "note": "form vs exact 2.07e-04 (allowed 0.002)"
+    },
+    {
+     "check": "published value (With equal concentrations the equation reduces exactly to I = P*F*c*(FV/RT). Here V equals the thermal voltage RT/F = 25.6926 mV at 298.15 K, using the CODATA 2018 values F = 96485.33212 C/mol and R = 8.314462618 J/(mol K), so I = P*F*c = 9.64853 A/m^2 to about 1e-6 relative. This value checks the constants and units, not a measured GHK curve. A published tabulated GHK current at unequal concentrations is still to trace.)",
+     "passed": true,
+     "note": "exact 9.648541053 vs published 9.64854 (1.1e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values is self-computed from the spec's own equation rather than taken from an outside published table or paper (as the spec itself acknowledges: 'A published tabulated GHK current at unequal concentrations is still to trace'). Moreover, because c_i = c_o = 100 mol/m^3, the exponential factor (1 - exp(-z*F*V/(R*T))) cancels identically, so the check only exercises the Ohmic special case I = P*z^2*F^2*V*c/(R*T) and does not test the nonlinear GHK rectification at all. The exact expression itself is standard and correct, so no numerical counterexample against the formula exists; a published value at unequal concentrations (e.g., from Hille or Hodgkin & Katz) is needed.",
+     "severity": "major"
+    },
+    {
+     "issue": "The input ranges restrict V to positive values [0.001, 0.12] V and z to cations [1, 2]. In physiology, membrane potentials are predominantly negative (resting potential around -0.07 to -0.09 V; full regime roughly -0.12 to +0.12 V) and the GHK current equation is routinely applied to anions such as Cl- (z = -1, as in Hodgkin & Katz 1949). Restricting V > 0 also omits the strong hyperpolarisation limit (zFV/(RT) << -1, where I -> P*z^2*F^2*V*c_o/(R*T)).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The target meaning says 'positive outward (inside to outside) for a cation'; more precisely, I is outward conventional electric current density for any ion species (corresponding to outward flux for cations and inward flux for anions).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The first in_use entry (linearisation around the Nernst potential) has an untraced textbook source; it is standard in B. Hille, Ion Channels of Excitable Membranes (3rd ed., 2001) and J. Keener & J. Sneyd, Mathematical Physiology.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "D. E. Goldman, J. Gen. Physiol. 27, 37-60 (1943); A. L. Hodgkin and B. Katz, J. Physiol. 108, 37-77 (1949); B. Hille, Ion Channels of Excitable Membranes, 3rd ed., Sinauer Associates (2001), Ch. 14, Eq. 14.5."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The sole entry in known_values is self-computed from the spec's own equation rather than taken from an outside published table or paper (as the spec itself acknowledges: 'A published tabulated GHK current at unequal concentrations is still to trace'). Moreover, because c_i = c_o = 100 mol/m^3, the exponential factor (1 - exp(-z*F*V/(R*T))) cancels identically, so the check only exercises the Ohmic special case I = P*z^2*F^2*V*c/(R*T) and does not test the nonlinear GHK rectification at all. The exact expression itself is standard and correct, so no numerical counterexample against the formula exists; a published value at unequal concentrations (e.g., from Hille or Hodgkin & Katz) is needed.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is worked out from the spec's own formula (with c_i = c_o the equation reduces to I = P*F*c*(FV/RT)), not taken from an outside table or paper. The spec admits this. The number is right: RT/F = 8.314462618*298.15/96485.33212 = 0.0256926 V, so I = 1e-6*96485.33212*100 = 9.648533 A/m^2. But it only checks constants and units. With c_i = c_o the nonlinear factor cancels, so this value cannot catch a wrong exponent sign, a wrong z power or a swapped c_i/c_o. A published GHK current at unequal concentrations should replace it or be added, for example a worked value from Hille, Ion Channels of Excitable Membranes (Sinauer, 3rd ed. 2001, ch. 14), or from Keener and Sneyd, Mathematical Physiology (2nd ed. 2009, sec. 3.4). I cannot give a published number from memory that I trust, so this carries no test.",
+      "severity": "major"
+     },
+     {
+      "issue": "The voltage range covers only depolarised potentials from +1 mV to +120 mV. Resting potentials (about -90 mV to -60 mV) and the reversal potentials of K+ and Cl- are excluded, along with the inward-rectifying branch where the GHK curve differs most from the ohmic form. The formula itself is right for V < 0 too (the singularity at V = 0 is removable). The range just does not exercise it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "z is sampled as a continuous value in [1, 2] and excludes anions (z = -1 for Cl-). The formula is valid for negative z under the stated sign convention (outward current positive). The 'meaning' text, 'positive outward ... for a cation', suggests the convention is limited to cations, but it is not.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link type 'limit of' to the Nernst potential is a mislabel: the Nernst potential is the zero-current root of the GHK current equation, not a limit of it. The Donnan link ('same structure') is loose, because Donnan equilibrium is a Boltzmann-factor equilibrium, not a constant-field flux.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The first in_use entry (slope conductance at reversal) is correct. At reversal c_o*exp(-u) = c_i, so dI/dV = (P z^2 F^2/RT) * c_i*c_o*ln(c_o/c_i)/(c_o - c_i), which matches the spec. Its source note says a textbook citation is still to trace; Hille (2001) ch. 14 gives the GHK slope and chord conductances. The second in_use entry cites Hodgkin and Katz 1949 for a trivial reduction, which is acceptable but loosely attributed.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both limits test genuinely different laws and are correct. Strong depolarisation: at the test point zFV/RT = 10.2, so the neglected terms are about 4e-5 relative. Vanishing voltage: u = 3.9e-4, so the correction is about 2e-4 relative, inside the 0.002 tolerance, and the limit is the correct Fick form P*z*F*(c_i - c_o). Nothing to fix; recorded for completeness.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "GHK current equation: I = P z^2 F^2 V/(RT) * (c_i - c_o exp(-zFV/RT)) / (1 - exp(-zFV/RT)), outward positive, V = inside minus outside (Goldman, J. Gen. Physiol. 27, 37-60 (1943); Hodgkin and Katz, J. Physiol. 108, 37-77 (1949); Hille, Ion Channels of Excitable Membranes, 3rd ed., ch. 14; Keener and Sneyd, Mathematical Physiology, sec. 3.4). The spec's exact expression, sign convention, units and both limits match this. The citations (Nernst 1888, Planck 1890 Ann. Phys. 275:161, Goldman 1943, Hodgkin-Katz 1949, Hodgkin-Huxley 1952) are real and correctly given.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

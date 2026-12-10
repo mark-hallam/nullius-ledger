@@ -1,0 +1,307 @@
+{
+ "id": "stokes-kirchhoff-classical-absorption",
+ "title": "Classical (viscous and thermal) absorption of a plane sound wave",
+ "computes": "the exact amplitude attenuation coefficient alpha (nepers per metre) of the acoustic mode of a plane wave in a Newtonian, heat-conducting fluid. It is the imaginary part of the acoustic root of Kirchhoff's dispersion relation for the linearised Navier-Stokes-Fourier equations, with bulk viscosity taken as zero (Stokes hypothesis) and fields varying as exp(i(k*x - omega*t)). Derivation: (omega + i*nu*k**2)*(omega + i*gam*chi*k**2) = c**2*k**2*(1 + i*chi*k**2/omega), with nu = 4*mu/(3*rho) and chi = kappa/(rho*cp). Write Z = c**2*k**2/omega**2, x = omega*nu/c**2 and y = omega*chi/c**2. Then W = 1/Z solves W**2 - (1 - i*(x + gam*y))*W - (gam*x*y + i*y) = 0. The acoustic root is W = (B + sqrt(B**2 + 4*A))/2 with the principal square root, and alpha = (omega/c)*Im(W**(-1/2)). The expression writes this in real arithmetic: S = Re sqrt(B**2 + 4*A), U = 1 - (x - gam*y)**2, V = 4*y - 2*(x + gam*y), P = x + gam*y, D = 1 + S, N = P - V/(2*S), alpha = sqrt(2)*(omega/c)*sin(atan(N/D)/2)/(D**2 + N**2)**(1/4). It has no cancellation at low frequency.",
+ "fields": [
+  "acoustics",
+  "fluids",
+  "thermodynamics"
+ ],
+ "plain": "How quickly a sound wave dies away in a gas or liquid because the fluid's internal friction and its heat flow between compressed and expanded regions turn sound energy into heat. This is the exact answer; the textbook rule that absorption grows as frequency squared is its low-frequency form.",
+ "target": {
+  "name": "alpha",
+  "unit": "1/m",
+  "meaning": "amplitude attenuation coefficient of the acoustic mode (nepers per metre)"
+ },
+ "inputs": [
+  {
+   "name": "f",
+   "unit": "1/s",
+   "meaning": "sound frequency",
+   "range": [
+    10,
+    10000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c",
+   "unit": "m/s",
+   "meaning": "adiabatic (low-frequency) sound speed",
+   "range": [
+    250,
+    1000
+   ]
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "equilibrium density",
+   "range": [
+    0.5,
+    5
+   ]
+  },
+  {
+   "name": "mu",
+   "unit": "kg/(m*s)",
+   "meaning": "shear viscosity",
+   "range": [
+    1e-05,
+    3e-05
+   ]
+  },
+  {
+   "name": "kappa",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity",
+   "range": [
+    0.01,
+    0.1
+   ]
+  },
+  {
+   "name": "cp",
+   "unit": "m**2/(s**2*K)",
+   "meaning": "specific heat at constant pressure, per unit mass",
+   "range": [
+    1000,
+    15000
+   ]
+  },
+  {
+   "name": "gam",
+   "unit": "1",
+   "meaning": "ratio of specific heats cp/cv",
+   "range": [
+    1.1,
+    1.67
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(2)*(2*pi*f/c)*sin(atan(((2*pi*f*(4*mu/3 + gam*kappa/cp)/(rho*c**2)) - (4*pi*f*((2 - gam)*kappa/cp - 4*mu/3)/(rho*c**2))/(2*sqrt((sqrt((1 - (2*pi*f*(4*mu/3 - gam*kappa/cp)/(rho*c**2))**2)**2 + (4*pi*f*((2 - gam)*kappa/cp - 4*mu/3)/(rho*c**2))**2) + (1 - (2*pi*f*(4*mu/3 - gam*kappa/cp)/(rho*c**2))**2))/2)))/(1 + sqrt((sqrt((1 - (2*pi*f*(4*mu/3 - gam*kappa/cp)/(rho*c**2))**2)**2 + (4*pi*f*((2 - gam)*kappa/cp - 4*mu/3)/(rho*c**2))**2) + (1 - (2*pi*f*(4*mu/3 - gam*kappa/cp)/(rho*c**2))**2))/2)))/2)/sqrt(sqrt((1 + sqrt((sqrt((1 - (2*pi*f*(4*mu/3 - gam*kappa/cp)/(rho*c**2))**2)**2 + (4*pi*f*((2 - gam)*kappa/cp - 4*mu/3)/(rho*c**2))**2) + (1 - (2*pi*f*(4*mu/3 - gam*kappa/cp)/(rho*c**2))**2))/2))**2 + ((2*pi*f*(4*mu/3 + gam*kappa/cp)/(rho*c**2)) - (4*pi*f*((2 - gam)*kappa/cp - 4*mu/3)/(rho*c**2))/(2*sqrt((sqrt((1 - (2*pi*f*(4*mu/3 - gam*kappa/cp)/(rho*c**2))**2)**2 + (4*pi*f*((2 - gam)*kappa/cp - 4*mu/3)/(rho*c**2))**2) + (1 - (2*pi*f*(4*mu/3 - gam*kappa/cp)/(rho*c**2))**2))/2)))**2))"
+ },
+ "limits": [
+  {
+   "name": "low frequency (classical Stokes-Kirchhoff law)",
+   "at": {
+    "f": 10,
+    "c": 343,
+    "rho": 1.2,
+    "mu": 1.8e-05,
+    "kappa": 0.026,
+    "cp": 1005,
+    "gam": 1.4
+   },
+   "form": "(2*pi*f)**2*(4*mu/3 + (gam - 1)*kappa/cp)/(2*rho*c**3)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "no heat conduction, finite omega*tau (Stokes viscous result, exact in x)",
+   "at": {
+    "f": 100000000.0,
+    "c": 343,
+    "rho": 1.2,
+    "mu": 1.8e-05,
+    "kappa": 1e-12,
+    "cp": 1005,
+    "gam": 1.4
+   },
+   "form": "(2*pi*f/c)*sqrt((sqrt(1 + (8*pi*f*mu/(3*rho*c**2))**2) - 1)/2)/sqrt(1 + (8*pi*f*mu/(3*rho*c**2))**2)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "f": 1000000.0,
+    "c": 1481,
+    "rho": 998,
+    "mu": 0.001002,
+    "kappa": 0.598,
+    "cp": 4182,
+    "gam": 1.007
+   },
+   "value": 0.0081,
+   "tolerance": 0.02,
+   "source": "Classical absorption of fresh water at 20 C, alpha/f**2 = 8.1e-15 s**2/m (against about 25e-15 measured): Kinsler, Frey, Coppens and Sanders, Fundamentals of Acoustics, 4th ed. (Wiley, 2000), section on absorption in liquids. The exact table number and the property values the book used are to trace. The inputs here are standard 20 C water properties, so the tolerance is 2%."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Classical (Stokes-Kirchhoff) absorption, low-frequency form",
+   "expression": "(2*pi*f)**2*(4*mu/3 + (gam - 1)*kappa/cp)/(2*rho*c**3)",
+   "source": "Kinsler, Frey, Coppens and Sanders, Fundamentals of Acoustics, 4th ed. (2000); A. D. Pierce, Acoustics (McGraw-Hill 1981; ASA/Springer 2019), chapter on dissipative processes; Landau and Lifshitz, Fluid Mechanics, section 79"
+  },
+  {
+   "name": "Stokes viscous absorption alone",
+   "expression": "(2*pi*f)**2*2*mu/(3*rho*c**3)",
+   "source": "G. G. Stokes, Trans. Camb. Phil. Soc. 8, 287 (1845)"
+  },
+  {
+   "name": "Classical absorption per wavelength squared, written with viscous and thermal relaxation times",
+   "expression": "(2*pi*f)**2*(4*mu/(3*rho*c**2) + (gam - 1)*kappa/(rho*cp*c**2))/(2*c)",
+   "source": "to trace (the same law in relaxation-time form, common in textbooks)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "viscous attenuation",
+   "what": "Stokes derives the attenuation of sound by viscosity from the linearised Navier-Stokes equations",
+   "source": "G. G. Stokes, Trans. Camb. Phil. Soc. 8, 287 (1845)"
+  },
+  {
+   "stage": "thermal attenuation and the full dispersion relation",
+   "what": "Kirchhoff adds heat conduction and obtains the dispersion relation, which is quadratic in k**2 (acoustic and thermal modes)",
+   "source": "G. Kirchhoff, Ann. Phys. (Pogg.) 134, 177 (1868)"
+  },
+  {
+   "stage": "exact solution at all frequencies",
+   "what": "Truesdell analyses the exact roots of the Navier-Stokes-Fourier dispersion relation for forced plane waves, beyond the omega**2 law",
+   "source": "C. Truesdell, J. Rational Mech. Anal. 2, 643 (1953)"
+  },
+  {
+   "stage": "measurement",
+   "what": "Monatomic gases (no bulk-viscosity relaxation) test the classical law and its high-frequency departure; water and air absorb far more than classical, because of structural and molecular relaxation",
+   "source": "to trace (e.g. Greenspan's measurements in monatomic gases, JASA, 1950s)"
+  }
+ ],
+ "links": [
+  {
+   "to": "chapman-enskog-gas-viscosity",
+   "type": "uses",
+   "note": "supplies mu for a dilute gas"
+  },
+  {
+   "to": "chapman-enskog-gas-thermal-conductivity",
+   "type": "uses",
+   "note": "supplies kappa for a dilute gas; the ratio of the viscous and thermal terms is set by the Prandtl number"
+  },
+  {
+   "to": "lossy-medium-skin-depth",
+   "type": "same structure",
+   "note": "exact attenuation taken as the imaginary part of a complex wavenumber, here in real arithmetic"
+  },
+  {
+   "to": "stokes-second-problem",
+   "type": "same structure",
+   "note": "the viscous diffusion length sqrt(2*nu/omega) behind the shear-wave analogue"
+  },
+  {
+   "to": "constant-q-velocity-dispersion",
+   "type": "related",
+   "note": "attenuation paired with dispersion; the real part of the same root gives the phase speed"
+  }
+ ],
+ "sources": [
+  "G. G. Stokes, On the theories of the internal friction of fluids in motion, Trans. Camb. Phil. Soc. 8, 287 (1845)",
+  "G. Kirchhoff, Ueber den Einfluss der Wärmeleitung in einem Gase auf die Schallbewegung, Ann. Phys. (Pogg.) 134, 177 (1868)",
+  "C. Truesdell, J. Rational Mech. Anal. 2, 643 (1953)",
+  "L. D. Landau and E. M. Lifshitz, Fluid Mechanics, 2nd ed., section 79 (absorption of sound)",
+  "A. D. Pierce, Acoustics: An Introduction to Its Physical Principles and Applications (1981; 3rd ed. 2019)",
+  "L. E. Kinsler, A. R. Frey, A. B. Coppens and J. V. Sanders, Fundamentals of Acoustics, 4th ed. (Wiley, 2000)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "stokes-kirchhoff-classical-absorption",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: low frequency (classical Stokes-Kirchhoff law)",
+     "passed": true,
+     "note": "form vs exact 1.39e-16 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: no heat conduction, finite omega*tau (Stokes viscous result, exact in x)",
+     "passed": true,
+     "note": "form vs exact 1.59e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Classical absorption of fresh water at 20 C, alpha/f**2 = 8.1e-15 s**2/m (against about 25e-15 measured): Kinsler, Frey, Coppens and Sanders, Fundamentals of Acoustics, 4th ed. (Wiley, 2000), section on absorption in liquids. The exact table number and the property values the book used are to trace. The inputs here are standard 20 C water properties, so the tolerance is 2%.)",
+     "passed": true,
+     "note": "exact 0.008140774823 vs published 0.0081 (5.0e-03, allowed 0.02)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The third in_use entry is labeled 'Classical absorption per wavelength squared, written with viscous and thermal relaxation times', but its expression '(2*pi*f)**2*(4*mu/(3*rho*c**2) + (gam - 1)*kappa/(rho*cp*c**2))/(2*c)' has units of 1/m and computes the standard absorption coefficient alpha (per metre), not absorption per wavelength squared.",
+     "severity": "minor"
+    },
+    {
+     "issue": "In 'computes', the symbols B and A are used in W = (B + sqrt(B**2 + 4*A))/2 without being explicitly defined (they are B = 1 - i*(x + gam*y) and A = gam*x*y + i*y from the preceding quadratic).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "C. Truesdell, 'Precise theory of the absorption and dispersion of forced plane infinitesimal waves according to the Navier-Stokes equations', J. Rational Mech. Anal. 2, 643-741 (1953); L. D. Landau and E. M. Lifshitz, Fluid Mechanics, 2nd ed., Section 79; A. D. Pierce, Acoustics: An Introduction to Its Physical Principles and Applications (3rd ed., 2019), Ch. 10."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The fresh-water known value (c = 1481, rho = 998, mu = 1.002e-3, cp = 4182) lies outside every declared input range: c 250-1000, rho 0.5-5, mu 1e-5-3e-5. The 'plain' text says 'gas or liquid', but the ranges cover only gases. The test is also weak: at 1 MHz in water, x and y are about 1e-6, so the exact formula and the low-frequency formula agree to many digits. The value checks the classical law, not the exact root. Either widen the ranges to cover liquids, or say that the liquid value is a check outside the ranges. Add a gas value from the literature, at a frequency high enough that x and y are not negligible.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second limit sits at f = 1e8 Hz and kappa = 1e-12, both outside the declared ranges (f up to 1e7, kappa from 0.01). The algebra is right. With y -> 0 the quadratic gives W = 1 - i*x, and Im((1 - i*x)^(-1/2)) = sqrt((sqrt(1+x^2) - 1)/2)/sqrt(1+x^2), which is the stated form. It also tests a genuinely different law (exact in x). Only the range bookkeeping needs fixing.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The third 'in_use' entry is labelled 'absorption per wavelength squared', but its expression is the ordinary amplitude attenuation in 1/m. It is the classical law written with nu and chi, not a quantity per wavelength squared. Its source is also still 'to trace'. Relabel it, for example as 'relaxation-time form', and cite Pierce or Kinsler.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Branch choice: with the principal square root, the acoustic root is the continuous one only while the discriminant B^2 + 4A = U + iV avoids the negative real axis (V = 0 and U < 0). V = 0 happens when 4*Pr/3 = 2 - gam, and U < 0 needs |x - gam*y| > 1. Inside the stated ranges, x and y are at most about 0.1, so U > 0 and the formula is safe. Beyond them, at omega*tau of order 1, the two modes can trade identity. State this validity bound in 'computes'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Sources still marked 'to trace' should be filled in. The measurement lineage can cite M. Greenspan, 'Propagation of sound in five monatomic gases', J. Acoust. Soc. Am. 28, 644 (1956). The Kinsler entry should give the exact table: the absorption-in-liquids table in chapter 8, fresh water, classical 8.1e-15 s^2/m against about 25e-15 observed. Stokes's paper was read in 1845 and printed in 1849 (vol. 8, p. 287). The citation is right, but the year is often given as 1849.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "I re-derived the dispersion relation from the linearised continuity, momentum (zero bulk viscosity) and Fourier energy equations, using c^2 - c_T^2 = T*beta^2/(rho^2*cv). The result is (omega + i*nu*k^2)(omega + i*gam*chi*k^2) = c^2*k^2*(1 + i*chi*k^2/omega), with nu = 4*mu/(3*rho) and chi = kappa/(rho*cp). Substituting Z = c^2*k^2/omega^2 gives W^2 - (1 - i(x + gam*y))W - (gam*x*y + i*y) = 0. The discriminant is U + iV with U = 1 - (x - gam*y)^2 and V = 4y - 2(x + gam*y). Its real-arithmetic square root gives 2W = D - iN, so alpha = sqrt(2)(omega/c) sin(atan(N/D)/2)/(D^2 + N^2)^(1/4). All of this matches the spec and the expression string, including V = (4*pi*f/(rho*c^2))*((2 - gam)*kappa/cp - 4*mu/3). The low-frequency limit is Landau and Lifshitz Fluid Mechanics section 79, alpha = omega^2/(2*rho*c^3)*[4*mu/3 + kappa*(1/cv - 1/cp)] with zeta = 0, which equals the spec's limit. The water value works out to alpha/f^2 = 8.14e-15 s^2/m, matching Kinsler et al.'s classical 8.1e-15. Stokes (1845), Kirchhoff, Pogg. Ann. 134, 177 (1868) and Truesdell, J. Rational Mech. Anal. 2, 643 (1953) are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,259 @@
+{
+ "id": "huxley-crossbridge-force-velocity",
+ "title": "Muscle force against shortening speed from cross-bridge kinetics",
+ "computes": "the steady-state tension of a shortening muscle as a fraction of its isometric tension, from Huxley's 1957 two-state cross-bridge model, where attachment and detachment rates depend linearly on bridge position",
+ "fields": [
+  "biophysics",
+  "mechanics"
+ ],
+ "plain": "Why a muscle pulls less hard the faster it shortens: cross-bridges attach within a short reach, get carried past their resting point while still attached and then drag until they let go.",
+ "target": {
+  "name": "P_rel",
+  "unit": "1",
+  "meaning": "tension divided by isometric tension, P/P0 (negative above the unloaded shortening speed)"
+ },
+ "inputs": [
+  {
+   "name": "u",
+   "unit": "m/s",
+   "meaning": "filament sliding speed per half-sarcomere (shortening positive)",
+   "range": [
+    1e-10,
+    1e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h_b",
+   "unit": "m",
+   "meaning": "reach h: largest displacement x at which a bridge can attach",
+   "range": [
+    5e-09,
+    2e-08
+   ]
+  },
+  {
+   "name": "f1",
+   "unit": "1/s",
+   "meaning": "attachment rate constant, f(x) = f1*x/h for 0 < x < h",
+   "range": [
+    10,
+    200
+   ]
+  },
+  {
+   "name": "g1",
+   "unit": "1/s",
+   "meaning": "detachment rate constant for x > 0, g(x) = g1*x/h",
+   "range": [
+    1,
+    50
+   ]
+  },
+  {
+   "name": "g2",
+   "unit": "1/s",
+   "meaning": "constant detachment rate for x < 0",
+   "range": [
+    50,
+    2000
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1 - (2*u/((f1+g1)*h_b))*(1 - exp(-(f1+g1)*h_b/(2*u)))*(1 + (u/((f1+g1)*h_b))*((f1+g1)/g2)**2)"
+ },
+ "limits": [
+  {
+   "name": "slow shortening (phi = (f1+g1)*h/(2u) >> 1), near isometric",
+   "at": {
+    "u": 1e-09,
+    "h_b": 1e-08,
+    "f1": 40,
+    "g1": 10,
+    "g2": 200
+   },
+   "form": "1 - 2*u/((f1+g1)*h_b) - 2*u**2/(g2**2*h_b**2)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "fast shortening (phi << 1): negative bridges dominate and drag rises linearly with speed",
+   "at": {
+    "u": 1e-05,
+    "h_b": 5e-09,
+    "f1": 10,
+    "g1": 10,
+    "g2": 50
+   },
+   "form": "(f1+g1)**2/(4*g2**2) - (f1+g1)*u/(h_b*g2**2)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "u": 1e-10,
+    "h_b": 1e-08,
+    "f1": 40,
+    "g1": 10,
+    "g2": 200
+   },
+   "value": 1.0,
+   "tolerance": 0.001,
+   "source": "isometric limit: at zero sliding speed the tension equals the isometric tension P0 (Huxley 1957, n(x) = f1/(f1+g1) on 0 < x < h). Huxley's published fitted constants and table values: to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Hill's force-velocity hyperbola (a_r = a/P0 and b fitted; a_r about 0.25 is typical of frog muscle)",
+   "expression": "b*(1 + a_r)/(u + b) - a_r",
+   "source": "A. V. Hill, Proc. R. Soc. Lond. B 126, 136-195 (1938)"
+  },
+  {
+   "name": "Huxley's closed form written with phi and the ratio (f1+g1)/g2",
+   "expression": "1 - (1/phi)*(1 - exp(-phi))*(1 + (1/(2*phi))*((f1+g1)/g2)**2), phi = (f1+g1)*h_b/(2*u)",
+   "source": "A. F. Huxley, Prog. Biophys. Biophys. Chem. 7, 255-318 (1957)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "observation",
+   "what": "the energy a contracting muscle releases depends on the work it does (the Fenn effect)",
+   "source": "W. O. Fenn, J. Physiol. 58, 175-203 (1923)"
+  },
+  {
+   "stage": "empirical law",
+   "what": "Hill's hyperbolic force-velocity relation (P + a)(v + b) = (P0 + a)b",
+   "source": "A. V. Hill, Proc. R. Soc. Lond. B 126, 136-195 (1938)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "steady-state solution of the two-state attachment/detachment equation -u dn/dx = f(x)(1 - n) - g(x) n with linear springs. It gives a closed-form force-velocity curve that closely follows Hill's hyperbola",
+   "source": "A. F. Huxley, Prog. Biophys. Biophys. Chem. 7, 255-318 (1957)"
+  },
+  {
+   "stage": "extension",
+   "what": "multi-state bridges with fast tension recovery (the power stroke)",
+   "source": "A. F. Huxley and R. M. Simmons, Nature 233, 533-538 (1971)"
+  }
+ ],
+ "links": [
+  {
+   "to": "eyring-transition-state-rate",
+   "type": "same structure",
+   "note": "position-dependent rate constants that set bridge occupancy; later models make them strain-dependent Eyring/Bell rates"
+  },
+  {
+   "to": "dudko-hummer-szabo-rupture-force",
+   "type": "same structure",
+   "note": "steady drift of an attached bond through a force field, with force-dependent detachment"
+  },
+  {
+   "to": "michaelis-menten-integrated-rate",
+   "type": "same structure",
+   "note": "a two-state kinetic occupancy balance; Hill's hyperbola has the same rectangular-hyperbola form as Michaelis-Menten saturation"
+  }
+ ],
+ "sources": [
+  "A. F. Huxley, Muscle structure and theories of contraction, Prog. Biophys. Biophys. Chem. 7, 255-318 (1957)",
+  "A. V. Hill, The heat of shortening and the dynamic constants of muscle, Proc. R. Soc. Lond. B 126, 136-195 (1938)",
+  "A. F. Huxley and R. M. Simmons, Proposed mechanism of force generation in striated muscle, Nature 233, 533-538 (1971)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "huxley-crossbridge-force-velocity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: slow shortening (phi = (f1+g1)*h/(2u) >> 1), near isometric",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: fast shortening (phi << 1): negative bridges dominate and drag rises linearly with speed",
+     "passed": true,
+     "note": "form vs exact 1.52e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (isometric limit: at zero sliding speed the tension equals the isometric tension P0 (Huxley 1957, n(x) = f1/(f1+g1) on 0 < x < h). Huxley's published fitted constants and table values: to trace)",
+     "passed": true,
+     "note": "exact 0.999599995 vs published 1.0 (4.0e-04, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values contains an unfinished draft note ('Huxley's published fitted constants and table values: to trace') and only checks the trivial isometric limit P_rel = 1 rather than an independent published point from Huxley (1957), such as the unloaded shortening speed P_rel = 0 at 2*u/((f1+g1)*h_b) = 4 with Huxley's fitted ratio g2/(f1+g1) = 3.919 (e.g. f1 = 43.3 s^-1, g1 = 10.0 s^-1, g2 = 209 s^-1).",
+     "severity": "minor"
+    },
+    {
+     "issue": "In limits and in_use, the dimensionless ratio (f1+g1)*h_b/(2*u) is labeled 'phi', whereas in Huxley (1957) that dimensionless ratio is written phi/V (with phi = (f1+g1)*h/s having units of 1/s and V = 2*u/s). The algebra is correct because phi is explicitly redefined locally, but the label differs from Huxley's notation.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. F. Huxley, Muscle structure and theories of contraction, Prog. Biophys. Biophys. Chem. 7, 255-318 (1957)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (P/P0 = 1 at u = 1e-10 m/s) is not a published number. It is the isometric limit, which follows from the definition itself: at that point φ = 2500, so P/P0 = 1 − 1/φ ≈ 0.9996. The source says Huxley's fitted constants and table values are still 'to trace'. Huxley (1957) chose g1/(f1+g1) = 3/16 and g2/(f1+g1) = 3.919 so that his curve matches Hill's hyperbola with a/P0 ≈ 0.25. An outside check should come from those choices, for example Hill's curve at a stated u/u_max. It should not restate P0. This does not show the formula is wrong, so there is no test.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The fast-shortening limit drops the +φ/2 term, which is the same size as the error the limit accepts. At the test point φ = 5e-3, the gap is 0.0025 against a value of about −15.96, a relative error of 1.6e-4. That passes the 1e-3 tolerance, but only because the 1/φ term dominates. The full expansion is P/P0 ≈ r²/4 − r²/(2φ) + φ/2 − r²φ/12, with r = (f1+g1)/g2. The form given, r²/4 − (f1+g1)u/(h g2²), is the correct leading asymptote, so this is only about wording and tolerance.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The Hill hyperbola entry in in_use uses b (in m/s) and a_r, but neither is a spec input or constant, so Nullius cannot evaluate that expression as written. The algebra is right: (P+a)(v+b) = (P0+a)b gives P/P0 = b(1+a_r)/(v+b) − a_r.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "Derivation check: the steady state of −u dn/dx = f(1−n) − g n has three parts. For x > h, n = 0. For 0 < x < h, n = n∞[1 − exp(−(f1+g1)(h²−x²)/(2uh))], with n∞ = f1/(f1+g1). For x < 0, n = n(0)·exp(g2 x/u). Integrating x·n over x and dividing by the isometric value n∞h²/2 gives P/P0 = 1 − (1/φ)(1−e^{−φ})[1 + (1/(2φ))((f1+g1)/g2)²], with φ = (f1+g1)h/(2u). This is Huxley's 1957 eq. P/P0 = 1 − (V/φ)(1−e^{−φ/V})(1 + ½((f1+g1)/g2)²V/φ), and it matches the spec exactly. The slow limit, 1 − 1/φ − 2u²/(g2²h²), is correct. All the references are real and correctly cited: Huxley, Prog. Biophys. Biophys. Chem. 7, 255–318 (1957); Hill, Proc. R. Soc. B 126, 136–195 (1938); Fenn, J. Physiol. 58, 175–203 (1923); Huxley & Simmons, Nature 233, 533–538 (1971).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

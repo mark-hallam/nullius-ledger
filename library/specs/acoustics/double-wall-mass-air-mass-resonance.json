@@ -1,0 +1,303 @@
+{
+ "id": "double-wall-mass-air-mass-resonance",
+ "title": "Sound transmission through a double wall at normal incidence",
+ "computes": "the normal-incidence sound power transmission coefficient of two limp, lossless panels separated by an air gap, exact in kd (the mass-air-mass resonance is where it peaks)",
+ "fields": [
+  "acoustics"
+ ],
+ "plain": "How much sound gets through two panels with an air gap between them. At one low frequency the air in the gap acts like a spring between the two panels, and the wall lets almost all of the sound through.",
+ "target": {
+  "name": "tau",
+  "unit": "1",
+  "meaning": "sound power transmission coefficient (transmitted power divided by incident power); the transmission loss is TL = 10*log10(1/tau) dB"
+ },
+ "inputs": [
+  {
+   "name": "f",
+   "unit": "1/s",
+   "meaning": "frequency",
+   "range": [
+    20,
+    5000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "m1",
+   "unit": "kg/m**2",
+   "meaning": "surface density of the first panel",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "m2",
+   "unit": "kg/m**2",
+   "meaning": "surface density of the second panel",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "air gap between the panels",
+   "range": [
+    0.005,
+    0.3
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "density of the air on both sides and in the gap",
+   "range": [
+    1.0,
+    1.3
+   ]
+  },
+  {
+   "name": "c",
+   "unit": "m/s",
+   "meaning": "speed of sound in air",
+   "range": [
+    300,
+    360
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "4/((2*cos(2*pi*f*d/c) - 2*pi*f*(m1+m2)*sin(2*pi*f*d/c)/(rho*c))^2 + (2*sin(2*pi*f*d/c) + 2*pi*f*(m1+m2)*cos(2*pi*f*d/c)/(rho*c) - (2*pi*f)^2*m1*m2*sin(2*pi*f*d/c)/(rho*c)^2)^2)"
+ },
+ "limits": [
+  {
+   "name": "far below the mass-air-mass resonance (the two panels move together as one: mass law with the total mass)",
+   "at": {
+    "f": 2,
+    "m1": 10,
+    "m2": 10,
+    "d": 0.01,
+    "rho": 1.2,
+    "c": 343
+   },
+   "form": "1/(1 + (pi*f*(m1+m2)/(rho*c))^2)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "far above the mass-air-mass resonance, panel inertia dominant (TL = TL1 + TL2 + 20*log10(2*sin(kd)))",
+   "at": {
+    "f": 2000,
+    "m1": 100,
+    "m2": 100,
+    "d": 0.01,
+    "rho": 1.2,
+    "c": 343
+   },
+   "form": "4*(rho*c)^4/((2*pi*f)^4*m1^2*m2^2*sin(2*pi*f*d/c)^2)",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "f": 37.821,
+    "m1": 100,
+    "m2": 100,
+    "d": 0.05,
+    "rho": 1.2,
+    "c": 343
+   },
+   "value": 1.0,
+   "tolerance": 0.002,
+   "source": "Lossless symmetric double partition: transmission loss falls to zero (tau = 1) at the mass-air-mass resonance f0 = (1/2pi)*sqrt(rho*c^2*(m1+m2)/(m1*m2*d)), which is 37.821 Hz here (kd = 0.035, so the small-kd f0 is accurate). Source: F. Fahy and P. Gardonio, Sound and Structural Vibration, 2nd ed., Academic Press (2007), double-partition chapter (section to trace)"
+  },
+  {
+   "at": {
+    "f": 1000,
+    "m1": 10,
+    "m2": 10,
+    "d": 0.1715,
+    "rho": 1.2,
+    "c": 343
+   },
+   "value": 4.2911e-05,
+   "tolerance": 0.001,
+   "source": "At a gap standing-wave resonance kd = n*pi (here d = c/(2f), so kd = pi), a double wall transmits like a single panel of the combined mass: tau = 1/(1 + (pi*f*(m1+m2)/(rho*c))^2) = 4.2911e-5. Source: Fahy and Gardonio (2007), double-partition chapter (section to trace); the number is evaluated from that published single-panel mass law, not from this definition"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "mass-air-mass resonance frequency",
+   "expression": "sqrt(rho*c**2*(m1 + m2)/(m1*m2*d))/(2*pi)",
+   "source": "Fahy and Gardonio, Sound and Structural Vibration (2007); D. A. Bies and C. H. Hansen, Engineering Noise Control (edition and section to trace)"
+  },
+  {
+   "name": "engineering rule f0 = 60*sqrt((m1+m2)/(m1*m2*d)) (taking rho*c^2 for air at about 20 C)",
+   "expression": "60*sqrt((m1 + m2)/(m1*m2*d))",
+   "source": "common building-acoustics rule of thumb; original source to trace"
+  },
+  {
+   "name": "above resonance, small kd: TL = TL1 + TL2 + 20*log10(2*k*d)",
+   "expression": "4*(rho*c)**4/((2*pi*f)**4*m1**2*m2**2*(2*pi*f*d/c)**2)",
+   "source": "B. H. Sharp, Noise Control Engineering 11, 53 (1978), field-incidence version (page to trace); normal-incidence form in Fahy and Gardonio (2007)"
+  },
+  {
+   "name": "below resonance: mass law with the total mass",
+   "expression": "1/(1 + (pi*f*(m1 + m2)/(rho*c))**2)",
+   "source": "Fahy and Gardonio (2007)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "normal-incidence transfer (four-pole) matrices for multilayer partitions: each limp panel is a series mass impedance j*omega*m, and the gap is an air layer with its cos(kd) and sin(kd) terms",
+   "source": "L. L. Beranek and G. A. Work, J. Acoust. Soc. Am. 21, 419 (1949)"
+  },
+  {
+   "stage": "extension",
+   "what": "double walls under random (reverberant) incidence, with the mass-air-mass resonance and the cavity resonances",
+   "source": "A. London, J. Acoust. Soc. Am. 22, 270 (1950)"
+  },
+  {
+   "stage": "engineering design",
+   "what": "piecewise prediction: total-mass law below f0, TL1 + TL2 + 20 log(f d) - 29 above f0, then a cavity-limited regime",
+   "source": "B. H. Sharp, Noise Control Engineering 11, 53 (1978)"
+  }
+ ],
+ "links": [
+  {
+   "to": "field-incidence-mass-law",
+   "type": "limit of",
+   "note": "below f0, and at d -> 0, this reduces to the single-panel mass law with mass m1 + m2 (normal incidence)"
+  },
+  {
+   "to": "three-medium-layer-transmission",
+   "type": "same structure",
+   "note": "the same transfer-matrix product, with series mass impedances in place of fluid layers"
+  },
+  {
+   "to": "minnaert-bubble-resonance",
+   "type": "same structure",
+   "note": "a mass on a gas spring of stiffness rho*c^2/d"
+  },
+  {
+   "to": "closed-box-loudspeaker-response",
+   "type": "same structure",
+   "note": "air-spring stiffness of an enclosed gas volume acting against a moving mass"
+  }
+ ],
+ "sources": [
+  "L. L. Beranek and G. A. Work, Sound transmission through multiple structures containing flexible blankets, J. Acoust. Soc. Am. 21, 419 (1949)",
+  "A. London, Transmission of reverberant sound through double walls, J. Acoust. Soc. Am. 22, 270 (1950)",
+  "F. Fahy and P. Gardonio, Sound and Structural Vibration, 2nd ed., Academic Press (2007)",
+  "B. H. Sharp, Prediction methods for the sound transmission of building elements, Noise Control Engineering 11, 53 (1978)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "double-wall-mass-air-mass-resonance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: far below the mass-air-mass resonance (the two panels move together as one: mass law with the total mass)",
+     "passed": true,
+     "note": "form vs exact 9.55e-06 (allowed 0.001)"
+    },
+    {
+     "check": "limit: far above the mass-air-mass resonance, panel inertia dominant (TL = TL1 + TL2 + 20*log10(2*sin(kd)))",
+     "passed": true,
+     "note": "form vs exact 3.41e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Lossless symmetric double partition: transmission loss falls to zero (tau = 1) at the mass-air-mass resonance f0 = (1/2pi)*sqrt(rho*c^2*(m1+m2)/(m1*m2*d)), which is 37.821 Hz here (kd = 0.035, so the small-kd f0 is accurate). Source: F. Fahy and P. Gardonio, Sound and Structural Vibration, 2nd ed., Academic Press (2007), double-partition chapter (section to trace))",
+     "passed": true,
+     "note": "exact 0.9994896922 vs published 1.0 (5.1e-04, allowed 0.002)"
+    },
+    {
+     "check": "published value (At a gap standing-wave resonance kd = n*pi (here d = c/(2f), so kd = pi), a double wall transmits like a single panel of the combined mass: tau = 1/(1 + (pi*f*(m1+m2)/(rho*c))^2) = 4.2911e-5. Source: Fahy and Gardonio (2007), double-partition chapter (section to trace); the number is evaluated from that published single-panel mass law, not from this definition)",
+     "passed": true,
+     "note": "exact 4.29113679e-5 vs published 4.2911e-05 (8.6e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In limits[1].name, 'TL = TL1 + TL2 + 20*log10(2*sin(kd))' omits the absolute value around sin(kd) (needed when kd > pi) and the caveat that this high-frequency inertia-dominated limit breaks down near cavity standing-wave resonances kd = n*pi where sin(kd) = 0.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several source fields in known_values and in_use contain unresolved placeholder notes ('section to trace', 'edition and section to trace', 'original source to trace', 'page to trace').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "F. Fahy and P. Gardonio, Sound and Structural Vibration: Radiation, Transmission and Response, 2nd ed., Academic Press (2007), Ch. 5 (Transmission of sound through partitions); L. L. Beranek and G. A. Work, J. Acoust. Soc. Am. 21, 419 (1949)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The low-frequency limit is tested at f = 2 Hz, which is outside the declared input range of 20 to 5000 Hz. The limit itself is right: for the case tested, f0 is about 267 Hz, and the exact expression gives 1/(1+(pi f (m1+m2)/(rho c))^2) with relative error well under 1e-3. Moving the test point to f = 20 Hz would keep it inside the range and still far below resonance.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to 'field-incidence-mass-law' is labelled 'limit of', but this spec is for normal incidence. Its low-frequency limit is the normal-incidence mass law 1/(1+(omega M/(2 rho c))^2), not the field-incidence law, which is about 5 dB lower. The note says this, but the link target is mislabelled.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The first published value (tau = 1 at f0) mostly restates a general property of a lossless symmetric partition rather than citing a tabulated number. It is physically correct: f0 = 37.82 Hz is checked independently from the small-kd formula, kd = 0.0346, and the corrections are O((kd)^2). The Fahy and Gardonio section is still marked 'to trace'. The same applies to the Bies and Hansen edition and the origin of the 60*sqrt rule; these citations should be completed.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Sharp-rule wording 'TL1 + TL2 + 20 log(f d) - 29' is consistent with 20 log10(2kd) = 20 log10(f d) + 20 log10(4 pi/c) = 20 log10(f d) - 28.7 dB at c = 343 m/s. No change is needed; this note records that it was checked.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Re-derived from the normal-incidence four-pole (transfer-matrix) chain P(m1)·L(d)·P(m2), where P = [[1, j omega m],[0, 1]] and L = [[cos kd, j rho c sin kd],[j sin kd/(rho c), cos kd]]. With tau = 4/|T11 + T12/(rho c) + rho c T21 + T22|^2, a = omega m1/(rho c) and b = omega m2/(rho c), this gives tau = 4/[(2 cos kd - (a+b) sin kd)^2 + (2 sin kd + (a+b) cos kd - a b sin kd)^2], which matches the spec exactly (Beranek and Work, JASA 21, 419 (1949); Fahy and Gardonio, Sound and Structural Vibration, 2nd ed. (2007)). Checks: f0 = (1/2pi) sqrt(rho c^2 (m1+m2)/(m1 m2 d)) is correct. Above f0, tau -> 4 (rho c)^4/(omega^4 m1^2 m2^2 sin^2 kd), i.e. TL = TL1 + TL2 + 20 log10(2 sin kd), which is correct. At kd = pi, tau = 1/(1+(pi f (m1+m2)/(rho c))^2) = 4.291e-5, which is correct. The 60*sqrt rule follows from sqrt(rho c^2)/(2 pi) = 59.8 for air at 20 C. All four main sources exist with the stated volume and page numbers: Beranek and Work 1949, London 1950 (JASA 22, 270), Sharp 1978 (Noise Control Eng. 11, 53), Fahy and Gardonio 2007.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

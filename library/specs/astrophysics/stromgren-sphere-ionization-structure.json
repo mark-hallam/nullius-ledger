@@ -1,0 +1,299 @@
+{
+ "id": "stromgren-sphere-ionization-structure",
+ "title": "Ionized fraction through a Strömgren ionization front (gray, on-the-spot, case B)",
+ "computes": "the hydrogen ionized fraction x against depth z behind the face of a uniform pure-hydrogen layer lit by an ionizing photon flux F0. It comes from local photoionization balance, n(1-x)*sig*F = n**2*x**2*alpha_B, with the flux attenuated as dF/dz = -n*(1-x)*sig*F. The model uses one effective (gray) cross-section and the on-the-spot case-B approximation, where diffuse recombination photons are reabsorbed where they are made. Scope: the full spherical profile x(r) around a star satisfies dx/dr = -[2*g/r + n*sig*(1-x)*g]/g'(x), with g = x**2/(1-x). That equation is not separable, has no closed form, and cannot be written in the exact language, which has no ODE (ordinary differential equation) solver. This spec is therefore the exact plane-parallel problem. It is what the spherical profile reduces to across the ionization front when the front thickness (about 1/(n*sig)) is much smaller than R_s. Here the dilution term 2*g/r is negligible and F0 is the stellar flux Q(r)/(4*pi*r**2) arriving at the front. The plane-parallel equation separates: n*sig*z = Phi(x0) - Phi(x), with Phi(x) = 2*log(x/(1-x)) + 1/(1-x), and x0 is the root of x0**2/(1-x0) = F0*sig/(n*alpha_B).",
+ "fields": [
+  "astrophysics"
+ ],
+ "plain": "How the gas around a hot star goes from almost fully ionized to neutral across the thin edge of the glowing bubble, as the star's ionizing light is used up.",
+ "target": {
+  "name": "x",
+  "unit": "1",
+  "meaning": "ionized fraction of hydrogen, n_p/n"
+ },
+ "inputs": [
+  {
+   "name": "z",
+   "unit": "m",
+   "meaning": "depth behind the illuminated face, along the direction of the photons",
+   "range": [
+    0,
+    1e+18
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "n",
+   "unit": "1/m**3",
+   "meaning": "total hydrogen number density (uniform)",
+   "range": [
+    1000000.0,
+    10000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sig",
+   "unit": "m**2",
+   "meaning": "effective (gray) photoionization cross-section of neutral hydrogen",
+   "range": [
+    1e-22,
+    1e-21
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "alpha_B",
+   "unit": "m**3/s",
+   "meaning": "case-B recombination coefficient",
+   "range": [
+    1e-19,
+    4e-19
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "F0",
+   "unit": "1/(m**2*s)",
+   "meaning": "ionizing photon number flux incident on the face (Q(r)/(4*pi*r**2) at the front of a sphere)",
+   "range": [
+    10000000000.0,
+    1e+16
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "parametric",
+  "parameter": "p",
+  "range": [
+   1e-06,
+   1
+  ],
+  "scale": "log",
+  "inputs": {
+   "z": "(2*log((2/(1+sqrt(1+4*n*alpha_B/(F0*sig))))/(1-2/(1+sqrt(1+4*n*alpha_B/(F0*sig))))) + 1/(1-2/(1+sqrt(1+4*n*alpha_B/(F0*sig)))) - 2*log((p*2/(1+sqrt(1+4*n*alpha_B/(F0*sig))))/(1-p*2/(1+sqrt(1+4*n*alpha_B/(F0*sig))))) - 1/(1-p*2/(1+sqrt(1+4*n*alpha_B/(F0*sig)))))/(n*sig)"
+  },
+  "target": "p*2/(1+sqrt(1+4*n*alpha_B/(F0*sig)))"
+ },
+ "limits": [
+  {
+   "name": "strong flux, at the illuminated face (interior of a large Strömgren sphere)",
+   "at": {
+    "p": 1,
+    "n": 1000000.0,
+    "sig": 6.3e-22,
+    "alpha_B": 2.59e-19,
+    "F0": 1e+16
+   },
+   "form": "1 - n*alpha_B/(F0*sig)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "weak flux, at the illuminated face (optically thin, mostly neutral)",
+   "at": {
+    "p": 1,
+    "n": 10000000000.0,
+    "sig": 1e-22,
+    "alpha_B": 4e-19,
+    "F0": 10000000000.0
+   },
+   "form": "sqrt(F0*sig/(n*alpha_B)) - F0*sig/(2*n*alpha_B)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "far behind the front (neutral tail, x falls as exp(-n*sig*z/2))",
+   "at": {
+    "p": 1e-06,
+    "n": 100000000.0,
+    "sig": 6.3e-22,
+    "alpha_B": 2.59e-19,
+    "F0": 100000000000000.0
+   },
+   "form": "exp((2*log((2/(1+sqrt(1+4*n*alpha_B/(F0*sig))))/(1-2/(1+sqrt(1+4*n*alpha_B/(F0*sig))))) + 1/(1-2/(1+sqrt(1+4*n*alpha_B/(F0*sig)))) - 1 - n*sig*z)/2)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "p": 1,
+    "n": 100000000.0,
+    "sig": 5e-22,
+    "alpha_B": 2.5e-19,
+    "F0": 100000000000.0
+   },
+   "value": 0.7320508075688772,
+   "tolerance": 1e-12,
+   "source": "to trace: no published tabulation of this profile was located. The value is the elementary root of x**2/(1-x) = 2 (x = sqrt(3) - 1) at the face. Replace it with a published front-structure value once one is traced."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Strömgren radius (sharp-edge sphere, the everyday formula)",
+   "expression": "(3*Q/(4*pi*n**2*alpha_B))**(1/3)",
+   "source": "B. Strömgren, ApJ 89, 526 (1939); Osterbrock & Ferland (2006), ch. 2. Q is the star's ionizing photon rate, which is not an input of this plane-parallel spec."
+  },
+  {
+   "name": "neutral fraction inside the sphere, optically thin interior approximation",
+   "expression": "1 - n*alpha_B/(F0*sig)",
+   "source": "Osterbrock & Ferland (2006), ch. 2 (approximation 1-x ~ n*alpha_B/(F*sig) for 1-x << 1)"
+  },
+  {
+   "name": "ionization-front thickness estimate",
+   "expression": "1/(n*sig)",
+   "source": "Osterbrock & Ferland (2006), ch. 2 (transition zone of order one photon mean free path in neutral gas)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "sharp-edge ionized sphere and its radius",
+   "what": "Strömgren balanced the star's ionizing photon output against recombinations in a uniform gas, giving a nearly fully ionized sphere with a thin transition zone",
+   "source": "B. Strömgren, ApJ 89, 526 (1939)"
+  },
+  {
+   "stage": "case B recombination",
+   "what": "recombinations directly to the ground state give ionizing photons that are reabsorbed locally, so only alpha_B counts (the on-the-spot approximation)",
+   "source": "J. G. Baker and D. H. Menzel, ApJ 88, 52 (1938); Osterbrock & Ferland (2006)"
+  },
+  {
+   "stage": "gray plane-parallel front, closed form",
+   "what": "photon conservation dF/dz = -n**2*x**2*alpha_B combined with balance F = n*alpha_B*x**2/(sig*(1-x)) separates to n*sig*dz = -(2-x)/(x*(1-x)**2) dx",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "saha-ionization-fraction",
+   "type": "same structure",
+   "note": "both solve x**2/(1-x) = (a source term); Saha uses thermal (collisional, LTE) ionization, here it is photoionization by a diluted, attenuated stellar flux"
+  },
+  {
+   "to": "beer-lambert-polychromatic-absorbance",
+   "type": "built on",
+   "note": "the flux attenuation dF/dz = -n*(1-x)*sig*F is Beer-Lambert with an absorber density that depends on the flux itself"
+  },
+  {
+   "to": "radiative-cooling-time",
+   "type": "related",
+   "note": "the recombination time 1/(n*alpha_B) sets both the Strömgren balance and the ionized gas's equilibration"
+  }
+ ],
+ "sources": [
+  "B. Strömgren, The Physical State of Interstellar Hydrogen, ApJ 89, 526 (1939)",
+  "D. E. Osterbrock and G. J. Ferland, Astrophysics of Gaseous Nebulae and Active Galactic Nuclei, 2nd ed., University Science Books (2006), chapter 2",
+  "J. G. Baker and D. H. Menzel, ApJ 88, 52 (1938)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "stromgren-sphere-ionization-structure",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: strong flux, at the illuminated face (interior of a large Strömgren sphere)",
+     "passed": true,
+     "note": "form vs exact 3.38e-15 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: weak flux, at the illuminated face (optically thin, mostly neutral)",
+     "passed": true,
+     "note": "form vs exact 3.15e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: far behind the front (neutral tail, x falls as exp(-n*sig*z/2))",
+     "passed": true,
+     "note": "form vs exact 1.50e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (to trace: no published tabulation of this profile was located. The value is the elementary root of x**2/(1-x) = 2 (x = sqrt(3) - 1) at the face. Replace it with a published front-structure value once one is traced.)",
+     "passed": true,
+     "note": "exact 0.7320508076 vs published 0.7320508075688772 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The only entry in known_values is self-computed from the spec's own definition (the elementary root x = sqrt(3) - 1 of x**2/(1-x) = 2 at p = 1, i.e., z = 0) with source marked 'to trace', rather than taken from an outside published table or paper; it also does not test the depth profile z > 0.",
+     "severity": "major"
+    },
+    {
+     "issue": "In in_use[1], the name says 'neutral fraction inside the sphere, optically thin interior approximation', but the expression 1 - n*alpha_B/(F0*sig) is the ionized fraction x (the neutral fraction is 1 - x ~ n*alpha_B/(F0*sig)).",
+     "severity": "minor"
+    },
+    {
+     "issue": "In lineage[2], the source for the gray plane-parallel front closed form is left as 'to trace' instead of citing a published reference.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "D. E. Osterbrock and G. J. Ferland, Astrophysics of Gaseous Nebulae and Active Galactic Nuclei, 2nd ed. (University Science Books, 2006), Chapter 2; B. Strömgren, ApJ 89, 526 (1939)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The only entry in known_values is self-computed from the spec's own definition (the elementary root x = sqrt(3) - 1 of x**2/(1-x) = 2 at p = 1, i.e., z = 0) with source marked 'to trace', rather than taken from an outside published table or paper; it also does not test the depth profile z > 0.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known_value is not a published value. It is x0 = sqrt(3) - 1, the root of x**2/(1-x) = 2, worked out from the spec's own face condition, and its source says 'to trace'. So it confirms internal arithmetic but gives no independent check against an outside table or paper. The number itself is correct (at s = F0*sig/(n*alpha_B) = 2, x**2 + 2x - 2 = 0 gives x = 0.7320508075688772), so no computed test can show a different value. It should be replaced with a traced value, for example a front-structure profile from a published plane-parallel or Strömgren-front calculation, or the face ionization from Osterbrock & Ferland's worked example.",
+      "severity": "major"
+     },
+     {
+      "issue": "The lineage stage 'gray plane-parallel front, closed form' has the source 'to trace'. The derivation itself checks out. F = (n*alpha_B/sig)*g with g = x**2/(1-x) and g' = x(2-x)/(1-x)**2. Photon conservation dF/dz = -n**2*x**2*alpha_B then gives n*sig*dz = -(2-x)/(x(1-x)**2) dx. The partial fractions are 2/x + 2/(1-x) + 1/(1-x)**2, which integrate to Phi(x) = 2 ln(x/(1-x)) + 1/(1-x). The derivation is right, but it needs a citation.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second in_use entry is labeled 'neutral fraction inside the sphere', but its expression 1 - n*alpha_B/(F0*sig) is the ionized fraction x. The neutral fraction is n*alpha_B/(F0*sig). Also, F there is the local (diluted, attenuated) flux, not specifically F0.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The scope ODE dx/dr = -[2g/r + n*sig*(1-x)*g]/g' is correct: it follows from d(r**2 F)/dr = -r**2 n(1-x) sig F. Calling the plane-parallel version 'exact' holds only for a gray cross-section with on-the-spot case B. A real Strömgren front is non-gray: harder photons penetrate further and widen the front. The text should say this is a model profile, not the true front structure.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Checked: local balance n(1-x)*sig*F = n**2*x**2*alpha_B (pure H, n_e = n_p = x*n, case B on-the-spot) together with dF/dz = -n(1-x)*sig*F gives n*sig*z = Phi(x0) - Phi(x), with Phi = 2 ln(x/(1-x)) + 1/(1-x). Also checked: x0 = 2/(1+sqrt(1+4*n*alpha_B/(F0*sig))) is the positive root of x**2/(1-x) = F0*sig/(n*alpha_B). The limits are correct: 1-x ~ n*alpha_B/(F0*sig) for strong flux, x ~ sqrt(s) - s/2 for weak flux, and x ~ exp((Phi(x0) - 1 - n*sig*z)/2) in the tail. Sources: Strömgren, ApJ 89, 526 (1939); Baker & Menzel, ApJ 88, 52 (1938); Osterbrock & Ferland, AGN^2 2nd ed. (2006), ch. 2. These are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

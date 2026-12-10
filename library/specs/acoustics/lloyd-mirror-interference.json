@@ -1,0 +1,287 @@
+{
+ "id": "lloyd-mirror-interference",
+ "title": "Lloyd's mirror: sound beneath a pressure-release surface",
+ "computes": "the exact pressure amplitude at a receiver from a point source beneath a pressure-release (p = 0) plane surface, as the sum of the direct spherical wave and an inverted image spherical wave",
+ "fields": [
+  "acoustics",
+  "geophysics"
+ ],
+ "plain": "Underwater sound from a source just below the sea surface reaches a listener twice: once directly and once bounced off the surface upside down. The two waves interfere, making loud and quiet bands, and far away the sound fades faster than usual.",
+ "target": {
+  "name": "p",
+  "unit": "kg/(m*s**2)",
+  "meaning": "pressure amplitude at the receiver"
+ },
+ "inputs": [
+  {
+   "name": "A",
+   "unit": "kg/s**2",
+   "meaning": "source strength (free-field pressure amplitude times distance, Pa*m)",
+   "range": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "k",
+   "unit": "1/m",
+   "meaning": "acoustic wavenumber 2*pi*f/c",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h_s",
+   "unit": "m",
+   "meaning": "source depth below the surface",
+   "range": [
+    1,
+    50
+   ]
+  },
+  {
+   "name": "h_r",
+   "unit": "m",
+   "meaning": "receiver depth below the surface",
+   "range": [
+    1,
+    50
+   ]
+  },
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "horizontal range from source to receiver",
+   "range": [
+    10,
+    10000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "A*sqrt(1/(r**2+(h_s-h_r)**2) + 1/(r**2+(h_s+h_r)**2) - 2*cos(k*4*h_s*h_r/(sqrt(r**2+(h_s-h_r)**2)+sqrt(r**2+(h_s+h_r)**2)))/(sqrt(r**2+(h_s-h_r)**2)*sqrt(r**2+(h_s+h_r)**2)))"
+ },
+ "limits": [
+  {
+   "name": "far field, dipole limit (r >> h_s, h_r and k*h_s*h_r/r << 1)",
+   "at": {
+    "A": 1,
+    "k": 1,
+    "h_s": 10,
+    "h_r": 10,
+    "r": 100000
+   },
+   "form": "2*A*k*h_s*h_r/r**2",
+   "tolerance": 0.001
+  },
+  {
+   "name": "long range, interference form (r >> h_s, h_r; k*h_s*h_r/r of order 1)",
+   "at": {
+    "A": 1,
+    "k": 10,
+    "h_s": 50,
+    "h_r": 50,
+    "r": 10000
+   },
+   "form": "2*A*abs(sin(k*h_s*h_r/r))/r",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "A": 1,
+    "k": 0.15707963267948966,
+    "h_s": 20,
+    "h_r": 20,
+    "r": 30
+   },
+   "value": 0.05333333333,
+   "tolerance": 1e-08,
+   "source": "Hand check, not a published table: 30-40-50 geometry, so R1 = 30 m and R2 = 50 m; k*(R2-R1) = pi puts the receiver on an interference maximum, giving |p| = A*(1/R1 + 1/R2) = 4/75. Image-source construction as in Jensen, Kuperman, Porter and Schmidt, Computational Ocean Acoustics, 2nd ed. (Springer, 2011), Lloyd-mirror discussion (section to trace). A published tabulated value is still to trace."
+  },
+  {
+   "at": {
+    "A": 1,
+    "k": 0.3141592653589793,
+    "h_s": 20,
+    "h_r": 20,
+    "r": 30
+   },
+   "value": 0.01333333333,
+   "tolerance": 1e-08,
+   "source": "Hand check, not a published table: same 30-40-50 geometry with k*(R2-R1) = 2*pi, an interference null, so |p| = A*|1/R1 - 1/R2| = 1/75. A published tabulated value is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "far-field dipole (Lloyd-mirror) approximation",
+   "expression": "2*A*k*h_s*h_r/r**2",
+   "source": "Jensen, Kuperman, Porter and Schmidt, Computational Ocean Acoustics, 2nd ed. (Springer, 2011), Lloyd-mirror section (section number to trace); Urick, Principles of Underwater Sound, 3rd ed. (McGraw-Hill, 1983), surface-image interference (page to trace)"
+  },
+  {
+   "name": "long-range interference pattern",
+   "expression": "2*A*Abs(sin(k*h_s*h_r/r))/r",
+   "source": "Jensen, Kuperman, Porter and Schmidt, Computational Ocean Acoustics, 2nd ed. (Springer, 2011) (section to trace)"
+  },
+  {
+   "name": "transmission loss of the dipole limit",
+   "expression": "40*log(r, 10) - 20*log(2*k*h_s*h_r, 10)",
+   "source": "to trace (standard underwater-acoustics teaching form: 40 log r falloff beyond the last interference maximum)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "optical origin",
+   "what": "interference between a source and its mirror image grazing a plane mirror (Lloyd's mirror), with a half-wave phase change on reflection",
+   "source": "H. Lloyd, 'On a new case of interference of the rays of light', Trans. Royal Irish Academy 17, 171 (1837)"
+  },
+  {
+   "stage": "underwater acoustics",
+   "what": "the sea surface treated as a pressure-release boundary (reflection coefficient -1), so the field is the direct wave minus an image wave; this explains the near-surface interference pattern and the 40 log r far-field falloff",
+   "source": "Urick, Principles of Underwater Sound, 3rd ed. (1983); Jensen et al., Computational Ocean Acoustics (2011) (sections to trace)"
+  },
+  {
+   "stage": "exact form",
+   "what": "p = A*(exp(i*k*R1)/R1 - exp(i*k*R2)/R2), with R1 and R2 the direct and image path lengths; its modulus is the definition here, and R2 - R1 is written as 4*h_s*h_r/(R1 + R2) to avoid cancellation at long range",
+   "source": "method of images for the Helmholtz equation with a Dirichlet plane boundary"
+  }
+ ],
+ "links": [
+  {
+   "to": "weyl-van-der-pol-ground-reflection",
+   "type": "limit of",
+   "note": "Lloyd's mirror is the point-source image sum with a plane-wave reflection coefficient of exactly -1 and no ground-wave term"
+  },
+  {
+   "to": "two-ray-ground-reflection-path-loss",
+   "type": "same structure",
+   "note": "the same two-ray sum with an inverting reflection; at long range that also gives the 1/r**2 (40 log r) falloff"
+  },
+  {
+   "to": "n-slit-grating-intensity",
+   "type": "same structure",
+   "note": "two-path interference of coherent spherical waves"
+  },
+  {
+   "to": "linear-gradient-shadow-zone-distance",
+   "type": "related",
+   "note": "another underwater-acoustics geometry effect; Lloyd's mirror assumes straight rays (no refraction)"
+  }
+ ],
+ "sources": [
+  "H. Lloyd, Trans. Royal Irish Academy 17, 171 (1837)",
+  "F. B. Jensen, W. A. Kuperman, M. B. Porter, H. Schmidt, Computational Ocean Acoustics, 2nd ed., Springer (2011)",
+  "R. J. Urick, Principles of Underwater Sound, 3rd ed., McGraw-Hill (1983)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "lloyd-mirror-interference",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: far field, dipole limit (r >> h_s, h_r and k*h_s*h_r/r << 1)",
+     "passed": true,
+     "note": "form vs exact 1.87e-07 (allowed 0.001)"
+    },
+    {
+     "check": "limit: long range, interference form (r >> h_s, h_r; k*h_s*h_r/r of order 1)",
+     "passed": true,
+     "note": "form vs exact 5.87e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Hand check, not a published table: 30-40-50 geometry, so R1 = 30 m and R2 = 50 m; k*(R2-R1) = pi puts the receiver on an interference maximum, giving |p| = A*(1/R1 + 1/R2) = 4/75. Image-source construction as in Jensen, Kuperman, Porter and Schmidt, Computational Ocean Acoustics, 2nd ed. (Springer, 2011), Lloyd-mirror discussion (section to trace). A published tabulated value is still to trace.)",
+     "passed": true,
+     "note": "exact 0.05333333333 vs published 0.05333333333 (6.3e-11, allowed 1e-08)"
+    },
+    {
+     "check": "published value (Hand check, not a published table: same 30-40-50 geometry with k*(R2-R1) = 2*pi, an interference null, so |p| = A*|1/R1 - 1/R2| = 1/75. A published tabulated value is still to trace.)",
+     "passed": true,
+     "note": "exact 0.01333333333 vs published 0.01333333333 (2.5e-10, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both entries in known_values are elementary analytical hand checks (30-40-50 right-triangle maxima/minima) rather than values taken from an independent published table or paper, as acknowledged by the 'still to trace' notes; several source citations in known_values, in_use, and lineage also contain 'to trace' placeholders instead of specific section/page numbers (e.g., Jensen et al., 2nd ed., Section 1.4.2; Urick, 3rd ed., Chapter 5).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The label for the first limit ('far field, dipole limit (r >> h_s, h_r and k*h_s*h_r/r << 1)') omits the acoustic far-field condition k*r >> 1; if k*r << 1, the static dipole term 2*A*h_s*h_r/r**3 dominates over 2*A*k*h_s*h_r/r**2. At the test point (k = 1, r = 100000), k*r = 1e5 >> 1 so the numerical test itself is valid.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The third in_use expression ('40*log(r, 10) - 20*log(2*k*h_s*h_r, 10)') gives transmission loss in dB re 1 m rather than the target quantity p, and takes the logarithm of dimensional quantities by implicitly normalizing r to r_0 = 1 m.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "F. B. Jensen, W. A. Kuperman, M. B. Porter, and H. Schmidt, Computational Ocean Acoustics, 2nd ed. (Springer, 2011), Section 1.4.2 (Lloyd's mirror); R. J. Urick, Principles of Underwater Sound, 3rd ed. (McGraw-Hill, 1983), Chapter 5; H. Lloyd, Trans. Royal Irish Academy 17, 171 (1837)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Neither known value comes from a published table. Both are hand checks of the 30-40-50 geometry: R1 = 30 m, R2 = 50 m, and k = pi/20 gives a maximum of 4/75 while k = pi/10 gives a null of 1/75. I checked both against the image-source model and they are correct. They are worked from geometry rather than read off the spec's expression, but they still test the same model. A value from an outside source would be stronger, for example the textbook Lloyd-mirror transmission-loss figure in Jensen et al. (2011), chapter 1.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several citations are not yet traced: the section and page numbers in Jensen et al. and Urick, and the source for the transmission-loss form. The 2nd edition of Jensen et al. (2011) covers the Lloyd mirror in its introductory chapter on the fundamentals of acoustic propagation (the image-source and Lloyd-mirror pattern). Urick (1983) covers surface-image interference in its chapter on propagation of sound in the sea.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The transmission-loss in_use form, 40*log10(r) - 20*log10(2*k*h_s*h_r), is correct, but it is relative to a 1 m reference distance and to the source level set by A. This should be stated.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage gives the sign convention p = A*(exp(i*k*R1)/R1 - exp(i*k*R2)/R2), which assumes time dependence exp(-i*omega*t). This does not change the modulus, but the convention should be stated.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Checked by hand. With R1 = sqrt(r^2 + (h_s - h_r)^2) and R2 = sqrt(r^2 + (h_s + h_r)^2), the modulus satisfies |exp(ikR1)/R1 - exp(ikR2)/R2|^2 = 1/R1^2 + 1/R2^2 - 2*cos(k*(R2 - R1))/(R1*R2). Since R2^2 - R1^2 = 4*h_s*h_r, the difference R2 - R1 equals 4*h_s*h_r/(R1 + R2), so the spec's exact expression is right. For r much larger than the depths, R2 - R1 is about 2*h_s*h_r/r, which gives |p| about 2A|sin(k*h_s*h_r/r)|/r. When k*h_s*h_r/r is small this becomes 2A*k*h_s*h_r/r^2, the 40 log r dipole falloff. Both limit points are well inside these regimes: the dipole point has phase 1e-3, and the interference point has phase 2.5 with sin(2.5) = 0.60, which is not near a null, and geometric corrections of about 1e-4. The model is the image method for a pressure-release (Dirichlet) surface, as in Jensen, Kuperman, Porter and Schmidt, Computational Ocean Acoustics, 2nd ed. (Springer, 2011), chapter 1, Lloyd-mirror pattern, and in Urick, Principles of Underwater Sound, 3rd ed. (1983). The optical origin is H. Lloyd, Trans. R. Irish Acad. 17, 171 (1837).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

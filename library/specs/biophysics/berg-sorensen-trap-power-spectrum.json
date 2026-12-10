@@ -1,0 +1,310 @@
+{
+ "id": "berg-sorensen-trap-power-spectrum",
+ "title": "Optical-trap power spectrum with hydrodynamic and aliasing corrections",
+ "computes": "the expected power spectral density of the sampled position of a bead held in an optical trap. The bead's friction depends on frequency (the full unsteady-Stokes friction with the Basset term and the added fluid mass), and sampling at a finite rate folds higher frequencies back into the measured band (aliasing). The model is a sphere far from any surface, sampled instantly with no electronic filter.",
+ "fields": [
+  "biophysics",
+  "optics",
+  "fluids"
+ ],
+ "plain": "How much a trapped bead jiggles at each frequency, as a camera or photodiode actually records it. Fitting this curve gives the trap's stiffness. The textbook Lorentzian curve is the simple version, and it goes wrong at high frequency and close to the sampling limit.",
+ "target": {
+  "name": "P",
+  "unit": "m**2*s",
+  "meaning": "two-sided power spectral density of bead position (m^2/Hz); its integral over -f_s/2..f_s/2 is <x^2> = k_B*T/kappa"
+ },
+ "inputs": [
+  {
+   "name": "f",
+   "unit": "1/s",
+   "meaning": "frequency at which the spectrum is read (below the Nyquist frequency f_s/2)",
+   "range": [
+    1,
+    400
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "f_s",
+   "unit": "1/s",
+   "meaning": "sampling frequency",
+   "range": [
+    1000,
+    100000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    278,
+    318
+   ]
+  },
+  {
+   "name": "eta",
+   "unit": "kg/(m*s)",
+   "meaning": "dynamic viscosity of the fluid",
+   "range": [
+    0.0007,
+    0.0015
+   ]
+  },
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "bead radius",
+   "range": [
+    1e-07,
+    2e-06
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho_f",
+   "unit": "kg/m**3",
+   "meaning": "fluid density",
+   "range": [
+    900,
+    1100
+   ]
+  },
+  {
+   "name": "rho_p",
+   "unit": "kg/m**3",
+   "meaning": "bead density",
+   "range": [
+    1000,
+    2200
+   ]
+  },
+  {
+   "name": "kappa",
+   "unit": "kg/s**2",
+   "meaning": "trap stiffness",
+   "range": [
+    1e-07,
+    0.001
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "k_B*T/(12*pi**3*eta*R)*(nsum((1 + R*sqrt(pi*rho_f*(f + n*f_s)/eta))/((kappa/(12*pi**2*eta*R) - (f + n*f_s)*sqrt(f + n*f_s)*R*sqrt(pi*rho_f/eta) - (f + n*f_s)**2*2*pi*R**2*(2*rho_p + rho_f)/(9*eta))**2 + ((f + n*f_s) + (f + n*f_s)*sqrt(f + n*f_s)*R*sqrt(pi*rho_f/eta))**2), n, 0, oo) + nsum((1 + R*sqrt(pi*rho_f*(n*f_s - f)/eta))/((kappa/(12*pi**2*eta*R) - (n*f_s - f)*sqrt(n*f_s - f)*R*sqrt(pi*rho_f/eta) - (n*f_s - f)**2*2*pi*R**2*(2*rho_p + rho_f)/(9*eta))**2 + ((n*f_s - f) + (n*f_s - f)*sqrt(n*f_s - f)*R*sqrt(pi*rho_f/eta))**2), n, 1, oo))"
+ },
+ "limits": [
+  {
+   "name": "small bead, low frequency, fast sampling (plain Lorentzian)",
+   "at": {
+    "f": 10,
+    "f_s": 100000,
+    "T": 300,
+    "eta": 0.001,
+    "R": 1e-07,
+    "rho_f": 1000,
+    "rho_p": 1050,
+    "kappa": 1e-05
+   },
+   "form": "k_B*T/(6*pi*eta*R)/(2*pi**2*((kappa/(12*pi**2*eta*R))**2 + f**2))",
+   "tolerance": 0.002
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "f": 400,
+    "f_s": 1000,
+    "T": 300,
+    "eta": 0.001,
+    "R": 1e-07,
+    "rho_f": 1000,
+    "rho_p": 1050,
+    "kappa": 1e-05
+   },
+   "value": 4.1087e-19,
+   "tolerance": 0.02,
+   "source": "Value of the published closed form for the aliased Lorentzian, P = (dx)^2*dt/(1 + c^2 - 2*c*cos(2*pi*f*dt)) with c = exp(-2*pi*f_c*dt) and (dx)^2 = (1 - c^2)*k_B*T/kappa (Berg-Sorensen & Flyvbjerg, Rev. Sci. Instrum. 75, 594 (2004); equation number to trace). Here f_c = 844.34 Hz, so aliasing raises P about 3.4 times above the plain Lorentzian. That closed form leaves out hydrodynamics, which for this 100 nm bead changes P by less than 1%, hence the 2% tolerance."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "plain Lorentzian (no hydrodynamics, no aliasing)",
+   "expression": "k_B*T/(6*pi*eta*R)/(2*pi**2*((kappa/(12*pi**2*eta*R))**2 + f**2))",
+   "source": "Gittes & Schmidt, Methods Cell Biol. 55, 129 (1998); Berg-Sorensen & Flyvbjerg, Rev. Sci. Instrum. 75, 594 (2004)"
+  },
+  {
+   "name": "aliased Lorentzian (closed form of the aliasing sum without hydrodynamics)",
+   "expression": "(k_B*T/kappa)*(1 - exp(-2*kappa/(f_s*6*pi*eta*R)))/f_s/(1 + exp(-2*kappa/(f_s*6*pi*eta*R)) - 2*exp(-kappa/(f_s*6*pi*eta*R))*cos(2*pi*f/f_s))",
+   "source": "Berg-Sorensen & Flyvbjerg, Rev. Sci. Instrum. 75, 594 (2004)"
+  },
+  {
+   "name": "equipartition stiffness",
+   "expression": "k_B*T/x2_mean",
+   "source": "standard equipartition theorem; used alongside the spectrum in Berg-Sorensen & Flyvbjerg (2004)"
+  },
+  {
+   "name": "tweezercalib fitting program (hydrodynamic spectrum plus aliasing plus photodiode filter)",
+   "expression": "(program; implements the model above with extra filter factors)",
+   "source": "Tolic-Norrelykke et al., Comput. Phys. Commun. 159, 225 (2004)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "frequency-dependent friction of an oscillating sphere",
+   "what": "Stokes's unsteady drag on an oscillating sphere: the friction gains the factor 1 + (1 - i)*sqrt(f/f_nu) plus an added mass of half the displaced fluid",
+   "source": "G. G. Stokes, Trans. Camb. Phil. Soc. 9, 8 (1851)"
+  },
+  {
+   "stage": "Brownian motion in a harmonic well",
+   "what": "the Ornstein-Uhlenbeck process, whose position spectrum is a Lorentzian with corner frequency kappa/(2*pi*gamma0)",
+   "source": "Uhlenbeck & Ornstein, Phys. Rev. 36, 823 (1930)"
+  },
+  {
+   "stage": "Lorentzian calibration of optical traps",
+   "what": "power-spectrum calibration of trap stiffness from the corner frequency",
+   "source": "Gittes & Schmidt, Methods Cell Biol. 55, 129 (1998)"
+  },
+  {
+   "stage": "exact sampled spectrum",
+   "what": "the hydrodynamically correct spectrum, including inertia, summed over aliases; the exact discrete-time result for the Lorentzian case",
+   "source": "K. Berg-Sorensen & H. Flyvbjerg, Rev. Sci. Instrum. 75, 594 (2004)"
+  }
+ ],
+ "links": [
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "D = k_B*T/gamma0 with gamma0 = 6*pi*eta*R sets the spectrum's prefactor"
+  },
+  {
+   "to": "stokes-second-problem",
+   "type": "built on",
+   "note": "f_nu = eta/(pi*rho_f*R**2) is the frequency at which the viscous penetration depth equals the bead radius"
+  },
+  {
+   "to": "womersley-pulsatile-flow",
+   "type": "same structure",
+   "note": "friction set by an oscillatory boundary layer, scaling as sqrt(frequency)"
+  },
+  {
+   "to": "oseen-sphere-drag",
+   "type": "same structure",
+   "note": "correction to Stokes drag on a sphere (inertia in steady flow there; unsteady inertia here)"
+  },
+  {
+   "to": "driven-oscillator-resonance-peak",
+   "type": "same structure",
+   "note": "the denominator is a damped oscillator's response, with mass m* and frequency-dependent damping"
+  },
+  {
+   "to": "quantum-johnson-noise",
+   "type": "same structure",
+   "note": "fluctuation-dissipation: the spectrum follows from the real part of the friction"
+  }
+ ],
+ "sources": [
+  "K. Berg-Sorensen and H. Flyvbjerg, Power spectrum analysis for optical tweezers, Rev. Sci. Instrum. 75, 594 (2004)",
+  "G. G. Stokes, On the effect of the internal friction of fluids on the motion of pendulums, Trans. Camb. Phil. Soc. 9, 8 (1851)",
+  "G. E. Uhlenbeck and L. S. Ornstein, On the theory of the Brownian motion, Phys. Rev. 36, 823 (1930)",
+  "F. Gittes and C. F. Schmidt, Signals and noise in micromechanical measurements, Methods Cell Biol. 55, 129 (1998)",
+  "I. M. Tolic-Norrelykke et al., MatLab program for precision calibration of optical tweezers, Comput. Phys. Commun. 159, 225 (2004)",
+  "Faxen wall corrections and the photodiode low-pass filter are left out of this definition (to trace if added later)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "berg-sorensen-trap-power-spectrum",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "9 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: small bead, low frequency, fast sampling (plain Lorentzian)",
+     "passed": true,
+     "note": "form vs exact 7.88e-04 (allowed 0.002)"
+    },
+    {
+     "check": "published value (Value of the published closed form for the aliased Lorentzian, P = (dx)^2*dt/(1 + c^2 - 2*c*cos(2*pi*f*dt)) with c = exp(-2*pi*f_c*dt) and (dx)^2 = (1 - c^2)*k_B*T/kappa (Berg-Sorensen & Flyvbjerg, Rev. Sci. Instrum. 75, 594 (2004); equation number to trace). Here f_c = 844.34 Hz, so aliasing raises P about 3.4 times above the plain Lorentzian. That closed form leaves out hydrodynamics, which for this 100 nm bead changes P by less than 1%, hence the 2% tolerance.)",
+     "passed": true,
+     "note": "exact 4.11084954e-19 vs published 4.1087e-19 (5.2e-04, allowed 0.02)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In known_values[0].source, the text states that aliasing raises P 'about 3.4 times above the plain Lorentzian', whereas at f = 400 Hz and f_c = 844.34 Hz the plain Lorentzian gives 1.2753e-19 m^2*s, so the ratio is 3.22. The source string also leaves an unfinished placeholder ('equation number to trace'; it is Eq. (21) in Berg-Sorensen & Flyvbjerg 2004).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The final entry in sources ('Faxen wall corrections and the photodiode low-pass filter are left out of this definition (to trace if added later)') is an editorial note rather than a bibliographic reference.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Both limits[0] and known_values[0] use a 100 nm bead at low frequency (f <= 400 Hz), where hydrodynamic corrections are under 1%; adding a high-frequency / larger-bead check (e.g., against the unaliased hydrodynamic spectrum at fast sampling) would directly exercise the Basset and added-mass terms.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "K. Berg-Sorensen and H. Flyvbjerg, 'Power spectrum analysis for optical tweezers', Rev. Sci. Instrum. 75, 594-612 (2004), Eqs. (21), (32)-(34)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known_values note says aliasing raises P 'about 3.4 times' above the plain Lorentzian. At the stated point (f = 400 Hz, f_c = 844.34 Hz, D = 2.1973e-12 m^2/s), the plain Lorentzian is D/(2*pi^2*(f_c^2 + f^2)) = 1.275e-19 m^2/Hz. The aliased value 4.1087e-19 is therefore about 3.22 times larger, not 3.4. The value itself is right; only the note is wrong.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value comes from the aliased-Lorentzian closed form, which has no hydrodynamics. So it checks the aliasing sum and the prefactor, but not the Basset term or the inertial (f_m) term. The aliasing sum of the plain Lorentzian is exactly that closed form: sum_n 1/(a^2 + (x+n)^2) = (pi/a)*sinh(2*pi*a)/(cosh(2*pi*a) - cos(2*pi*x)) gives (k_B*T/kappa)/f_s * sinh/(cosh - cos), which equals (1 - c^2)/(1 + c^2 - 2*c*cos). The 2% tolerance does cover the hydrodynamic change below 1% for a 100 nm bead (f_nu is about 3.2e7 Hz). A second published value for a micron-sized bead, where the hydrodynamic terms matter, would test the friction part. The equation number in Berg-Sorensen & Flyvbjerg (2004) still needs to be traced.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage says the friction gains '1 + (1 - i)*sqrt(f/f_nu)'. The sign of i depends on the Fourier convention. Also, the added-mass term appears in the definition through m* = m_p + (2/3)*pi*rho_f*R^3, not in the friction factor itself. Both are correct as used; only the wording could be clearer.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Berg-Sorensen & Flyvbjerg, Rev. Sci. Instrum. 75, 594 (2004). The two-sided hydrodynamic spectrum is P(f) = D/(2*pi^2) * (1 + sqrt(f/f_nu)) / ((f_c - f^(3/2)/sqrt(f_nu) - f^2/f_m)^2 + (f + f^(3/2)/sqrt(f_nu))^2), where f_c = kappa/(2*pi*gamma0), gamma0 = 6*pi*eta*R, f_nu = eta/(pi*rho_f*R^2), f_m = gamma0/(2*pi*m*) and m* = m_p + 2*pi*rho_f*R^3/3. The aliased spectrum is the sum of P(f + n*f_s) over all integers n. Its Lorentzian special case is the closed form (dx)^2*dt/(1 + c^2 - 2*c*cos(2*pi*f*dt)) with c = exp(-2*pi*f_c*dt). The spec's expression matches all of this term by term: D/(2*pi^2) = k_B*T/(12*pi^3*eta*R); f^2/f_m = f^2*2*pi*R^2*(2*rho_p + rho_f)/(9*eta); and the two half-sums correctly fold negative n onto n*f_s - f because P is even in f. See also Tolic-Norrelykke et al., Comput. Phys. Commun. 159, 225 (2004).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

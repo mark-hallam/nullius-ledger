@@ -1,0 +1,268 @@
+{
+ "id": "spherical-atmosphere-airmass",
+ "title": "Airmass through a spherical exponential atmosphere",
+ "computes": "the relative airmass along a straight line of sight at zenith angle z through an isothermal, exponentially stratified atmosphere over a spherical Earth: the slant column of density divided by the vertical column. Refraction is neglected.",
+ "fields": [
+  "astrophysics",
+  "geophysics",
+  "optics"
+ ],
+ "plain": "How much air starlight crosses on its way to you compared with looking straight up. The simple 1/cos(z) rule blows up at the horizon, but on a round Earth the answer stays finite: about 36 times the overhead amount at the horizon.",
+ "target": {
+  "name": "X",
+  "unit": "1",
+  "meaning": "relative airmass: the slant column divided by the vertical column (Chapman grazing-incidence function Ch(R/H, z))"
+ },
+ "inputs": [
+  {
+   "name": "z",
+   "unit": "1",
+   "meaning": "true zenith angle of the line of sight, in radians (0 = overhead, pi/2 = horizon)",
+   "range": [
+    0,
+    1.5707963
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "radius of the observer's sphere (Earth radius plus observer height)",
+   "range": [
+    6300000,
+    6400000
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "H",
+   "unit": "m",
+   "meaning": "density scale height of the isothermal atmosphere",
+   "range": [
+    7000,
+    9000
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "integral(exp(R/H - sqrt((R/H)**2 + t**2 + 2*(R/H)*t*cos(z))), t, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "plane-parallel (atmosphere thin compared with the planet's radius, away from the horizon)",
+   "at": {
+    "z": 0.5,
+    "R": 637100000,
+    "H": 8000
+   },
+   "form": "1/cos(z)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "horizon, large R/H (asymptotic form of x*e^x*K_1(x))",
+   "at": {
+    "z": 1.5707963267948966,
+    "R": 6371000,
+    "H": 8000
+   },
+   "form": "sqrt(pi*R/(2*H))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "z": 1.5707963267948966,
+    "R": 16000,
+    "H": 8000
+   },
+   "value": 2.066953694,
+   "tolerance": 1e-06,
+   "source": "At z = pi/2 the integral equals x*e^x*K_1(x) with x = R/H (Chapman 1931). The value uses e^2*K_1(2) = 1.033476847 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 9.8."
+  },
+  {
+   "at": {
+    "z": 1.5707963267948966,
+    "R": 80000,
+    "H": 8000
+   },
+   "value": 4.107665704,
+   "tolerance": 1e-06,
+   "source": "At z = pi/2 the integral equals x*e^x*K_1(x) with x = R/H (Chapman 1931). The value uses e^10*K_1(10) = 0.4107665704 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 9.8."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "plane-parallel secant law",
+   "expression": "1/cos(z)",
+   "source": "Bouguer and Lambert, the standard flat-atmosphere approximation; diverges at z = pi/2"
+  },
+  {
+   "name": "homogeneous spherical atmosphere (Schoenberg)",
+   "expression": "sqrt((R/H*cos(z))**2 + 2*R/H + 1) - R/H*cos(z)",
+   "source": "Schoenberg, 1929, Handbuch der Astrophysik vol. 2 (as cited by Kasten and Young 1989); exact chapter and page to trace"
+  },
+  {
+   "name": "Kasten and Young 1989 (real atmosphere, fitted)",
+   "expression": "1/(cos(z) + 0.50572*(96.07995 - z*180/pi)**(-1.6364))",
+   "source": "F. Kasten and A. T. Young, Applied Optics 28, 4735 (1989)"
+  },
+  {
+   "name": "Young 1994 (rational fit in cos z)",
+   "expression": "(1.002432*cos(z)**2 + 0.148386*cos(z) + 0.0096467)/(cos(z)**3 + 0.149864*cos(z)**2 + 0.0102963*cos(z) + 0.000303978)",
+   "source": "A. T. Young, Applied Optics 33, 1108 (1994)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "flat-atmosphere approximation",
+   "what": "slant column = vertical column * sec z",
+   "source": "Bouguer, 1729; Lambert, 1760"
+  },
+  {
+   "stage": "exact derivation for a curved exponential atmosphere",
+   "what": "the grazing-incidence integral Ch(x, z), with Ch(x, pi/2) = x*e^x*K_1(x)",
+   "source": "S. Chapman, Proc. Phys. Soc. 43, 483 (1931)"
+  },
+  {
+   "stage": "accurate numerical evaluation",
+   "what": "numerical quadrature and asymptotic expansions of the Chapman function",
+   "source": "D. L. Huestis, J. Quant. Spectrosc. Radiat. Transfer 69, 709 (2001)"
+  }
+ ],
+ "links": [
+  {
+   "to": "barometric-pressure-lapse-rate",
+   "type": "built on",
+   "note": "the isothermal limit of the barometric law gives the exponential density profile with scale height H"
+  },
+  {
+   "to": "astronomical-refraction",
+   "type": "same structure",
+   "note": "both integrate along a line of sight through a spherically stratified atmosphere; here the ray is straight"
+  },
+  {
+   "to": "beer-lambert-polychromatic-absorbance",
+   "type": "used with",
+   "note": "extinction scales with airmass: optical depth = tau_zenith * X"
+  }
+ ],
+ "sources": [
+  "S. Chapman, Proc. Phys. Soc. 43, 483 (1931)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (NBS, 1964), Table 9.8",
+  "F. Kasten and A. T. Young, Applied Optics 28, 4735 (1989)",
+  "A. T. Young, Applied Optics 33, 1108 (1994)",
+  "D. L. Huestis, J. Quant. Spectrosc. Radiat. Transfer 69, 709 (2001)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "spherical-atmosphere-airmass",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: plane-parallel (atmosphere thin compared with the planet's radius, away from the horizon)",
+     "passed": true,
+     "note": "form vs exact 3.75e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: horizon, large R/H (asymptotic form of x*e^x*K_1(x))",
+     "passed": true,
+     "note": "form vs exact 4.70e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (At z = pi/2 the integral equals x*e^x*K_1(x) with x = R/H (Chapman 1931). The value uses e^2*K_1(2) = 1.033476847 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 9.8.)",
+     "passed": true,
+     "note": "exact 2.066953694 vs published 2.066953694 (6.6e-11, allowed 1e-06)"
+    },
+    {
+     "check": "published value (At z = pi/2 the integral equals x*e^x*K_1(x) with x = R/H (Chapman 1931). The value uses e^10*K_1(10) = 0.4107665704 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 9.8.)",
+     "passed": true,
+     "note": "exact 4.107665706 vs published 4.107665704 (4.8e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In `in_use`, the Kasten and Young (1989) approximation is parameterized by the apparent (refracted) zenith angle rather than the true zenith angle `z` defined in `inputs`, and both Kasten and Young (1989) and Young (1994) model a refracting real atmosphere whereas the spec neglects refraction.",
+     "severity": "minor"
+    },
+    {
+     "issue": "In `in_use`, the Schoenberg (1929) source contains an unfinished citation placeholder ('exact chapter and page to trace'); it is in Handbuch der Astrophysik, Vol. 2, Part 1 (1929), p. 268.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. Chapman, 'The absorption and dissociative or ionizing effect of monochromatic radiation in an atmosphere on a rotating earth. Part II. Grazing incidence', Proc. Phys. Soc. 43, 483–501 (1931); D. L. Huestis, J. Quant. Spectrosc. Radiat. Transfer 69, 709–721 (2001)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The Schoenberg (1929) citation is incomplete: the spec itself says the chapter and page still need tracing. It should be completed, or cited through Kasten and Young (1989), who quote it. The formula itself is right: it is the exact airmass of a uniform-density shell of thickness H.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The first limit evaluates at R = 637100000 m, a hundred times Earth's radius and outside the spec's own input range. This is acceptable because it isolates the flat-atmosphere regime. The next correction term, about tan^2(z)/(2x) with x = R/H, is about 2e-6 there, well inside the 1e-4 tolerance. Using the real Earth radius would need a looser tolerance, about 2e-4.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The Kasten–Young 1989 and Young 1994 formulas include refraction and a real, non-isothermal atmosphere. They are not approximations of this refraction-free isothermal integral. At the horizon they give about 38, against Ch(796, pi/2) of about 35.4. Saying this in the in_use entries would prevent misreading them as approximations of this formula.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Make sure the Abramowitz and Stegun reference names the table that actually lists e^x*K_1(x) at x = 2 and x = 10. Table 9.8 covers 2 <= x <= 10 in the Handbook's layout, so this is probably right. Both values check: e^2*K_1(2) = 7.389056*0.1398659 = 1.0334768, and e^10*K_1(10) = 22026.466*1.8648773e-5 = 0.4107666.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "Chapman grazing-incidence function: Ch(x,z) = integral from 0 to infinity of exp(x - sqrt(x^2 + t^2 + 2 x t cos z)) dt, with x = R/H and t = path length / H. The height along the straight ray is sqrt(R^2 + s^2 + 2 R s cos z) - R, and the vertical column is H. At z = pi/2, substituting t = x sinh u gives Ch = x e^x K_1(x), which approaches sqrt(pi x/2)(1 + 3/(8x) + ...). For small tan^2(z)/x, Ch approaches sec z. Sources: S. Chapman, Proc. Phys. Soc. 43, 483 (1931); D. L. Huestis, JQSRT 69, 709 (2001); Abramowitz and Stegun, Handbook of Mathematical Functions, ch. 9.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "bessel-k (at the horizon X = x*e^x*K_1(x), with x = R/H)"
+ ]
+}

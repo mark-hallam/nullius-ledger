@@ -1,0 +1,263 @@
+{
+ "id": "henriques-arrhenius-thermal-damage-integral",
+ "title": "Arrhenius thermal damage integral (Henriques–Moritz) for a linear temperature ramp",
+ "computes": "the accumulated thermal damage Omega = integral of A*exp(-E_a/(R*T(t))) dt for tissue heated linearly from T0 to T1 over a time t_h, written after the exact change of variable x = E_a/R*(1/T - 1/T1)",
+ "fields": [
+  "biophysics",
+  "chemistry",
+  "thermodynamics"
+ ],
+ "plain": "How much burn or protein damage builds up in tissue as it is heated. Each moment adds damage at a rate that rises steeply with temperature, and the total is the sum over the whole heating.",
+ "target": {
+  "name": "Omega",
+  "unit": "1",
+  "meaning": "damage integral (Omega = 1 is the usual threshold for irreversible damage)"
+ },
+ "inputs": [
+  {
+   "name": "T0",
+   "unit": "K",
+   "meaning": "tissue temperature at the start of the ramp",
+   "range": [
+    290,
+    320
+   ]
+  },
+  {
+   "name": "T1",
+   "unit": "K",
+   "meaning": "tissue temperature at the end of the ramp (T1 > T0)",
+   "range": [
+    325,
+    620
+   ]
+  },
+  {
+   "name": "t_h",
+   "unit": "s",
+   "meaning": "duration of the linear ramp",
+   "range": [
+    0.1,
+    100000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "A",
+   "unit": "1/s",
+   "meaning": "frequency factor of the damage process (Henriques 1947: 3.1e98 1/s for skin)",
+   "range": [
+    1,
+    1e+110
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "E_a",
+   "unit": "kg*m**2/(s**2*mol)",
+   "meaning": "activation energy of the damage process (Henriques 1947: 6.28e5 J/mol for skin)",
+   "range": [
+    2000,
+    700000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "A*exp(-E_a/(R*T1))*t_h/(T1-T0)*R/E_a*integral(exp(-x)/(1/T1 + x*R/E_a)**2, x, 0, E_a/R*(1/T0 - 1/T1))"
+ },
+ "limits": [
+  {
+   "name": "steep activation (Laplace end-point limit, E_a/(R*T1) >> 1 and E_a/R*(1/T0-1/T1) >> 1)",
+   "at": {
+    "T0": 310,
+    "T1": 330,
+    "t_h": 60,
+    "A": 3.1e+98,
+    "E_a": 628000
+   },
+   "form": "A*t_h/(T1-T0)*R*T1**2/E_a*exp(-E_a/(R*T1))",
+   "tolerance": 0.02
+  },
+  {
+   "name": "weak activation (nearly isothermal, E_a/R*(1/T0-1/T1) << 1)",
+   "at": {
+    "T0": 320,
+    "T1": 325,
+    "t_h": 100,
+    "A": 1,
+    "E_a": 2000
+   },
+   "form": "A*t_h*exp(-2*E_a/(R*(T0+T1)))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T0": 300,
+    "T1": 600,
+    "t_h": 300,
+    "A": 1,
+    "E_a": 2494.3387854
+   },
+   "value": 151.43766534,
+   "tolerance": 1e-06,
+   "source": "closed form integral of exp(-a/T) dT = T*exp(-a/T) - a*E1(a/T) with a = E_a/R = 300 K, evaluated from Abramowitz & Stegun Table 5.1: E1(0.5) = 0.5597735948, E1(1) = 0.2193839344"
+  },
+  {
+   "at": {
+    "T0": 300,
+    "T1": 600,
+    "t_h": 300,
+    "A": 1,
+    "E_a": 4988.6775708
+   },
+   "value": 77.8370255,
+   "tolerance": 1e-06,
+   "source": "same closed form with a = E_a/R = 600 K, evaluated from Abramowitz & Stegun Table 5.1: E1(1) = 0.2193839344, E1(2) = 4.89005107e-2"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Henriques isothermal damage (constant temperature T1 for time t_h)",
+   "expression": "A*t_h*exp(-E_a/(R*T1))",
+   "source": "F. C. Henriques Jr., Arch. Pathol. 43, 489 (1947)"
+  },
+  {
+   "name": "CEM43, cumulative equivalent minutes at 43 °C, for a hold at T1 at or above 43 °C (R_CEM = 0.5; 0.25 below 43 °C); t_h in minutes",
+   "expression": "t_h*0.5**(316.15 - T1)",
+   "source": "S. A. Sapareto and W. C. Dewey, Int. J. Radiat. Oncol. Biol. Phys. 10, 787 (1984)"
+  },
+  {
+   "name": "Henriques skin parameters",
+   "expression": "A = 3.1e98 1/s, E_a = 6.28e5 J/mol",
+   "source": "F. C. Henriques Jr., Arch. Pathol. 43, 489 (1947)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "experiment",
+   "what": "porcine and human skin burn thresholds, measured as exposure time against surface temperature",
+   "source": "Henriques and Moritz, Am. J. Pathol. 23, 531 (1947); Moritz and Henriques, Am. J. Pathol. 23, 695 (1947)"
+  },
+  {
+   "stage": "exact model",
+   "what": "damage treated as a first-order Arrhenius rate process and integrated over the temperature history",
+   "source": "F. C. Henriques Jr., Arch. Pathol. 43, 489 (1947)"
+  },
+  {
+   "stage": "clinical approximation",
+   "what": "thermal-dose equivalence CEM43, a fixed rate doubling per degree that approximates the Arrhenius rate near 43 °C",
+   "source": "Sapareto and Dewey, 1984"
+  }
+ ],
+ "links": [
+  {
+   "to": "arrhenius-temperature-integral",
+   "type": "same structure",
+   "note": "a linear ramp turns the damage integral into the Arrhenius temperature integral of exp(-E_a/(R*T)) dT"
+  },
+  {
+   "to": "pennes-bioheat-perfused-tissue-temperature",
+   "type": "uses",
+   "note": "the bioheat equation supplies the tissue temperature history T(t)"
+  },
+  {
+   "to": "eyring-transition-state-rate",
+   "type": "built on",
+   "note": "A and E_a can be read as transition-state activation parameters (enthalpy and entropy of denaturation)"
+  },
+  {
+   "to": "protein-stability-curve-gibbs-helmholtz",
+   "type": "same structure",
+   "note": "thermal unfolding of proteins, the molecular origin of the damage"
+  }
+ ],
+ "sources": [
+  "F. C. Henriques Jr., Studies of thermal injury V, Arch. Pathol. 43, 489 (1947)",
+  "F. C. Henriques Jr. and A. R. Moritz, Studies of thermal injury I, Am. J. Pathol. 23, 531 (1947)",
+  "A. R. Moritz and F. C. Henriques Jr., Studies of thermal injury II, Am. J. Pathol. 23, 695 (1947)",
+  "S. A. Sapareto and W. C. Dewey, Thermal dose determination in cancer therapy, Int. J. Radiat. Oncol. Biol. Phys. 10, 787 (1984)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, Table 5.1 (exponential integral E1)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "henriques-arrhenius-thermal-damage-integral",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: steep activation (Laplace end-point limit, E_a/(R*T1) >> 1 and E_a/R*(1/T0-1/T1) >> 1)",
+     "passed": true,
+     "note": "form vs exact 8.70e-03 (allowed 0.02)"
+    },
+    {
+     "check": "limit: weak activation (nearly isothermal, E_a/R*(1/T0-1/T1) << 1)",
+     "passed": true,
+     "note": "form vs exact 9.37e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (closed form integral of exp(-a/T) dT = T*exp(-a/T) - a*E1(a/T) with a = E_a/R = 300 K, evaluated from Abramowitz & Stegun Table 5.1: E1(0.5) = 0.5597735948, E1(1) = 0.2193839344)",
+     "passed": true,
+     "note": "exact 151.4376654 vs published 151.43766534 (1.6e-10, allowed 1e-06)"
+    },
+    {
+     "check": "published value (same closed form with a = E_a/R = 600 K, evaluated from Abramowitz & Stegun Table 5.1: E1(1) = 0.2193839344, E1(2) = 4.89005107e-2)",
+     "passed": true,
+     "note": "exact 77.83702552 vs published 77.8370255 (2.7e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "F. C. Henriques Jr., Studies of thermal injury V: The predictability and the significance of thermally induced rate processes leading to irreversible epidermal injury, Arch. Pathol. 43, 489–502 (1947); A. R. Moritz and F. C. Henriques Jr., Am. J. Pathol. 23, 695–720 (1947); S. A. Sapareto and W. C. Dewey, Int. J. Radiat. Oncol. Biol. Phys. 10, 787–800 (1984)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [],
+    "standard_reference": "Henriques (1947), Arch. Pathol. 43, 489, gives the damage integral Omega = ∫ A exp(-E_a/(R T(t))) dt. The spec models heating as a linear ramp, so dt = t_h/(T1-T0) dT. That gives Omega = A t_h/(T1-T0) ∫_{T0}^{T1} exp(-a/T) dT, with a = E_a/R. Substituting x = a(1/T - 1/T1) gives dT = -(1/a) dx/(1/T1 + x/a)^2 and exp(-a/T) = exp(-a/T1) exp(-x). The x limits run from 0 to a(1/T0 - 1/T1), which reproduces the spec's expression exactly. Steep-activation limit: the Laplace end-point estimate sends the integral to T1^2/a, the spec's form. At the given point (a ≈ 75,530 K) the first-order correction is about 2T1/a ≈ 0.9%, inside the 2% tolerance. Weak-activation limit: the curvature error of the midpoint rule at the given point is about 1e-5, inside the 1e-4 tolerance. Both limits test laws different from the exact definition. Known values: the antiderivative ∫exp(-a/T) dT = T exp(-a/T) - a E1(a/T) checks by differentiation. With the E1 values from Abramowitz & Stegun Table 5.1, a = 300 K gives 195.98632 - 44.54865 = 151.43767, and a = 600 K gives 89.09730 - 11.26028 = 77.83703. Both match the spec. E_a = 300 R = 2494.3387854 J/mol with CODATA R (gas constant from the Committee on Data, CODATA, value set). Skin parameters A = 3.1e98 1/s and E_a = 6.28e5 J/mol (150 kcal/mol) are the standard Henriques values. CEM43 (cumulative equivalent minutes at 43 °C) = t·R^(43-T), with R = 0.5 at or above 43 °C and 0.25 below, as in Sapareto & Dewey (1984), Int. J. Radiat. Oncol. Biol. Phys. 10, 787. The citations for Henriques & Moritz I (Am. J. Pathol. 23, 531) and Moritz & Henriques II (Am. J. Pathol. 23, 695) are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

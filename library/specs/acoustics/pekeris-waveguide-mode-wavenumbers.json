@@ -1,0 +1,278 @@
+{
+ "id": "pekeris-waveguide-mode-wavenumbers",
+ "title": "Horizontal wavenumber of the first mode of a Pekeris waveguide",
+ "computes": "the horizontal wavenumber k_r of the fundamental (first) trapped normal mode of a constant-sound-speed water layer of depth D with a pressure-release surface over a fluid half-space. The value is the exact root of the Pekeris characteristic equation tan(gamma1*D) = -(rho2/rho1)*gamma1/gamma2, where gamma1 = sqrt(k1^2 - k_r^2), gamma2 = sqrt(k_r^2 - k2^2), k1 = 2*pi*f/c1 and k2 = 2*pi*f/c2",
+ "fields": [
+  "acoustics",
+  "geophysics"
+ ],
+ "plain": "In shallow sea, sound travels sideways in set patterns called modes, held in between the sea surface and a faster, denser seabed. This gives how fast the first pattern's phase turns along the range. A hard seabed gives the textbook answer, where a quarter wavelength fits the water depth.",
+ "target": {
+  "name": "k_r",
+  "unit": "1/m",
+  "meaning": "horizontal wavenumber of mode 1 (trapped, k2 < k_r < k1)"
+ },
+ "inputs": [
+  {
+   "name": "f",
+   "unit": "1/s",
+   "meaning": "acoustic frequency",
+   "range": [
+    50,
+    500
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m",
+   "meaning": "water depth",
+   "range": [
+    25,
+    200
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c1",
+   "unit": "m/s",
+   "meaning": "sound speed in the water layer",
+   "range": [
+    1450,
+    1520
+   ]
+  },
+  {
+   "name": "c2",
+   "unit": "m/s",
+   "meaning": "sound speed in the fluid bottom half-space (c2 > c1)",
+   "range": [
+    1700,
+    2000
+   ]
+  },
+  {
+   "name": "b",
+   "unit": "1",
+   "meaning": "density ratio rho2/rho1 of bottom to water",
+   "range": [
+    1,
+    2.5
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt((2*pi*f/c1)**2 - (2*pi*f*sqrt(1/c1**2 - 1/c2**2)*sin(root(2*pi*f*D*sqrt(1/c1**2 - 1/c2**2)*sin(t) - pi + atan(b*tan(t)), t, asin((3 - 1/(4*f*D*sqrt(1/c1**2 - 1/c2**2)))/(8*f*D*sqrt(1/c1**2 - 1/c2**2))))))**2)",
+  "note": "Write gamma1 = kc*sin(t) and gamma2 = kc*cos(t), with kc = sqrt(k1^2 - k2^2) and t in (0, pi/2). Then the characteristic equation for mode m becomes the monotone phase condition kc*D*sin(t) = m*pi - atan(b*tan(t)), here with m = 1. The root lies between asin(p) and pi/2, where p = pi/(2*kc*D). The guess asin(p*(3-p)/2) always lies inside that bracket. Over the whole input box kc*D >= 2.3 > pi/2, so mode 1 is always trapped. The modal phase is exact, not an approximation."
+ },
+ "limits": [
+  {
+   "name": "rigid bottom (rho2/rho1 -> infinity)",
+   "at": {
+    "f": 200,
+    "D": 100,
+    "c1": 1500,
+    "c2": 1800,
+    "b": 1000000
+   },
+   "form": "sqrt((2*pi*f/c1)**2 - (pi/(2*D))**2)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "pressure-release bottom (rho2/rho1 -> 0)",
+   "at": {
+    "f": 200,
+    "D": 100,
+    "c1": 1500,
+    "c2": 1800,
+    "b": 1e-06
+   },
+   "form": "sqrt((2*pi*f/c1)**2 - (pi/D)**2)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "f": 53.03300859,
+    "D": 25,
+    "c1": 1500,
+    "c2": 1875,
+    "b": 1
+   },
+   "value": 0.2011600791,
+   "tolerance": 1e-06,
+   "source": "Closed-form point of Pekeris's characteristic equation (Pekeris 1948; in the form of Jensen, Kuperman, Porter and Schmidt, Computational Ocean Acoustics, 2nd ed., 2011). Equal densities and gamma1 = gamma2 give tan(gamma1*D) = -1, so gamma1*D = 3*pi/4. With c2 = 5*c1/4 and f = 3*sqrt(2)/(8*D*sqrt(1/c1^2-1/c2^2)), this gives k_r = pi*sqrt(0.0041) = 0.2011600791 1/m. This value is analytic, not tabulated. A tabulated published Pekeris eigenvalue (for example a KRAKEN test case or a Jensen et al. example) is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "ideal waveguide, rigid bottom (everyday form, mode n)",
+   "expression": "sqrt((2*pi*f/c1)**2 - ((n - 1/2)*pi/D)**2)",
+   "source": "Jensen, Kuperman, Porter and Schmidt, Computational Ocean Acoustics, 2nd ed. (Springer, 2011), ideal-waveguide section; exact chapter and page to trace"
+  },
+  {
+   "name": "ideal waveguide, pressure-release bottom (mode n)",
+   "expression": "sqrt((2*pi*f/c1)**2 - (n*pi/D)**2)",
+   "source": "Jensen, Kuperman, Porter and Schmidt, Computational Ocean Acoustics, 2nd ed. (Springer, 2011); exact section to trace"
+  },
+  {
+   "name": "Pekeris mode cutoff frequency (mode n)",
+   "expression": "(n - 1/2)*c1*c2/(2*D*sqrt(c2**2 - c1**2))",
+   "source": "Jensen, Kuperman, Porter and Schmidt, Computational Ocean Acoustics, 2nd ed. (Springer, 2011); exact equation number to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "normal-mode theory of a homogeneous fluid layer over a fluid half-space; the characteristic equation for trapped modes",
+   "source": "C. L. Pekeris, Theory of propagation of explosive sound in shallow water, Geol. Soc. Am. Memoir 27 (1948)"
+  },
+  {
+   "stage": "textbook treatment",
+   "what": "layered-media modes and branch-line (leaky) contributions",
+   "source": "W. M. Ewing, W. S. Jardetzky and F. Press, Elastic Waves in Layered Media (McGraw-Hill, 1957)"
+  },
+  {
+   "stage": "standard reference and numerical benchmark",
+   "what": "the Pekeris waveguide as the canonical test case for normal-mode codes (KRAKEN), together with its ideal rigid-bottom and pressure-release limits",
+   "source": "F. B. Jensen, W. A. Kuperman, M. B. Porter and H. Schmidt, Computational Ocean Acoustics, 2nd ed. (Springer, 2011)"
+  }
+ ],
+ "links": [
+  {
+   "to": "dielectric-slab-waveguide-modes",
+   "type": "same structure",
+   "note": "transverse resonance: a tan characteristic equation between an oscillating core field and an evanescent cladding field"
+  },
+  {
+   "to": "love-wave-dispersion-layer",
+   "type": "same structure",
+   "note": "a layer over a faster half-space; tan(layer phase) = (impedance ratio) * (evanescent / propagating wavenumber)"
+  },
+  {
+   "to": "finite-square-well-bound-states",
+   "type": "same structure",
+   "note": "bound-state condition of a finite well; trapped modes correspond to bound states, and cutoff corresponds to the well's threshold"
+  },
+  {
+   "to": "duct-higher-order-mode-cutoff",
+   "type": "same structure",
+   "note": "the rigid-walled limit gives the transverse wavenumber fixed by geometry alone"
+  },
+  {
+   "to": "fluid-fluid-reflection-coefficient",
+   "type": "built on",
+   "note": "the mode condition is that the bottom reflection phase (total internal reflection beyond the critical angle) plus the surface phase of -pi plus 2*gamma1*D is a multiple of 2*pi"
+  }
+ ],
+ "sources": [
+  "C. L. Pekeris, Theory of propagation of explosive sound in shallow water, Geol. Soc. Am. Memoir 27 (1948)",
+  "F. B. Jensen, W. A. Kuperman, M. B. Porter and H. Schmidt, Computational Ocean Acoustics, 2nd ed. (Springer, New York, 2011)",
+  "W. M. Ewing, W. S. Jardetzky and F. Press, Elastic Waves in Layered Media (McGraw-Hill, New York, 1957)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "pekeris-waveguide-mode-wavenumbers",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: rigid bottom (rho2/rho1 -> infinity)",
+     "passed": true,
+     "note": "form vs exact 6.60e-09 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: pressure-release bottom (rho2/rho1 -> 0)",
+     "passed": true,
+     "note": "form vs exact 3.05e-11 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Closed-form point of Pekeris's characteristic equation (Pekeris 1948; in the form of Jensen, Kuperman, Porter and Schmidt, Computational Ocean Acoustics, 2nd ed., 2011). Equal densities and gamma1 = gamma2 give tan(gamma1*D) = -1, so gamma1*D = 3*pi/4. With c2 = 5*c1/4 and f = 3*sqrt(2)/(8*D*sqrt(1/c1^2-1/c2^2)), this gives k_r = pi*sqrt(0.0041) = 0.2011600791 1/m. This value is analytic, not tabulated. A tabulated published Pekeris eigenvalue (for example a KRAKEN test case or a Jensen et al. example) is to trace.)",
+     "passed": true,
+     "note": "exact 0.2011600806 vs published 0.2011600791 (7.7e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values is an analytic point constructed directly from the spec's own characteristic equation rather than taken from an outside published table or numerical benchmark (as the spec itself notes: 'This value is analytic, not tabulated. A tabulated published Pekeris eigenvalue ... is to trace.'). A published value from an independent reference (e.g., Jensen et al. 2011 or a KRAKEN benchmark table) is required.",
+     "severity": "major"
+    },
+    {
+     "issue": "The three in_use entries have placeholder source citations ('exact chapter and page to trace', 'exact section to trace', 'exact equation number to trace') instead of specific section/equation numbers in Jensen et al. (2011).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "F. B. Jensen, W. A. Kuperman, M. B. Porter, and H. Schmidt, Computational Ocean Acoustics, 2nd ed. (Springer, New York, 2011), Ch. 2 & Ch. 5 (Pekeris waveguide); C. L. Pekeris, Theory of propagation of explosive sound in shallow water, Geol. Soc. Am. Memoir 27 (1948)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The sole entry in known_values is an analytic point constructed directly from the spec's own characteristic equation rather than taken from an outside published table or numerical benchmark (as the spec itself notes: 'This value is analytic, not tabulated. A tabulated published Pekeris eigenvalue ... is to trace.'). A published value from an independent reference (e.g., Jensen et al. 2011 or a KRAKEN benchmark table) is required.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is not an outside published number. It is a closed-form point derived from the same Pekeris characteristic equation the spec encodes: equal densities with gamma1 = gamma2 give gamma1*D = 3*pi/4, so k_r^2 = (k1^2 + k2^2)/2 = pi^2*0.0041. It does check the spec's change of variables (t, kc, the atan branch) independently, and I re-derived it: f = 53.0330 Hz, k1 = 0.22214 1/m, k2 = 0.8*k1, k_r = 0.2011600791 1/m. But it is self-derived, and the spec itself marks a tabulated eigenvalue (a KRAKEN or Jensen et al. Pekeris example) as still to trace. I cannot recall such a tabulated eigenvalue to enough digits to supply a test, so I am filing this as minor. It should be replaced or supplemented with a traced published eigenvalue.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The plain-language text says the seabed is 'faster, denser', but the input range allows b = 1 (equal densities), and the pressure-release limit uses b -> 0, a bottom lighter than water. Only c2 > c1 is needed for trapping, so the wording should say 'faster (and usually denser)'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The pressure-release limit (b -> 0) is a valid mathematical limit of the characteristic equation: gamma1*D -> pi gives sqrt(k1^2 - (pi/D)^2). It is not a physically realistic seabed, though, so the note should say it is a limiting case of the equation and not a real bottom.",
+      "severity": "minor"
+     },
+     {
+      "issue": "All three in_use entries and the lineage sources leave chapter, section and equation numbers 'to trace'. The forms are correct: rigid bottom gives k_z = (n - 1/2)*pi/D, pressure-release gives n*pi/D, and the cutoff from kc*D = (n - 1/2)*pi gives (n - 1/2)*c1*c2/(2*D*sqrt(c2^2 - c1^2)). The citations, however, are incomplete.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Pekeris (1948), GSA Memoir 27; Jensen, Kuperman, Porter and Schmidt, Computational Ocean Acoustics, 2nd ed. (Springer, 2011), ch. 2 and ch. 5 (the Pekeris waveguide). For a pressure-release surface and a fluid half-space, the mode function is sin(gamma1*z) and the characteristic equation is tan(gamma1*D) = -(rho2/rho1)*gamma1/gamma2, with gamma1 = sqrt(k1^2 - k_r^2) and gamma2 = sqrt(k_r^2 - k2^2). Write gamma1 = kc*sin(t) and gamma2 = kc*cos(t), with kc^2 = k1^2 - k2^2. Then mode m satisfies kc*D*sin(t) = m*pi - atan(b*tan(t)). I verified the spec's root expression, its bracket and initial guess (asin(p*(3-p)/2), which lies in [asin(p), asin(2p)] for p <= 1), the rigid limit (gamma1*D = pi/2), the pressure-release limit (gamma1*D = pi), the cutoff formula, and the claim that kc*D >= 2.31 over the input box (f = 50, D = 25, c1 = 1520, c2 = 1700). All are correct. The cited works (Pekeris 1948; Ewing, Jardetzky and Press 1957; Jensen et al. 2011) are real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

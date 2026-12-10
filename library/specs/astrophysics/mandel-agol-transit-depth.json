@@ -1,0 +1,257 @@
+{
+ "id": "mandel-agol-transit-depth",
+ "title": "Starlight blocked by a transiting planet on a limb-darkened star",
+ "computes": "the fraction of a star's light blocked by an opaque planet whose disk lies fully inside the stellar disk, for the quadratic limb-darkening law, as the exact integral of the stellar surface brightness over the planet's disk divided by the star's total flux",
+ "fields": [
+  "astrophysics",
+  "optics"
+ ],
+ "plain": "How much a star dims when a planet passes in front of it. The star's edge is darker than its centre, so the dip depends on where the planet crosses the star, not only on its size.",
+ "target": {
+  "name": "delta",
+  "unit": "1",
+  "meaning": "fractional loss of stellar flux (transit depth at this planet position)"
+ },
+ "inputs": [
+  {
+   "name": "p",
+   "unit": "1",
+   "meaning": "planet-to-star radius ratio Rp/R*",
+   "range": [
+    0.01,
+    0.3
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "z",
+   "unit": "1",
+   "meaning": "projected distance between the planet and star centres, in units of the stellar radius (full transit: z + p < 1)",
+   "range": [
+    0,
+    0.5
+   ]
+  },
+  {
+   "name": "u1",
+   "unit": "1",
+   "meaning": "linear coefficient of the quadratic limb-darkening law I(mu)/I(1) = 1 - u1*(1-mu) - u2*(1-mu)^2",
+   "range": [
+    0,
+    0.6
+   ]
+  },
+  {
+   "name": "u2",
+   "unit": "1",
+   "meaning": "quadratic coefficient of the quadratic limb-darkening law",
+   "range": [
+    0,
+    0.4
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*integral(s*integral(1 - u1*(1 - sqrt(1 - z^2 - s^2 - 2*z*s*cos(phi))) - u2*(1 - sqrt(1 - z^2 - s^2 - 2*z*s*cos(phi)))^2, phi, 0, pi), s, 0, p)/(pi*(1 - u1/3 - u2/6))"
+ },
+ "limits": [
+  {
+   "name": "uniform stellar disk (no limb darkening)",
+   "at": {
+    "p": 0.1,
+    "z": 0.3,
+    "u1": 0,
+    "u2": 0
+   },
+   "form": "p^2",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "small planet at the disk centre",
+   "at": {
+    "p": 0.001,
+    "z": 0,
+    "u1": 0.4,
+    "u2": 0.25
+   },
+   "form": "p^2/(1 - u1/3 - u2/6)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "small planet off centre (local surface brightness times area)",
+   "at": {
+    "p": 0.001,
+    "z": 0.45,
+    "u1": 0.4,
+    "u2": 0.25
+   },
+   "form": "p^2*(1 - u1*(1 - sqrt(1 - z^2)) - u2*(1 - sqrt(1 - z^2))^2)/(1 - u1/3 - u2/6)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "p": 0.1,
+    "z": 0.3,
+    "u1": 0,
+    "u2": 0
+   },
+   "value": 0.01,
+   "tolerance": 1e-09,
+   "source": "Mandel & Agol 2002, ApJ 580, L171, eq. (1): for a uniform source the blocked fraction is lambda^e = p^2 whenever z <= 1 - p"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "everyday transit depth",
+   "expression": "p**2",
+   "source": "Seager & Mallen-Ornelas 2003, ApJ 585, 1038 (depth Delta F = (Rp/R*)^2, which ignores limb darkening)"
+  },
+  {
+   "name": "small-planet approximation",
+   "expression": "p**2*(1 - u1*(1 - sqrt(1 - z**2)) - u2*(1 - sqrt(1 - z**2))**2)/(1 - u1/3 - u2/6)",
+   "source": "Mandel & Agol 2002, ApJ 580, L171, small-planet approximation (stellar intensity taken as constant under the planet); exact equation number to trace"
+  },
+  {
+   "name": "Mandel-Agol analytic quadratic-law light curve",
+   "expression": "(closed form in complete elliptic integrals of the first, second and third kind, piecewise in p and z)",
+   "source": "Mandel & Agol 2002, ApJ 580, L171, Table 1; implemented in batman (Kreidberg 2015, PASP 127, 1161)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "eclipse light curves",
+   "what": "loss of light when one limb-darkened disk covers another, applied to eclipsing binary stars",
+   "source": "H. N. Russell, ApJ 35, 315 (1912); later development by Kopal (details to trace)"
+  },
+  {
+   "stage": "exact analytic form",
+   "what": "closed-form light curve for uniform, quadratic and nonlinear limb darkening using elliptic integrals",
+   "source": "K. Mandel & E. Agol, ApJ 580, L171 (2002)"
+  },
+  {
+   "stage": "alternative exact forms",
+   "what": "series solution in Jacobi polynomials, and analytic light curves for any polynomial limb-darkening law (starry)",
+   "source": "A. Gimenez, A&A 450, 1231 (2006); E. Agol, R. Luger & D. Foreman-Mackey, AJ 159, 123 (2020)"
+  }
+ ],
+ "links": [
+  {
+   "to": "circular-segment-area",
+   "type": "uses",
+   "note": "for a uniform disk during ingress and egress, the blocked area is a lens made of two circular segments (Mandel & Agol eq. 1, kappa_0 and kappa_1 terms)"
+  },
+  {
+   "to": "point-lens-microlensing-magnification",
+   "type": "same structure",
+   "note": "finite-source microlensing averages a function over a limb-darkened stellar disk in the same way"
+  }
+ ],
+ "sources": [
+  "K. Mandel & E. Agol, Analytic light curves for planetary transit searches, ApJ 580, L171 (2002)",
+  "S. Seager & G. Mallen-Ornelas, ApJ 585, 1038 (2003)",
+  "L. Kreidberg, batman: BAsic Transit Model cAlculatioN in Python, PASP 127, 1161 (2015)",
+  "E. Agol, R. Luger & D. Foreman-Mackey, AJ 159, 123 (2020)"
+ ],
+ "notes": "The definition integrates over the planet's disk in coordinates centred on the planet (s = distance from planet centre, phi = angle), where r^2 = z^2 + s^2 + 2*z*s*cos(phi) is the squared distance from the star centre and mu = sqrt(1 - r^2). The ranges keep z + p <= 0.8, so the planet is always fully on the star and the integrand stays smooth; ingress and egress (|1 - p| < z < 1 + p) need the piecewise Mandel-Agol forms and are left out. The normalisation pi*(1 - u1/3 - u2/6) is the star's total flux under the quadratic law.",
+ "_checked": {
+  "checks": {
+   "id": "mandel-agol-transit-depth",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: uniform stellar disk (no limb darkening)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: small planet at the disk centre",
+     "passed": true,
+     "note": "form vs exact 1.00e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: small planet off centre (local surface brightness times area)",
+     "passed": true,
+     "note": "form vs exact 1.67e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Mandel & Agol 2002, ApJ 580, L171, eq. (1): for a uniform source the blocked fraction is lambda^e = p^2 whenever z <= 1 - p)",
+     "passed": true,
+     "note": "exact 0.01 vs published 0.01 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values contains only a single uniform-disk point (u1 = 0, u2 = 0), which duplicates the first limit and does not independently check any limb-darkened value (u1 > 0 or u2 > 0), even though the z = 0 case has an elementary closed form.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Unresolved citation placeholders remain in in_use[1].source ('exact equation number to trace'; it is eq. 8 / Section 5 of Mandel & Agol 2002) and lineage[0].source ('details to trace' for Kopal).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "K. Mandel & E. Agol, 'Analytic Light Curves for Planetary Transit Searches', ApJ 580, L171 (2002)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value is the uniform-disk case (delta = p^2 = 0.01). It is correct, but it says nothing about the limb-darkened part of the definition, which is the whole point of the spec. Adding a published quadratic-law number would make the check stronger. Examples: a tabulated batman or Mandel-Agol light-curve point with z + p < 1, or the Agol, Luger & Foreman-Mackey (2020) test values. The definition itself is right: the brightness integral over the planet's disk, over pi*(1 - u1/3 - u2/6), is the exact blocked fraction for the quadratic law.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The small-planet approximation in Mandel & Agol (2002, section 5) does not use the local brightness I(sqrt(1 - z^2)) as the in_use expression does. It averages the stellar brightness over the annulus z-p < r < z+p that the planet covers, divided by 4*Omega, where Omega = sum c_n/(n+4). The spec's form is the local-point version of that idea. Both agree as p -> 0, so the limit is valid, but the in_use source should say it is a simplification of their eq. (8). The equation number is also still marked 'to trace'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage still has 'Kopal (details to trace)'. A suitable citation is Z. Kopal, Close Binary Systems (1959), or Kopal's 1979 monograph Language of the Stars. Mandel & Agol's eq. (1) gives lambda^e = p^2 for z <= 1 - p. The spec's own range keeps z + p <= 0.8, so the planet is always fully on the star and that equation applies.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Mandel & Agol 2002, ApJ 580, L171: the blocked fraction for a limb-darkened star is F = 1 - [integral of I(r) over the area the planet covers] / [integral of I(r) dA over the stellar disk]. For the quadratic law I(mu) = 1 - u1(1-mu) - u2(1-mu)^2, the stellar total is pi(1 - u1/3 - u2/6), and eq. (1) gives the uniform case lambda^e = p^2 for z <= 1 - p. The double integral in planet-centred polar coordinates, with r^2 = z^2 + s^2 + 2zs cos(phi) and the phi range halved by symmetry (factor 2), is exactly this quantity. Its limits p^2, p^2/(1 - u1/3 - u2/6) and p^2 I(mu(z))/(1 - u1/3 - u2/6) are correct. The citations are real: Seager & Mallen-Ornelas 2003 ApJ 585, 1038; Kreidberg 2015 PASP 127, 1161; Gimenez 2006 A&A 450, 1231; Agol, Luger & Foreman-Mackey 2020 AJ 159, 123; Russell 1912 ApJ 35, 315.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

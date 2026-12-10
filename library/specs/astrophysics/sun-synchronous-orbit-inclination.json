@@ -1,0 +1,270 @@
+{
+ "id": "sun-synchronous-orbit-inclination",
+ "title": "Inclination of a Sun-synchronous orbit",
+ "computes": "the orbital inclination at which the secular nodal precession caused by the planet's J2 oblateness term equals the planet's mean motion around the Sun, for a given mean altitude and eccentricity",
+ "fields": [
+  "astrophysics",
+  "mechanics",
+  "geophysics"
+ ],
+ "plain": "How steeply a satellite's orbit must be tilted so that Earth's equatorial bulge turns the orbit once a year. The orbit then keeps the same angle to the Sun, and the satellite passes over each place at the same local time every day.",
+ "target": {
+  "name": "i",
+  "unit": "1",
+  "meaning": "orbital inclination in radians (greater than pi/2, so the orbit is retrograde)"
+ },
+ "inputs": [
+  {
+   "name": "h",
+   "unit": "m",
+   "meaning": "mean altitude: semi-major axis minus the equatorial radius",
+   "range": [
+    200000,
+    5000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "e",
+   "unit": "1",
+   "meaning": "orbital eccentricity",
+   "range": [
+    0,
+    0.2
+   ]
+  },
+  {
+   "name": "mu",
+   "unit": "m**3/s**2",
+   "meaning": "the planet's gravitational parameter G*M",
+   "range": [
+    398000000000000.0,
+    399000000000000.0
+   ]
+  },
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "the planet's equatorial radius",
+   "range": [
+    6370000,
+    6385000
+   ]
+  },
+  {
+   "name": "J2",
+   "unit": "1",
+   "meaning": "the planet's second zonal harmonic (oblateness term)",
+   "range": [
+    0.00108,
+    0.00109
+   ]
+  },
+  {
+   "name": "Omega_s",
+   "unit": "1/s",
+   "meaning": "the required nodal precession rate: the planet's mean motion around the Sun, 2*pi per tropical year",
+   "range": [
+    1.98e-07,
+    2e-07
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "acos(-(2/3)*Omega_s*(1 - e^2)^2/(J2*sqrt(mu/R^3))*((R + h)/R)^(7/2))"
+ },
+ "limits": [
+  {
+   "name": "circular orbit",
+   "at": {
+    "h": 800000,
+    "e": 0,
+    "mu": 398600441800000.0,
+    "R": 6378137,
+    "J2": 0.00108263,
+    "Omega_s": 1.99098659e-07
+   },
+   "form": "acos(-(2/3)*Omega_s/(J2*sqrt(mu/R**3))*((R + h)/R)**3.5)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "weak precession demand: nearly polar orbit",
+   "at": {
+    "h": 800000,
+    "e": 0.01,
+    "mu": 398600441800000.0,
+    "R": 6378137,
+    "J2": 0.00108263,
+    "Omega_s": 1e-10
+   },
+   "form": "pi/2 + (2/3)*Omega_s*(1 - e**2)**2/(J2*sqrt(mu/R**3))*((R + h)/R)**3.5",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "h": 705000,
+    "e": 0,
+    "mu": 398600441800000.0,
+    "R": 6378137,
+    "J2": 0.00108263,
+    "Omega_s": 1.99098659e-07
+   },
+   "value": 1.713914,
+   "tolerance": 0.001,
+   "source": "Landsat 8: a near-circular Sun-synchronous orbit at 705 km with inclination 98.2 degrees (USGS Landsat 8 Data Users Handbook). The value is given to 0.1 degree, and the mean and osculating elements differ slightly, so the tolerance is 1e-3."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "J2 nodal-precession condition solved for inclination",
+   "expression": "acos(-2*Omega_s*(R + h)**3*(1 - e**2)**2*sqrt((R + h)/mu)/(3*J2*R**2))",
+   "source": "D. A. Vallado, Fundamentals of Astrodynamics and Applications (Sun-synchronous orbits section)"
+  },
+  {
+   "name": "circular-orbit rule of thumb for Earth, cos i = -(a/12352 km)^(7/2), written here with 12352 km = 1.93664 R",
+   "expression": "acos(-((R + h)/(1.93664*R))**3.5)",
+   "source": "to trace (quoted in common references such as the Wikipedia article 'Sun-synchronous orbit')"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "secular J2 perturbation",
+   "what": "the first-order secular rate of the ascending node from the oblateness term, dOmega/dt = -(3/2) n J2 (R/p)^2 cos i",
+   "source": "Y. Kozai, Astron. J. 64, 367 (1959); D. Brouwer, Astron. J. 64, 378 (1959)"
+  },
+  {
+   "stage": "Sun-synchronous condition",
+   "what": "setting the nodal rate equal to the Sun's apparent mean motion and solving for cos i",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "kepler-equation-orbit-position",
+   "type": "same structure",
+   "note": "Keplerian elements a, e, i underlie the mean motion n = sqrt(mu/a^3)"
+  },
+  {
+   "to": "maclaurin-spheroid-eccentricity",
+   "type": "built on",
+   "note": "J2 measures the planet's rotational flattening"
+  },
+  {
+   "to": "somigliana-normal-gravity",
+   "type": "uses",
+   "note": "the same oblate-Earth gravity model (J2, equatorial radius)"
+  },
+  {
+   "to": "gravity-with-altitude",
+   "type": "built on",
+   "note": "the point-mass term mu/r^2 that J2 corrects"
+  },
+  {
+   "to": "hohmann-transfer-delta-v",
+   "type": "same structure",
+   "note": "orbit design from mu and orbit radius"
+  }
+ ],
+ "sources": [
+  "Y. Kozai, 'The motion of a close earth satellite', Astron. J. 64, 367 (1959)",
+  "D. Brouwer, 'Solution of the problem of artificial satellite theory without drag', Astron. J. 64, 378 (1959)",
+  "D. A. Vallado, Fundamentals of Astrodynamics and Applications (Microcosm / Springer)",
+  "USGS, Landsat 8 Data Users Handbook"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "sun-synchronous-orbit-inclination",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: circular orbit",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: weak precession demand: nearly polar orbit",
+     "passed": true,
+     "note": "form vs exact 4.50e-14 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Landsat 8: a near-circular Sun-synchronous orbit at 705 km with inclination 98.2 degrees (USGS Landsat 8 Data Users Handbook). The value is given to 0.1 degree, and the mean and osculating elements differ slightly, so the tolerance is 1e-3.)",
+     "passed": true,
+     "note": "exact 1.714053602 vs published 1.713914 (8.1e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In inputs[5].meaning, Omega_s is described as '2*pi per tropical year' (~1.99106385e-7 s^-1), whereas the value used in limits and known_values (1.99098659e-7 s^-1) is 2*pi per sidereal year (365.256363 days). Because the J2 nodal rate is measured in inertial space, the sidereal year is also the standard inertial mean motion of the planet around the Sun; the wording should match the value (a ~0.004% difference, well below the known_values tolerance).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "D. A. Vallado, Fundamentals of Astrodynamics and Applications (Sun-synchronous orbits section); Y. Kozai, Astron. J. 64, 367 (1959); D. Brouwer, Astron. J. 64, 378 (1959)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Omega_s is described as '2*pi per tropical year', but the value used in every limit and known value, 1.99098659e-7 1/s, is 2*pi per sidereal year (365.25636 d). 2*pi per tropical year (365.24219 d = 31556925 s) is 1.9910213e-7 1/s, which is 0.98565 deg/day and the usual Sun-synchronous rate. The tropical year is the right one because the node is measured from the moving equinox, and it is what the input range [1.98e-7, 2e-7] says. Fix it by using 1.9910213e-7 in the test points, or by changing the wording. The inclination moves by only about 1e-5 rad, so this is a labelling and consistency problem, not a physics error.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'circular orbit' limit only puts e = 0 into the exact expression. Its form is the same function, so it does not test a different law. A better second check would be the Earth rule of thumb cos i = -(a/12352 km)^(7/2) at e = 0. That uses an independent constant, 12352 km = (3 J2 R^2 sqrt(mu)/(2 Omega_s))^(2/7), which I confirmed comes to about 1.2353e7 m with the spec's constants. The 'nearly polar' limit, pi/2 plus a linear term, is a real asymptotic law and is fine.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'Sun-synchronous condition' lineage step says 'to trace'. Possible citations are R. J. Boain, 'A-B-Cs of Sun-Synchronous Orbit Mission Design', AAS/AIAA paper AAS 04-108 (2004), or Vallado's Sun-synchronous section, which is already cited. The rule-of-thumb in_use entry also only has a Wikipedia pointer. Vallado or Wertz, Space Mission Analysis and Design / Space Mission Engineering, would be better.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The spec should say plainly that this is the first-order secular J2 result in mean elements. J2^2 and J4 terms, and the difference between mean and osculating semi-major axis, move the inclination by about 0.01 to 0.05 degrees, which matters when comparing with mission values given to 0.01 degrees.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "First-order secular J2 nodal rate (Kozai 1959, AJ 64, 367; Brouwer 1959, AJ 64, 378): dOmega/dt = -(3/2) n J2 (R/p)^2 cos i, with n = sqrt(mu/a^3) and p = a(1 - e^2). Setting dOmega/dt = Omega_s gives cos i = -(2/3) Omega_s (1 - e^2)^2 a^(7/2) / (J2 R^2 sqrt(mu)). This matches the spec's expression with a = R + h, and Vallado's form is the same thing. Check of the known value: at h = 705 km, e = 0, the formula gives i = 1.71406 rad (98.21 deg). Landsat 8 is published at 98.2 deg = 1.71391 rad, a difference of 1.5e-4, inside the 1e-3 tolerance. The Earth rule-of-thumb constant 12352 km = 1.93664 R is reproduced. The Kozai and Brouwer citations (AJ 64, pp. 367 and 378, 1959) are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

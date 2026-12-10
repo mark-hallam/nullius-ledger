@@ -1,0 +1,319 @@
+{
+ "id": "cole-cole-tissue-permittivity",
+ "title": "Cole–Cole dispersion of tissue permittivity",
+ "computes": "the effective conductivity of biological tissue against frequency, from a sum of two Cole–Cole relaxation terms plus static ionic conductivity: sigma = sigma_i + omega*eps0*eps''(omega), where eps*(omega) = eps_inf + sum_n d_n/(1 + (j*omega*tau_n)^(1-a_n)) + sigma_i/(j*omega*eps0)",
+ "fields": [
+  "biophysics",
+  "electromagnetism"
+ ],
+ "plain": "How easily living tissue carries alternating current as the frequency rises. Each relaxation process (cell membranes, bound water and so on) adds its own broadened step.",
+ "target": {
+  "name": "sigma",
+  "unit": "A**2*s**3/(kg*m**3)",
+  "meaning": "effective conductivity of the tissue, sigma_i + omega*eps0*eps'' (equivalent to the loss factor eps'')"
+ },
+ "inputs": [
+  {
+   "name": "f",
+   "unit": "1/s",
+   "meaning": "frequency",
+   "range": [
+    10,
+    100000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d1",
+   "unit": "1",
+   "meaning": "relaxation strength (permittivity step) of the high-frequency dispersion",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau1",
+   "unit": "s",
+   "meaning": "relaxation time of the high-frequency dispersion",
+   "range": [
+    1e-12,
+    1e-09
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a1",
+   "unit": "1",
+   "meaning": "Cole–Cole broadening exponent of the high-frequency dispersion",
+   "range": [
+    0.02,
+    0.5
+   ]
+  },
+  {
+   "name": "d2",
+   "unit": "1",
+   "meaning": "relaxation strength of the low-frequency dispersion",
+   "range": [
+    1,
+    100000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau2",
+   "unit": "s",
+   "meaning": "relaxation time of the low-frequency dispersion",
+   "range": [
+    1e-08,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a2",
+   "unit": "1",
+   "meaning": "Cole–Cole broadening exponent of the low-frequency dispersion",
+   "range": [
+    0.02,
+    0.5
+   ]
+  },
+  {
+   "name": "sigma_i",
+   "unit": "A**2*s**3/(kg*m**3)",
+   "meaning": "static ionic conductivity",
+   "range": [
+    1e-06,
+    2
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "sigma_i + 2*pi*f*eps0*( d1*(2*pi*f*tau1)**(1-a1)*sin((1-a1)*pi/2)/(1 + 2*(2*pi*f*tau1)**(1-a1)*cos((1-a1)*pi/2) + (2*pi*f*tau1)**(2-2*a1)) + d2*(2*pi*f*tau2)**(1-a2)*sin((1-a2)*pi/2)/(1 + 2*(2*pi*f*tau2)**(1-a2)*cos((1-a2)*pi/2) + (2*pi*f*tau2)**(2-2*a2)) )"
+ },
+ "limits": [
+  {
+   "name": "low frequency: only the ionic conductivity remains",
+   "at": {
+    "f": 10,
+    "d1": 50,
+    "tau1": 1e-11,
+    "a1": 0.1,
+    "d2": 10000,
+    "tau2": 1e-08,
+    "a2": 0.1,
+    "sigma_i": 0.1
+   },
+   "form": "sigma_i",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "high frequency: every dispersion past its relaxation",
+   "at": {
+    "f": 10000000000000.0,
+    "d1": 50,
+    "tau1": 1e-09,
+    "a1": 0.1,
+    "d2": 10000,
+    "tau2": 1e-06,
+    "a2": 0.1,
+    "sigma_i": 0.1
+   },
+   "form": "sigma_i + 2*pi*f*eps0*(d1*sin((1-a1)*pi/2)*(2*pi*f*tau1)**(a1-1) + d2*sin((1-a2)*pi/2)*(2*pi*f*tau2)**(a2-1))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "f": 1000000000.0,
+    "d1": 50,
+    "tau1": 1.5915494309189535e-10,
+    "a1": 0.1,
+    "d2": 1,
+    "tau2": 0.001,
+    "a2": 0.1,
+    "sigma_i": 1e-06
+   },
+   "value": 1.187867,
+   "tolerance": 0.001,
+   "source": "Cole & Cole 1941: at omega*tau = 1 the loss factor peaks at eps''_max = (d/2)*tan((1-a)*pi/4). For d = 50 and a = 0.1 this gives eps'' = 25*tan(40.5 deg) = 21.35202, so sigma = 2*pi*1e9*eps0*eps'' = 1.18787 S/m. The second term and sigma_i add less than 1e-6 relative here."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Gabriel four-term Cole–Cole model of tissue (the reference parametric model, with tabulated parameters for each tissue)",
+   "expression": "eps_inf + sum over n = 1..4 of d_n/(1 + (I*2*pi*f*tau_n)**(1-a_n)) + sigma_i/(I*2*pi*f*eps0)",
+   "source": "S. Gabriel, R. W. Lau, C. Gabriel, Phys. Med. Biol. 41, 2271 (1996)"
+  },
+  {
+   "name": "single Debye term plus conductivity (common in FDTD, finite-difference time-domain, tissue models)",
+   "expression": "eps_inf + d1/(1 + I*2*pi*f*tau1) + sigma_i/(I*2*pi*f*eps0)",
+   "source": "P. Debye, Polar Molecules (1929); used for tissue in FDTD dosimetry, e.g. Taflove & Hagness, Computational Electrodynamics (to trace: exact edition)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "single relaxation",
+   "what": "Debye relaxation of polar molecules, eps* = eps_inf + d/(1 + j*omega*tau)",
+   "source": "P. Debye, Polar Molecules (Chemical Catalog Co., 1929)"
+  },
+  {
+   "stage": "broadened relaxation",
+   "what": "the Cole–Cole function with exponent (1-a), whose Argand plot is a circular arc with its centre depressed below the real axis",
+   "source": "K. S. Cole and R. H. Cole, J. Chem. Phys. 9, 341 (1941)"
+  },
+  {
+   "stage": "tissue dispersions",
+   "what": "the alpha, beta and gamma dispersions of tissue identified and linked to counterions, cell membranes and water",
+   "source": "H. P. Schwan, Adv. Biol. Med. Phys. 5, 147 (1957)"
+  },
+  {
+   "stage": "parametric tissue model",
+   "what": "multi-term Cole–Cole fits to measured tissue data from 10 Hz to 100 GHz",
+   "source": "S. Gabriel, R. W. Lau, C. Gabriel, Phys. Med. Biol. 41, 2271 (1996)"
+  }
+ ],
+ "links": [
+  {
+   "to": "kramers-kronig-refractive-index",
+   "type": "same structure",
+   "note": "the real and imaginary parts of each Cole–Cole term are a Kramers–Kronig pair"
+  },
+  {
+   "to": "brug-cpe-effective-capacitance",
+   "type": "same structure",
+   "note": "the fractional power (j*omega*tau)^(1-a) is a constant-phase element"
+  },
+  {
+   "to": "single-shell-dielectrophoresis-factor",
+   "type": "related",
+   "note": "the beta dispersion arises from the shelled-cell interfacial polarisation that the single-shell model describes"
+  },
+  {
+   "to": "schwan-induced-transmembrane-potential",
+   "type": "related",
+   "note": "the same membrane charging sets the beta-dispersion relaxation time"
+  },
+  {
+   "to": "maxwell-garnett-effective-permittivity",
+   "type": "related",
+   "note": "mixture theory for the effective permittivity of cell suspensions"
+  },
+  {
+   "to": "onsager-dielectric-constant",
+   "type": "related",
+   "note": "the static permittivity of polar water that sets the gamma-dispersion strength"
+  }
+ ],
+ "sources": [
+  "K. S. Cole and R. H. Cole, J. Chem. Phys. 9, 341 (1941)",
+  "S. Gabriel, R. W. Lau, C. Gabriel, Phys. Med. Biol. 41, 2271 (1996)",
+  "H. P. Schwan, Adv. Biol. Med. Phys. 5, 147 (1957)",
+  "P. Debye, Polar Molecules (1929)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "cole-cole-tissue-permittivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "9 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: low frequency: only the ionic conductivity remains",
+     "passed": true,
+     "note": "form vs exact 1.44e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: high frequency: every dispersion past its relaxation",
+     "passed": true,
+     "note": "form vs exact 1.02e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Cole & Cole 1941: at omega*tau = 1 the loss factor peaks at eps''_max = (d/2)*tan((1-a)*pi/4). For d = 50 and a = 0.1 this gives eps'' = 25*tan(40.5 deg) = 21.35202, so sigma = 2*pi*1e9*eps0*eps'' = 1.18787 S/m. The second term and sigma_i add less than 1e-6 relative here.)",
+     "passed": true,
+     "note": "exact 1.187867195 vs published 1.187867 (1.6e-07, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In computes and target.meaning, eps*(omega) is written with the static ionic conductivity term sigma_i/(j*omega*eps0) already included, while sigma is simultaneously written as sigma_i + omega*eps0*eps''(omega). If eps'' denotes -Im[eps*], that would double-count sigma_i; the exact expression is correct and uses eps'' for the relaxation loss only, so the prose should clarify that eps''(omega) is the dipolar/relaxation loss factor excluding the ionic term (and that sigma is proportional to, rather than identical to, the total loss factor).",
+     "severity": "minor"
+    },
+    {
+     "issue": "in_use[1].source contains an unresolved editorial placeholder: '(to trace: exact edition)' for Taflove & Hagness, Computational Electrodynamics (e.g., 3rd ed., Artech House, 2005).",
+     "severity": "minor"
+    },
+    {
+     "issue": "known_values[0] verifies the analytical Cole-Cole peak identity eps''_max = (d/2)*tan((1-a)*pi/4) at synthetic parameters rather than checking against a published tabulated tissue conductivity value (e.g., from Gabriel et al. 1996); while the peak formula from Cole & Cole (1941) is a valid independent analytical check, adding an empirical/tabulated reference point would strengthen validation.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "K. S. Cole and R. H. Cole, J. Chem. Phys. 9, 341 (1941); S. Gabriel, R. W. Lau, and C. Gabriel, Phys. Med. Biol. 41, 2271 (1996)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The target's 'meaning' says sigma is 'equivalent to the loss factor eps''', which is not right. sigma = sigma_i + omega*eps0*eps''_dipolar = omega*eps0*eps''_total. That is the loss factor multiplied by omega*eps0, not the loss factor itself. The exact expression is correct; only the label is wrong.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The single published value is the analytic Cole–Cole peak, eps''_max = (d/2)*tan((1-a)*pi/4). That result is in Cole & Cole 1941, so it is a genuine outside result. I checked it independently: at omega*tau = 1, with b = 1-a, the term reduces to d*sin(b*pi/2)/(2 + 2*cos(b*pi/2)) = (d/2)*tan(b*pi/4). For d = 50 and a = 0.1 this gives 21.352, and 2*pi*1e9*eps0*21.352 = 1.18787 S/m. It is still a closed form of the same function. A tabulated tissue value would test more, for example Gabriel 1996 parameters evaluated against the measured conductivity of one tissue at one frequency.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second in_use entry's source (Taflove & Hagness) is marked 'to trace' and has no edition. The Gabriel model in use has four terms; the spec has two. That is fine as a reduced form, but the 'computes' text could say so.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Each Cole–Cole term is d/(1+(j*omega*tau)^(1-a)), with (j*x)^b = x^b*(cos(b*pi/2) + j*sin(b*pi/2)). Its imaginary part, under the eps' - j*eps'' convention, is d*x^b*sin(b*pi/2)/(1 + 2*x^b*cos(b*pi/2) + x^(2b)), and that matches the spec. The total is sigma = sigma_i + omega*eps0*sum of the eps'' terms, in S/m = A^2*s^3/(kg*m^3). Sources: K. S. Cole & R. H. Cole, J. Chem. Phys. 9, 341 (1941); S. Gabriel, R. W. Lau & C. Gabriel, Phys. Med. Biol. 41, 2271 (1996), the four-term tissue model with eps_inf + sum of d_n/(1+(j*omega*tau_n)^(1-a_n)) + sigma_i/(j*omega*eps0); H. P. Schwan, Adv. Biol. Med. Phys. 5, 147 (1957). The limits test different laws. At 10 Hz only sigma_i remains, because the dipolar part is about 1e-10 of it. At 10 THz each term goes to d*sin(b*pi/2)*(omega*tau)^(-b), and the next-order correction is about 1e-5 relative, inside the stated tolerance.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

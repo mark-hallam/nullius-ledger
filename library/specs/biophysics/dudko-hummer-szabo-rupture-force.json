@@ -1,0 +1,268 @@
+{
+ "id": "dudko-hummer-szabo-rupture-force",
+ "title": "Mean rupture force of a bond under a constant loading rate",
+ "computes": "the mean force at which a single molecular bond breaks when the pulling force rises linearly in time (F = r t). It is the integral of the survival probability S(F) under the Dudko-Hummer-Szabo force-dependent escape rate k(F) = k0*(1 - nu*F*x/dG)^(1/nu - 1)*exp(dG/(k_B*T)*(1 - (1 - nu*F*x/dG)^(1/nu))), taken up to the critical force dG/(nu*x), where the barrier vanishes",
+ "fields": [
+  "biophysics",
+  "chemistry"
+ ],
+ "plain": "Pull on a single molecular bond with a steadily rising force. This gives the average force at which it snaps, from a model in which the force both tilts and lowers the energy barrier holding the bond together.",
+ "target": {
+  "name": "F_mean",
+  "unit": "kg*m/s**2",
+  "meaning": "mean rupture force <F>"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    280,
+    320
+   ]
+  },
+  {
+   "name": "dG",
+   "unit": "kg*m**2/s**2",
+   "meaning": "activation free-energy barrier at zero force, Delta G double-dagger (about 10 to 40 k_B*T)",
+   "range": [
+    4e-20,
+    1.6e-19
+   ]
+  },
+  {
+   "name": "x",
+   "unit": "m",
+   "meaning": "distance from the bound state to the transition state, x double-dagger",
+   "range": [
+    2e-10,
+    1e-09
+   ]
+  },
+  {
+   "name": "k0",
+   "unit": "1/s",
+   "meaning": "intrinsic escape rate at zero force",
+   "range": [
+    0.0001,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "kg*m/s**3",
+   "meaning": "loading rate dF/dt",
+   "range": [
+    1e-12,
+    1e-08
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "nu",
+   "unit": "1",
+   "meaning": "scaling exponent of the free-energy surface (1/2 harmonic cusp, 2/3 linear-cubic)",
+   "range": [
+    0.5,
+    0.7
+   ]
+  }
+ ],
+ "constants": [
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(k_B*T/x)*integral(exp(-(k0*k_B*T/(x*r))*(exp(dG/(k_B*T)*(1-(1-nu*f*k_B*T/dG)**(1/nu)))-1)), f, 0, dG/(nu*k_B*T))"
+ },
+ "limits": [
+  {
+   "name": "high barrier, fast loading (Bell-Evans, a = k0*k_B*T/(x*r) -> 0, dG/(k_B*T) -> oo)",
+   "at": {
+    "T": 300,
+    "dG": 5e-17,
+    "x": 5e-10,
+    "k0": 0.0001,
+    "r": 1e-08,
+    "nu": 0.5
+   },
+   "form": "(k_B*T/x)*(log(x*r/(k0*k_B*T)) - euler_gamma)",
+   "tolerance": 0.002
+  },
+  {
+   "name": "slow loading (spontaneous dissociation, r -> 0)",
+   "at": {
+    "T": 300,
+    "dG": 1e-19,
+    "x": 5e-10,
+    "k0": 1,
+    "r": 1e-16,
+    "nu": 0.5
+   },
+   "form": "r/k0",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 300,
+    "dG": 5e-17,
+    "x": 5e-10,
+    "k0": 1,
+    "r": 8.283894e-12,
+    "nu": 0.5
+   },
+   "value": 4.940078e-12,
+   "tolerance": 0.0001,
+   "source": "With a barrier this high the definition reduces to the Bell-Evans exact mean <F> = (k_B*T/x)*exp(a)*E1(a), here with a = 1. The factor e*E1(1) = 0.5963473623 is the Gompertz constant (Abramowitz and Stegun, Handbook of Mathematical Functions, Table 5.1, x*e^x*E1(x) at x = 1), and k_B*T/x = 8.283894e-12 N. The finite-barrier correction is about 1e-5 relative."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Bell-Evans most probable rupture force",
+   "expression": "(k_B*T/x)*log(x*r/(k0*k_B*T))",
+   "source": "E. Evans and K. Ritchie, Biophys. J. 72, 1541 (1997); G. I. Bell, Science 200, 618 (1978)"
+  },
+  {
+   "name": "Dudko-Hummer-Szabo approximate mean rupture force",
+   "expression": "(dG/(nu*x))*(1 - (k_B*T/dG*log(k0*k_B*T*exp(dG/(k_B*T) + euler_gamma)/(x*r)))**nu)",
+   "source": "O. K. Dudko, G. Hummer and A. Szabo, Phys. Rev. Lett. 96, 108101 (2006)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "force-lowered barrier",
+   "what": "Bell rate k0*exp(F*x/(k_B*T)): a linear tilt of a fixed barrier",
+   "source": "G. I. Bell, Science 200, 618 (1978)"
+  },
+  {
+   "stage": "constant loading rate",
+   "what": "survival under a force that ramps linearly; rupture force grows with the logarithm of the loading rate",
+   "source": "E. Evans and K. Ritchie, Biophys. J. 72, 1541 (1997)"
+  },
+  {
+   "stage": "cusp surface (nu = 1/2)",
+   "what": "Kramers rate for a harmonic well with a cusp barrier, under force",
+   "source": "G. Hummer and A. Szabo, Biophys. J. 85, 5 (2003)"
+  },
+  {
+   "stage": "unified rate",
+   "what": "one rate for any nu, with an analytic survival integral; Bell-Evans is the nu = 1 case",
+   "source": "O. K. Dudko, G. Hummer and A. Szabo, Phys. Rev. Lett. 96, 108101 (2006)"
+  },
+  {
+   "stage": "analysis framework",
+   "what": "fitting rupture-force histograms with the theory",
+   "source": "O. K. Dudko, G. Hummer and A. Szabo, Proc. Natl. Acad. Sci. USA 105, 15755 (2008)"
+  }
+ ],
+ "links": [
+  {
+   "to": "eyring-transition-state-rate",
+   "type": "same structure",
+   "note": "thermally activated escape over a barrier, here with the barrier lowered by force"
+  },
+  {
+   "to": "freely-jointed-chain-extension",
+   "type": "related",
+   "note": "the force-extension of the polymer linker in the same single-molecule pulling experiments"
+  }
+ ],
+ "sources": [
+  "O. K. Dudko, G. Hummer and A. Szabo, Phys. Rev. Lett. 96, 108101 (2006)",
+  "O. K. Dudko, G. Hummer and A. Szabo, Proc. Natl. Acad. Sci. USA 105, 15755 (2008)",
+  "G. Hummer and A. Szabo, Biophys. J. 85, 5 (2003)",
+  "E. Evans and K. Ritchie, Biophys. J. 72, 1541 (1997)",
+  "G. I. Bell, Science 200, 618 (1978)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, Table 5.1"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "dudko-hummer-szabo-rupture-force",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: high barrier, fast loading (Bell-Evans, a = k0*k_B*T/(x*r) -> 0, dG/(k_B*T) -> oo)",
+     "passed": true,
+     "note": "form vs exact 3.28e-04 (allowed 0.002)"
+    },
+    {
+     "check": "limit: slow loading (spontaneous dissociation, r -> 0)",
+     "passed": true,
+     "note": "form vs exact 1.18e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (With a barrier this high the definition reduces to the Bell-Evans exact mean <F> = (k_B*T/x)*exp(a)*E1(a), here with a = 1. The factor e*E1(1) = 0.5963473623 is the Gompertz constant (Abramowitz and Stegun, Handbook of Mathematical Functions, Table 5.1, x*e^x*E1(x) at x = 1), and k_B*T/x = 8.283894e-12 N. The finite-barrier correction is about 1e-5 relative.)",
+     "passed": true,
+     "note": "exact 4.940169597e-12 vs published 4.940078e-12 (1.9e-05, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "O. K. Dudko, G. Hummer, and A. Szabo, \"Intrinsic Rates and Activation Free Energies from Single-Molecule Pulling Experiments,\" Phys. Rev. Lett. 96, 108101 (2006)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The known value at a = 1 and the first limit test the same regime: a high barrier, where the result reduces to Bell-Evans. Neither checks the finite-barrier behaviour that is specific to nu = 1/2 or 2/3. A useful addition would be a published value from Dudko-Hummer-Szabo 2006 or 2008 at moderate dG/(k_B*T), where the approximate mean formula and Bell-Evans differ noticeably. This is not an error.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The first limit uses dG = 5e-17 J (about 12000 k_B*T), far outside the stated input range for dG. This is acceptable for an asymptotic check, but the limit's label could say so.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage note says Bell-Evans is the nu = 1 case. That is correct: at nu = 1 the DHS rate becomes k0*exp(F*x/(k_B*T)) with no barrier cutoff. But nu = 1 lies outside the spec's nu range, so the wording could make clear that this is the formula's family, not an input the spec accepts.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Checks against the papers and against independent derivation. (1) The rate is the DHS rate from O. K. Dudko, G. Hummer and A. Szabo, Phys. Rev. Lett. 96, 108101 (2006): k(F) = k0*(1 - nu*F*x/dG)^(1/nu - 1)*exp(beta*dG*(1 - (1 - nu*F*x/dG)^(1/nu))). (2) The survival probability under F = r*t follows by direct integration. With u = 1 - nu*F*x/dG, d/dF[exp(beta*dG*(1 - u^(1/nu)))] = beta*x*u^(1/nu - 1)*exp(...). This gives S(F) = exp(-(k0/(beta*x*r))*(exp(beta*dG*(1 - u^(1/nu))) - 1)), which matches the spec's integrand once f = F*x/(k_B*T) is substituted. (3) <F> = integral of S over [0, dG/(nu*x)]. This is exact because the rate diverges at the critical force, so S = 0 beyond it. (4) Bell-Evans limit: for a = k0*k_B*T/(x*r) -> 0, <F> -> (k_B*T/x)*e^a*E1(a), which tends to (k_B*T/x)*(ln(1/a) - gamma). At the stated point a = 8.3e-8, f is about 15.7, and the finite-barrier shift f^2/(4*beta*dG) is about 0.005, roughly 3e-4 relative, which is inside the 0.002 tolerance. (5) Slow-loading limit: for a -> oo, S is approximately exp(-a*f), so <F> -> (k_B*T/x)/a = r/k0, the mean lifetime 1/k0 times r. This is correct. (6) Known value: k_B*T/x = 1.380649e-23*300/5e-10 = 8.283894e-12 N, and e*E1(1) = 0.5963473623 is the Gompertz constant tabulated as x*e^x*E1(x) in Abramowitz and Stegun, Table 5.1. The product is 4.940078e-12 N, and the finite-barrier correction is about 1e-5. (7) The approximate DHS mean in in_use matches eq. 4 of the PRL: <F> = (dG/(nu*x))*{1 - [(1/(beta*dG))*ln(k0*e^(beta*dG + gamma)/(beta*x*r))]^nu}. The Bell-Evans most probable force is (k_B*T/x)*ln(x*r/(k0*k_B*T)). (8) All citations are real: Bell, Science 200, 618 (1978); Evans and Ritchie, Biophys. J. 72, 1541 (1997); Hummer and Szabo, Biophys. J. 85, 5 (2003); DHS, PRL 96, 108101 (2006); DHS, PNAS 105, 15755 (2008).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "kramers-escape-rate (k0 and the force-dependent rate come from Kramers theory for a cusp (nu = 1/2) or linear-cubic (nu = 2/3) surface)"
+ ]
+}

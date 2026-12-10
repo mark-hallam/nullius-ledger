@@ -111,13 +111,15 @@ document.querySelectorAll('.copy').forEach(b=>{const idle=b.textContent;b.addEve
  const block=b.closest('.code'),code=b.dataset.copy==null?b.nextElementSibling:(block?block.querySelector('pre code'):null);
  const text=b.dataset.copy!=null?b.dataset.copy:code.innerText,tag=block?block.querySelector('.codebar span'):null,tag0=tag?tag.textContent:'';
  const what=(b.getAttribute('aria-label')||'Copy').replace(/^Copy /,'');
- const show=(t,msg,note)=>{b.textContent=t;say(msg);if(tag&&note)tag.textContent=note;clearTimeout(b._t);
-  b._t=setTimeout(()=>{b.textContent=idle;if(tag)tag.textContent=tag0},note?6000:2000)};
+ const show=(t,msg,note)=>{b.textContent=t;say(msg);let n=null;if(note){const host=block||b.parentNode;
+   n=host.nextElementSibling&&host.nextElementSibling.classList.contains('copynote')?host.nextElementSibling:null;
+   if(!n){n=document.createElement('p');n.className='copynote note';host.after(n)}n.textContent=note}
+  clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=idle;if(n)n.remove()},note?6000:2000)};
  const fail=()=>{let el=code;if(!el){el=b.parentNode.querySelector('textarea.copyfall');if(!el){el=document.createElement('textarea');
   el.className='copyfall';el.readOnly=true;el.rows=3;el.setAttribute('aria-label',what);b.parentNode.appendChild(el)}el.value=text;el.select()}
   else{const r=document.createRange();r.selectNodeContents(el);const g=getSelection();g.removeAllRanges();g.addRange(r)}
   show('Selected','Could not copy automatically. The '+what+' is selected: press Command-C or Control-C to copy it.',
-   'Selected: press \u2318C (Ctrl+C) to copy')};
+   matchMedia('(pointer:coarse)').matches?'Selected: use Copy from the menu.':'Selected: press \u2318C (Ctrl+C) to copy.')};
  if(!navigator.clipboard||!window.isSecureContext){fail();return}
  navigator.clipboard.writeText(text).then(()=>show('Copied','Copied the '+what+'.'),fail)})});
 })();"""

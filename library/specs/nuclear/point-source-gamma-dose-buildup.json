@@ -1,0 +1,328 @@
+{
+ "id": "point-source-gamma-dose-buildup",
+ "title": "Gamma dose rate behind a shield from a point source, with Berger buildup",
+ "computes": "the dose rate at distance r from an isotropic point gamma source behind a slab of thickness x: the uncollided dose k*S*exp(-mu*x)/(4*pi*r^2) multiplied by the Berger buildup factor B = 1 + a*mu*x*exp(b*mu*x). This is the exact point-kernel expression for the Berger model. The true buildup factor comes from transport theory, and the Berger form is a fit to it, so a and b are inputs fitted per material and energy",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "How much radiation dose gets through a wall from a small gamma source, counting both the rays that pass straight through and the scattered rays that still reach you.",
+ "target": {
+  "name": "D",
+  "unit": "m**2/s**3",
+  "meaning": "dose rate (Gy/s)"
+ },
+ "inputs": [
+  {
+   "name": "S",
+   "unit": "1/s",
+   "meaning": "source strength (photons emitted per second)",
+   "range": [
+    1000000.0,
+    1000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "distance from source to dose point",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu",
+   "unit": "1/m",
+   "meaning": "linear attenuation coefficient of the shield",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "x",
+   "unit": "m",
+   "meaning": "shield thickness along the ray",
+   "range": [
+    0.001,
+    0.2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k",
+   "unit": "m**4/s**2",
+   "meaning": "fluence-to-dose conversion coefficient (Gy*m^2 per photon)",
+   "range": [
+    1e-17,
+    1e-14
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "1",
+   "meaning": "Berger buildup coefficient a",
+   "range": [
+    0.1,
+    3
+   ]
+  },
+  {
+   "name": "b",
+   "unit": "1",
+   "meaning": "Berger buildup coefficient b",
+   "range": [
+    -0.1,
+    0.15
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "k*S/(4*pi*r**2)*exp(-mu*x)*(1 + a*mu*x*exp(b*mu*x))"
+ },
+ "limits": [
+  {
+   "name": "thin shield (narrow-beam law)",
+   "at": {
+    "S": 1000000000.0,
+    "r": 1,
+    "mu": 1,
+    "x": 1e-05,
+    "k": 1e-16,
+    "a": 1,
+    "b": 0
+   },
+   "form": "k*S*exp(-mu*x)/(4*pi*r**2)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "negligible buildup (a -> 0)",
+   "at": {
+    "S": 1000000000.0,
+    "r": 2,
+    "mu": 10,
+    "x": 0.1,
+    "k": 1e-16,
+    "a": 1e-07,
+    "b": 0.05
+   },
+   "form": "k*S*exp(-mu*x)/(4*pi*r**2)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "S": 12.566370614359172,
+    "r": 1,
+    "mu": 1,
+    "x": 1,
+    "k": 1,
+    "a": 0.99205,
+    "b": 0.1302
+   },
+   "value": 0.78358,
+   "tolerance": 0.002,
+   "source": "exp(-1)*B, with B = 2.13 at mu*x = 1 from the point-isotropic exposure buildup factor for water at 1 MeV (Goldstein and Wilkins, NYO-3075, 1954, as tabulated in Lamarsh and Baratta, Introduction to Nuclear Engineering, buildup-factor table; the table value is to trace). Here a and b are a two-point fit to that table at mu*x = 1 and 4, so this point checks the fit and the kernel, not the Berger form on its own"
+  },
+  {
+   "at": {
+    "S": 12.566370614359172,
+    "r": 1,
+    "mu": 1,
+    "x": 4,
+    "k": 1,
+    "a": 0.99205,
+    "b": 0.1302
+   },
+   "value": 0.140664,
+   "tolerance": 0.002,
+   "source": "exp(-4)*B, with B = 7.68 at mu*x = 4, water, 1 MeV, point isotropic exposure buildup (Goldstein and Wilkins, NYO-3075, 1954; table value is to trace). The same two-point fit as above"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "narrow-beam (uncollided) point-kernel dose, no buildup",
+   "expression": "k*S*exp(-mu*x)/(4*pi*r**2)",
+   "source": "standard point-kernel shielding; e.g. Lamarsh and Baratta, Introduction to Nuclear Engineering, shielding chapter"
+  },
+  {
+   "name": "linear buildup approximation B = 1 + mu*x",
+   "expression": "k*S/(4*pi*r**2)*exp(-mu*x)*(1 + mu*x)",
+   "source": "to trace (common rule of thumb for low-Z media near 1 MeV)"
+  },
+  {
+   "name": "Taylor two-exponential buildup form",
+   "expression": "k*S/(4*pi*r**2)*exp(-mu*x)*(A1*exp(-alpha1*mu*x) + (1 - A1)*exp(-alpha2*mu*x))",
+   "source": "J. J. Taylor, Westinghouse report WAPD-RM-217 (1954); A1, alpha1, alpha2 are tabulated per material and energy"
+  },
+  {
+   "name": "geometric-progression (G-P) buildup fit",
+   "expression": "(G-P form with five fitted parameters b, c, a, X_k, d per material and energy)",
+   "source": "Y. Harima et al., Nucl. Sci. Eng. 94, 24 (1986); ANSI/ANS-6.4.3-1991"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "uncollided point kernel",
+   "what": "inverse-square spreading times exponential attenuation exp(-mu*x) for an isotropic point source",
+   "source": "classical radiation transport; Beer-Lambert attenuation"
+  },
+  {
+   "stage": "buildup factors from transport theory",
+   "what": "moments-method calculations of point-isotropic buildup factors for water, iron, lead and others",
+   "source": "H. Goldstein and J. E. Wilkins Jr., NYO-3075 (1954)"
+  },
+  {
+   "stage": "Taylor fit",
+   "what": "two-exponential representation of buildup factors",
+   "source": "J. J. Taylor, WAPD-RM-217 (1954)"
+  },
+  {
+   "stage": "Berger fit",
+   "what": "B = 1 + a*mu*x*exp(b*mu*x)",
+   "source": "M. J. Berger, 1955-1956 (exact citation to trace)"
+  },
+  {
+   "stage": "modern standard",
+   "what": "G-P fitting function and the ANS standard buildup-factor tables",
+   "source": "Harima et al., Nucl. Sci. Eng. 94, 24 (1986); ANSI/ANS-6.4.3-1991"
+  }
+ ],
+ "links": [
+  {
+   "to": "sievert-line-source-shielding",
+   "type": "same structure",
+   "note": "the line-source result integrates this point kernel (without buildup) along the source, which gives the Sievert integral"
+  },
+  {
+   "to": "klein-nishina-cross-section",
+   "type": "built on",
+   "note": "near 1 MeV, mu is mostly Compton scattering, and the scattered photons that Klein-Nishina describes are what the buildup factor counts"
+  },
+  {
+   "to": "compton-edge-energy",
+   "type": "uses",
+   "note": "the energies of photons scattered into the buildup are bounded by Compton kinematics"
+  }
+ ],
+ "sources": [
+  "H. Goldstein and J. E. Wilkins Jr., Calculations of the Penetration of Gamma Rays, NYO-3075 (1954)",
+  "J. J. Taylor, WAPD-RM-217 (1954)",
+  "M. J. Berger, buildup-factor fitting form (1955-1956; to trace)",
+  "Y. Harima, Y. Sakamoto, S. Tanaka, M. Kawai, Nucl. Sci. Eng. 94, 24 (1986)",
+  "ANSI/ANS-6.4.3-1991, Gamma-Ray Attenuation Coefficients and Buildup Factors for Engineering Materials",
+  "J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering (shielding chapter; buildup tables to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "point-source-gamma-dose-buildup",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: thin shield (narrow-beam law)",
+     "passed": true,
+     "note": "form vs exact 1.00e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: negligible buildup (a -> 0)",
+     "passed": true,
+     "note": "form vs exact 1.05e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (exp(-1)*B, with B = 2.13 at mu*x = 1 from the point-isotropic exposure buildup factor for water at 1 MeV (Goldstein and Wilkins, NYO-3075, 1954, as tabulated in Lamarsh and Baratta, Introduction to Nuclear Engineering, buildup-factor table; the table value is to trace). Here a and b are a two-point fit to that table at mu*x = 1 and 4, so this point checks the fit and the kernel, not the Berger form on its own)",
+     "passed": true,
+     "note": "exact 0.7835834581 vs published 0.78358 (4.4e-06, allowed 0.002)"
+    },
+    {
+     "check": "published value (exp(-4)*B, with B = 7.68 at mu*x = 4, water, 1 MeV, point isotropic exposure buildup (Goldstein and Wilkins, NYO-3075, 1954; table value is to trace). The same two-point fit as above)",
+     "passed": true,
+     "note": "exact 0.1406634465 vs published 0.140664 (3.9e-06, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The input ranges allow shield thickness x to exceed source-to-detector distance r (r in [0.1, 10] m, x in [0.001, 0.2] m), and the second known_values point sets x = 4 m > r = 1 m, which is unphysical for a shield lying along the ray between source and dose point.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The known_values use Berger parameters a and b solved directly from the two Goldstein & Wilkins table points rather than published Berger coefficients (e.g., from Trubey, ORNL-RSIC-10, 1966, or Chilton, Shultis & Faw, Principles of Radiation Shielding), and the Berger citation is left as 'to trace'.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. B. Chilton, J. K. Shultis, and R. E. Faw, Principles of Radiation Shielding (Prentice-Hall, 1984); J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering (3rd ed., Prentice-Hall, 2001); H. Goldstein and J. E. Wilkins Jr., NYO-3075 (1954); D. K. Trubey, ORNL-RSIC-10 (1966)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The Berger buildup factor is a fit to the infinite-medium, point-isotropic buildup factor. Using it for a finite slab between the source and the dose point is the standard engineering approximation, but it is not exact: it ignores backscatter from beyond the slab and slab-boundary effects, and it usually overestimates the true slab buildup somewhat. The phrase 'exact point-kernel expression' should say that it is exact only for the Berger point-kernel model with infinite-medium buildup. It does not mean the dose behind a slab is exact.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known values use exposure buildup factors (Goldstein–Wilkins exposure B for water at 1 MeV), but the target is labelled absorbed dose rate in Gy/s. Exposure, absorbed-dose and energy-absorption buildup factors differ slightly (ANSI/ANS-6.4.3 tabulates exposure and energy-absorption buildup separately). The spec should state that a and b must be fitted to the buildup factor that matches k: an exposure-type B with an air-kerma or exposure-based k, or a tissue-dose B with a tissue-dose k.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both limits reduce to the same uncollided law, k*S*exp(-mu*x)/(4*pi*r^2). One reaches it through mu*x -> 0 and the other through a -> 0, so together they check only that buildup goes away. A limit that tests a different law would be stronger. Example: b = 0 with small mu*x gives the linear-buildup law k*S/(4*pi*r^2)*exp(-mu*x)*(1 + a*mu*x). Another option is the far-field r-scaling. This is not a defect in the definition.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Berger citation still says 'to trace'. The usual attribution is M. J. Berger, Proceedings of the Shielding Symposium, Naval Radiological Defense Laboratory report USNRDL-Reviews and Lectures No. 29 (1956), and some texts cite it alongside Berger, J. Res. NBS 55, 343 (1955) on gamma-ray reflection and transmission. The Lamarsh and Baratta table reference also needs tracing; it is in Chapter 10, Table 10.2 of the 3rd edition. The water values at 1 MeV, B(1) = 2.13 and B(4) = 7.68, agree with the commonly reproduced Goldstein–Wilkins table, which reads 2.13, 3.71, 7.68, 14.4, 23.8 at mu*x = 1, 2, 4, 7, 10.",
+      "severity": "minor"
+     },
+     {
+      "issue": "In the in_use list, the Taylor form is correct in structure, B = A1*exp(-alpha1*mu*x) + (1 - A1)*exp(-alpha2*mu*x). Note that tabulated alpha1 is usually negative, so one term grows with depth. The linear-buildup rule-of-thumb source is untraced.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Point-kernel shielding with buildup: D = k*S*B(mu*x)*exp(-mu*x)/(4*pi*r^2), with the Berger form B = 1 + a*mu*x*exp(b*mu*x) (Berger 1956). See J. K. Shultis and R. E. Faw, Radiation Shielding (ANS, 2000), ch. 7–8; Lamarsh and Baratta, Introduction to Nuclear Engineering, 3rd ed., ch. 10. Buildup data come from Goldstein and Wilkins, NYO-3075 (1954), and ANSI/ANS-6.4.3-1991. The G-P fit is from Harima, Sakamoto, Tanaka and Kawai, Nucl. Sci. Eng. 94, 24 (1986). I checked the fit by hand: a = 0.99205 and b = 0.1302 give B(1) = 2.130 and B(4) = 7.680, which match the table, and exp(-1)*2.13 = 0.78358 and exp(-4)*7.68 = 0.140664.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,253 @@
+{
+ "id": "microring-resonator-transmission",
+ "title": "Microring resonator transmission",
+ "computes": "the power transmission at the through port of an all-pass microring resonator (one ring coupled to one bus waveguide) against round-trip phase, given the self-coupling coefficient and the single-pass amplitude transmission",
+ "fields": [
+  "optics",
+  "electromagnetism"
+ ],
+ "plain": "How much light passes a tiny ring of glass beside a waveguide: almost all of it, except in sharp dips at the colours that fit a whole number of waves round the ring.",
+ "target": {
+  "name": "T",
+  "unit": "1",
+  "meaning": "through-port power transmission |E_out/E_in|^2"
+ },
+ "inputs": [
+  {
+   "name": "r",
+   "unit": "1",
+   "meaning": "self-coupling coefficient of the bus-ring coupler (field amplitude that stays in the bus), r^2 + k^2 = 1 for a lossless coupler",
+   "range": [
+    0.5,
+    0.99
+   ]
+  },
+  {
+   "name": "a",
+   "unit": "1",
+   "meaning": "single-pass amplitude transmission of the ring (a^2 = exp(-alpha*L), the round-trip power loss factor)",
+   "range": [
+    0.5,
+    0.999
+   ]
+  },
+  {
+   "name": "phi",
+   "unit": "1",
+   "meaning": "round-trip phase, phi = beta*L = 2*pi*n_eff*L/lambda, taken modulo 2*pi with resonance at 0",
+   "range": [
+    -3.14,
+    3.14
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(a^2 - 2*a*r*cos(phi) + r^2)/(1 - 2*a*r*cos(phi) + a^2*r^2)"
+ },
+ "limits": [
+  {
+   "name": "high finesse, near resonance (Lorentzian dip)",
+   "at": {
+    "r": 0.998,
+    "a": 0.999,
+    "phi": 0.001
+   },
+   "form": "1 - (1 - a^2)*(1 - r^2)/((1 - a*r)^2 + a*r*phi^2)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "full cross-coupling (r -> 0): light makes one pass of the ring and leaves",
+   "at": {
+    "r": 1e-07,
+    "a": 0.8,
+    "phi": 1.0
+   },
+   "form": "a^2",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "weak coupling (r -> 1): the ring decouples and the bus is transparent",
+   "at": {
+    "r": 0.9999999,
+    "a": 0.7,
+    "phi": 0.5
+   },
+   "form": "1",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "r": 0.9,
+    "a": 1,
+    "phi": 1.0
+   },
+   "value": 1,
+   "tolerance": 1e-12,
+   "source": "A lossless ring (a = 1) is an all-pass filter, |t|^2 = 1 at every phase: A. Yariv, Electron. Lett. 36, 321 (2000)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "transmission at resonance (extinction)",
+   "expression": "(a - r)**2/(1 - a*r)**2",
+   "source": "W. Bogaerts et al., Laser Photonics Rev. 6, 47 (2012), eq. for T_p at phi = 2*pi*m; zero at critical coupling r = a (Yariv 2000)"
+  },
+  {
+   "name": "finesse",
+   "expression": "pi*sqrt(r*a)/(1 - r*a)",
+   "source": "W. Bogaerts et al., Laser Photonics Rev. 6, 47 (2012); D. G. Rabus, Integrated Ring Resonators, Springer (2007)"
+  },
+  {
+   "name": "Lorentzian dip near resonance (high-finesse approximation)",
+   "expression": "1 - (1 - a**2)*(1 - r**2)/((1 - a*r)**2 + a*r*phi**2)",
+   "source": "J. Heebner, R. Grover, T. Ibrahim, Optical Microresonators, Springer (2008); to trace: exact equation number"
+  },
+  {
+   "name": "loaded Q (needs group index n_g, ring length L, wavelength lam)",
+   "expression": "pi*n_g*L*sqrt(r*a)/(lam*(1 - r*a))",
+   "source": "W. Bogaerts et al., Laser Photonics Rev. 6, 47 (2012)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "antecedent",
+   "what": "multiple-beam interference in a lossy resonator with one coupling mirror (Gires-Tournois / Fabry-Perot reflection form)",
+   "source": "F. Gires and P. Tournois, C. R. Acad. Sci. Paris 258, 6112 (1964)"
+  },
+  {
+   "stage": "exact derivation for a ring coupled to a waveguide",
+   "what": "the field transfer t = (r - a*exp(-i*phi))/(1 - r*a*exp(-i*phi)), its squared modulus, and the critical-coupling condition r = a",
+   "source": "A. Yariv, Electron. Lett. 36, 321 (2000)"
+  },
+  {
+   "stage": "standard reference form for silicon photonics",
+   "what": "all-pass and add-drop transmission, finesse, FWHM and loaded Q in terms of r, a, n_g, L",
+   "source": "W. Bogaerts et al., Laser Photonics Rev. 6, 47 (2012)"
+  }
+ ],
+ "links": [
+  {
+   "to": "fabry-perot-airy-transmission",
+   "type": "same structure",
+   "note": "both are geometric sums of round trips with denominator 1 - 2*R*cos(phi) + R^2; the ring with r = a reduces to an Airy-type dip"
+  },
+  {
+   "to": "directional-coupler-power-transfer",
+   "type": "uses",
+   "note": "the self-coupling r is the through amplitude of the bus-ring coupler, r = cos(kappa*L_c) for a synchronous coupler"
+  },
+  {
+   "to": "series-rlc-half-power-bandwidth",
+   "type": "same structure",
+   "note": "the high-finesse dip is a Lorentzian whose loaded Q follows the same half-power definition"
+  },
+  {
+   "to": "thin-film-reflectance",
+   "type": "same structure",
+   "note": "Airy summation of multiply reflected amplitudes"
+  }
+ ],
+ "sources": [
+  "A. Yariv, Universal relations for coupling of optical power between microresonators and dielectric waveguides, Electron. Lett. 36, 321 (2000)",
+  "W. Bogaerts, P. De Heyn, T. Van Vaerenbergh, K. De Vos, S. Kumar Selvaraja, T. Claes, P. Dumon, P. Bienstman, D. Van Thourhout, R. Baets, Silicon microring resonators, Laser Photonics Rev. 6, 47 (2012)",
+  "D. G. Rabus, Integrated Ring Resonators: The Compendium, Springer (2007)",
+  "J. Heebner, R. Grover, T. Ibrahim, Optical Microresonators: Theory, Fabrication, and Applications, Springer (2008)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "microring-resonator-transmission",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: high finesse, near resonance (Lorentzian dip)",
+     "passed": true,
+     "note": "form vs exact 3.33e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: full cross-coupling (r -> 0): light makes one pass of the ring and leaves",
+     "passed": true,
+     "note": "form vs exact 4.86e-08 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: weak coupling (r -> 1): the ring decouples and the bus is transparent",
+     "passed": true,
+     "note": "form vs exact 3.90e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (A lossless ring (a = 1) is an all-pass filter, |t|^2 = 1 at every phase: A. Yariv, Electron. Lett. 36, 321 (2000))",
+     "passed": true,
+     "note": "exact 1.0 vs published 1 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "W. Bogaerts et al., Silicon microring resonators, Laser Photonics Rev. 6, 47–73 (2012); A. Yariv, Universal relations for coupling of optical power between microresonators and dielectric waveguides, Electron. Lett. 36, 321–322 (2000)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value (a = 1 gives T = 1 at every phase) is a structural identity that follows straight from the definition: numerator and denominator are equal when a = 1. It does not check the formula against an outside number. A better anchor is Yariv's critical-coupling result: at r = a and phi = 0, transmission is exactly zero (for example r = a = 0.9, phi = 0 gives T = 0). A worked numeric example from Bogaerts et al. 2012 would also do. The spec states the zero only under in_use and never tests it as a value.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Heebner, Grover and Ibrahim (2008) source for the Lorentzian approximation is marked 'to trace: exact equation number'. Bogaerts et al. 2012 already gives the same high-finesse form, so cite it, or trace the equation number in Heebner.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link note says the ring with r = a 'reduces to an Airy-type dip'. In fact the all-pass ring has the Airy-type denominator 1 - 2*a*r*cos(phi) + (a*r)^2 for any r and a. Setting r = a is critical coupling (a dip to zero), not the condition for Airy structure. This is a wording point only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input meaning 'a^2 = exp(-alpha*L)' is right only when alpha is the power attenuation coefficient. Bogaerts' a also includes the excess loss of the couplers. Stating that alpha is the power loss coefficient would remove the ambiguity.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "All-pass ring through port: T = (a^2 - 2*a*r*cos(phi) + r^2)/(1 - 2*a*r*cos(phi) + (a*r)^2), as in W. Bogaerts et al., Laser Photonics Rev. 6, 47 (2012), from the field transfer t = (r - a*e^{-i*phi})/(1 - r*a*e^{-i*phi}) (A. Yariv, Electron. Lett. 36, 321 (2000)). The checks hold. (1) Lorentzian limit: with cos(phi) ≈ 1 - phi^2/2, (1 - a*r)^2 - (a - r)^2 = (1 - a^2)(1 - r^2), which gives the stated dip, and the next correction is O(phi^4), far smaller than the 1e-6 tolerance at the test point. (2) r -> 0 gives T = a^2. (3) r -> 1 gives T = 1. (4) Finesse pi*sqrt(r*a)/(1 - r*a) and loaded Q pi*n_g*L*sqrt(r*a)/(lam*(1 - r*a)) match Bogaerts. (5) Extinction (a - r)^2/(1 - a*r)^2 is zero at critical coupling r = a. The citations are real: Gires and Tournois, C. R. Acad. Sci. 258, 6112 (1964); Yariv 2000; Bogaerts 2012; Rabus 2007; Heebner et al. 2008.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,268 @@
+{
+ "id": "transient-equilibrium-activity-ratio",
+ "title": "Daughter-to-parent activity ratio in a two-member decay chain, and the time of peak daughter activity",
+ "computes": "the exact ratio of daughter to parent activity, A2/A1, at time t after a pure parent sample is prepared (no daughter at t = 0), for a parent with decay constant lam1 feeding a daughter with decay constant lam2 > lam1",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "A radioactive parent decays into a radioactive daughter, starting with no daughter present. This gives how strong the daughter's radioactivity is compared with the parent's at any later time. The daughter's activity peaks at the moment the two activities are equal, then settles at a fixed ratio above one.",
+ "target": {
+  "name": "R",
+  "unit": "1",
+  "meaning": "daughter-to-parent activity ratio A2/A1 (dimensionless)"
+ },
+ "inputs": [
+  {
+   "name": "lam1",
+   "unit": "1/s",
+   "meaning": "decay constant of the parent (ln 2 / parent half-life)",
+   "range": [
+    1e-07,
+    1e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "lam2",
+   "unit": "1/s",
+   "meaning": "decay constant of the daughter (ln 2 / daughter half-life); kept above the parent's range so lam2 > lam1 always holds",
+   "range": [
+    2e-05,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the parent was pure (daughter activity zero)",
+   "range": [
+    0.1,
+    1000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "lam2/(lam2 - lam1)*(1 - exp(-(lam2 - lam1)*t))"
+ },
+ "limits": [
+  {
+   "name": "transient equilibrium (long time, lam2 > lam1)",
+   "at": {
+    "lam1": 1e-05,
+    "lam2": 0.001,
+    "t": 100000.0
+   },
+   "form": "lam2/(lam2 - lam1)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "early growth (t much shorter than both lifetimes)",
+   "at": {
+    "lam1": 1e-06,
+    "lam2": 0.001,
+    "t": 0.1
+   },
+   "form": "lam2*t",
+   "tolerance": 0.001
+  },
+  {
+   "name": "secular equilibrium approach (parent far longer-lived, lam1 << lam2)",
+   "at": {
+    "lam1": 1e-07,
+    "lam2": 0.1,
+    "t": 10
+   },
+   "form": "1 - exp(-lam2*t)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "lam1": 2.9199e-06,
+    "lam2": 3.2054e-05,
+    "t": 1000000.0
+   },
+   "value": 1.1,
+   "tolerance": 0.002,
+   "source": "Mo-99 -> Tc-99m generator (parent half-life about 66 h, daughter 6.01 h): in transient equilibrium the Tc-99m to Mo-99 activity ratio is about 1.1, before the branching fraction to the metastable state is applied. Standard nuclear-medicine textbook result, e.g. S. R. Cherry, J. A. Sorenson, M. E. Phelps, Physics in Nuclear Medicine (Saunders/Elsevier), chapter on radioactive decay, transient equilibrium (edition and page to trace)"
+  },
+  {
+   "at": {
+    "lam1": 2.9199e-06,
+    "lam2": 3.2054e-05,
+    "t": 82800
+   },
+   "value": 1.0,
+   "tolerance": 0.005,
+   "source": "Mo-99 -> Tc-99m: Tc-99m activity peaks about 23 h after elution, which is where daughter and parent activities are equal (A2 = A1 at maximum daughter activity). Standard generator result, e.g. Cherry, Sorenson and Phelps, Physics in Nuclear Medicine (edition and page to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "time of maximum daughter activity (daughter initially absent)",
+   "expression": "log(lam2/lam1)/(lam2 - lam1)",
+   "source": "follows from dN2/dt = lam1*N1 - lam2*N2 = 0, i.e. A2 = A1 at the peak; standard in nuclear-physics and nuclear-medicine textbooks, e.g. Cherry, Sorenson and Phelps, Physics in Nuclear Medicine; K. S. Krane, Introductory Nuclear Physics (Wiley, 1988), chapter 6 (section to trace)"
+  },
+  {
+   "name": "transient-equilibrium activity ratio",
+   "expression": "lam2/(lam2 - lam1)",
+   "source": "Krane, Introductory Nuclear Physics (1988), chapter 6 (section to trace)"
+  },
+  {
+   "name": "same ratio written with half-lives",
+   "expression": "T1/(T1 - T2)*(1 - exp(-log(2)*(1/T2 - 1/T1)*t))",
+   "source": "algebraic restatement with lam = ln 2 / T_half; used in generator-yield calculations (to trace)"
+  },
+  {
+   "name": "daughter activity from a generator with branching fraction B to the daughter state",
+   "expression": "B*lam2/(lam2 - lam1)*A1_0*(exp(-lam1*t) - exp(-lam2*t))",
+   "source": "Cherry, Sorenson and Phelps, Physics in Nuclear Medicine (Mo-99/Tc-99m generator section; page to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "empirical discovery",
+   "what": "radioactive decay as a chain of successive changes, with growth and decay of daughter activity (thorium X, radium emanation)",
+   "source": "E. Rutherford and F. Soddy, Phil. Mag. 4, 370 and 569 (1902); Phil. Mag. 5, 576 (1903)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "general closed-form solution of the linear decay-chain equations; the two-member case gives N2(t) = lam1/(lam2 - lam1)*N1(0)*(exp(-lam1 t) - exp(-lam2 t)), whose activity ratio to the parent is this formula",
+   "source": "H. Bateman, Proc. Cambridge Phil. Soc. 15, 423 (1910)"
+  },
+  {
+   "stage": "application",
+   "what": "radionuclide generators (Mo-99/Tc-99m and others): elution timing set by the time of peak daughter activity, ln(lam2/lam1)/(lam2 - lam1)",
+   "source": "Cherry, Sorenson and Phelps, Physics in Nuclear Medicine (to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "second-order-unequal-concentrations",
+   "type": "same structure",
+   "note": "both are closed-form solutions of chemical/nuclear kinetics with two different rate parameters whose difference sets the approach to the limiting state"
+  }
+ ],
+ "sources": [
+  "H. Bateman, 'The solution of a system of differential equations occurring in the theory of radioactive transformations', Proc. Cambridge Phil. Soc. 15, 423-427 (1910)",
+  "E. Rutherford and F. Soddy, 'The cause and nature of radioactivity', Phil. Mag. 4, 370 and 569 (1902)",
+  "K. S. Krane, Introductory Nuclear Physics, Wiley (1988), chapter 6 (section to trace)",
+  "S. R. Cherry, J. A. Sorenson, M. E. Phelps, Physics in Nuclear Medicine, Saunders/Elsevier (edition and pages to trace)"
+ ],
+ "_rebuttal": "The review did not run. The only text that came back is a Codex CLI (command-line tool) usage-limit error. It contains no finding about this spec, so I changed nothing. The error message still names two kinds of problem, so I checked the spec for both by hand. (1) Published values worked out from the spec's own formula: both known values are figures that appear in nuclear-medicine textbooks for the Mo-99/Tc-99m generator. One is the equilibrium Tc-99m to Mo-99 activity ratio of about 1.1, before the branching fraction is applied. The other is the daughter peak about 23 h after elution. Neither was derived here. The decay constants come from the half-lives (Mo-99 65.94 h gives lam1 = 2.9199e-6/s; Tc-99m 6.0067 h gives lam2 = 3.2054e-5/s). Checks: lam2/(lam2 - lam1) = 1.1002, within 0.002 of 1.1. t_max = ln(lam2/lam1)/(lam2 - lam1) = 82,240 s = 22.8 h. At t = 82,800 s the formula gives R = 1.0016, within 0.005 of 1.0. The exact page in Cherry, Sorenson and Phelps is still marked 'to trace', not filled in from memory. (2) Limits that test nothing beyond the formula itself: each limit checks a separately stated law at a point inside the input ranges. The first is the transient-equilibrium ratio lam2/(lam2 - lam1); the error term exp(-99) is negligible there. The second is linear early ingrowth, A2/A1 = lam2*t; its relative deviation is about 5e-5, under the 1e-3 tolerance. The third is the secular-equilibrium ingrowth law, 1 - exp(-lam2*t); its relative deviation is about 1.6e-6, under the 1e-4 tolerance. The citations for Bateman (1910) and Rutherford and Soddy (1902, 1903) are ones I am sure of. Every other location is marked 'to trace'.",
+ "_checked": {
+  "checks": {
+   "id": "transient-equilibrium-activity-ratio",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: transient equilibrium (long time, lam2 > lam1)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: early growth (t much shorter than both lifetimes)",
+     "passed": true,
+     "note": "form vs exact 5.00e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: secular equilibrium approach (parent far longer-lived, lam1 << lam2)",
+     "passed": true,
+     "note": "form vs exact 4.18e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Mo-99 -> Tc-99m generator (parent half-life about 66 h, daughter 6.01 h): in transient equilibrium the Tc-99m to Mo-99 activity ratio is about 1.1, before the branching fraction to the metastable state is applied. Standard nuclear-medicine textbook result, e.g. S. R. Cherry, J. A. Sorenson, M. E. Phelps, Physics in Nuclear Medicine (Saunders/Elsevier), chapter on radioactive decay, transient equilibrium (edition and page to trace))",
+     "passed": true,
+     "note": "exact 1.100222763 vs published 1.1 (2.0e-04, allowed 0.002)"
+    },
+    {
+     "check": "published value (Mo-99 -> Tc-99m: Tc-99m activity peaks about 23 h after elution, which is where daughter and parent activities are equal (A2 = A1 at maximum daughter activity). Standard generator result, e.g. Cherry, Sorenson and Phelps, Physics in Nuclear Medicine (edition and page to trace))",
+     "passed": true,
+     "note": "exact 1.001633292 vs published 1.0 (1.6e-03, allowed 0.005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "H. Bateman, Proc. Cambridge Phil. Soc. 15, 423-427 (1910); K. S. Krane, Introductory Nuclear Physics (Wiley, 1988), Ch. 6; S. R. Cherry, J. A. Sorenson, and M. E. Phelps, Physics in Nuclear Medicine (Saunders/Elsevier)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   },
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The second published value (R = 1.0 at t = 82800 s) mixes an outside fact with a derived one. The published fact is the peak time of about 23 h. The claim that R equals exactly 1 there follows from dN2/dt = 0, not from a table. With the spec's decay constants, the exact peak is ln(lam2/lam1)/(lam2 - lam1) = 82,240 s (22.84 h). At 82,800 s the formula gives R = 1.0016, which is inside the tolerance. The numbers are right, but the record should say that the 23 h figure is the published value and R = 1 is the theorem.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both known values are limited to the unbranched chain, and the spec should say so in the definition, not only in the Mo-99 source text. In a real Mo-99 generator only about 87.6% of decays feed Tc-99m (branching fraction B ≈ 0.876). There the peak condition is A2 = B*A1, not A2 = A1, and the equilibrium ratio is B*lam2/(lam2 - lam1), about 0.96, not 1.10. The peak time is unchanged. The 'plain' text and the second known value ('A2 = A1 at maximum') hold only for B = 1.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Citations still marked 'to trace'. Krane, Introductory Nuclear Physics (1988): the material is in Chapter 6, Section 6.4 'Growth of Daughter Activities', which covers transient and secular equilibrium. Cherry, Sorenson and Phelps: in the 3rd and 4th editions, parent-daughter decay and transient equilibrium are in the chapter 'Decay of Radioactivity'. The Mo-99/Tc-99m generator, with its peak at about 23 h and ratio of about 1.1 before branching, is in the chapter 'Radionuclide and Radiopharmaceutical Production'. The edition and pages should be pinned. The half-life restatement T1/(T1 - T2)*(...) is algebraically correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The decay constants used for the Mo-99/Tc-99m values (2.9199e-6 /s and 3.2054e-5 /s) match half-lives of 65.94 h and 6.007 h. These are current evaluated values. The prose rounds them to 66 h and 6.01 h. This is consistent and only a labelling point.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Two-member chain with the daughter absent at t = 0 (Bateman 1910): N2 = lam1*N1(0)/(lam2 - lam1)*(exp(-lam1 t) - exp(-lam2 t)). This gives A2/A1 = lam2/(lam2 - lam1)*(1 - exp(-(lam2 - lam1)t)). The transient-equilibrium limit is lam2/(lam2 - lam1). The secular limit (lam1 << lam2) is 1 - exp(-lam2 t). Peak daughter activity comes at t_max = ln(lam2/lam1)/(lam2 - lam1), where A2 = A1. Sources: Krane, Introductory Nuclear Physics (Wiley 1988), Section 6.4; Cherry, Sorenson and Phelps, Physics in Nuclear Medicine (Mo-99/Tc-99m: ratio about 1.1 before branching, peak about 23 h). Checked: the exact form, all three limits (each tests a different law), both known values (1.1002 and 1.0016), the half-life form and the generator expression with B are all correct. The Bateman (1910, PCPS 15, 423) and Rutherford and Soddy (Phil. Mag. 4, 370 and 569, 1902; 5, 576, 1903) citations are real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ },
+ "see_also": [
+  "bateman-equations (the two-member case of Bateman's solution for a linear decay chain, divided by the parent activity lam1*N1(t))"
+ ]
+}

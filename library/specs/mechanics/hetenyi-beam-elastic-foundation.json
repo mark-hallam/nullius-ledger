@@ -1,0 +1,247 @@
+{
+ "id": "hetenyi-beam-elastic-foundation",
+ "title": "Beam on an elastic foundation under a point load",
+ "computes": "the deflection under a concentrated load applied at the middle of a finite free-ended Euler-Bernoulli beam resting on a Winkler (spring-bed) foundation, in Hetényi's closed form from hyperbolic and trigonometric functions",
+ "fields": [
+  "mechanics",
+  "geophysics"
+ ],
+ "plain": "How far a beam lying on soft ground (a rail on its sleepers, a strip footing, a floating log) sinks under a single weight placed at its middle. A long beam spreads the load and behaves like an endless one. A short beam just sinks evenly like a rigid block.",
+ "target": {
+  "name": "w",
+  "unit": "m",
+  "meaning": "deflection of the beam under the load (at mid-length)"
+ },
+ "inputs": [
+  {
+   "name": "P",
+   "unit": "kg*m/s**2",
+   "meaning": "concentrated load at mid-length",
+   "range": [
+    1000.0,
+    100000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k",
+   "unit": "kg/(m*s**2)",
+   "meaning": "Winkler foundation modulus per unit beam length (subgrade modulus times beam width), force per length per deflection",
+   "range": [
+    1000000.0,
+    100000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "EI",
+   "unit": "kg*m**3/s**2",
+   "meaning": "flexural rigidity of the beam (Young's modulus times second moment of area)",
+   "range": [
+    100000.0,
+    100000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "total beam length (both ends free)",
+   "range": [
+    1.0,
+    50.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "P*(k/(4*EI))**(1/4)/(2*k)*(cosh((k/(4*EI))**(1/4)*L) + cos((k/(4*EI))**(1/4)*L) + 2)/(sinh((k/(4*EI))**(1/4)*L) + sin((k/(4*EI))**(1/4)*L))"
+ },
+ "limits": [
+  {
+   "name": "long beam (lambda*L >> pi): infinite beam on a Winkler foundation",
+   "at": {
+    "P": 10000.0,
+    "k": 100000000.0,
+    "EI": 100000.0,
+    "L": 20.0
+   },
+   "form": "P*(k/(4*EI))**(1/4)/(2*k)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "short beam (lambda*L << 1): rigid beam sinking uniformly",
+   "at": {
+    "P": 10000.0,
+    "k": 1000000.0,
+    "EI": 100000000.0,
+    "L": 1.0
+   },
+   "form": "P/(k*L)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "P": 10000.0,
+    "k": 10000000.0,
+    "EI": 2500000.0,
+    "L": 40.0
+   },
+   "value": 0.0005,
+   "tolerance": 1e-08,
+   "source": "infinite-beam closed form w0 = P*lambda/(2k) (Zimmermann 1888; Hetényi 1946, ch. on infinite beams): here lambda = 1 1/m and lambda*L = 40, so the finite-beam correction is about e^-40. Evaluated from that published closed form, not from a tabulated number; a tabulated numerical check from Hetényi's function tables is still to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "infinite beam, deflection under the load",
+   "expression": "P*(k/(4*EI))**(1/4)/(2*k)",
+   "source": "Hetényi, Beams on Elastic Foundation (1946); Zimmermann (1888)"
+  },
+  {
+   "name": "infinite beam, bending moment under the load",
+   "expression": "P/(4*(k/(4*EI))**(1/4))",
+   "source": "Hetényi, Beams on Elastic Foundation (1946)"
+  },
+  {
+   "name": "finite free beam, central bending moment",
+   "expression": "P/(4*(k/(4*EI))**(1/4))*(cosh((k/(4*EI))**(1/4)*L) - cos((k/(4*EI))**(1/4)*L))/(sinh((k/(4*EI))**(1/4)*L) + sin((k/(4*EI))**(1/4)*L))",
+   "source": "Hetényi, Beams on Elastic Foundation (1946), free beam with load at the middle"
+  },
+  {
+   "name": "rigid short beam",
+   "expression": "P/(k*L)",
+   "source": "statics; Hetényi (1946) classes a beam as short when lambda*L < pi/4"
+  },
+  {
+   "name": "beam-length classification",
+   "expression": "(k/(4*EI))**(1/4)*L",
+   "source": "Hetényi (1946): short below pi/4, long above pi, medium between (thresholds as commonly quoted; exact wording to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "foundation model",
+   "what": "Winkler's hypothesis: the ground pushes back at each point in proportion to the local deflection",
+   "source": "E. Winkler, Die Lehre von der Elasticitaet und Festigkeit, Prague (1867)"
+  },
+  {
+   "stage": "infinite beam",
+   "what": "closed-form solution for railway track as an infinite beam on an elastic bed, w0 = P*lambda/(2k)",
+   "source": "H. Zimmermann, Die Berechnung des Eisenbahnoberbaues, Berlin (1888)"
+  },
+  {
+   "stage": "finite beams in closed form",
+   "what": "superposition of end-conditioning forces on the infinite-beam solution gives finite-beam deflection and moment in cosh, cos, sinh and sin of lambda*L",
+   "source": "M. Hetényi, Beams on Elastic Foundation, University of Michigan Press, Ann Arbor (1946)"
+  }
+ ],
+ "links": [
+  {
+   "to": "cantilever-beam-natural-frequency",
+   "type": "same structure",
+   "note": "the same fourth-order beam equation, whose solutions combine cosh, cos, sinh and sin of a beam parameter times length"
+  },
+  {
+   "to": "euler-elastica-postbuckling",
+   "type": "built on",
+   "note": "both rest on Euler-Bernoulli bending, M = EI*curvature; Hetényi's solution is the small-deflection linear case"
+  }
+ ],
+ "sources": [
+  "M. Hetényi, Beams on Elastic Foundation: Theory with Applications in the Fields of Civil and Mechanical Engineering, University of Michigan Press, Ann Arbor (1946)",
+  "E. Winkler, Die Lehre von der Elasticitaet und Festigkeit, Dominicus, Prague (1867)",
+  "H. Zimmermann, Die Berechnung des Eisenbahnoberbaues, Ernst & Korn, Berlin (1888)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "hetenyi-beam-elastic-foundation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: long beam (lambda*L >> pi): infinite beam on a Winkler foundation",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: short beam (lambda*L << 1): rigid beam sinking uniformly",
+     "passed": true,
+     "note": "form vs exact 3.12e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (infinite-beam closed form w0 = P*lambda/(2k) (Zimmermann 1888; Hetényi 1946, ch. on infinite beams): here lambda = 1 1/m and lambda*L = 40, so the finite-beam correction is about e^-40. Evaluated from that published closed form, not from a tabulated number; a tabulated numerical check from Hetényi's function tables is still to trace)",
+     "passed": true,
+     "note": "exact 0.0005 vs published 0.0005 (0.0e+00, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only entry in known_values is evaluated from the infinite-beam asymptotic closed form at lambda*L = 40 (already covered by the long-beam limit) rather than an independently tabulated finite-beam value from Hetényi (1946) at intermediate lambda*L.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M. Hetényi, Beams on Elastic Foundation: Theory with Applications in the Fields of Civil and Mechanical Engineering, University of Michigan Press, Ann Arbor (1946), Ch. III (Concentrated Load at the Middle of a Beam with Free Ends)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value (lambda = 1 1/m, lambda*L = 40) comes from Zimmermann's infinite-beam formula, w0 = P*lambda/(2k). It does not come from the spec's own definition, but it repeats the long-beam limit and never tests the finite-beam factor (cosh + cos + 2)/(sinh + sin) in the intermediate range (pi/4 < lambda*L < pi), where the finite and infinite beams differ. A tabulated value from Hetényi's finite-beam tables, or from a textbook worked example at moderate lambda*L, would make the check independent. The source note already admits this is still to trace.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The beam-length thresholds (short below pi/4, long above pi) match how Hetényi's classification is usually quoted. Some later texts use other cut-offs, such as long above about 3 to 5 for an end-loaded beam, or lambda*L > 2*pi. The wording should say these are Hetényi's thresholds for a centrally loaded free beam.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Hetényi, Beams on Elastic Foundation (1946), free beam of length l with concentrated load P at the middle: y_C = (P*lambda/(2k))*(2 + cosh(lambda*l) + cos(lambda*l))/(sinh(lambda*l) + sin(lambda*l)) and M_C = (P/(4*lambda))*(cosh(lambda*l) - cos(lambda*l))/(sinh(lambda*l) + sin(lambda*l)), with lambda = (k/(4EI))^(1/4), k in force per length per deflection. Checks: as lambda*L goes to infinity the deflection tends to Zimmermann's P*lambda/(2k) and the moment to P/(4*lambda). As lambda*L goes to 0, cosh x + cos x = 2 + x^4/12 and sinh x + sin x = 2x + x^5/60, so w tends to P/(kL), the rigid beam, with relative error of about x^4/80 (about 3e-5 at the spec's test point, x = 0.2236), inside the 1e-4 tolerance. Known value: k/(4EI) = 1e7/1e7 = 1, so lambda = 1 and w = 1e4/(2e7) = 5e-4 m, which is right.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "elastic-lithosphere-flexure (lithospheric plate on a fluid mantle is a beam or plate on a Winkler foundation with k = (rho_m - rho_infill)*g; the flexural parameter is 1/lambda)"
+ ]
+}

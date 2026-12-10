@@ -1,0 +1,287 @@
+{
+ "id": "kirsch-circular-hole-stress",
+ "title": "Stress around a circular hole in a plate under biaxial load",
+ "computes": "the hoop (circumferential) stress at any point around a circular hole in an infinite, linear-elastic, isotropic plate loaded by remote principal stresses Sx and Sy (Kirsch solution, by superposition)",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How a round hole concentrates stress in a loaded plate. Under a pull in one direction, the edge of the hole sees three times the far-away stress.",
+ "target": {
+  "name": "sigma_theta",
+  "unit": "kg/(m*s**2)",
+  "meaning": "hoop (circumferential) normal stress at radius r and angle theta, tension positive"
+ },
+ "inputs": [
+  {
+   "name": "Sx",
+   "unit": "kg/(m*s**2)",
+   "meaning": "remote principal stress along x (theta = 0), tension positive",
+   "range": [
+    1000000.0,
+    100000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Sy",
+   "unit": "kg/(m*s**2)",
+   "meaning": "remote principal stress along y (theta = pi/2), tension positive",
+   "range": [
+    -100000000.0,
+    100000000.0
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "hole radius",
+   "range": [
+    0.001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "distance from the hole centre (r >= a; the ranges meet only at r = a = 0.01, the hole edge, where the formula is valid)",
+   "range": [
+    0.01,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "theta",
+   "unit": "1",
+   "meaning": "polar angle in radians, measured from the x axis (the Sx direction)",
+   "range": [
+    0,
+    1.5707963267948966
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(Sx + Sy)/2*(1 + a**2/r**2) - (Sx - Sy)/2*(1 + 3*a**4/r**4)*cos(2*theta)"
+ },
+ "limits": [
+  {
+   "name": "far field (r >> a): the hoop direction at theta = 0 is the y direction, so the hole's influence fades and sigma_theta -> Sy",
+   "at": {
+    "Sx": 100000000.0,
+    "Sy": 50000000.0,
+    "a": 0.001,
+    "r": 1,
+    "theta": 0
+   },
+   "form": "Sy",
+   "tolerance": 0.01
+  },
+  {
+   "name": "hole edge under uniaxial tension (r = a, Sy = 0, theta = pi/2): the peak stress concentration factor of 3",
+   "at": {
+    "Sx": 100000000.0,
+    "Sy": 0,
+    "a": 0.01,
+    "r": 0.01,
+    "theta": 1.5707963267948966
+   },
+   "form": "3*Sx",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Sx": 100000000.0,
+    "Sy": 0,
+    "a": 0.01,
+    "r": 0.01,
+    "theta": 0
+   },
+   "value": -100000000.0,
+   "tolerance": 1e-09,
+   "source": "Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970), section 35: under uniaxial tension S the hole-edge hoop stress is -S at theta = 0 (compression on the loading axis) and 3S at theta = pi/2"
+  },
+  {
+   "at": {
+    "Sx": 100000000.0,
+    "Sy": 100000000.0,
+    "a": 0.01,
+    "r": 0.01,
+    "theta": 1.5707963267948966
+   },
+   "value": 200000000.0,
+   "tolerance": 1e-09,
+   "source": "Pilkey and Pilkey, Peterson's Stress Concentration Factors, 3rd ed. (Wiley 2008), chapter 4: Kt = 2 for a circular hole in an infinite plate under equal biaxial tension"
+  },
+  {
+   "at": {
+    "Sx": 100000000.0,
+    "Sy": -100000000.0,
+    "a": 0.01,
+    "r": 0.01,
+    "theta": 1.5707963267948966
+   },
+   "value": 400000000.0,
+   "tolerance": 1e-09,
+   "source": "Pilkey and Pilkey, Peterson's Stress Concentration Factors, 3rd ed. (Wiley 2008), chapter 4: Kt = 4 for a circular hole under pure shear (Sy = -Sx); also Timoshenko and Goodier (1970), section 35"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Stress concentration factor of a circular hole under biaxial load",
+   "expression": "3 - Sy/Sx",
+   "source": "Pilkey and Pilkey, Peterson's Stress Concentration Factors, 3rd ed. (Wiley 2008), chapter 4"
+  },
+  {
+   "name": "Hoop stress on the hole edge (r = a)",
+   "expression": "Sx + Sy - 2*(Sx - Sy)*cos(2*theta)",
+   "source": "Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970), section 35"
+  },
+  {
+   "name": "Kirsch radial and shear stresses for uniaxial S along x (companion components)",
+   "expression": "sigma_r = S/2*(1 - a**2/r**2) + S/2*(1 - 4*a**2/r**2 + 3*a**4/r**4)*cos(2*theta); tau_rtheta = -S/2*(1 + 2*a**2/r**2 - 3*a**4/r**4)*sin(2*theta)",
+   "source": "Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970), section 35"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Kirsch's closed-form stress field around a circular hole in an infinite plate under uniaxial tension, from an Airy stress function; the result does not depend on the elastic constants and holds in plane stress and plane strain",
+   "source": "G. Kirsch, Zeitschrift des Vereines deutscher Ingenieure 42, 797-807 (1898)"
+  },
+  {
+   "stage": "generalisation",
+   "what": "the elliptical hole, whose peak factor 1 + 2a/b reduces to Kirsch's 3 when the ellipse is a circle",
+   "source": "C. E. Inglis, Transactions of the Institution of Naval Architects 55, 219-241 (1913)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "polar-coordinate components and biaxial superposition",
+   "source": "Timoshenko and Goodier, Theory of Elasticity, 3rd ed., McGraw-Hill (1970), section 35"
+  },
+  {
+   "stage": "design use",
+   "what": "stress concentration factor charts for holes under uniaxial, biaxial and shear loading, including finite-width corrections",
+   "source": "Pilkey and Pilkey, Peterson's Stress Concentration Factors, 3rd ed., Wiley (2008), chapter 4"
+  }
+ ],
+ "links": [
+  {
+   "to": "inglis-elliptical-hole-stress-concentration",
+   "type": "limit of",
+   "note": "with equal semi-axes, Inglis's Kt = 1 + 2a/b gives Kirsch's 3"
+  },
+  {
+   "to": "lame-thick-walled-cylinder",
+   "type": "same structure",
+   "note": "the axisymmetric term (Sx+Sy)/2*(1 + a^2/r^2) is the Lamé solution with the outer radius at infinity"
+  },
+  {
+   "to": "rotating-disk-stress",
+   "type": "same structure",
+   "note": "the hoop stress at a central bore is likewise twice the solid-disk value: a hole doubles the stress"
+  }
+ ],
+ "sources": [
+  "G. Kirsch, Zeitschrift des Vereines deutscher Ingenieure 42, 797-807 (1898)",
+  "S. P. Timoshenko and J. N. Goodier, Theory of Elasticity, 3rd ed., McGraw-Hill (1970), section 35",
+  "W. D. Pilkey and D. F. Pilkey, Peterson's Stress Concentration Factors, 3rd ed., Wiley (2008), chapter 4",
+  "C. E. Inglis, Transactions of the Institution of Naval Architects 55, 219-241 (1913)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "kirsch-circular-hole-stress",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: far field (r >> a): the hoop direction at theta = 0 is the y direction, so the hole's influence fades and sigma_theta -> Sy",
+     "passed": true,
+     "note": "form vs exact 1.50e-06 (allowed 0.01)"
+    },
+    {
+     "check": "limit: hole edge under uniaxial tension (r = a, Sy = 0, theta = pi/2): the peak stress concentration factor of 3",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970), section 35: under uniaxial tension S the hole-edge hoop stress is -S at theta = 0 (compression on the loading axis) and 3S at theta = pi/2)",
+     "passed": true,
+     "note": "exact -100000000.0 vs published -100000000.0 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Pilkey and Pilkey, Peterson's Stress Concentration Factors, 3rd ed. (Wiley 2008), chapter 4: Kt = 2 for a circular hole in an infinite plate under equal biaxial tension)",
+     "passed": true,
+     "note": "exact 200000000.0 vs published 200000000.0 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Pilkey and Pilkey, Peterson's Stress Concentration Factors, 3rd ed. (Wiley 2008), chapter 4: Kt = 4 for a circular hole under pure shear (Sy = -Sx); also Timoshenko and Goodier (1970), section 35)",
+     "passed": true,
+     "note": "exact 400000000.0 vs published 400000000.0 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "G. Kirsch, Zeitschrift des Vereines deutscher Ingenieure 42, 797-807 (1898); S. P. Timoshenko and J. N. Goodier, Theory of Elasticity, 3rd ed., McGraw-Hill (1970), section 35"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The Inglis lineage entry and link use 'a' and 'b' as the ellipse semi-axes, but in this spec 'a' is the hole radius. Say which way the load acts: Kt = 1 + 2a/b holds when the semi-axis a lies perpendicular to the load.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use expression Kt = 3 - Sy/Sx is the hoop stress at theta = pi/2, divided by Sx. It is the peak factor only when Sx is the larger remote stress, so that |Sx| >= |Sy| holds. For example, when Sy > Sx the peak moves to theta = 0. Worth stating.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Kirsch (1898); Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970), section 35. The biaxial hoop stress is sigma_theta = (Sx+Sy)/2*(1 + a^2/r^2) - (Sx-Sy)/2*(1 + 3a^4/r^4)*cos(2 theta). On the hole edge this gives 3S and -S under uniaxial tension, 2S under equal biaxial tension and 4S under pure shear. All of these match the spec. The companion sigma_r and tau_rtheta also match Timoshenko and Goodier. The citations to Kirsch (VDI 42, 797-807), Inglis (Trans. INA 55, 219-241) and Pilkey and Pilkey's Peterson's (3rd ed., chapter 4) are real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

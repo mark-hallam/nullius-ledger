@@ -1,0 +1,315 @@
+{
+ "id": "thermal-utilization-cylindrical-cell",
+ "title": "Thermal utilization factor of a cylindrical fuel-rod lattice cell (one-group diffusion theory)",
+ "computes": "the fraction of thermal neutrons absorbed in the fuel of a cylindrical rod cell. The cell is a Wigner-Seitz cylinder of radius b with zero net current at its edge. It holds a fuel rod of radius a with no source in the fuel and a uniform slowing-down source in the moderator. The flux is I0 in the fuel and a combination of I0 and K0 in the moderator. 1/f = (Sigma_M*V_M/(Sigma_F*V_F))*F + E, where F is the ratio of fuel surface flux to mean fuel flux and E is the excess-absorption factor of the moderator",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "In a reactor lattice, how many of the slow neutrons end up absorbed in the uranium rod rather than in the moderator around it. The flux dips inside the rod, which the simple volume-ratio estimate ignores.",
+ "target": {
+  "name": "f",
+  "unit": "1",
+  "meaning": "thermal utilization factor (fraction of thermal absorptions that occur in the fuel)"
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "fuel rod radius",
+   "range": [
+    0.003,
+    0.015
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "equivalent (Wigner-Seitz) cell radius",
+   "range": [
+    0.02,
+    0.08
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "Sigma_F",
+   "unit": "1/m",
+   "meaning": "macroscopic thermal absorption cross-section of the fuel",
+   "range": [
+    5,
+    200
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Sigma_M",
+   "unit": "1/m",
+   "meaning": "macroscopic thermal absorption cross-section of the moderator",
+   "range": [
+    0.01,
+    20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L_F",
+   "unit": "m",
+   "meaning": "thermal diffusion length in the fuel (kappa_F = 1/L_F)",
+   "range": [
+    0.002,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L_M",
+   "unit": "m",
+   "meaning": "thermal diffusion length in the moderator (kappa_M = 1/L_M)",
+   "range": [
+    0.02,
+    1000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1/( Sigma_M*(b**2-a**2)/(Sigma_F*a**2) * (a/L_F)*besseli(0, a/L_F)/(2*besseli(1, a/L_F)) + (b**2-a**2)/(2*a*L_M) * (besseli(0, a/L_M)*besselk(1, b/L_M) + besselk(0, a/L_M)*besseli(1, b/L_M)) / (besseli(1, b/L_M)*besselk(1, a/L_M) - besselk(1, b/L_M)*besseli(1, a/L_M)) )"
+ },
+ "limits": [
+  {
+   "name": "flat flux (thin rod, long diffusion lengths: F -> 1, E -> 1)",
+   "at": {
+    "a": 0.005,
+    "b": 0.02,
+    "Sigma_F": 50,
+    "Sigma_M": 1,
+    "L_F": 1,
+    "L_M": 1000
+   },
+   "form": "Sigma_F*a**2/(Sigma_F*a**2 + Sigma_M*(b**2-a**2))",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "small kappa*a and kappa*b (leading-order expansions of F and E)",
+   "at": {
+    "a": 0.005,
+    "b": 0.02,
+    "Sigma_F": 50,
+    "Sigma_M": 1,
+    "L_F": 0.05,
+    "L_M": 0.5
+   },
+   "form": "1/( Sigma_M*(b**2-a**2)/(Sigma_F*a**2)*(1 + (a/L_F)**2/8) + 1 + (1/(2*L_M**2))*(b**4*log(b/a)/(b**2-a**2) - (3*b**2-a**2)/4) )",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a": 0.01,
+    "b": 0.02,
+    "Sigma_F": 30,
+    "Sigma_M": 10,
+    "L_F": 0.01,
+    "L_M": 1000
+   },
+   "value": 0.4716766,
+   "tolerance": 1e-06,
+   "source": "Built from tabulated Bessel values, not a published f. At this point Sigma_M*V_M/(Sigma_F*V_F) = 1 and E - 1 < 1e-10, so f = 1/(1 + F) with F = I0(1)/(2*I1(1)). I0(1) = 1.2660658778 and I1(1) = 0.5651591040 are from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), ch. 9 tables. The table number is still to trace."
+  },
+  {
+   "at": {
+    "a": 0.01,
+    "b": 0.02,
+    "Sigma_F": 30,
+    "Sigma_M": 10,
+    "L_F": 0.005,
+    "L_M": 1000
+   },
+   "value": 0.4109937,
+   "tolerance": 1e-06,
+   "source": "Built from tabulated Bessel values, not a published f. f = 1/(1 + F) with F = 2*I0(2)/(2*I1(2)). I0(2) = 2.2795853023 and I1(2) = 1.5906368546 are from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), ch. 9 tables. The table number is still to trace. A published lattice example of f is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "homogeneous / flat-flux volume-ratio approximation",
+   "expression": "Sigma_F*a**2/(Sigma_F*a**2 + Sigma_M*(b**2-a**2))",
+   "source": "Glasstone and Edlund, The Elements of Nuclear Reactor Theory (1952); Lamarsh, Introduction to Nuclear Reactor Theory (1966)"
+  },
+  {
+   "name": "thermal disadvantage-factor form with small-argument F and E",
+   "expression": "1/( Sigma_M*(b**2-a**2)/(Sigma_F*a**2)*(1 + (a/L_F)**2/8) + 1 + (1/(2*L_M**2))*(b**4*log(b/a)/(b**2-a**2) - (3*b**2-a**2)/4) )",
+   "source": "Lamarsh, Introduction to Nuclear Reactor Theory (1966), heterogeneous reactors chapter (exact equation number to trace)"
+  },
+  {
+   "name": "Amouyal-Benoist-Horowitz (ABH) collision-probability correction",
+   "expression": "(transport corrections to F and E, form to trace)",
+   "source": "Amouyal, Benoist and Horowitz, J. Nucl. Energy 6, 79 (1957) (to trace: page and form)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "cell model",
+   "what": "a lattice replaced by a cylindrical Wigner-Seitz cell with a zero-current outer boundary",
+   "source": "Wigner and Seitz, Phys. Rev. 43, 804 (1933) (for metals); taken over into reactor lattice theory, see Weinberg and Wigner, The Physical Theory of Neutron Chain Reactors (1958)"
+  },
+  {
+   "stage": "exact diffusion solution",
+   "what": "one-group diffusion in fuel (I0) and moderator (I0, K0) with uniform moderator source, giving 1/f = (Sigma_M V_M/Sigma_F V_F) F + E",
+   "source": "Glasstone and Edlund (1952); Weinberg and Wigner (1958); Lamarsh (1966)"
+  },
+  {
+   "stage": "transport refinement",
+   "what": "collision-probability (ABH) corrections where diffusion theory fails in strongly absorbing thin rods",
+   "source": "Amouyal, Benoist and Horowitz (1957) (to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "resonance-escape-probability",
+   "type": "same structure",
+   "note": "companion four-factor term for the same heterogeneous lattice cell"
+  },
+  {
+   "to": "foil-self-shielding-factor",
+   "type": "same structure",
+   "note": "1/F is the thermal self-shielding of the fuel rod"
+  },
+  {
+   "to": "krogh-cylinder-oxygen-profile",
+   "type": "same structure",
+   "note": "cylindrical cell with a zero-flux outer boundary around a central cylinder"
+  },
+  {
+   "to": "milne-extrapolation-distance",
+   "type": "uses",
+   "note": "diffusion-theory boundary treatment that the ABH correction refines"
+  },
+  {
+   "to": "two-group-critical-buckling",
+   "type": "built on",
+   "note": "f feeds k_infinity in the four-factor formula"
+  },
+  {
+   "to": "one-group-bare-sphere-critical-radius",
+   "type": "same structure",
+   "note": "one-group diffusion with modified Bessel/hyperbolic solutions"
+  }
+ ],
+ "sources": [
+  "S. Glasstone and M. C. Edlund, The Elements of Nuclear Reactor Theory (Van Nostrand, 1952)",
+  "A. M. Weinberg and E. P. Wigner, The Physical Theory of Neutron Chain Reactors (University of Chicago Press, 1958)",
+  "J. R. Lamarsh, Introduction to Nuclear Reactor Theory (Addison-Wesley, 1966)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (NBS, 1964), ch. 9",
+  "A. Amouyal, P. Benoist and J. Horowitz, J. Nucl. Energy 6, 79 (1957) (to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "thermal-utilization-cylindrical-cell",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: flat flux (thin rod, long diffusion lengths: F -> 1, E -> 1)",
+     "passed": true,
+     "note": "form vs exact 7.21e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: small kappa*a and kappa*b (leading-order expansions of F and E)",
+     "passed": true,
+     "note": "form vs exact 1.42e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Built from tabulated Bessel values, not a published f. At this point Sigma_M*V_M/(Sigma_F*V_F) = 1 and E - 1 < 1e-10, so f = 1/(1 + F) with F = I0(1)/(2*I1(1)). I0(1) = 1.2660658778 and I1(1) = 0.5651591040 are from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), ch. 9 tables. The table number is still to trace.)",
+     "passed": true,
+     "note": "exact 0.4716765625 vs published 0.4716766 (8.0e-08, allowed 1e-06)"
+    },
+    {
+     "check": "published value (Built from tabulated Bessel values, not a published f. f = 1/(1 + F) with F = 2*I0(2)/(2*I1(2)). I0(2) = 2.2795853023 and I1(2) = 1.5906368546 are from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), ch. 9 tables. The table number is still to trace. A published lattice example of f is still to trace.)",
+     "passed": true,
+     "note": "exact 0.410993682 vs published 0.4109937 (4.4e-08, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both known_values are synthetic (constructed from Abramowitz & Stegun Bessel tables via the spec's own formula rather than taken from a published reactor-lattice benchmark) and both set L_M = 1000 m so E -> 1, leaving the moderator excess-absorption factor E untested by known_values.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several source entries and in_use/lineage notes contain unresolved 'to trace' placeholders (Abramowitz & Stegun table number, Lamarsh equation number, and the Amouyal-Benoist-Horowitz 1957 expression/pages).",
+     "severity": "minor"
+    },
+    {
+     "issue": "In links, the note for krogh-cylinder-oxygen-profile says 'zero-flux outer boundary', which is ambiguous in a nuclear-diffusion spec where 'flux' means scalar neutron flux rather than diffusive current (it is a zero-current / Neumann boundary).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. Glasstone and M. C. Edlund, The Elements of Nuclear Reactor Theory (Van Nostrand, 1952), Ch. IX; J. R. Lamarsh, Introduction to Nuclear Reactor Theory (Addison-Wesley, 1966), Ch. 11"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Neither known value is an independently published thermal utilization. Both apply the spec's own closed form (f = 1/(1+F), with F = (κa/2)·I0(κa)/I1(κa)) to tabulated Bessel values. Only the inputs I0 and I1 come from Abramowitz and Stegun; f itself is not taken from an outside source. I checked the arithmetic: F(1) = 1.2660659/(2·0.5651591) = 1.120083, giving f = 0.4716766, and F(2) = 2.2795853/1.5906369 = 1.433130, giving f = 0.4109937. Both are correct, so this is a provenance gap, not a numerical error. They should be replaced or supplemented with a worked lattice example from Lamarsh (1966) or Glasstone and Edlund (1952), for example a natural-uranium rod in graphite, quoted with that source's own F, E and f. I give no test because I cannot quote such a published number reliably from memory, and the spec's current numbers are right.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input ranges are sampled independently, so they include physically inconsistent combinations. Examples: Sigma_M = 20/m with L_M = 1000 m (D_M = Sigma_M·L_M² would be absurd), and Sigma_F = 200/m with L_F = 1 m. The formula stays mathematically valid there, but the one-group diffusion regime it claims does not hold. Diffusion theory also fails when the fuel rod is only a few mean free paths thick, which is the ABH regime. The ranges or the regime statement should say this.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Three citations are incomplete. The ABH reference is real: Amouyal, Benoist and Horowitz, 'Nouvelle méthode de détermination du facteur d'utilisation thermique d'une cellule', J. Nucl. Energy 6, 79 (1957). Its in_use expression is a placeholder rather than a computable form. The Lamarsh and Abramowitz–Stegun table and equation numbers are still marked 'to trace'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Two link notes are loose. The Krogh-cylinder link calls the outer boundary 'zero-flux', but this cell uses zero net current. The Milne-extrapolation link is typed 'uses', but the exact formula does not use an extrapolation distance.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Lamarsh, Introduction to Nuclear Reactor Theory (1966), heterogeneous-reactor chapter; Glasstone and Edlund (1952) §§ on thermal utilization in heterogeneous systems; Weinberg and Wigner (1958). The standard result is 1/f = (Σ_M V_M/Σ_F V_F)·F + E, with F = (κ_F a/2)·I0(κ_F a)/I1(κ_F a) and E = [κ_M(b²−a²)/(2a)]·[I0(κ_M a)K1(κ_M b) + K0(κ_M a)I1(κ_M b)]/[I1(κ_M b)K1(κ_M a) − K1(κ_M b)I1(κ_M a)]. With V_M/V_F = (b²−a²)/a², this is exactly the spec's expression. The small-argument limits are F ≈ 1 + (κ_F a)²/8 and E ≈ 1 + (κ_M²/2)[b⁴ ln(b/a)/(b²−a²) − (3b²−a²)/4]. I re-derived the E limit from the annular diffusion equation by averaging φ(r) − φ(a) = (Σ/D)[(b²/2)ln(r/a) − (r²−a²)/4] over the moderator, and it agrees. At the stated test point the next-order terms are about 1e-6 or smaller, within the 1e-5 tolerance, and this limit is a genuinely different law from the exact form.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

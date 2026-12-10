@@ -1,0 +1,228 @@
+{
+ "id": "slab-source-uncollided-flux",
+ "title": "Uncollided flux from an infinite plane source behind a shield",
+ "computes": "the uncollided particle flux at distance t through a uniform attenuating medium from an infinite plane source that emits isotropically, phi = (S/2)*E1(mu*t)",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "How many particles from a large flat radioactive surface get straight through a shield without hitting anything.",
+ "target": {
+  "name": "phi",
+  "unit": "1/(m**2*s)",
+  "meaning": "uncollided particle flux at the detector point"
+ },
+ "inputs": [
+  {
+   "name": "S",
+   "unit": "1/(m**2*s)",
+   "meaning": "source strength: particles emitted per unit source area per unit time, isotropically",
+   "range": [
+    1,
+    1000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu",
+   "unit": "1/m",
+   "meaning": "linear attenuation coefficient of the shield",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "m",
+   "meaning": "perpendicular distance (shield thickness) between the source plane and the detector point",
+   "range": [
+    0.001,
+    0.5
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "S/2*exp(-mu*t)*integral(exp(-u)/(mu*t + u), u, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "thick shield (many mean free paths)",
+   "at": {
+    "S": 1,
+    "mu": 100,
+    "t": 0.5
+   },
+   "form": "S/2*exp(-mu*t)/(mu*t)*(1 - 1/(mu*t) + 2/(mu*t)**2)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "thin shield (much less than one mean free path)",
+   "at": {
+    "S": 1,
+    "mu": 1,
+    "t": 1e-05
+   },
+   "form": "S/2*(-euler_gamma - log(mu*t))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "S": 2,
+    "mu": 1,
+    "t": 1
+   },
+   "value": 0.2193839344,
+   "tolerance": 1e-08,
+   "source": "E1(1) = 0.21938 39344, Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1"
+  },
+  {
+   "at": {
+    "S": 2,
+    "mu": 1,
+    "t": 2
+   },
+   "value": 0.04890051071,
+   "tolerance": 1e-08,
+   "source": "E1(2) = 0.04890 05107, Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "exponential attenuation with a buildup factor (slab approximation)",
+   "expression": "S/2*B*exp(-mu*t)",
+   "source": "to trace (common shielding-practice simplification; B is an empirical buildup factor)"
+  },
+  {
+   "name": "large-argument asymptotic form",
+   "expression": "S/2*exp(-mu*t)/(mu*t)",
+   "source": "Abramowitz and Stegun (1964), eq. 5.1.51 (leading term of the asymptotic expansion of E1)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "integrating the point-source uncollided kernel S*exp(-mu*r)/(4*pi*r**2) over an infinite plane gives (S/2)*E1(mu*t)",
+   "source": "J. K. Shultis and R. E. Faw, Radiation Shielding (Prentice Hall, 1996), uncollided dose from plane sources"
+  },
+  {
+   "stage": "mathematical function",
+   "what": "exponential integral E1(x) = exp(-x)*integral_0^oo exp(-u)/(x+u) du, an integral form that is smooth for every x > 0",
+   "source": "Abramowitz and Stegun (1964), chapter 5"
+  }
+ ],
+ "links": [
+  {
+   "to": "sievert-line-source-shielding",
+   "type": "same structure",
+   "note": "the uncollided point kernel integrated over a line source instead of a plane source"
+  },
+  {
+   "to": "milne-extrapolation-distance",
+   "type": "same structure",
+   "note": "plane-geometry transport, written in exponential integrals E_n"
+  },
+  {
+   "to": "neutron-activation-saturation",
+   "type": "used with",
+   "note": "the flux reaching a target sets its activation rate"
+  }
+ ],
+ "sources": [
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS AMS 55 (1964), chapter 5",
+  "J. K. Shultis and R. E. Faw, Radiation Shielding, Prentice Hall (1996)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "slab-source-uncollided-flux",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: thick shield (many mean free paths)",
+     "passed": true,
+     "note": "form vs exact 4.54e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: thin shield (much less than one mean free path)",
+     "passed": true,
+     "note": "form vs exact 9.14e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (E1(1) = 0.21938 39344, Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1)",
+     "passed": true,
+     "note": "exact 0.2193839344 vs published 0.2193839344 (2.0e-11, allowed 1e-08)"
+    },
+    {
+     "check": "published value (E1(2) = 0.04890 05107, Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1)",
+     "passed": true,
+     "note": "exact 0.04890051071 vs published 0.04890051071 (4.0e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "J. K. Shultis and R. E. Faw, Radiation Shielding (Prentice Hall, 1996); M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS AMS 55 (1964), Chapter 5 (eq. 5.1.1, 5.1.11, 5.1.51, Table 5.1)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The in_use entry 'exponential attenuation with a buildup factor (slab approximation)' gives S/2*B*exp(-mu*t). This is not the usual practice form for an infinite plane isotropic source. With a buildup factor, the standard form keeps the exponential integral: (S/2)*B*E1(mu*t), as in Shultis and Faw. Plain exp(-mu*t) is the form for a normally incident (collimated) beam, and with that form S/2 is the wrong prefactor. Its source is also still 'to trace'. This entry is not part of the exact definition, so it does not block the spec.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The thin-shield limit is evaluated at t = 1e-05 m, below the declared input range for t of [0.001, 0.5]. The limit is mathematically right: E1(x) ≈ -γ - ln x + x for small x, and at x = 1e-5 the relative error is about 1e-6. It would be cleaner to evaluate it at, for example, mu = 1 and t = 0.001, where the relative error is about 1.5e-4. That is close to the 1e-4 tolerance, so the tolerance would need to be about 1e-3, or the form would need the +mu*t term.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The thick-shield limit is a three-term asymptotic series evaluated at x = mu*t = 50. The next term, -6/x^3 ≈ 4.8e-5, is just inside the 1e-4 tolerance. The limit is correct (A&S 5.1.51 with n = 1), but the margin is small. The wording 'distance t through a uniform attenuating medium' is also loose: the result is the same whether the source sits in an infinite medium or a slab of thickness t lies between the source and the detector, because the uncollided attenuation only depends on mu*t*secθ. The text could say that explicitly.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Uncollided flux from an infinite plane isotropic source of strength S (per unit area per unit time) seen through a thickness t of attenuation coefficient mu: phi = (S/2)*E1(mu*t), with E1(x) = ∫_x^∞ e^{-s}/s ds = e^{-x}∫_0^∞ e^{-u}/(x+u) du (substitute s = x+u). Sources: J. K. Shultis and R. E. Faw, Radiation Shielding (Prentice Hall 1996 / ANS 2000), plane-source uncollided response; Abramowitz and Stegun (1964) eq. 5.1.1, 5.1.11 (small-x series -γ - ln x + x - ...), 5.1.51 (asymptotic series e^{-x}/x (1 - 1/x + 2/x^2 - 6/x^3 ...)), and Table 5.1: E1(1) = 0.2193839344, E1(2) = 0.04890051071. The spec's exact definition, both limits and both published values agree with these.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

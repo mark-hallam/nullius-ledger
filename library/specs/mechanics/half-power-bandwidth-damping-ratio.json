@@ -1,0 +1,205 @@
+{
+ "id": "half-power-bandwidth-damping-ratio",
+ "title": "Damping ratio from the half-power bandwidth",
+ "computes": "the viscous damping ratio of a single-degree-of-freedom oscillator, solved exactly from the two half-power frequencies of its displacement (receptance) amplitude peak",
+ "fields": [
+  "mechanics",
+  "acoustics"
+ ],
+ "plain": "How heavily a vibrating system is damped, read from how wide its resonance peak is at the points where the response power falls to half its peak value.",
+ "target": {
+  "name": "zeta",
+  "unit": "1",
+  "meaning": "viscous damping ratio (fraction of critical damping)"
+ },
+ "inputs": [
+  {
+   "name": "w1",
+   "unit": "1/s",
+   "meaning": "lower half-power angular frequency, where the displacement amplitude is the peak amplitude divided by sqrt(2)",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "dw",
+   "unit": "1/s",
+   "meaning": "half-power bandwidth w2 - w1, where w2 is the upper half-power angular frequency",
+   "range": [
+    0.001,
+    1000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sin(atan(dw*(2*w1 + dw)/(w1**2 + (w1 + dw)**2))/2)"
+ },
+ "limits": [
+  {
+   "name": "light damping (narrow peak): zeta -> bandwidth over twice the centre frequency",
+   "at": {
+    "w1": 100,
+    "dw": 0.001
+   },
+   "form": "dw/(2*w1 + dw)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "lower half-power frequency far below the upper one: zeta -> sin(pi/8), the largest damping for which a lower half-power point exists",
+   "at": {
+    "w1": 1,
+    "dw": 1000
+   },
+   "form": "sin(pi/8)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "w1": 8.8374347,
+    "dw": 2.0207304
+   },
+   "value": 0.1,
+   "tolerance": 1e-05,
+   "source": "Chopra, Dynamics of Structures, ch. 3 (half-power bandwidth): exact half-power frequencies w_a,b/w_n = sqrt(1 - 2*zeta**2 -/+ 2*zeta*sqrt(1 - zeta**2)); at zeta = 0.1, w_n = 10 rad/s these give w_a = 8.8374347 and w_b = 10.8581651 rad/s"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "half-power (bandwidth) method, Delta w / (2 w_n) with w_n taken as the centre of the half-power points",
+   "expression": "dw/(2*w1 + dw)",
+   "source": "Chopra, Dynamics of Structures, ch. 3 (zeta = (w_b - w_a)/(2 w_n), valid for small damping); Clough and Penzien, Dynamics of Structures (half-power method)"
+  },
+  {
+   "name": "half-power method, w_n taken as the geometric mean of the half-power points",
+   "expression": "dw/(2*sqrt(w1*(w1 + dw)))",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "the steady-state displacement amplitude of a viscously damped, harmonically forced oscillator is proportional to 1/sqrt((1 - r**2)**2 + (2*zeta*r)**2), with r = w/w_n; setting the squared amplitude to half its peak value 1/(4*zeta**2*(1 - zeta**2)) gives r**2 = 1 - 2*zeta**2 -/+ 2*zeta*sqrt(1 - zeta**2)",
+   "source": "Chopra, Dynamics of Structures, ch. 3"
+  },
+  {
+   "stage": "exact inversion",
+   "what": "with zeta = sin(theta), the half-power points satisfy w1**2 + w2**2 = 2*w_n**2*cos(2*theta) and w2**2 - w1**2 = 2*w_n**2*sin(2*theta), so tan(2*theta) = (w2**2 - w1**2)/(w2**2 + w1**2) and zeta = sin(atan(...)/2), with no need to know w_n; a real lower half-power point exists only for zeta < sin(pi/8) = 0.3827",
+   "source": "to trace (follows directly from the relation in Chopra, ch. 3)"
+  },
+  {
+   "stage": "approximation in use",
+   "what": "expanding the half-power frequencies to first order, w_a,b/w_n = 1 -/+ zeta, gives the bandwidth rule zeta ~ (w_b - w_a)/(2 w_n), accurate to relative order zeta**2",
+   "source": "Chopra, Dynamics of Structures, ch. 3"
+  }
+ ],
+ "links": [
+  {
+   "to": "driven-oscillator-resonance-peak",
+   "type": "built on",
+   "note": "the same displacement amplitude curve; its peak at r = sqrt(1 - 2*zeta**2) sets the half-power level"
+  },
+  {
+   "to": "series-rlc-half-power-bandwidth",
+   "type": "same structure",
+   "note": "half-power bandwidth of a resonance; for the RLC current response the bandwidth relation is exact (Delta w = R/L), while for the displacement response of the mechanical oscillator it holds only for small damping"
+  }
+ ],
+ "sources": [
+  "A. K. Chopra, Dynamics of Structures: Theory and Applications to Earthquake Engineering, Prentice Hall, ch. 3 (harmonic excitation, half-power bandwidth)",
+  "R. W. Clough and J. Penzien, Dynamics of Structures, McGraw-Hill (half-power method for damping)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "half-power-bandwidth-damping-ratio",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: light damping (narrow peak): zeta -> bandwidth over twice the centre frequency",
+     "passed": true,
+     "note": "form vs exact 6.25e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: lower half-power frequency far below the upper one: zeta -> sin(pi/8), the largest damping for which a lower half-power point exists",
+     "passed": true,
+     "note": "form vs exact 1.20e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Chopra, Dynamics of Structures, ch. 3 (half-power bandwidth): exact half-power frequencies w_a,b/w_n = sqrt(1 - 2*zeta**2 -/+ 2*zeta*sqrt(1 - zeta**2)); at zeta = 0.1, w_n = 10 rad/s these give w_a = 8.8374347 and w_b = 10.8581651 rad/s)",
+     "passed": true,
+     "note": "exact 0.09999999876 vs published 0.1 (1.2e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "A. K. Chopra, Dynamics of Structures: Theory and Applications to Earthquake Engineering, Prentice Hall, ch. 3 (half-power bandwidth method); R. W. Clough and J. Penzien, Dynamics of Structures, McGraw-Hill."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value (zeta = 0.1 at w1 = 8.8374347, dw = 2.0207304) was not taken from a table or worked example. It was computed from Chopra's exact half-power relation r^2 = 1 - 2*zeta^2 -/+ 2*zeta*sqrt(1 - zeta^2). That relation comes before the spec's inversion, so the check is not circular, and the numbers are right: r1^2 = 0.781003, so w1 = 8.83744; r2^2 = 1.178997, so w2 = 10.85817. Still, the source should say the frequencies were derived, not published. Better still would be a tabulated or worked-example value, such as a measured frequency-response example in Chopra or Clough and Penzien.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second in-use form, dw/(2*sqrt(w1*(w1+dw))) with w_n taken as the geometric mean, has the source 'to trace'. Its natural origin is the velocity (mobility) response, where w1*w2 = w_n^2 and zeta = (w2 - w1)/(2 w_n) both hold exactly. Use that, for example Ewins, Modal Testing, or Inman, Engineering Vibration. Applying it to the displacement half-power points is an approximation and should be labelled as one.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The inversion step's lineage is marked 'to trace'. The algebra checks out: with zeta = sin(theta), 1 - 2*zeta^2 = cos(2*theta) and 2*zeta*sqrt(1 - zeta^2) = sin(2*theta). That gives w1^2 + w2^2 = 2*w_n^2*cos(2*theta) and w2^2 - w1^2 = 2*w_n^2*sin(2*theta), and dw*(2*w1 + dw) = w2^2 - w1^2. The lower point exists only while cos(2*theta) > sin(2*theta), that is zeta < sin(pi/8). The step can be labelled 'derived here from Chopra ch. 3' rather than left untraced.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Some texts set the half-power level from the amplitude at w = w_n, 1/(2*zeta), rather than from the true peak, 1/(2*zeta*sqrt(1 - zeta^2)). That gives different exact half-power frequencies. The spec's choice (the peak) is the standard one, and the 'computes' field states it. A short note on the convention would help users who compare against the other one.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Chopra, Dynamics of Structures, sec. 3.2 (half-power bandwidth): w_a,b/w_n = sqrt(1 - 2*zeta^2 -/+ 2*zeta*sqrt(1 - zeta^2)), and for small damping zeta ~ (w_b - w_a)/(2 w_n). Clough and Penzien, Dynamics of Structures (half-power method, zeta ~ (f2 - f1)/(f2 + f1)). The spec's exact closed form, zeta = sin(atan((w2^2 - w1^2)/(w2^2 + w1^2))/2), inverts these relations correctly. Both limits are correct and each tests a different law: dw/(2*w1 + dw) as zeta -> 0, and sin(pi/8) as w1/w2 -> 0.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

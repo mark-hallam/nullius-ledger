@@ -1,0 +1,285 @@
+{
+ "id": "autofrettage-elastic-plastic-cylinder",
+ "title": "Pressure to drive the plastic zone through a thick cylinder (autofrettage)",
+ "computes": "the internal pressure at which the elastic-plastic boundary of a Tresca thick-walled cylinder has reached a given radius",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How hard you must pressurise a thick tube from inside so that the metal yields from the bore out to a chosen depth, as done when gun barrels and high-pressure tubes are autofrettaged.",
+ "target": {
+  "name": "p",
+  "unit": "kg/(m*s**2)",
+  "meaning": "internal pressure that puts the elastic-plastic boundary at radius r_p"
+ },
+ "inputs": [
+  {
+   "name": "r_i",
+   "unit": "m",
+   "meaning": "inner (bore) radius",
+   "range": [
+    0.05,
+    0.1
+   ]
+  },
+  {
+   "name": "r_p",
+   "unit": "m",
+   "meaning": "radius of the elastic-plastic boundary (r_i <= r_p <= r_o)",
+   "range": [
+    0.1,
+    0.2
+   ]
+  },
+  {
+   "name": "r_o",
+   "unit": "m",
+   "meaning": "outer radius",
+   "range": [
+    0.2,
+    0.4
+   ]
+  },
+  {
+   "name": "sigma_Y",
+   "unit": "kg/(m*s**2)",
+   "meaning": "uniaxial yield stress (Tresca shear yield stress k = sigma_Y/2), elastic-perfectly plastic material",
+   "range": [
+    100000000.0,
+    1000000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sigma_Y*(log(r_p/r_i) + (r_o^2 - r_p^2)/(2*r_o^2))"
+ },
+ "limits": [
+  {
+   "name": "first yield at the bore (plastic zone of zero depth, r_p = r_i)",
+   "at": {
+    "r_i": 0.1,
+    "r_p": 0.1,
+    "r_o": 0.3,
+    "sigma_Y": 300000000.0
+   },
+   "form": "sigma_Y*(r_o^2 - r_i^2)/(2*r_o^2)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "fully plastic wall (r_p = r_o), collapse pressure",
+   "at": {
+    "r_i": 0.05,
+    "r_p": 0.2,
+    "r_o": 0.2,
+    "sigma_Y": 300000000.0
+   },
+   "form": "sigma_Y*log(r_o/r_i)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "very thick wall, shallow plastic zone (r_o >> r_p)",
+   "at": {
+    "r_i": 0.05,
+    "r_p": 0.1,
+    "r_o": 0.4,
+    "sigma_Y": 300000000.0
+   },
+   "form": "sigma_Y*(log(r_p/r_i) + 1/2)",
+   "tolerance": 0.04
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "r_i": 0.1,
+    "r_p": 0.1,
+    "r_o": 0.2,
+    "sigma_Y": 200000000.0
+   },
+   "value": 75000000.0,
+   "tolerance": 1e-06,
+   "source": "Tresca first-yield pressure p = k(1 - a^2/b^2), k = sigma_Y/2, for b/a = 2: p/sigma_Y = 3/8 (Hill, The Mathematical Theory of Plasticity, 1950, Ch. V; equation number to trace)"
+  },
+  {
+   "at": {
+    "r_i": 0.1,
+    "r_p": 0.2,
+    "r_o": 0.2,
+    "sigma_Y": 200000000.0
+   },
+   "value": 138629436.1,
+   "tolerance": 1e-06,
+   "source": "Tresca fully plastic (collapse) pressure p = 2k ln(b/a), for b/a = 2: p/sigma_Y = ln 2 = 0.693147 (Hill 1950, Ch. V; Chakrabarty, Theory of Plasticity; equation numbers to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Tresca first-yield pressure (Lame stresses at the bore)",
+   "expression": "sigma_Y*(r_o**2 - r_i**2)/(2*r_o**2)",
+   "source": "Hill 1950, Ch. V; standard pressure-vessel texts"
+  },
+  {
+   "name": "Tresca collapse (full-overstrain) pressure",
+   "expression": "sigma_Y*log(r_o/r_i)",
+   "source": "Hill 1950, Ch. V"
+  },
+  {
+   "name": "von Mises collapse pressure, plane strain, incompressible",
+   "expression": "2/sqrt(3)*sigma_Y*log(r_o/r_i)",
+   "source": "Hill 1950, Ch. V"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "elastic solution",
+   "what": "Lame stresses in a thick cylinder under internal pressure, used for the elastic outer region r_p < r < r_o",
+   "source": "Lame, Lecons sur la theorie mathematique de l'elasticite des corps solides, 1852"
+  },
+  {
+   "stage": "elastic-plastic solution",
+   "what": "combined plastic and elastic deformation of a thick tube under internal pressure; Tresca plastic zone sigma_theta - sigma_r = 2k matched to the Lame outer zone at r_p",
+   "source": "R. Hill, E. H. Lee, S. J. Tupper, Proc. R. Soc. Lond. A 191, 278 (1947)"
+  },
+  {
+   "stage": "textbook closed form",
+   "what": "p = k[1 - r_p^2/r_o^2 + 2 ln(r_p/r_i)] with first-yield and collapse limits; Tresca with axial stress intermediate (closed ends or plane strain)",
+   "source": "R. Hill, The Mathematical Theory of Plasticity, Oxford 1950, Ch. V"
+  }
+ ],
+ "links": [
+  {
+   "to": "lame-thick-walled-cylinder",
+   "type": "built on",
+   "note": "the elastic outer zone r_p < r < r_o carries the Lame stresses; r_p = r_i gives first yield of the Lame solution"
+  },
+  {
+   "to": "lame-thick-walled-sphere",
+   "type": "same structure",
+   "note": "the spherical shell has the analogous elastic-plastic solution with 2 ln -> 2 ln and r^2 -> r^3 terms"
+  },
+  {
+   "to": "shrink-fit-interference-pressure",
+   "type": "same structure",
+   "note": "another way to prestress a thick cylinder; both use Lame stresses"
+  },
+  {
+   "to": "rotating-disk-stress",
+   "type": "same structure",
+   "note": "axisymmetric radial equilibrium d(r*sigma_r)/dr = sigma_theta"
+  }
+ ],
+ "sources": [
+  "R. Hill, E. H. Lee, S. J. Tupper, Proc. R. Soc. Lond. A 191, 278 (1947)",
+  "R. Hill, The Mathematical Theory of Plasticity, Oxford University Press (1950), Ch. V",
+  "J. Chakrabarty, Theory of Plasticity, 3rd ed., Elsevier (2006): section on the thick-walled tube (to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "autofrettage-elastic-plastic-cylinder",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: first yield at the bore (plastic zone of zero depth, r_p = r_i)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: fully plastic wall (r_p = r_o), collapse pressure",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: very thick wall, shallow plastic zone (r_o >> r_p)",
+     "passed": true,
+     "note": "form vs exact 2.69e-02 (allowed 0.04)"
+    },
+    {
+     "check": "published value (Tresca first-yield pressure p = k(1 - a^2/b^2), k = sigma_Y/2, for b/a = 2: p/sigma_Y = 3/8 (Hill, The Mathematical Theory of Plasticity, 1950, Ch. V; equation number to trace))",
+     "passed": true,
+     "note": "exact 75000000.0 vs published 75000000.0 (0.0e+00, allowed 1e-06)"
+    },
+    {
+     "check": "published value (Tresca fully plastic (collapse) pressure p = 2k ln(b/a), for b/a = 2: p/sigma_Y = ln 2 = 0.693147 (Hill 1950, Ch. V; Chakrabarty, Theory of Plasticity; equation numbers to trace))",
+     "passed": true,
+     "note": "exact 138629436.1 vs published 138629436.1 (8.6e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In the link note for lame-thick-walled-sphere, '2 ln -> 2 ln and r^2 -> r^3 terms' is slightly inaccurate: in terms of sigma_Y the cylinder has ln(r_p/r_i) + (1/2)(1 - r_p^2/r_o^2) while the sphere has 2*ln(r_p/r_i) + (2/3)(1 - r_p^3/r_o^3).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The computes/plain fields do not state the end-condition assumption (closed ends or plane strain so that sigma_z is the intermediate principal stress), although lineage mentions it.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several source fields still contain '(equation number to trace)' / '(to trace)' placeholders.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "R. Hill, The Mathematical Theory of Plasticity, Oxford University Press (1950), Ch. V, Section 2; R. Hill, E. H. Lee, and S. J. Tupper, Proc. R. Soc. Lond. A 191, 278-303 (1947)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The link note for lame-thick-walled-sphere is garbled: it says '2 ln -> 2 ln and r^2 -> r^3'. The standard Tresca/Mises spherical-shell result is p = 2 sigma_Y ln(r_p/r_i) + (2 sigma_Y/3)(1 - r_p^3/r_o^3). The cylinder's coefficient on the log term, sigma_Y, becomes 2 sigma_Y, and the elastic term changes from (1/2)(1 - r_p^2/r_o^2) to (2/3)(1 - r_p^3/r_o^3).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'very thick wall' limit is not a separate asymptotic law. It is the exact formula with r_p^2/r_o^2 dropped. At the stated point that term is only 1/16, so the 0.04 tolerance hides a 2.6% difference. A point with r_o/r_p >= 10 and a tighter tolerance would test the limit more cleanly.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The scope note should say that the closed form assumes the axial stress is the intermediate principal stress. That holds for open ends, closed ends and plane strain under Tresca in the usual range. It should also say the result gives pressure only and does not cover residual-stress or reverse-yielding (Bauschinger) effects. These are useful caveats for autofrettage use. Also, the 'equation number to trace' placeholders in the known-value sources should be resolved.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Tresca, elastic-perfectly plastic thick tube. In the plastic zone r_i<r<r_p, sigma_theta - sigma_r = sigma_Y, so sigma_r = -p + sigma_Y ln(r/r_i). The elastic Lame zone r_p<r<r_o is just at yield at r_p, so its interface pressure is q = sigma_Y (r_o^2 - r_p^2)/(2 r_o^2). Continuity of sigma_r at r_p gives p = sigma_Y[ln(r_p/r_i) + (1 - r_p^2/r_o^2)/2] = k[2 ln(r_p/r_i) + 1 - r_p^2/r_o^2], with k = sigma_Y/2. It reduces to first yield k(1 - r_i^2/r_o^2) at r_p = r_i and to collapse 2k ln(r_o/r_i) at r_p = r_o. Known values check out: p/sigma_Y = 3/8 for b/a = 2 at first yield, and ln 2 at collapse. Sources: R. Hill, E. H. Lee and S. J. Tupper, Proc. R. Soc. Lond. A 191, 278-303 (1947); R. Hill, The Mathematical Theory of Plasticity (Oxford, 1950), Ch. V; J. Chakrabarty, Theory of Plasticity, 3rd ed. (Elsevier, 2006).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

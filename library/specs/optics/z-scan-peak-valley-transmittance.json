@@ -1,0 +1,228 @@
+{
+ "id": "z-scan-peak-valley-transmittance",
+ "title": "Z-scan closed-aperture transmittance",
+ "computes": "the normalized on-axis far-field transmittance of a closed-aperture (S -> 0) Z-scan against the sample position x = z/z0, for a thin purely refractive Kerr sample with on-axis peak nonlinear phase DPhi0 at focus, from the exact on-axis Fraunhofer integral of the phase-modulated Gaussian beam (equivalent to the Gaussian-decomposition sum)",
+ "fields": [
+  "optics"
+ ],
+ "plain": "A thin sample moved through the focus of a laser beam acts as a weak lens, because its refractive index depends on intensity. That lens changes how much light gets through a pinhole in the far field. The curve dips on one side of the focus and peaks on the other, and the size of the dip and peak measures the nonlinear index.",
+ "target": {
+  "name": "T",
+  "unit": "1",
+  "meaning": "normalized on-axis (closed-aperture, S -> 0) far-field transmittance, T = |E_a(DPhi0)|^2/|E_a(0)|^2"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "1",
+   "meaning": "sample position relative to the beam focus in Rayleigh ranges, x = z/z0 (negative before the focus)",
+   "range": [
+    -6,
+    6
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "DPhi0",
+   "unit": "1",
+   "meaning": "on-axis peak nonlinear phase shift at focus, DPhi0 = k*n2*I0*L_eff (positive for self-focusing)",
+   "range": [
+    -1.5,
+    1.5
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(1 + x**2)/4*((integral(exp(-u/2)*cos(x*u/2 + DPhi0/(1 + x**2)*exp(-u)), u, 0, oo))**2 + (integral(exp(-u/2)*sin(x*u/2 + DPhi0/(1 + x**2)*exp(-u)), u, 0, oo))**2)"
+ },
+ "limits": [
+  {
+   "name": "small nonlinear phase (third-order Sheik-Bahae form)",
+   "at": {
+    "x": -0.858,
+    "DPhi0": 1e-05
+   },
+   "form": "1 + 4*DPhi0*x/((x**2 + 9)*(x**2 + 1))",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "far from focus (effective phase DPhi0/(1+x^2) small)",
+   "at": {
+    "x": 20,
+    "DPhi0": 1
+   },
+   "form": "1 + 4*DPhi0*x/((x**2 + 9)*(x**2 + 1))",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 0.858,
+    "DPhi0": 0.001
+   },
+   "value": 1.000203,
+   "tolerance": 2e-06,
+   "source": "Sheik-Bahae, Said, Wei, Hagan and Van Stryland, IEEE J. Quantum Electron. 26, 760 (1990): for small phase and S -> 0, peak and valley lie symmetrically about the focus, Delta z_pv ~ 1.7 z0 (x = +/-0.858), with Delta T_pv ~ 0.406|DPhi0|, so the peak is at T ~ 1 + 0.203*DPhi0"
+  },
+  {
+   "at": {
+    "x": -0.858,
+    "DPhi0": 0.001
+   },
+   "value": 0.999797,
+   "tolerance": 2e-06,
+   "source": "Sheik-Bahae et al., IEEE J. Quantum Electron. 26, 760 (1990): prefocal valley for positive (self-focusing) nonlinearity, T ~ 1 - 0.203*DPhi0, half of Delta T_pv ~ 0.406|DPhi0|"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "third-order (small-phase) closed-aperture Z-scan curve",
+   "expression": "1 + 4*DPhi0*x/((x**2 + 9)*(x**2 + 1))",
+   "source": "Sheik-Bahae et al., IEEE J. Quantum Electron. 26, 760 (1990)"
+  },
+  {
+   "name": "peak-to-valley transmittance difference, closed aperture (S = 0 case of 0.406*(1-S)**0.25*|DPhi0|; quoted accuracy about 3% for |DPhi0| <= pi)",
+   "expression": "0.406*abs(DPhi0)",
+   "source": "Sheik-Bahae et al., IEEE J. Quantum Electron. 26, 760 (1990)"
+  },
+  {
+   "name": "peak-valley separation in Rayleigh ranges",
+   "expression": "1.7",
+   "source": "Sheik-Bahae et al., IEEE J. Quantum Electron. 26, 760 (1990)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Thin sample, external self-action neglected. The exit field is the input Gaussian times exp(i*DPhi0/(1+x^2)*exp(-2r^2/w^2)). Expanding the exponential gives a sum of Gaussian beams (the Gaussian decomposition of Weaire et al.), each propagated to the far field. On axis in the Fraunhofer limit (d >> z0), the sum equals the integral used here, with u = 2r^2/w^2 and a Gaussian phase of -(1 - i x)u/2, normalized to the linear case.",
+   "source": "Weaire, Wherrett, Miller and Smith, Opt. Lett. 4, 331 (1979); Sheik-Bahae et al., IEEE J. Quantum Electron. 26, 760 (1990)"
+  },
+  {
+   "stage": "approximation",
+   "what": "first order in DPhi0 gives T = 1 + 4*DPhi0*x/((x^2+9)(x^2+1)), with extrema at x = +/-0.858 and Delta T_pv = 0.406|DPhi0|; the (1-S)^0.25 factor for a finite aperture is an empirical fit to numerical results",
+   "source": "Sheik-Bahae et al., IEEE J. Quantum Electron. 26, 760 (1990)"
+  },
+  {
+   "stage": "sign convention",
+   "what": "the phases follow exp(i(omega t - k z)) throughout, so a self-focusing sample (DPhi0 > 0) gives a valley before the focus (x < 0) and a peak after it, as observed",
+   "source": "to trace (sign conventions differ between papers)"
+  }
+ ],
+ "links": [
+  {
+   "to": "townes-critical-self-focusing-power",
+   "type": "same physics",
+   "note": "both come from the intensity-dependent index n = n0 + n2*I; Z-scan measures the n2 that sets the critical power"
+  },
+  {
+   "to": "self-phase-modulation-broadening",
+   "type": "same structure",
+   "note": "the same Kerr nonlinear phase k*n2*I*L, acting in time there and across the beam profile here"
+  },
+  {
+   "to": "gaussian-fiber-coupling-efficiency",
+   "type": "same structure",
+   "note": "both are overlap or Fraunhofer integrals of a Gaussian field with a phase profile"
+  }
+ ],
+ "sources": [
+  "M. Sheik-Bahae, A. A. Said, T.-H. Wei, D. J. Hagan and E. W. Van Stryland, IEEE J. Quantum Electron. 26, 760 (1990)",
+  "D. Weaire, B. S. Wherrett, D. A. B. Miller and S. D. Smith, Opt. Lett. 4, 331 (1979)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "z-scan-peak-valley-transmittance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: small nonlinear phase (third-order Sheik-Bahae form)",
+     "passed": true,
+     "note": "form vs exact 1.48e-12 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: far from focus (effective phase DPhi0/(1+x^2) small)",
+     "passed": true,
+     "note": "form vs exact 3.12e-06 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Sheik-Bahae, Said, Wei, Hagan and Van Stryland, IEEE J. Quantum Electron. 26, 760 (1990): for small phase and S -> 0, peak and valley lie symmetrically about the focus, Delta z_pv ~ 1.7 z0 (x = +/-0.858), with Delta T_pv ~ 0.406|DPhi0|, so the peak is at T ~ 1 + 0.203*DPhi0)",
+     "passed": true,
+     "note": "exact 1.000203019 vs published 1.000203 (1.9e-08, allowed 2e-06)"
+    },
+    {
+     "check": "published value (Sheik-Bahae et al., IEEE J. Quantum Electron. 26, 760 (1990): prefocal valley for positive (self-focusing) nonlinearity, T ~ 1 - 0.203*DPhi0, half of Delta T_pv ~ 0.406|DPhi0|)",
+     "passed": true,
+     "note": "exact 0.9997969513 vs published 0.999797 (4.9e-08, allowed 2e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "M. Sheik-Bahae, A. A. Said, T.-H. Wei, D. J. Hagan, and E. W. Van Stryland, 'Sensitive measurement of optical nonlinearities using a single beam,' IEEE J. Quantum Electron. 26(4), 760–769 (1990); D. Weaire, B. S. Wherrett, D. A. B. Miller, and S. D. Smith, Opt. Lett. 4(10), 331–333 (1979)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Lineage wording does not match the stated sign convention. The derivation says the exit field is the input Gaussian times exp(+i*DPhi0/(1+x^2)*exp(-2r^2/w^2)). Under the stated exp(i(omega t - k z)) convention, extra optical path gives exp(-i*DPhi0...), and wavefront curvature gives exp(-i*x*u/2). The integrand used, cos/sin(x*u/2 + DPhi0/(1+x^2)*e^{-u}), is the complex conjugate of the field exp(-i(x*u/2 + DPhi0/(1+x^2)*e^{-u})). Its modulus is the same, so the exact expression is correct: to first order it gives T = 1 + 4*DPhi0*x/((x^2+9)(x^2+1)), a prefocal valley for DPhi0 > 0. The text should say exp(-i*DPhi0...) or drop the claim about the convention. The 'to trace' source on the sign-convention stage could also be resolved: the observed prefocal valley for self-focusing is in Sheik-Bahae et al. 1990, Fig. 1.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'far from focus' limit uses the same first-order Sheik-Bahae form as the small-phase limit. It only checks that the effective phase DPhi0/(1+x^2) controls the expansion; it does not test a separate law. It is acceptable as a regime check but adds little.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both published values are derived by halving the paper's Delta T_pv = 0.406|DPhi0| at x = +/-0.858. The paper does not tabulate them directly. They are consistent with the paper (the maximum of 4x/((x^2+9)(x^2+1)) is 0.2031 at x = 0.858), and 0.406 is given to three figures, so the uncertainty is about 5e-7 at DPhi0 = 1e-3, inside the tolerance.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The exact form assumes an on-axis Fraunhofer detector (aperture distance d >> z0) and a thin sample (L << z0, L << z0/DPhi0). The spec mentions both, but 'thin' could be stated explicitly in 'computes'. The empirical (1-S)^0.25 factor and the roughly 3% accuracy for |DPhi0| <= pi match the 1990 paper (sometimes quoted as +/-2%).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "M. Sheik-Bahae, A. A. Said, T.-H. Wei, D. J. Hagan, E. W. Van Stryland, 'Sensitive measurement of optical nonlinearities using a single beam', IEEE J. Quantum Electron. 26, 760-769 (1990), Eqs. 7-12 and 22-24 (Gaussian decomposition, T(x) = 1 + 4*DPhi0*x/((x^2+9)(x^2+1)), Delta T_pv = 0.406(1-S)^0.25|DPhi0|, Delta z_pv = 1.7 z0); D. Weaire, B. S. Wherrett, D. A. B. Miller, S. D. Smith, Opt. Lett. 4, 331 (1979). I derived the exact on-axis integral independently: u = 2r^2/w^2, curvature phase k*w^2/(4R) = x/2, linear normalization |2/(1+ix)|^2 = 4/(1+x^2). It matches the spec's expression.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

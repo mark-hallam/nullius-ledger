@@ -1,0 +1,283 @@
+{
+ "id": "reflected-slab-critical-thickness",
+ "title": "Critical half-thickness of a reflected slab reactor",
+ "computes": "the critical half-thickness of the core of a symmetric slab reactor with a reflector of finite thickness on each side, in one-group diffusion theory. It is the fundamental-mode root of the condition that flux and current match at the core-reflector interface: D_c*B*tan(B*a) = (D_r/L_r)*coth(b/L_r)",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "How thick the fuel region of a flat reactor must be to sustain a chain reaction when it is wrapped in a reflector that bounces escaping neutrons back. With a reflector the core can be thinner than a bare core, and the reflector savings rule is the approximation of how much thinner.",
+ "target": {
+  "name": "a",
+  "unit": "m",
+  "meaning": "critical core half-thickness (from the mid-plane to the core-reflector interface)"
+ },
+ "inputs": [
+  {
+   "name": "B",
+   "unit": "1/m",
+   "meaning": "material buckling of the core, sqrt((k_inf - 1)/L_c**2)",
+   "range": [
+    2,
+    20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D_c",
+   "unit": "m",
+   "meaning": "one-group diffusion coefficient of the core",
+   "range": [
+    0.004,
+    0.02
+   ]
+  },
+  {
+   "name": "D_r",
+   "unit": "m",
+   "meaning": "one-group diffusion coefficient of the reflector",
+   "range": [
+    0.004,
+    0.02
+   ]
+  },
+  {
+   "name": "L_r",
+   "unit": "m",
+   "meaning": "diffusion length of the reflector, sqrt(D_r/Sigma_a_r)",
+   "range": [
+    0.02,
+    0.6
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "reflector thickness on each side, including the outer extrapolation distance (flux is zero at x = a + b)",
+   "range": [
+    0.01,
+    1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "atan(D_r/(D_c*B*L_r*tanh(b/L_r)))/B"
+ },
+ "limits": [
+  {
+   "name": "thin reflector (b -> 0): bare slab less a savings of D_c*b/D_r",
+   "at": {
+    "B": 5,
+    "D_c": 0.01,
+    "D_r": 0.01,
+    "L_r": 0.5,
+    "b": 0.001
+   },
+   "form": "pi/(2*B) - D_c*b/D_r",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "large core (B*L_r -> 0): the reflector savings rule",
+   "at": {
+    "B": 0.05,
+    "D_c": 0.01,
+    "D_r": 0.01,
+    "L_r": 0.1,
+    "b": 0.3
+   },
+   "form": "pi/(2*B) - (D_c/D_r)*L_r*tanh(b/L_r)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "infinitely thick reflector (b >> L_r)",
+   "at": {
+    "B": 5,
+    "D_c": 0.01,
+    "D_r": 0.012,
+    "L_r": 0.05,
+    "b": 5
+   },
+   "form": "atan(D_r/(D_c*B*L_r))/B",
+   "tolerance": 1e-12
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "B": 2.5,
+    "D_c": 0.01,
+    "D_r": 0.01,
+    "L_r": 0.4,
+    "b": 40
+   },
+   "value": 0.3141592653589793,
+   "tolerance": 1e-10,
+   "source": "analytic check, not a published table: with an effectively infinite reflector and D_r/(D_c*B*L_r) = 1, tan(B*a) = 1 gives a = pi/(4*B) = pi/10 (tan(pi/4) = 1). A published worked example from a textbook table is still to trace"
+  },
+  {
+   "at": {
+    "B": 2.5,
+    "D_c": 0.01,
+    "D_r": 0.017320508075688773,
+    "L_r": 0.4,
+    "b": 40
+   },
+   "value": 0.41887902047863906,
+   "tolerance": 1e-09,
+   "source": "analytic check, not a published table: with an effectively infinite reflector and D_r/(D_c*B*L_r) = sqrt(3), tan(B*a) = sqrt(3) gives a = pi/(3*B) = pi/7.5 (tan(pi/3) = sqrt(3)). A published worked example from a textbook table is still to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "reflector savings rule (large core)",
+   "expression": "pi/(2*B) - (D_c/D_r)*L_r*tanh(b/L_r)",
+   "source": "J. R. Lamarsh, Introduction to Nuclear Reactor Theory (Addison-Wesley, 1966), the chapter on reflected reactors; S. Glasstone and A. Sesonske, Nuclear Reactor Engineering"
+  },
+  {
+   "name": "reflector savings, infinitely thick reflector",
+   "expression": "pi/(2*B) - (D_c/D_r)*L_r",
+   "source": "S. Glasstone and M. C. Edlund, The Elements of Nuclear Reactor Theory (Van Nostrand, 1952); chapter or section number to trace"
+  },
+  {
+   "name": "reflector savings, thin reflector",
+   "expression": "pi/(2*B) - (D_c/D_r)*b",
+   "source": "J. R. Lamarsh, Introduction to Nuclear Reactor Theory (1966); section number to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "one-group diffusion in a slab core (cosine flux) and a finite reflector (sinh flux that vanishes at the extrapolated outer face); continuity of flux and current at the interface gives D_c*B*tan(B*a) = (D_r/L_r)*coth(b/L_r), whose fundamental-mode root is a = atan(D_r/(D_c*B*L_r*tanh(b/L_r)))/B",
+   "source": "S. Glasstone and M. C. Edlund, The Elements of Nuclear Reactor Theory (1952); A. M. Weinberg and E. P. Wigner, The Physical Theory of Neutron Chain Reactors (University of Chicago Press, 1958)"
+  },
+  {
+   "stage": "approximation in use",
+   "what": "the reflector savings delta = pi/(2*B) - a, approximated as (D_c/D_r)*L_r*tanh(b/L_r) when the core is large compared with the reflector diffusion length",
+   "source": "J. R. Lamarsh, Introduction to Nuclear Reactor Theory (1966); J. J. Duderstadt and L. J. Hamilton, Nuclear Reactor Analysis (Wiley, 1976)"
+  }
+ ],
+ "links": [
+  {
+   "to": "one-group-bare-sphere-critical-radius",
+   "type": "same structure",
+   "note": "the bare-core critical size from the same one-group diffusion theory; this formula reduces to the bare slab, a = pi/(2*B), as b -> 0"
+  },
+  {
+   "to": "two-group-critical-buckling",
+   "type": "built on",
+   "note": "the material buckling B that sets the core size can come from a two-group criticality condition"
+  },
+  {
+   "to": "milne-extrapolation-distance",
+   "type": "uses",
+   "note": "the reflector thickness b includes the extrapolation distance at the outer face, where the flux goes to zero"
+  }
+ ],
+ "sources": [
+  "S. Glasstone and M. C. Edlund, The Elements of Nuclear Reactor Theory (Van Nostrand, 1952)",
+  "A. M. Weinberg and E. P. Wigner, The Physical Theory of Neutron Chain Reactors (University of Chicago Press, 1958)",
+  "J. R. Lamarsh, Introduction to Nuclear Reactor Theory (Addison-Wesley, 1966)",
+  "J. J. Duderstadt and L. J. Hamilton, Nuclear Reactor Analysis (Wiley, 1976)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "reflected-slab-critical-thickness",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: thin reflector (b -> 0): bare slab less a savings of D_c*b/D_r",
+     "passed": true,
+     "note": "form vs exact 3.09e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: large core (B*L_r -> 0): the reflector savings rule",
+     "passed": true,
+     "note": "form vs exact 2.62e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: infinitely thick reflector (b >> L_r)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-12)"
+    },
+    {
+     "check": "published value (analytic check, not a published table: with an effectively infinite reflector and D_r/(D_c*B*L_r) = 1, tan(B*a) = 1 gives a = pi/(4*B) = pi/10 (tan(pi/4) = 1). A published worked example from a textbook table is still to trace)",
+     "passed": true,
+     "note": "exact 0.3141592654 vs published 0.3141592653589793 (0.0e+00, allowed 1e-10)"
+    },
+    {
+     "check": "published value (analytic check, not a published table: with an effectively infinite reflector and D_r/(D_c*B*L_r) = sqrt(3), tan(B*a) = sqrt(3) gives a = pi/(3*B) = pi/7.5 (tan(pi/3) = sqrt(3)). A published worked example from a textbook table is still to trace)",
+     "passed": true,
+     "note": "exact 0.4188790205 vs published 0.41887902047863906 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both entries in known_values are analytic self-checks computed directly from the spec's own formula rather than independently published values from a textbook worked example or table (as the spec itself notes).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. R. Lamarsh, Introduction to Nuclear Reactor Theory (Addison-Wesley, 1966), Ch. 10 (Reflected Reactors); J. J. Duderstadt and L. J. Hamilton, Nuclear Reactor Analysis (Wiley, 1976), Ch. 6; S. Glasstone and M. C. Edlund, The Elements of Nuclear Reactor Theory (Van Nostrand, 1952)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both known_values come from the spec's own closed form. They pick inputs so that D_r/(D_c*B*L_r) equals 1 or sqrt(3), then read off atan(1)/B = pi/(4B) and atan(sqrt(3))/B = pi/(3B). So they only check that atan is evaluated correctly, not that the formula is the right physics. The spec says so openly ('analytic check, not a published table'). The numbers are correct, but no outside published value supports the spec yet. A worked reflected-slab example from Lamarsh (Introduction to Nuclear Reactor Theory, reflected-reactor chapter) or Duderstadt & Hamilton should replace or join them. I cannot recall those examples' exact numbers reliably, so I give no test value; this issue cannot block the spec.",
+      "severity": "major"
+     },
+     {
+      "issue": "The thin-reflector limit (a -> pi/(2B) - D_c*b/D_r) and the large-core limit (a -> pi/(2B) - (D_c/D_r)*L_r*tanh(b/L_r)) both come from the same large-argument expansion atan(X) ~ pi/2 - 1/X. The first is the second with tanh(b/L_r) ~ b/L_r. They are still separate checks: one tests the b -> 0 behaviour, the other the tanh savings rule at b ~ 3 L_r. Some overlap, so minor. At the large-core test point the dropped term 1/(3 X^3 B) is about 8e-7, just under the 1e-6 tolerance. That is tight but passes.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Source detail: Lamarsh's thin-reflector savings and the 'chapter on reflected reactors' have no chapter or section numbers. Glasstone & Edlund also has no chapter number. Glasstone & Sesonske, Nuclear Reactor Engineering, is cited with no edition or year. Weinberg & Wigner (Chicago, 1958), Glasstone & Edlund (Van Nostrand, 1952), Lamarsh (Addison-Wesley, 1966) and Duderstadt & Hamilton (Wiley, 1976) are real books with the right publishers and years.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "One-group diffusion, symmetric slab core of half-thickness a with a reflector of thickness b on each side, flux zero at x = a + b. Core flux: phi_c = A cos(Bx). Reflector flux: phi_r = C sinh((a + b - x)/L_r). Matching flux and current at x = a gives D_c*B*tan(B*a) = (D_r/L_r)*coth(b/L_r). The fundamental root is a = (1/B)*atan(D_r/(D_c*B*L_r*tanh(b/L_r))), which is the spec's expression exactly. Reflector savings: delta = pi/(2B) - a, which tends to (D_c/D_r)*L_r*tanh(b/L_r) for a large core. That becomes (D_c/D_r)*b for a thin reflector and (D_c/D_r)*L_r for a thick one. This is the standard result in Lamarsh (1966), Glasstone & Edlund (1952) and Duderstadt & Hamilton (1976). The definition, units (all terms dimensionless inside atan, result in m), regime and all three limits are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

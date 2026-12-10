@@ -1,0 +1,258 @@
+{
+ "id": "two-mirror-resonator-mode-waist",
+ "title": "Gaussian mode waist of a stable two-mirror resonator",
+ "computes": "the 1/e^2 intensity radius w0 at the waist of the fundamental (TEM00) Gaussian mode of a stable two-mirror optical cavity, from the mirror spacing, both mirror radii of curvature and the wavelength, through the g-parameters g1 = 1 - L/R1 and g2 = 1 - L/R2",
+ "fields": [
+  "optics"
+ ],
+ "plain": "How narrow a laser beam becomes at its tightest point inside a cavity made of two curved mirrors, given how far apart the mirrors are and how strongly each one curves.",
+ "target": {
+  "name": "w0",
+  "unit": "m",
+  "meaning": "waist radius of the TEM00 mode (1/e^2 intensity radius)"
+ },
+ "inputs": [
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "mirror separation (cavity length)",
+   "range": [
+    0.01,
+    0.5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R1",
+   "unit": "m",
+   "meaning": "radius of curvature of mirror 1 (concave towards the cavity, positive)",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R2",
+   "unit": "m",
+   "meaning": "radius of curvature of mirror 2 (concave towards the cavity, positive)",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "lam",
+   "unit": "m",
+   "meaning": "wavelength in the medium filling the cavity",
+   "range": [
+    4e-07,
+    2e-06
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(L*lam/pi*sqrt((1-L/R1)*(1-L/R2)*(1-(1-L/R1)*(1-L/R2)))/((1-L/R1)+(1-L/R2)-2*(1-L/R1)*(1-L/R2)))"
+ },
+ "limits": [
+  {
+   "name": "long-radius (near-planar) mirrors, L << R1, R2",
+   "at": {
+    "L": 0.01,
+    "R1": 50,
+    "R2": 100,
+    "lam": 1e-06
+   },
+   "form": "sqrt(lam/pi*sqrt(L*R1*R2/(R1+R2)))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "L": 0.5,
+    "R1": 1,
+    "R2": 1,
+    "lam": 1e-06
+   },
+   "value": 0.0003712576,
+   "tolerance": 1e-05,
+   "source": "Symmetric-resonator waist w0^2 = (lambda/(2*pi))*sqrt(L*(2*R - L)) as published by Kogelnik and Li, Appl. Opt. 5, 1550 (1966); the number is that published formula evaluated at L = 0.5 m, R = 1 m, lambda = 1 um. It is not a value read from a printed table, so a tabulated numeric value is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Waist size from g-parameters (Kogelnik and Li 1966)",
+   "expression": "w0**2 == L*lam/pi*sqrt(g1*g2*(1 - g1*g2)/(g1 + g2 - 2*g1*g2)**2)",
+   "source": "H. Kogelnik and T. Li, Appl. Opt. 5, 1550 (1966); A. E. Siegman, Lasers (University Science Books, 1986), ch. 19"
+  },
+  {
+   "name": "Waist position measured from mirror 1",
+   "expression": "z1 == L*g2*(1 - g1)/(g1 + g2 - 2*g1*g2)",
+   "source": "H. Kogelnik and T. Li, Appl. Opt. 5, 1550 (1966)"
+  },
+  {
+   "name": "Spot sizes on the mirrors",
+   "expression": "w1**2 == L*lam/pi*sqrt(g2/(g1*(1 - g1*g2)))",
+   "source": "H. Kogelnik and T. Li, Appl. Opt. 5, 1550 (1966)"
+  },
+  {
+   "name": "Transverse-mode (Gouy-phase) spacing as a fraction of the free spectral range c/(2L)",
+   "expression": "dnu_T/FSR == acos(sqrt(g1*g2))/pi",
+   "source": "A. E. Siegman, Lasers (1986), ch. 19 (the sign of the root follows the signs of g1 and g2; here both are positive)"
+  },
+  {
+   "name": "Stability condition",
+   "expression": "0 < g1*g2 < 1",
+   "source": "H. Kogelnik and T. Li, Appl. Opt. 5, 1550 (1966)"
+  },
+  {
+   "name": "Symmetric cavity, R1 = R2 = R",
+   "expression": "w0**2 == lam/(2*pi)*sqrt(L*(2*R - L))",
+   "source": "H. Kogelnik and T. Li, Appl. Opt. 5, 1550 (1966)"
+  },
+  {
+   "name": "Confocal cavity, R1 = R2 = L (g1 = g2 = 0)",
+   "expression": "w0**2 == L*lam/(2*pi)",
+   "source": "G. D. Boyd and J. P. Gordon, Bell Syst. Tech. J. 40, 489 (1961)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "numerical discovery of resonator modes",
+   "what": "Fox and Li found the self-reproducing field patterns of open mirror resonators by iterating the diffraction integral",
+   "source": "A. G. Fox and T. Li, Bell Syst. Tech. J. 40, 453 (1961)"
+  },
+  {
+   "stage": "confocal special case",
+   "what": "Boyd and Gordon solved the confocal resonator exactly (prolate spheroidal functions) and found the Gaussian fundamental mode with w0^2 = L*lambda/(2*pi)",
+   "source": "G. D. Boyd and J. P. Gordon, Bell Syst. Tech. J. 40, 489 (1961)"
+  },
+  {
+   "stage": "general stable two-mirror resonator",
+   "what": "Boyd and Kogelnik extended this to unequal mirrors through the g-parameters and the stability diagram",
+   "source": "G. D. Boyd and H. Kogelnik, Bell Syst. Tech. J. 41, 1347 (1962)"
+  },
+  {
+   "stage": "standard review form",
+   "what": "Kogelnik and Li gave the waist size, waist position, mirror spot sizes and resonance frequencies in g-parameter form, as used today",
+   "source": "H. Kogelnik and T. Li, Appl. Opt. 5, 1550 (1966)"
+  }
+ ],
+ "links": [
+  {
+   "to": "fabry-perot-airy-transmission",
+   "type": "same structure",
+   "note": "the same two-mirror cavity; the Gouy-phase spacing moves transverse modes away from the longitudinal Airy peaks"
+  },
+  {
+   "to": "gaussian-fiber-coupling-efficiency",
+   "type": "uses",
+   "note": "the cavity waist w0 is the Gaussian beam that is matched into a fibre"
+  },
+  {
+   "to": "boyd-kleinman-focusing-factor",
+   "type": "same structure",
+   "note": "both describe a focused TEM00 Gaussian beam set by its confocal parameter"
+  },
+  {
+   "to": "thick-lens-focal-length",
+   "type": "same structure",
+   "note": "a cavity unfolds into a periodic lens sequence; the stability condition 0 < g1*g2 < 1 is the ray-matrix condition |(A+D)/2| < 1"
+  }
+ ],
+ "sources": [
+  "H. Kogelnik and T. Li, \"Laser Beams and Resonators\", Appl. Opt. 5, 1550-1567 (1966)",
+  "G. D. Boyd and J. P. Gordon, Bell Syst. Tech. J. 40, 489-508 (1961)",
+  "G. D. Boyd and H. Kogelnik, Bell Syst. Tech. J. 41, 1347-1369 (1962)",
+  "A. G. Fox and T. Li, Bell Syst. Tech. J. 40, 453-488 (1961)",
+  "A. E. Siegman, Lasers (University Science Books, 1986), chapters 19-21"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "two-mirror-resonator-mode-waist",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 2.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: long-radius (near-planar) mirrors, L << R1, R2",
+     "passed": true,
+     "note": "form vs exact 2.50e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Symmetric-resonator waist w0^2 = (lambda/(2*pi))*sqrt(L*(2*R - L)) as published by Kogelnik and Li, Appl. Opt. 5, 1550 (1966); the number is that published formula evaluated at L = 0.5 m, R = 1 m, lambda = 1 um. It is not a value read from a printed table, so a tabulated numeric value is still to trace.)",
+     "passed": true,
+     "note": "exact 0.0003712576246 vs published 0.0003712576 (6.6e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values (L = 0.5 m, R1 = R2 = 1 m, lam = 1e-6 m -> 0.0003712576 m) is explicitly self-computed from the symmetric-cavity reduction of the spec's own formula rather than taken from an independent published table or worked numerical example.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. Kogelnik and T. Li, \"Laser Beams and Resonators\", Appl. Opt. 5, 1550-1567 (1966); A. E. Siegman, Lasers (University Science Books, 1986), ch. 19."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The published value is not a number read from a table or paper. It is the Kogelnik–Li symmetric-cavity formula w0^2 = (lambda/2pi)*sqrt(L(2R-L)) worked out at L = 0.5 m, R = 1 m, lambda = 1 um, and the source field says so. It is still a fair check, because that special-case formula is written differently from the spec's general g-parameter expression, so it would catch an algebra slip. My own working agrees: lambda/(2pi) = 1.59155e-7, sqrt(0.75) = 0.866025, product 1.37832e-7, square root 3.71258e-4 m. Any outside source would give this same number, so there is no differing value to test against. A worked example from a textbook (for example Siegman ch. 19, or a resonator table in Kogelnik–Li) would make the provenance stronger.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'thick-lens-focal-length' link is called 'same structure', but it really links to the periodic lens-guide (ray-matrix) equivalence of a resonator, not to the thick-lens focal-length formula itself. This is a labelling point only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input ranges (L <= 0.5 m, R >= 1 m) keep both g-parameters at 0.5 or above, so every point is stable and the denominator g1+g2-2*g1*g2 = g1(1-g2)+g2(1-g1) stays positive. That is correct. It also means the spec never tests the near-concentric or negative-g branches. Those branches are covered by the same formula (the w0^2 expression depends only on g1*g2 and g1+g2-2g1g2), so this is a coverage note, not an error.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Kogelnik & Li, 'Laser Beams and Resonators', Appl. Opt. 5, 1550 (1966), Eq. for the waist of a two-mirror resonator: w0^2 = (L*lambda/pi)*sqrt[g1*g2*(1-g1*g2)/(g1+g2-2*g1*g2)^2], with z1 = L*g2*(1-g1)/(g1+g2-2g1g2) and w1^2 = (L*lambda/pi)*sqrt[g2/(g1(1-g1g2))]; the same results appear in Siegman, Lasers (1986), ch. 19. Checks: the spec's expression equals this once the square root of the squared denominator is taken (the denominator is positive). Setting g1 = g2 = 1-L/R gives (lambda/2pi)*sqrt(L(2R-L)), and g = 0 gives the confocal result L*lambda/(2pi) of Boyd & Gordon (1961). With L << R1, R2 we have 1-g1g2 ≈ g1+g2-2g1g2 ≈ L(1/R1+1/R2), which gives w0^2 → (lambda/pi)*sqrt(L*R1*R2/(R1+R2)), matching the stated limit; at L = 0.01 m, R = 50/100 m the corrections are about 1e-4, inside the 1e-3 tolerance. All five citations are real and correctly given (BSTJ 40, 453 and 40, 489 in 1961; BSTJ 41, 1347 in 1962; Appl. Opt. 5, 1550-1567 in 1966).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

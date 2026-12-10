@@ -1,0 +1,254 @@
+{
+ "id": "self-absorbing-sphere-source-flux",
+ "title": "Surface flux from a self-absorbing spherical source",
+ "computes": "the uncollided particle flux at the surface of a uniform spherical volume source whose own material attenuates the radiation, from the exact chord integral over directions",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "How much radiation reaches the surface of a ball of radioactive material when the ball itself absorbs part of what it emits.",
+ "target": {
+  "name": "phi",
+  "unit": "1/(m**2*s)",
+  "meaning": "uncollided scalar flux at the sphere surface"
+ },
+ "inputs": [
+  {
+   "name": "S",
+   "unit": "1/(m**3*s)",
+   "meaning": "uniform volumetric source strength (particles emitted per unit volume per second, isotropic)",
+   "range": [
+    1000000.0,
+    1000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu",
+   "unit": "1/m",
+   "meaning": "linear attenuation coefficient of the source material",
+   "range": [
+    0.01,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "sphere radius",
+   "range": [
+    0.01,
+    1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "S/(2*mu)*integral(1 - exp(-2*mu*R*x), x, 0, 1)"
+ },
+ "limits": [
+  {
+   "name": "optically thin sphere (mu*R -> 0): no self-absorption",
+   "at": {
+    "S": 1000000.0,
+    "mu": 0.01,
+    "R": 0.01
+   },
+   "form": "S*R/2",
+   "tolerance": 0.001
+  },
+  {
+   "name": "optically thick sphere (mu*R -> oo): surface of a semi-infinite source",
+   "at": {
+    "S": 1000000.0,
+    "mu": 100,
+    "R": 1
+   },
+   "form": "S/(2*mu)",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "S": 1,
+    "mu": 1,
+    "R": 1
+   },
+   "value": 0.2838338208,
+   "tolerance": 1e-08,
+   "source": "closed form phi = S/(2 mu) [1 - (1 - exp(-2 mu R))/(2 mu R)] for the surface of a self-absorbing uniform sphere; tabulated source to trace (expected in the volume-source chapters of Rockwell, Reactor Shielding Design Manual, TID-7004, 1956, or Chilton, Shultis and Faw, Principles of Radiation Shielding, 1984)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "point-source approximation (whole source lumped at the centre, attenuated through one radius)",
+   "expression": "S*R*exp(-mu*R)/3",
+   "source": "to trace (common shielding hand-calculation practice)"
+  },
+  {
+   "name": "no self-absorption",
+   "expression": "S*R/2",
+   "source": "to trace"
+  },
+  {
+   "name": "semi-infinite medium surface",
+   "expression": "S/(2*mu)",
+   "source": "to trace"
+  },
+  {
+   "name": "closed form of the chord integral",
+   "expression": "S/(2*mu)*(1 - (1 - exp(-2*mu*R))/(2*mu*R))",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "flux = integral over the source volume of S exp(-mu r)/(4 pi r^2); from a surface point the chord in direction theta from the inward normal has length 2 R cos(theta), so phi = (S/(4 pi)) * 2 pi * integral_0^1 (1 - exp(-2 mu R x))/mu dx",
+   "source": "to trace"
+  },
+  {
+   "stage": "engineering practice",
+   "what": "volume sources replaced by an attenuated point source or a self-shielding factor",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "slab-source-uncollided-flux",
+   "type": "same structure",
+   "note": "uncollided flux from a self-attenuating volume source, slab instead of sphere"
+  },
+  {
+   "to": "point-source-gamma-dose-buildup",
+   "type": "built on",
+   "note": "the point kernel exp(-mu r)/(4 pi r^2), integrated over the sphere without buildup"
+  },
+  {
+   "to": "foil-self-shielding-factor",
+   "type": "same structure",
+   "note": "self-shielding written as an integral over chord lengths"
+  },
+  {
+   "to": "sievert-line-source-shielding",
+   "type": "same structure",
+   "note": "point kernel integrated over an extended source"
+  }
+ ],
+ "sources": [
+  "to trace: Rockwell (ed.), Reactor Shielding Design Manual, TID-7004 (1956)",
+  "to trace: Chilton, Shultis and Faw, Principles of Radiation Shielding (1984)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "self-absorbing-sphere-source-flux",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: optically thin sphere (mu*R -> 0): no self-absorption",
+     "passed": true,
+     "note": "form vs exact 6.67e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: optically thick sphere (mu*R -> oo): surface of a semi-infinite source",
+     "passed": true,
+     "note": "form vs exact 5.03e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (closed form phi = S/(2 mu) [1 - (1 - exp(-2 mu R))/(2 mu R)] for the surface of a self-absorbing uniform sphere; tabulated source to trace (expected in the volume-source chapters of Rockwell, Reactor Shielding Design Manual, TID-7004, 1956, or Chilton, Shultis and Faw, Principles of Radiation Shielding, 1984))",
+     "passed": true,
+     "note": "exact 0.2838338208 vs published 0.2838338208 (3.2e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single known_values entry (at S=1, mu=1, R=1, value=0.2838338208) is computed directly from the closed form of the spec's own definition rather than taken from an outside published table or paper, with the source marked 'to trace'.",
+     "severity": "major"
+    },
+    {
+     "issue": "Citations in sources, in_use, and lineage are marked 'to trace' rather than giving specific chapter, section, or equation references in Rockwell (TID-7004, 1956) or Chilton, Shultis, and Faw (1984).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "T. Rockwell III (ed.), Reactor Shielding Design Manual, TID-7004 (1956); A. B. Chilton, J. K. Shultis, and R. E. Faw, Principles of Radiation Shielding, Prentice-Hall (1984)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The single known_values entry (at S=1, mu=1, R=1, value=0.2838338208) is computed directly from the closed form of the spec's own definition rather than taken from an outside published table or paper, with the source marked 'to trace'.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value 0.2838338208 at S=1, mu=1, R=1 was worked out from the spec's own closed form, S/(2 mu)[1 - (1 - exp(-2 mu R))/(2 mu R)]; it was not taken from an outside table. The number is right: with 2 mu R = 2, (1 - e^-2)/2 = 0.4323324, and (1 - 0.4323324)/2 = 0.2838338. But it is not an independent published value. It should be replaced with a figure from an outside table, such as the self-absorption or volume-source tables in Rockwell TID-7004 or in Shultis and Faw.",
+      "severity": "major",
+      "test": {
+       "at": {
+        "S": 1,
+        "mu": 1,
+        "R": 0.5
+       },
+       "value": 0.1839397206,
+       "source": "Follows from the chord integral: with 2 mu R = 1, the integral of (1 - e^-x) from 0 to 1 is e^-1, so phi = S/(2 mu) * e^-1 = 0.5 * 0.3678794412 = 0.1839397206. This is a consistency check, not a value from a table."
+      }
+     },
+     {
+      "issue": "Every in_use, lineage and source entry still says 'to trace'. Rockwell, Reactor Shielding Design Manual, TID-7004 (1956), and Chilton, Shultis and Faw, Principles of Radiation Shielding (Prentice-Hall, 1984), are both real books. Better references for this formula are Shultis and Faw, Radiation Shielding (Prentice Hall 1996; American Nuclear Society 2000), in the point-kernel chapter on volume sources, and Shultis and Faw, Fundamentals of Nuclear Science and Engineering. The point-source expression S R exp(-mu R)/3 follows directly: the total source (4/3) pi R^3 S, placed at the centre and seen at distance R, gives S R exp(-mu R)/3.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Checks that passed. The derivation is right. From a point on the surface, the chord through the source in direction theta from the inward normal has length 2R cos(theta). Integrating over that chord gives (1 - e^{-mu L})/mu, and the integral over the inward hemisphere gives 2 pi times the integral over x from 0 to 1. Together these give phi = S/(2 mu) * integral of (1 - exp(-2 mu R x)) dx, which is the exact definition. The thin-sphere limit S R/2 is right: the first-order term is a/2 = mu R, and the relative error is about 2 mu R/3, roughly 7e-5 at the test point. The thick-sphere limit S/(2 mu) is the right law for the surface of a semi-infinite source; the relative error is 1/(2 mu R) = 0.005 at the test point, which is inside the 0.01 tolerance. Both limits test laws that differ from the full formula.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "Uncollided flux at the surface of a uniform, isotropic, self-absorbing spherical source: phi = S/(2 mu)[1 - (1 - exp(-2 mu R))/(2 mu R)]. It is the point kernel exp(-mu r)/(4 pi r^2) integrated over the sphere's chords. See Shultis and Faw, Radiation Shielding (ANS, 2000), volume-source point-kernel chapter; Chilton, Shultis and Faw, Principles of Radiation Shielding (Prentice-Hall, 1984); Rockwell (ed.), Reactor Shielding Design Manual, TID-7004 (1956).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

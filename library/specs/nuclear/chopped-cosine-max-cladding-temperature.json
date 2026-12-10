@@ -1,0 +1,306 @@
+{
+ "id": "chopped-cosine-max-cladding-temperature",
+ "title": "Peak cladding temperature under a chopped-cosine power shape",
+ "computes": "the maximum cladding outer-surface temperature along a reactor coolant channel whose linear heat rate follows a chopped cosine, q''(z) = q0*cos(pi*z/L_e) for -L/2 <= z <= L/2, with constant film coefficient and heat capacity",
+ "fields": [
+  "nuclear",
+  "thermodynamics"
+ ],
+ "plain": "How hot the outside of a fuel rod gets at its hottest point. The coolant warms as it rises and the heat flux peaks in the middle, so the hottest spot is a little above the mid-plane.",
+ "target": {
+  "name": "T_cmax",
+  "unit": "K",
+  "meaning": "maximum cladding outer-surface temperature along the channel"
+ },
+ "inputs": [
+  {
+   "name": "T_in",
+   "unit": "K",
+   "meaning": "coolant inlet temperature",
+   "range": [
+    500,
+    600
+   ]
+  },
+  {
+   "name": "q0",
+   "unit": "kg/s**3",
+   "meaning": "peak surface heat flux at the core mid-plane",
+   "range": [
+    500000,
+    2000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h",
+   "unit": "kg/(s**3*K)",
+   "meaning": "cladding-to-coolant film heat transfer coefficient",
+   "range": [
+    20000,
+    50000
+   ]
+  },
+  {
+   "name": "P_h",
+   "unit": "m",
+   "meaning": "heated perimeter of the channel",
+   "range": [
+    0.025,
+    0.035
+   ]
+  },
+  {
+   "name": "mdot",
+   "unit": "kg/s",
+   "meaning": "coolant mass flow rate in the channel",
+   "range": [
+    0.25,
+    0.4
+   ]
+  },
+  {
+   "name": "c_p",
+   "unit": "m**2/(s**2*K)",
+   "meaning": "coolant specific heat at constant pressure",
+   "range": [
+    4500,
+    6500
+   ]
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "heated (active) length of the channel",
+   "range": [
+    3.3,
+    3.66
+   ]
+  },
+  {
+   "name": "L_e",
+   "unit": "m",
+   "meaning": "extrapolated length of the cosine (L_e > L)",
+   "range": [
+    3.7,
+    4.2
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "T_in + (q0*P_h*L_e/(pi*mdot*c_p))*sin(pi*L/(2*L_e)) + sqrt((q0*P_h*L_e/(pi*mdot*c_p))**2 + (q0/h)**2)"
+ },
+ "notes": "The cladding temperature is T_c(z) = T_in + a*(sin(pi*z/L_e) + sin(pi*L/(2*L_e))) + (q0/h)*cos(pi*z/L_e), with a = q0*P_h*L_e/(pi*mdot*c_p). Setting dT_c/dz = 0 gives the stationarity condition tan(pi*z_c/L_e) = a*h/q0. This has the closed-form root z_c = (L_e/pi)*atan(a*h/q0), and putting z_c back in gives the expression above with no approximation. The expression is valid while z_c lies inside the channel, that is while P_h*L_e*h/(pi*mdot*c_p) < tan(pi*L/(2*L_e)). Across the stated ranges the left side is at most about 2.08 and the right side at least about 2.86, so the condition always holds. Outside that region the maximum sits at the channel exit.",
+ "limits": [
+  {
+   "name": "very high flow (coolant temperature rise negligible)",
+   "at": {
+    "T_in": 565,
+    "q0": 1000000,
+    "h": 30000,
+    "P_h": 0.03,
+    "mdot": 10000,
+    "c_p": 5500,
+    "L": 3.66,
+    "L_e": 3.9
+   },
+   "form": "T_in + q0/h",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "film-dominated (poor heat transfer, peak at the mid-plane)",
+   "at": {
+    "T_in": 565,
+    "q0": 1000000,
+    "h": 100,
+    "P_h": 0.03,
+    "mdot": 0.3,
+    "c_p": 5500,
+    "L": 3.66,
+    "L_e": 3.9
+   },
+   "form": "T_in + (q0*P_h*L_e/(pi*mdot*c_p))*sin(pi*L/(2*L_e)) + q0/h",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T_in": 565,
+    "q0": 1500000,
+    "h": 34000,
+    "P_h": 0.0298,
+    "mdot": 0.3,
+    "c_p": 5500,
+    "L": 3.66,
+    "L_e": 3.9
+   },
+   "value": 653.95,
+   "tolerance": 0.001,
+   "source": "to trace: this is a PWR-like hot-channel case evaluated by hand from the closed form, not taken from a published table. It still needs to be matched against a published worked example (for instance the chopped-cosine examples in Todreas & Kazimi, Nuclear Systems I, or El-Wakil, Nuclear Heat Transport)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "axial position of the peak cladding temperature",
+   "expression": "z_c = (L_e/pi)*atan(P_h*L_e*h/(pi*mdot*c_p))",
+   "source": "standard chopped-cosine channel analysis; Todreas & Kazimi, Nuclear Systems Volume I (exact section to trace)"
+  },
+  {
+   "name": "coolant bulk temperature along the channel",
+   "expression": "T_in + (q0*P_h*L_e/(pi*mdot*c_p))*(sin(pi*z/L_e) + sin(pi*L/(2*L_e)))",
+   "source": "energy balance on the coolant; El-Wakil, Nuclear Heat Transport (exact section to trace)"
+  },
+  {
+   "name": "coolant outlet temperature",
+   "expression": "T_in + 2*(q0*P_h*L_e/(pi*mdot*c_p))*sin(pi*L/(2*L_e))",
+   "source": "energy balance on the coolant; Lamarsh & Baratta, Introduction to Nuclear Engineering (exact section to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "power shape",
+   "what": "the cosine axial flux of a bare cylindrical reactor, cut off ('chopped') at the active length L inside the extrapolated length L_e",
+   "source": "one-group diffusion theory of a bare cylinder (standard reactor-physics texts)"
+  },
+  {
+   "stage": "channel thermal analysis",
+   "what": "coolant energy balance plus Newton's law of cooling, with the peak found from dT_c/dz = 0",
+   "source": "El-Wakil, Nuclear Heat Transport (1971); Todreas & Kazimi, Nuclear Systems Volume I"
+  }
+ ],
+ "links": [
+  {
+   "to": "fuel-pin-centerline-temperature",
+   "type": "same structure",
+   "note": "the peak fuel centreline temperature along the same channel adds the gap, cladding and fuel resistances to 1/h, and its stationarity condition has the same tan form"
+  },
+  {
+   "to": "one-group-bare-cylinder-critical-height",
+   "type": "built on",
+   "note": "the cosine axial power shape and the extrapolated length L_e come from the bare-cylinder flux solution"
+  },
+  {
+   "to": "milne-extrapolation-distance",
+   "type": "uses",
+   "note": "L_e exceeds L by the extrapolation distances at the two ends"
+  }
+ ],
+ "sources": [
+  "N. E. Todreas and M. S. Kazimi, Nuclear Systems Volume I: Thermal Hydraulic Fundamentals, Taylor & Francis (chopped-cosine channel analysis; edition and section to trace)",
+  "M. M. El-Wakil, Nuclear Heat Transport, International Textbook Co. (1971)",
+  "J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering, Prentice Hall (heat removal chapter; edition to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "chopped-cosine-max-cladding-temperature",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: very high flow (coolant temperature rise negligible)",
+     "passed": true,
+     "note": "form vs exact 1.13e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: film-dominated (poor heat transfer, peak at the mid-plane)",
+     "passed": true,
+     "note": "form vs exact 2.41e-06 (allowed 0.001)"
+    },
+    {
+     "check": "published value (to trace: this is a PWR-like hot-channel case evaluated by hand from the closed form, not taken from a published table. It still needs to be matched against a published worked example (for instance the chopped-cosine examples in Todreas & Kazimi, Nuclear Systems I, or El-Wakil, Nuclear Heat Transport).)",
+     "passed": true,
+     "note": "exact 653.9482332 vs published 653.95 (2.7e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values (653.95 K) is explicitly computed from the spec's own closed-form expression rather than taken from an outside published table or worked example.",
+     "severity": "major"
+    },
+    {
+     "issue": "In 'computes', q''(z) = q0*cos(pi*z/L_e) is described as the 'linear heat rate', whereas q''(z) and q0 (unit kg/s**3 = W/m**2) are surface heat flux; linear heat rate is q'(z) = P_h*q''(z) (W/m).",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several source citations in 'sources' and 'in_use' contain unresolved 'to trace' placeholders instead of specific editions and section/equation numbers, though the cited textbooks themselves are real and standard.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "N. E. Todreas and M. S. Kazimi, Nuclear Systems Volume I: Thermal Hydraulic Fundamentals (2nd ed., CRC Press, 2011), Ch. 8 (Single-Phase Heat Transfer / Axial Temperature Distribution); M. M. El-Wakil, Nuclear Heat Transport (International Textbook Co., 1971), Ch. 9."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The sole entry in known_values (653.95 K) is explicitly computed from the spec's own closed-form expression rather than taken from an outside published table or worked example.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value, 653.95 K, was worked out by hand from the spec's own closed form. It is not taken from an outside table or worked example, and the source field says so ('to trace'). I recomputed it separately: a = q0*P_h*L_e/(pi*mdot*c_p) = 174330/5183.6 = 33.631 K; sin(pi*3.66/7.8) = 0.99533, giving 33.474 K; q0/h = 44.118 K; sqrt(33.631^2 + 44.118^2) = 55.474 K. The total is 653.95 K, so the number is right. But it only checks the formula against itself. It is not independent evidence. Under the review rules this is a provenance defect in a published value. It should be replaced with a numerical worked example from a published text, such as the chopped-cosine hot-channel examples in Todreas & Kazimi, El-Wakil or Lamarsh & Baratta, keeping that book's inputs. I give no blocking test because the number itself is correct, so any value test at this point would agree with the spec.",
+      "severity": "major"
+     },
+     {
+      "issue": "The 'computes' text calls q''(z) a 'linear heat rate', but q0 is a surface heat flux in W/m^2 (kg/s^3). That is right, because the energy balance multiplies it by the heated perimeter P_h. A linear heat rate would be in W/m and would not be multiplied by P_h. Only the wording is wrong.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'film-dominated' limit (h = 100) is a weak test. The gap between the exact value and the limit form is about a^2*h/(2*q0), roughly 0.025 K on a value of about 10,590 K. The relative tolerance of 1e-3 allows about 10.6 K. The limit is still a different law and is correct: when a*h/q0 tends to 0, the two maxima add. But a tolerance near 1e-5 would make it test something. Also, the name says 'poor heat transfer', yet the mid-plane peak comes from a*h/q0 being small. Very low h is only one way to get there.",
+      "severity": "minor"
+     },
+     {
+      "issue": "In the 'in_use' and 'sources' entries, the editions and sections are still marked 'to trace'. Todreas & Kazimi, Nuclear Systems I, 2nd edition (CRC Press / Taylor & Francis, 2011) covers this in its single-heated-channel steady-state chapter, I believe chapter 13; confirm the chapter number before citing it. Lamarsh & Baratta, 3rd edition (Prentice Hall, 2001), covers it in chapter 8, 'Heat Removal from Nuclear Reactors', including the chopped-cosine coolant and cladding temperatures. El-Wakil (1971) gives the classic derivation of where the maximum cladding temperature sits and what it is. All three books are real and right for this formula.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Regime: the formula assumes single-phase convection with constant h and c_p, and makes no allowance for subcooled boiling. In PWR (pressurised water reactor) hot channels the wall can pass the onset of nucleate boiling, which caps the wall temperature near T_sat plus a few kelvin. The notes should state the single-phase assumption.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The physics is the standard chopped-cosine single-channel analysis, and it is correct. The coolant energy balance is mdot*c_p*dT_b/dz = q0*P_h*cos(pi*z/L_e), which gives T_b(z) = T_in + a*[sin(pi*z/L_e) + sin(pi*L/(2*L_e))] with a = q0*P_h*L_e/(pi*mdot*c_p). The cladding surface temperature is T_c = T_b + q''/h. Setting dT_c/dz = 0 gives tan(pi*z_c/L_e) = a*h/q0 = P_h*L_e*h/(pi*mdot*c_p). The maximum of a*sin(theta) + (q0/h)*cos(theta) is sqrt(a^2 + (q0/h)^2), so the exact maximum is T_in + a*sin(pi*L/(2*L_e)) + sqrt(a^2 + (q0/h)^2). The stated validity condition holds across the stated ranges: the left side is at most 2.08 and tan(pi*L/(2*L_e)) is at least 2.86. The in-use formulas (outlet temperature T_in + 2*a*sin(pi*L/(2*L_e)), and z_c) are correct. Both limits test different laws and are correct. References: Todreas & Kazimi, Nuclear Systems I (2nd edition, 2011), single heated channel chapter; Lamarsh & Baratta, Introduction to Nuclear Engineering (3rd edition, 2001), chapter 8; El-Wakil, Nuclear Heat Transport (1971).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

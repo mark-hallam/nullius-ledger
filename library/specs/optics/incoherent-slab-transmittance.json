@@ -1,0 +1,274 @@
+{
+ "id": "incoherent-slab-transmittance",
+ "title": "Transmittance of an absorbing slab with incoherent multiple reflections",
+ "computes": "the total transmittance of a plane-parallel absorbing slab with the same intensity reflectance R at both faces, summing all internally reflected passes incoherently (intensities add, phases are ignored)",
+ "fields": [
+  "optics",
+  "materials"
+ ],
+ "plain": "How much light gets through a thick window or wafer that absorbs some of it, counting the light that bounces back and forth inside before it gets out.",
+ "target": {
+  "name": "T",
+  "unit": "1",
+  "meaning": "total transmittance (transmitted over incident intensity)"
+ },
+ "inputs": [
+  {
+   "name": "R",
+   "unit": "1",
+   "meaning": "intensity reflectance of each face (single interface)",
+   "range": [
+    0.01,
+    0.9
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "alpha",
+   "unit": "1/m",
+   "meaning": "intensity absorption coefficient of the slab material",
+   "range": [
+    0.1,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "slab thickness",
+   "range": [
+    0.0001,
+    0.01
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(1 - R)**2*exp(-alpha*d)/(1 - R**2*exp(-2*alpha*d))"
+ },
+ "limits": [
+  {
+   "name": "no reflection (Beer-Lambert)",
+   "at": {
+    "R": 1e-06,
+    "alpha": 100,
+    "d": 0.001
+   },
+   "form": "exp(-alpha*d)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "strong absorption (single pass)",
+   "at": {
+    "R": 0.5,
+    "alpha": 10000,
+    "d": 0.01
+   },
+   "form": "(1 - R)**2*exp(-alpha*d)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "transparent slab",
+   "at": {
+    "R": 0.3,
+    "alpha": 0.1,
+    "d": 0.0001
+   },
+   "form": "(1 - R)/(1 + R)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "R": 0.04,
+    "alpha": 0.1,
+    "d": 0.0001
+   },
+   "value": 0.923077,
+   "tolerance": 0.0001,
+   "source": "Non-absorbing glass plate, n = 1.5 at normal incidence: R = 0.04 per face and T = (1 - R)/(1 + R) = 2n/(n^2 + 1) = 0.9231, the standard textbook result (e.g. Born and Wolf, Principles of Optics; exact section to trace)"
+  },
+  {
+   "at": {
+    "R": 0.2998,
+    "alpha": 0.1,
+    "d": 0.0001
+   },
+   "value": 0.5387,
+   "tolerance": 0.001,
+   "source": "Silicon wafer, transparent in the infrared (n = 3.42): R = 0.300 and T = 2n/(n^2 + 1) = 0.539, the familiar figure of about 54% transmission for a double-side-polished wafer (exact handbook table to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "single-pass approximation",
+   "expression": "(1 - R)**2*exp(-alpha*d)",
+   "source": "standard in absorption-coefficient measurements when alpha*d is large (e.g. J. I. Pankove, Optical Processes in Semiconductors, 1971; section to trace)"
+  },
+  {
+   "name": "Beer-Lambert, reflection ignored",
+   "expression": "exp(-alpha*d)",
+   "source": "Beer-Lambert law"
+  },
+  {
+   "name": "exact inversion for alpha from measured T and R",
+   "expression": "-log((sqrt((1 - R)**4 + 4*R**2*T**2) - (1 - R)**2)/(2*T*R**2))/d",
+   "source": "solves the exact relation as a quadratic in exp(-alpha*d); widely used in semiconductor optical characterization (original reference to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "geometric series of incoherent internal reflections between two partially reflecting faces (pile of plates)",
+   "source": "G. G. Stokes, 'On the intensity of the light reflected from or transmitted through a pile of plates', Proc. R. Soc. Lond. 11 (1860-1862); page to trace"
+  },
+  {
+   "stage": "application",
+   "what": "used to extract absorption coefficients of semiconductors and glasses from transmittance and reflectance measurements",
+   "source": "J. I. Pankove, Optical Processes in Semiconductors (Prentice-Hall, 1971); section to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "fresnel-absorbing-reflectance",
+   "type": "uses",
+   "note": "R at each face is the Fresnel reflectance of the interface"
+  },
+  {
+   "to": "fabry-perot-airy-transmission",
+   "type": "same structure",
+   "note": "the coherent counterpart; averaging the Airy function over the phase gives this incoherent result"
+  },
+  {
+   "to": "beer-lambert-polychromatic-absorbance",
+   "type": "limit of",
+   "note": "R -> 0 gives T = exp(-alpha*d)"
+  },
+  {
+   "to": "kubelka-munk-layer-reflectance",
+   "type": "same structure",
+   "note": "multiple-reflection sum of intensities in a layer"
+  },
+  {
+   "to": "integrating-sphere-radiance-multiplier",
+   "type": "same structure",
+   "note": "geometric series of repeated reflections, 1/(1 - loop gain)"
+  },
+  {
+   "to": "thin-film-reflectance",
+   "type": "same structure",
+   "note": "coherent thin-film counterpart"
+  }
+ ],
+ "sources": [
+  "G. G. Stokes, Proc. R. Soc. Lond. 11 (1860-1862), pile-of-plates intensities (page to trace)",
+  "M. Born and E. Wolf, Principles of Optics (Cambridge University Press), non-absorbing plate transmittance (section to trace)",
+  "J. I. Pankove, Optical Processes in Semiconductors (Prentice-Hall, 1971) (section to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "incoherent-slab-transmittance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: no reflection (Beer-Lambert)",
+     "passed": true,
+     "note": "form vs exact 2.00e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: strong absorption (single pass)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: transparent slab",
+     "passed": true,
+     "note": "form vs exact 1.20e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Non-absorbing glass plate, n = 1.5 at normal incidence: R = 0.04 per face and T = (1 - R)/(1 + R) = 2n/(n^2 + 1) = 0.9231, the standard textbook result (e.g. Born and Wolf, Principles of Optics; exact section to trace))",
+     "passed": true,
+     "note": "exact 0.9230676628 vs published 0.923077 (1.0e-05, allowed 0.0001)"
+    },
+    {
+     "check": "published value (Silicon wafer, transparent in the infrared (n = 3.42): R = 0.300 and T = 2n/(n^2 + 1) = 0.539, the familiar figure of about 54% transmission for a double-side-polished wafer (exact handbook table to trace))",
+     "passed": true,
+     "note": "exact 0.5386918103 vs published 0.5387 (1.5e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In the 'strong absorption (single pass)' limit, alpha*d = 100 gives T ~ 1e-44, so an absolute tolerance of 1e-9 is trivially satisfied (even by T = 0). A moderate optical depth such as alpha*d = 10 (where T ~ 1e-5) or a relative tolerance would test the single-pass law more meaningfully.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several source entries contain unresolved placeholders ('page to trace', 'section to trace', 'exact handbook table to trace'). The Stokes paper is Proc. R. Soc. Lond. 11 (1862), pp. 545–556, and Pankove's treatment is in Optical Processes in Semiconductors (1971), Ch. 4.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "G. G. Stokes, 'On the intensity of the light reflected from or transmitted through a pile of plates', Proc. R. Soc. Lond. 11, 545–556 (1862); J. I. Pankove, Optical Processes in Semiconductors (Prentice-Hall, 1971), Ch. 4."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both published values sit in the transparent limit (alpha*d = 1e-5), so they only check (1 - R)/(1 + R). Nothing published tests the absorbing regime, where the denominator 1 - R^2 exp(-2 alpha d) matters. Better: add a measured value for an absorbing slab, such as a double-side-polished Si or GaAs wafer near the band edge, or a filter glass with tabulated T, R, alpha and d. Both values are textbook (2n/(n^2+1) for n = 1.5 and for n = 3.42; the measured ~53-54% for Si wafers agrees), but both are effectively the closed form evaluated again.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The scope is unstated. The formula assumes normal incidence (or the same R at both faces for the angle used), a slab thick compared with the coherence length so phases average out, and weak absorption over one wavelength (k << n), so that R is the non-absorbing interface Fresnel reflectance and is the same from inside and outside. The 'computes' text should say this.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The inversion formula for alpha in in_use is algebraically correct: T R^2 x^2 + (1-R)^2 x - T = 0 with x = exp(-alpha d), taking the positive root. It still needs a traceable source, for example the semiconductor optical-characterization literature or Pankove ch. 4 style treatments. Page and section citations are still marked 'to trace'. The Stokes reference is real: Proc. R. Soc. Lond. 11, 545-556 (1862).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "T = (1-R)^2 e^{-alpha d} / (1 - R^2 e^{-2 alpha d}) for an incoherent, absorbing plane-parallel slab at normal incidence with equal face reflectance R. This is the geometric series of internal passes, Stokes (1862) pile-of-plates. It is standard in Pankove, Optical Processes in Semiconductors (1971), and in Born & Wolf. Limits check: R->0 gives Beer-Lambert; large alpha*d gives (1-R)^2 e^{-alpha d}; alpha->0 gives (1-R)/(1+R) = 2n/(n^2+1). Values check: n=1.5 gives R=0.04 and T=0.92308; n=3.42 gives R=0.2998 and T=0.5387.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

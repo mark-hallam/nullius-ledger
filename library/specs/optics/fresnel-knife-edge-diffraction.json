@@ -1,0 +1,241 @@
+{
+ "id": "fresnel-knife-edge-diffraction",
+ "title": "Diffraction behind a straight knife edge",
+ "computes": "the intensity behind a straight opaque edge, relative to the intensity with no edge, as a function of the Fresnel-Kirchhoff diffraction parameter v (v > 0 means the edge blocks the line of sight)",
+ "fields": [
+  "optics",
+  "electromagnetism"
+ ],
+ "plain": "How much light or radio signal still reaches a receiver when a sharp edge, such as a hill or a wall, sits partly or fully across the straight path from the transmitter.",
+ "target": {
+  "name": "I_rel",
+  "unit": "1",
+  "meaning": "intensity behind the edge divided by the unobstructed intensity, |E/E0|^2"
+ },
+ "inputs": [
+  {
+   "name": "v",
+   "unit": "1",
+   "meaning": "Fresnel-Kirchhoff diffraction parameter, v = h*sqrt(2*(d1 + d2)/(lambda*d1*d2)), where h is the height of the edge above the line of sight and d1, d2 are its distances from the two ends of the path",
+   "range": [
+    -3,
+    6
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "((1/2 - integral(cos(pi*t^2/2), t, 0, v))^2 + (1/2 - integral(sin(pi*t^2/2), t, 0, v))^2)/2"
+ },
+ "limits": [
+  {
+   "name": "deep shadow (v >> 1)",
+   "at": {
+    "v": 6
+   },
+   "form": "1/(2*pi^2*v^2)",
+   "tolerance": 0.002
+  },
+  {
+   "name": "far into the lit region (v << -1)",
+   "at": {
+    "v": -6
+   },
+   "form": "1",
+   "tolerance": 0.1
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "v": 0
+   },
+   "value": 0.25,
+   "tolerance": 1e-09,
+   "source": "At the geometric shadow edge the intensity is one quarter of the unobstructed value (the 6 dB grazing loss): M. Born and E. Wolf, Principles of Optics, section 8.7 (Fresnel diffraction at a straight edge)"
+  },
+  {
+   "at": {
+    "v": 1
+   },
+   "value": 0.0410761,
+   "tolerance": 1e-05,
+   "source": "From tabulated Fresnel integrals C(1) = 0.7798934, S(1) = 0.4382591: Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.7; intensity = ((0.5 - C)^2 + (0.5 - S)^2)/2"
+  },
+  {
+   "at": {
+    "v": 2
+   },
+   "value": 0.0123283,
+   "tolerance": 0.0001,
+   "source": "From tabulated Fresnel integrals C(2) = 0.4882534, S(2) = 0.3434157: Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.7; intensity = ((0.5 - C)^2 + (0.5 - S)^2)/2"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "ITU-R single knife-edge loss J(v), valid for v > -0.78 (as intensity ratio)",
+   "expression": "10**(-(6.9 + 20*log(sqrt((v - 0.1)**2 + 1) + v - 0.1, 10))/10)",
+   "source": "Recommendation ITU-R P.526 (Propagation by diffraction), single knife-edge obstacle; equation number to trace for the current edition"
+  },
+  {
+   "name": "Lee piecewise knife-edge diffraction gain (as intensity ratio)",
+   "expression": "Piecewise((1, v <= -1), ((0.5 - 0.62*v)**2, v <= 0), ((0.5*exp(-0.95*v))**2, v <= 1), ((0.4 - sqrt(0.1184 - (0.38 - 0.1*v)**2))**2, v <= 2.4), ((0.225/v)**2, True))",
+   "source": "W. C. Y. Lee, Mobile Communications Engineering (McGraw-Hill); as reproduced in T. S. Rappaport, Wireless Communications: Principles and Practice, knife-edge diffraction section (equation number to trace)"
+  },
+  {
+   "name": "deep-shadow asymptote",
+   "expression": "1/(2*pi**2*v**2)",
+   "source": "Leading term of the asymptotic expansion of the Fresnel auxiliary functions f(v) ~ 1/(pi*v), g(v) ~ 1/(pi**2*v**3): Abramowitz and Stegun (1964), 7.3.27-7.3.28 (to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "wave theory of diffraction",
+   "what": "Fresnel's integrals for the field behind a straight edge, built from Huygens' secondary wavelets with interference",
+   "source": "A. Fresnel, Mémoire sur la diffraction de la lumière (prize memoir, 1818; published 1826)"
+  },
+  {
+   "stage": "geometric construction",
+   "what": "the Cornu spiral (clothoid) plotting C(v) against S(v), from which the edge intensity is read as a chord length",
+   "source": "A. Cornu, J. Phys. Théor. Appl. 3 (1874)"
+  },
+  {
+   "stage": "rigorous solution",
+   "what": "exact electromagnetic solution for a perfectly conducting half-plane, which reduces to the Fresnel-Kirchhoff result near the shadow boundary for paraxial geometry",
+   "source": "A. Sommerfeld, Math. Ann. 47, 317 (1896)"
+  },
+  {
+   "stage": "engineering approximations",
+   "what": "closed-form fits to the knife-edge loss used in radio path planning: the Lee piecewise formula and the ITU-R J(v) formula",
+   "source": "W. C. Y. Lee, Mobile Communications Engineering; Recommendation ITU-R P.526"
+  }
+ ],
+ "links": [
+  {
+   "to": "n-slit-grating-intensity",
+   "type": "same structure",
+   "note": "both are scalar diffraction intensities; the grating is the Fraunhofer (far-field) case, the knife edge the Fresnel (near-field) case"
+  },
+  {
+   "to": "airy-disk-encircled-energy",
+   "type": "same structure",
+   "note": "Fraunhofer diffraction by a circular aperture, the far-field counterpart in the same family"
+  }
+ ],
+ "sources": [
+  "A. Fresnel, Mémoire sur la diffraction de la lumière, Mém. Acad. Sci. Inst. France 5, 339 (1826)",
+  "A. Sommerfeld, Mathematische Theorie der Diffraction, Math. Ann. 47, 317 (1896)",
+  "M. Born and E. Wolf, Principles of Optics, section 8.7",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), chapter 7, Table 7.7",
+  "Recommendation ITU-R P.526, Propagation by diffraction",
+  "W. C. Y. Lee, Mobile Communications Engineering (McGraw-Hill)",
+  "T. S. Rappaport, Wireless Communications: Principles and Practice (Prentice Hall)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "fresnel-knife-edge-diffraction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "1 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: deep shadow (v >> 1)",
+     "passed": true,
+     "note": "form vs exact 3.90e-04 (allowed 0.002)"
+    },
+    {
+     "check": "limit: far into the lit region (v << -1)",
+     "passed": true,
+     "note": "form vs exact 5.50e-02 (allowed 0.1)"
+    },
+    {
+     "check": "published value (At the geometric shadow edge the intensity is one quarter of the unobstructed value (the 6 dB grazing loss): M. Born and E. Wolf, Principles of Optics, section 8.7 (Fresnel diffraction at a straight edge))",
+     "passed": true,
+     "note": "exact 0.25 vs published 0.25 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (From tabulated Fresnel integrals C(1) = 0.7798934, S(1) = 0.4382591: Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.7; intensity = ((0.5 - C)^2 + (0.5 - S)^2)/2)",
+     "passed": true,
+     "note": "exact 0.04107612423 vs published 0.0410761 (5.9e-07, allowed 1e-05)"
+    },
+    {
+     "check": "published value (From tabulated Fresnel integrals C(2) = 0.4882534, S(2) = 0.3434157: Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.7; intensity = ((0.5 - C)^2 + (0.5 - S)^2)/2)",
+     "passed": true,
+     "note": "exact 0.01232831613 vs published 0.0123283 (1.3e-06, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The limit 'far into the lit region (v << -1)' is evaluated at v = -6, which lies outside the declared input range [-3, 6].",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M. Born and E. Wolf, Principles of Optics, Section 8.7; M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), Chapter 7 (7.3.27-7.3.28 and Table 7.7); Recommendation ITU-R P.526."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The values at v = 1 and v = 2 are not published intensities. The spec takes C and S from Abramowitz and Stegun Table 7.7 and passes them through its own formula, so these checks mostly test that formula against itself. The numbers are right: C(1) = 0.7798934 and S(1) = 0.4382591 give 0.0410761, and C(2) = 0.4882534 and S(2) = 0.3434157 give 0.0123283. An independent check would use a published knife-edge loss value, for example the 6.02 dB at v = 0 or a tabulated J(v), or a plotted Cornu-spiral intensity from Born and Wolf section 8.7.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The deep-shadow limit at v = 6 has tolerance 0.002, which is larger than the expected value 1/(2*pi^2*36) ≈ 0.00141. If the tolerance is absolute, any intensity from 0 to about 0.0034 passes, so the check cannot tell the 1/(2 pi^2 v^2) law from, say, 1/(pi^2 v^2). It should be a relative tolerance of a few percent. The next asymptotic correction is about 3/(pi^2 v^4) relative, which is roughly 2e-4 at v = 6.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lit-region limit (form '1', tolerance 0.1, at v = -6) is weak. At v = -6 the exact intensity is about 0.948, because of fringe oscillations of amplitude about sqrt(2)/(pi*|v|) ≈ 0.075. So the check only confirms that the intensity is near 1. A stronger check would be the first lit-side maximum, I ≈ 1.37 near v ≈ -1.22, the well-known 1.37 times overshoot of the straight-edge pattern.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Some citations are marked '(to trace)'. Before publication, give exact references: the ITU-R P.526 edition and equation (J(v) appears in the knife-edge section; the -0.78 validity bound is correct), the Rappaport section, and Abramowitz and Stegun 7.3.9-7.3.10 and 7.3.27-7.3.28 for the auxiliary functions f and g.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Scalar Fresnel-Kirchhoff straight-edge diffraction: E/E0 = ((1+i)/2) * integral from v to infinity of exp(-i*pi*t^2/2) dt, so I/I0 = ((1/2 - C(v))^2 + (1/2 - S(v))^2)/2. This gives 0.25 (-6.02 dB) at the geometric shadow edge, tends to 1/(2*pi^2*v^2) in deep shadow because (1/2 - C)^2 + (1/2 - S)^2 = f^2 + g^2 with f ~ 1/(pi*v), and oscillates towards 1 in the lit region with a first maximum of about 1.37. Sources: Born and Wolf, Principles of Optics, section 8.7; Abramowitz and Stegun, chapter 7; Rappaport, Wireless Communications, knife-edge section, which also gives Lee's piecewise fit, reproduced correctly here; ITU-R P.526 J(v) = 6.9 + 20 log10(sqrt((v-0.1)^2+1) + v - 0.1) dB for v > -0.78. The exact definition, the v parameter, the sign convention, the asymptote, the engineering fits and the historical sources (Fresnel 1826 Mém. Acad. Sci. 5; Cornu 1874 J. Phys. 3; Sommerfeld 1896 Math. Ann. 47, 317) are all correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "fresnel-integrals (I = ((1/2 - C(v))^2 + (1/2 - S(v))^2)/2)"
+ ]
+}

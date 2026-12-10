@@ -1,0 +1,256 @@
+{
+ "id": "beer-lambert-polychromatic-absorbance",
+ "title": "Absorbance under a finite spectral bandwidth",
+ "computes": "the absorbance an instrument reports at the peak of a Gaussian absorption band when its bandpass is a triangular slit function of finite width: the transmitted power is averaged over the bandpass before the logarithm is taken, so the reading falls below the linear Beer-Lambert value as concentration or slit width grows",
+ "fields": [
+  "optics",
+  "chemistry"
+ ],
+ "plain": "Why a spectrophotometer reads a little low, and stops being a straight line against concentration, when its slit lets through a spread of wavelengths instead of one.",
+ "target": {
+  "name": "A_meas",
+  "unit": "1",
+  "meaning": "measured (apparent) decadic absorbance at the band maximum"
+ },
+ "inputs": [
+  {
+   "name": "eps",
+   "unit": "m**2/mol",
+   "meaning": "decadic molar absorption coefficient at the band maximum (1 L/(mol*cm) = 0.1 m**2/mol)",
+   "range": [
+    1000,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c",
+   "unit": "mol/m**3",
+   "meaning": "amount concentration of the absorber",
+   "range": [
+    0.001,
+    0.03
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "l",
+   "unit": "m",
+   "meaning": "optical path length",
+   "range": [
+    0.001,
+    0.01
+   ]
+  },
+  {
+   "name": "sbw",
+   "unit": "m",
+   "meaning": "spectral bandwidth of the instrument: full width at half maximum of the triangular slit function (equal to its half-base)",
+   "range": [
+    2e-10,
+    5e-09
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "nbw",
+   "unit": "m",
+   "meaning": "natural bandwidth of the absorption band: full width at half maximum of the Gaussian band",
+   "range": [
+    1e-08,
+    1e-07
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "-log(2*integral((1 - u)*exp(-log(10)*eps*c*l*exp(-4*log(2)*(sbw*u/nbw)^2)), u, 0, 1))/log(10)"
+ },
+ "limits": [
+  {
+   "name": "monochromatic light (slit much narrower than the band): the linear Beer-Lambert law",
+   "at": {
+    "eps": 5000,
+    "c": 0.01,
+    "l": 0.01,
+    "sbw": 1e-12,
+    "nbw": 1e-08
+   },
+   "form": "eps*c*l",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "low absorbance: still linear in concentration, with the absorption coefficient averaged over the slit function",
+   "at": {
+    "eps": 1000,
+    "c": 1e-06,
+    "l": 0.001,
+    "sbw": 5e-09,
+    "nbw": 1e-08
+   },
+   "form": "eps*c*l*(sqrt(pi/(4*log(2)*(sbw/nbw)^2))*erf(sqrt(4*log(2)*(sbw/nbw)^2)) - (1 - exp(-4*log(2)*(sbw/nbw)^2))/(4*log(2)*(sbw/nbw)^2))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "eps": 1000,
+    "c": 0.01,
+    "l": 0.01,
+    "sbw": 1e-09,
+    "nbw": 1e-08
+   },
+   "value": 0.0995,
+   "tolerance": 0.002,
+   "source": "Instrument-maker rule of thumb: a spectral bandwidth to natural bandwidth ratio of 0.1 or less gives a measured peak absorbance of 99.5 % of the true value or better (T. Owen, Fundamentals of Modern UV-Visible Spectroscopy, Agilent Technologies primer; page to trace). The rule is a rounded figure, so the tolerance is loose; here the true absorbance is 0.1."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Beer-Lambert law (monochromatic)",
+   "expression": "eps*c*l",
+   "source": "Standard; Skoog, Holler and Crouch, Principles of Instrumental Analysis"
+  },
+  {
+   "name": "Narrow-slit correction at low absorbance (first term of the slit-average expansion)",
+   "expression": "eps*c*l*(1 - 2*log(2)*sbw**2/(3*nbw**2))",
+   "source": "Series expansion of the definition for a triangular slit and Gaussian band; published source to trace"
+  },
+  {
+   "name": "Two-wavelength textbook form (beam powers P1, P2 with absorption coefficients eps1, eps2; these are not inputs of this spec)",
+   "expression": "log((P1 + P2)/(P1*10**(-eps1*c*l) + P2*10**(-eps2*c*l)), 10)",
+   "source": "Skoog, Holler and Crouch, Principles of Instrumental Analysis, section on apparent instrumental deviations with polychromatic radiation (edition and page to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "empirical law",
+   "what": "attenuation of light is exponential in path length (Bouguer, Lambert) and in concentration (Beer)",
+   "source": "Bouguer, 1729; Lambert, 1760; Beer, 1852"
+  },
+  {
+   "stage": "exact definition",
+   "what": "the detector sums transmitted power over the bandpass, so the measured absorbance is minus the base-10 logarithm of the slit-weighted mean transmittance, not the mean of the absorbance",
+   "source": "to trace (standard treatment in Skoog, Holler and Crouch, Principles of Instrumental Analysis)"
+  },
+  {
+   "stage": "model used here",
+   "what": "triangular slit function (equal entrance and exit slits) centred on the maximum of a Gaussian absorption band, uniform source and detector response across the bandpass",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "breit-wigner-doppler-broadening",
+   "type": "same structure",
+   "note": "a narrow spectral line averaged over a broadening function before it is observed"
+  }
+ ],
+ "sources": [
+  "D. A. Skoog, F. J. Holler, S. R. Crouch, Principles of Instrumental Analysis (Cengage), chapter on molecular absorption measurement: deviations from Beer's law with polychromatic radiation (edition and page to trace)",
+  "T. Owen, Fundamentals of Modern UV-Visible Spectroscopy: A Primer, Agilent Technologies (page to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "beer-lambert-polychromatic-absorbance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: monochromatic light (slit much narrower than the band): the linear Beer-Lambert law",
+     "passed": true,
+     "note": "form vs exact 4.62e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: low absorbance: still linear in concentration, with the absorption coefficient averaged over the slit function",
+     "passed": true,
+     "note": "form vs exact 1.58e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Instrument-maker rule of thumb: a spectral bandwidth to natural bandwidth ratio of 0.1 or less gives a measured peak absorbance of 99.5 % of the true value or better (T. Owen, Fundamentals of Modern UV-Visible Spectroscopy, Agilent Technologies primer; page to trace). The rule is a rounded figure, so the tolerance is loose; here the true absorbance is 0.1.)",
+     "passed": true,
+     "note": "exact 0.09954011324 vs published 0.0995 (4.0e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "D. A. Skoog, F. J. Holler, and S. R. Crouch, Principles of Instrumental Analysis (Cengage), chapter on molecular absorption spectroscopy (instrumental deviations from Beer's law with polychromatic radiation); T. Owen, Fundamentals of Modern UV-Visible Spectroscopy: A Primer, Agilent Technologies (Pub. 5980-1397E)."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "cursor-cli (grok-4.7-medium)",
+    "verdict": "not reviewed",
+    "issues": [],
+    "error": "RuntimeError: cursor-agent error (exit 1): ActionRequiredError: Weekly usage limit reached. It resets in 3 days. Buy credits to keep going now, or upgrade your plan for more weekly usage.\n"
+   },
+   {
+    "by": "claude-cli (claude-fable-5-2)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The single published value is weak evidence. Owen's rule (spectral bandwidth / natural bandwidth of 0.1 or less gives 99.5 % accuracy or better) is a rounded lower bound, not a tabulated number, and it is not tied to the triangular-slit, Gaussian-band model. The spec's own model gives about 0.09954 at this point (A0*(1 - 2*ln2*r^2/3) = 0.1*0.995379, with a nonlinearity correction of order 3e-7), which is consistent with the rule. But if the 0.002 tolerance is absolute, the plain Beer-Lambert value 0.1 also passes and the check discriminates nothing; it must be relative (or about 2e-4 absolute) to tell the two laws apart. A tabulated apparent-absorbance value against slit ratio at higher absorbance (A around 1 to 2, ratio 0.3 to 0.5) would be a stronger check.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several provenance entries are still 'to trace': the Skoog edition and page, the Owen page, the exact-definition and model lineage stages, and the narrow-slit series form. The series form eps*c*l*(1 - 2*ln2*sbw^2/(3*nbw^2)) is algebraically correct (2*integral((1-u)*u^2, 0, 1) = 1/6, times 4*ln2*r^2), but it is self-derived and should be labelled as a derivation, not as a formula in use, until a published source is found. The sources themselves are real: Skoog, Holler and Crouch give the two-wavelength form in their chapter on absorption measurements, and Owen's Agilent primer (publication 5980-1397E) gives the 0.1-ratio rule.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The model assumptions should be stated in 'computes', not only in lineage: slit centred exactly on the band maximum, no stray light, flat source and detector response across the bandpass, a single isolated Gaussian band in wavelength, and an ideal triangular slit function (equal entrance and exit slits, diffraction and aberrations neglected). Stray light in particular usually dominates the negative deviation at high absorbance, so real instruments read lower than this formula near the top of the range (A0 up to 3).",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both limit points sit outside the declared input ranges (sbw = 1e-12 m against a minimum of 2e-10 m; c = 1e-6 mol/m^3 against a minimum of 1e-3 mol/m^3). This is acceptable for asymptotic checks but should be noted. In the low-absorbance limit A0 = 1e-6, so the evaluation of -log10(1 - ~2e-6) needs a relative, not absolute, tolerance to be a meaningful test.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'same structure' link to breit-wigner-doppler-broadening is loose. Doppler broadening convolves the cross-section itself, which is a linear average. The essential feature here is the nonlinear step: transmittance is averaged before the logarithm. A closer analogue would be self-shielding or any slit-function (instrument-function) convolution of transmittance.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "D. A. Skoog, F. J. Holler, S. R. Crouch, Principles of Instrumental Analysis, 6th/7th ed. (Cengage), ch. 13, section 13B-2 'Limitations to Beer's Law: apparent instrumental deviations with polychromatic radiation', where A_meas = log10[(P0' + P0'')/(P0'*10^(-eps'*b*c) + P0''*10^(-eps''*b*c))]; its continuous generalisation is A_meas = -log10( integral S(lambda)*10^(-eps(lambda)*c*l) dlambda / integral S(lambda) dlambda ). T. Owen, Fundamentals of Modern UV-Visible Spectroscopy: A Primer (Agilent Technologies, publ. 5980-1397E), chapter on instrumental spectral bandwidth, for the 0.1-ratio 99.5 % rule. The spec's definition is the correct specialisation: a normalised triangular slit, weight 2*(1-u) on u in [0,1] with full width at half maximum equal to the half-base, and a Gaussian band exp(-4*ln2*x^2/nbw^2) with full width at half maximum nbw. Both limits and the unit conversion (1 L/(mol*cm) = 0.1 m^2/mol) check out by hand.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ },
+ "see_also": [
+  "beer-lambert-law (the linear law is recovered when sbw/nbw goes to zero)"
+ ]
+}

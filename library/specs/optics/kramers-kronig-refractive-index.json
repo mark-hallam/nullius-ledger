@@ -1,0 +1,290 @@
+{
+ "id": "kramers-kronig-refractive-index",
+ "title": "Refractive index from an absorption band (Kramers-Kronig)",
+ "computes": "the real refractive index n(w) given by the Kramers-Kronig principal-value integral over the extinction coefficient kappa(w) of a Gaussian absorption band, written in its exact closed form through Dawson's integral",
+ "fields": [
+  "optics",
+  "electromagnetism",
+  "materials"
+ ],
+ "plain": "How much a material bends light at each colour follows exactly from how strongly it absorbs light at all colours. This spec gives that bending for one bell-shaped absorption band.",
+ "target": {
+  "name": "n",
+  "unit": "1",
+  "meaning": "real part of the complex refractive index N = n + i*kappa"
+ },
+ "inputs": [
+  {
+   "name": "w",
+   "unit": "1/s",
+   "meaning": "angular frequency at which n is evaluated",
+   "range": [
+    10000000000000.0,
+    1e+16
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "w0",
+   "unit": "1/s",
+   "meaning": "centre angular frequency of the absorption band",
+   "range": [
+    1000000000000000.0,
+    3000000000000000.0
+   ]
+  },
+  {
+   "name": "s",
+   "unit": "1/s",
+   "meaning": "Gaussian width of the band (kappa falls by 1/e at w0 +/- s)",
+   "range": [
+    10000000000000.0,
+    1000000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k0",
+   "unit": "1",
+   "meaning": "peak extinction coefficient of the band",
+   "range": [
+    0.01,
+    1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1 - (2*k0/sqrt(pi))*(((w-w0)/s)*integral(exp(((w-w0)/s)^2*(u^2-1)), u, 0, 1) - ((w+w0)/s)*integral(exp(((w+w0)/s)^2*(u^2-1)), u, 0, 1))"
+ },
+ "definition_note": "Kramers-Kronig: n(w) - 1 = (2/pi) P int_0^oo w' kappa(w')/(w'^2 - w^2) dw', where kappa is odd in w because N(-w) = conj(N(w)). The absorption spectrum here is kappa(w) = k0*[exp(-((w-w0)/s)^2) - exp(-((w+w0)/s)^2)], which is positive for w > 0. The principal value equals (1/pi) P int_-oo^oo kappa(w')/(w'-w) dw'. The Hilbert transform of exp(-x^2) is -(2/sqrt(pi)) F(x), where F is Dawson's integral, so the principal value has an exact closed form. F(x) = x * int_0^1 exp(x^2 (u^2 - 1)) du. This form is the same as exp(-x^2) int_0^x exp(t^2) dt, but it has no singularity and does not overflow.",
+ "limits": [
+  {
+   "name": "narrow band, far below resonance (single Lorentz/Sellmeier oscillator)",
+   "at": {
+    "w": 10000000000000.0,
+    "w0": 1000000000000000.0,
+    "s": 20000000000000.0,
+    "k0": 1
+   },
+   "form": "1 + (2*k0*s/sqrt(pi))*w0/(w0**2 - w**2)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "far above the band (sum-rule tail: n - 1 = -(2/(pi*w^2)) int_0^oo w' kappa dw')",
+   "at": {
+    "w": 2e+16,
+    "w0": 1000000000000000.0,
+    "s": 20000000000000.0,
+    "k0": 1
+   },
+   "form": "1 - 2*k0*s*w0/(sqrt(pi)*w**2)",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "w": 1000000000000000.0,
+    "w0": 2000000000000000.0,
+    "s": 1000000000000000.0,
+    "k0": 0.5
+   },
+   "value": 1.4041577,
+   "tolerance": 1e-05,
+   "source": "At this point n = 1 + (F(1) + F(3))/sqrt(pi), with Dawson's integral F(1) = 0.5380795069 and F(3) = 0.1782710306 (Abramowitz & Stegun, Handbook of Mathematical Functions, NBS 1964, ch. 7, Table 7.5)"
+  },
+  {
+   "at": {
+    "w": 500000000000000.0,
+    "w0": 1500000000000000.0,
+    "s": 1000000000000000.0,
+    "k0": 0.5
+   },
+   "value": 1.473592,
+   "tolerance": 1e-05,
+   "source": "At this point n = 1 + (F(1) + F(2))/sqrt(pi), with Dawson's integral F(1) = 0.5380795069 and F(2) = 0.3013403889 (Abramowitz & Stegun, Handbook of Mathematical Functions, NBS 1964, ch. 7, Table 7.5)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "single-oscillator Lorentz / Sellmeier form (narrow band)",
+   "expression": "1 + (2*k0*s/sqrt(pi))*w0/(w0**2 - w**2)",
+   "source": "W. Sellmeier, Ann. Phys. Chem. 143, 272 (1871); H. A. Lorentz, The Theory of Electrons (1909)"
+  },
+  {
+   "name": "Cauchy dispersion (expansion well below the band)",
+   "expression": "1 + (2*k0*s/(sqrt(pi)*w0))*(1 + w**2/w0**2)",
+   "source": "A.-L. Cauchy, Memoire sur la dispersion de la lumiere (1836)"
+  },
+  {
+   "name": "numerical Kramers-Kronig transform of a measured kappa spectrum (Maclaurin's formula)",
+   "expression": "(discrete principal-value sum over measured kappa(w'))",
+   "source": "K. Ohta and H. Ishida, Appl. Spectrosc. 42, 952 (1988)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "dispersion relation for the refractive index",
+   "what": "n(w) is determined by the absorption at all frequencies",
+   "source": "R. de L. Kronig, J. Opt. Soc. Am. 12, 547 (1926)"
+  },
+  {
+   "stage": "dispersion relation for the refractive index",
+   "what": "independent derivation from the atomic scattering of light",
+   "source": "H. A. Kramers, Atti Congr. Int. Fisici Como 2, 545 (1927)"
+  },
+  {
+   "stage": "causality as the foundation",
+   "what": "dispersion relations follow from causality alone",
+   "source": "J. S. Toll, Phys. Rev. 104, 1760 (1956)"
+  },
+  {
+   "stage": "closed form for a Gaussian band",
+   "what": "the Hilbert transform of a Gaussian is Dawson's integral",
+   "source": "F. W. King, Hilbert Transforms (Cambridge, 2009); exact table entry to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "sellmeier-refractive-index",
+   "type": "limit of",
+   "note": "a narrow band far from resonance reduces to one Sellmeier/Lorentz term with strength 2*k0*s/sqrt(pi)"
+  },
+  {
+   "to": "clausius-mossotti-refractive-index",
+   "type": "same structure",
+   "note": "both give the static index from the oscillator strength of the absorption"
+  },
+  {
+   "to": "voigt-line-profile",
+   "type": "same structure",
+   "note": "the Gaussian-limit dispersion part of the Faddeeva function is this Dawson-integral profile"
+  },
+  {
+   "to": "fresnel-absorbing-reflectance",
+   "type": "uses",
+   "note": "n from this spec together with kappa gives the reflectance of an absorbing surface"
+  },
+  {
+   "to": "drude-reflectivity",
+   "type": "same structure",
+   "note": "the Drude dielectric function satisfies the same Kramers-Kronig relations"
+  },
+  {
+   "to": "beer-lambert-polychromatic-absorbance",
+   "type": "built on",
+   "note": "kappa is the absorption spectrum measured by absorbance"
+  }
+ ],
+ "sources": [
+  "R. de L. Kronig, J. Opt. Soc. Am. 12, 547 (1926)",
+  "H. A. Kramers, Atti Congr. Int. Fisici Como 2, 545 (1927)",
+  "J. S. Toll, Phys. Rev. 104, 1760 (1956)",
+  "V. Lucarini, J. J. Saarinen, K.-E. Peiponen, E. M. Vartiainen, Kramers-Kronig Relations in Optical Materials Research (Springer, 2005)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (NBS, 1964), ch. 7"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "kramers-kronig-refractive-index",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: narrow band, far below resonance (single Lorentz/Sellmeier oscillator)",
+     "passed": true,
+     "note": "form vs exact 4.42e-06 (allowed 0.001)"
+    },
+    {
+     "check": "limit: far above the band (sum-rule tail: n - 1 = -(2/(pi*w^2)) int_0^oo w' kappa dw')",
+     "passed": true,
+     "note": "form vs exact 1.41e-07 (allowed 0.01)"
+    },
+    {
+     "check": "published value (At this point n = 1 + (F(1) + F(3))/sqrt(pi), with Dawson's integral F(1) = 0.5380795069 and F(3) = 0.1782710306 (Abramowitz & Stegun, Handbook of Mathematical Functions, NBS 1964, ch. 7, Table 7.5))",
+     "passed": true,
+     "note": "exact 1.404157511 vs published 1.4041577 (1.3e-07, allowed 1e-05)"
+    },
+    {
+     "check": "published value (At this point n = 1 + (F(1) + F(2))/sqrt(pi), with Dawson's integral F(1) = 0.5380795069 and F(2) = 0.3013403889 (Abramowitz & Stegun, Handbook of Mathematical Functions, NBS 1964, ch. 7, Table 7.5))",
+     "passed": true,
+     "note": "exact 1.473591961 vs published 1.473592 (2.6e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The last entry in `lineage` contains an unfinished placeholder note in its source field: \"F. W. King, Hilbert Transforms (Cambridge, 2009); exact table entry to trace\".",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "V. Lucarini, J. J. Saarinen, K.-E. Peiponen, and E. M. Vartiainen, Kramers-Kronig Relations in Optical Materials Research (Springer, 2005); M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (NBS, 1964), ch. 7 (Table 7.5)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Known value 1 relies on F(3) = 0.1782710306. Abramowitz & Stegun Table 7.5 lists F(x) directly only for 0 ≤ x ≤ 2. Beyond that it tabulates against 1/x² in steps of 0.005, and 1/9 = 0.1111 is not a grid point, so F(3) needs interpolation or the asymptotic series rather than a direct table lookup. The number itself is correct (F(3) = 0.17827103061), and n = 1 + (0.5380795069 + 0.1782710306)/sqrt(pi) = 1.4041577 checks. The source line should say that F(3) is interpolated from the 1/x² part of Table 7.5, or should cite a source that tabulates F(3) directly (for example DLMF 7.2 / Rybicki 1989).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'far above the band' limit is evaluated at w = 2e16 s^-1, which is outside the declared input range for w (1e13 to 1e16). The asymptotic law is right: with kappa odd, int_0^oo w' kappa dw' = k0*s*sqrt(pi)*w0 exactly, so n - 1 → -2*k0*s*w0/(sqrt(pi)*w^2). The test point should still sit inside the range, for example w = 1e16 with s = 2e13, where x1 = 450.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The narrow-band Sellmeier limit is tested only at w/w0 = 0.01, where w^2/w0^2 = 1e-4. There it barely differs from the static (w = 0) value, so it hardly exercises the frequency dependence w0/(w0^2 - w^2). A second point nearer the band but still many widths away (for example w = 5e14, w0 = 1e15, s = 1e13, so |x1| = 50) would test the dispersive shape. The current limit is still correct: the asymptotic F(x) ≈ 1/(2x) gives exactly 2*k0*s*w0/(sqrt(pi)*(w0^2 - w^2)).",
+      "severity": "minor"
+     },
+     {
+      "issue": "In the lineage, the King (2009) entry says 'exact table entry to trace', so the citation is incomplete. The fact it supports is correct and standard: the Hilbert transform of exp(-t^2) is (2/sqrt(pi)) F(x) under the convention (1/pi) P int f(t)/(x - t) dt. Hence (1/pi) P int exp(-t^2)/(t - x) dt = -(2/sqrt(pi)) F(x), as the spec uses.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'same structure' link to clausius-mossotti-refractive-index is loose. Clausius-Mossotti is a local-field relation between polarizability and index, not a dispersion relation. A better link would be 'related' or 'uses static limit'.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Kramers-Kronig relation for the complex refractive index N = n + i*kappa: n(w) - 1 = (2/pi) P int_0^oo w' kappa(w')/(w'^2 - w^2) dw' (Lucarini et al., Kramers-Kronig Relations in Optical Materials Research, Springer 2005, ch. 3). Because kappa is odd, this equals (1/pi) P int_-oo^oo kappa(w')/(w' - w) dw'. For kappa = k0[exp(-((w-w0)/s)^2) - exp(-((w+w0)/s)^2)], the Hilbert transform of a Gaussian (King, Hilbert Transforms vol. 2, Gaussian entry; DLMF 7.2/7.5) gives n = 1 - (2k0/sqrt(pi))[F((w-w0)/s) - F((w+w0)/s)], where F is Dawson's integral. I checked the spec's expression, sign and factors against this, along with both asymptotic limits (F(x) ~ 1/(2x)) and both known values (1.4041577 and 1.473592). All are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

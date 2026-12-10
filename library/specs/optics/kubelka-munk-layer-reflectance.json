@@ -1,0 +1,280 @@
+{
+ "id": "kubelka-munk-layer-reflectance",
+ "title": "Kubelka-Munk reflectance of a scattering layer on a backing",
+ "computes": "the diffuse reflectance of a uniform absorbing and scattering layer of finite thickness lying on a backing of known reflectance, in the two-flux Kubelka-Munk model",
+ "fields": [
+  "optics",
+  "materials"
+ ],
+ "plain": "How much light a coat of paint, paper or powder sends back, given how strongly it absorbs and scatters, how thick it is and what lies underneath.",
+ "target": {
+  "name": "R",
+  "unit": "1",
+  "meaning": "diffuse reflectance of the layer on its backing"
+ },
+ "inputs": [
+  {
+   "name": "K",
+   "unit": "1/m",
+   "meaning": "Kubelka-Munk absorption coefficient",
+   "range": [
+    1,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "S",
+   "unit": "1/m",
+   "meaning": "Kubelka-Munk scattering coefficient",
+   "range": [
+    10,
+    100000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "X",
+   "unit": "m",
+   "meaning": "layer thickness",
+   "range": [
+    1e-06,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R_g",
+   "unit": "1",
+   "meaning": "diffuse reflectance of the backing",
+   "range": [
+    0,
+    0.95
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(sinh(sqrt((K/S)**2 + 2*K/S)*S*X)*(1 - R_g*(1 + K/S)) + R_g*sqrt((K/S)**2 + 2*K/S)*cosh(sqrt((K/S)**2 + 2*K/S)*S*X)) / (sinh(sqrt((K/S)**2 + 2*K/S)*S*X)*(1 + K/S - R_g) + sqrt((K/S)**2 + 2*K/S)*cosh(sqrt((K/S)**2 + 2*K/S)*S*X))"
+ },
+ "limits": [
+  {
+   "name": "infinitely thick layer (R infinity)",
+   "at": {
+    "K": 100,
+    "S": 1000,
+    "X": 0.1,
+    "R_g": 0.5
+   },
+   "form": "1 + K/S - sqrt((K/S)**2 + 2*K/S)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "vanishing thickness",
+   "at": {
+    "K": 100,
+    "S": 1000,
+    "X": 1e-09,
+    "R_g": 0.5
+   },
+   "form": "R_g",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "non-absorbing layer",
+   "at": {
+    "K": 1e-06,
+    "S": 1000,
+    "X": 0.001,
+    "R_g": 0.2
+   },
+   "form": "(R_g + S*X*(1 - R_g))/(1 + S*X*(1 - R_g))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "K": 250,
+    "S": 1000,
+    "X": 0.1,
+    "R_g": 0
+   },
+   "value": 0.5,
+   "tolerance": 1e-09,
+   "source": "Kubelka-Munk remission function F(R_inf) = (1 - R_inf)^2/(2 R_inf) = K/S (Kubelka and Munk 1931; Kubelka 1948): K/S = 0.25 gives R_inf = 0.5"
+  },
+  {
+   "at": {
+    "K": 1600,
+    "S": 1000,
+    "X": 0.05,
+    "R_g": 0
+   },
+   "value": 0.2,
+   "tolerance": 1e-09,
+   "source": "Kubelka-Munk remission function F(R_inf) = (1 - R_inf)^2/(2 R_inf) = K/S (Kubelka 1948): K/S = 1.6 gives R_inf = 0.2"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "reflectance of an infinitely thick layer",
+   "expression": "1 + K/S - sqrt((K/S)**2 + 2*K/S)",
+   "source": "P. Kubelka, J. Opt. Soc. Am. 38, 448 (1948)"
+  },
+  {
+   "name": "Kubelka-Munk remission function",
+   "expression": "(1 - R_inf)**2/(2*R_inf)",
+   "source": "P. Kubelka and F. Munk, Z. Tech. Phys. 12, 593 (1931)"
+  },
+  {
+   "name": "hyperbolic layer reflectance (a = 1 + K/S, b = sqrt(a**2 - 1))",
+   "expression": "(1 - R_g*(a - b*coth(b*S*X)))/(a - R_g + b*coth(b*S*X))",
+   "source": "P. Kubelka, J. Opt. Soc. Am. 38, 448 (1948)"
+  },
+  {
+   "name": "Saunderson surface-reflection correction",
+   "expression": "k1 + (1 - k1)*(1 - k2)*R/(1 - k2*R)",
+   "source": "J. L. Saunderson, J. Opt. Soc. Am. 32, 727 (1942)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "two-stream radiative transfer",
+   "what": "two opposed diffuse fluxes in a scattering and absorbing atmosphere",
+   "source": "A. Schuster, Astrophys. J. 21, 1 (1905)"
+  },
+  {
+   "stage": "original model",
+   "what": "two-flux differential equations for a paint layer and their solution for layer reflectance",
+   "source": "P. Kubelka and F. Munk, Z. Tech. Phys. 12, 593 (1931)"
+  },
+  {
+   "stage": "exact closed form",
+   "what": "hyperbolic-function solution for reflectance and transmittance of a layer on any backing; R_inf is its thick-layer limit",
+   "source": "P. Kubelka, J. Opt. Soc. Am. 38, 448 (1948)"
+  },
+  {
+   "stage": "interface correction",
+   "what": "correction for specular reflection at the layer surface",
+   "source": "J. L. Saunderson, J. Opt. Soc. Am. 32, 727 (1942)"
+  }
+ ],
+ "links": [
+  {
+   "to": "milne-extrapolation-distance",
+   "type": "same structure",
+   "note": "both come from radiative transfer in a scattering medium; Kubelka-Munk is the two-flux (two-stream) approximation"
+  },
+  {
+   "to": "beer-lambert-polychromatic-absorbance",
+   "type": "related",
+   "note": "Beer-Lambert is the no-scattering case of light attenuation; Kubelka-Munk adds diffuse scattering"
+  },
+  {
+   "to": "thin-film-reflectance",
+   "type": "related",
+   "note": "coherent interference reflectance of a film, in contrast to this incoherent diffuse model"
+  }
+ ],
+ "sources": [
+  "P. Kubelka and F. Munk, Z. Tech. Phys. 12, 593 (1931)",
+  "P. Kubelka, J. Opt. Soc. Am. 38, 448 (1948)",
+  "J. L. Saunderson, J. Opt. Soc. Am. 32, 727 (1942)",
+  "A. Schuster, Astrophys. J. 21, 1 (1905)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "kubelka-munk-layer-reflectance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: infinitely thick layer (R infinity)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: vanishing thickness",
+     "passed": true,
+     "note": "form vs exact 3.00e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: non-absorbing layer",
+     "passed": true,
+     "note": "form vs exact 9.93e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Kubelka-Munk remission function F(R_inf) = (1 - R_inf)^2/(2 R_inf) = K/S (Kubelka and Munk 1931; Kubelka 1948): K/S = 0.25 gives R_inf = 0.5)",
+     "passed": true,
+     "note": "exact 0.5 vs published 0.5 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Kubelka-Munk remission function F(R_inf) = (1 - R_inf)^2/(2 R_inf) = K/S (Kubelka 1948): K/S = 1.6 gives R_inf = 0.2)",
+     "passed": true,
+     "note": "exact 0.2 vs published 0.2 (1.1e-16, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "P. Kubelka, 'New Contributions to the Optics of Intensely Light-Scattering Materials. Part I,' J. Opt. Soc. Am. 38, 448-457 (1948)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both known_values sit in the thick-layer regime (bSX = 75 and 120), so they only re-test R_inf = 1 + K/S - sqrt((K/S)^2 + 2K/S), which the first limit already checks. They are also hand-calculated by inverting the remission function F(R_inf) = K/S rather than read from a published table. No outside value checks the finite-thickness hyperbolic solution, which is the core of the spec. Suggest adding a tabulated finite-thickness value, for example from Kubelka 1948 or Judd & Wyszecki, 'Color in Business, Science and Industry', at a point where bSX is about 1 and R_g is not 0. My check of the expression found no error, so this is a coverage weakness, not a wrong formula.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Two limit test points fall outside the declared input range: X = 0.1 m (range ends at 1e-3 m) and X = 1e-9 m (range starts at 1e-6 m). K = 1e-6 1/m is also below the declared minimum K = 1. The physics holds, but the ranges should be widened or the points moved inside them, e.g. the thick-layer limit at K = 1000, S = 100000, X = 1e-3.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to milne-extrapolation-distance is typed 'same structure'. Milne's extrapolation length comes from the exact transport (or diffusion) half-space problem, not from a two-flux solution, so 'related' is the more accurate type.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Kubelka, J. Opt. Soc. Am. 38, 448 (1948), eq. for layer reflectance on a backing: R = [1 - R_g(a - b coth(bSX))]/[a - R_g + b coth(bSX)], with a = 1 + K/S and b = sqrt(a^2 - 1). Multiplying through by sinh(bSX) gives exactly the spec's expression. I checked the limits algebraically: X -> 0 gives R_g; X -> infinity gives a - b = R_inf, since (a - b)(a - R_g + b) = 1 - R_g(a - b); K -> 0 gives (R_g + SX(1 - R_g))/(1 + SX(1 - R_g)). I checked the known values: K/S = 0.25 gives a = 1.25, b = 0.75, R_inf = 0.5; K/S = 1.6 gives a = 2.6, b = 2.4, R_inf = 0.2. All are correct. The Saunderson correction k1 + (1 - k1)(1 - k2)R/(1 - k2 R) is the standard form, and all four citations are real and correctly given: Kubelka & Munk, Z. Tech. Phys. 12, 593 (1931); Kubelka, JOSA 38, 448 (1948); Saunderson, JOSA 32, 727 (1942); Schuster, ApJ 21, 1 (1905).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

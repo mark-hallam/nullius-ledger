@@ -1,0 +1,260 @@
+{
+ "id": "neutron-elastic-scattering-energy-angle",
+ "title": "Neutron energy after elastic scattering at a laboratory angle",
+ "computes": "the kinetic energy of a non-relativistic neutron after it scatters elastically off a stationary nucleus of mass number A, as a function of the scattering angle measured in the laboratory frame",
+ "fields": [
+  "nuclear",
+  "mechanics"
+ ],
+ "plain": "How much energy a neutron keeps after bouncing off an atomic nucleus at a given angle. Light nuclei take more energy away, and a head-on bounce straight back loses the most.",
+ "target": {
+  "name": "E_out",
+  "unit": "kg*m**2/s**2",
+  "meaning": "neutron kinetic energy after the collision (laboratory frame)"
+ },
+ "inputs": [
+  {
+   "name": "E_in",
+   "unit": "kg*m**2/s**2",
+   "meaning": "neutron kinetic energy before the collision (laboratory frame)",
+   "range": [
+    1e-21,
+    1e-12
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "theta",
+   "unit": "1",
+   "meaning": "laboratory scattering angle of the neutron, in radians",
+   "range": [
+    0,
+    3.141592653589793
+   ]
+  },
+  {
+   "name": "A",
+   "unit": "1",
+   "meaning": "ratio of the target mass to the neutron mass (taken as the mass number). It is kept above 1, because for A = 1 the laboratory angle cannot exceed pi/2 and for A < 1 one angle gives two energies",
+   "range": [
+    2,
+    240
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "E_in*((cos(theta) + sqrt(A**2 - sin(theta)**2))/(A + 1))**2"
+ },
+ "limits": [
+  {
+   "name": "heavy target",
+   "at": {
+    "E_in": 1e-13,
+    "theta": 1.0,
+    "A": 1000000.0
+   },
+   "form": "E_in*(1 - 2*(1 - cos(theta))/A)",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "grazing (forward) scattering",
+   "at": {
+    "E_in": 1e-13,
+    "theta": 1e-06,
+    "A": 12
+   },
+   "form": "E_in",
+   "tolerance": 1e-10
+  },
+  {
+   "name": "backscatter (head-on collision)",
+   "at": {
+    "E_in": 1e-13,
+    "theta": 3.1415916535897934,
+    "A": 12
+   },
+   "form": "E_in*((A - 1)/(A + 1))**2",
+   "tolerance": 1e-10
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "E_in": 1,
+    "theta": 3.141592653589793,
+    "A": 12
+   },
+   "value": 0.716,
+   "tolerance": 0.001,
+   "source": "Minimum energy ratio alpha = 0.716 for carbon (A = 12), tabulated in J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering, 3rd ed. (Prentice Hall, 2001), moderator table in chapter 3 (table number to trace)"
+  },
+  {
+   "at": {
+    "E_in": 1,
+    "theta": 3.141592653589793,
+    "A": 2
+   },
+   "value": 0.111,
+   "tolerance": 0.002,
+   "source": "alpha = 0.111 for deuterium (A = 2), same Lamarsh and Baratta table (table number to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "minimum energy ratio after a collision (backscatter)",
+   "expression": "((A - 1)/(A + 1))**2",
+   "source": "J. J. Duderstadt and L. J. Hamilton, Nuclear Reactor Analysis (Wiley, 1976), chapter 2"
+  },
+  {
+   "name": "energy after scattering as a function of the centre-of-mass angle",
+   "expression": "E_in*((1 + ((A - 1)/(A + 1))**2) + (1 - ((A - 1)/(A + 1))**2)*cos(theta_cm))/2",
+   "source": "J. R. Lamarsh, Introduction to Nuclear Reactor Theory (Addison-Wesley, 1966), chapter 2"
+  },
+  {
+   "name": "laboratory angle from the centre-of-mass angle",
+   "expression": "cos(theta) = (1 + A*cos(theta_cm))/sqrt(A**2 + 2*A*cos(theta_cm) + 1)",
+   "source": "J. R. Lamarsh, Introduction to Nuclear Reactor Theory (Addison-Wesley, 1966), chapter 2"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "conservation of momentum and kinetic energy in a non-relativistic two-body elastic collision with the target at rest, solved for the projectile's laboratory energy at a given laboratory angle (the positive root, which is the only one when A > 1)",
+   "source": "classical collision kinematics; the source of the first statement in this laboratory-angle form is to trace"
+  },
+  {
+   "stage": "application to neutron slowing down",
+   "what": "energy loss of neutrons in elastic collisions with moderator nuclei, the basis of moderation theory",
+   "source": "E. Fermi, Ricerca Scientifica 7(2), 13 (1936), 'Sul moto dei neutroni nelle sostanze idrogenate' (page to trace)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "E'/E written with alpha = ((A-1)/(A+1))^2 and related to the centre-of-mass angle",
+   "source": "Lamarsh 1966; Duderstadt and Hamilton 1976"
+  }
+ ],
+ "links": [
+  {
+   "to": "mean-logarithmic-energy-decrement",
+   "type": "built on",
+   "note": "xi is the average of log(E_in/E_out) over isotropic centre-of-mass scattering, and depends on the same alpha = ((A-1)/(A+1))^2"
+  },
+  {
+   "to": "two-body-reaction-ejectile-energy",
+   "type": "limit of",
+   "note": "elastic scattering is the two-body reaction with Q = 0, light particle in and out, non-relativistic"
+  },
+  {
+   "to": "resonance-escape-probability",
+   "type": "uses",
+   "note": "slowing-down through resonances depends on the energy lost per collision"
+  },
+  {
+   "to": "compton-edge-energy",
+   "type": "same structure",
+   "note": "energy after scattering against the scattering angle, for a photon instead of a neutron, with backscatter giving the extreme value"
+  }
+ ],
+ "sources": [
+  "J. R. Lamarsh, Introduction to Nuclear Reactor Theory (Addison-Wesley, 1966)",
+  "J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering, 3rd ed. (Prentice Hall, 2001)",
+  "J. J. Duderstadt and L. J. Hamilton, Nuclear Reactor Analysis (Wiley, 1976)",
+  "E. Fermi, Ricerca Scientifica 7(2), 13 (1936)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "neutron-elastic-scattering-energy-angle",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: heavy target",
+     "passed": true,
+     "note": "form vs exact 4.23e-13 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: grazing (forward) scattering",
+     "passed": true,
+     "note": "form vs exact 8.33e-14 (allowed 1e-10)"
+    },
+    {
+     "check": "limit: backscatter (head-on collision)",
+     "passed": true,
+     "note": "form vs exact 8.33e-14 (allowed 1e-10)"
+    },
+    {
+     "check": "published value (Minimum energy ratio alpha = 0.716 for carbon (A = 12), tabulated in J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering, 3rd ed. (Prentice Hall, 2001), moderator table in chapter 3 (table number to trace))",
+     "passed": true,
+     "note": "exact 0.7159763314 vs published 0.716 (3.3e-05, allowed 0.001)"
+    },
+    {
+     "check": "published value (alpha = 0.111 for deuterium (A = 2), same Lamarsh and Baratta table (table number to trace))",
+     "passed": true,
+     "note": "exact 0.1111111111 vs published 0.111 (1.0e-03, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "J. R. Lamarsh, Introduction to Nuclear Reactor Theory (Addison-Wesley, 1966), Chapter 2; J. J. Duderstadt and L. J. Hamilton, Nuclear Reactor Analysis (Wiley, 1976), Chapter 2."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The chapter and table for the alpha values in Lamarsh and Baratta are still marked 'to trace'. The spec names the moderator table in chapter 3, but in Lamarsh and Baratta the table of slowing-down parameters (alpha and xi for typical moderators) may sit in the reactor-theory chapter (chapter 6) rather than chapter 3. The chapter needs checking and the exact table number adding. The values themselves are right: carbon gives (11/13)^2 = 0.7160 and deuterium gives (1/3)^2 = 0.1111.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Fermi 1936 paper is real (Ricerca Scientifica 7(2), 13–52). It deals with hydrogenous substances, where A = 1, and the spec's range excludes A = 1. The lineage entry could say that the paper concerns the hydrogen case and that the general-A kinematics are classical. The first statement of the general lab-angle form is still marked 'to trace'. Goldstein's Classical Mechanics (scattering chapter) or Evans' The Atomic Nucleus (1955) would serve as a standard reference.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The grazing-scattering limit (E_out → E_in as theta → 0) is weak as a test because the exact formula equals E_in identically at theta = 0. It does still test a different law. The heavy-target limit 1 - 2(1 - cos theta)/A is correct to first order in 1/A, and the backscatter limit alpha*E_in is correct.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "For non-relativistic elastic scattering of a neutron off a nucleus of mass ratio A > 1 at rest, the energy ratio is E'/E = [(cos θ + sqrt(A² − sin²θ))/(A + 1)]². In the centre-of-mass frame this is equivalent to E'/E = ½[(1 + α) + (1 − α) cos θ_cm], with α = ((A − 1)/(A + 1))². The lab and centre-of-mass angles are related by cos θ_lab = (1 + A cos θ_cm)/sqrt(A² + 2A cos θ_cm + 1). Sources: Lamarsh, Introduction to Nuclear Reactor Theory (1966), ch. 2; Duderstadt and Hamilton, Nuclear Reactor Analysis (1976), ch. 2; Lamarsh and Baratta, 3rd ed. (2001). All the spec's expressions, limits and published values (α_C = 0.716, α_D = 0.111) agree with these.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

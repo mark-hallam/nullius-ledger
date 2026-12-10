@@ -1,0 +1,259 @@
+{
+ "id": "timoshenko-bimetal-strip-curvature",
+ "title": "Curvature of a heated two-layer (bimetal) strip",
+ "computes": "the curvature of a bonded two-layer elastic strip whose layers expand by different amounts when the temperature changes, for any ratio of layer thicknesses and any ratio of layer moduli. The formula is exact within Euler-Bernoulli beam theory (plane sections stay plane, no slip at the interface, linear elasticity, uniform temperature, free ends). For a wide plate, replace each Young's modulus with its biaxial modulus E/(1-nu)",
+ "fields": [
+  "mechanics",
+  "materials",
+  "thermodynamics"
+ ],
+ "plain": "How much a strip made of two metals glued together bends when it is heated, which is how a thermostat strip works. When one layer is a thin coating, this becomes Stoney's formula for the stress in a film.",
+ "target": {
+  "name": "kappa",
+  "unit": "1/m",
+  "meaning": "curvature of the strip (1/radius). It is positive when the strip bends concave toward layer 1, which happens when layer 2 expands more (alpha_2 > alpha_1) and the strip is heated (dT > 0)"
+ },
+ "inputs": [
+  {
+   "name": "dalpha",
+   "unit": "1/K",
+   "meaning": "difference in thermal expansion coefficients, alpha_2 - alpha_1",
+   "range": [
+    1e-07,
+    3e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "dT",
+   "unit": "K",
+   "meaning": "temperature change from the stress-free (flat) temperature",
+   "range": [
+    1,
+    500
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h",
+   "unit": "m",
+   "meaning": "total strip thickness t_1 + t_2",
+   "range": [
+    1e-05,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "m",
+   "unit": "1",
+   "meaning": "thickness ratio t_1/t_2",
+   "range": [
+    0.01,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "modulus ratio E_1/E_2 (use biaxial moduli for a plate)",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "6*dalpha*dT*(1+m)**2/(h*(3*(1+m)**2 + (1+m*n)*(m**2 + 1/(m*n))))"
+ },
+ "limits": [
+  {
+   "name": "thin layer 1 on a thick layer 2 (Stoney limit)",
+   "at": {
+    "dalpha": 1e-05,
+    "dT": 100,
+    "h": 0.001,
+    "m": 0.0001,
+    "n": 1
+   },
+   "form": "6*dalpha*dT*n*m*(1+m)/h",
+   "tolerance": 0.002
+  },
+  {
+   "name": "equal moduli (the formula reduces exactly to this)",
+   "at": {
+    "dalpha": 1e-05,
+    "dT": 100,
+    "h": 0.001,
+    "m": 3,
+    "n": 1
+   },
+   "form": "6*dalpha*dT*m/(h*(1+m)**2)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "dalpha": 1e-05,
+    "dT": 100,
+    "h": 0.001,
+    "m": 1,
+    "n": 1
+   },
+   "value": 1.5,
+   "tolerance": 1e-09,
+   "source": "Timoshenko 1925, special case of equal thicknesses and equal moduli: 1/rho = 3*(alpha_2 - alpha_1)*(t - t_0)/(2*h). Evaluated here at dalpha = 1e-5 1/K, dT = 100 K, h = 1 mm"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Stoney thin-film formula (film stress from substrate curvature)",
+   "expression": "kappa = 6*sigma_f*t_f/(E_s*t_s**2), with sigma_f = E_f*dalpha*dT",
+   "source": "G. G. Stoney, Proc. R. Soc. Lond. A 82, 172 (1909)"
+  },
+  {
+   "name": "Equal-thickness, equal-modulus thermostat design rule",
+   "expression": "3*dalpha*dT/(2*h)",
+   "source": "S. Timoshenko, J. Opt. Soc. Am. 11, 233 (1925)"
+  },
+  {
+   "name": "Film-on-substrate curvature with finite film thickness (Timoshenko form, biaxial moduli)",
+   "expression": "6*dalpha*dT*(1+m)**2/(h*(3*(1+m)**2 + (1+m*n)*(m**2 + 1/(m*n))))",
+   "source": "L. B. Freund and S. Suresh, Thin Film Materials (Cambridge University Press, 2003), chapter 2"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "thin-film limit",
+   "what": "the curvature of a substrate carrying a thin stressed film",
+   "source": "G. G. Stoney, Proc. R. Soc. Lond. A 82, 172 (1909)"
+  },
+  {
+   "stage": "exact two-layer beam solution",
+   "what": "force and moment balance with strain continuity at the interface, giving the curvature for any thickness and modulus ratio",
+   "source": "S. Timoshenko, 'Analysis of bi-metal thermostats', J. Opt. Soc. Am. 11, 233-255 (1925)"
+  },
+  {
+   "stage": "multilayer generalisation",
+   "what": "curvature of elastic multilayers with any number of layers",
+   "source": "C. H. Hsueh, 2002 (journal and volume to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "winkler-curved-beam-stress",
+   "type": "same structure",
+   "note": "both are Euler-Bernoulli beam results built on the assumption that plane sections stay plane"
+  },
+  {
+   "to": "lame-thick-walled-cylinder",
+   "type": "same structure",
+   "note": "both are classical exact linear-elasticity results for a composite or thick body under misfit loading"
+  }
+ ],
+ "sources": [
+  "S. Timoshenko, 'Analysis of bi-metal thermostats', J. Opt. Soc. Am. 11, 233-255 (1925)",
+  "G. G. Stoney, 'The tension of metallic films deposited by electrolysis', Proc. R. Soc. Lond. A 82, 172-175 (1909)",
+  "L. B. Freund and S. Suresh, Thin Film Materials: Stress, Defect Formation and Surface Evolution (Cambridge University Press, 2003)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "timoshenko-bimetal-strip-curvature",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: thin layer 1 on a thick layer 2 (Stoney limit)",
+     "passed": true,
+     "note": "form vs exact 3.00e-04 (allowed 0.002)"
+    },
+    {
+     "check": "limit: equal moduli (the formula reduces exactly to this)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Timoshenko 1925, special case of equal thicknesses and equal moduli: 1/rho = 3*(alpha_2 - alpha_1)*(t - t_0)/(2*h). Evaluated here at dalpha = 1e-5 1/K, dT = 100 K, h = 1 mm)",
+     "passed": true,
+     "note": "exact 1.5 vs published 1.5 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The third entry in 'lineage' has an incomplete placeholder citation: 'C. H. Hsueh, 2002 (journal and volume to trace)'. The published paper is C. H. Hsueh, 'Modeling of elastic deformation of multilayers due to residual stresses and external bending', J. Appl. Phys. 91, 9652-9656 (2002).",
+     "severity": "minor"
+    },
+    {
+     "issue": "In 'see_also', Stoney's limit is described as 'm*n -> 0', which is not sufficient by itself: the limit requires both m -> 0 (thin layer 1) and m*n -> 0 (small stiffness ratio).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. Timoshenko, 'Analysis of bi-metal thermostats', J. Opt. Soc. Am. 11, 233-255 (1925)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The multilayer lineage entry is incomplete. The full citation is C. H. Hsueh, 'Thermal stresses in elastic multilayer systems', Thin Solid Films 418, 182-188 (2002).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'equal moduli' check uses the same formula with n = 1, not a separate law. It is still a legitimate closed form that Timoshenko published, so it does test the algebra. The independent checks come from the Stoney limit and the m = n = 1 published value.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Stoney's 1909 paper did not write the formula in today's form, kappa = 6*sigma_f*t_f/(E_s*t_s^2) with biaxial moduli. That form is the modern restatement, as in Freund & Suresh. Attribute the expression to both.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The exact expression is Timoshenko (1925), J. Opt. Soc. Am. 11, 233, eq. for 1/rho: 1/rho = 6(alpha2-alpha1)(t-t0)(1+m)^2 / (h[3(1+m)^2 + (1+mn)(m^2 + 1/(mn))]), with m = t1/t2 and n = E1/E2. I checked four points. (1) The sign convention is right: the strip bends concave toward the layer that expands less. (2) With n = 1 the denominator equals (1+m)^4/m, so kappa = 6*dalpha*dT*m/(h(1+m)^2). (3) With m = n = 1, kappa = 3*dalpha*dT/(2h) = 1.5 1/m at the stated inputs, which matches the spec's value. (4) As m*n -> 0 the formula gives kappa -> 6*dalpha*dT*E1*t1/(E2*t2^2), which is Stoney's formula with sigma_f = E_f*dalpha*dT. Freund & Suresh, Thin Film Materials (2003), ch. 2, use biaxial moduli for plates.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "stoney-thin-film-stress (Stoney's formula is this formula's limit as m*n -> 0 (a thin, compliant layer 1))"
+ ]
+}

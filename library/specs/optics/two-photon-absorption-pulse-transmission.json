@@ -1,0 +1,222 @@
+{
+ "id": "two-photon-absorption-pulse-transmission",
+ "title": "Open-aperture energy transmission of a Gaussian beam through a two-photon absorber",
+ "computes": "the fraction of a pulse's energy that gets through a sample with two-photon absorption, collected over the whole beam (open aperture), for a beam that is Gaussian in space (TEM00) and Gaussian in time",
+ "fields": [
+  "optics"
+ ],
+ "plain": "In a two-photon absorber, absorption grows with intensity. The bright centre of the beam and the peak of the pulse are absorbed more than the dim edges, so the share of the energy that gets through falls as the pulse gets more intense.",
+ "target": {
+  "name": "T",
+  "unit": "1",
+  "meaning": "normalised energy transmittance: the pulse energy transmitted over the whole beam, divided by the energy that would get through with linear loss only"
+ },
+ "inputs": [
+  {
+   "name": "beta",
+   "unit": "s**3/(kg*m)",
+   "meaning": "two-photon absorption coefficient (m/W)",
+   "range": [
+    1e-11,
+    1e-10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "I0",
+   "unit": "kg/s**3",
+   "meaning": "peak intensity inside the sample at the input face, on the beam axis and at the peak of the pulse (W/m^2)",
+   "range": [
+    1000000000000.0,
+    100000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L_eff",
+   "unit": "m",
+   "meaning": "effective sample length, (1 - exp(-alpha*L))/alpha",
+   "range": [
+    0.0001,
+    0.002
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "integral(log(1 + beta*I0*L_eff*exp(-t**2)), t, -oo, oo)/(sqrt(pi)*beta*I0*L_eff)"
+ },
+ "limits": [
+  {
+   "name": "weak absorption (q0 = beta*I0*L_eff = 1e-3)",
+   "at": {
+    "beta": 1e-11,
+    "I0": 1000000000000.0,
+    "L_eff": 0.0001
+   },
+   "form": "1 - beta*I0*L_eff/(2*sqrt(2))",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "beta": 5e-11,
+    "I0": 10000000000000.0,
+    "L_eff": 0.002
+   },
+   "value": 0.7651470246,
+   "tolerance": 1e-06,
+   "source": "At q0 = 1 the series sum_m (-q0)^m/(m+1)^(3/2) (Sheik-Bahae et al. 1990, open-aperture Z-scan series) equals the Dirichlet eta function eta(3/2) = (1 - 2^(-1/2))*zeta(3/2), with the tabulated zeta(3/2) = 2.6123753486854883 (OEIS A078434). The value is that published constant times an exact factor; a published or digitised T(q0) point for this case is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "weak-absorption (first-order) form",
+   "expression": "1 - beta*I0*L_eff/(2*sqrt(2))",
+   "source": "Sheik-Bahae, Said, Wei, Hagan and Van Stryland, IEEE J. Quantum Electron. 26, 760 (1990): the first term of their open-aperture series, used for Z-scan fits when q0 << 1"
+  },
+  {
+   "name": "Z-scan open-aperture series",
+   "expression": "Sum((-beta*I0*L_eff)**m/(m+1)**Rational(3,2), (m, 0, M))",
+   "source": "Sheik-Bahae et al., IEEE J. Quantum Electron. 26, 760 (1990), open-aperture section (exact equation number to trace); converges only for q0 < 1"
+  },
+  {
+   "name": "closed form through the polylogarithm",
+   "expression": "-polylog(Rational(3,2), -beta*I0*L_eff)/(beta*I0*L_eff)",
+   "source": "identity: expand ln(1+x) and integrate term by term, giving sum_m (-q0)^m/(m+1)^(3/2) = -Li_{3/2}(-q0)/q0; the published source for this form is to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "intensity through a two-photon absorber",
+   "what": "dI/dz = -alpha*I - beta*I^2, solved at each radius and each instant, gives I_out = I_in*exp(-alpha*L)/(1 + q), with q = beta*I_in*L_eff",
+   "source": "M. Sheik-Bahae, A. A. Said, T.-H. Wei, D. J. Hagan and E. W. Van Stryland, IEEE J. Quantum Electron. 26, 760 (1990)"
+  },
+  {
+   "stage": "integral over the Gaussian beam profile",
+   "what": "integrating I_out over a Gaussian spatial profile at one instant (substitute u = q(r)) gives transmitted power P_out = P_in*exp(-alpha*L)*ln(1 + q0(t))/q0(t); the logarithm comes from this spatial integral",
+   "source": "Sheik-Bahae et al. (1990), open-aperture section (exact equation number to trace)"
+  },
+  {
+   "stage": "integral over the Gaussian pulse in time",
+   "what": "with q0(t) = q0*exp(-t^2), integrating the power over the pulse gives T = (1/(sqrt(pi)*q0)) * integral of ln(1 + q0*exp(-t^2)) dt and its series sum_m (-q0)^m/(m+1)^(3/2); in Z-scan, q0(z) = beta*I0*L_eff/(1 + z^2/z0^2)",
+   "source": "Sheik-Bahae et al. (1990), open-aperture section (exact equation number to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "frantz-nodvik-pulse-amplification",
+   "type": "same structure",
+   "note": "Both describe a pulse moving energy through a nonlinear medium. Each is solved exactly at every point, then integrated over the pulse. Frantz-Nodvik gives a logarithm of the fluence; two-photon absorption gives a logarithm of the intensity, here through the integral over the beam profile."
+  },
+  {
+   "to": "saturated-amplifier-gain",
+   "type": "same structure",
+   "note": "In both, the transmission depends on intensity and comes from a first-order equation in z that can be integrated exactly."
+  },
+  {
+   "to": "beer-lambert-polychromatic-absorbance",
+   "type": "limit of",
+   "note": "As beta goes to 0, T goes to 1, which leaves only the linear Beer-Lambert loss exp(-alpha*L). T is normalised by that loss."
+  },
+  {
+   "to": "townes-critical-self-focusing-power",
+   "type": "related",
+   "note": "Both come from third-order nonlinear optics: beta comes from the imaginary part of chi(3), and n2 from the real part."
+  }
+ ],
+ "sources": [
+  "M. Sheik-Bahae, A. A. Said, T.-H. Wei, D. J. Hagan and E. W. Van Stryland, 'Sensitive measurement of optical nonlinearities using a single beam', IEEE J. Quantum Electron. 26, 760-769 (1990)",
+  "OEIS A078434, decimal expansion of zeta(3/2)"
+ ],
+ "_rebuttal": "Issue 1 is right, and the spec now follows the reviewer's proposed fix. The expression and the q0 = 1 value 0.7651470246 stay unchanged. The regime is now a beam that is Gaussian in space and Gaussian in time, with the energy collected over the whole beam. That is the regime the logarithm belongs to. The reviewer's test value 0.6048986434 = eta(1/2) applies to a beam of uniform profile, or to a single ray, which the spec no longer claims. The reviewer says that relabelling retires that test, so the spec does not include it. Issue 2: the lineage is rewritten so the logarithm comes from the spatial integral and the time integral comes after it. Issue 3: Bechtel and Smith (1976) has been removed, because I cannot confirm that the integral is theirs. Sheik-Bahae et al. (1990) is now the primary source. I am not certain of the exact equation numbers in that paper, so they are marked 'to trace' rather than stated. The source for the polylogarithm form remains 'to trace'. Issue 4: the strong-absorption asymptote is correct, but it needs q0 of about 1e8. The largest q0 inside the declared ranges is 20, where the next correction is about 14%. That is too coarse for a tested limit, so the limit has been removed and the ranges have not been stretched to unphysical intensities. Issue 5: agreed. The known value is still a constant times an exact factor, and a published T(q0) point is marked 'to trace'.",
+ "_checked": {
+  "checks": {
+   "id": "two-photon-absorption-pulse-transmission",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: weak absorption (q0 = beta*I0*L_eff = 1e-3)",
+     "passed": true,
+     "note": "form vs exact 1.92e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (At q0 = 1 the series sum_m (-q0)^m/(m+1)^(3/2) (Sheik-Bahae et al. 1990, open-aperture Z-scan series) equals the Dirichlet eta function eta(3/2) = (1 - 2^(-1/2))*zeta(3/2), with the tabulated zeta(3/2) = 2.6123753486854883 (OEIS A078434). The value is that published constant times an exact factor; a published or digitised T(q0) point for this case is to trace.)",
+     "passed": true,
+     "note": "exact 0.7651470246 vs published 0.7651470246 (3.3e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "M. Sheik-Bahae, A. A. Said, T.-H. Wei, D. J. Hagan, and E. W. Van Stryland, 'Sensitive measurement of optical nonlinearities using a single beam', IEEE J. Quantum Electron. 26(4), 760-769 (1990)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact definition is now correct and standard for the stated regime: a TEM00 beam that is Gaussian in space and in time, with open-aperture energy transmittance normalised by the linear loss. I checked three things. (1) Solving dI/dz = -alpha*I - beta*I^2 gives I_out = I_in*exp(-alpha*L)/(1+q). (2) The integral over the Gaussian spatial profile gives ln(1+q0(t))/q0(t). (3) Weighting that power over the pulse (∫P_in(t)ln(1+q0 e^{-t^2})/q0 e^{-t^2} dt / ∫P_in dt) gives the stated (1/(sqrt(pi) q0))∫ln(1+q0 e^{-t^2})dt. This matches Sheik-Bahae et al. (1990), with t measured in units of the pulse half-width tau. Expanding ln(1+x) gives the series sum_m (-q0)^m/(m+1)^{3/2}, which is -Li_{3/2}(-q0)/q0. The units are right: m/W = s^3/(kg*m) and W/m^2 = kg/s^3.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The weak-absorption limit is right. ln(1+x) = x - x^2/2 + ..., and ∫e^{-2t^2}dt = sqrt(pi/2), so T = 1 - q0/(2*sqrt(2)) + q0^2/3^{3/2} - ... At q0 = 1e-3 the neglected term is about 1.9e-7, well inside the 1e-5 tolerance, and the first-order truncation is a different law from the full integral. Its source is better stated as the first two terms of Sheik-Bahae's series than as a separately named form.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value at q0 = 1 is right: eta(3/2) = (1 - 2^{1-3/2})*zeta(3/2) = 0.2928932188*2.6123753487 = 0.7651470246, and the alternating series converges at q0 = 1. It is still a tabulated constant times an exact factor that follows from the spec's own series, not an independently published T(q0) point. The author already marks such a point 'to trace'. A digitised open-aperture point, or a value from a later Z-scan review that tabulates T(q0), would make it independent.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several sources are still marked 'to trace': the equation numbers in Sheik-Bahae et al. 1990 (the open-aperture integral and series are in the open-aperture part of Section II/III of that paper), and the source for the polylogarithm form. These are citation gaps, not physics errors. The polylogarithm form follows from the series by a one-line identity, so calling it an identity is acceptable. The 1990 citation itself (IEEE JQE 26(4), 760-769) is real and correctly titled.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The declared ranges give q0 from 1e-3 to 20, inside the domain where the integral form is valid (the series is not valid there, as the spec correctly says it converges only for q0 < 1). beta from 1e-11 to 1e-10 m/W (1-10 cm/GW) and peak intensities from 0.1 to 10 GW/cm^2 are physically typical for semiconductor Z-scan. Removing the strong-q0 asymptote rather than stretching the ranges was the right call.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "M. Sheik-Bahae, A. A. Said, T.-H. Wei, D. J. Hagan and E. W. Van Stryland, 'Sensitive measurement of optical nonlinearities using a single beam', IEEE J. Quantum Electron. 26(4), 760-769 (1990), open-aperture result: T = (1/(sqrt(pi) q0)) ∫ ln(1 + q0 e^{-tau^2}) dtau = sum_m (-q0)^m/(m+1)^{3/2} for a Gaussian beam in space and time; also E. W. Van Stryland and M. Sheik-Bahae, 'Z-scan measurements of optical nonlinearities', in Characterization Techniques and Tabulations for Organic Nonlinear Materials (Marcel Dekker, 1998).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

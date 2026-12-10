@@ -1,0 +1,252 @@
+{
+ "id": "voigt-line-profile",
+ "title": "Voigt spectral line profile",
+ "computes": "the normalised shape of a spectral line broadened at the same time by Doppler motion (a Gaussian) and by finite lifetime or collisions (a Lorentzian), as a function of detuning from line centre",
+ "fields": [
+  "optics",
+  "astrophysics",
+  "quantum"
+ ],
+ "plain": "Spectral lines are smeared out in two ways at once: atoms moving at different speeds (a bell curve) and atoms colliding or decaying (a curve with long tails). The Voigt profile is the shape you get when both smearings act together.",
+ "target": {
+  "name": "phi",
+  "unit": "s",
+  "meaning": "line profile per unit frequency, normalised so its integral over detuning from -oo to oo is 1"
+ },
+ "inputs": [
+  {
+   "name": "Delta",
+   "unit": "1/s",
+   "meaning": "detuning from line centre (frequency)",
+   "range": [
+    0,
+    5000000000.0
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "sigma",
+   "unit": "1/s",
+   "meaning": "Gaussian (Doppler) standard deviation in frequency",
+   "range": [
+    1000000000.0,
+    3000000000.0
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "gam",
+   "unit": "1/s",
+   "meaning": "Lorentzian half width at half maximum in frequency",
+   "range": [
+    10000000.0,
+    3000000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1/(pi*sigma)*integral(exp(-u**2/2 - (gam/sigma)*u)*cos(Delta*u/sigma), u, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "pure Doppler (Gaussian) limit, gam << sigma",
+   "at": {
+    "Delta": 1000000000.0,
+    "sigma": 1000000000.0,
+    "gam": 1000.0
+   },
+   "form": "exp(-Delta**2/(2*sigma**2))/(sigma*sqrt(2*pi))",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "pure Lorentzian limit, sigma << gam",
+   "at": {
+    "Delta": 1000000000.0,
+    "sigma": 100000.0,
+    "gam": 1000000000.0
+   },
+   "form": "gam/(pi*(Delta**2 + gam**2))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Delta": 0,
+    "sigma": 1000000000.0,
+    "gam": 1414213562.373095
+   },
+   "value": 1.7058116694e-10,
+   "tolerance": 2e-06,
+   "source": "Faddeeva function at z = i (x = 0, y = 1): Re w = 0.427584 (= e*erfc(1)), tabulated in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.9; phi = Re w(z)/(sigma*sqrt(2*pi)) with z = (Delta + i*gam)/(sigma*sqrt(2))"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Faddeeva form (the usual way it is computed)",
+   "expression": "re(w((Delta + I*gam)/(sigma*sqrt(2))))/(sigma*sqrt(2*pi)), with w(z) = exp(-z**2)*erfc(-I*z)",
+   "source": "Armstrong, J. Quant. Spectrosc. Radiat. Transfer 7, 61 (1967)"
+  },
+  {
+   "name": "Voigt full width at half maximum (Olivero and Longbothum)",
+   "expression": "0.5346*(2*gam) + sqrt(0.2166*(2*gam)**2 + (2*sqrt(2*log(2))*sigma)**2)",
+   "source": "J. J. Olivero and R. L. Longbothum, J. Quant. Spectrosc. Radiat. Transfer 17, 233 (1977)"
+  },
+  {
+   "name": "pseudo-Voigt (weighted sum of a Gaussian and a Lorentzian of the same width)",
+   "expression": "eta_mix*L + (1 - eta_mix)*G, with eta_mix a cubic in f_L/f from the fitted Thompson-Cox-Hastings coefficients",
+   "source": "P. Thompson, D. E. Cox and J. B. Hastings, J. Appl. Cryst. 20, 79 (1987)"
+  },
+  {
+   "name": "Humlicek rational approximation of w(z)",
+   "expression": "(rational approximations of w(z) by region)",
+   "source": "J. Humlicek, J. Quant. Spectrosc. Radiat. Transfer 27, 437 (1982)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "the convolution of the Doppler Gaussian and the Lorentzian damping profile",
+   "source": "W. Voigt, Sitzungsber. Bayer. Akad. Wiss. (1912) 603"
+  },
+  {
+   "stage": "tables of the complex error function",
+   "what": "tables of w(z) = exp(-z^2) erfc(-iz), from which the Voigt function is read",
+   "source": "V. N. Faddeeva and N. M. Terent'ev, Tables of values of the function w(z) for complex argument (1954; English 1961)"
+  },
+  {
+   "stage": "fast numerical algorithms",
+   "what": "rational and region-based approximations used in line-by-line radiative transfer",
+   "source": "Humlicek 1982; to trace: later Weideman 1994 algorithm details"
+  },
+  {
+   "stage": "approximations in use",
+   "what": "pseudo-Voigt and empirical width formula used in diffraction and spectroscopy fitting",
+   "source": "Thompson, Cox and Hastings 1987; Olivero and Longbothum 1977"
+  }
+ ],
+ "links": [
+  {
+   "to": "breit-wigner-doppler-broadening",
+   "type": "same structure",
+   "note": "the Doppler-broadened Breit-Wigner psi function is the Voigt function of nuclear resonance physics"
+  },
+  {
+   "to": "fabry-perot-airy-transmission",
+   "type": "same structure",
+   "note": "each Airy transmission peak is close to a Lorentzian, the gam >> sigma limit here"
+  }
+ ],
+ "sources": [
+  "W. Voigt, Sitzungsber. Bayer. Akad. Wiss. Muenchen, Math.-Phys. Kl. (1912) 603",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), section 7.4 and Table 7.9",
+  "B. H. Armstrong, J. Quant. Spectrosc. Radiat. Transfer 7, 61 (1967)",
+  "J. J. Olivero and R. L. Longbothum, J. Quant. Spectrosc. Radiat. Transfer 17, 233 (1977)",
+  "P. Thompson, D. E. Cox and J. B. Hastings, J. Appl. Cryst. 20, 79 (1987)",
+  "J. Humlicek, J. Quant. Spectrosc. Radiat. Transfer 27, 437 (1982)"
+ ],
+ "_rebuttal": "No review actually took place. The reviewer's text is a usage-limit error from the codex command-line tool (exit 1), cut off partway through quoting its own review brief. It names no defect in this spec. I checked the two concerns that brief mentions anyway. (1) The known value is not computed from this spec's own definition. It comes from an outside table: Re w(i) = 0.427584 in Abramowitz and Stegun Table 7.9 (x = 0, y = 1). The only step is the standard Faddeeva-to-Voigt conversion, which divides by sigma*sqrt(2*pi). Exact arithmetic gives e*erfc(1) = 0.4275835762, so phi = 1.7058116694e-10. I loosened the tolerance from 1e-6 to 2e-6 because the table gives six decimals. (2) Each limit tests a different law: the Gaussian Doppler profile and the Lorentzian damping profile. The corrections at the test points are about gam/sigma ~ 1e-6 and (sigma/gam)^2 ~ 1e-8, both well inside the stated tolerances. I also checked the exact integral by substitution against the Fourier form (1/pi) * integral of exp(-sigma^2 t^2/2 - gam*t)*cos(Delta*t) dt from 0 to oo, and it matches. Apart from the tolerance change, the spec is unchanged.",
+ "_checked": {
+  "checks": {
+   "id": "voigt-line-profile",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: pure Doppler (Gaussian) limit, gam << sigma",
+     "passed": true,
+     "note": "form vs exact 3.62e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: pure Lorentzian limit, sigma << gam",
+     "passed": true,
+     "note": "form vs exact 5.00e-09 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Faddeeva function at z = i (x = 0, y = 1): Re w = 0.427584 (= e*erfc(1)), tabulated in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.9; phi = Re w(z)/(sigma*sqrt(2*pi)) with z = (Delta + i*gam)/(sigma*sqrt(2)))",
+     "passed": true,
+     "note": "exact 1.705811669e-10 vs published 1.7058116694e-10 (3.6e-11, allowed 2e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "B. H. Armstrong, J. Quant. Spectrosc. Radiat. Transfer 7, 61 (1967); M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), Section 7.4 and Table 7.9"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   },
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "No error in the exact definition. The Voigt profile is the inverse Fourier transform of exp(-sigma^2 s^2/2 - gam|s|): (1/2pi)∫ e^{-sigma^2 s^2/2 - gam|s|} e^{-i s Delta} ds = (1/pi)∫_0^∞ e^{-sigma^2 s^2/2 - gam s} cos(Delta s) ds. Substituting s = u/sigma gives exactly the spec's expression, normalised to 1 over Delta. The spec does not say whether Delta, sigma and gam are angular or cyclic frequencies. The formula holds either way if all three use the same convention, but the spec should state this, because the unit '1/s' fits both readings and the profile scales by 2pi between them.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage entry for fast algorithms still holds a placeholder ('to trace: later Weideman 1994 algorithm details'). The source is J. A. C. Weideman, SIAM J. Numer. Anal. 31, 1497 (1994), 'Computation of the complex error function'. A later standard is Zaghloul and Ali, ACM Trans. Math. Softw. 38, 15 (2011).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link target 'gaussian Fourier transform' is a free-text label, not a library id in kebab-case like the other links.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The pseudo-Voigt entry is under-specified. In Thompson-Cox-Hastings, eta = 1.36603 q - 0.47719 q^2 + 0.11116 q^3 with q = f_L/f, and f comes from a fifth-order polynomial in f_G and f_L. Stating those coefficients would make the entry computable.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "V(Delta; sigma, gam) = Re w(z)/(sigma*sqrt(2*pi)), z = (Delta + i*gam)/(sigma*sqrt(2)), w(z) = exp(-z^2) erfc(-iz) (Armstrong 1967; Abramowitz and Stegun 7.1.3 and 7.4.13). The equivalent integral form (1/(pi*sigma))∫_0^∞ exp(-u^2/2 - (gam/sigma)u) cos(Delta u/sigma) du matches the spec. The known value is right: y = 1, x = 0 gives Re w(i) = e*erfc(1) = 0.4275836 (A&S Table 7.9), so phi = 0.4275836/(1e9*2.5066283) = 1.70581e-10 s. The two limits test genuinely different laws (Gaussian and Lorentzian), and the residual corrections at the test points, of order gam/sigma ≈ 1e-6 and (sigma/gam)^2 ≈ 1e-8, are well within tolerance. All cited sources exist with the citations as given: Voigt 1912, p. 603; Armstrong, JQSRT 7, 61; Olivero and Longbothum, JQSRT 17, 233, with coefficients 0.5346 and 0.2166 correct; Thompson, Cox and Hastings, J. Appl. Cryst. 20, 79; Humlicek, JQSRT 27, 437; Faddeeva and Terent'ev 1954, English edition 1961.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ },
+ "see_also": [
+  "gaussian Fourier transform (the exact form is the inverse Fourier transform of the product exp(-sigma^2 s^2/2)*exp(-gam*|s|) of the two component transforms)"
+ ]
+}

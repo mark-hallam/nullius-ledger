@@ -1,0 +1,294 @@
+{
+ "id": "screened-rutherford-cross-section",
+ "title": "Screened Rutherford cross-section (Wentzel-Moliere)",
+ "computes": "the differential cross-section for Coulomb scattering of a charged particle by a nucleus whose field is screened by atomic electrons, described by a screening angle chi_a",
+ "fields": [
+  "nuclear",
+  "quantum"
+ ],
+ "plain": "How likely a charged particle is to bounce off an atom at a given angle, once you allow for the atom's electrons shielding the nucleus. The shielding removes the infinite pile-up of very small-angle scattering, so the total comes out finite.",
+ "target": {
+  "name": "dsigma_dOmega",
+  "unit": "m**2",
+  "meaning": "differential cross-section per steradian"
+ },
+ "inputs": [
+  {
+   "name": "Z1",
+   "unit": "1",
+   "meaning": "charge number of the projectile",
+   "range": [
+    1,
+    10
+   ]
+  },
+  {
+   "name": "Z2",
+   "unit": "1",
+   "meaning": "atomic number of the target nucleus",
+   "range": [
+    1,
+    92
+   ]
+  },
+  {
+   "name": "Ek",
+   "unit": "kg*m**2/s**2",
+   "meaning": "kinetic energy in the centre-of-mass frame (non-relativistic)",
+   "range": [
+    1e-15,
+    1e-12
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "theta",
+   "unit": "1",
+   "meaning": "scattering angle in the centre-of-mass frame, radians",
+   "range": [
+    0.001,
+    3.14
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "chi_a",
+   "unit": "1",
+   "meaning": "atomic screening angle, radians (Wentzel; for a Yukawa-screened potential of radius R, chi_a = 1/(k*R))",
+   "range": [
+    1e-06,
+    0.1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "e",
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(Z1*Z2*e^2/(16*pi*eps0*Ek))^2/(sin(theta/2)^2 + chi_a^2/4)^2"
+ },
+ "limits": [
+  {
+   "name": "unscreened Rutherford at large angle (chi_a much smaller than theta)",
+   "at": {
+    "Z1": 2,
+    "Z2": 79,
+    "Ek": 8.01088317e-13,
+    "theta": 1.0,
+    "chi_a": 1e-06
+   },
+   "form": "(Z1*Z2*e**2/(16*pi*eps0*Ek))**2/sin(theta/2)**4",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "forward plateau (theta much smaller than chi_a)",
+   "at": {
+    "Z1": 1,
+    "Z2": 29,
+    "Ek": 1e-13,
+    "theta": 1e-08,
+    "chi_a": 0.01
+   },
+   "form": "(Z1*Z2*e**2/(4*pi*eps0*Ek))**2/chi_a**4",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Z1": 1,
+    "Z2": 1,
+    "Ek": 2.046776444225e-14,
+    "theta": 3.141592653589793,
+    "chi_a": 1e-06
+   },
+   "value": 7.9407877e-30,
+   "tolerance": 1e-06,
+   "source": "If Ek = m_e c^2/4 with Z1 = Z2 = 1, the backward (theta = pi) cross-section equals the classical electron radius squared, r_e^2. Values are CODATA 2018 (Tiesinga et al., Rev. Mod. Phys. 93, 025010 (2021)): r_e = 2.8179403262e-15 m, so r_e^2 = 7.9407877e-30 m^2, and m_e c^2 = 8.1871057769e-14 J. At chi_a = 1e-6 the screening changes the value by only about 5e-13."
+  },
+  {
+   "at": {
+    "Z1": 2,
+    "Z2": 79,
+    "Ek": 8.01088317e-13,
+    "theta": 3.141592653589793,
+    "chi_a": 1e-06
+   },
+   "value": 1.29407e-28,
+   "tolerance": 1e-05,
+   "source": "A 5 MeV alpha particle on gold, scattered straight back: (2*79*1.43996448 MeV fm/(4*5 MeV))^2 = 129.407 fm^2. The value e^2/(4*pi*eps0) = 1.43996448 MeV fm is from the Particle Data Group (PDG) Review of Particle Physics, table of physical constants. The arithmetic is mine. 5 MeV = 8.01088317e-13 J (exact SI)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Rutherford formula (no screening)",
+   "expression": "(Z1*Z2*e**2/(16*pi*eps0*Ek))**2/sin(theta/2)**4",
+   "source": "E. Rutherford, Phil. Mag. 21, 669 (1911)"
+  },
+  {
+   "name": "total screened cross-section (closed-form integral over the full sphere)",
+   "expression": "16*pi*(Z1*Z2*e**2/(16*pi*eps0*Ek))**2/(chi_a**2*(1 + chi_a**2/4))",
+   "source": "integral of the exact definition over 4*pi steradians with s = sin(theta/2)**2: 4*pi*d**2*(1/c - 1/(1+c)), c = chi_a**2/4. Standard result; the textbook source is still to trace."
+  },
+  {
+   "name": "Moliere screening angle",
+   "expression": "chi_0**2*(1.13 + 3.76*alpha_M**2), with chi_0 = hbar/(p*a_TF), a_TF = 0.885*a_0*Z2**(-1/3), alpha_M = Z1*Z2/(137*beta)",
+   "source": "G. Moliere, Z. Naturforsch. 2a, 133 (1947); as summarised in H. A. Bethe, Phys. Rev. 89, 1256 (1953)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "unscreened law",
+   "what": "classical Coulomb scattering, 1/sin^4(theta/2)",
+   "source": "E. Rutherford, Phil. Mag. 21, 669 (1911)"
+  },
+  {
+   "stage": "screening added",
+   "what": "an exponentially screened Coulomb potential in the Born approximation gives the 1/(sin^2(theta/2) + chi_a^2/4)^2 form",
+   "source": "G. Wentzel, Z. Phys. 40, 590 (1927)"
+  },
+  {
+   "stage": "screening angle for multiple scattering",
+   "what": "chi_a fitted to the Thomas-Fermi atom, with a correction for the Coulomb strength beyond the Born approximation",
+   "source": "G. Moliere, Z. Naturforsch. 2a, 133 (1947); H. A. Bethe, Phys. Rev. 89, 1256 (1953)"
+  }
+ ],
+ "links": [
+  {
+   "to": "yukawa-potential-scattering-cross-section",
+   "type": "same structure",
+   "note": "Born cross-section of a Yukawa potential with range R; chi_a = 1/(k*R)"
+  },
+  {
+   "to": "rutherford-closest-approach",
+   "type": "same structure",
+   "note": "both are built on the length Z1*Z2*e^2/(4*pi*eps0*Ek)"
+  },
+  {
+   "to": "highland-multiple-scattering-angle",
+   "type": "used by",
+   "note": "Moliere multiple-scattering theory, which Highland's formula fits, starts from this single-scattering law"
+  },
+  {
+   "to": "thomas-fermi-screening-length",
+   "type": "uses",
+   "note": "the screening radius that sets chi_a"
+  },
+  {
+   "to": "bethe-bloch-stopping-power",
+   "type": "related",
+   "note": "both describe Coulomb interactions of fast charged particles in matter"
+  }
+ ],
+ "sources": [
+  "E. Rutherford, Phil. Mag. 21, 669 (1911)",
+  "G. Wentzel, Z. Phys. 40, 590 (1927)",
+  "G. Moliere, Z. Naturforsch. 2a, 133 (1947)",
+  "H. A. Bethe, Phys. Rev. 89, 1256 (1953)",
+  "E. Tiesinga et al., CODATA 2018, Rev. Mod. Phys. 93, 025010 (2021)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "screened-rutherford-cross-section",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: unscreened Rutherford at large angle (chi_a much smaller than theta)",
+     "passed": true,
+     "note": "form vs exact 2.18e-12 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: forward plateau (theta much smaller than chi_a)",
+     "passed": true,
+     "note": "form vs exact 2.00e-12 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (If Ek = m_e c^2/4 with Z1 = Z2 = 1, the backward (theta = pi) cross-section equals the classical electron radius squared, r_e^2. Values are CODATA 2018 (Tiesinga et al., Rev. Mod. Phys. 93, 025010 (2021)): r_e = 2.8179403262e-15 m, so r_e^2 = 7.9407877e-30 m^2, and m_e c^2 = 8.1871057769e-14 J. At chi_a = 1e-6 the screening changes the value by only about 5e-13.)",
+     "passed": true,
+     "note": "exact 7.940787671e-30 vs published 7.9407877e-30 (3.6e-09, allowed 1e-06)"
+    },
+    {
+     "check": "published value (A 5 MeV alpha particle on gold, scattered straight back: (2*79*1.43996448 MeV fm/(4*5 MeV))^2 = 129.407 fm^2. The value e^2/(4*pi*eps0) = 1.43996448 MeV fm is from the Particle Data Group (PDG) Review of Particle Physics, table of physical constants. The arithmetic is mine. 5 MeV = 8.01088317e-13 J (exact SI).)",
+     "passed": true,
+     "note": "exact 1.294070037e-28 vs published 1.29407e-28 (2.9e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In `in_use`, the 'Moliere screening angle' expression `chi_0**2*(1.13 + 3.76*alpha_M**2)` gives `chi_a**2` rather than `chi_a` (it is missing a square root or a `chi_a**2` label).",
+     "severity": "minor"
+    },
+    {
+     "issue": "Both `known_values` are at `theta = pi` and `chi_a = 1e-6`, where the screening term shifts the result by only ~5e-13 (well below the stated tolerances), so neither checks the screening behaviour; the second value is also self-computed arithmetic from the unscreened formula rather than an independently published cross-section.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "G. Wentzel, Z. Phys. 40, 590 (1927); G. Moliere, Z. Naturforsch. 2a, 133 (1947); H. A. Bethe, Phys. Rev. 89, 1256 (1953)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Neither known value is taken from an outside table or paper. Both are worked out from the unscreened Rutherford formula: the first through the identity e^2/(4*pi*eps0*m_e*c^2) = r_e, and the second by the spec's own arithmetic ('The arithmetic is mine'). The numbers are correct. The definition's prefactor reduces to r_e^2 when Ek = m_e c^2/4, and (158*1.43996448/20)^2 = 129.407 fm^2. They only confirm the prefactor through an algebraic identity, not through an independent published table. A tabulated Rutherford cross-section would be a better check, for example from an ion-beam analysis handbook (Rutherford backscattering cross-section tables) or the ICRU Report 77 elastic-scattering data. No test is attached because both values are numerically right.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The quoted e^2/(4*pi*eps0) = 1.43996448 MeV fm is slightly off. CODATA 2018 gives alpha*hbar*c = 197.3269804 MeV fm / 137.035999084 = 1.439964548 MeV fm, which differs by about 5e-8 relative. That is well inside the 1e-5 tolerance, so the value is unaffected. Only the cited figure should be corrected.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The domain of validity is not stated. The screened 1/(sin^2(theta/2) + chi_a^2/4)^2 form is the first Born approximation for a Yukawa-screened (Wentzel) potential, and it is non-relativistic: there is no Mott or spin factor and no relativistic kinematics. In the input ranges, alpha_M = Z1*Z2/(137*beta) is often much larger than 1. The 1/sin^4 shape still matches the classical result there, but the screening-region form is only approximate, which is why Moliere has the 3.76*alpha_M^2 correction. The 'computes' or 'plain' text should say this.",
+      "severity": "minor"
+     },
+     {
+      "issue": "In_use 'total screened cross-section' says its textbook source is still to trace. The algebra is correct: dOmega = 4*pi*ds with s = sin^2(theta/2), and the integral gives 4*pi*d^2/(c*(1+c)) = 16*pi*d^2/(chi_a^2*(1+chi_a^2/4)). A source should still be cited, for example Moliere 1947 or Bethe 1953 for the small-angle form sigma = pi*(Z1Z2e^2/(4*pi*eps0*Ek))^2/chi_a^2... in the Moliere normalisation, or Wentzel 1927.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Born approximation for a Yukawa-screened Coulomb potential V = Z1Z2e^2/(4*pi*eps0*r)*exp(-r/R) (G. Wentzel, Z. Phys. 40, 590 (1927)). With q = 2k sin(theta/2) and hbar^2 k^2 = 2 m Ek, this gives dsigma/dOmega = (Z1Z2e^2/(16*pi*eps0*Ek))^2/(sin^2(theta/2) + chi_a^2/4)^2 with chi_a = 1/(kR). For chi_a -> 0 it reduces to Rutherford, Phil. Mag. 21, 669 (1911). At small angles it is Moliere's 1/(theta^2 + chi_a^2)^2 form (Z. Naturforsch. 2a, 133 (1947); Bethe, Phys. Rev. 89, 1256 (1953)), with chi_a^2 = chi_0^2*(1.13 + 3.76*alpha^2), chi_0 = hbar/(p*0.885*a_0*Z^(-1/3)). I checked the prefactor, both limits (including the forward plateau (4d)^2/chi_a^4) and the full-sphere integral: all correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

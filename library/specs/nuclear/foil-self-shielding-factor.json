@@ -1,0 +1,228 @@
+{
+ "id": "foil-self-shielding-factor",
+ "title": "Self-shielding factor of a thin activation foil",
+ "computes": "the ratio of the mean absorption rate per unit volume in a purely absorbing slab foil to the rate with no self-shielding, for an isotropic neutron flux falling on both faces: G = (1 - 2*E3(tau))/(2*tau), tau = Sigma_a*d",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "A thick foil soaks up neutrons near its surface and shades its own inside, so it reads low; this factor says by how much.",
+ "target": {
+  "name": "G",
+  "unit": "1",
+  "meaning": "self-shielding (flux depression) factor, the foil's mean reaction rate divided by the rate an infinitely thin foil would give"
+ },
+ "inputs": [
+  {
+   "name": "Sigma_a",
+   "unit": "1/m",
+   "meaning": "macroscopic absorption cross-section of the foil material",
+   "range": [
+    10,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "foil thickness",
+   "range": [
+    1e-05,
+    0.001
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "integral(u*(1 - exp(-Sigma_a*d/u)), u, 0, 1)/(Sigma_a*d)"
+ },
+ "limits": [
+  {
+   "name": "thin foil (tau = 1e-4), from the series of E3",
+   "at": {
+    "Sigma_a": 10,
+    "d": 1e-05
+   },
+   "form": "1 - Sigma_a*d/2*(3/2 - euler_gamma - log(Sigma_a*d))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "black foil (tau = 1000): every neutron that enters is absorbed",
+   "at": {
+    "Sigma_a": 10000,
+    "d": 0.1
+   },
+   "form": "1/(2*Sigma_a*d)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Sigma_a": 1000,
+    "d": 0.001
+   },
+   "value": 0.39030803,
+   "tolerance": 1e-05,
+   "source": "tau = 1: E2(1) = 0.14849551 tabulated in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.4. E3(1) = (exp(-1) - E2(1))/2 = 0.10969197 (A&S 5.1.14), so G = (1 - 2*E3(1))/2"
+  },
+  {
+   "at": {
+    "Sigma_a": 500,
+    "d": 0.001
+   },
+   "value": 0.55679129,
+   "tolerance": 1e-05,
+   "source": "tau = 0.5: E2(0.5) = 0.32664390 tabulated in Abramowitz and Stegun (1964), Table 5.4. E3(0.5) = (exp(-0.5) - 0.5*E2(0.5))/2 = 0.22160436, so G = 1 - 2*E3(0.5)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "self-shielding factor in exponential-integral form",
+   "expression": "(1 - 2*expint(3, Sigma_a*d))/(2*Sigma_a*d)",
+   "source": "K. H. Beckurts and K. Wirtz, Neutron Physics (Springer, 1964), chapter on activation detectors (page to trace)"
+  },
+  {
+   "name": "same factor written with E2",
+   "expression": "(1 - exp(-Sigma_a*d) + Sigma_a*d*expint(2, Sigma_a*d))/(2*Sigma_a*d)",
+   "source": "follows from the recurrence 2*E3(x) = exp(-x) - x*E2(x), Abramowitz and Stegun (1964) 5.1.14"
+  },
+  {
+   "name": "thin-foil approximation",
+   "expression": "1 - Sigma_a*d/2*(Rational(3,2) - EulerGamma - log(Sigma_a*d))",
+   "source": "first terms of the E3 series, Abramowitz and Stegun (1964) 5.1.12; its use for foils is to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exponential integrals of transport theory",
+   "what": "E_n(x) = integral_1^oo exp(-x*t)/t^n dt as the uncollided escape and transmission kernels for a plane slab in isotropic flux",
+   "source": "to trace (standard in neutron transport texts, for example Case and Zweifel, Linear Transport Theory, 1967)"
+  },
+  {
+   "stage": "foil activation",
+   "what": "the probability that an isotropically incident neutron is absorbed in a purely absorbing slab is 1 - 2*E3(tau), and dividing by 2*tau gives the self-shielding factor",
+   "source": "Beckurts and Wirtz, Neutron Physics (1964) (section to trace)"
+  },
+  {
+   "stage": "exact form used here",
+   "what": "substituting t = 1/u turns E3(x) into integral_0^1 u*exp(-x/u) du, so G = (1/tau)*integral_0^1 u*(1 - exp(-tau/u)) du, which has no cancellation at small tau",
+   "source": "Abramowitz and Stegun (1964) 5.1.4 with a change of variable"
+  }
+ ],
+ "links": [
+  {
+   "to": "milne-extrapolation-distance",
+   "type": "same structure",
+   "note": "both come from plane-slab transport theory with E_n kernels"
+  },
+  {
+   "to": "sievert-line-source-shielding",
+   "type": "same structure",
+   "note": "both average uncollided exponential attenuation over directions"
+  },
+  {
+   "to": "resonance-escape-probability",
+   "type": "related",
+   "note": "resonance self-shielding in fuel is the same shadowing effect seen at the lattice scale"
+  }
+ ],
+ "sources": [
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (NBS, 1964), section 5.1 and Table 5.4",
+  "K. H. Beckurts and K. Wirtz, Neutron Physics (Springer, Berlin, 1964)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "foil-self-shielding-factor",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: thin foil (tau = 1e-4), from the series of E3",
+     "passed": true,
+     "note": "form vs exact 1.67e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: black foil (tau = 1000): every neutron that enters is absorbed",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (tau = 1: E2(1) = 0.14849551 tabulated in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.4. E3(1) = (exp(-1) - E2(1))/2 = 0.10969197 (A&S 5.1.14), so G = (1 - 2*E3(1))/2)",
+     "passed": true,
+     "note": "exact 0.3903080328 vs published 0.39030803 (7.2e-09, allowed 1e-05)"
+    },
+    {
+     "check": "published value (tau = 0.5: E2(0.5) = 0.32664390 tabulated in Abramowitz and Stegun (1964), Table 5.4. E3(0.5) = (exp(-0.5) - 0.5*E2(0.5))/2 = 0.22160436, so G = 1 - 2*E3(0.5))",
+     "passed": true,
+     "note": "exact 0.5567912714 vs published 0.55679129 (3.3e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "K. H. Beckurts and K. Wirtz, Neutron Physics (Springer, Berlin, 1964), Chapter 11; M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (NBS, 1964), Section 5.1 and Table 5.4."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact definition is correct. For an isotropic flux phi, each face receives an inward current of phi/4, so a slab exposed on both faces receives phi/2 per unit area. An isotropically incident neutron is absorbed with probability 1 - 2*E3(tau), so G = (phi/2)(1 - 2E3)/(Sigma_a*phi*d) = (1 - 2*E3(tau))/(2*tau). Substituting t = 1/u gives E3(x) = integral_0^1 u*exp(-x/u) du, and since 2*integral_0^1 u du = 1, this reproduces the spec's integral. The scope should still be stated in the title or meaning: this is the bare-foil self-shielding factor only. It leaves out scattering in the foil and the extra flux depression a foil causes in the surrounding medium (Skyrme / Ritchie-Eldridge corrections). Measured activation corrections usually include that second effect.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both known values check out: E2(1) = 0.14849551 and E2(0.5) = 0.32664391 (A&S Table 5.4), which give E3(1) = 0.10969197, G(1) = 0.39030803, E3(0.5) = 0.22160435 and G(0.5) = 0.55679130. Table 5.4 also tabulates E3 directly (n = 2, 3, 4, 10, 20), so the source could cite E3(1) = 0.10969197 and E3(0.5) = 0.22160 straight from the table instead of using the recurrence.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The thin-foil limit is correct. The A&S 5.1.12 expansion with psi(3) = 3/2 - gamma gives E3(x) = 1/2 - x + (x^2/2)(3/2 - gamma - ln x) + O(x^3), so G = 1 - (tau/2)(3/2 - gamma - ln tau) + O(tau^2). The black-foil limit 1/(2*tau) is also correct. However, the black-foil test point d = 0.1 m lies outside the declared input range for d (1e-5 to 1e-3 m). It could use Sigma_a = 1e4 and d = 1e-3 (tau = 10) instead, where E3(10) is about 3.8e-6 and is still a clear test, or the range could be widened.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Beckurts and Wirtz section and page and the lineage source are marked 'to trace'. Both books are real (Beckurts & Wirtz, Neutron Physics, Springer 1964; Case & Zweifel, Linear Transport Theory, Addison-Wesley 1967), but the citations should be pinned to a section or page. The same holds for the use of the thin-foil approximation, which could be pinned to, for example, Beckurts & Wirtz's activation-detector chapter or Zijp's foil-correction reports.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "G = (1 - 2 E3(Sigma_a d))/(2 Sigma_a d) for a purely absorbing slab foil in isotropic flux. See K. H. Beckurts and K. Wirtz, Neutron Physics (Springer, 1964), the chapter on activation detectors (self-shielding / flux-depression corrections), and Abramowitz and Stegun (1964) 5.1.4, 5.1.12, 5.1.14 and Table 5.4 for E_n.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

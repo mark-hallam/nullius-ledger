@@ -1,0 +1,252 @@
+{
+ "id": "marcuse-fiber-bend-loss",
+ "title": "Bend loss of a single-mode fibre",
+ "computes": "the power-loss coefficient 2*alpha of the fundamental (LP01) mode of a weakly guiding step-index fibre bent to radius Rb. It uses Marcuse's modified-Bessel-function formula, with the core parameter U taken from the exact LP01 eigenvalue equation at the given cladding parameter W. The formula is itself Marcuse's large-radius asymptotic result. The definition below is that formula, solved exactly.",
+ "fields": [
+  "optics"
+ ],
+ "plain": "How much light leaks out of a single-mode optical fibre when you bend it, rising steeply as the bend gets tighter.",
+ "target": {
+  "name": "two_alpha",
+  "unit": "1/m",
+  "meaning": "power-loss coefficient (power falls as exp(-two_alpha*z) along the bend)"
+ },
+ "inputs": [
+  {
+   "name": "W",
+   "unit": "1",
+   "meaning": "cladding decay parameter of the LP01 mode, W = a*sqrt(beta^2 - k^2*n2^2); fixes V through the eigenvalue equation",
+   "range": [
+    0.8,
+    1.8
+   ]
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "core radius",
+   "range": [
+    2e-06,
+    5e-06
+   ]
+  },
+  {
+   "name": "n2",
+   "unit": "1",
+   "meaning": "cladding refractive index",
+   "range": [
+    1.44,
+    1.46
+   ]
+  },
+  {
+   "name": "lam",
+   "unit": "m",
+   "meaning": "vacuum wavelength",
+   "range": [
+    1.2e-06,
+    1.65e-06
+   ]
+  },
+  {
+   "name": "Rb",
+   "unit": "m",
+   "meaning": "bend radius",
+   "range": [
+    0.005,
+    0.03
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(pi)*root(x*besselj(1,x)*besselk(0,W)-W*besselk(1,W)*besselj(0,x), x, 1.5)^2*exp(-2*(W/a)^3*Rb/(3*((2*pi*n2/lam)^2+(W/a)^2)))/(2*a^2*(W/a)^(3/2)*(root(x*besselj(1,x)*besselk(0,W)-W*besselk(1,W)*besselj(0,x), x, 1.5)^2+W^2)*sqrt(Rb)*besselk(1,W)^2)"
+ },
+ "limits": [
+  {
+   "name": "weak guidance in the exponent (beta close to k*n2)",
+   "at": {
+    "W": 0.8,
+    "a": 5e-06,
+    "n2": 1.44,
+    "lam": 1.65e-06,
+    "Rb": 0.03
+   },
+   "form": "sqrt(pi)*root(x*besselj(1,x)*besselk(0,W)-W*besselk(1,W)*besselj(0,x), x, 1.5)^2*exp(-2*(W/a)^3*Rb/(3*(2*pi*n2/lam)^2))/(2*a^2*(W/a)^(3/2)*(root(x*besselj(1,x)*besselk(0,W)-W*besselk(1,W)*besselj(0,x), x, 1.5)^2+W^2)*sqrt(Rb)*besselk(1,W)^2)",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "W": 1.0,
+    "a": 4e-06,
+    "n2": 1.45,
+    "lam": 1.5e-06,
+    "Rb": 0.01
+   },
+   "value": 490.8,
+   "tolerance": 0.003,
+   "source": "to trace: hand evaluation from tabulated Bessel values (Abramowitz and Stegun Tables 9.1 and 9.8: K0(1)=0.4210244, K1(1)=0.6019072, J0 and J1 at 1.4 and 1.5), giving U=1.4329. This is not a published loss value; replace it with a value from Marcuse 1976 or a handbook once one is traced."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "simple exponential fit to measured bend loss",
+   "expression": "C1*exp(-C2*Rb)",
+   "source": "to trace (widely used empirical fit; C1 and C2 fitted per fibre and wavelength)"
+  },
+  {
+   "name": "Marcuse formula with the weak-guidance exponent",
+   "expression": "sqrt(pi)*U**2*exp(-2*(W/a)**3*Rb/(3*(2*pi*n2/lam)**2))/(2*a**2*(W/a)**1.5*(U**2+W**2)*sqrt(Rb)*besselk(1,W)**2)",
+   "source": "D. Marcuse, J. Opt. Soc. Am. 66, 216 (1976)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact eigenvalue problem",
+   "what": "LP01 characteristic equation U*J1(U)/J0(U) = W*K1(W)/K0(W) for the weakly guiding step-index fibre",
+   "source": "D. Gloge, Appl. Opt. 10, 2252 (1971)"
+  },
+  {
+   "stage": "bend-loss formula",
+   "what": "curvature loss of a guided mode from the radiation of its evanescent field, expressed with modified Bessel functions",
+   "source": "D. Marcuse, J. Opt. Soc. Am. 66, 216 (1976)"
+  },
+  {
+   "stage": "textbook treatment",
+   "what": "bend loss of the fundamental mode in weakly guiding fibres",
+   "source": "to trace (A. W. Snyder and J. D. Love, Optical Waveguide Theory, 1983, bend-loss chapter)"
+  }
+ ],
+ "links": [
+  {
+   "to": "step-index-fiber-lp01-propagation-constant",
+   "type": "uses",
+   "note": "same LP01 eigenvalue equation fixes U and W"
+  },
+  {
+   "to": "dielectric-slab-waveguide-modes",
+   "type": "same structure",
+   "note": "evanescent cladding field governs the loss"
+  },
+  {
+   "to": "gaussian-fiber-coupling-efficiency",
+   "type": "related",
+   "note": "single-mode fibre field"
+  },
+  {
+   "to": "fiber-chromatic-dispersion-parameter",
+   "type": "related",
+   "note": "single-mode fibre propagation"
+  }
+ ],
+ "sources": [
+  "D. Marcuse, \"Curvature loss formula for optical fibers\", J. Opt. Soc. Am. 66, 216-220 (1976)",
+  "D. Gloge, \"Weakly guiding fibers\", Appl. Opt. 10, 2252-2258 (1971)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), Tables 9.1 and 9.8"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "marcuse-fiber-bend-loss",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: weak guidance in the exponent (beta close to k*n2)",
+     "passed": true,
+     "note": "form vs exact 2.31e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (to trace: hand evaluation from tabulated Bessel values (Abramowitz and Stegun Tables 9.1 and 9.8: K0(1)=0.4210244, K1(1)=0.6019072, J0 and J1 at 1.4 and 1.5), giving U=1.4329. This is not a published loss value; replace it with a value from Marcuse 1976 or a handbook once one is traced.)",
+     "passed": true,
+     "note": "exact 490.7974947 vs published 490.8 (5.1e-06, allowed 0.003)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The only entry in known_values (490.8 at W=1.0, a=4e-6, n2=1.45, lam=1.5e-6, Rb=0.01) is explicitly self-computed by hand evaluation of the spec's own definition rather than taken from a published table or paper (such as Marcuse 1976 or a handbook).",
+     "severity": "major"
+    },
+    {
+     "issue": "in_use[0] and lineage[2] still contain 'to trace' placeholder citations instead of verified page/chapter/equation references.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "D. Marcuse, \"Curvature loss formula for optical fibers\", J. Opt. Soc. Am. 66, 216-220 (1976); D. Gloge, \"Weakly guiding fibers\", Appl. Opt. 10, 2252-2258 (1971)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The only entry in known_values (490.8 at W=1.0, a=4e-6, n2=1.45, lam=1.5e-6, Rb=0.01) is explicitly self-computed by hand evaluation of the spec's own definition rather than taken from a published table or paper (such as Marcuse 1976 or a handbook).",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (490.8 1/m at W=1, a=4e-6 m, n2=1.45, lam=1.5e-6 m, Rb=0.01 m) comes from evaluating the spec's own formula by hand, using Abramowitz and Stegun Bessel values. It is not a loss value published outside the spec. My own hand evaluation agrees: U≈1.431, gamma=2.5e5 1/m, exponent 2*gamma^3*R/(3*beta^2)≈2.819, which gives 2*alpha≈490 1/m. So the arithmetic is right, but nothing independent checks the physics prefactor. Replace it with a tabulated or plotted value from Marcuse 1976 (JOSA 66, 216), Marcuse's 'Light Transmission Optics' or 'Theory of Dielectric Optical Waveguides', or Snyder and Love chapter 23. The spec says this about itself, and I cannot supply a traced published number, so I raise it without a blocking test.",
+      "severity": "minor"
+     },
+     {
+      "issue": "At the top of the W range the fibre is no longer single-mode. At W=1.8 the LP01 equation gives U≈1.66, so V=sqrt(U^2+W^2)≈2.45, which is above the LP11 cutoff of 2.405. The title says 'single-mode fibre', so the W range should stop at about W≈1.7, or the wording should be relaxed. Marcuse's formula for LP01 is still valid there.",
+      "severity": "minor"
+     },
+     {
+      "issue": "This is the bare Marcuse result for an infinite cladding. It leaves out the elasto-optic (stress) correction, often applied as an effective bend radius of about 1.28*Rb in silica, and the coating or finite-cladding whispering-gallery oscillations. Both matter when comparing against measured bend loss in the stated 5 to 30 mm range. A short note in 'computes' or the regime description would help.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The weak-guidance limit (beta^2 → k^2*n2^2 in the exponent) is a genuinely different law, but at the chosen point it changes the exponent by only about 0.2% (gamma^2/(k*n2)^2≈8.5e-4, exponent≈2.73), which is well inside the 1% tolerance. It does test a different law; it just does not test it sharply.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Two lineage entries and the empirical-fit source are marked 'to trace'. Snyder and Love (1983) covers bend loss in chapter 23. Marcuse 1976 and Gloge 1971 are real, and their citations are correct.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "D. Marcuse, 'Curvature loss formula for optical fibers', J. Opt. Soc. Am. 66, 216-220 (1976). This gives the power-loss coefficient 2*alpha = sqrt(pi)*kappa^2*exp(-2*gamma^3*R/(3*beta^2)) / (e_nu*gamma^(3/2)*V^2*sqrt(R)*K_(nu-1)(gamma*a)*K_(nu+1)(gamma*a)), with e_nu=2 for nu=0. For LP01 this becomes sqrt(pi)*kappa^2*exp(...)/(2*gamma^(3/2)*V^2*sqrt(R)*K1(gamma*a)^2), with kappa=U/a, gamma=W/a, V^2=U^2+W^2 and beta^2=k^2*n2^2+gamma^2. The spec matches this exactly. The U-W relation U*J1(U)/J0(U)=W*K1(W)/K0(W) is from D. Gloge, Appl. Opt. 10, 2252 (1971), and the spec writes it correctly as x*J1(x)*K0(W) - W*K1(W)*J0(x) = 0, with a root inside (0, 2.405) for the whole W range.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

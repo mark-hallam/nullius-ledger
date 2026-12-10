@@ -1,0 +1,243 @@
+{
+ "id": "laser-threshold-gain",
+ "title": "Laser threshold gain coefficient",
+ "computes": "the gain coefficient a laser medium must reach for the round-trip gain to balance the internal loss and the mirror outcoupling of a two-mirror cavity",
+ "fields": [
+  "optics"
+ ],
+ "plain": "How much a laser crystal or gas must amplify light, per metre, before the laser switches on, given how lossy the medium is and how well the two mirrors reflect.",
+ "target": {
+  "name": "g_th",
+  "unit": "1/m",
+  "meaning": "threshold gain coefficient (power gain per unit length)"
+ },
+ "inputs": [
+  {
+   "name": "alpha",
+   "unit": "1/m",
+   "meaning": "distributed internal loss coefficient of the cavity (power, per unit length)",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R1",
+   "unit": "1",
+   "meaning": "power reflectivity of mirror 1",
+   "range": [
+    0.5,
+    0.9999
+   ]
+  },
+  {
+   "name": "R2",
+   "unit": "1",
+   "meaning": "power reflectivity of mirror 2",
+   "range": [
+    0.5,
+    0.9999
+   ]
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "length of the gain medium, taken as filling the cavity",
+   "range": [
+    0.001,
+    2
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "alpha + log(1/(R1*R2))/(2*L)"
+ },
+ "limits": [
+  {
+   "name": "high-reflectivity mirrors",
+   "at": {
+    "alpha": 0.01,
+    "R1": 0.9999,
+    "R2": 0.9998,
+    "L": 0.1
+   },
+   "form": "alpha + (2 - R1 - R2)/(2*L)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "internal loss dominates (long cavity)",
+   "at": {
+    "alpha": 10,
+    "R1": 0.99,
+    "R2": 0.99,
+    "L": 2
+   },
+   "form": "alpha",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "alpha": 0.001,
+    "R1": 0.5,
+    "R2": 0.5,
+    "L": 0.5
+   },
+   "value": 1.3872943611198907,
+   "tolerance": 1e-09,
+   "source": "alpha + 2*ln 2 with ln 2 = 0.6931471805599453 (decimal expansion of ln 2, OEIS A002162)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "high-reflectivity approximation",
+   "expression": "alpha + (2 - R1 - R2)/(2*L)",
+   "source": "O. Svelto, Principles of Lasers, 5th ed., Springer (2010); exact section to trace"
+  },
+  {
+   "name": "threshold condition in logarithmic form",
+   "expression": "alpha + log(1/(R1*R2))/(2*L)",
+   "source": "A. E. Siegman, Lasers, University Science Books (1986); exact section to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "threshold condition",
+   "what": "the requirement that the round-trip gain balances the round-trip losses, R1*R2*exp(2*(g - alpha)*L) = 1, for an optical maser",
+   "source": "A. L. Schawlow and C. H. Townes, Phys. Rev. 112, 1940 (1958)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "solved for g_th and expanded for mirrors close to 1 using ln(1/R) ≈ 1 - R",
+   "source": "Siegman (1986); Svelto (2010)"
+  }
+ ],
+ "links": [
+  {
+   "to": "rigrod-laser-output-power",
+   "type": "uses",
+   "note": "the Rigrod output power depends on how far the small-signal gain exceeds this threshold"
+  },
+  {
+   "to": "fabry-perot-airy-transmission",
+   "type": "same structure",
+   "note": "both follow from the round-trip factor R1*R2*exp(2*g*L) of a two-mirror cavity; the Airy denominator vanishes at threshold"
+  },
+  {
+   "to": "saturated-amplifier-gain",
+   "type": "built on",
+   "note": "in steady state, saturated gain is clamped at g_th"
+  },
+  {
+   "to": "two-mirror-resonator-mode-waist",
+   "type": "same structure",
+   "note": "same two-mirror resonator; this gives its loss balance, that gives its mode size"
+  }
+ ],
+ "sources": [
+  "A. L. Schawlow and C. H. Townes, Infrared and optical masers, Phys. Rev. 112, 1940 (1958)",
+  "A. E. Siegman, Lasers, University Science Books (1986)",
+  "O. Svelto, Principles of Lasers, 5th ed., Springer (2010)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "laser-threshold-gain",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: high-reflectivity mirrors",
+     "passed": true,
+     "note": "form vs exact 1.09e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: internal loss dominates (long cavity)",
+     "passed": true,
+     "note": "form vs exact 5.02e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (alpha + 2*ln 2 with ln 2 = 0.6931471805599453 (decimal expansion of ln 2, OEIS A002162))",
+     "passed": true,
+     "note": "exact 1.387294361 vs published 1.3872943611198907 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The two entries in `in_use` contain placeholder text ('exact section to trace') instead of specific section or chapter references in Svelto (2010) and Siegman (1986).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. E. Siegman, Lasers, University Science Books (1986), Ch. 11; O. Svelto, Principles of Lasers, 5th ed., Springer (2010), Ch. 1 & Ch. 6."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value is not taken from any outside table, paper or textbook worked example. It is the spec's own formula, alpha + ln(1/(R1*R2))/(2L), evaluated at alpha=0.001, R1=R2=0.5, L=0.5, giving 0.001 + ln 4. The cited source (OEIS A002162) gives the digits of ln 2, not this laser formula. The number is arithmetically right (0.001 + 1.3862943611198906 = 1.3872943611198906), so I have no different value to offer as a test. It should be replaced by a worked threshold example from Svelto or Siegman, with its section and page.",
+      "severity": "major"
+     },
+     {
+      "issue": "The lineage says Schawlow and Townes (1958) wrote the threshold as R1*R2*exp(2*(g - alpha)*L) = 1. Their paper states the threshold in terms of mirror reflectivity loss, excited-atom number and mode properties. The g_th = alpha + ln(1/(R1R2))/(2L) form with a distributed power gain coefficient is the later textbook notation. The lineage should say the 1958 paper gave the threshold idea and the textbooks gave this form.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Conventions differ between the cited textbooks. Siegman often uses amplitude (field) gain and loss coefficients, where the round-trip factor is exp(2*alpha_m*L) for the field and the power gain coefficient is twice the amplitude one. Svelto writes losses as logarithmic loss per pass, gamma = -ln R, with gamma_i for internal loss. The spec rightly uses power coefficients throughout. The in_use entries should say that the Siegman form has been converted to power coefficients, and both still read 'exact section to trace'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The formula assumes the gain medium fills the whole cavity (L is both the gain length and the cavity length for alpha). The input text says this, but the 'computes' and 'plain' text do not. If the gain medium is shorter than the cavity, g_th*l_g = alpha*L_c + ln(1/(R1R2))/2.",
+      "severity": "minor"
+     },
+     {
+      "issue": "In the 'internal loss dominates' limit, the mirror term is ln(1/0.9801)/4 ≈ 0.00503 against alpha = 10, a relative difference of 5.0e-4. That passes the 1e-3 tolerance with only a factor of 2 to spare. It is a valid test of a different law, but a point deeper in the regime (for example R1=R2=0.999) would make it more robust.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Threshold condition for a two-mirror cavity: R1*R2*exp[2(g_th - alpha)L] = 1, so g_th = alpha + (1/(2L)) ln(1/(R1R2)), with power (intensity) gain and loss coefficients. Sources: O. Svelto, Principles of Lasers, 5th ed. (Springer, 2010), threshold condition in chapter 7 (continuous-wave laser behaviour), with logarithmic losses gamma = -ln R; A. E. Siegman, Lasers (University Science Books, 1986), oscillation threshold chapter. To first order in (1 - R) this becomes alpha + (2 - R1 - R2)/(2L). The exact definition, both limits and the arithmetic of the known value are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

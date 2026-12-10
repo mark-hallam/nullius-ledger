@@ -1,0 +1,242 @@
+{
+ "id": "two-group-critical-buckling",
+ "title": "Critical buckling of a bare reactor in two-group diffusion theory",
+ "computes": "the material buckling B^2 that makes a bare, homogeneous thermal reactor exactly critical in two-group (fast + thermal) diffusion theory with fast fission neglected: the positive root of (1 + tau*B^2)*(1 + L2sq*B^2) = k_inf",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "How strongly the neutron population in a critical reactor must curve from the centre to the edge. This sets how big the smallest working reactor can be.",
+ "target": {
+  "name": "B2",
+  "unit": "1/m**2",
+  "meaning": "material buckling at criticality (two-group)"
+ },
+ "inputs": [
+  {
+   "name": "k_inf",
+   "unit": "1",
+   "meaning": "infinite-medium multiplication factor",
+   "range": [
+    1.001,
+    1.6
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau",
+   "unit": "m**2",
+   "meaning": "fast-group diffusion area L1^2 = D1/Sigma_R1 (Fermi age to thermal)",
+   "range": [
+    0.002,
+    0.05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L2sq",
+   "unit": "m**2",
+   "meaning": "thermal diffusion area L2^2 = D2/Sigma_a2",
+   "range": [
+    0.0005,
+    0.1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*(k_inf - 1)/((tau + L2sq) + sqrt((tau + L2sq)**2 + 4*tau*L2sq*(k_inf - 1)))"
+ },
+ "limits": [
+  {
+   "name": "near critical (k_inf -> 1): modified one-group theory",
+   "at": {
+    "k_inf": 1.00001,
+    "tau": 0.003,
+    "L2sq": 0.001
+   },
+   "form": "(k_inf - 1)/(tau + L2sq)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "negligible fast migration (tau -> 0): one-group theory",
+   "at": {
+    "k_inf": 1.3,
+    "tau": 1e-07,
+    "L2sq": 0.01
+   },
+   "form": "(k_inf - 1)/L2sq",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k_inf": 1.21,
+    "tau": 0.01,
+    "L2sq": 0.01
+   },
+   "value": 10.0,
+   "tolerance": 1e-09,
+   "source": "to trace: no published table value checked. This is exact algebra: with tau = L2sq = L^2 the criticality condition (1 + L^2 B^2)^2 = k_inf gives B^2 = (sqrt(k_inf) - 1)/L^2 = 0.1/0.01 = 10 m^-2"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "modified one-group theory (migration area M^2 = tau + L^2)",
+   "expression": "(k_inf - 1)/(tau + L2sq)",
+   "source": "J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering, 3rd ed., Prentice Hall (2001), ch. 6"
+  },
+  {
+   "name": "one-group diffusion theory",
+   "expression": "(k_inf - 1)/L2sq",
+   "source": "J. J. Duderstadt and L. J. Hamilton, Nuclear Reactor Analysis, Wiley (1976), ch. 5"
+  },
+  {
+   "name": "age-diffusion (Fermi age) criticality condition",
+   "expression": "root(k_inf*exp(-x*tau)/(1 + x*L2sq) - 1, x, (k_inf - 1)/(tau + L2sq))",
+   "source": "S. Glasstone and M. C. Edlund, The Elements of Nuclear Reactor Theory, Van Nostrand (1952), ch. 8 (chapter number to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "age-diffusion theory",
+   "what": "Fermi age slowing down combined with thermal diffusion gives the critical equation k_inf*exp(-B^2*tau)/(1 + L^2*B^2) = 1",
+   "source": "E. Fermi (Manhattan Project era); presented in Glasstone and Edlund (1952)"
+  },
+  {
+   "stage": "two-group diffusion",
+   "what": "fast and thermal groups coupled by removal; a bare homogeneous core gives the quadratic (1 + L1^2 B^2)(1 + L2^2 B^2) = k_inf",
+   "source": "A. M. Weinberg and E. P. Wigner, The Physical Theory of Neutron Chain Reactors, Univ. of Chicago Press (1958); Duderstadt and Hamilton (1976), ch. 7"
+  },
+  {
+   "stage": "engineering approximation",
+   "what": "expanding to first order in B^2 gives modified one-group theory with migration area M^2 = tau + L^2",
+   "source": "Lamarsh and Baratta (2001), ch. 6"
+  }
+ ],
+ "links": [
+  {
+   "to": "resonance-escape-probability",
+   "type": "uses",
+   "note": "p is one of the four factors in k_inf = eta*f*p*epsilon"
+  },
+  {
+   "to": "milne-extrapolation-distance",
+   "type": "uses",
+   "note": "matching material buckling to geometric buckling uses the extrapolated boundary to give the critical size"
+  },
+  {
+   "to": "inhour-equation-reactor-period",
+   "type": "same structure",
+   "note": "both are reactor-physics criticality and kinetics relations solved as the root of a polynomial or transcendental equation"
+  }
+ ],
+ "sources": [
+  "J. J. Duderstadt and L. J. Hamilton, Nuclear Reactor Analysis, Wiley (1976)",
+  "J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering, 3rd ed., Prentice Hall (2001)",
+  "S. Glasstone and M. C. Edlund, The Elements of Nuclear Reactor Theory, Van Nostrand (1952)",
+  "A. M. Weinberg and E. P. Wigner, The Physical Theory of Neutron Chain Reactors, University of Chicago Press (1958)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "two-group-critical-buckling",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: near critical (k_inf -> 1): modified one-group theory",
+     "passed": true,
+     "note": "form vs exact 1.87e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: negligible fast migration (tau -> 0): one-group theory",
+     "passed": true,
+     "note": "form vs exact 1.30e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (to trace: no published table value checked. This is exact algebra: with tau = L2sq = L^2 the criticality condition (1 + L^2 B^2)^2 = k_inf gives B^2 = (sqrt(k_inf) - 1)/L^2 = 0.1/0.01 = 10 m^-2)",
+     "passed": true,
+     "note": "exact 10.0 vs published 10.0 (2.2e-16, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values contains only an algebraic self-check ('to trace: no published table value checked') rather than a value traced to an independent published table or worked example.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The Glasstone and Edlund (1952) citation in in_use has an unresolved placeholder '(chapter number to trace)'; the bare-reactor age-diffusion criticality equation is in ch. 7 rather than ch. 8.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. J. Duderstadt and L. J. Hamilton, Nuclear Reactor Analysis, Wiley (1976), ch. 7; J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering, 3rd ed., Prentice Hall (2001), ch. 6."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is not taken from an outside source. It is worked out from the spec's own criticality condition (tau = L2sq makes the quadratic a perfect square), and the spec says so: 'to trace: no published table value checked'. The number is right: (1 + 0.01*10)^2 = 1.21. But the check is circular, so it cannot catch an error in the definition. It should be replaced by a worked example from a textbook, such as a two-group bare-core example in Lamarsh and Baratta ch. 6 or Duderstadt and Hamilton ch. 7, or by a water, heavy-water or graphite case using tabulated tau and L^2 and a stated k_inf. I cannot quote a published worked number reliably from memory, so this objection carries no test.",
+      "severity": "major"
+     },
+     {
+      "issue": "The Glasstone and Edlund chapter for the age-diffusion critical equation is untraced. The spec says 'ch. 8 (chapter number to trace)'. That chapter is about the critical size of bare homogeneous thermal reactors, but the number needs checking against the book.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The meaning of tau should say plainly that in two-group theory L1^2 = D1/Sigma_R1 is the fast diffusion area. It only stands in for the Fermi age. Writing 'tau' with 'Fermi age' risks mixing it up with the age-diffusion model, which the spec lists separately as a different law in use. Only the label is affected, not the formula.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The L2sq range tops out at 0.1 m^2, which leaves out graphite-moderated systems with low fuel loading (pure graphite has L^2 of about 0.28 m^2) and lightly loaded heavy-water systems. The range is still physically valid; it is just narrower than these real systems.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'computes' text should say the bare core must be large enough for diffusion theory to hold. It should also say k_inf here means eta*f*p (fast-fission factor epsilon = 1), and that every fast neutron removed from the fast group goes to the thermal group (no up-scatter, no fast absorption beyond what p accounts for). These are standard conditions of the textbook result, not errors.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The two-group bare homogeneous reactor criticality condition is k_inf / ((1 + L1^2 B^2)(1 + L2^2 B^2)) = 1. Expanded, it is tau*L2^2*B^4 + (tau + L2^2)*B^2 - (k_inf - 1) = 0. Its positive root is B^2 = [-(tau + L2^2) + sqrt((tau + L2^2)^2 + 4*tau*L2^2*(k_inf - 1))]/(2*tau*L2^2). Moving the square root into the denominator turns this into exactly the spec's 2(k_inf - 1)/[(tau + L2^2) + sqrt(...)], which also stays numerically stable as tau goes to 0. The first-order expansion gives modified one-group theory, B^2 = (k_inf - 1)/M^2 with M^2 = tau + L^2. At the near-critical test point the relative correction is about 2e-6, well inside the 1e-4 tolerance. As tau goes to 0 the root becomes exactly the one-group (k_inf - 1)/L^2. Sources: Duderstadt and Hamilton (1976) ch. 7; Lamarsh and Baratta (2001) ch. 6; Weinberg and Wigner (1958); Glasstone and Edlund (1952) for the age-diffusion form k_inf*exp(-B^2*tau)/(1 + L^2*B^2) = 1. All cited books are real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

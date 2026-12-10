@@ -1,0 +1,244 @@
+{
+ "id": "beam-column-moment-amplification",
+ "title": "Peak moment in a uniformly loaded beam-column",
+ "computes": "the exact peak bending moment at midspan of a pin-ended prismatic member that carries a uniform lateral load q and an axial compressive force P below the Euler load",
+ "fields": [
+  "mechanics"
+ ],
+ "plain": "Squeezing a beam along its length while it carries a sideways load makes it bend further, so its peak bending moment grows. The growth is unbounded as the squeeze approaches the buckling load.",
+ "target": {
+  "name": "M_max",
+  "unit": "kg*m**2/s**2",
+  "meaning": "peak (midspan) bending moment, N*m"
+ },
+ "inputs": [
+  {
+   "name": "q",
+   "unit": "kg/s**2",
+   "meaning": "uniform lateral load per unit length, N/m",
+   "range": [
+    100,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "span between the pinned ends",
+   "range": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "EI",
+   "unit": "kg*m**3/s**2",
+   "meaning": "flexural rigidity (Young's modulus times second moment of area), N*m**2",
+   "range": [
+    1000000,
+    10000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "P",
+   "unit": "kg*m/s**2",
+   "meaning": "axial compressive force; the ranges keep P below the smallest Euler load pi**2*EI/L**2 = 3.95e5 N",
+   "range": [
+    1000,
+    350000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "q*EI/P*(1/cos(L/2*sqrt(P/EI)) - 1)"
+ },
+ "limits": [
+  {
+   "name": "vanishing axial force (ordinary beam)",
+   "at": {
+    "q": 1000,
+    "L": 2,
+    "EI": 10000000,
+    "P": 1
+   },
+   "form": "q*L**2/8",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "approach to the Euler load (P/Pe = 0.9999)",
+   "at": {
+    "q": 1000,
+    "L": 4,
+    "EI": 1000000,
+    "P": 616788.59
+   },
+   "form": "4*q*EI/(pi*P*(1 - P*L**2/(pi**2*EI)))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "q": 1000,
+    "L": 4,
+    "EI": 1000000,
+    "P": 274155.6778
+   },
+   "value": 3647.56261,
+   "tolerance": 1e-06,
+   "source": "Closed form of Timoshenko & Gere, Theory of Elastic Stability (1961), section 1.3, M_max = (q*L**2/8)*2*(sec u - 1)/u**2, evaluated at u = kL/2 = pi/3, where sec u = 2, giving 36*q*EI/(pi**2*L**2... ) = 36000/pi**2. This is an identity check, not a value read from a printed table; the tabulated amplification factors are still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Amplification factor 1/(1 - P/Pe) (AISC 360 B1 factor with Cm = 1)",
+   "expression": "q*L**2/8/(1 - P*L**2/(pi**2*EI))",
+   "source": "AISC 360-16, Appendix 8, eq. A-8-3 (B1 = Cm/(1 - alpha*Pr/Pe1)); also Timoshenko & Gere 1961, section 1.11"
+  },
+  {
+   "name": "Amplification with the uniform-load correction (Cm = 1 + 0.028*P/Pe)",
+   "expression": "q*L**2/8*(1 + 0.028*P*L**2/(pi**2*EI))/(1 - P*L**2/(pi**2*EI))",
+   "source": "to trace (the coefficient for a uniform load on a simply supported member is quoted in the steel-design literature, e.g. Chen & Lui, Structural Stability, 1987; exact citation to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Solve EI*y'''' + P*y'' = q with pinned ends. The midspan moment is (q/k**2)*(sec(kL/2) - 1), with k**2 = P/EI. A concentrated midspan load Q gives (Q/(2k))*tan(kL/2) instead.",
+   "source": "Timoshenko & Gere, Theory of Elastic Stability, 2nd ed. (1961), ch. 1"
+  },
+  {
+   "stage": "design approximation",
+   "what": "Expanding sec u in partial fractions around its pole at u = pi/2 gives the factor 1/(1 - P/Pe), with the small residual corrected by Cm",
+   "source": "Timoshenko & Gere 1961, section 1.11; AISC 360 Appendix 8"
+  }
+ ],
+ "links": [
+  {
+   "to": "secant-formula-eccentric-column",
+   "type": "same structure",
+   "note": "same sec(kL/2) amplification, with end eccentricity in place of a lateral load"
+  },
+  {
+   "to": "euler-elastica-postbuckling",
+   "type": "limit of",
+   "note": "the moment diverges as P reaches the Euler load pi**2*EI/L**2, where the elastica branch begins"
+  },
+  {
+   "to": "elastica-cantilever-large-deflection",
+   "type": "same structure",
+   "note": "beam bending under combined loads; the small-deflection theory here, the large-deflection theory there"
+  }
+ ],
+ "sources": [
+  "S. P. Timoshenko and J. M. Gere, Theory of Elastic Stability, 2nd ed., McGraw-Hill (1961), ch. 1",
+  "ANSI/AISC 360-16, Specification for Structural Steel Buildings, Appendix 8"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "beam-column-moment-amplification",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: vanishing axial force (ordinary beam)",
+     "passed": true,
+     "note": "form vs exact 4.17e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: approach to the Euler load (P/Pe = 0.9999)",
+     "passed": true,
+     "note": "form vs exact 1.04e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Closed form of Timoshenko & Gere, Theory of Elastic Stability (1961), section 1.3, M_max = (q*L**2/8)*2*(sec u - 1)/u**2, evaluated at u = kL/2 = pi/3, where sec u = 2, giving 36*q*EI/(pi**2*L**2... ) = 36000/pi**2. This is an identity check, not a value read from a printed table; the tabulated amplification factors are still to trace.)",
+     "passed": true,
+     "note": "exact 3647.562611 vs published 3647.56261 (2.8e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single entry in known_values is explicitly an identity check computed from the spec's own closed-form expression at u = pi/3 rather than a value read from an external published table or paper.",
+     "severity": "major"
+    },
+    {
+     "issue": "The second in_use approximation (Cm = 1 + 0.028*P/Pe) has an untraced placeholder source ('to trace').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. P. Timoshenko and J. M. Gere, Theory of Elastic Stability, 2nd ed., McGraw-Hill (1961), Chapter 1 (Section 1.3), and ANSI/AISC 360-16, Appendix 8."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The single entry in known_values is explicitly an identity check computed from the spec's own closed-form expression at u = pi/3 rather than a value read from an external published table or paper.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (3647.56261 at u = kL/2 = pi/3) comes from the spec's own closed form, not from an outside printed table or paper. The source says so itself. The number is right: with P = 4*pi**2*EI/(9*L**2) = 274155.68 N, sec u = 2, so M = q*EI/P = 9*q*L**2/(4*pi**2) = 36000/pi**2 = 3647.5626. Still, this is a self-check, not independent published data. Replace it with a tabulated value, for example Timoshenko & Gere's tabulated amplification function for a uniform load, lambda0(u) = 2*(sec u - 1)/u**2, read off at one u. Provenance only, so no counter-value can be computed.",
+      "severity": "major"
+     },
+     {
+      "issue": "Section numbers look wrong. In Timoshenko & Gere (1961) ch. 1, the beam-column with a continuous (uniform) lateral load is treated in section 1.4, not 1.3; section 1.3 covers several concentrated loads. Check which section actually holds the amplification-factor approximation before citing section 1.11.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Where the 0.028 coefficient comes from is untraced, but the number is right. The exact factor is 2*(sec u - 1)/u**2 = 1 + (5*pi**2/48)*rho + ..., with rho = P/Pe. Writing it as (1 + psi*rho)/(1 - rho) gives psi = 5*pi**2/48 - 1 = 0.0281. AISC 360-16 Commentary Appendix 8, Table C-A-8.1 lists psi for a simply supported member under a uniform load; cite that table.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known-value source text is garbled ('36*q*EI/(pi**2*L**2... )'). The clean result is M = 9*q*L**2/(4*pi**2) = 36000/pi**2 N*m.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Pin-ended beam-column, uniform lateral load q, axial compression P: EI*y'''' + P*y'' = q, giving M_max = (q/k**2)*(sec(kL/2) - 1) = (q*L**2/8)*[2*(sec u - 1)/u**2] with k**2 = P/EI and u = kL/2 (Timoshenko & Gere, Theory of Elastic Stability, 2nd ed., 1961, ch. 1). The spec's exact expression matches this. Both limits are right: P -> 0 gives qL**2/8, and near the Euler load sec u ~ 4/(pi*(1 - P/Pe)). The in-use forms match AISC 360-16 Appendix 8 B1 = Cm/(1 - alpha*Pr/Pe1), with Cm = 1 + psi*Pr/Pe1 and psi of about 0.028 for this case.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

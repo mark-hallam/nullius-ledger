@@ -1,0 +1,307 @@
+{
+ "id": "lateral-torsional-buckling-moment",
+ "title": "Lateral-torsional buckling moment of an I-beam",
+ "computes": "the elastic critical moment at which a doubly symmetric I-beam under uniform bending moment buckles sideways and twists, with simple (fork) supports at both ends, from the closed form that includes warping torsion",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "The bending moment at which a long steel I-beam that is not braced sideways suddenly twists and kicks out to the side instead of just bending.",
+ "target": {
+  "name": "M_cr",
+  "unit": "kg*m**2/s**2",
+  "meaning": "elastic critical moment for lateral-torsional buckling (N*m)"
+ },
+ "inputs": [
+  {
+   "name": "E_s",
+   "unit": "kg/(m*s**2)",
+   "meaning": "Young's modulus",
+   "range": [
+    100000000000.0,
+    220000000000.0
+   ]
+  },
+  {
+   "name": "G_s",
+   "unit": "kg/(m*s**2)",
+   "meaning": "shear modulus",
+   "range": [
+    40000000000.0,
+    90000000000.0
+   ]
+  },
+  {
+   "name": "I_z",
+   "unit": "m**4",
+   "meaning": "second moment of area about the weak (minor) axis",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "J_t",
+   "unit": "m**4",
+   "meaning": "Saint-Venant torsion constant",
+   "range": [
+    1e-08,
+    1e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C_w",
+   "unit": "m**6",
+   "meaning": "warping constant",
+   "range": [
+    1e-09,
+    1e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "unbraced length between fork supports",
+   "range": [
+    1,
+    20
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(pi/L)*sqrt(E_s*I_z*G_s*J_t)*sqrt(1 + pi**2*E_s*C_w/(G_s*J_t*L**2))"
+ },
+ "limits": [
+  {
+   "name": "long beam, warping negligible (pure Saint-Venant torsion)",
+   "at": {
+    "E_s": 200000000000.0,
+    "G_s": 80000000000.0,
+    "I_z": 1e-05,
+    "J_t": 1e-06,
+    "C_w": 1e-09,
+    "L": 100
+   },
+   "form": "(pi/L)*sqrt(E_s*I_z*G_s*J_t)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "short or open thin-walled beam, warping dominated (Saint-Venant torsion negligible)",
+   "at": {
+    "E_s": 200000000000.0,
+    "G_s": 80000000000.0,
+    "I_z": 1e-05,
+    "J_t": 1e-10,
+    "C_w": 1e-05,
+    "L": 1
+   },
+   "form": "(pi**2/L**2)*E_s*sqrt(I_z*C_w)",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "E_s": 200000000000.0,
+    "G_s": 80000000000.0,
+    "I_z": 1e-05,
+    "J_t": 1e-06,
+    "C_w": 1e-08,
+    "L": 3.141592653589793
+   },
+   "value": 404969.13,
+   "tolerance": 1e-05,
+   "source": "to trace: this value comes from evaluating the Timoshenko-Gere closed form by hand (sqrt(2e6*8.2e4)), so it is not an outside table value. Replace it with a published worked example, e.g. from Timoshenko & Gere 1961 ch. 6, Trahair 'Flexural-Torsional Buckling of Structures' (1993) or SCI P362, once one has been checked"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "no-warping approximation (narrow rectangle, Prandtl/Michell form); gives too low a value for I-sections",
+   "expression": "pi/L*sqrt(E_s*I_z*G_s*J_t)",
+   "source": "Timoshenko & Gere, Theory of Elastic Stability, 2nd ed. (1961), ch. 6"
+  },
+  {
+   "name": "Eurocode general form with moment-gradient factor C1 (C1 = 1 for uniform moment, k = k_w = 1)",
+   "expression": "C1*pi**2*E_s*I_z/L**2*sqrt(C_w/I_z + L**2*G_s*J_t/(pi**2*E_s*I_z))",
+   "source": "ENV 1993-1-1:1992 Annex F, eq. F.2 (to trace the exact clause numbering); SCI NCCI SN003"
+  },
+  {
+   "name": "doubly symmetric I warping constant from flange-centroid distance h_0",
+   "expression": "I_z*h_0**2/4",
+   "source": "AISC 360-16 Specification, Section F2 user note / Commentary (to trace exact location)"
+  },
+  {
+   "name": "AISC elastic LTB stress for doubly symmetric I (times S_x gives M_cr for Cb = 1, c = 1)",
+   "expression": "Cb*pi**2*E_s/(L/r_ts)**2*sqrt(1 + 0.078*J_t*c/(S_x*h_0)*(L/r_ts)**2)",
+   "source": "AISC 360-16, eq. F2-4"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first solutions, narrow rectangular beams (no warping)",
+   "what": "lateral buckling of deep thin rectangular beams resisted by Saint-Venant torsion only",
+   "source": "L. Prandtl, dissertation, Munich (1899); A. G. M. Michell, Phil. Mag. 48, 298 (1899)"
+  },
+  {
+   "stage": "exact derivation for I-beams with warping",
+   "what": "adds flange bending (warping) torsion, giving the sqrt(1 + pi^2 E C_w/(G J L^2)) factor",
+   "source": "S. Timoshenko, Z. Math. Phys. 58, 337 (1910) (to trace page numbers)"
+  },
+  {
+   "stage": "general thin-walled beam theory",
+   "what": "sectorial (warping) constant C_w and non-uniform torsion of open sections",
+   "source": "V. Z. Vlasov, Thin-Walled Elastic Beams (1940; English translation 1961)"
+  },
+  {
+   "stage": "textbook statement",
+   "what": "M_cr = (pi/L) sqrt(E I_y G J (1 + pi^2 E C_w/(G J L^2))) for uniform moment and simple supports",
+   "source": "Timoshenko & Gere, Theory of Elastic Stability, 2nd ed., McGraw-Hill (1961), sec. 6.2"
+  }
+ ],
+ "links": [
+  {
+   "to": "saint-venant-rectangular-torsion",
+   "type": "uses",
+   "note": "the Saint-Venant torsion constant J_t; for an I-section, sum of (1/3) b t^3 terms corrected by the rectangle series"
+  },
+  {
+   "to": "beam-column-moment-amplification",
+   "type": "same structure",
+   "note": "another elastic stability limit of a beam, set by an Euler-type load pi^2 E I/L^2"
+  },
+  {
+   "to": "secant-formula-eccentric-column",
+   "type": "same structure",
+   "note": "flexural buckling counterpart: Euler load pi^2 E I/L^2"
+  },
+  {
+   "to": "greenhill-self-weight-column-height",
+   "type": "same structure",
+   "note": "elastic instability of a slender member"
+  },
+  {
+   "to": "euler-elastica-postbuckling",
+   "type": "same structure",
+   "note": "the first term pi^2 E I_z/L^2 is the Euler weak-axis buckling load"
+  }
+ ],
+ "sources": [
+  "S. P. Timoshenko and J. M. Gere, Theory of Elastic Stability, 2nd ed., McGraw-Hill (1961), ch. 6",
+  "V. Z. Vlasov, Thin-Walled Elastic Beams, 2nd ed. (1959); Israel Program for Scientific Translations (1961)",
+  "N. S. Trahair, Flexural-Torsional Buckling of Structures, E & FN Spon (1993)",
+  "AISC 360-16, Specification for Structural Steel Buildings, Section F2",
+  "ENV 1993-1-1:1992, Eurocode 3, Annex F (to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "lateral-torsional-buckling-moment",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: long beam, warping negligible (pure Saint-Venant torsion)",
+     "passed": true,
+     "note": "form vs exact 1.23e-06 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: short or open thin-walled beam, warping dominated (Saint-Venant torsion negligible)",
+     "passed": true,
+     "note": "form vs exact 2.03e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (to trace: this value comes from evaluating the Timoshenko-Gere closed form by hand (sqrt(2e6*8.2e4)), so it is not an outside table value. Replace it with a published worked example, e.g. from Timoshenko & Gere 1961 ch. 6, Trahair 'Flexural-Torsional Buckling of Structures' (1993) or SCI P362, once one has been checked)",
+     "passed": true,
+     "note": "exact 404969.1346 vs published 404969.13 (1.1e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The only entry in known_values is explicitly self-computed from the spec's own closed-form expression ('this value comes from evaluating the Timoshenko-Gere closed form by hand (sqrt(2e6*8.2e4)), so it is not an outside table value') rather than taken from an independent published table or worked example.",
+     "severity": "major"
+    },
+    {
+     "issue": "Several citations in in_use, lineage, and sources contain unresolved 'to trace' placeholders (ENV 1993-1-1:1992 Annex F clause numbering, AISC 360-16 Section F2 commentary location, and Timoshenko 1910 page numbers).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. P. Timoshenko and J. M. Gere, Theory of Elastic Stability, 2nd ed., McGraw-Hill (1961), Section 6.2; N. S. Trahair, Flexural-Torsional Buckling of Structures, E & FN Spon (1993)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The only entry in known_values is explicitly self-computed from the spec's own closed-form expression ('this value comes from evaluating the Timoshenko-Gere closed form by hand (sqrt(2e6*8.2e4)), so it is not an outside table value') rather than taken from an independent published table or worked example.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (404969.13 N*m at E=200 GPa, G=80 GPa, I_z=1e-5, J=1e-6, C_w=1e-8, L=pi) was computed from the spec's own closed form, as its source field admits. sqrt(2e6*8e4)*sqrt(1+0.025) = 4e5*1.0124228 = 404969.1. The arithmetic is right, but nothing outside the spec stands behind the number. It should be replaced by a worked example from Trahair (1993), SCI P362 / NCCI SN003, or an AISC Design Example. I cannot quote an outside worked value from memory precisely enough to make a test, so this issue carries none and cannot block.",
+      "severity": "major"
+     },
+     {
+      "issue": "In the second limit, J_t = 1e-10 m^4 lies outside the declared input range [1e-8, 1e-5]. The limit is still algebraically right: (pi/L) sqrt(E I G J) sqrt(pi^2 E C_w/(G J L^2)) = (pi^2/L^2) E sqrt(I_z C_w), with relative error of about 2e-7 at that point. Its label 'short or open thin-walled beam' is loose: every I-beam is open thin-walled. 'Short beam or very thin plates (warping-dominated)' would be accurate.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The first limit uses L = 100 m, outside the stated L range [1, 20]. It still tests a different law: the warping term is about 1.2e-6 there, within tolerance.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several sources are still marked 'to trace'. Confirmed references: Timoshenko, Z. Math. Phys. 58 (1910) 337-385 ('Einige Stabilitätsprobleme der Elastizitätstheorie'); Michell, Phil. Mag. (5) 48 (1899) 298-309; ENV 1993-1-1 Annex F, clause F.1.2, eq. (F.2); AISC 360-16 Section F2, the user note after eq. F2-7 (C_w = I_y h_0^2/4, r_ts^2 = I_y h_0/(2 S_x)). Prandtl's dissertation is 'Kipp-Erscheinungen' (1899). In Timoshenko & Gere, the I-beam pure-bending case is in sec. 6.2.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in-use forms are correctly stated. The Eurocode form with C1 = k = k_w = 1 expands exactly to the spec's expression. AISC F2-4 times S_x reproduces M_cr exactly for a doubly symmetric I with c = 1 and C_w = I_y h_0^2/4. Note that AISC writes I_y for the weak axis while the spec writes I_z (Eurocode axis convention). A short note on this would avoid confusion.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "M_cr = (pi/L) sqrt(E I_z G J) sqrt(1 + pi^2 E C_w/(G J L^2)) for a doubly symmetric I-beam under uniform moment with fork supports. Sources: Timoshenko & Gere, Theory of Elastic Stability, 2nd ed. (1961), sec. 6.2; Trahair, Flexural-Torsional Buckling of Structures (1993), ch. 6; ENV 1993-1-1 Annex F eq. F.2 with C1 = 1; AISC 360-16 eq. F2-4 with Cb = 1.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

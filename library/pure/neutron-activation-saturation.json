@@ -1,0 +1,446 @@
+{
+ "id": "neutron-activation-saturation",
+ "exact_definition": {
+  "format": "nullius-formula/1",
+  "kind": "exact definition",
+  "symbols": {
+   "sigma_act": {
+    "unit": "m**2",
+    "meaning": "activation cross-section: the cross-section of the reaction that makes the radioactive product (1 barn = 1e-28 m^2)",
+    "range": [
+     1e-30,
+     1e-28
+    ]
+   },
+   "sigma_a": {
+    "unit": "m**2",
+    "meaning": "total removal (absorption) cross-section of the target nuclide, which sets burnup; it is at least sigma_act",
+    "range": [
+     1e-28,
+     1e-24
+    ]
+   },
+   "phi": {
+    "unit": "1/(m**2*s)",
+    "meaning": "neutron fluence rate (flux), assumed constant during irradiation",
+    "range": [
+     1e+16,
+     1e+18
+    ]
+   },
+   "lam": {
+    "unit": "1/s",
+    "meaning": "decay constant of the product nuclide, ln2 / half-life",
+    "range": [
+     1e-05,
+     0.01
+    ]
+   },
+   "t_i": {
+    "unit": "s",
+    "meaning": "irradiation time",
+    "range": [
+     1,
+     10000000.0
+    ]
+   },
+   "t_d": {
+    "unit": "s",
+    "meaning": "decay (cooling) time between the end of irradiation and the measurement",
+    "range": [
+     0,
+     86400
+    ]
+   }
+  },
+  "constants": [],
+  "functions": {
+   "exp": "exp"
+  },
+  "definition": {
+   "op": "*",
+   "args": [
+    {
+     "sym": "lam"
+    },
+    {
+     "sym": "phi"
+    },
+    {
+     "sym": "sigma_act"
+    },
+    {
+     "op": "+",
+     "args": [
+      {
+       "op": "*",
+       "args": [
+        {
+         "num": "-1"
+        },
+        {
+         "fn": "exp",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": "-1"
+            },
+            {
+             "sym": "lam"
+            },
+            {
+             "sym": "t_i"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "fn": "exp",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": "-1"
+          },
+          {
+           "sym": "phi"
+          },
+          {
+           "sym": "sigma_a"
+          },
+          {
+           "sym": "t_i"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "^",
+     "args": [
+      {
+       "op": "+",
+       "args": [
+        {
+         "sym": "lam"
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": "-1"
+          },
+          {
+           "sym": "phi"
+          },
+          {
+           "sym": "sigma_a"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "num": "-1"
+      }
+     ]
+    },
+    {
+     "fn": "exp",
+     "args": [
+      {
+       "op": "*",
+       "args": [
+        {
+         "num": "-1"
+        },
+        {
+         "sym": "lam"
+        },
+        {
+         "sym": "t_d"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "fingerprint": "nff1:f5a898bc95c2f1656c2e12ccf9aaaf99a0f84e425c2a6f39cbc3fa712a6a8254",
+  "text": {
+   "target": "lam*phi*sigma_act*(exp(-phi*sigma_a*t_i) - exp(-lam*t_i))*exp(-lam*t_d)/((lam - phi*sigma_a))"
+  },
+  "latex": {
+   "target": "\\frac{\\mathrm{lam} \\phi \\sigma_{act} \\left(\\mathrm{e}^{-\\phi \\sigma_{a} t_{i}} - \\mathrm{e}^{-\\mathrm{lam} t_{i}}\\right) \\mathrm{e}^{-\\mathrm{lam} t_{d}}}{\\left(\\mathrm{lam} - \\phi \\sigma_{a}\\right)}"
+  },
+  "mathml": {
+   "target": "<math display=\"block\"><mrow><mi>a</mi><mo>=</mo><mfrac><mrow><mi>lam</mi><mo>&#x2062;</mo><mi>&phi;</mi><mo>&#x2062;</mo><msub><mi>&sigma;</mi><mi>act</mi></msub><mo>&#x2062;</mo><mrow><mo>(</mo><mrow><msup><mi mathvariant=\"normal\">e</mi><mrow><mo>&#x2212;</mo><mrow><mi>&phi;</mi><mo>&#x2062;</mo><msub><mi>&sigma;</mi><mi>a</mi></msub><mo>&#x2062;</mo><msub><mi>t</mi><mi>i</mi></msub></mrow></mrow></msup><mo>&#x2212;</mo><msup><mi mathvariant=\"normal\">e</mi><mrow><mo>&#x2212;</mo><mrow><mi>lam</mi><mo>&#x2062;</mo><msub><mi>t</mi><mi>i</mi></msub></mrow></mrow></msup></mrow><mo>)</mo></mrow><mo>&#x2062;</mo><msup><mi mathvariant=\"normal\">e</mi><mrow><mo>&#x2212;</mo><mrow><mi>lam</mi><mo>&#x2062;</mo><msub><mi>t</mi><mi>d</mi></msub></mrow></mrow></msup></mrow><mrow><mrow><mo>(</mo><mrow><mi>lam</mi><mo>&#x2212;</mo><mrow><mi>&phi;</mi><mo>&#x2062;</mo><msub><mi>&sigma;</mi><mi>a</mi></msub></mrow></mrow><mo>)</mo></mrow></mrow></mfrac></mrow></math>"
+  },
+  "python": {
+   "target": "def f(lam, phi, sigma_a, sigma_act, t_d, t_i):\n    return (lam * phi * sigma_act * ((mp.mpf(-1) * mp.exp((mp.mpf(-1) * lam * t_i))) + mp.exp((mp.mpf(-1) * phi * sigma_a * t_i))) * mp.power((lam + (mp.mpf(-1) * phi * sigma_a)), mp.mpf(-1)) * mp.exp((mp.mpf(-1) * lam * t_d)))\n"
+  },
+  "test_values": [
+   {
+    "at": {
+     "sigma_act": "1e-30",
+     "sigma_a": "1e-28",
+     "phi": "1e+16",
+     "lam": "1e-05",
+     "t_i": "1.0",
+     "t_d": "0.0"
+    },
+    "value": "9.99995000016166791804985814255e-20"
+   },
+   {
+    "at": {
+     "sigma_act": "1.274274985703132e-30",
+     "sigma_a": "2.1544346900318777e-27",
+     "phi": "4.641588833612791e+16",
+     "lam": "0.0001",
+     "t_i": "215.44346900318845",
+     "t_d": "28800.0"
+    },
+    "value": "7.07660816246757157772569910983e-17"
+   },
+   {
+    "at": {
+     "sigma_act": "1.6237767391887177e-30",
+     "sigma_a": "4.641588833612792e-26",
+     "phi": "2.1544346900318778e+17",
+     "lam": "0.001",
+     "t_i": "46415.88833612782",
+     "t_d": "57600.0"
+    },
+    "value": "3.37520575452153397837829422706e-38"
+   },
+   {
+    "at": {
+     "sigma_act": "2.0691380811147817e-30",
+     "sigma_a": "1e-24",
+     "phi": "1e+18",
+     "lam": "0.01",
+     "t_i": "10000000.0",
+     "t_d": "86400.0"
+    },
+    "value": "5.52657059374296537950113339365e-392"
+   },
+   {
+    "at": {
+     "sigma_act": "2.636650898730366e-30",
+     "sigma_a": "1e-28",
+     "phi": "1e+16",
+     "lam": "1e-05",
+     "t_i": "1.0",
+     "t_d": "0.0"
+    },
+    "value": "2.63663771551849841360288164438e-19"
+   },
+   {
+    "at": {
+     "sigma_act": "3.3598182862837876e-30",
+     "sigma_a": "2.1544346900318777e-27",
+     "phi": "4.641588833612791e+16",
+     "lam": "0.0001",
+     "t_i": "215.44346900318845",
+     "t_d": "28800.0"
+    },
+    "value": "1.86585452715327672947240865805e-16"
+   },
+   {
+    "at": {
+     "sigma_act": "4.2813323987193956e-30",
+     "sigma_a": "4.641588833612792e-26",
+     "phi": "2.1544346900318778e+17",
+     "lam": "0.001",
+     "t_i": "46415.88833612782",
+     "t_d": "57600.0"
+    },
+    "value": "8.89923928605910560998863611365e-38"
+   },
+   {
+    "at": {
+     "sigma_act": "5.455594781168514e-30",
+     "sigma_a": "1e-24",
+     "phi": "1e+18",
+     "lam": "0.01",
+     "t_i": "10000000.0",
+     "t_d": "86400.0"
+    },
+    "value": "1.45716373228892020547596298177e-391"
+   },
+   {
+    "at": {
+     "sigma_act": "6.95192796177559e-30",
+     "sigma_a": "1e-28",
+     "phi": "1e+16",
+     "lam": "1e-05",
+     "t_i": "1.0",
+     "t_d": "0.0"
+    },
+    "value": "6.95189320224817141464473984287e-19"
+   },
+   {
+    "at": {
+     "sigma_act": "8.858667904100796e-30",
+     "sigma_a": "2.1544346900318777e-27",
+     "phi": "4.641588833612791e+16",
+     "lam": "0.0001",
+     "t_i": "215.44346900318845",
+     "t_d": "28800.0"
+    },
+    "value": "4.91960701591876972393255220728e-16"
+   },
+   {
+    "at": {
+     "sigma_act": "1.1288378916846929e-29",
+     "sigma_a": "4.641588833612792e-26",
+     "phi": "2.1544346900318778e+17",
+     "lam": "0.001",
+     "t_i": "46415.88833612782",
+     "t_d": "57600.0"
+    },
+    "value": "2.34641872616043235902352995069e-37"
+   },
+   {
+    "at": {
+     "sigma_act": "1.4384498882876658e-29",
+     "sigma_a": "1e-24",
+     "phi": "1e+18",
+     "lam": "0.01",
+     "t_i": "10000000.0",
+     "t_d": "86400.0"
+    },
+    "value": "3.84203206433687614302320121863e-391"
+   },
+   {
+    "at": {
+     "sigma_act": "1.8329807108324376e-29",
+     "sigma_a": "1e-28",
+     "phi": "1e+16",
+     "lam": "1e-05",
+     "t_i": "1.0",
+     "t_d": "0.0"
+    },
+    "value": "1.83297154595851669703337755746e-18"
+   },
+   {
+    "at": {
+     "sigma_act": "2.3357214690901214e-29",
+     "sigma_a": "2.1544346900318777e-27",
+     "phi": "4.641588833612791e+16",
+     "lam": "0.0001",
+     "t_i": "215.44346900318845",
+     "t_d": "28800.0"
+    },
+    "value": "1.29712862599224403165551887448e-15"
+   },
+   {
+    "at": {
+     "sigma_act": "2.976351441631313e-29",
+     "sigma_a": "4.641588833612792e-26",
+     "phi": "2.1544346900318778e+17",
+     "lam": "0.001",
+     "t_i": "46415.88833612782",
+     "t_d": "57600.0"
+    },
+    "value": "6.18668704312861430824036151955e-37"
+   },
+   {
+    "at": {
+     "sigma_act": "3.792690190732238e-29",
+     "sigma_a": "1e-24",
+     "phi": "1e+18",
+     "lam": "0.01",
+     "t_i": "10000000.0",
+     "t_d": "86400.0"
+    },
+    "value": "1.01300972953846259078454422191e-390"
+   },
+   {
+    "at": {
+     "sigma_act": "4.8329302385717326e-29",
+     "sigma_a": "1e-28",
+     "phi": "1e+16",
+     "lam": "1e-05",
+     "t_i": "1.0",
+     "t_d": "0.0"
+    },
+    "value": "4.83290607399867232524046544994e-18"
+   },
+   {
+    "at": {
+     "sigma_act": "6.15848211066028e-29",
+     "sigma_a": "2.1544346900318777e-27",
+     "phi": "4.641588833612791e+16",
+     "lam": "0.0001",
+     "t_i": "215.44346900318845",
+     "t_d": "28800.0"
+    },
+    "value": "3.42007535749133526734025489953e-15"
+   },
+   {
+    "at": {
+     "sigma_act": "7.847599703514623e-29",
+     "sigma_a": "4.641588833612792e-26",
+     "phi": "2.1544346900318778e+17",
+     "lam": "0.001",
+     "t_i": "46415.88833612782",
+     "t_d": "57600.0"
+    },
+    "value": "1.63121339524285746029530135308e-36"
+   },
+   {
+    "at": {
+     "sigma_act": "1e-28",
+     "sigma_a": "1e-24",
+     "phi": "1e+18",
+     "lam": "0.01",
+     "t_i": "10000000.0",
+     "t_d": "86400.0"
+    },
+    "value": "2.67095301381019268211657560807e-390"
+   }
+  ],
+  "checks": [
+   {
+    "check": "text form parses back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "LaTeX form reads back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "MathML form reads back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "canonical vs as written: agree at every test point to 1e-40",
+    "passed": true,
+    "largest_difference": 0.0
+   },
+   {
+    "check": "python vs tree: agree at every test point to 1e-40",
+    "passed": true,
+    "largest_difference": 1.0102330528042118e-46
+   }
+  ],
+  "target": {
+   "name": "a",
+   "unit": "1/s",
+   "meaning": "induced activity per initial target nucleus, A/N0 (becquerel per target nucleus)",
+   "role": "target"
+  },
+  "constant_values": {}
+ },
+ "formulas_on_record": [],
+ "all_checks_passed": true
+}

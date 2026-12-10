@@ -1,0 +1,284 @@
+{
+ "id": "disk-source-uncollided-flux",
+ "title": "Uncollided flux on the axis of a shielded disk source",
+ "computes": "the uncollided flux at a point on the axis of a uniform, isotropically emitting disk source, seen through a slab shield parallel to the disk",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "How much radiation from a flat round source reaches a point straight in front of it without being scattered, after it passes through a flat shield.",
+ "target": {
+  "name": "phi",
+  "unit": "1/(m**2*s)",
+  "meaning": "uncollided flux (fluence rate) at the detector point on the disk axis"
+ },
+ "inputs": [
+  {
+   "name": "S",
+   "unit": "1/(m**2*s)",
+   "meaning": "surface source strength: particles emitted isotropically per unit disk area per unit time",
+   "range": [
+    1000000.0,
+    1000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "perpendicular distance from the disk plane to the detector point on the axis",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "disk radius",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu",
+   "unit": "1/m",
+   "meaning": "linear attenuation coefficient of the shield",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "m",
+   "meaning": "shield thickness, measured normal to the disk (slab parallel to the disk, between source and detector)",
+   "range": [
+    0.001,
+    0.1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(S/2)*integral(exp(-mu*t*u)/u, u, 1, sqrt(1 + R^2/a^2))"
+ },
+ "limits": [
+  {
+   "name": "unshielded disk (mu*t -> 0): the bare-disk logarithm",
+   "at": {
+    "S": 1,
+    "a": 1,
+    "R": 1,
+    "mu": 1e-06,
+    "t": 0.001
+   },
+   "form": "(S/4)*log(1 + R^2/a^2)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "small disk (R << a): attenuated point source of strength S*pi*R^2",
+   "at": {
+    "S": 1,
+    "a": 1,
+    "R": 0.001,
+    "mu": 10,
+    "t": 0.1
+   },
+   "form": "S*R^2*exp(-mu*t)/(4*a^2)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "infinite disk (R >> a): (S/2)*E1(mu*t), independent of a",
+   "at": {
+    "S": 1,
+    "a": 1,
+    "R": 10000,
+    "mu": 10,
+    "t": 0.1
+   },
+   "form": "(S/2)*integral(exp(-mu*t*u)/u, u, 1, oo)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "S": 2,
+    "a": 1,
+    "R": 1.7320508075688772,
+    "mu": 10,
+    "t": 0.1
+   },
+   "value": 0.1704834237,
+   "tolerance": 1e-08,
+   "source": "sec(theta) = 2, mu*t = 1: phi = E1(1) - E1(2) = 0.2193839344 - 4.89005107e-2, from the tabulated exponential integral, Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1"
+  },
+  {
+   "at": {
+    "S": 2,
+    "a": 1,
+    "R": 1.7320508075688772,
+    "mu": 5,
+    "t": 0.1
+   },
+   "value": 0.3403896604,
+   "tolerance": 1e-08,
+   "source": "sec(theta) = 2, mu*t = 0.5: phi = E1(0.5) - E1(1) = 0.5597735948 - 0.2193839344, from the tabulated exponential integral, Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "shielded disk source with exponential integrals",
+   "expression": "S/2*(expint(1, mu*t) - expint(1, mu*t*sqrt(1 + R**2/a**2)))",
+   "source": "J. K. Shultis and R. E. Faw, Radiation Shielding (Prentice Hall, 1996), uncollided flux from a disk source (section to trace)"
+  },
+  {
+   "name": "bare disk source",
+   "expression": "S/4*log(1 + R**2/a**2)",
+   "source": "J. K. Shultis and R. E. Faw, Radiation Shielding (1996); standard shielding texts (section to trace)"
+  },
+  {
+   "name": "far-field point-source approximation",
+   "expression": "S*R**2*exp(-mu*t)/(4*a**2)",
+   "source": "point-isotropic-source attenuation law with source strength S*pi*R**2; standard shielding texts"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "integrate the point-source kernel S*exp(-mu*t*sec(theta'))/(4*pi*rho^2) over the disk area; substituting u = rho/a = sec(theta') gives (S/2)*integral_1^sec(theta) exp(-mu*t*u)/u du = (S/2)*[E1(mu*t) - E1(mu*t*sec(theta))]",
+   "source": "classical reactor-shielding result; earliest publication to trace (it appears in the 1950s shielding design literature, e.g. the Reactor Shielding Design Manual, T. Rockwell ed., 1956 — to trace)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "stated with exponential integrals, alongside the bare-disk logarithm and the buildup-factor extension",
+   "source": "A. B. Chilton, J. K. Shultis and R. E. Faw, Principles of Radiation Shielding (Prentice Hall, 1984); J. K. Shultis and R. E. Faw, Radiation Shielding (1996) — sections to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "slab-source-uncollided-flux",
+   "type": "same structure",
+   "note": "the slab source gives exponential-integral (E1, E2) uncollided fluxes by the same point-kernel integration"
+  },
+  {
+   "to": "sievert-line-source-shielding",
+   "type": "same structure",
+   "note": "the line-source analogue: point kernel integrated along a line through a slab shield gives the Sievert integral"
+  },
+  {
+   "to": "point-source-gamma-dose-buildup",
+   "type": "built on",
+   "note": "integrates the attenuated point-isotropic kernel; the small-disk limit is the attenuated point source"
+  },
+  {
+   "to": "coaxial-disk-view-factor",
+   "type": "same structure",
+   "note": "same disk-on-axis geometry integrated over the disk area"
+  }
+ ],
+ "sources": [
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (NBS, 1964), chapter 5 and Table 5.1 (exponential integral E1)",
+  "J. K. Shultis and R. E. Faw, Radiation Shielding (Prentice Hall, 1996)",
+  "A. B. Chilton, J. K. Shultis and R. E. Faw, Principles of Radiation Shielding (Prentice Hall, 1984)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "disk-source-uncollided-flux",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: unshielded disk (mu*t -> 0): the bare-disk logarithm",
+     "passed": true,
+     "note": "form vs exact 1.20e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: small disk (R << a): attenuated point source of strength S*pi*R^2",
+     "passed": true,
+     "note": "form vs exact 7.50e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: infinite disk (R >> a): (S/2)*E1(mu*t), independent of a",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (sec(theta) = 2, mu*t = 1: phi = E1(1) - E1(2) = 0.2193839344 - 4.89005107e-2, from the tabulated exponential integral, Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1)",
+     "passed": true,
+     "note": "exact 0.1704834237 vs published 0.1704834237 (7.4e-11, allowed 1e-08)"
+    },
+    {
+     "check": "published value (sec(theta) = 2, mu*t = 0.5: phi = E1(0.5) - E1(1) = 0.5597735948 - 0.2193839344, from the tabulated exponential integral, Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1)",
+     "passed": true,
+     "note": "exact 0.3403896604 vs published 0.3403896604 (5.7e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "J. K. Shultis and R. E. Faw, Radiation Shielding (Prentice Hall, 1996); A. B. Chilton, J. K. Shultis, and R. E. Faw, Principles of Radiation Shielding (Prentice Hall, 1984); M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (NBS, 1964), Chapter 5, Table 5.1."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "Abramowitz and Stegun Table 5.1 does not list E1(x) directly. For 0 ≤ x ≤ 1 it gives E1(x) + ln x, and for 1 ≤ x ≤ 2 it gives x·e^x·E1(x). So E1(0.5), E1(1) and E1(2) have to be worked out from those auxiliary columns. The values quoted (0.2193839344, 4.89005107e-2, 0.5597735948) are correct, and the differences 0.1704834237 and 0.3403896604 check out. Only the wording of the source should say the E1 values are derived from the table.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Shultis and Faw (1996) and Chilton, Shultis and Faw (1984) references, and the Rockwell (1956) lineage entry, are all marked 'section to trace'. The books are real and do contain the disk-source result, but the section or equation numbers should be filled in.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The scope could say outright that this is the uncollided flux with the space outside the shield treated as vacuum (no buildup factor). The 'computes' text implies this but does not state it.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Integrate the point-isotropic kernel S·dA·exp(-μt·secθ')/(4πρ²) over the disk, with dA = 2πr dr and r dr = ρ dρ. Substituting u = ρ/a gives φ = (S/2)∫_1^{secθ} e^{-μt u}/u du = (S/2)[E1(μt) − E1(μt·secθ)], where secθ = sqrt(1 + R²/a²). With no shield this becomes (S/4)ln(1 + R²/a²). For a small disk it becomes S·R²·e^{-μt}/(4a²), a point source of strength πR²S. For an infinite disk it becomes (S/2)E1(μt). Sources: Chilton, Shultis and Faw, Principles of Radiation Shielding (1984); Shultis and Faw, Radiation Shielding (1996); E1 values from Abramowitz and Stegun, chapter 5.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

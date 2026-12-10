@@ -1,0 +1,283 @@
+{
+ "id": "neutron-activation-saturation",
+ "title": "Induced activity of a neutron-irradiated target, with target burnup",
+ "computes": "the activity per initial target nucleus of the product made by neutron capture, after irradiating for t_i and then decaying for t_d, where the target itself is used up by absorption",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "How radioactive a sample becomes when neutrons hit it, and how that fades after irradiation stops. It also counts the target atoms that the neutrons use up, which the usual textbook formula ignores.",
+ "target": {
+  "name": "a",
+  "unit": "1/s",
+  "meaning": "induced activity per initial target nucleus, A/N0 (becquerel per target nucleus)"
+ },
+ "inputs": [
+  {
+   "name": "sigma_act",
+   "unit": "m**2",
+   "meaning": "activation cross-section: the cross-section of the reaction that makes the radioactive product (1 barn = 1e-28 m^2)",
+   "range": [
+    1e-30,
+    1e-28
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sigma_a",
+   "unit": "m**2",
+   "meaning": "total removal (absorption) cross-section of the target nuclide, which sets burnup; it is at least sigma_act",
+   "range": [
+    1e-28,
+    1e-24
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "phi",
+   "unit": "1/(m**2*s)",
+   "meaning": "neutron fluence rate (flux), assumed constant during irradiation",
+   "range": [
+    1e+16,
+    1e+18
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "lam",
+   "unit": "1/s",
+   "meaning": "decay constant of the product nuclide, ln2 / half-life",
+   "range": [
+    1e-05,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t_i",
+   "unit": "s",
+   "meaning": "irradiation time",
+   "range": [
+    1,
+    10000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t_d",
+   "unit": "s",
+   "meaning": "decay (cooling) time between the end of irradiation and the measurement",
+   "range": [
+    0,
+    86400
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "lam*sigma_act*phi/(lam - sigma_a*phi)*(exp(-sigma_a*phi*t_i) - exp(-lam*t_i))*exp(-lam*t_d)"
+ },
+ "notes": "Exact solution of dN_T/dt = -sigma_a*phi*N_T and dN_P/dt = sigma_act*phi*N_T - lam*N_P, with N_P(0) = 0, followed by free decay. The product's own neutron burnup is left out: it would simply add sigma_p*phi to lam during irradiation only. The ranges keep lam >= 10*sigma_a*phi, so the denominator never comes near zero; at lam = sigma_a*phi the limit is lam*sigma_act*phi*t_i*exp(-lam*t_i).",
+ "limits": [
+  {
+   "name": "no target burnup (the simple saturation formula)",
+   "at": {
+    "sigma_act": 1e-28,
+    "sigma_a": 1e-28,
+    "phi": 1e+16,
+    "lam": 0.001,
+    "t_i": 10000,
+    "t_d": 600
+   },
+   "form": "sigma_act*phi*(1 - exp(-lam*t_i))*exp(-lam*t_d)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "long irradiation of a short-lived product: saturation activity times the surviving target fraction",
+   "at": {
+    "sigma_act": 1e-28,
+    "sigma_a": 1e-24,
+    "phi": 1e+18,
+    "lam": 0.01,
+    "t_i": 1000000.0,
+    "t_d": 0
+   },
+   "form": "sigma_act*phi*exp(-sigma_a*phi*t_i)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "short irradiation (linear build-up)",
+   "at": {
+    "sigma_act": 1e-29,
+    "sigma_a": 1e-28,
+    "phi": 1e+17,
+    "lam": 1e-05,
+    "t_i": 1,
+    "t_d": 3600
+   },
+   "form": "lam*sigma_act*phi*t_i*exp(-lam*t_d)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "sigma_act": 1e-28,
+    "sigma_a": 1e-28,
+    "phi": 1e+16,
+    "lam": 0.001,
+    "t_i": 693.1471805599454,
+    "t_d": 0
+   },
+   "value": 5e-13,
+   "tolerance": 1e-06,
+   "source": "Standard activation-analysis result: an irradiation lasting one product half-life gives half the saturation activity sigma_act*phi (burnup is negligible here, sigma_a*phi*t_i ~ 7e-10). Stated in neutron activation analysis texts, e.g. De Soete, Gijbels and Hoste, Neutron Activation Analysis (Wiley, 1972); exact page to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "simple activation (saturation) equation, no burnup",
+   "expression": "sigma_act*phi*(1 - exp(-lam*t_i))*exp(-lam*t_d)",
+   "source": "De Soete, Gijbels and Hoste, Neutron Activation Analysis (Wiley, 1972); the standard form in neutron activation analysis"
+  },
+  {
+   "name": "activation with target burnout correction (reactor dosimetry)",
+   "expression": "lam*sigma_act*phi/(lam - sigma_a*phi)*(exp(-sigma_a*phi*t_i) - exp(-lam*t_i))*exp(-lam*t_d)",
+   "source": "ASTM E261, Standard Practice for Determining Neutron Fluence, Fluence Rate, and Spectra by Radioactivation Techniques (burnout corrections); exact equation number to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "radioactive decay law",
+   "what": "exponential decay of a single nuclide, dN/dt = -lam*N",
+   "source": "E. Rutherford and F. Soddy, Phil. Mag. 4, 370 (1902)"
+  },
+  {
+   "stage": "two-member chain solution",
+   "what": "Bateman's solution for a parent that is removed exponentially and feeds a decaying daughter. Here the 'parent' is the target, removed by neutron absorption at rate sigma_a*phi",
+   "source": "H. Bateman, Proc. Cambridge Phil. Soc. 15, 423 (1910)"
+  },
+  {
+   "stage": "activation with burnup in reactor physics",
+   "what": "the same chain applied to neutron activation with target depletion, used for isotope production and flux dosimetry",
+   "source": "to trace (reactor physics texts, e.g. Lamarsh; reactor dosimetry practice ASTM E261)"
+  }
+ ],
+ "links": [
+  {
+   "to": "bateman-decay-chain",
+   "type": "same structure",
+   "note": "two-member Bateman chain with the parent's decay constant replaced by sigma_a*phi and production rate by sigma_act*phi"
+  },
+  {
+   "to": "transient-equilibrium-activity-ratio",
+   "type": "same structure",
+   "note": "the same parent-daughter build-up; for t_i >> 1/lam the product follows the depleting target the way a daughter follows its parent"
+  },
+  {
+   "to": "consecutive-reactions-intermediate-maximum",
+   "type": "same structure",
+   "note": "A -> B -> C with first-order steps; the product inventory peaks at t = ln(lam/(sigma_a*phi))/(lam - sigma_a*phi)"
+  }
+ ],
+ "sources": [
+  "H. Bateman, Proc. Cambridge Phil. Soc. 15, 423 (1910)",
+  "E. Rutherford and F. Soddy, Phil. Mag. 4, 370 (1902)",
+  "D. De Soete, R. Gijbels and J. Hoste, Neutron Activation Analysis (Wiley, 1972)",
+  "ASTM E261, Standard Practice for Determining Neutron Fluence, Fluence Rate, and Spectra by Radioactivation Techniques"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "neutron-activation-saturation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: no target burnup (the simple saturation formula)",
+     "passed": true,
+     "note": "form vs exact 9.00e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: long irradiation of a short-lived product: saturation activity times the surviving target fraction",
+     "passed": true,
+     "note": "form vs exact 1.00e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: short irradiation (linear build-up)",
+     "passed": true,
+     "note": "form vs exact 5.00e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Standard activation-analysis result: an irradiation lasting one product half-life gives half the saturation activity sigma_act*phi (burnup is negligible here, sigma_a*phi*t_i ~ 7e-10). Stated in neutron activation analysis texts, e.g. De Soete, Gijbels and Hoste, Neutron Activation Analysis (Wiley, 1972); exact page to trace)",
+     "passed": true,
+     "note": "exact 4.999999998e-13 vs published 5e-13 (3.9e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In 'notes', the removable-singularity limit at lam = sigma_a*phi is written as lam*sigma_act*phi*t_i*exp(-lam*t_i), omitting the decay factor exp(-lam*t_d) for nonzero t_d.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "D. De Soete, R. Gijbels, and J. Hoste, Neutron Activation Analysis (Wiley, 1972); ASTM E261, Standard Practice for Determining Neutron Fluence, Fluence Rate, and Spectra by Radioactivation Techniques"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The one known value (5e-13 at t_i equal to one half-life) is the textbook rule that one half-life of irradiation gives half the saturation activity. That is a general statement, not a number from a table, and the page reference is still 'to trace'. It is valid as a check of the 1 - exp(-lam*t_i) build-up, but it never exercises the burnup term. A published value from isotope production or dosimetry where burnup matters (sigma_a*phi*t_i of order 1) would test the part of the formula that is new.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Some citations are incomplete. The ASTM E261 equation number and the reactor-physics lineage source (Lamarsh) are marked 'to trace', and De Soete, Gijbels and Hoste has no page number. All of the cited works are real: Bateman 1910 (Proc. Camb. Phil. Soc. 15, 423), Rutherford and Soddy 1902 (Phil. Mag. 4, 370), the Wiley-Interscience 1972 NAA monograph, and ASTM E261, which does cover burnout corrections.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The scope should say what the model leaves out. phi is the effective flux and sigma the spectrum-averaged cross-section. Self-shielding, epithermal resonance contributions and flux depression are not modelled. The note covers product burnup, but not these effects.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Two-member Bateman chain for activation with target depletion: N_T = N0 exp(-sigma_a*phi*t) and dN_P/dt = sigma_act*phi*N_T - lam*N_P. These give A/N0 = lam*sigma_act*phi/(lam - sigma_a*phi) * (exp(-sigma_a*phi*t_i) - exp(-lam*t_i)) * exp(-lam*t_d). The spec matches this exactly. The limits are correct and each tests a different law. As sigma_a*phi -> 0 the formula becomes the simple saturation formula sigma_act*phi*(1 - exp(-lam*t_i))*exp(-lam*t_d). For lam*t_i >> 1 and lam >> sigma_a*phi it becomes sigma_act*phi*exp(-sigma_a*phi*t_i), with a correction of 1e-4 at the given point, inside the 1e-3 tolerance. For a short irradiation it becomes lam*sigma_act*phi*t_i*exp(-lam*t_d). The degenerate case lam*sigma_act*phi*t_i*exp(-lam*t_i) and the peak time ln(lam/(sigma_a*phi))/(lam - sigma_a*phi) are both right. The ranges keep lam >= 10*sigma_a*phi: the worst case is lam = 1e-5 against sigma_a*phi = 1e-6. Sources: Bateman (1910); De Soete, Gijbels and Hoste, Neutron Activation Analysis (1972); Lamarsh, Introduction to Nuclear Reactor Theory; ASTM E261.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

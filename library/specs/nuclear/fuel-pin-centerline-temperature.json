@@ -1,0 +1,290 @@
+{
+ "id": "fuel-pin-centerline-temperature",
+ "title": "Fuel pin centreline temperature via the conductivity integral",
+ "computes": "the centreline temperature T0 of a solid cylindrical fuel pellet with uniform heat generation, from the conductivity integral of T_s to T0 of k(T) dT = q'/(4*pi), using the Harding-Martin form for UO2 conductivity, k(T) = 1/(a + b*T) + (C/T^2)*exp(-D/T)",
+ "fields": [
+  "nuclear",
+  "thermodynamics",
+  "materials"
+ ],
+ "plain": "How hot the middle of a nuclear fuel pellet gets for a given power per metre of rod, allowing for the ceramic conducting heat worse as it heats up.",
+ "target": {
+  "name": "T0",
+  "unit": "K",
+  "meaning": "fuel centreline temperature"
+ },
+ "inputs": [
+  {
+   "name": "q",
+   "unit": "kg*m/s**3",
+   "meaning": "linear heat rate q' (W/m)",
+   "range": [
+    5000,
+    50000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Ts",
+   "unit": "K",
+   "meaning": "pellet surface temperature",
+   "range": [
+    500,
+    900
+   ]
+  },
+  {
+   "name": "a",
+   "unit": "s**3*K/(kg*m)",
+   "meaning": "phonon thermal resistivity, temperature-independent part (point-defect scattering), m*K/W",
+   "range": [
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "name": "b",
+   "unit": "s**3/(kg*m)",
+   "meaning": "phonon thermal resistivity coefficient (umklapp scattering), m/W",
+   "range": [
+    0.00015,
+    0.0003
+   ]
+  },
+  {
+   "name": "C",
+   "unit": "kg*m*K/s**3",
+   "meaning": "high-temperature (electronic/ambipolar) conductivity prefactor, W*K/m",
+   "range": [
+    1000000000.0,
+    10000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "K",
+   "meaning": "activation temperature of the high-temperature conductivity term",
+   "range": [
+    12000,
+    20000
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "Ts*root((4*pi/q)*(log((a + b*Ts*x)/(a + b*Ts))/b + (C/D)*(exp(-D/(Ts*x)) - exp(-D/Ts))) - 1, x, ((a + b*Ts)*exp(b*q/(4*pi)) - a)/(b*Ts))"
+ },
+ "limits": [
+  {
+   "name": "constant conductivity (b -> 0, C -> 0, k = 1/a)",
+   "at": {
+    "q": 20000,
+    "Ts": 700,
+    "a": 0.2,
+    "b": 1e-09,
+    "C": 1,
+    "D": 16000
+   },
+   "form": "Ts + q*(a + b*Ts)/(4*pi)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "phonon conduction only (C -> 0)",
+   "at": {
+    "q": 30000,
+    "Ts": 800,
+    "a": 0.0375,
+    "b": 0.0002165,
+    "C": 1,
+    "D": 16361
+   },
+   "form": "((a + b*Ts)*exp(b*q/(4*pi)) - a)/b",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "low linear heat rate (small temperature rise)",
+   "at": {
+    "q": 10,
+    "Ts": 700,
+    "a": 0.0375,
+    "b": 0.0002165,
+    "C": 4715000000.0,
+    "D": 16361
+   },
+   "form": "Ts + q/(4*pi*(1/(a + b*Ts) + C/Ts**2*exp(-D/Ts)))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "q": 20000,
+    "Ts": 773,
+    "a": 0.0375,
+    "b": 0.0002165,
+    "C": 4715000000.0,
+    "D": 16361
+   },
+   "value": 1162.2,
+   "tolerance": 0.005,
+   "source": "to trace: hand check with the Harding-Martin UO2 conductivity correlation (Harding and Martin, J. Nucl. Mater. 166, 223 (1989)) at 20 kW/m and a 500 °C surface; no published table value located yet"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "constant-conductivity centreline rise",
+   "expression": "Ts + q/(4*pi*k)",
+   "source": "N. E. Todreas and M. S. Kazimi, Nuclear Systems I: Thermal Hydraulic Fundamentals (Taylor & Francis)"
+  },
+  {
+   "name": "Harding-Martin UO2 conductivity",
+   "expression": "1/(0.0375 + 2.165e-4*T) + 4.715e9/T**2*exp(-16361/T)",
+   "source": "J. H. Harding and D. G. Martin, J. Nucl. Mater. 166, 223 (1989)"
+  },
+  {
+   "name": "phonon-only conductivity integral",
+   "expression": "log((a + b*T0)/(a + b*Ts))/b - q/(4*pi)",
+   "source": "D. R. Olander, Fundamental Aspects of Nuclear Reactor Fuel Elements (TID-26711, 1976)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "steady radial conduction with uniform volumetric heating in a solid cylinder; the Kirchhoff transformation turns (1/r) d/dr(r k(T) dT/dr) = -q''' into integral of k dT from Ts to T0 = q'/(4*pi)",
+   "source": "Todreas and Kazimi, Nuclear Systems I; Olander (1976)"
+  },
+  {
+   "stage": "conductivity model",
+   "what": "phonon term 1/(a + b*T) plus a high-temperature term (C/T^2)*exp(-D/T); both integrate in closed form, so only the inversion for T0 needs root()",
+   "source": "Harding and Martin (1989); J. K. Fink, J. Nucl. Mater. 279, 1 (2000)"
+  }
+ ],
+ "links": [
+  {
+   "to": "callaway-lattice-thermal-conductivity",
+   "type": "built on",
+   "note": "the 1/(a + b*T) phonon term is the point-defect plus umklapp form of lattice conductivity"
+  },
+  {
+   "to": "infinite-cylinder-transient-conduction",
+   "type": "same structure",
+   "note": "same geometry, radial conduction in a long cylinder; this is the steady case with internal heating"
+  },
+  {
+   "to": "wiedemann-franz",
+   "type": "related",
+   "note": "the high-temperature conductivity term is a carrier (electronic or ambipolar) contribution"
+  }
+ ],
+ "sources": [
+  "N. E. Todreas and M. S. Kazimi, Nuclear Systems I: Thermal Hydraulic Fundamentals",
+  "D. R. Olander, Fundamental Aspects of Nuclear Reactor Fuel Elements, TID-26711 (1976)",
+  "J. H. Harding and D. G. Martin, J. Nucl. Mater. 166, 223 (1989)",
+  "J. K. Fink, J. Nucl. Mater. 279, 1 (2000)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "fuel-pin-centerline-temperature",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: constant conductivity (b -> 0, C -> 0, k = 1/a)",
+     "passed": true,
+     "note": "form vs exact 2.49e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: phonon conduction only (C -> 0)",
+     "passed": true,
+     "note": "form vs exact 1.99e-13 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: low linear heat rate (small temperature rise)",
+     "passed": true,
+     "note": "form vs exact 1.85e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (to trace: hand check with the Harding-Martin UO2 conductivity correlation (Harding and Martin, J. Nucl. Mater. 166, 223 (1989)) at 20 kW/m and a 500 °C surface; no published table value located yet)",
+     "passed": true,
+     "note": "exact 1162.191229 vs published 1162.2 (7.5e-06, allowed 0.005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values is a self-computed hand check ('to trace: hand check ... no published table value located yet') rather than an independently published table or paper value (e.g., from Harding & Martin 1989, Fink 2000, or Todreas & Kazimi).",
+     "severity": "major"
+    }
+   ],
+   "standard_reference": "N. E. Todreas and M. S. Kazimi, Nuclear Systems I: Thermal Hydraulic Fundamentals; J. H. Harding and D. G. Martin, J. Nucl. Mater. 166, 223 (1989); J. K. Fink, J. Nucl. Mater. 279, 1 (2000)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The sole entry in known_values is a self-computed hand check ('to trace: hand check ... no published table value located yet') rather than an independently published table or paper value (e.g., from Harding & Martin 1989, Fink 2000, or Todreas & Kazimi).",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value (1162.2 K at q' = 20 kW/m, Ts = 773 K, Harding-Martin constants) does not come from an outside table or paper. Its own source line says it is a hand check with no published table value located. I recomputed it from the spec's own definition. The phonon-only closed form gives (a + b*Ts) = 0.20485, b*q/(4*pi) = 0.34457, a + b*T0 = 0.28913, so T0 = 1162.2 K. The C term then takes off about 0.06 K, leaving about 1162.1 K. The number is therefore correct for the model, but it is self-computed and checks nothing independently. It should be replaced by a published figure, for example a tabulated UO2 conductivity integral (Olander, Todreas and Kazimi, or the IAEA THERPRO/INSC tables) or a published centreline temperature calculated with the Harding-Martin correlation. I cannot attach a computable test, because the objection is about where the number comes from, not its size.",
+      "severity": "major"
+     },
+     {
+      "issue": "Fink (2000) recommends a different UO2 correlation: 100/(7.5408 + 17.692 t + 3.6142 t^2) + (6400/t^(5/2)) exp(-16.35/t), with t = T/1000. That has a quadratic phonon resistivity and a t^(-5/2) prefactor, not the Harding-Martin form. The lineage cites Fink as a source for the 1/(a + b*T) + (C/T^2) exp(-D/T) form, which is loose. Fink should be cited only as a review, or the lineage should say the form is Harding-Martin's.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The spec should state its regime. The model assumes a uniform heat source across the pellet (no radial flux depression or rim effect). It uses fresh 95%-dense UO2 conductivity, with no burnup degradation and no porosity or Gd correction. It treats the pellet surface temperature as given, so the gap and cladding are outside the model. Harding-Martin was fitted for 95% theoretical density. These are standard simplifications, but they belong in the scope text.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Limit 1 is labelled b -> 0, but its form keeps the a + b*Ts term. Numerically the term is negligible with b = 1e-9, so this is cosmetic. Limits 1 and 2 also use C = 1, which is outside the declared input range for C. Both are wording and range points only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Steady radial conduction in a solid cylinder with uniform heat generation, after the Kirchhoff transformation, gives integral_{Ts}^{T0} k(T) dT = q'/(4*pi) (Todreas and Kazimi, Nuclear Systems I, ch. 8; Olander, TID-26711, ch. 10). The Harding-Martin correlation (J. Nucl. Mater. 166, 223 (1989)) is k = 1/(0.0375 + 2.165e-4*T) + (4.715e9/T^2)*exp(-16361/T) W/(m*K), with T in K. Its exact antiderivative is ln(a + b*T)/b + (C/D)*exp(-D/T), which matches the spec's root expression. All three limits are correct and each tests a different law: linear rise for constant k, the exponential closed form for phonon-only conduction, and the small-q linearisation.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

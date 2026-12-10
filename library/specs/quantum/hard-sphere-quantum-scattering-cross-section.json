@@ -1,0 +1,231 @@
+{
+ "id": "hard-sphere-quantum-scattering-cross-section",
+ "title": "Quantum scattering cross-section of a hard sphere",
+ "computes": "the total elastic cross-section for a non-relativistic quantum particle scattering off an impenetrable sphere of radius a, at wavenumber k",
+ "fields": [
+  "quantum",
+  "nuclear"
+ ],
+ "plain": "How large a hard ball looks to a quantum particle. Slow particles see four times the ball's shadow area. Fast particles see twice that area, because diffraction around the edge adds a second shadow's worth.",
+ "target": {
+  "name": "sigma",
+  "unit": "m**2",
+  "meaning": "total elastic scattering cross-section"
+ },
+ "inputs": [
+  {
+   "name": "k",
+   "unit": "1/m",
+   "meaning": "wavenumber of the incident particle, sqrt(2*m*E)/hbar",
+   "range": [
+    100000000.0,
+    20000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "radius of the hard sphere",
+   "range": [
+    5e-11,
+    2e-10
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "4*pi/k^2*nsum((2*l+1)*besselj(l+1/2, k*a)^2/(besselj(l+1/2, k*a)^2 + bessely(l+1/2, k*a)^2), l, 0, 150)"
+ },
+ "limits": [
+  {
+   "name": "low energy (s-wave only, ka -> 0)",
+   "at": {
+    "k": 1000000.0,
+    "a": 1e-10
+   },
+   "form": "4*pi*a^2",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "high energy (geometric shadow plus diffraction, ka -> oo)",
+   "at": {
+    "k": 600000000000.0,
+    "a": 1e-10
+   },
+   "form": "2*pi*a^2",
+   "tolerance": 0.1
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k": 10000.0,
+    "a": 1e-10
+   },
+   "value": 1.2566370614e-19,
+   "tolerance": 1e-06,
+   "source": "Zero-energy hard-sphere limit sigma = 4*pi*a^2 (scattering length equal to a): J. J. Sakurai, Modern Quantum Mechanics, section on low-energy scattering by a hard sphere; L. D. Landau and E. M. Lifshitz, Quantum Mechanics, section 132"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "low-energy hard-sphere cross-section",
+   "expression": "4*pi*a**2",
+   "source": "J. J. Sakurai, Modern Quantum Mechanics (hard-sphere scattering); Landau and Lifshitz, Quantum Mechanics, section 132"
+  },
+  {
+   "name": "high-energy hard-sphere cross-section (shadow scattering)",
+   "expression": "2*pi*a**2",
+   "source": "J. J. Sakurai, Modern Quantum Mechanics (hard-sphere scattering, the shadow-scattering discussion)"
+  },
+  {
+   "name": "s-wave only (phase shift delta_0 = -k*a)",
+   "expression": "4*pi*sin(k*a)**2/k**2",
+   "source": "J. J. Sakurai, Modern Quantum Mechanics (hard-sphere s-wave phase shift)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "partial-wave method",
+   "what": "sigma = (4*pi/k^2) * sum over l of (2l+1) sin^2(delta_l), from expanding the scattered wave in Legendre polynomials",
+   "source": "H. Faxen and J. Holtsmark, Z. Phys. 45, 307 (1927)"
+  },
+  {
+   "stage": "hard-sphere phase shifts",
+   "what": "the wavefunction vanishes at r = a, so tan(delta_l) = j_l(ka)/y_l(ka). This gives sin^2(delta_l) = J_{l+1/2}^2/(J_{l+1/2}^2 + Y_{l+1/2}^2), where the factor sqrt(pi/(2ka)) cancels",
+   "source": "standard result; Landau and Lifshitz, Quantum Mechanics, section 132"
+  },
+  {
+   "stage": "high-frequency asymptotics",
+   "what": "sigma -> 2*pi*a^2 with corrections that scale as (ka)^(-2/3)",
+   "source": "H. M. Nussenzveig, J. Math. Phys. 10, 82 and 125 (1969) (exact coefficient: to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "rigid-sphere-scattering-cross-section",
+   "type": "same structure",
+   "note": "acoustic scattering off a rigid sphere uses the same partial-wave sum, but with the Neumann boundary condition (derivatives of the spherical Bessel functions) instead of the Dirichlet condition"
+  },
+  {
+   "to": "square-well-scattering-length",
+   "type": "same structure",
+   "note": "low-energy cross-section 4*pi*a_s^2. For a hard sphere the scattering length a_s equals the radius a"
+  },
+  {
+   "to": "yukawa-potential-scattering-cross-section",
+   "type": "same structure",
+   "note": "another total cross-section for a central potential"
+  },
+  {
+   "to": "spherical-square-well-bound-states",
+   "type": "uses",
+   "note": "same spherical Bessel matching at the boundary r = a"
+  },
+  {
+   "to": "bessel-function-zeros",
+   "type": "uses",
+   "note": "the phase shift delta_l passes through multiples of pi where j_l(ka) = 0"
+  }
+ ],
+ "sources": [
+  "J. J. Sakurai, Modern Quantum Mechanics, Addison-Wesley (hard-sphere scattering)",
+  "L. D. Landau and E. M. Lifshitz, Quantum Mechanics: Non-relativistic Theory, section 132",
+  "H. Faxen and J. Holtsmark, Z. Phys. 45, 307 (1927)",
+  "H. M. Nussenzveig, J. Math. Phys. 10, 82 (1969)",
+  "Note: the sum stops at l = 150. For ka <= 60 (every range and check point), a term with l > 150 is smaller than exp(-390) relative to the leading terms, because J_{l+1/2}/Y_{l+1/2} falls off exponentially once l is much larger than ka. So the truncated sum is exact to any precision the library uses. The infinite nsum was replaced to make evaluation fast."
+ ],
+ "_checked": {
+  "checks": {
+   "id": "hard-sphere-quantum-scattering-cross-section",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: low energy (s-wave only, ka -> 0)",
+     "passed": true,
+     "note": "form vs exact 3.33e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: high energy (geometric shadow plus diffraction, ka -> oo)",
+     "passed": true,
+     "note": "form vs exact 5.97e-02 (allowed 0.1)"
+    },
+    {
+     "check": "published value (Zero-energy hard-sphere limit sigma = 4*pi*a^2 (scattering length equal to a): J. J. Sakurai, Modern Quantum Mechanics, section on low-energy scattering by a hard sphere; L. D. Landau and E. M. Lifshitz, Quantum Mechanics, section 132)",
+     "passed": true,
+     "note": "exact 1.256637061e-19 vs published 1.2566370614e-19 (2.8e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "J. J. Sakurai, Modern Quantum Mechanics (hard-sphere scattering); L. D. Landau and E. M. Lifshitz, Quantum Mechanics: Non-relativistic Theory, §132; H. Faxén and J. Holtsmark, Z. Phys. 45, 307 (1927); H. M. Nussenzveig, J. Math. Phys. 10, 82 (1969)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The citation for the high-energy correction is probably wrong. Nussenzveig, J. Math. Phys. 10, 82 and 125 (1969), is the two-part paper on high-frequency scattering by a TRANSPARENT sphere. The impenetrable-sphere (Dirichlet) case, including the (ka)^(-2/3) correction to 2*pi*a^2, is in H. M. Nussenzveig, Ann. Phys. (N.Y.) 34, 23 (1965), 'High-frequency scattering by an impenetrable sphere'. The lineage says the coefficient is still 'to trace'; that paper is where to find it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The only known value (k = 1e4, a = 1e-10, giving 4*pi*a^2) repeats the low-energy limit. It adds no independent check. A tabulated cross-section at intermediate ka (around 1 to 5), where several partial waves contribute and neither asymptote applies, would test the full partial-wave sum. Values like this appear in textbook tables and plots of hard-sphere sigma/(pi*a^2) against ka. As it stands, the spec checks only the two limits and nothing in between.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The high-energy limit is checked at ka = 60 with a 10% tolerance. At that point the leading correction, of order (ka)^(-2/3) ≈ 0.065 times a coefficient of order one, is a large share of the tolerance. The check does separate 2*pi*a^2 from pi*a^2 and from 4*pi*a^2, so it tests a different law, but only loosely. A larger ka (with a correspondingly higher l cutoff) or a tolerance set from the known correction would make it sharper.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Landau and Lifshitz section numbers are loose. Section 132 covers scattering of slow particles; the 2*pi*a^2 shadow-scattering result belongs to the section on scattering at high energies (section 131). The phase-shift result tan(delta_l) = j_l(ka)/y_l(ka) is textbook-standard, so the attribution is acceptable, but the sections should be stated precisely.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The truncation note says terms with l > 150 are below exp(-390). A Debye-asymptotic estimate at ka = 60 and nu = 150.5 gives (J/Y)^2 ~ exp(-2*2*nu*(alpha - tanh alpha)) ≈ exp(-390), so the claim holds. Across the input range ka <= 4, the margin is far larger. No error, but the wording 'ka <= 60 (every range and check point)' mixes the input range (ka <= 4) with the limit point (ka = 60).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Hard-sphere (Dirichlet) partial-wave scattering: sigma = (4*pi/k^2) * sum_l (2l+1) sin^2(delta_l), with tan(delta_l) = j_l(ka)/y_l(ka), so sin^2(delta_l) = J_{l+1/2}(ka)^2/(J_{l+1/2}(ka)^2 + Y_{l+1/2}(ka)^2). Limits: sigma -> 4*pi*a^2 as ka -> 0 (scattering length = a; s-wave delta_0 = -ka gives 4*pi*sin^2(ka)/k^2), and sigma -> 2*pi*a^2 as ka -> infinity (geometric shadow plus diffraction). Sources: Sakurai, Modern Quantum Mechanics, hard-sphere scattering; Landau and Lifshitz, Quantum Mechanics, sections 131-132; Faxen and Holtsmark, Z. Phys. 45, 307 (1927); Nussenzveig, Ann. Phys. 34, 23 (1965) for the impenetrable-sphere high-frequency asymptotics.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

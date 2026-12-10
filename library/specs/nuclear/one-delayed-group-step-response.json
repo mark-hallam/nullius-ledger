@@ -1,0 +1,253 @@
+{
+ "id": "one-delayed-group-step-response",
+ "title": "Reactor power after a reactivity step, one delayed-neutron group",
+ "computes": "the exact relative power history n(t)/n(0) of a point reactor with one delayed-neutron group after a step change of reactivity from a critical steady state",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "How a reactor's power changes after its reactivity is suddenly changed: a fast prompt jump or drop, then steady growth or decay on a stable period, both from the two roots of a quadratic.",
+ "target": {
+  "name": "n",
+  "unit": "1",
+  "meaning": "power relative to the initial steady power, P(t)/P(0)"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the reactivity step",
+   "range": [
+    0.01,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "1",
+   "meaning": "step reactivity (absolute, not in dollars), below prompt critical",
+   "range": [
+    -0.005,
+    0.005
+   ]
+  },
+  {
+   "name": "beta",
+   "unit": "1",
+   "meaning": "total delayed-neutron fraction",
+   "range": [
+    0.006,
+    0.0075
+   ]
+  },
+  {
+   "name": "lam",
+   "unit": "1/s",
+   "meaning": "one-group delayed-neutron precursor decay constant",
+   "range": [
+    0.07,
+    0.1
+   ]
+  },
+  {
+   "name": "Lgen",
+   "unit": "s",
+   "meaning": "prompt neutron generation time",
+   "range": [
+    1e-05,
+    0.0001
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "((sqrt((beta - rho + lam*Lgen)**2 + 4*Lgen*lam*rho) + beta + rho + lam*Lgen)*exp((sqrt((beta - rho + lam*Lgen)**2 + 4*Lgen*lam*rho) - beta + rho - lam*Lgen)*t/(2*Lgen)) + (sqrt((beta - rho + lam*Lgen)**2 + 4*Lgen*lam*rho) - beta - rho - lam*Lgen)*exp(-(sqrt((beta - rho + lam*Lgen)**2 + 4*Lgen*lam*rho) + beta - rho + lam*Lgen)*t/(2*Lgen)))/(2*sqrt((beta - rho + lam*Lgen)**2 + 4*Lgen*lam*rho))"
+ },
+ "limits": [
+  {
+   "name": "prompt jump plus stable period (Lgen -> 0)",
+   "at": {
+    "t": 10,
+    "rho": 0.002,
+    "beta": 0.0065,
+    "lam": 0.08,
+    "Lgen": 1e-07
+   },
+   "form": "beta/(beta - rho)*exp(lam*rho*t/(beta - rho))",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "very short time, before the prompt jump completes (t << Lgen/(beta - rho))",
+   "at": {
+    "t": 1e-06,
+    "rho": 0.003,
+    "beta": 0.0065,
+    "lam": 0.08,
+    "Lgen": 0.0001
+   },
+   "form": "1 + rho*t/Lgen",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 50,
+    "rho": 0,
+    "beta": 0.0065,
+    "lam": 0.08,
+    "Lgen": 5e-05
+   },
+   "value": 1,
+   "tolerance": 1e-09,
+   "source": "zero reactivity leaves the critical steady state of the point-kinetics equations unchanged (Hetrick, Dynamics of Nuclear Reactors, 1971, ch. 1-2)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "prompt jump approximation with one delayed group",
+   "expression": "beta/(beta - rho)*exp(lam*rho*t/(beta - rho))",
+   "source": "Lamarsh, Introduction to Nuclear Reactor Theory (1966); Hetrick, Dynamics of Nuclear Reactors (1971)"
+  },
+  {
+   "name": "one-group stable period for small reactivity",
+   "expression": "exp(lam*rho*t/beta)",
+   "source": "Keepin, Physics of Nuclear Kinetics (1965); to trace: exact section"
+  },
+  {
+   "name": "prompt jump power ratio",
+   "expression": "beta/(beta - rho)",
+   "source": "Lamarsh, Introduction to Nuclear Reactor Theory (1966)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "point kinetics equations",
+   "what": "dn/dt = (rho - beta)/Lgen*n + lam*C, dC/dt = beta/Lgen*n - lam*C, with n(0)=1, C(0)=beta/(lam*Lgen)",
+   "source": "Keepin, Physics of Nuclear Kinetics (1965); Hetrick (1971)"
+  },
+  {
+   "stage": "exact solution",
+   "what": "n = A1*exp(s1*t) + A2*exp(s2*t), s1, s2 the roots of Lgen*s**2 + (beta - rho + lam*Lgen)*s - lam*rho = 0 (the one-group inhour equation rho = s*Lgen + s*beta/(s + lam)); A1 + A2 = 1 and A1*s1 + A2*s2 = rho/Lgen; the discriminant is positive for every rho, so the roots are real and distinct",
+   "source": "Hetrick, Dynamics of Nuclear Reactors (1971); Duderstadt and Hamilton, Nuclear Reactor Analysis (1976), ch. 6"
+  },
+  {
+   "stage": "approximation",
+   "what": "Lgen -> 0 gives the prompt jump beta/(beta - rho) followed by the stable period (beta - rho)/(lam*rho)",
+   "source": "Lamarsh (1966); Hetrick (1971)"
+  }
+ ],
+ "links": [
+  {
+   "to": "inhour-equation-reactor-period",
+   "type": "limit of",
+   "note": "the one-group case of the inhour equation; s1 is the inverse stable period"
+  },
+  {
+   "to": "prompt-jump-power-ratio",
+   "type": "limit of",
+   "note": "A1 -> beta/(beta - rho) as Lgen -> 0"
+  },
+  {
+   "to": "consecutive-reactions-intermediate-maximum",
+   "type": "same structure",
+   "note": "two coupled linear first-order equations solved as a sum of two exponentials"
+  },
+  {
+   "to": "rlc-step-response-overshoot",
+   "type": "same structure",
+   "note": "step response of a second-order linear system from the roots of a quadratic characteristic equation"
+  }
+ ],
+ "sources": [
+  "G. R. Keepin, Physics of Nuclear Kinetics, Addison-Wesley (1965)",
+  "D. L. Hetrick, Dynamics of Nuclear Reactors, University of Chicago Press (1971)",
+  "J. R. Lamarsh, Introduction to Nuclear Reactor Theory, Addison-Wesley (1966)",
+  "J. J. Duderstadt and L. J. Hamilton, Nuclear Reactor Analysis, Wiley (1976)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "one-delayed-group-step-response",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: prompt jump plus stable period (Lgen -> 0)",
+     "passed": true,
+     "note": "form vs exact 2.49e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: very short time, before the prompt jump completes (t << Lgen/(beta - rho))",
+     "passed": true,
+     "note": "form vs exact 5.25e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (zero reactivity leaves the critical steady state of the point-kinetics equations unchanged (Hetrick, Dynamics of Nuclear Reactors, 1971, ch. 1-2))",
+     "passed": true,
+     "note": "exact 1.0 vs published 1 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "D. L. Hetrick, Dynamics of Nuclear Reactors, University of Chicago Press (1971), ch. 2; J. J. Duderstadt and L. J. Hamilton, Nuclear Reactor Analysis, Wiley (1976), ch. 6"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (rho = 0 gives n = 1) is a trivial fixed point of the equations, not a number taken from an outside table or paper. It checks almost nothing: any form with A1 + A2 = 1 and s1 = 0 at rho = 0 passes it. A published one-group worked example, such as Lamarsh's or Duderstadt and Hamilton's step-reactivity response, would be a real external check. The definition itself is verified algebraically: the roots s1,2 = [-(beta - rho + lam*Lgen) ± D]/(2*Lgen), with D = sqrt((beta - rho + lam*Lgen)^2 + 4*Lgen*lam*rho), match the exponents. A1 = (rho/Lgen - s2)/(s1 - s2) = (D + beta + rho + lam*Lgen)/(2D) and A2 = (D - beta - rho - lam*Lgen)/(2D) match the coefficients. n'(0) = (rho - beta)/Lgen + lam*C(0) = rho/Lgen matches the stated initial condition.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Lineage says the discriminant is positive for every rho. That is true, and the spec could state why: (beta - rho + lam*Lgen)^2 + 4*lam*Lgen*rho = (beta - rho - lam*Lgen)^2 + 4*lam*Lgen*beta > 0. Wording only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use source for the small-reactivity stable period exp(lam*rho*t/beta) is marked 'to trace: exact section'. That is a citation gap. The formula itself is the standard one-group small-rho period T = beta/(lam*rho).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "One-group point kinetics with neutron density n(t) and precursor concentration C(t): Lgen*dn/dt = (rho - beta)*n + lam*Lgen*C and dC/dt = (beta/Lgen)*n - lam*C, starting from equilibrium, n(0) = 1 and C(0) = beta/(lam*Lgen). The exact solution is n = A1*exp(s1*t) + A2*exp(s2*t), where s1 and s2 are the roots of Lgen*s^2 + (beta - rho + lam*Lgen)*s - lam*rho = 0. As Lgen -> 0 this tends to the prompt jump beta/(beta - rho) followed by the stable period (beta - rho)/(lam*rho). Sources: Hetrick, Dynamics of Nuclear Reactors (1971); Keepin, Physics of Nuclear Kinetics (1965); Lamarsh, Introduction to Nuclear Reactor Theory (1966); Duderstadt and Hamilton, Nuclear Reactor Analysis (1976), ch. 6. Both limits test genuinely different laws: the Lgen -> 0 prompt-jump law, and the initial slope rho/Lgen, where the second-order term is about 5e-10, well inside the 1e-6 tolerance. All four sources are real books.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,276 @@
+{
+ "id": "bolt-torque-preload",
+ "title": "Bolt tightening torque for a given preload",
+ "computes": "the torque needed to tighten a threaded fastener or power screw against an axial load F. The model treats the thread as a rigid helical inclined plane with Coulomb friction, using the exact normal flank angle alpha_n, where tan(alpha_n) = tan(alpha)*cos(lambda) and tan(lambda) = l/(pi*d_m). It adds Coulomb friction under the nut or head face, taken to act at the effective collar diameter d_c",
+ "fields": [
+  "mechanics"
+ ],
+ "plain": "How hard you must turn a nut or bolt to clamp a joint with a chosen force: part of the turning effort stretches the bolt up the thread ramp, and the rest is lost to friction in the threads and under the nut.",
+ "target": {
+  "name": "T",
+  "unit": "kg*m**2/s**2",
+  "meaning": "tightening (raising) torque"
+ },
+ "inputs": [
+  {
+   "name": "F",
+   "unit": "kg*m/s**2",
+   "meaning": "axial preload (clamp force) in the bolt",
+   "range": [
+    1000,
+    100000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d_m",
+   "unit": "m",
+   "meaning": "mean (pitch) diameter of the thread",
+   "range": [
+    0.004,
+    0.03
+   ]
+  },
+  {
+   "name": "l",
+   "unit": "m",
+   "meaning": "lead of the thread (equal to the pitch for a single-start thread)",
+   "range": [
+    0.0005,
+    0.004
+   ]
+  },
+  {
+   "name": "f",
+   "unit": "1",
+   "meaning": "Coulomb friction coefficient in the thread",
+   "range": [
+    0.05,
+    0.3
+   ]
+  },
+  {
+   "name": "f_c",
+   "unit": "1",
+   "meaning": "Coulomb friction coefficient under the nut or head (collar)",
+   "range": [
+    0.05,
+    0.3
+   ]
+  },
+  {
+   "name": "d_c",
+   "unit": "m",
+   "meaning": "effective mean diameter of the nut or head bearing face",
+   "range": [
+    0.005,
+    0.05
+   ]
+  },
+  {
+   "name": "alpha",
+   "unit": "1",
+   "meaning": "thread half-angle in the axial plane, in radians (0 for a square thread, pi/6 for ISO metric and Unified threads)",
+   "range": [
+    0,
+    0.55
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "F*d_m/2*(l/(pi*d_m) + f*sqrt(1 + tan(alpha)**2*cos(atan(l/(pi*d_m)))**2))/(1 - f*l/(pi*d_m)*sqrt(1 + tan(alpha)**2*cos(atan(l/(pi*d_m)))**2)) + F*f_c*d_c/2"
+ },
+ "limits": [
+  {
+   "name": "frictionless thread and collar (ideal screw: work in equals F times lead per turn)",
+   "at": {
+    "F": 10000,
+    "d_m": 0.01,
+    "l": 0.0015,
+    "f": 1e-09,
+    "f_c": 1e-09,
+    "d_c": 0.0125,
+    "alpha": 0.5235987756
+   },
+   "form": "F*l/(2*pi)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "vanishing lead angle (all torque goes to friction; secant of the flank angle in the thread term)",
+   "at": {
+    "F": 10000,
+    "d_m": 0.01,
+    "l": 1e-09,
+    "f": 0.15,
+    "f_c": 0.15,
+    "d_c": 0.0125,
+    "alpha": 0.5235987756
+   },
+   "form": "F*(f*d_m/cos(alpha) + f_c*d_c)/2",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "F": 6400,
+    "d_m": 0.03,
+    "l": 0.008,
+    "f": 0.08,
+    "f_c": 0.08,
+    "d_c": 0.04,
+    "alpha": 0
+   },
+   "value": 26.18,
+   "tolerance": 0.001,
+   "source": "Budynas and Nisbett, Shigley's Mechanical Engineering Design, Example 8-1: double-start square-thread power screw, 32 mm major diameter, 4 mm pitch, f = f_c = 0.08, 40 mm collar, 6.4 kN load; torque to raise = 15.94 N m (thread) + 10.24 N m (collar). The example number is as recalled; the edition and page are still to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "shop short-form torque (nut factor K = 0.2 for unplated steel, f = f_c = 0.15)",
+   "expression": "0.2*F*(d_c/1.25)",
+   "source": "Budynas and Nisbett, Shigley's Mechanical Engineering Design, Sec. 8-8, T = K*F*d with nominal diameter d, and the collar taken as d_c = 1.25*d, which gives K close to 0.2. Equation and table numbers are still to trace"
+  },
+  {
+   "name": "VDI 2230 / ISO 16047 linearised tightening torque (60 degree thread)",
+   "expression": "F*(0.16*l + 0.58*f*d_m + f_c*d_c/2)",
+   "source": "VDI 2230 Part 1 (2015), tightening torque M_A = F_M*(0.16*P + 0.58*mu_G*d_2 + mu_K*D_Km/2); ISO 16047:2005 uses the same split of torque. Clause numbers are still to trace"
+  },
+  {
+   "name": "Shigley power-screw relation (flank angle alpha used in place of alpha_n)",
+   "expression": "F*d_m/2*(l + pi*f*d_m/cos(alpha))/(pi*d_m - f*l/cos(alpha)) + F*f_c*d_c/2",
+   "source": "Budynas and Nisbett, Shigley's Mechanical Engineering Design, Ch. 8, torque to raise the load for a power screw with thread angle and collar friction"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "inclined-plane model",
+   "what": "the screw thread treated as an inclined plane wrapped round a cylinder with Coulomb friction, giving T = F*d_m/2*tan(lambda + phi) for a square thread",
+   "source": "classical statics of the screw; the first published statement is still to trace"
+  },
+  {
+   "stage": "power-screw design relation",
+   "what": "the thread-angle factor sec(alpha) and the collar-friction term added, in the form used across machine design",
+   "source": "Shigley's Mechanical Engineering Design (Budynas and Nisbett), Ch. 8"
+  },
+  {
+   "stage": "bolt-tightening split",
+   "what": "tightening torque split into pitch, thread-friction and under-head-friction parts, which explains the nut factor K",
+   "source": "N. Motosh, J. Eng. Ind. 98, 849 (1976), with the volume and page still to trace; VDI 2230 Part 1"
+  },
+  {
+   "stage": "exact flank geometry",
+   "what": "the normal flank angle alpha_n with tan(alpha_n) = tan(alpha)*cos(lambda) replaces alpha, which makes the rigid Coulomb helix result exact for any lead angle",
+   "source": "standard screw-thread geometry; a primary source is still to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "capstan-belt-friction",
+   "type": "same structure",
+   "note": "Coulomb friction on a curved contact sets how much input moment is needed to hold or move a load"
+  },
+  {
+   "to": "belleville-spring-load",
+   "type": "used with",
+   "note": "Belleville washers keep a bolt's preload as the joint relaxes"
+  },
+  {
+   "to": "shrink-fit-interference-pressure",
+   "type": "related",
+   "note": "another way to set a clamp load in a joint by assembly"
+  }
+ ],
+ "sources": [
+  "R. G. Budynas and J. K. Nisbett, Shigley's Mechanical Engineering Design, McGraw-Hill, Ch. 8 (Screws, Fasteners, and the Design of Nonpermanent Joints); the edition is still to trace",
+  "VDI 2230 Part 1: Systematic calculation of highly stressed bolted joints (2015)",
+  "ISO 16047:2005 Fasteners: Torque/clamp force testing",
+  "N. Motosh, Development of design charts for bolts preloaded up to the plastic range, J. Eng. Ind. 98 (1976); the page is still to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "bolt-torque-preload",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: frictionless thread and collar (ideal screw: work in equals F times lead per turn)",
+     "passed": true,
+     "note": "form vs exact 5.04e-08 (allowed 0.001)"
+    },
+    {
+     "check": "limit: vanishing lead angle (all torque goes to friction; secant of the flank angle in the thread term)",
+     "passed": true,
+     "note": "form vs exact 9.09e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Budynas and Nisbett, Shigley's Mechanical Engineering Design, Example 8-1: double-start square-thread power screw, 32 mm major diameter, 4 mm pitch, f = f_c = 0.08, 40 mm collar, 6.4 kN load; torque to raise = 15.94 N m (thread) + 10.24 N m (collar). The example number is as recalled; the edition and page are still to trace)",
+     "passed": true,
+     "note": "exact 26.17695474 vs published 26.18 (1.2e-04, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "R. G. Budynas and J. K. Nisbett, Shigley's Mechanical Engineering Design, Ch. 8; VDI 2230 Part 1 (2015); N. Motosh, J. Eng. Ind. 98(3), 849-851 (1976)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The thread term is correct. Multiplying the top and bottom by cos(alpha_n) gives the standard form T = F*d_m/2*(f + cos(alpha_n)*tan(lambda))/(cos(alpha_n) - f*tan(lambda)) (Juvinall, and Shigley's footnote to Eq. 8-5), with sec(alpha_n) = sqrt(1 + tan(alpha)^2*cos(lambda)^2). The wording could say that the result is exact only within the usual idealisation: a rigid thread with contact on the pitch helix and a uniform friction radius at d_m/2. 'Exact for any lead angle' overstates it for real flank contact spread over the thread depth.",
+      "severity": "minor"
+     },
+     {
+      "issue": "d_c is a single effective bearing diameter. For uniform pressure on an annular face, the exact friction diameter is (2/3)*(D_o^3 - D_i^3)/(D_o^2 - D_i^2). The usual arithmetic mean (D_o + D_i)/2, which Shigley and VDI 2230 (D_Km) use, approximates it. The meaning field should say which convention is meant.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Sources still to trace: Example 8-1 is in Shigley 9th/10th edition, Ch. 8 (the values check: tan(lambda) = 8/(30*pi) = 0.08488 gives 15.94 N m thread + 10.24 N m collar = 26.18 N m). Eq. 8-5 is the thread-angle torque relation. The d_c = 1.25*d convention comes from the 1.5*d washer face of a hex nut in Sec. 8-8. Motosh is J. Eng. Ind. 98(3), 849-851 (1976).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Budynas and Nisbett, Shigley's Mechanical Engineering Design (9th/10th ed.), Sec. 8-2, Eqs. 8-1 and 8-5, Example 8-1, Sec. 8-8 (T = K*F*d, K ~ 0.2); Juvinall and Marshek, Fundamentals of Machine Component Design, Ch. 10 (exact form with alpha_n, tan(alpha_n) = tan(alpha)*cos(lambda)); VDI 2230 Part 1 (2015), M_A = F_M*(0.16*P + 0.58*d_2*mu_G + D_Km*mu_K/2).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

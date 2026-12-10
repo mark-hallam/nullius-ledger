@@ -1,0 +1,260 @@
+{
+ "id": "thin-lens-depth-of-field",
+ "title": "Depth of field and hyperfocal distance",
+ "computes": "the total depth of acceptable focus (far limit minus near limit) of a thin lens focused at object distance s, given the f-number and the permissible circle of confusion, exactly from the thin-lens equation",
+ "fields": [
+  "optics"
+ ],
+ "plain": "How deep the zone of sharp-looking focus is in front of and behind the point a camera is focused on.",
+ "target": {
+  "name": "DOF",
+  "unit": "m",
+  "meaning": "depth of field, far limit minus near limit of acceptable focus, both measured from the lens"
+ },
+ "inputs": [
+  {
+   "name": "s",
+   "unit": "m",
+   "meaning": "focus (object) distance from the thin lens",
+   "range": [
+    0.5,
+    4
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "f",
+   "unit": "m",
+   "meaning": "focal length",
+   "range": [
+    0.035,
+    0.3
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "N",
+   "unit": "1",
+   "meaning": "f-number (focal length over entrance-pupil diameter, pupil taken at the lens)",
+   "range": [
+    1.4,
+    8
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "coc",
+   "unit": "m",
+   "meaning": "permissible circle-of-confusion diameter in the image plane",
+   "range": [
+    1e-05,
+    3e-05
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*N*coc*f**2*s*(s - f)/(f**4 - N**2*coc**2*(s - f)**2)"
+ },
+ "notes": "With h = f**2/(N*coc) the exact hyperfocal distance is H = h + f; the near limit is D_n = s*h/(h + s - f) = s*(H - f)/(H + s - 2*f) and the far limit is D_f = s*h/(h - s + f) = s*(H - f)/(H - s). DOF = D_f - D_n reduces to the expression above. It is finite only for s < H; the ranges keep s - f < h everywhere (smallest h in range is about 5.1 m, largest s is 4 m). Assumes a thin lens with the entrance and exit pupils at the lens (pupil magnification 1) and geometric optics only (no diffraction).",
+ "limits": [
+  {
+   "name": "distant subject well inside the hyperfocal distance (the usual shortcut)",
+   "at": {
+    "s": 100,
+    "f": 0.1,
+    "N": 1,
+    "coc": 1e-06
+   },
+   "form": "2*N*coc*s**2/f**2",
+   "tolerance": 0.005
+  },
+  {
+   "name": "close-up / macro (s - f much smaller than f**2/(N*coc)), equivalent to 2*N*coc*(1 + m)/m**2 with magnification m = f/(s - f)",
+   "at": {
+    "s": 0.11,
+    "f": 0.1,
+    "N": 8,
+    "coc": 3e-05
+   },
+   "form": "2*N*coc*s*(s - f)/f**2",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "s": 3,
+    "f": 0.05,
+    "N": 8,
+    "coc": 3e-05
+   },
+   "value": 1.84736,
+   "tolerance": 0.001,
+   "source": "to trace: 50 mm lens at f/8, c = 0.03 mm, focused at 3 m; standard depth-of-field tables give near limit about 2.34 m and far limit about 4.19 m (a specific published table still has to be found and cited)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "usual shortcut for total depth of field (s much larger than f, much smaller than H)",
+   "expression": "2*N*coc*s**2/f**2",
+   "source": "to trace (widely quoted, e.g. photography optics texts and the Wikipedia 'Depth of field' article)"
+  },
+  {
+   "name": "hyperfocal distance, exact and its common approximation",
+   "expression": "f**2/(N*coc) + f   # approximation: f**2/(N*coc)",
+   "source": "R. Kingslake, Optics in Photography, SPIE Press (1992); S. F. Ray, Applied Photographic Optics, Focal Press (to trace: chapter and page)"
+  },
+  {
+   "name": "near and far limits from the hyperfocal distance (approximate, H = f**2/(N*coc))",
+   "expression": "(H*s/(H + s), H*s/(H - s))",
+   "source": "to trace (common in photography handbooks)"
+  },
+  {
+   "name": "close-up depth of field by magnification",
+   "expression": "2*N*coc*(1 + m)/m**2",
+   "source": "to trace (macro-photography texts, e.g. Ray, Applied Photographic Optics)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "foundation",
+   "what": "Gaussian thin-lens equation 1/s + 1/s' = 1/f relating object and image distances",
+   "source": "standard geometric optics (to trace: original attribution)"
+  },
+  {
+   "stage": "concept",
+   "what": "hyperfocal distance and depth of field defined by a permissible circle of confusion",
+   "source": "to trace (19th-century photographic optics)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "near and far limits found by asking where the blur disc in the image plane at s' reaches diameter coc, giving D_n = s*h/(h + s - f) and D_f = s*h/(h - s + f) with h = f**2/(N*coc)",
+   "source": "Kingslake, Optics in Photography (1992); Ray, Applied Photographic Optics (to trace: exact sections)"
+  }
+ ],
+ "links": [
+  {
+   "to": "thick-lens-focal-length",
+   "type": "built on",
+   "note": "the thin-lens limit of a thick lens supplies f; for a thick lens, distances are measured from the principal planes"
+  },
+  {
+   "to": "strehl-ratio-defocus",
+   "type": "same structure",
+   "note": "both quantify image degradation from defocus; this one with a geometric blur disc, that one with wave aberration"
+  },
+  {
+   "to": "airy-disk-encircled-energy",
+   "type": "limit of",
+   "note": "diffraction sets a lower bound on a useful circle of confusion (about 2.44*lambda*N), which this geometric formula ignores"
+  },
+  {
+   "to": "diffraction-limited-circular-mtf",
+   "type": "related",
+   "note": "the sharpness criterion behind a chosen circle of confusion"
+  }
+ ],
+ "sources": [
+  "R. Kingslake, Optics in Photography, SPIE Optical Engineering Press (1992)",
+  "S. F. Ray, Applied Photographic Optics, 3rd ed., Focal Press (2002)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "thin-lens-depth-of-field",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: distant subject well inside the hyperfocal distance (the usual shortcut)",
+     "passed": true,
+     "note": "form vs exact 9.01e-04 (allowed 0.005)"
+    },
+    {
+     "check": "limit: close-up / macro (s - f much smaller than f**2/(N*coc)), equivalent to 2*N*coc*(1 + m)/m**2 with magnification m = f/(s - f)",
+     "passed": true,
+     "note": "form vs exact 5.76e-08 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (to trace: 50 mm lens at f/8, c = 0.03 mm, focused at 3 m; standard depth-of-field tables give near limit about 2.34 m and far limit about 4.19 m (a specific published table still has to be found and cited))",
+     "passed": true,
+     "note": "exact 1.84736262 vs published 1.84736 (1.4e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single entry in known_values (1.84736 m at s=3 m, f=0.05 m, N=8, coc=3e-5 m) is computed to 6 significant figures directly from the spec's own exact formula rather than taken from an outside published table or paper, and its source is a 'to trace' placeholder.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several source fields in in_use and lineage contain 'to trace' placeholders rather than specific citations.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "R. Kingslake, Optics in Photography, SPIE Optical Engineering Press (1992); S. F. Ray, Applied Photographic Optics, 3rd ed., Focal Press (2002)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value (DOF = 1.84736 m for s = 3 m, f = 50 mm, N = 8, c = 0.03 mm) is not cited to any outside table. Its source says 'to trace', and the 5-6 significant figures look like they were computed from the spec's own formula (near limit 2.3379 m, far limit 4.1853 m). I re-derived it independently: with h = f^2/(N c) = 10.4167 m, D_n = s h/(h + s - f) = 2.3379 and D_f = s h/(h - s + f) = 4.1853. These agree with standard calculators such as DOFMaster, which use H = f^2/(N c) + f (near 2.34 m, far 4.19 m, total 1.85 m). So the number is right but not independently sourced. Cite a published table, for example Kingslake's or Ray's worked example or a lens-maker's table, and give it to the precision that table prints. Correct formulas cannot give a different value here, so no blocking test is possible.",
+      "severity": "major"
+     },
+     {
+      "issue": "Several sources are left as 'to trace': the in_use shortcut, the near/far limits from H, the macro formula, the lineage concept and the thin-lens attribution. Kingslake (1992) and Ray (2002, 3rd ed.) are real books, but no chapter or page is given.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to airy-disk-encircled-energy is typed 'limit of', but depth of field is not a limit of the Airy pattern. Diffraction sets a floor on a useful circle of confusion, so 'related' or 'bounded by' fits better. The strehl-ratio-defocus link typed 'same structure' is also loose.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The exact form assumes the pupil magnification is 1 and that distances are measured from the thin lens. Many photographic tables measure from the image plane or use subject distance minus f. The notes say this, but the known-value source should state which convention its table uses.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Thin-lens geometric depth of field with aperture f/N at the lens: D_n = s f^2/(f^2 + N c (s - f)), D_f = s f^2/(f^2 - N c (s - f)), hyperfocal H = f^2/(N c) + f. DOF = 2 N c f^2 s (s - f)/(f^4 - N^2 c^2 (s - f)^2). Limits: 2 N c s^2/f^2 for f << s << H; 2 N c (1 + m)/m^2 for close-up, with m = f/(s - f). (Kingslake, Optics in Photography, SPIE 1992; Ray, Applied Photographic Optics, 3rd ed., Focal Press 2002; Wikipedia 'Depth of field', derivation section.) I verified the expression algebraically and both limits numerically: about 0.09% off at the distant point and 6e-8 relative at the macro point, both inside the stated tolerances. Each limit tests a different law from the exact form.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

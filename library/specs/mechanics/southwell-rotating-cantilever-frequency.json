@@ -1,0 +1,194 @@
+{
+ "id": "southwell-rotating-cantilever-frequency",
+ "title": "Southwell coefficient of a rotating cantilever blade",
+ "computes": "the exact Southwell coefficient K = d(omega^2)/d(Omega^2) at Omega = 0 for the first flapwise bending mode of a uniform Euler-Bernoulli cantilever blade spinning about a hub of radius R = delta*L. It comes from first-order perturbation (Rayleigh quotient, Hellmann-Feynman) of the exact eigenvalue problem EI w'''' - (T(x) w')' = rho*A*omega^2 w, where T(x) = rho*A*Omega^2*(R*(L-x) + (L^2-x^2)/2), with clamped-free ends. Southwell's omega^2 = omega0^2 + K*Omega^2 uses this coefficient. Exactlang has no ODE solver, so the full rotating eigenvalue at finite speed (a Frobenius series with a three-term recurrence) cannot be written as THE exact expression here. This spec therefore fixes its exact low-speed slope.",
+ "fields": [
+  "mechanics"
+ ],
+ "plain": "How much faster a spinning blade vibrates because spinning pulls it taut, measured by Southwell's stiffening coefficient for its lowest bending mode.",
+ "target": {
+  "name": "K",
+  "unit": "1",
+  "meaning": "Southwell coefficient of the first flapwise mode, omega^2 = omega0^2 + K*Omega^2 to first order in Omega^2"
+ },
+ "inputs": [
+  {
+   "name": "delta",
+   "unit": "1",
+   "meaning": "hub radius divided by blade length, R/L",
+   "range": [
+    0,
+    1
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "root(cos(x)*cosh(x)+1, x, 1.875)^2*integral(((1-t^2)/2+delta*(1-t))*(sinh(root(cos(x)*cosh(x)+1, x, 1.875)*t)+sin(root(cos(x)*cosh(x)+1, x, 1.875)*t)-((cosh(root(cos(x)*cosh(x)+1, x, 1.875))+cos(root(cos(x)*cosh(x)+1, x, 1.875)))/(sinh(root(cos(x)*cosh(x)+1, x, 1.875))+sin(root(cos(x)*cosh(x)+1, x, 1.875))))*(cosh(root(cos(x)*cosh(x)+1, x, 1.875)*t)-cos(root(cos(x)*cosh(x)+1, x, 1.875)*t)))^2, t, 0, 1)/integral((cosh(root(cos(x)*cosh(x)+1, x, 1.875)*t)-cos(root(cos(x)*cosh(x)+1, x, 1.875)*t)-((cosh(root(cos(x)*cosh(x)+1, x, 1.875))+cos(root(cos(x)*cosh(x)+1, x, 1.875)))/(sinh(root(cos(x)*cosh(x)+1, x, 1.875))+sin(root(cos(x)*cosh(x)+1, x, 1.875))))*(sinh(root(cos(x)*cosh(x)+1, x, 1.875)*t)-sin(root(cos(x)*cosh(x)+1, x, 1.875)*t)))^2, t, 0, 1)"
+ },
+ "limits": [
+  {
+   "name": "large hub (tension nearly uniform, set by the hub term)",
+   "at": {
+    "delta": 10000
+   },
+   "form": "delta*root(cos(x)*cosh(x)+1, x, 1.875)^2*integral((1-t)*(sinh(root(cos(x)*cosh(x)+1, x, 1.875)*t)+sin(root(cos(x)*cosh(x)+1, x, 1.875)*t)-((cosh(root(cos(x)*cosh(x)+1, x, 1.875))+cos(root(cos(x)*cosh(x)+1, x, 1.875)))/(sinh(root(cos(x)*cosh(x)+1, x, 1.875))+sin(root(cos(x)*cosh(x)+1, x, 1.875))))*(cosh(root(cos(x)*cosh(x)+1, x, 1.875)*t)-cos(root(cos(x)*cosh(x)+1, x, 1.875)*t)))^2, t, 0, 1)/integral((cosh(root(cos(x)*cosh(x)+1, x, 1.875)*t)-cos(root(cos(x)*cosh(x)+1, x, 1.875)*t)-((cosh(root(cos(x)*cosh(x)+1, x, 1.875))+cos(root(cos(x)*cosh(x)+1, x, 1.875)))/(sinh(root(cos(x)*cosh(x)+1, x, 1.875))+sin(root(cos(x)*cosh(x)+1, x, 1.875))))*(sinh(root(cos(x)*cosh(x)+1, x, 1.875)*t)-sin(root(cos(x)*cosh(x)+1, x, 1.875)*t)))^2, t, 0, 1)",
+   "tolerance": 0.002
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "delta": 0
+   },
+   "value": 1.193,
+   "tolerance": 0.002,
+   "source": "Southwell coefficient of the first flapwise mode of a uniform cantilever with no hub offset, commonly quoted as about 1.193 (e.g. Bielawa, Rotary Wing Structural Dynamics and Aeroelasticity, AIAA 1992; exact page to trace). It agrees with the exact rotating frequencies tabulated by Hodges and Rutkowski (AIAA J. 19, 1981): nondimensional 3.5160 at zero speed and 3.6816 at nondimensional speed 1 give a secant slope of 1.192."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Southwell rule of thumb, uniform blade with no hub offset",
+   "expression": "1.193",
+   "source": "rotorcraft practice (e.g. Bielawa 1992; to trace)"
+  },
+  {
+   "name": "Southwell lower bound from the rotating-string frequency (no hub; first string mode has omega = Omega)",
+   "expression": "1",
+   "source": "R. V. Southwell and B. S. Gough, ARC R&M 766 (1921)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "approximation",
+   "what": "Southwell's theorem: the frequency squared is at least the sum of the non-rotating bending and the pure-centrifugal (string) squares, giving omega^2 = omega0^2 + K*Omega^2",
+   "source": "R. V. Southwell and B. S. Gough, 'On the free transverse vibrations of airscrew blades', British ARC R&M 766 (1921)"
+  },
+  {
+   "stage": "exact eigenvalue problem",
+   "what": "Frobenius power-series solution of the centrifugally stiffened beam equation",
+   "source": "A. D. Wright, C. E. Smith, R. W. Thresher, J. L. C. Wang, J. Appl. Mech. 49, 197-202 (1982)"
+  },
+  {
+   "stage": "tabulated exact frequencies",
+   "what": "uniform rotating cantilever frequencies against nondimensional speed",
+   "source": "D. H. Hodges and M. J. Rutkowski, AIAA J. 19, 1459-1466 (1981)"
+  }
+ ],
+ "links": [
+  {
+   "to": "cantilever-beam-natural-frequency",
+   "type": "built on",
+   "note": "omega0 and the mode shape come from cos(b)*cosh(b) = -1, b1 = 1.8751"
+  },
+  {
+   "to": "dunkerley-shaft-critical-speed",
+   "type": "same structure",
+   "note": "Southwell and Dunkerley are matching additive bounds on squared frequencies"
+  },
+  {
+   "to": "hanging-chain-normal-modes",
+   "type": "limit of",
+   "note": "when EI goes to 0 the blade becomes a string under tension that varies along its length; for no hub its modes are odd Legendre polynomials"
+  },
+  {
+   "to": "rotating-disk-stress",
+   "type": "same setting",
+   "note": "centrifugal loading of a spinning body"
+  }
+ ],
+ "sources": [
+  "R. V. Southwell and B. S. Gough, British ARC R&M 766 (1921)",
+  "A. D. Wright, C. E. Smith, R. W. Thresher, J. L. C. Wang, J. Appl. Mech. 49, 197 (1982)",
+  "D. H. Hodges and M. J. Rutkowski, AIAA J. 19, 1459 (1981)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "southwell-rotating-cantilever-frequency",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "1 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: large hub (tension nearly uniform, set by the hub term)",
+     "passed": true,
+     "note": "form vs exact 7.60e-05 (allowed 0.002)"
+    },
+    {
+     "check": "published value (Southwell coefficient of the first flapwise mode of a uniform cantilever with no hub offset, commonly quoted as about 1.193 (e.g. Bielawa, Rotary Wing Structural Dynamics and Aeroelasticity, AIAA 1992; exact page to trace). It agrees with the exact rotating frequencies tabulated by Hodges and Rutkowski (AIAA J. 19, 1981): nondimensional 3.5160 at zero speed and 3.6816 at nondimensional speed 1 give a secant slope of 1.192.)",
+     "passed": true,
+     "note": "exact 1.193336374 vs published 1.193 (2.8e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The limit name 'large hub (tension nearly uniform, set by the hub term)' is slightly inaccurate: the hub-dominated tension T(t) ~ rho*A*Omega^2*L^2*delta*(1-t) varies linearly from the root to zero at the free tip rather than being uniform.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Source notes in known_values and in_use contain unfinished editorial placeholders ('exact page to trace', 'to trace') for Bielawa (1992).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "D. H. Hodges and M. J. Rutkowski, 'Free-vibration analysis of rotating beams by a variable-order finite-element method', AIAA J. 19, 1459-1466 (1981); A. D. Wright, C. E. Smith, R. W. Thresher, and J. L. C. Wang, 'Vibration modes of centrifugally stiffened beams', J. Appl. Mech. 49, 197-202 (1982); R. V. Southwell and B. S. Gough, British ARC R&M 766 (1921)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only limit, at delta = 10000, just drops the delta-independent term of the same Rayleigh-quotient integral, so it checks that the expression is linear in delta, not a different law. It also lies far outside the stated input range [0, 1]. A stronger check would be a second published value inside the range: the linear form K = 1.1933 + 1.5582*delta is tabulated in the centrifugally stiffened beam literature (for example Wright et al. 1982), giving K ≈ 2.752 at delta = 1. A test from an independent table, not a rewrite of the same integrand, is what would discriminate.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Bielawa citation has no page ('exact page to trace'). The 1.193 value is right and the Hodges and Rutkowski cross-check holds: 3.6816^2 - 3.5160^2 = 13.554 - 12.362 = 1.192. The citation should still be pinned to a page or table.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use entry calls K = 1 a 'Southwell lower bound'. Southwell's theorem bounds the squared frequency (omega^2 >= omega0^2 + omega_string^2, with omega_string = Omega for the first odd Legendre mode when there is no hub). It is not strictly a bound on the zero-speed slope K, so the label should say it is the string-only coefficient. The value 1 is correct: a string with tension (1 - t^2)/2 has eigenvalues n(n+1)/2, which is 1 for n = 1.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The spec's exact definition is the standard one. Rayleigh quotient for a flapwise centrifugally stiffened Euler-Bernoulli cantilever: omega^2 = [EI∫w''^2 + ∫T w'^2]/(rho*A∫w^2), with T(x) = rho*A*Omega^2*(R(L-x) + (L^2-x^2)/2). Nondimensionalised with t = x/L and the non-rotating mode phi = cosh(b t) - cos(b t) - sigma(sinh(b t) - sin(b t)), where sigma = (cosh b + cos b)/(sinh b + sin b) and b = 1.8751 solves cos b cosh b = -1, this gives K = b^2 ∫[(1-t^2)/2 + delta(1-t)][sinh(b t) + sin(b t) - sigma(cosh(b t) - cos(b t))]^2 dt / ∫phi^2 dt. That matches the spec exactly, including the b^2 from phi'. Known result: K ≈ 1.1933 + 1.5582*delta for the first flap mode (Wright, Smith, Thresher and Wang, J. Appl. Mech. 49, 197-202, 1982; Hodges and Rutkowski, AIAA J. 19, 1459-1466, 1981; Southwell and Gough, ARC R&M 766, 1921). All three lineage sources are real and correctly attributed.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

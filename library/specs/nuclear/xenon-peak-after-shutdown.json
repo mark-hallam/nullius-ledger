@@ -1,0 +1,247 @@
+{
+ "id": "xenon-peak-after-shutdown",
+ "title": "Xenon-135 peak time after a reactor shutdown",
+ "computes": "the time after a trip from equilibrium operation at which xenon-135 reaches its peak, from the closed-form solution of the iodine-135/xenon-135 decay equations with the flux at zero",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "After a reactor shuts down, iodine already in the fuel keeps decaying into xenon, a strong neutron absorber. Xenon therefore builds up for several hours before it decays away. This gives the hour when it peaks.",
+ "target": {
+  "name": "t_peak",
+  "unit": "s",
+  "meaning": "time from shutdown to the xenon-135 maximum"
+ },
+ "inputs": [
+  {
+   "name": "phi",
+   "unit": "1/(m**2*s)",
+   "meaning": "thermal neutron flux before shutdown (equilibrium operation)",
+   "range": [
+    1e+17,
+    1e+19
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sigma_X",
+   "unit": "m**2",
+   "meaning": "xenon-135 thermal absorption cross-section",
+   "range": [
+    2e-22,
+    3e-22
+   ]
+  },
+  {
+   "name": "gam_I",
+   "unit": "1",
+   "meaning": "fission yield of iodine-135 (cumulative, including tellurium-135)",
+   "range": [
+    0.06,
+    0.065
+   ]
+  },
+  {
+   "name": "gam_X",
+   "unit": "1",
+   "meaning": "direct fission yield of xenon-135",
+   "range": [
+    0.001,
+    0.004
+   ]
+  },
+  {
+   "name": "lam_I",
+   "unit": "1/s",
+   "meaning": "iodine-135 decay constant",
+   "range": [
+    2.8e-05,
+    3e-05
+   ]
+  },
+  {
+   "name": "lam_X",
+   "unit": "1/s",
+   "meaning": "xenon-135 decay constant",
+   "range": [
+    2e-05,
+    2.2e-05
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "log((lam_I/lam_X)/(1 + (gam_I + gam_X)*(lam_I - lam_X)/(gam_I*(lam_X + sigma_X*phi))))/(lam_I - lam_X)"
+ },
+ "limits": [
+  {
+   "name": "high flux (iodine inventory dominates; X0/I0 -> 0)",
+   "at": {
+    "phi": 1e+22,
+    "sigma_X": 2.6e-22,
+    "gam_I": 0.0639,
+    "gam_X": 0.0025,
+    "lam_I": 2.9306e-05,
+    "lam_X": 2.1066e-05
+   },
+   "form": "log(lam_I/lam_X)/(lam_I - lam_X)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "phi": 3e+18,
+    "sigma_X": 2.6e-22,
+    "gam_I": 0.0639,
+    "gam_X": 0.0025,
+    "lam_I": 2.9306e-05,
+    "lam_X": 2.1066e-05
+   },
+   "value": 39600,
+   "tolerance": 0.1,
+   "source": "US DOE Fundamentals Handbook, Nuclear Physics and Reactor Theory (DOE-HDBK-1019/2-93), Vol. 2, Module 3: after a shutdown from high power, xenon-135 peaks roughly 10 to 12 hours later (the value is the midpoint, 11 h; the exact page and wording are still to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "xenon concentration after shutdown (from equilibrium)",
+   "expression": "X0*exp(-lam_X*t) + lam_I*I0/(lam_X - lam_I)*(exp(-lam_I*t) - exp(-lam_X*t))",
+   "source": "J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering, 3rd ed., Prentice Hall (2001), section on fission product poisoning (section number to trace)"
+  },
+  {
+   "name": "equilibrium iodine and xenon before shutdown",
+   "expression": "I0 = gam_I*Sigma_f*phi/lam_I; X0 = (gam_I + gam_X)*Sigma_f*phi/(lam_X + sigma_X*phi)",
+   "source": "Lamarsh and Baratta (2001), as above; J. J. Duderstadt and L. J. Hamilton, Nuclear Reactor Analysis, Wiley (1976), chapter on fission product poisoning (to trace)"
+  },
+  {
+   "name": "high-flux peak time rule of thumb",
+   "expression": "log(lam_I/lam_X)/(lam_I - lam_X)",
+   "source": "standard textbook limit (about 11 h for iodine-135 at 6.57 h and xenon-135 at 9.14 h); exact textbook citation to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "discovery",
+   "what": "Xenon-135 poisoning was found when the Hanford B reactor shut itself down hours after its first power operation",
+   "source": "Hanford B reactor startup, September 1944 (J. A. Wheeler's diagnosis); primary document to trace"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "the linear two-member iodine-xenon chain solved with Bateman's method at zero flux; setting dX/dt = 0 gives the closed-form peak time",
+   "source": "H. Bateman, Proc. Cambridge Philos. Soc. 15, 423 (1910) for the chain solution; the reactor-physics form is in Lamarsh and Baratta (2001)"
+  }
+ ],
+ "links": [
+  {
+   "to": "consecutive-reactions-intermediate-maximum",
+   "type": "same structure",
+   "note": "the time at which B peaks in A -> B -> C, here with a nonzero starting amount of B (X0)"
+  },
+  {
+   "to": "bateman-decay-chain",
+   "type": "built on",
+   "note": "the post-shutdown iodine-xenon solution is a two-member Bateman chain"
+  },
+  {
+   "to": "inhour-equation-reactor-period",
+   "type": "related",
+   "note": "reactor kinetics: xenon reactivity after a trip sets the time window for restarting"
+  },
+  {
+   "to": "transient-equilibrium-activity-ratio",
+   "type": "same structure",
+   "note": "parent-daughter decay with lam_parent > lam_daughter"
+  }
+ ],
+ "sources": [
+  "J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering, 3rd ed., Prentice Hall (2001)",
+  "US Department of Energy, DOE Fundamentals Handbook: Nuclear Physics and Reactor Theory, DOE-HDBK-1019/2-93 (1993), Vol. 2",
+  "H. Bateman, Proc. Cambridge Philos. Soc. 15, 423 (1910)",
+  "J. J. Duderstadt and L. J. Hamilton, Nuclear Reactor Analysis, Wiley (1976)"
+ ],
+ "notes": "The peak exists only when sigma_X*phi > lam_X*gam_X/gam_I, about 3e15 per m^2 per s. Every point in the phi range is far above that, so the log argument stays above 1 and t_peak > 0. Sigma_f cancels out of t_peak. The peak concentration is X(t_peak), from the in_use expression. The default constants are iodine-135 at 6.57 h, xenon-135 at 9.14 h, sigma_X at 2.6e6 barn and the uranium-235 thermal yields gam_I = 0.0639 and gam_X = 0.0025. These are textbook values; the exact table they come from is to trace.",
+ "_checked": {
+  "checks": {
+   "id": "xenon-peak-after-shutdown",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: high flux (iodine inventory dominates; X0/I0 -> 0)",
+     "passed": true,
+     "note": "form vs exact 9.98e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (US DOE Fundamentals Handbook, Nuclear Physics and Reactor Theory (DOE-HDBK-1019/2-93), Vol. 2, Module 3: after a shutdown from high power, xenon-135 peaks roughly 10 to 12 hours later (the value is the midpoint, 11 h; the exact page and wording are still to trace))",
+     "passed": true,
+     "note": "exact 38774.25932 vs published 39600 (2.1e-02, allowed 0.1)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In notes, the existence condition states 'when sigma_X*phi > lam_X*gam_X/gam_I, about 3e15 per m^2 per s'. The threshold ~3e15 m^-2 s^-1 is for phi (i.e. phi > lam_X*gam_X/(gam_I*sigma_X)), not for sigma_X*phi (which has units of 1/s and is about 8e-7 s^-1).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering, 3rd ed., Prentice Hall (2001), Ch. 7 (Fission Product Poisoning); J. J. Duderstadt and L. J. Hamilton, Nuclear Reactor Analysis, Wiley (1976), Ch. 15"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value of 39600 s (11 h) is the midpoint of the DOE handbook's qualitative '10 to 12 hours', not an exact published number. At the stated point the exact formula gives about 38,770 s (10.8 h). That is inside the 10% tolerance, so it passes, but it checks the formula only loosely. A tabulated peak time for a stated flux, such as a worked example in Lamarsh and Baratta or Duderstadt and Hamilton, would be a sharper outside check. The page and wording still need to be traced, as the spec itself says.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several citations still say 'to trace': the Lamarsh and Baratta section, the Duderstadt and Hamilton chapter, the primary document for the Hanford 1944 discovery, and the table behind the default yields and cross-section. The values themselves are standard. Iodine-135 at 6.57 h gives lam_I = 2.9306e-5 per s. Xenon-135 at 9.14 h gives lam_X = 2.1066e-5 per s. 2.6e6 barn equals 2.6e-22 m². The yields 0.0639 and 0.0025 are standard uranium-235 thermal values; Lamarsh uses gam_X = 0.00237.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The high-flux limit is tested at phi = 1e22, which is outside the stated input range of 1e17 to 1e19. That is acceptable for an asymptotic check: the remaining correction there is about 1e-5 relative, below the 1e-4 tolerance. The limit is the textbook high-flux rule of thumb, a genuinely different law. A note that the test point lies outside the range would help.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "I checked the definition by deriving it again. After a trip from equilibrium, X(t) = X0 e^{-lam_X t} + lam_I I0/(lam_X - lam_I)(e^{-lam_I t} - e^{-lam_X t}), with I0 = gam_I Sigma_f phi/lam_I and X0 = (gam_I + gam_X) Sigma_f phi/(lam_X + sigma_X phi). Setting dX/dt = 0 gives e^{(lam_I - lam_X)t} = (lam_I/lam_X)/(1 - X0(lam_X - lam_I)/(lam_I I0)). This is t_peak = ln[(lam_I/lam_X)/(1 + (gam_I + gam_X)(lam_I - lam_X)/(gam_I(lam_X + sigma_X phi)))]/(lam_I - lam_X), identical to the spec's formula. Sigma_f cancels. The peak exists only when sigma_X phi > lam_X gam_X/gam_I, about 3.2e15 per m² per s, as the notes say. As phi grows large the formula tends to ln(lam_I/lam_X)/(lam_I - lam_X), about 40,060 s (11.1 h). Sources: Lamarsh and Baratta, Introduction to Nuclear Engineering, 3rd ed. (2001), fission product poisoning; Duderstadt and Hamilton (1976); DOE-HDBK-1019/2-93, Vol. 2, Module 3 (xenon peaks about 10 to 12 h after a shutdown from high power); Bateman, Proc. Camb. Phil. Soc. 15, 423 (1910).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

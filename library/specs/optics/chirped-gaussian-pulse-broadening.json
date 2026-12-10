@@ -1,0 +1,269 @@
+{
+ "id": "chirped-gaussian-pulse-broadening",
+ "title": "Width of a chirped Gaussian pulse after dispersion",
+ "computes": "the root-mean-square (RMS) width of an initially linearly chirped Gaussian pulse after it travels a distance z through a linear medium with group-delay dispersion beta_2 and third-order dispersion beta_3. The result is exact for the RMS width, which is the second moment of the intensity, under linear propagation that keeps terms up to beta_3.",
+ "fields": [
+  "optics"
+ ],
+ "plain": "How a short light pulse spreads out as it travels down a fiber. Its colours travel at slightly different speeds, so a pulse that starts with a chirp (a frequency sweep across the pulse) can first get shorter and then grow longer.",
+ "target": {
+  "name": "sigma",
+  "unit": "s",
+  "meaning": "RMS temporal width of the pulse intensity after distance z"
+ },
+ "inputs": [
+  {
+   "name": "z",
+   "unit": "m",
+   "meaning": "propagation distance",
+   "range": [
+    1,
+    100000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T0",
+   "unit": "s",
+   "meaning": "initial half-width at 1/e intensity of the Gaussian pulse; the field is exp(-(1+i*C)*T**2/(2*T0**2)) and the initial RMS width is T0/sqrt(2)",
+   "range": [
+    1e-13,
+    1e-11
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b2",
+   "unit": "s**2/m",
+   "meaning": "group-velocity dispersion parameter beta_2 (negative in the anomalous regime)",
+   "range": [
+    -3e-26,
+    3e-26
+   ]
+  },
+  {
+   "name": "b3",
+   "unit": "s**3/m",
+   "meaning": "third-order dispersion parameter beta_3",
+   "range": [
+    1e-42,
+    2e-40
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C",
+   "unit": "1",
+   "meaning": "initial linear chirp parameter in Agrawal's sign convention",
+   "range": [
+    -5,
+    5
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "T0/sqrt(2)*sqrt((1 + C*b2*z/T0**2)**2 + (b2*z/T0**2)**2 + (1 + C**2)**2*(b3*z/(2*T0**3))**2)"
+ },
+ "limits": [
+  {
+   "name": "unchirped pulse with negligible third-order dispersion (the familiar sqrt(1+(z/L_D)**2) law, L_D = T0**2/|beta_2|)",
+   "at": {
+    "z": 100,
+    "T0": 1e-12,
+    "b2": -2e-26,
+    "b3": 1e-45,
+    "C": 0
+   },
+   "form": "T0/sqrt(2)*sqrt(1 + (z*abs(b2)/T0**2)**2)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "at the zero-dispersion wavelength, far along: third-order dispersion dominates and the width grows linearly with z",
+   "at": {
+    "z": 100000,
+    "T0": 1e-13,
+    "b2": 0,
+    "b3": 1e-40,
+    "C": 1
+   },
+   "form": "(1 + C**2)*b3*z/(2*sqrt(2)*T0**2)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "z": 20,
+    "T0": 1e-12,
+    "b2": -2e-26,
+    "b3": 1e-45,
+    "C": 2
+   },
+   "value": 3.16227766e-13,
+   "tolerance": 1e-06,
+   "source": "Agrawal, Nonlinear Fiber Optics, Sec. 3.2 (chirped Gaussian pulses): when beta_2*C < 0 the pulse first narrows to a minimum width T0/sqrt(1+C**2) at z = |C|/(1+C**2) * L_D. Here L_D = 50 m, so z = 20 m and the RMS width is T0/(sqrt(2)*sqrt(5))."
+  },
+  {
+   "at": {
+    "z": 50,
+    "T0": 1e-12,
+    "b2": -2e-26,
+    "b3": 1e-45,
+    "C": 0
+   },
+   "value": 1e-12,
+   "tolerance": 1e-06,
+   "source": "Agrawal, Nonlinear Fiber Optics, Sec. 3.2: an unchirped Gaussian pulse broadens by a factor sqrt(2) at z = L_D. Here the RMS width goes from T0/sqrt(2) to T0."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Agrawal RMS broadening factor, written with sigma0 = T0/sqrt(2)",
+   "expression": "sigma0*sqrt((1 + C*b2*z/(2*sigma0**2))**2 + (b2*z/(2*sigma0**2))**2 + (1 + C**2)**2*(b3*z/(4*sqrt(2)*sigma0**3))**2)",
+   "source": "G. P. Agrawal, Fiber-Optic Communication Systems, chapter on fiber dispersion (pulse broadening with a narrow-linewidth source, V_omega -> 0); also Nonlinear Fiber Optics, Sec. 3.3"
+  },
+  {
+   "name": "beta_2-only chirped Gaussian width (the 1/e half-width T1)",
+   "expression": "T0*sqrt((1 + C*b2*z/T0**2)**2 + (b2*z/T0**2)**2)",
+   "source": "G. P. Agrawal, Nonlinear Fiber Optics, Sec. 3.2"
+  },
+  {
+   "name": "dispersion length",
+   "expression": "T0**2/abs(b2)",
+   "source": "G. P. Agrawal, Nonlinear Fiber Optics, Sec. 3.1"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "RMS width of a Gaussian pulse in a single-mode fiber with second- and third-order dispersion, found from moments of the spectrum. Each frequency is delayed by beta_2*z*omega + beta_3*z*omega**2/2, and the Gaussian moments are exact.",
+   "source": "D. Marcuse, Appl. Opt. 19, 1653 (1980)"
+  },
+  {
+   "stage": "extension",
+   "what": "initial linear chirp included",
+   "source": "D. Marcuse, Appl. Opt. 20, 3573 (1981) (to trace: volume and page)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "broadening factor sigma/sigma0 in terms of C, beta_2, beta_3 and the source spectral width",
+   "source": "G. P. Agrawal, Fiber-Optic Communication Systems; Nonlinear Fiber Optics"
+  }
+ ],
+ "links": [
+  {
+   "to": "sellmeier-refractive-index",
+   "type": "uses",
+   "note": "beta_2 and beta_3 are the second and third frequency derivatives of n(omega)*omega/c, taken from a Sellmeier fit"
+  },
+  {
+   "to": "step-index-fiber-lp01-propagation-constant",
+   "type": "uses",
+   "note": "waveguide dispersion of the fundamental mode adds to beta_2 and beta_3"
+  }
+ ],
+ "sources": [
+  "D. Marcuse, \"Pulse distortion in single-mode fibers\", Appl. Opt. 19, 1653 (1980)",
+  "D. Marcuse, Appl. Opt. 20, 3573 (1981), on chirped pulses (to trace: exact citation)",
+  "G. P. Agrawal, Nonlinear Fiber Optics, Chapter 3 (Group-velocity dispersion)",
+  "G. P. Agrawal, Fiber-Optic Communication Systems, chapter on signal propagation in fibers (dispersion-induced pulse broadening)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "chirped-gaussian-pulse-broadening",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: unchirped pulse with negligible third-order dispersion (the familiar sqrt(1+(z/L_D)**2) law, L_D = T0**2/|beta_2|)",
+     "passed": true,
+     "note": "form vs exact 2.50e-16 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: at the zero-dispersion wavelength, far along: third-order dispersion dominates and the width grows linearly with z",
+     "passed": true,
+     "note": "form vs exact 5.00e-09 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Agrawal, Nonlinear Fiber Optics, Sec. 3.2 (chirped Gaussian pulses): when beta_2*C < 0 the pulse first narrows to a minimum width T0/sqrt(1+C**2) at z = |C|/(1+C**2) * L_D. Here L_D = 50 m, so z = 20 m and the RMS width is T0/(sqrt(2)*sqrt(5)).)",
+     "passed": true,
+     "note": "exact 3.16227766e-13 vs published 3.16227766e-13 (5.3e-11, allowed 1e-06)"
+    },
+    {
+     "check": "published value (Agrawal, Nonlinear Fiber Optics, Sec. 3.2: an unchirped Gaussian pulse broadens by a factor sqrt(2) at z = L_D. Here the RMS width goes from T0/sqrt(2) to T0.)",
+     "passed": true,
+     "note": "exact 1.0e-12 vs published 1e-12 (2.2e-16, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Leftover editorial placeholders '(to trace: volume and page)' in lineage and '(to trace: exact citation)' in sources for Marcuse (1981); the volume and page are correct and the exact title is D. Marcuse, \"Pulse distortion in single-mode fibers. 3: Chirped pulses\", Appl. Opt. 20, 3573 (1981).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "G. P. Agrawal, Nonlinear Fiber Optics (Sec. 3.2–3.3); D. Marcuse, Appl. Opt. 19, 1653 (1980) and Appl. Opt. 20, 3573 (1981)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The second lineage entry and source are marked 'to trace', but the citation can be confirmed: D. Marcuse, \"Pulse distortion in single-mode fibers. 3: Chirped pulses\", Appl. Opt. 20, 3573-3579 (1981). Replace the placeholder with this full citation.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value at z = 20 m, C = 2 uses Agrawal's formulas for the minimum-width point (z_min = |C|/(1+C^2) L_D and T1_min = T0/sqrt(1+C^2)). It is not a measured or tabulated number, but it comes from an independent textbook result rather than the spec's own expression, so it is acceptable. Both known values sit at beta_3 = 1e-45 s^3/m, so neither published value tests the beta_3 term. A value with beta_3 non-zero and chirp non-zero would strengthen the spec. One option: z = 1e5 m, T0 = 1e-13 s, b2 = 0, b3 = 1e-40 s^3/m, C = 1. There the exact result is (T0/sqrt 2)*sqrt(1+1e8) ≈ 7.0711e-10 s, matching Agrawal's eq. for sigma/sigma0 with V = 0.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The beta_3 input range is positive only. Real fibers can have negative beta_3, and the formula depends only on beta_3^2, so a range symmetric about zero would show this. This affects coverage only; the physics is unaffected.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Agrawal, Fiber-Optic Communication Systems, Eq. (2.4.17)/(3.3.x) in later editions: sigma^2/sigma0^2 = (1 + C beta2 L/(2 sigma0^2))^2 + (1+V^2)(beta2 L/(2 sigma0^2))^2 + (1+C^2+V^2)^2 (beta3 L/(4 sqrt2 sigma0^3))^2, with V -> 0 and sigma0 = T0/sqrt2. This gives exactly T0/sqrt2 * sqrt((1+C b2 z/T0^2)^2 + (b2 z/T0^2)^2 + (1+C^2)^2 (b3 z/(2 T0^3))^2). Independent check of the beta_3 term: the spectral intensity of a chirped Gaussian has variance s^2 = (1+C^2)/(2 T0^2). The delay beta3 z w^2/2 has variance (beta3 z/2)^2 * 2 s^4 = (1+C^2)^2 beta3^2 z^2/(8 T0^4), which matches the spec's term. Cross terms with the odd-in-w delays vanish, so the RMS result is exact (Marcuse, Appl. Opt. 19, 1653 (1980); 20, 3573 (1981)). Both limits check out: (a) the unchirped beta_2 law, and (b) linear growth when beta_3 dominates at the zero-dispersion point, (1+C^2) b3 z/(2 sqrt2 T0^2). The known values 3.16227766e-13 s (minimum width at z = 20 m, L_D = 50 m) and 1e-12 s (sqrt2 broadening at z = L_D) are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "gaussian-beam-width (space-time analogy: w(z) = w0*sqrt(1+(z/z_R)**2) matches the unchirped beta_2-only limit, with L_D playing the role of z_R)"
+ ]
+}

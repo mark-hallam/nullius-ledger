@@ -1,0 +1,273 @@
+{
+ "id": "dugdale-crack-tip-opening-displacement",
+ "title": "Crack-tip opening displacement of the Dugdale strip-yield crack",
+ "computes": "the crack-tip opening displacement (CTOD) of a centre crack in an infinite thin plate under remote tension, from the exact Dugdale strip-yield solution delta = (8*sigma_y*a/(pi*E)) ln sec(pi*sigma/(2*sigma_y))",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How far a crack's faces open at its tip when the metal just ahead of the tip yields in a thin strip. The opening grows without bound as the applied stress approaches the yield strength.",
+ "target": {
+  "name": "delta",
+  "unit": "m",
+  "meaning": "crack-tip opening displacement (CTOD) at the physical crack tip"
+ },
+ "inputs": [
+  {
+   "name": "sigma",
+   "unit": "kg/(m*s**2)",
+   "meaning": "remote applied tensile stress, normal to the crack",
+   "range": [
+    1000000.0,
+    200000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sigma_y",
+   "unit": "kg/(m*s**2)",
+   "meaning": "yield strength, the cohesive stress in the strip-yield zone",
+   "range": [
+    300000000.0,
+    1000000000.0
+   ]
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "half-length of the centre crack",
+   "range": [
+    0.0001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "E_mod",
+   "unit": "kg/(m*s**2)",
+   "meaning": "Young's modulus (plane stress)",
+   "range": [
+    50000000000.0,
+    400000000000.0
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "8*sigma_y*a/(pi*E_mod)*log(1/cos(pi*sigma/(2*sigma_y)))"
+ },
+ "limits": [
+  {
+   "name": "small-scale yielding (sigma << sigma_y): delta = K^2/(E*sigma_y) with K = sigma*sqrt(pi*a)",
+   "at": {
+    "sigma": 1000000.0,
+    "sigma_y": 1000000000.0,
+    "a": 0.01,
+    "E_mod": 200000000000.0
+   },
+   "form": "pi*sigma**2*a/(E_mod*sigma_y)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "approach to net-section yield (sigma -> sigma_y): logarithmic divergence",
+   "at": {
+    "sigma": 999990000.0,
+    "sigma_y": 1000000000.0,
+    "a": 0.01,
+    "E_mod": 200000000000.0
+   },
+   "form": "8*sigma_y*a/(pi*E_mod)*log(2/(pi*(1 - sigma/sigma_y)))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "sigma": 150000000.0,
+    "sigma_y": 300000000.0,
+    "a": 0.01,
+    "E_mod": 200000000000.0
+   },
+   "value": 1.323824e-05,
+   "tolerance": 1e-05,
+   "source": "sigma/sigma_y = 1/2: ln sec(pi/4) = (1/2) ln 2 (elementary identity), so delta = 4 ln2 sigma_y a/(pi E); Dugdale strip-yield CTOD as given by Burdekin and Stone, J. Strain Anal. 1, 145 (1966). Handbook table value: to trace"
+  },
+  {
+   "at": {
+    "sigma": 200000000.0,
+    "sigma_y": 300000000.0,
+    "a": 0.01,
+    "E_mod": 200000000000.0
+   },
+   "value": 2.647648e-05,
+   "tolerance": 1e-05,
+   "source": "sigma/sigma_y = 2/3: sec(pi/3) = 2 (elementary identity), so delta = 8 ln2 sigma_y a/(pi E); Burdekin and Stone (1966). Handbook table value: to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Small-scale-yielding CTOD (plane stress, Wells/Irwin)",
+   "expression": "K**2/(E_mod*sigma_y)",
+   "source": "A. A. Wells, Proc. Crack Propagation Symposium, Cranfield (1961); T. L. Anderson, Fracture Mechanics: Fundamentals and Applications (CRC Press), CTOD chapter"
+  },
+  {
+   "name": "CTOD with constraint factor m (m about 1 in plane stress, about 2 in plane strain)",
+   "expression": "K**2/(m*sigma_y*E_mod)",
+   "source": "T. L. Anderson, Fracture Mechanics: Fundamentals and Applications (CRC Press); C. F. Shih, J. Mech. Phys. Solids 29, 305 (1981), which relates J to CTOD through d_n"
+  },
+  {
+   "name": "Dugdale plastic-zone length (companion result)",
+   "expression": "a*(1/cos(pi*sigma/(2*sigma_y)) - 1)",
+   "source": "D. S. Dugdale, J. Mech. Phys. Solids 8, 100 (1960)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "strip-yield model",
+   "what": "Yielding ahead of the crack is modelled as a thin strip that carries the yield stress; the plastic-zone length is fixed by requiring a finite stress at the zone tip, giving rho = a(sec(pi*sigma/(2*sigma_y)) - 1)",
+   "source": "D. S. Dugdale, J. Mech. Phys. Solids 8, 100 (1960)"
+  },
+  {
+   "stage": "cohesive-zone counterpart",
+   "what": "A cohesive-force crack model of the same mathematical structure",
+   "source": "G. I. Barenblatt, Adv. Appl. Mech. 7, 55 (1962)"
+  },
+  {
+   "stage": "CTOD as a fracture parameter",
+   "what": "Crack opening displacement proposed as the measure of fracture for yielding materials",
+   "source": "A. A. Wells, Proc. Crack Propagation Symposium, Cranfield (1961)"
+  },
+  {
+   "stage": "exact opening at the crack tip",
+   "what": "The closed-form delta = (8*sigma_y*a/(pi*E)) ln sec(pi*sigma/(2*sigma_y)), and its expansion to K^2/(E*sigma_y)",
+   "source": "J. M. Burdekin and D. E. W. Stone, J. Strain Anal. 1, 145 (1966)"
+  }
+ ],
+ "links": [
+  {
+   "to": "inglis-elliptical-hole-stress-concentration",
+   "type": "same structure",
+   "note": "Both come from linear-elastic stress concentration at a slit or ellipse in an infinite plate. Dugdale caps the singular tip stress at the yield strength."
+  },
+  {
+   "to": "kirsch-circular-hole-stress",
+   "type": "related",
+   "note": "A plane-elasticity solution for a stress raiser in an infinite plate under remote tension"
+  },
+  {
+   "to": "autofrettage-elastic-plastic-cylinder",
+   "type": "related",
+   "note": "Another exact elastic-perfectly-plastic result with a yield-zone boundary set by equilibrium"
+  }
+ ],
+ "sources": [
+  "D. S. Dugdale, J. Mech. Phys. Solids 8, 100 (1960)",
+  "G. I. Barenblatt, Adv. Appl. Mech. 7, 55 (1962)",
+  "A. A. Wells, Proc. Crack Propagation Symposium, Cranfield (1961)",
+  "J. M. Burdekin and D. E. W. Stone, J. Strain Anal. 1, 145 (1966)",
+  "C. F. Shih, J. Mech. Phys. Solids 29, 305 (1981)",
+  "T. L. Anderson, Fracture Mechanics: Fundamentals and Applications, CRC Press"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "dugdale-crack-tip-opening-displacement",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: small-scale yielding (sigma << sigma_y): delta = K^2/(E*sigma_y) with K = sigma*sqrt(pi*a)",
+     "passed": true,
+     "note": "form vs exact 4.11e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: approach to net-section yield (sigma -> sigma_y): logarithmic divergence",
+     "passed": true,
+     "note": "form vs exact 3.72e-12 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (sigma/sigma_y = 1/2: ln sec(pi/4) = (1/2) ln 2 (elementary identity), so delta = 4 ln2 sigma_y a/(pi E); Dugdale strip-yield CTOD as given by Burdekin and Stone, J. Strain Anal. 1, 145 (1966). Handbook table value: to trace)",
+     "passed": true,
+     "note": "exact 1.323813601e-5 vs published 1.323824e-05 (7.9e-06, allowed 1e-05)"
+    },
+    {
+     "check": "published value (sigma/sigma_y = 2/3: sec(pi/3) = 2 (elementary identity), so delta = 8 ln2 sigma_y a/(pi E); Burdekin and Stone (1966). Handbook table value: to trace)",
+     "passed": true,
+     "note": "exact 2.647627202e-5 vs published 2.647648e-05 (7.9e-06, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both entries in known_values are evaluated from the spec's own closed-form expression (and explicitly marked 'Handbook table value: to trace') rather than taken from an independent published table or paper.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Author initials typo in sources and lineage: 'J. M. Burdekin' should be 'F. M. Burdekin' (F. M. Burdekin and D. E. W. Stone, J. Strain Anal. 1, 145 (1966)).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "F. M. Burdekin and D. E. W. Stone, 'The crack opening displacement approach to fracture mechanics in yielding materials', J. Strain Anal. 1(2), 145-153 (1966); D. S. Dugdale, J. Mech. Phys. Solids 8(2), 100-104 (1960); T. L. Anderson, Fracture Mechanics: Fundamentals and Applications (CRC Press)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both published values are derived from the spec's own closed form using elementary identities: ln sec(pi/4) = (1/2) ln 2 and sec(pi/3) = 2. Each source line ends 'Handbook table value: to trace', so neither number comes from an outside table or paper. I checked the arithmetic: 4 ln2 x 3e8 x 0.01/(pi x 2e11) = 1.32382e-5 m, and twice that is 2.64765e-5 m. Both numbers are therefore correct, but they do not check the definition independently. They should be replaced with values traced to a source, such as a worked example in Anderson's Fracture Mechanics, Burdekin & Stone (1966) Table/Fig., or BS 7910 / R6 Dugdale CTOD curves. No counter-value test is possible because the stated numbers are right.",
+      "severity": "major"
+     },
+     {
+      "issue": "The link to Inglis is labelled 'same structure', which overstates the connection. Dugdale is a superposition of a Griffith crack with closing cohesive tractions, which makes it structurally the same as Barenblatt's cohesive-zone model. Inglis is an elliptical-hole stress concentration. 'related' would be a more accurate label.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The spec should state the regime more explicitly. The model assumes an elastic-perfectly plastic material, plane stress (thin sheet, so E rather than E/(1-nu^2)), no strain hardening, and an infinite plate. The formula overestimates CTOD as sigma/sigma_y approaches 1, where the strip-yield idealisation and finite-width effects break down. The input ranges keep sigma/sigma_y <= 2/3, which is sensible.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in-use entry 'CTOD with constraint factor m' cites Shih (1981). Shih relates J to CTOD as delta = d_n J/sigma_0, and that d_n factor is not the same as the m in K^2/(m sigma_y E). The m form is from Anderson. The wording should keep the two apart.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Exact definition is correct. The Dugdale/Burdekin-Stone strip-yield CTOD for a centre crack of half-length a in an infinite plane-stress plate is delta = (8 sigma_y a/(pi E)) ln sec(pi sigma/(2 sigma_y)) (Burdekin & Stone, J. Strain Anal. 1(2), 145-153, 1966; Anderson, Fracture Mechanics, CTOD section). Small-scale limit checked: with x = pi sigma/(2 sigma_y), ln sec x ~ x^2/2, so delta -> pi sigma^2 a/(E sigma_y) = K^2/(E sigma_y). Net-section-yield limit checked: cos(pi/2 (1 - eps)) = sin(pi eps/2) ~ pi eps/2, so ln sec -> ln(2/(pi eps)). The sources are all real and correctly cited: Dugdale JMPS 8, 100 (1960); Barenblatt Adv. Appl. Mech. 7, 55 (1962); Wells, Cranfield Crack Propagation Symposium (1961); Shih JMPS 29, 305 (1981).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

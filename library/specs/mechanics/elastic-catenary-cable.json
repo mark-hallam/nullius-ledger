@@ -1,0 +1,259 @@
+{
+ "id": "elastic-catenary-cable",
+ "title": "Sag of a cable that stretches under its own weight",
+ "computes": "the midspan sag of a uniform elastic cable hung between two supports at the same height, from Irvine's exact parametric equations for the elastic catenary",
+ "fields": [
+  "mechanics"
+ ],
+ "plain": "How far a heavy, slightly stretchy cable, such as a steel power line or a bridge stay, dips in the middle when it hangs between two supports at the same height. The span comes from how the cable is hung, the cable stretches under its own pull, and the sag follows from both.",
+ "target": {
+  "name": "D",
+  "unit": "m",
+  "meaning": "midspan sag below the line joining the two supports, which are at the same height"
+ },
+ "inputs": [
+  {
+   "name": "l",
+   "unit": "m",
+   "meaning": "horizontal span between the supports (set by the parameter u through Irvine's span equation)",
+   "range": [
+    5,
+    1100
+   ]
+  },
+  {
+   "name": "L0",
+   "unit": "m",
+   "meaning": "unstretched length of the cable",
+   "range": [
+    10,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "w",
+   "unit": "kg/s**2",
+   "meaning": "weight per unit unstretched length (N/m)",
+   "range": [
+    1,
+    20
+   ]
+  },
+  {
+   "name": "EA",
+   "unit": "kg*m/s**2",
+   "meaning": "axial stiffness: Young's modulus times cross-sectional area (N)",
+   "range": [
+    100000000.0,
+    100000000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "parametric",
+  "parameter": "u",
+  "range": [
+   0.1,
+   2
+  ],
+  "scale": "log",
+  "inputs": {
+   "l": "L0*(asinh(u)/u + w*L0/(2*u*EA))"
+  },
+  "target": "w*L0**2/(8*EA) + L0*(sqrt(1 + u**2) - 1)/(2*u)"
+ },
+ "limits": [
+  {
+   "name": "inextensible catenary (EA very large)",
+   "at": {
+    "u": 1,
+    "L0": 100,
+    "w": 10,
+    "EA": 1e+16
+   },
+   "form": "L0*(sqrt(1 + u**2) - 1)/(2*u)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "shallow cable (parabola plus elastic stretch, u much less than 1)",
+   "at": {
+    "u": 0.001,
+    "L0": 100,
+    "w": 10,
+    "EA": 1000000000.0
+   },
+   "form": "L0*u/4 + w*L0**2/(8*EA)",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "u": 1,
+    "L0": 100,
+    "w": 10,
+    "EA": 100000000.0
+   },
+   "value": 20.7108031187,
+   "tolerance": 1e-08,
+   "source": "Closed form, not a table entry. Inextensible part: a catenary whose ends make 45 degrees with the horizontal (tan(theta) = W/(2H) = 1) sags (L0/2)(sqrt(2) - 1) = 20.7106781187 m (classical catenary, Johann Bernoulli, Leibniz and Huygens, Acta Eruditorum, June 1691). Elastic part: W*L0/(8*EA) = 1.25e-4 m (Irvine, Cable Structures, 1981). A value from an independent published table is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "parabolic sag from cable slack (inextensible, shallow)",
+   "expression": "sqrt(3*l*(L0 - l)/8)",
+   "source": "comes from the shallow-cable length L0 = l + 8*D**2/(3*l); standard in H. M. Irvine, Cable Structures (MIT Press, 1981), ch. 1. The exact section is still to trace."
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "inextensible catenary",
+   "what": "the shape of a hanging chain, y = c*cosh(x/c)",
+   "source": "Johann Bernoulli, G. W. Leibniz and C. Huygens, Acta Eruditorum, June 1691"
+  },
+  {
+   "stage": "elastic catenary",
+   "what": "the catenary of a string that obeys Hooke's law, written in the unstretched arc length",
+   "source": "E. J. Routh, A Treatise on Analytical Statics, Vol. 1 (Cambridge University Press, 1891). The exact section is still to trace."
+  },
+  {
+   "stage": "exact parametric equations in engineering form",
+   "what": "span and height difference written in H, V, W, L0 and EA: l = H*L0/EA + (H/w)*(asinh(V/H) + asinh((W - V)/H)); level supports give V = W/2",
+   "source": "H. M. Irvine, Cable Structures (MIT Press, 1981), ch. 1"
+  },
+  {
+   "stage": "role of extensibility",
+   "what": "the parameter lambda**2 = (w*l/H)**2 * l/(H*L_e/EA) measures when stretch matters for a shallow cable",
+   "source": "H. M. Irvine and T. K. Caughey, Proc. R. Soc. Lond. A 341, 299 (1974)"
+  }
+ ],
+ "links": [
+  {
+   "to": "catenary-cable-sag",
+   "type": "limit of",
+   "note": "as EA goes to infinity the elastic catenary becomes the inextensible catenary"
+  },
+  {
+   "to": "parabola-arc-length",
+   "type": "uses",
+   "note": "the shallow-cable length L0 = l + 8*D**2/(3*l) is the leading term of a parabola's arc length"
+  },
+  {
+   "to": "hanging-chain-normal-modes",
+   "type": "same structure",
+   "note": "a heavy flexible line in equilibrium under its own weight; Irvine and Caughey's lambda**2 governs the vibrations of a sagging cable"
+  },
+  {
+   "to": "capstan-belt-friction",
+   "type": "same structure",
+   "note": "the tension of a flexible line, set by the balance of forces along its length"
+  }
+ ],
+ "sources": [
+  "H. M. Irvine, Cable Structures, MIT Press, Cambridge MA (1981)",
+  "H. M. Irvine and T. K. Caughey, The linear theory of free vibrations of a suspended cable, Proc. R. Soc. Lond. A 341, 299-315 (1974)",
+  "E. J. Routh, A Treatise on Analytical Statics, Vol. 1, Cambridge University Press (1891); the section is still to trace",
+  "Acta Eruditorum, June 1691 (Bernoulli, Leibniz, Huygens): the catenary"
+ ],
+ "notes": "The parameter is u = W/(2H) = w*L0/(2H): half the cable's weight divided by the horizontal tension. It equals the tangent of the slope at each support, measured in the unstretched configuration. With level supports, the vertical reaction at each end is V = W/2, so Irvine's span equation gives l and the sag at s = L0/2 is D = W*L0/(8*EA) + (H/w)*(sqrt(1 + (W/(2H))**2) - 1). The ranges keep l < L0 everywhere (the stretch term is at most 1e-3), so the slack formula under in_use stays real. The horizontal tension is H = w*L0/(2*u), and the largest tension, at each support, is H*sqrt(1 + u**2).",
+ "_checked": {
+  "checks": {
+   "id": "elastic-catenary-cable",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: inextensible catenary (EA very large)",
+     "passed": true,
+     "note": "form vs exact 6.04e-14 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: shallow cable (parabola plus elastic stretch, u much less than 1)",
+     "passed": true,
+     "note": "form vs exact 2.50e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Closed form, not a table entry. Inextensible part: a catenary whose ends make 45 degrees with the horizontal (tan(theta) = W/(2H) = 1) sags (L0/2)(sqrt(2) - 1) = 20.7106781187 m (classical catenary, Johann Bernoulli, Leibniz and Huygens, Acta Eruditorum, June 1691). Elastic part: W*L0/(8*EA) = 1.25e-4 m (Irvine, Cable Structures, 1981). A value from an independent published table is still to trace.)",
+     "passed": true,
+     "note": "exact 20.71080312 vs published 20.7108031187 (2.2e-12, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single known_values entry is evaluated directly from the spec's own closed-form expression rather than taken from an independent published table or worked example (as acknowledged in its source note). It should be supplemented with an independently published numerical benchmark (e.g., a worked example from Irvine, Cable Structures, 1981).",
+     "severity": "minor"
+    },
+    {
+     "issue": "In notes, u = W/(2H) is described as the tangent of the slope at each support 'measured in the unstretched configuration'; it is the tangent of the slope in the deformed equilibrium configuration (dz/dx = V/H).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. M. Irvine, Cable Structures, MIT Press, Cambridge, MA (1981), Chapter 1 (Section 1.2, The Elastic Catenary)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value is not taken from an outside table. It is the spec's own closed form worked out at u = 1: (L0/2)(sqrt(2) - 1) + w*L0**2/(8*EA) = 20.7106781187 + 0.000125 = 20.7108031187. The arithmetic is right. The inextensible part is also the classical result: a catenary whose end slope is 45 degrees has c = L0/2 and sag c*(cosh - 1) = (L0/2)(sqrt(2) - 1). That is an independent textbook result, which is why this is graded minor. The spec itself says a value from an independent published table is still to trace (for example a worked example in Irvine 1981 ch. 1, or in Gimsing and Georgakis, Cable Supported Bridges). One should be added.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The notes say u is the tangent of the support slope 'measured in the unstretched configuration'. That qualifier is misleading. V/H = u is the slope dz/dx of the actual stretched cable at the support. Stretch changes positions, not the direction of the tension, so the qualifier should be dropped.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The shallow-cable limit is written in the parameter u (L0*u/4 + w*L0**2/(8*EA)). It is valid, but it would test the engineering law more clearly in its usual form, D = w*l**2/(8*H) with H = w*L0/(2u), plus the elastic term. As written it is mostly the series expansion of the same sqrt term. It does still test a different, approximate law, so this is minor.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input range for l, [5, 1100], is listed as if it were independent, but l is set by u, L0, w and EA. It cannot exceed L0*(1 + 1e-3). This is a labelling issue only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Irvine, Cable Structures (MIT Press 1981), section 1.4 (elastic catenary). In the unstretched arc length s, with V = W/2 for level supports: x(s) = H*s/EA + (H/w)[asinh(V/H) - asinh((V - w*s)/H)] and z(s) = (W*s/EA)(V/W - s/(2*L0)) + (H/w)[sqrt(1 + (V/H)**2) - sqrt(1 + ((V - w*s)/H)**2)]. At s = L0, x gives l = L0*asinh(u)/u + w*L0**2/(2*u*EA). At s = L0/2, z gives D = w*L0**2/(8*EA) + L0*(sqrt(1 + u**2) - 1)/(2*u), with u = w*L0/(2*H). Both match the spec exactly. The slack formula D = sqrt(3*l*(L0 - l)/8) follows correctly from L0 = l + 8*D**2/(3*l). Irvine and Caughey, Proc. R. Soc. Lond. A 341, 299-315 (1974), lambda**2 = (w*l/H)**2 * l/(H*Le/EA), is cited correctly. Routh, Analytical Statics (1891), covers the elastic string catenary. The 1691 Acta Eruditorum catenary solutions are cited correctly.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

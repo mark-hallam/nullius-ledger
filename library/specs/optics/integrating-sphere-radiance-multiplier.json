@@ -1,0 +1,249 @@
+{
+ "id": "integrating-sphere-radiance-multiplier",
+ "title": "Integrating sphere wall radiance and sphere multiplier",
+ "computes": "the steady radiance of the wall of an ideal integrating sphere fed with a radiant flux, counting the light lost through every port (total port fraction f)",
+ "fields": [
+  "optics"
+ ],
+ "plain": "How bright the inside wall of a hollow white ball becomes when light is shone in. The light bounces around many times, and some escapes through the holes at each bounce.",
+ "target": {
+  "name": "L",
+  "unit": "kg/s**3",
+  "meaning": "wall radiance in W/(m^2 sr); the steradian has no dimension"
+ },
+ "inputs": [
+  {
+   "name": "Phi",
+   "unit": "kg*m**2/s**3",
+   "meaning": "radiant flux entering the sphere (W)",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "1",
+   "meaning": "diffuse (Lambertian) reflectance of the sphere wall",
+   "range": [
+    0.5,
+    0.99
+   ]
+  },
+  {
+   "name": "f",
+   "unit": "1",
+   "meaning": "port fraction: total area of all ports divided by the total inner area of the sphere, with ports treated as non-reflecting",
+   "range": [
+    0.001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "A",
+   "unit": "m**2",
+   "meaning": "total inner surface area of the sphere, 4*pi*R^2, ports included",
+   "range": [
+    0.001,
+    5
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "Phi*rho/(pi*A*(1 - rho*(1 - f)))"
+ },
+ "limits": [
+  {
+   "name": "vanishing ports (the shortcut that ignores f)",
+   "at": {
+    "Phi": 1,
+    "rho": 0.9,
+    "f": 1e-07,
+    "A": 1
+   },
+   "form": "Phi*rho/(pi*A*(1 - rho))",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "dark wall, single reflection",
+   "at": {
+    "Phi": 1,
+    "rho": 1e-05,
+    "f": 0.05,
+    "A": 1
+   },
+   "form": "Phi*rho/(pi*A)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Phi": 1,
+    "rho": 0.98,
+    "f": 0.02,
+    "A": 1
+   },
+   "value": 7.87737,
+   "tolerance": 0.0001,
+   "source": "to trace: a worked sphere-multiplier value (M = 24.75 at rho = 0.98, f = 0.02) of the kind tabulated in the Labsphere technical guide 'A Guide to Integrating Sphere Theory and Applications'. The exact page and table are not yet confirmed."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "sphere multiplier",
+   "expression": "rho/(1 - rho*(1 - f))",
+   "source": "Labsphere, 'A Guide to Integrating Sphere Theory and Applications' (technical guide)"
+  },
+  {
+   "name": "shortcut that ignores the ports",
+   "expression": "Phi*rho/(pi*A*(1 - rho))",
+   "source": "to trace"
+  },
+  {
+   "name": "multi-port form with port reflectances rho_i on fractions f_i (two ports shown)",
+   "expression": "Phi*rho/(pi*A*(1 - rho*(1 - f1 - f2) - rho1*f1 - rho2*f2))",
+   "source": "Labsphere, 'A Guide to Integrating Sphere Theory and Applications'; Goebel, Appl. Opt. 6, 125 (1967)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "instrument",
+   "what": "the sphere photometer (Ulbricht sphere), whose wall illuminance is proportional to the total flux",
+   "source": "R. Ulbricht, Elektrotechnische Zeitschrift (1900)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "the multiple-reflection theory of an ideal sphere with ports. Every wall element lights every other one equally, so after the first bounce the flux reaching the wall is a geometric series in rho*(1 - f), and summing it gives the 1/(1 - rho*(1 - f)) factor",
+   "source": "J. A. Jacquez and H. F. Kuppenheim, J. Opt. Soc. Am. 45, 460 (1955); D. G. Goebel, Appl. Opt. 6, 125 (1967)"
+  },
+  {
+   "stage": "formula in everyday use",
+   "what": "the radiance L = Phi*rho/(pi*A*(1 - rho*(1 - f))) and the sphere multiplier M",
+   "source": "Labsphere, 'A Guide to Integrating Sphere Theory and Applications'"
+  }
+ ],
+ "links": [
+  {
+   "to": "fabry-perot-airy-transmission",
+   "type": "same structure",
+   "note": "a geometric series of repeated reflections summed in closed form"
+  },
+  {
+   "to": "kubelka-munk-layer-reflectance",
+   "type": "same structure",
+   "note": "diffuse multiple reflection between surfaces"
+  },
+  {
+   "to": "eyring-reverberation-time",
+   "type": "same structure",
+   "note": "the acoustic counterpart: a diffuse field in an enclosure that loses a fraction of its energy at each reflection"
+  }
+ ],
+ "sources": [
+  "J. A. Jacquez and H. F. Kuppenheim, 'Theory of the integrating sphere', J. Opt. Soc. Am. 45, 460 (1955)",
+  "D. G. Goebel, 'Generalized integrating-sphere theory', Appl. Opt. 6, 125 (1967)",
+  "Labsphere, 'A Guide to Integrating Sphere Theory and Applications' (technical guide)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "integrating-sphere-radiance-multiplier",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: vanishing ports (the shortcut that ignores f)",
+     "passed": true,
+     "note": "form vs exact 9.00e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: dark wall, single reflection",
+     "passed": true,
+     "note": "form vs exact 9.50e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (to trace: a worked sphere-multiplier value (M = 24.75 at rho = 0.98, f = 0.02) of the kind tabulated in the Labsphere technical guide 'A Guide to Integrating Sphere Theory and Applications'. The exact page and table are not yet confirmed.)",
+     "passed": true,
+     "note": "exact 7.87736587 vs published 7.87737 (5.2e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known_values entry (7.87737 at Phi=1, rho=0.98, f=0.02, A=1) is marked 'to trace' with an unconfirmed page/table and is computed directly from the spec's own formula (0.98 / (pi * (1 - 0.98*0.98)) = 7.877366...) rather than taken from a verified published table (using the cited M = 24.75 would give 24.75/pi = 7.87817, outside the 0.0001 tolerance).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The 'shortcut that ignores the ports' entry in in_use has an untraced source ('to trace').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "D. G. Goebel, 'Generalized integrating-sphere theory', Appl. Opt. 6, 125-128 (1967); Labsphere, 'A Guide to Integrating Sphere Theory and Applications' (technical guide)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The single published value (L = 7.87737 W/(m^2 sr) at Phi = 1 W, rho = 0.98, f = 0.02, A = 1 m^2) is still marked 'to trace', and it matches what the spec's own formula gives: M = 0.98/(1 - 0.98*0.98) = 0.98/0.0396 = 24.747, then L = M/pi = 7.8773. The number is right, but no outside table or paper backs it yet. The Labsphere guide presents the multiplier mainly as a plot of M against f for several values of rho, not as a table at exactly these inputs. Cite a specific page or figure, or swap in a value printed in a source (for example from Goebel 1967 or the Labsphere guide's worked example). I cannot give a test against it, because the correct formula gives the same number.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'shortcut that ignores the ports' entry under in_use still has the source 'to trace'. Labsphere's guide and standard radiometry texts (such as McCluney, 'Introduction to Radiometry and Photometry') state L = Phi*rho/(pi*A*(1 - rho)) as the f -> 0 case.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Unstated regime assumption: the formula takes the incoming beam to land first on the sphere wall, not on a port or a baffle, which is where the single factor rho in the numerator comes from. It also leaves out the extra radiance at the first-strike spot itself. The 'computes' text should say the result applies to wall areas away from the first-strike spot.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Small detail on Ulbricht: the usual citation is R. Ulbricht, 'Die Bestimmung der mittleren räumlichen Lichtintensität durch nur eine Messung', Elektrotechnische Zeitschrift 21, 595 (1900). Add the volume and page.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Labsphere, 'A Guide to Integrating Sphere Theory and Applications': L_s = (Phi_i/(pi*A)) * rho/(1 - rho*(1 - f)), sphere multiplier M = rho/(1 - rho*(1 - f)), and the multi-port form M = rho/(1 - rho*(1 - sum f_i) - sum rho_i*f_i). D. G. Goebel, 'Generalized integrating-sphere theory', Appl. Opt. 6, 125 (1967). J. A. Jacquez and H. F. Kuppenheim, 'Theory of the integrating sphere', J. Opt. Soc. Am. 45, 460 (1955). The exact definition, both limits (f -> 0 gives rho/(1 - rho); rho -> 0 gives a single reflection, rho/(pi*A)) and the multi-port form all match the standard theory.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

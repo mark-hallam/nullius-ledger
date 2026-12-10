@@ -1,0 +1,284 @@
+{
+ "id": "lame-thick-walled-sphere",
+ "title": "Hoop stress in a pressurised thick-walled sphere (Lamé)",
+ "computes": "the circumferential (hoop) stress at any radius through the wall of a thick linear-elastic spherical shell loaded by uniform internal and external pressure, from the closed-form Lamé solution; the radial stress follows from the same two constants",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How hard the wall of a thick pressure ball is pulled apart around its circumference, at any depth through the wall. It is highest at the inner surface. When the wall is thin, it falls back to the textbook pressure times radius over twice the thickness.",
+ "target": {
+  "name": "sigma_t",
+  "unit": "kg/(m*s**2)",
+  "meaning": "hoop (circumferential) stress at radius r = a + xi*(b - a); tension positive"
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "inner radius",
+   "range": [
+    0.02,
+    0.15
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "outer radius",
+   "range": [
+    0.16,
+    1.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "xi",
+   "unit": "1",
+   "meaning": "fractional position through the wall: 0 at the inner surface, 1 at the outer surface",
+   "range": [
+    0,
+    1
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "p_i",
+   "unit": "kg/(m*s**2)",
+   "meaning": "internal (gauge) pressure",
+   "range": [
+    1000000.0,
+    100000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "p_o",
+   "unit": "kg/(m*s**2)",
+   "meaning": "external pressure",
+   "range": [
+    0,
+    5000000.0
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(p_i*a**3 - p_o*b**3)/(b**3 - a**3) + (p_i - p_o)*a**3*b**3/(2*(b**3 - a**3)*(a + xi*(b - a))**3)"
+ },
+ "limits": [
+  {
+   "name": "thin shell (t/r -> 0): membrane stress p*r/(2*t)",
+   "at": {
+    "a": 1,
+    "b": 1.0001,
+    "xi": 0.5,
+    "p_i": 1000000.0,
+    "p_o": 0
+   },
+   "form": "p_i*(a + b)/(4*(b - a))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "very thick shell (b/a -> oo): spherical cavity in an infinite solid, hoop stress p_i/2 at the cavity wall",
+   "at": {
+    "a": 1,
+    "b": 10000.0,
+    "xi": 0,
+    "p_i": 1000000.0,
+    "p_o": 0
+   },
+   "form": "p_i/2",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a": 0.1,
+    "b": 0.2,
+    "xi": 0,
+    "p_i": 1000000.0,
+    "p_o": 0
+   },
+   "value": 714285.7142857143,
+   "tolerance": 1e-09,
+   "source": "Inner-surface hoop stress of a thick sphere, sigma_t(a) = p_i*(b^3 + 2a^3)/(2(b^3 - a^3)), as printed in S. P. Timoshenko and J. N. Goodier, Theory of Elasticity, 3rd ed., McGraw-Hill (1970), section on a spherical container under internal and external pressure (section number to trace); evaluated at b = 2a: 10/14 of p_i. The same expression is the solved form of ASME BPVC Section VIII Div. 1, Appendix 1-3 for spheres."
+  },
+  {
+   "at": {
+    "a": 0.1,
+    "b": 0.2,
+    "xi": 1,
+    "p_i": 1000000.0,
+    "p_o": 0
+   },
+   "value": 214285.7142857143,
+   "tolerance": 1e-09,
+   "source": "Outer-surface hoop stress of a thick sphere, sigma_t(b) = 3*p_i*a^3/(2(b^3 - a^3)), Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970), same section (to trace); evaluated at b = 2a: 3/14 of p_i"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Lamé radial stress (companion result)",
+   "expression": "(p_i*a**3 - p_o*b**3)/(b**3 - a**3) - (p_i - p_o)*a**3*b**3/((b**3 - a**3)*r**3)",
+   "source": "Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970); gives sigma_r(a) = -p_i and sigma_r(b) = -p_o"
+  },
+  {
+   "name": "thin-walled sphere membrane stress",
+   "expression": "p_i*r/(2*t)",
+   "source": "standard thin-shell result; e.g. W. C. Young and R. G. Budynas, Roark's Formulas for Stress and Strain, 7th ed. (2002), thin shells of revolution (table number to trace)"
+  },
+  {
+   "name": "ASME Section VIII Div. 1 UG-27(d), spherical shell under internal pressure (inside radius R)",
+   "expression": "p_i*(R + 0.2*t)/(2*t)",
+   "source": "ASME Boiler and Pressure Vessel Code, Section VIII, Division 1, UG-27(d), rearranged from t = P*R/(2*S*E - 0.2*P) with E = 1 (edition to trace)"
+  },
+  {
+   "name": "ASME Section VIII Div. 1 Appendix 1-3, thick sphere (exact Lamé inner-surface hoop stress)",
+   "expression": "p_i*(Y + 2)/(2*(Y - 1))  # Y = (b/a)**3",
+   "source": "ASME BPVC Section VIII, Division 1, Mandatory Appendix 1-3: t = R*(Y**(1/3) - 1), Y = 2*(S*E + P)/(2*S*E - P), solved for S with E = 1 (edition to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Lamé's closed-form solution for the hollow sphere: radial displacement u = C1*r + C2/r**2, stresses A - B/r**3 (radial) and A + B/(2*r**3) (hoop), constants fixed by the two surface pressures",
+   "source": "G. Lamé, Leçons sur la théorie mathématique de l'élasticité des corps solides, Paris (1852)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "the sphere and cylinder treated side by side as symmetrical stress distributions",
+   "source": "A. E. H. Love, A Treatise on the Mathematical Theory of Elasticity, 4th ed. (1927); Timoshenko and Goodier, Theory of Elasticity (1970)"
+  },
+  {
+   "stage": "design code",
+   "what": "the thin-shell membrane stress with an empirical 0.2t correction for ordinary vessels, and the exact Lamé inner-surface stress for thick ones",
+   "source": "ASME BPVC Section VIII Div. 1, UG-27(d) and Appendix 1-3"
+  }
+ ],
+ "links": [
+  {
+   "to": "lame-thick-walled-cylinder",
+   "type": "same structure",
+   "note": "the cylinder has A ± B/r**2 where the sphere has A - B/r**3 and A + B/(2*r**3); the cylinder's thin limit is p*r/t, which is twice the sphere's p*r/(2*t)"
+  },
+  {
+   "to": "rotating-disk-stress",
+   "type": "same structure",
+   "note": "axisymmetric linear-elastic Lamé-type problem: equilibrium plus compatibility, with the constants fixed by boundary tractions"
+  },
+  {
+   "to": "inglis-elliptical-hole-stress-concentration",
+   "type": "same structure",
+   "note": "the cavity limit p_i/2 at the wall of a spherical hole in an infinite solid is the 3-D counterpart of the hole-in-plate stress concentrations"
+  }
+ ],
+ "sources": [
+  "G. Lamé, Leçons sur la théorie mathématique de l'élasticité des corps solides, Bachelier, Paris (1852)",
+  "S. P. Timoshenko and J. N. Goodier, Theory of Elasticity, 3rd ed., McGraw-Hill (1970)",
+  "A. E. H. Love, A Treatise on the Mathematical Theory of Elasticity, 4th ed., Cambridge University Press (1927)",
+  "ASME Boiler and Pressure Vessel Code, Section VIII, Division 1, UG-27 and Mandatory Appendix 1-3 (edition to trace)",
+  "W. C. Young and R. G. Budynas, Roark's Formulas for Stress and Strain, 7th ed., McGraw-Hill (2002)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "lame-thick-walled-sphere",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: thin shell (t/r -> 0): membrane stress p*r/(2*t)",
+     "passed": true,
+     "note": "form vs exact 1.00e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: very thick shell (b/a -> oo): spherical cavity in an infinite solid, hoop stress p_i/2 at the cavity wall",
+     "passed": true,
+     "note": "form vs exact 3.00e-12 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Inner-surface hoop stress of a thick sphere, sigma_t(a) = p_i*(b^3 + 2a^3)/(2(b^3 - a^3)), as printed in S. P. Timoshenko and J. N. Goodier, Theory of Elasticity, 3rd ed., McGraw-Hill (1970), section on a spherical container under internal and external pressure (section number to trace); evaluated at b = 2a: 10/14 of p_i. The same expression is the solved form of ASME BPVC Section VIII Div. 1, Appendix 1-3 for spheres.)",
+     "passed": true,
+     "note": "exact 714285.7143 vs published 714285.7142857143 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Outer-surface hoop stress of a thick sphere, sigma_t(b) = 3*p_i*a^3/(2(b^3 - a^3)), Timoshenko and Goodier, Theory of Elasticity, 3rd ed. (1970), same section (to trace); evaluated at b = 2a: 3/14 of p_i)",
+     "passed": true,
+     "note": "exact 214285.7143 vs published 214285.7142857143 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Several citations in known_values, in_use, and sources contain unresolved placeholder text ('section number to trace', 'table number to trace', 'edition to trace') instead of completed references (e.g., Timoshenko & Goodier 3rd ed., Section 136; Roark's 7th ed., Table 13.1).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. P. Timoshenko and J. N. Goodier, Theory of Elasticity, 3rd ed., McGraw-Hill (1970), Section 136; G. Lamé, Leçons sur la théorie mathématique de l'élasticité des corps solides, Bachelier, Paris (1852)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "Several citations are still marked 'to trace': the Timoshenko & Goodier section number (the spherical-container section in chapter 14 of the 3rd ed.), the Roark table number, and the ASME edition. The formulas cited from them are right. I checked them: Appendix 1-3 with Y = 2(SE+P)/(2SE−P) gives S = P(Y+2)/(2(Y−1)), which equals the Lamé inner-surface hoop stress. UG-27(d), t = PR/(2SE−0.2P), gives S = P(R+0.2t)/(2t). Only the precise locators are missing.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The two published values (10/14 and 3/14 of p_i at b = 2a) come from evaluating the textbook closed forms σ_t(a) = p_i(b³+2a³)/(2(b³−a³)) and σ_t(b) = 3p_i a³/(2(b³−a³)). They are not numbers read from a printed table. Those closed forms are independent outside statements of the result, and the algebra checks. A tabulated numeric example, for instance from Roark or a pressure-vessel text, would make the check stronger.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both limit test points use a = 1 m, which is outside the declared input range for a (0.02 to 0.15 m), and the cavity limit uses b = 10⁴ m. The formula depends only on b/a, so this has no physical effect. It is a labelling and range inconsistency only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The thin-shell limit uses the mean radius (a+b)/2 with thickness t = b − a. That matches p r/(2t) to O(t/r), about 1e-4 at the test point, which is within the 1e-3 tolerance. The 'name' could state that r is the mean radius.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Lamé hollow sphere (Timoshenko & Goodier, Theory of Elasticity, 3rd ed., 1970, chapter 14 'spherical container under internal and external pressure'): σ_r = A − B/r³ and σ_t = A + B/(2r³), with A = (p_i a³ − p_o b³)/(b³ − a³) and B = (p_i − p_o)a³b³/(b³ − a³). These give σ_r(a) = −p_i, σ_r(b) = −p_o and σ_t(a) = p_i(b³+2a³)/(2(b³−a³)) when p_o = 0. The thin limit is pr/(2t). For a cavity in an infinite solid the wall hoop stress is p_i/2. The spec's expression is identical to this.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

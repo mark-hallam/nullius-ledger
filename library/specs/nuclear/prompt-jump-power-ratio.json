@@ -1,0 +1,245 @@
+{
+ "id": "prompt-jump-power-ratio",
+ "title": "Reactor power after a reactivity step",
+ "computes": "the exact one-delayed-group point-kinetics power ratio P(t)/P0 at time t after a step of reactivity rho is inserted into a critical reactor in equilibrium; this is the sum of the prompt (fast-decaying) mode and the stable-period mode",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "How a reactor's power changes after the control rods move suddenly: a quick prompt jump or drop, then a steady exponential rise or fall.",
+ "target": {
+  "name": "P_ratio",
+  "unit": "1",
+  "meaning": "power after the step divided by the steady power before it, P(t)/P0"
+ },
+ "inputs": [
+  {
+   "name": "rho",
+   "unit": "1",
+   "meaning": "step reactivity (absolute, dk/k), below prompt critical",
+   "range": [
+    -0.005,
+    0.005
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "beta",
+   "unit": "1",
+   "meaning": "effective delayed-neutron fraction",
+   "range": [
+    0.006,
+    0.0075
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "Lambda",
+   "unit": "s",
+   "meaning": "prompt-neutron generation time",
+   "range": [
+    1e-05,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "lam",
+   "unit": "1/s",
+   "meaning": "one-group effective precursor decay constant",
+   "range": [
+    0.05,
+    0.1
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the step",
+   "range": [
+    0.01,
+    100
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "((rho + ((lam*Lambda + beta - rho) + sqrt((lam*Lambda + beta - rho)**2 + 4*Lambda*lam*rho))/2)/sqrt((lam*Lambda + beta - rho)**2 + 4*Lambda*lam*rho))*exp((-(lam*Lambda + beta - rho) + sqrt((lam*Lambda + beta - rho)**2 + 4*Lambda*lam*rho))/(2*Lambda)*t) + (((-(lam*Lambda + beta - rho) + sqrt((lam*Lambda + beta - rho)**2 + 4*Lambda*lam*rho))/2 - rho)/sqrt((lam*Lambda + beta - rho)**2 + 4*Lambda*lam*rho))*exp((-(lam*Lambda + beta - rho) - sqrt((lam*Lambda + beta - rho)**2 + 4*Lambda*lam*rho))/(2*Lambda)*t)"
+ },
+ "limits": [
+  {
+   "name": "prompt jump (vanishing generation time, t >> Lambda/(beta-rho))",
+   "at": {
+    "rho": 0.003,
+    "beta": 0.0065,
+    "Lambda": 1e-09,
+    "lam": 0.08,
+    "t": 1
+   },
+   "form": "beta/(beta - rho)*exp(lam*rho*t/(beta - rho))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "very early time (before the prompt jump completes)",
+   "at": {
+    "rho": 0.003,
+    "beta": 0.0065,
+    "Lambda": 0.0001,
+    "lam": 0.08,
+    "t": 1e-05
+   },
+   "form": "1 + rho*t/Lambda",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "rho": 0,
+    "beta": 0.0065,
+    "Lambda": 0.0001,
+    "lam": 0.08,
+    "t": 10
+   },
+   "value": 1.0,
+   "tolerance": 1e-12,
+   "source": "zero reactivity leaves the critical equilibrium unchanged, the steady-state solution of the point-kinetics equations (Keepin, Physics of Nuclear Kinetics, 1965). A tabulated non-trivial value for P(t)/P0 is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "prompt-jump approximation, one delayed group",
+   "expression": "beta/(beta - rho)*exp(lam*rho*t/(beta - rho))",
+   "source": "A. F. Henry, Nuclear-Reactor Analysis (MIT Press, 1975), point-kinetics chapter; exact section to trace"
+  },
+  {
+   "name": "prompt-jump ratio",
+   "expression": "beta/(beta - rho)",
+   "source": "standard reactor-kinetics texts, e.g. Henry (1975); Lamarsh and Baratta, Introduction to Nuclear Engineering; exact page to trace"
+  },
+  {
+   "name": "stable period, one group (small rho)",
+   "expression": "(beta - rho)/(lam*rho)",
+   "source": "Lamarsh and Baratta, Introduction to Nuclear Engineering; exact page to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "point-kinetics equations",
+   "what": "dn/dt = (rho - beta)/Lambda*n + lam*C, dC/dt = beta/Lambda*n - lam*C, with initial equilibrium C0 = beta*n0/(Lambda*lam)",
+   "source": "G. R. Keepin, Physics of Nuclear Kinetics (Addison-Wesley, 1965); A. F. Henry, Nucl. Sci. Eng. 3, 52 (1958)"
+  },
+  {
+   "stage": "exact solution",
+   "what": "the roots omega of Lambda*omega**2 + (lam*Lambda + beta - rho)*omega - lam*rho = 0 (the one-group inhour equation), with amplitudes fixed by n(0) = n0 and dn/dt(0) = rho*n0/Lambda",
+   "source": "standard linear ODE solution; textbook presentation to trace"
+  },
+  {
+   "stage": "prompt-jump approximation",
+   "what": "Lambda*dn/dt set to 0, which gives the jump beta/(beta - rho) followed by the stable period",
+   "source": "to trace (commonly credited to Henry; see Henry 1975)"
+  }
+ ],
+ "links": [
+  {
+   "to": "inhour-equation-reactor-period",
+   "type": "built on",
+   "note": "the exponents are the two roots of the one-delayed-group inhour equation; the slow root sets the stable period"
+  },
+  {
+   "to": "bateman-decay-chain",
+   "type": "same structure",
+   "note": "linear first-order system solved as a sum of exponentials"
+  }
+ ],
+ "sources": [
+  "G. R. Keepin, Physics of Nuclear Kinetics, Addison-Wesley (1965)",
+  "A. F. Henry, Nuclear-Reactor Analysis, MIT Press (1975)",
+  "A. F. Henry, Nucl. Sci. Eng. 3, 52 (1958)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "prompt-jump-power-ratio",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: prompt jump (vanishing generation time, t >> Lambda/(beta-rho))",
+     "passed": true,
+     "note": "form vs exact 4.21e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: very early time (before the prompt jump completes)",
+     "passed": true,
+     "note": "form vs exact 5.25e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (zero reactivity leaves the critical equilibrium unchanged, the steady-state solution of the point-kinetics equations (Keepin, Physics of Nuclear Kinetics, 1965). A tabulated non-trivial value for P(t)/P0 is still to trace.)",
+     "passed": true,
+     "note": "exact 1.0 vs published 1.0 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "G. R. Keepin, Physics of Nuclear Kinetics (Addison-Wesley, 1965); A. F. Henry, Nuclear-Reactor Analysis (MIT Press, 1975)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (rho = 0 gives P/P0 = 1) is the trivial steady state. It does not test the amplitudes or the exponents. A non-trivial published value is still missing, for example a worked one-delayed-group step-reactivity example from Lamarsh & Baratta or Hetrick, Dynamics of Nuclear Reactors (1971). Independent algebra check: the characteristic equation of dn/dt = (rho-beta)/Lambda*n + lam*C, dC/dt = beta/Lambda*n - lam*C is Lambda*w^2 + (lam*Lambda + beta - rho)*w - lam*rho = 0. With n(0) = 1 and n'(0) = rho/Lambda (because C'(0) = 0), the amplitudes are A+ = (rho - Lambda*w-)/D = (rho + (B+D)/2)/D and A- = (Lambda*w+ - rho)/D = ((-B+D)/2 - rho)/D, where B = lam*Lambda + beta - rho and D = sqrt(B^2 + 4*Lambda*lam*rho). These match the spec exactly. The discriminant equals (lam*Lambda - beta + rho)^2 + 4*lam*Lambda*beta > 0, so it is real over the whole input range, including negative rho.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The very-early-time limit 1 + rho*t/Lambda is only the first-order Taylor term. At the chosen point the second-order term, (rho-beta)*rho*t^2/(2*Lambda^2), is about -5e-8. That is below the tolerance, so the test passes, but it only checks n'(0). A test point with larger rho*t/Lambda, compared against the second-order form 1 + rho*t/Lambda + rho*(rho-beta)*t^2/(2*Lambda^2), would also exercise the prompt-mode exponent.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage and in-use entries still say 'to trace' for page and section numbers. Henry (1958) is real: A. F. Henry, 'The Application of Reactor Kinetics to the Analysis of Experiments', Nucl. Sci. Eng. 3, 52 (1958). Both the prompt-jump ratio beta/(beta-rho) and the one-group stable period (beta-rho)/(lam*rho) are standard and correct for small Lambda, but their exact page citations should be filled in.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "One-delayed-group point kinetics with a step reactivity from critical equilibrium. The exact two-exponential solution uses roots of the one-group inhour equation Lambda*w^2 + (lam*Lambda + beta - rho)*w - lam*rho = 0, with amplitudes set by n(0) = n0 and n'(0) = rho*n0/Lambda. The prompt-jump limit is beta/(beta-rho)*exp(lam*rho*t/(beta-rho)). See Keepin, Physics of Nuclear Kinetics (1965); Henry, Nuclear-Reactor Analysis (1975), ch. 7; Hetrick, Dynamics of Nuclear Reactors (1971); Lamarsh & Baratta, Introduction to Nuclear Engineering, ch. 7.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

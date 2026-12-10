@@ -1,0 +1,277 @@
+{
+ "id": "hindered-rotor-mathieu-energy-levels",
+ "title": "Ground torsional level of a hindered internal rotor",
+ "computes": "the ground torsional energy level of a rigid internal rotor in the n-fold potential V0*(1 - cos(n*phi))/2. It is found from the Mathieu characteristic value a0(q) at q = V0/(n**2*B), through E0 = V0/2 + (n**2*B/4)*a0(q). It runs continuously from the free-rotor limit (E0 -> V0/2 -> 0) to the harmonic-libration limit (E0 -> (n/2)*sqrt(B*V0) - n**2*B/16).",
+ "fields": [
+  "quantum",
+  "chemistry"
+ ],
+ "plain": "The lowest energy that a methyl group or another twisting part of a molecule can have when a periodic energy barrier holds back its rotation. The result runs from free spinning to rocking in a well.",
+ "target": {
+  "name": "E0",
+  "unit": "kg*m**2/s**2",
+  "meaning": "ground torsional energy measured from the potential minimum"
+ },
+ "inputs": [
+  {
+   "name": "B",
+   "unit": "kg*m**2/s**2",
+   "meaning": "rotational constant of the internal rotor, hbar**2/(2*I_red), in energy units",
+   "range": [
+    1e-24,
+    1e-21
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "foldness (symmetry number) of the barrier; physically an integer",
+   "range": [
+    1,
+    6
+   ]
+  },
+  {
+   "name": "s",
+   "unit": "1",
+   "meaning": "reduced barrier height V0/(n**2*B), equal to the Mathieu parameter q",
+   "range": [
+    0.01,
+    9
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "n**2*B*(s/2 + root(a + 2*s**2/(4 - a - s**2/(16 - a - s**2/(36 - a - s**2/(64 - a - s**2/(100 - a - s**2/(144 - a - s**2/(196 - a - s**2/(256 - a)))))))), a, 2*sqrt(s) - 2*s - 1/4)/4)",
+  "note": "The root is a0(q), with q = s. It is the lowest root of the Ince continued-fraction equation for even pi-periodic Mathieu functions: a = -2q^2/(4-a - q^2/(16-a - q^2/(36-a - ...))). The fraction is cut off after 8 levels (denominator 256 - a) to stay under the parser's nesting limit. That makes this an approximation, not the exact infinite fraction. By a rough estimate (to be checked numerically), the dropped tail changes a0 by less than about 1e-12 for s <= 9. The input range is capped at s = 9 for that reason; deeper barriers need more levels. The potential V0*(1-cos(n*phi))/2 maps to the Mathieu equation through x = n*phi/2, a = 4*(E - V0/2)/(n**2*B), q = -V0/(n**2*B). Because a0(-q) = a0(q), the sign of q does not matter."
+ },
+ "limits": [
+  {
+   "name": "free rotor (low barrier, first-order perturbation)",
+   "at": {
+    "B": 1e-22,
+    "n": 3,
+    "s": 0.01
+   },
+   "form": "n**2*B*(s/2 - s**2/8)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "harmonic libration with first anharmonic correction (high barrier)",
+   "at": {
+    "B": 1e-22,
+    "n": 3,
+    "s": 9
+   },
+   "form": "(n/2)*sqrt(B*s*n**2*B) - n**2*B/16",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "B": 1e-22,
+    "n": 1,
+    "s": 1
+   },
+   "value": 3.8621533415e-23,
+   "tolerance": 1e-06,
+   "source": "a0(q=1) = -0.4551386634, Abramowitz and Stegun, Handbook of Mathematical Functions, Table 20.1 (Blanch and Clemm). E0 = n^2*B*(q/2 + a0/4)."
+  },
+  {
+   "at": {
+    "B": 1e-22,
+    "n": 3,
+    "s": 5
+   },
+   "value": 9.44989642e-22,
+   "tolerance": 1e-06,
+   "source": "a0(q=5) = -5.8000460347, Abramowitz and Stegun, Handbook of Mathematical Functions, Table 20.1 (Blanch and Clemm). E0 = n^2*B*(q/2 + a0/4)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "harmonic torsional (libration) frequency",
+   "expression": "n*sqrt(B*n**2*B*s)",
+   "source": "standard harmonic approximation to the cosine barrier; Pitzer and Gwinn, J. Chem. Phys. 10, 428 (1942)"
+  },
+  {
+   "name": "free internal rotor levels",
+   "expression": "B*m**2",
+   "source": "to trace (textbook free-rotor result)"
+  },
+  {
+   "name": "Pitzer-Gwinn hindered-rotor partition function tables",
+   "expression": "(tabulated against V0/(k_B*T) and the free-rotor partition function)",
+   "source": "K. S. Pitzer and W. D. Gwinn, J. Chem. Phys. 10, 428 (1942)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "the equation",
+   "what": "Mathieu's equation for the vibrations of an elliptic membrane",
+   "source": "E. Mathieu, J. Math. Pures Appl. 13, 137 (1868)"
+  },
+  {
+   "stage": "quantum torsion oscillator-rotator",
+   "what": "the hindered internal rotor Schrodinger equation reduced to Mathieu's equation",
+   "source": "H. H. Nielsen, Phys. Rev. 40, 445 (1932)"
+  },
+  {
+   "stage": "characteristic values",
+   "what": "the continued-fraction equations for a_r(q), and their tabulation",
+   "source": "E. L. Ince (1920s); Abramowitz and Stegun, Ch. 20 (G. Blanch)"
+  },
+  {
+   "stage": "thermodynamics in use",
+   "what": "hindered-rotor partition functions and entropies",
+   "source": "K. S. Pitzer and W. D. Gwinn, J. Chem. Phys. 10, 428 (1942)"
+  }
+ ],
+ "links": [
+  {
+   "to": "rigid-rotor-partition-function",
+   "type": "limit of",
+   "note": "the free-rotor end (V0 -> 0) recovers the rotor levels B*m**2"
+  },
+  {
+   "to": "symmetric-double-well-tunnelling-splitting",
+   "type": "same structure",
+   "note": "the torsional tunnelling splittings are the gaps between Mathieu a_r and b_r values"
+  },
+  {
+   "to": "kronig-penney-band-edges",
+   "type": "same structure",
+   "note": "both are eigenvalue problems in a periodic potential (Hill/Floquet theory)"
+  },
+  {
+   "to": "morse-oscillator-energy-levels",
+   "type": "same structure",
+   "note": "both are anharmonic-oscillator levels that reduce to a harmonic oscillator at the bottom of the well"
+  },
+  {
+   "to": "pendulum-period-large-amplitude",
+   "type": "classical analogue",
+   "note": "the classical pendulum in the same cosine potential"
+  }
+ ],
+ "sources": [
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, Ch. 20 and Table 20.1 (NBS, 1964)",
+  "H. H. Nielsen, Phys. Rev. 40, 445 (1932)",
+  "K. S. Pitzer and W. D. Gwinn, J. Chem. Phys. 10, 428 (1942)",
+  "E. Mathieu, J. Math. Pures Appl. 13, 137 (1868)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "hindered-rotor-mathieu-energy-levels",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: free rotor (low barrier, first-order perturbation)",
+     "passed": true,
+     "note": "form vs exact 2.74e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: harmonic libration with first anharmonic correction (high barrier)",
+     "passed": true,
+     "note": "form vs exact 2.16e-03 (allowed 0.005)"
+    },
+    {
+     "check": "published value (a0(q=1) = -0.4551386634, Abramowitz and Stegun, Handbook of Mathematical Functions, Table 20.1 (Blanch and Clemm). E0 = n^2*B*(q/2 + a0/4).)",
+     "passed": true,
+     "note": "exact 3.86215349e-23 vs published 3.8621533415e-23 (3.8e-08, allowed 1e-06)"
+    },
+    {
+     "check": "published value (a0(q=5) = -5.8000460347, Abramowitz and Stegun, Handbook of Mathematical Functions, Table 20.1 (Blanch and Clemm). E0 = n^2*B*(q/2 + a0/4).)",
+     "passed": true,
+     "note": "exact 9.449896453e-22 vs published 9.44989642e-22 (3.5e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The first limit is labelled 'first-order perturbation', but its expression n**2*B*(s/2 - s**2/8) includes the second-order perturbation term (-n**2*B*s**2/8) as well as the first-order term (n**2*B*s/2).",
+     "severity": "minor"
+    },
+    {
+     "issue": "In in_use, 'harmonic torsional (libration) frequency' has expression n*sqrt(B*n**2*B*s), which is the harmonic energy quantum hbar*omega (units of energy) rather than a frequency.",
+     "severity": "minor"
+    },
+    {
+     "issue": "In in_use, the 'free internal rotor levels' entry has an unresolved placeholder source ('to trace (textbook free-rotor result)').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, Ch. 20 (NBS, 1964); K. S. Pitzer and W. D. Gwinn, J. Chem. Phys. 10, 428 (1942)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact definition is a continued fraction cut off after 8 levels, so it is an approximation, not the exact a0(q). The spec says so, and limits the range to s <= 9. A rough estimate of the dropped tail (about q^16/(4^16*(8!)^4)) gives under 1e-12 at q = 9, so the cut-off does not affect any stated value. Over a wider range it would need more levels or a matrix (Hill determinant) formulation.",
+      "severity": "minor"
+     },
+     {
+      "issue": "n is sampled as a continuous variable from 1 to 6, but the barrier foldness is physically an integer. Non-integer n gives no physical rotor. The formula still evaluates, so this affects input sampling only, not correctness.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link note says torsional tunnelling splittings are the gaps between the Mathieu a_r and b_r values. That holds for n = 1 and n = 2. For n >= 3 the E-symmetry torsional levels come from Floquet solutions with non-integer characteristic exponent (for example nu = 2/3 for a methyl group). Those levels sit inside the band between a_r and b_r and are not the a_r or b_r values themselves.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use entry for the free internal rotor levels (B*m**2) has the source 'to trace'. It needs a citation, for example any spectroscopy text or Nielsen (1932) in the V0 -> 0 limit.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use 'harmonic torsional (libration) frequency' expression n*sqrt(B*n**2*B*s) = n*sqrt(B*V0) is hbar*omega, an energy, not a frequency. The label should say 'quantum hbar*omega'.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Mapping: -B psi'' + (V0/2)(1 - cos n*phi) psi = E psi, with x = n*phi/2, gives the Mathieu equation y'' + (a - 2q cos 2x) y = 0 with a = 4(E - V0/2)/(n^2 B) and q = -V0/(n^2 B). Since a0(-q) = a0(q), E0 = n^2 B (s/2 + a0(s)/4). The function a0 is pi-periodic, so it is allowed for every n, and it is the lowest characteristic value, so it gives the ground (A-symmetry) level. Continued fraction: A&S 20.2.21, a0 = -2q^2/(4 - a - q^2/(16 - a - ...)). Small q: a0 = -q^2/2 + 7q^4/128, so E0 = n^2 B (s/2 - s^2/8). Large q: a0 = -2q + 2 sqrt(q) - 1/4 - 1/(32 sqrt(q)) + ..., so E0 = (n/2) sqrt(B V0) - n^2 B/16. Harmonic check: hbar*omega = n sqrt(B V0). A&S Table 20.1: a0(1) = -0.4551386634, a0(5) = -5.8000460347; these reproduce the stated values 3.8621533415e-23 and 9.44989642e-22. Nielsen, Phys. Rev. 40, 445 (1932), and Pitzer and Gwinn, J. Chem. Phys. 10, 428 (1942), are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

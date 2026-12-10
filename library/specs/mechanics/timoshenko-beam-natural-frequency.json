@@ -1,0 +1,290 @@
+{
+ "id": "timoshenko-beam-natural-frequency",
+ "title": "Natural frequency of a thick beam (Timoshenko)",
+ "computes": "the fundamental bending natural frequency of a uniform simply supported (pinned-pinned) beam, with shear deformation and rotary inertia included. It is the lower (flexural) root of the exact Timoshenko frequency equation. For a pinned-pinned beam the mode shape sin(n*pi*x/L) satisfies the Timoshenko equations exactly, so the frequency equation reduces exactly to a quadratic in omega^2. This spec gives mode n = 1; mode n follows by replacing pi/L with n*pi/L",
+ "fields": [
+  "mechanics",
+  "acoustics"
+ ],
+ "plain": "How fast a beam vibrates when it is too thick or too short for the simple slender-beam formula, because shearing and the turning of each slice slow it down.",
+ "target": {
+  "name": "f",
+  "unit": "1/s",
+  "meaning": "fundamental bending natural frequency (cycles per second)"
+ },
+ "inputs": [
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "span between the pinned supports",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "radius of gyration of the cross-section, sqrt(I/A)",
+   "range": [
+    0.0001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "E_y",
+   "unit": "kg/(m*s**2)",
+   "meaning": "Young's modulus",
+   "range": [
+    10000000000.0,
+    400000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "G_s",
+   "unit": "kg/(m*s**2)",
+   "meaning": "shear modulus",
+   "range": [
+    4000000000.0,
+    160000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "kap",
+   "unit": "1",
+   "meaning": "Timoshenko shear coefficient of the cross-section",
+   "range": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "density",
+   "range": [
+    1000,
+    20000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(2*(E_y*r^2*(pi/L)^4/rho)/((1 + r^2*(pi/L)^2*(1 + E_y/(kap*G_s))) + sqrt((1 + r^2*(pi/L)^2*(1 + E_y/(kap*G_s)))^2 - 4*(rho*r^2/(kap*G_s))*(E_y*r^2*(pi/L)^4/rho))))/(2*pi)"
+ },
+ "limits": [
+  {
+   "name": "slender beam (Euler-Bernoulli)",
+   "at": {
+    "L": 10,
+    "r": 0.001,
+    "E_y": 200000000000.0,
+    "G_s": 80000000000.0,
+    "kap": 0.85,
+    "rho": 7850
+   },
+   "form": "pi/(2*L^2)*r*sqrt(E_y/rho)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "very short span (shear-wave limit, kap*G_s < E_y)",
+   "at": {
+    "L": 0.01,
+    "r": 0.1,
+    "E_y": 200000000000.0,
+    "G_s": 80000000000.0,
+    "kap": 0.85,
+    "rho": 7850
+   },
+   "form": "sqrt(kap*G_s/rho)/(2*L)",
+   "tolerance": 0.002
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "L": 1,
+    "r": 0.0001,
+    "E_y": 200000000000.0,
+    "G_s": 80000000000.0,
+    "kap": 0.85,
+    "rho": 8000
+   },
+   "value": 0.785398,
+   "tolerance": 1e-06,
+   "source": "Pinned-pinned uniform beam, first-mode eigenvalue lambda_1 = pi, so f = (lambda^2/(2*pi*L^2))*sqrt(E*I/(rho*A)) = pi/4 Hz at these inputs (Blevins, Formulas for Natural Frequency and Mode Shape, 1979, Table 8-1). The slenderness is 10^4, so the Timoshenko correction (about 2e-7) is inside the tolerance. Published Timoshenko-specific tabulated values (e.g. Han, Benaroya & Wei 1999): to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Euler-Bernoulli (slender beam)",
+   "expression": "pi/(2*L**2)*r*sqrt(E_y/rho)",
+   "source": "Rayleigh, The Theory of Sound (1877); Blevins, Formulas for Natural Frequency and Mode Shape (1979), Table 8-1"
+  },
+  {
+   "name": "Rayleigh beam (rotary inertia only)",
+   "expression": "pi/(2*L**2)*r*sqrt(E_y/rho)/sqrt(1 + (pi*r/L)**2)",
+   "source": "Rayleigh, The Theory of Sound, Vol. 1 (1877), rotary-inertia correction; section to trace"
+  },
+  {
+   "name": "first-order Timoshenko correction (omega^4 term dropped)",
+   "expression": "pi/(2*L**2)*r*sqrt(E_y/rho)/sqrt(1 + (pi*r/L)**2*(1 + E_y/(kap*G_s)))",
+   "source": "Timoshenko, Vibration Problems in Engineering (approximate shear and rotary-inertia correction); edition and section to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "rotary inertia",
+   "what": "Rayleigh adds the rotary inertia of the cross-sections to the Bernoulli-Euler beam",
+   "source": "Lord Rayleigh, The Theory of Sound (1877)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Timoshenko adds shear deformation, which gives the fourth-order-in-time beam equation E*I*w'''' + rho*A*w_tt - rho*I*(1 + E/(kap*G))*w''_tt + rho^2*I/(kap*G)*w_tttt = 0. For pinned ends, substituting w = sin(pi*x/L)*exp(i*omega*t) gives the quadratic whose lower root is used here",
+   "source": "S. P. Timoshenko, Phil. Mag. 41, 744 (1921); S. P. Timoshenko, Phil. Mag. 43, 125 (1922)"
+  },
+  {
+   "stage": "other boundary conditions",
+   "what": "transcendental frequency equations for clamped, free and mixed ends",
+   "source": "R. W. Traill-Nash and A. R. Collar, Q. J. Mech. Appl. Math. 6, 186 (1953)"
+  },
+  {
+   "stage": "shear coefficient",
+   "what": "kap derived from three-dimensional elasticity for common cross-sections",
+   "source": "G. R. Cowper, J. Appl. Mech. 33, 335 (1966)"
+  },
+  {
+   "stage": "review",
+   "what": "comparison of the Euler-Bernoulli, Rayleigh, shear and Timoshenko beam theories",
+   "source": "S. M. Han, H. Benaroya and T. Wei, J. Sound Vib. 225, 935 (1999)"
+  }
+ ],
+ "links": [
+  {
+   "to": "cantilever-beam-natural-frequency",
+   "type": "same structure",
+   "note": "Euler-Bernoulli beam frequencies with other end conditions; Timoshenko reduces to them as r/L -> 0"
+  },
+  {
+   "to": "free-free-bar-frequencies",
+   "type": "same structure",
+   "note": "slender-beam bending modes of a free bar"
+  },
+  {
+   "to": "stiff-string-inharmonicity",
+   "type": "same structure",
+   "note": "bending stiffness that disperses transverse waves"
+  },
+  {
+   "to": "rayleigh-lamb-plate-waves",
+   "type": "limit of",
+   "note": "the Timoshenko flexural branch approximates the lowest antisymmetric exact-elasticity mode, which is what kap is chosen to match"
+  }
+ ],
+ "sources": [
+  "S. P. Timoshenko, On the correction for shear of the differential equation for transverse vibrations of prismatic bars, Phil. Mag. 41, 744 (1921)",
+  "S. P. Timoshenko, On the transverse vibrations of bars of uniform cross-section, Phil. Mag. 43, 125 (1922)",
+  "R. W. Traill-Nash and A. R. Collar, Q. J. Mech. Appl. Math. 6, 186 (1953)",
+  "G. R. Cowper, The shear coefficient in Timoshenko's beam theory, J. Appl. Mech. 33, 335 (1966)",
+  "S. M. Han, H. Benaroya and T. Wei, Dynamics of transversely vibrating beams using four engineering theories, J. Sound Vib. 225, 935 (1999)",
+  "R. D. Blevins, Formulas for Natural Frequency and Mode Shape (Van Nostrand Reinhold, 1979)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "timoshenko-beam-natural-frequency",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: slender beam (Euler-Bernoulli)",
+     "passed": true,
+     "note": "form vs exact 1.94e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: very short span (shear-wave limit, kap*G_s < E_y)",
+     "passed": true,
+     "note": "form vs exact 2.61e-04 (allowed 0.002)"
+    },
+    {
+     "check": "published value (Pinned-pinned uniform beam, first-mode eigenvalue lambda_1 = pi, so f = (lambda^2/(2*pi*L^2))*sqrt(E*I/(rho*A)) = pi/4 Hz at these inputs (Blevins, Formulas for Natural Frequency and Mode Shape, 1979, Table 8-1). The slenderness is 10^4, so the Timoshenko correction (about 2e-7) is inside the tolerance. Published Timoshenko-specific tabulated values (e.g. Han, Benaroya & Wei 1999): to trace)",
+     "passed": true,
+     "note": "exact 0.7853980106 vs published 0.785398 (1.4e-08, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values only includes a slender-beam point (r/L = 1e-4) where the Timoshenko correction is smaller than the tolerance, leaving published thick-beam Timoshenko values marked 'to trace'; similarly, two in_use entries have 'to trace' source placeholders.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. P. Timoshenko, Phil. Mag. 41, 744 (1921); S. M. Han, H. Benaroya & T. Wei, J. Sound Vib. 225, 935 (1999)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value is at slenderness L/r = 10^4. There the Timoshenko result cannot be told apart from the Euler-Bernoulli result: the correction is about 2e-7, inside the 1e-6 tolerance. The value comes from an outside table (Blevins), so it is legitimate, but it checks only the slender-beam limit and none of the shear or rotary-inertia physics that is the point of this spec. A tabulated Timoshenko pinned-pinned value at moderate slenderness should be added once traced, for example from Han, Benaroya & Wei 1999 or Traill-Nash & Collar 1953. The spec itself marks this 'to trace'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input ranges allow r/L up to 1 (r = 0.1 m, L = 0.1 m), where any one-dimensional beam theory is physically meaningless. The ranges also allow E/(kap*G_s) well below 1 (for example E = 1e10, G = 1.6e11), which implies a Poisson ratio far outside normal materials. The formula still evaluates correctly, but the stated regime should be narrowed or flagged (for example r/L up to about 0.2, and G_s tied to E through a Poisson ratio).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link type 'limit of' to rayleigh-lamb-plate-waves is imprecise. The Timoshenko flexural branch approximates the lowest antisymmetric Rayleigh-Lamb mode (kap is tuned to match it); it is not an exact limit of that mode. 'approximation of' or 'same structure' would be accurate.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'computes' text says mode n follows by replacing pi/L with n*pi/L. That is right for the flexural (lower) root. The upper root of the same quadratic is the second-spectrum (shear) branch, which this spec does not compute; the text could say so to avoid confusion.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Timoshenko beam equation E*I*w'''' + rho*A*w_tt - rho*I*(1 + E/(kap*G))*w''_tt + (rho^2*I/(kap*G))*w_tttt = 0 (Timoshenko, Phil. Mag. 41, 744 (1921); Phil. Mag. 43, 125 (1922)). For pinned-pinned ends with k = n*pi/L, the mode sin(kx) satisfies it exactly. Dividing by rho*A gives (rho*r^2/(kap*G))*omega^4 - [1 + r^2*k^2*(1 + E/(kap*G))]*omega^2 + E*r^2*k^4/rho = 0. The lower root is omega^2 = 2c/(b + sqrt(b^2 - 4ac)), which is exactly the spec's expression. Checked: as r*k -> 0 it gives f = pi*r*sqrt(E/rho)/(2L^2) (Euler-Bernoulli, Blevins 1979 Table 8-1). As r*k -> infinity with kap*G < E, b^2 - 4ac -> r^4*k^4*(1 - E/(kap*G))^2, so omega -> k*sqrt(kap*G/rho), giving f = sqrt(kap*G/rho)/(2L) (shear-wave limit). Setting a = 0 gives the Rayleigh beam f_EB/sqrt(1 + (pi*r/L)^2). Dropping the omega^4 term gives f_EB/sqrt(1 + (pi*r/L)^2*(1 + E/(kap*G))). The known value pi/4 Hz at L = 1, r = 1e-4, E = 2e11, rho = 8000 is correct. All six sources are real, with correct volumes and pages: Traill-Nash & Collar QJMAM 6(2), 186-222 (1953); Cowper J. Appl. Mech. 33, 335-340 (1966); Han, Benaroya & Wei JSV 225(5), 935-988 (1999).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

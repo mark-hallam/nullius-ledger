@@ -1,0 +1,281 @@
+{
+ "id": "total-integrated-scatter",
+ "title": "Total integrated scatter from a rough surface",
+ "computes": "the fraction of incident light that a randomly rough surface with Gaussian height statistics and RMS (root-mean-square) roughness sigma scatters out of the specular beam, TIS = R0*(1 - exp(-(4*pi*sigma*cos(theta)/lambda)^2)), in the scalar (Kirchhoff) Davies-Bennett-Porteus model; the specular part is R0*exp(-(4*pi*sigma*cos(theta)/lambda)^2)",
+ "fields": [
+  "optics",
+  "materials"
+ ],
+ "plain": "How much light a slightly rough mirror throws off to the sides instead of reflecting cleanly, given how rough it is compared with the wavelength.",
+ "target": {
+  "name": "TIS",
+  "unit": "1",
+  "meaning": "total integrated scatter: diffusely scattered power as a fraction of incident power"
+ },
+ "inputs": [
+  {
+   "name": "sigma",
+   "unit": "m",
+   "meaning": "RMS surface height roughness",
+   "range": [
+    1e-10,
+    2e-07
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "lam",
+   "unit": "m",
+   "meaning": "wavelength of the light",
+   "range": [
+    2e-07,
+    2e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "theta",
+   "unit": "1",
+   "meaning": "angle of incidence from the surface normal, in radians",
+   "range": [
+    0,
+    1.2
+   ]
+  },
+  {
+   "name": "R0",
+   "unit": "1",
+   "meaning": "reflectance of a perfectly smooth surface of the same material",
+   "range": [
+    0.01,
+    1
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "R0*(1 - exp(-(4*pi*sigma*cos(theta)/lam)**2))"
+ },
+ "limits": [
+  {
+   "name": "smooth surface (sigma much less than lambda)",
+   "at": {
+    "sigma": 1e-10,
+    "lam": 1e-06,
+    "theta": 0,
+    "R0": 1
+   },
+   "form": "R0*(4*pi*sigma*cos(theta)/lam)**2",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "very rough surface (sigma much greater than lambda): all reflected light is scattered",
+   "at": {
+    "sigma": 1e-06,
+    "lam": 5e-07,
+    "theta": 0,
+    "R0": 0.9
+   },
+   "form": "R0",
+   "tolerance": 1e-08
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "sigma": 7.957747154594767e-08,
+    "lam": 1e-06,
+    "theta": 0,
+    "R0": 1
+   },
+   "value": 0.6321205588,
+   "tolerance": 1e-08,
+   "source": "phase argument 4*pi*sigma/lambda = 1, so TIS = 1 - e^-1; e^-1 = 0.3678794412 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 4.4)"
+  },
+  {
+   "at": {
+    "sigma": 1.5915494309189535e-07,
+    "lam": 1e-06,
+    "theta": 0,
+    "R0": 1
+   },
+   "value": 0.9816843611,
+   "tolerance": 1e-08,
+   "source": "phase argument 4*pi*sigma/lambda = 2, so TIS = 1 - e^-4; e^-4 = 0.0183156389 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 4.4)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "smooth-surface (small-roughness) approximation, normal incidence",
+   "expression": "R0*(4*pi*sigma/lam)**2",
+   "source": "H. E. Bennett and J. O. Porteus, J. Opt. Soc. Am. 51, 123 (1961); J. C. Stover, Optical Scattering: Measurement and Analysis (SPIE Press)"
+  },
+  {
+   "name": "RMS roughness inferred from a measured TIS, normal incidence",
+   "expression": "lam/(4*pi)*sqrt(-log(1 - TIS/R0))",
+   "source": "to trace: standard TIS roughness measurement practice, e.g. ASTM F1048 (exact clause to trace)"
+  },
+  {
+   "name": "smooth-surface approximation at oblique incidence",
+   "expression": "R0*(4*pi*sigma*cos(theta)/lam)**2",
+   "source": "J. C. Stover, Optical Scattering: Measurement and Analysis (SPIE Press); edition and page to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first derivation",
+   "what": "specular reflectance of a rough conductor reduced by exp(-(4*pi*sigma*cos(theta)/lambda)^2) for Gaussian height statistics, scalar Kirchhoff theory",
+   "source": "H. Davies, Proc. IEE 101, 209 (1954)"
+  },
+  {
+   "stage": "optics form and measurement",
+   "what": "relation between surface roughness and specular reflectance at normal incidence; the integrating-sphere TIS method",
+   "source": "H. E. Bennett and J. O. Porteus, J. Opt. Soc. Am. 51, 123 (1961)"
+  },
+  {
+   "stage": "general theory",
+   "what": "Kirchhoff scattering from rough surfaces, coherent (specular) reduction factor",
+   "source": "P. Beckmann and A. Spizzichino, The Scattering of Electromagnetic Waves from Rough Surfaces (Pergamon, 1963)"
+  },
+  {
+   "stage": "limits of validity",
+   "what": "assumes Gaussian heights, a correlation length much greater than the wavelength, and scalar (polarisation-free) scattering; at large angles or short correlation lengths vector perturbation theory takes over",
+   "source": "J. C. Stover, Optical Scattering: Measurement and Analysis (SPIE Press)"
+  }
+ ],
+ "links": [
+  {
+   "to": "debye-waller-factor",
+   "type": "same structure",
+   "note": "both are Gaussian phase-averaging factors exp(-<(q*u)^2>): the coherent intensity is reduced by exp(-q^2*sigma^2), with q = 4*pi*cos(theta)/lambda here"
+  },
+  {
+   "to": "strehl-ratio-defocus",
+   "type": "same structure",
+   "note": "Marechal's exp(-(2*pi*w_rms/lambda)^2) is the transmitted-wavefront analogue of the specular reduction factor"
+  },
+  {
+   "to": "fresnel-absorbing-reflectance",
+   "type": "uses",
+   "note": "R0 is the smooth-surface Fresnel reflectance of the material"
+  },
+  {
+   "to": "thin-film-reflectance",
+   "type": "uses",
+   "note": "for a coated optic, R0 is the reflectance of the smooth multilayer"
+  }
+ ],
+ "sources": [
+  "H. Davies, 'The reflection of electromagnetic waves from a rough surface', Proc. IEE 101, 209 (1954)",
+  "H. E. Bennett and J. O. Porteus, 'Relation between surface roughness and specular reflectance at normal incidence', J. Opt. Soc. Am. 51, 123 (1961)",
+  "P. Beckmann and A. Spizzichino, The Scattering of Electromagnetic Waves from Rough Surfaces (Pergamon, 1963)",
+  "J. C. Stover, Optical Scattering: Measurement and Analysis (SPIE Press); edition to trace",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), Table 4.4"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "total-integrated-scatter",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: smooth surface (sigma much less than lambda)",
+     "passed": true,
+     "note": "form vs exact 7.90e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: very rough surface (sigma much greater than lambda): all reflected light is scattered",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-08)"
+    },
+    {
+     "check": "published value (phase argument 4*pi*sigma/lambda = 1, so TIS = 1 - e^-1; e^-1 = 0.3678794412 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 4.4))",
+     "passed": true,
+     "note": "exact 0.6321205588 vs published 0.6321205588 (4.5e-11, allowed 1e-08)"
+    },
+    {
+     "check": "published value (phase argument 4*pi*sigma/lambda = 2, so TIS = 1 - e^-4; e^-4 = 0.0183156389 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 4.4))",
+     "passed": true,
+     "note": "exact 0.9816843611 vs published 0.9816843611 (1.1e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Convention note: in optical metrology standards (such as ASTM F1048 and J. C. Stover, Optical Scattering: Measurement and Analysis), TIS is conventionally defined as diffusely scattered power divided by total reflected power (R_d / R_0 = 1 - exp(-(4*pi*sigma*cos(theta)/lam)^2)), without the R0 prefactor. The spec is internally consistent because it explicitly defines TIS as a fraction of incident power (R_d), but it is worth noting this convention difference.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several source entries contain unresolved 'to trace' placeholders (ASTM F1048 clause, Stover edition and page).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. E. Bennett and J. O. Porteus, 'Relation between surface roughness and specular reflectance at normal incidence', J. Opt. Soc. Am. 51, 123-129 (1961); J. C. Stover, Optical Scattering: Measurement and Analysis, 3rd ed. (SPIE Press, 2012)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "TIS has two conventions. Bennett-Porteus, Stover and ASTM F1048 usually normalise the diffuse power by the total reflected power, giving TIS = 1 - exp(-(4*pi*sigma*cos(theta)/lam)^2) ≈ (4*pi*sigma/lam)^2. The spec instead normalises by incident power, so it carries the extra factor R0. That is consistent with its own target meaning. However, the in_use inversion lam/(4*pi)*sqrt(-log(1 - TIS/R0)) and the 'smooth-surface approximation' citation to Bennett-Porteus mix the two conventions without saying so. The spec should state that its TIS equals R0 times the more common reflected-power-normalised TIS.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both known values are pure math identities: the spec's own formula evaluated where the phase is 1 and 2, checked against an exponential table. They test only the arithmetic, not the physics (the factor 4*pi, sigma rather than 2*sigma, or the cos(theta) placement). An independent published number would be better, such as a measured TIS against profilometer sigma from Bennett-Porteus (1961) or a worked example in Stover. No test is attached because any value I computed would also come from the same formula, and I believe the formula is correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Lineage: Davies (1954) treated normal incidence. The cos(theta) generalisation of the coherent reduction factor exp(-g), with g = (4*pi*sigma*cos(theta)/lambda)^2, is standard in Beckmann and Spizzichino (1963). Attributing the cos(theta) form to Davies overstates that paper. Also, Davies 1954 is Proc. IEE Part IV (Monographs) 101, 209-214, so the part number should be given.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The theta range runs to 1.2 rad (about 69 degrees). At grazing angles, scalar Kirchhoff theory loses accuracy: it ignores shadowing and polarisation, and Stover notes that Rayleigh-Rice vector perturbation theory is needed there. The spec should note that the oblique-incidence form is approximate near the top of this range.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use sources are still marked 'to trace': the ASTM F1048 clause and the Stover edition and page. Stover's 'Optical Scattering: Measurement and Analysis' is real (2nd ed. 1995; 3rd ed. SPIE Press 2012), and ASTM F1048 (TIS effective roughness, since withdrawn) is real. The exact citations still need filling in.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Specular reflectance of a Gaussian rough surface: Rs = R0*exp(-(4*pi*sigma*cos(theta)/lambda)^2). Sources: Davies, Proc. IEE 101 (IV), 209 (1954) for normal incidence; Beckmann & Spizzichino (1963) for oblique incidence. TIS = (R0 - Rs)/R0 ≈ (4*pi*sigma/lambda)^2: Bennett & Porteus, JOSA 51, 123 (1961); Stover, Optical Scattering, SPIE Press. The spec's expression is this result times R0 (normalised to incident power), and it is correct, as are both limits and both known values.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

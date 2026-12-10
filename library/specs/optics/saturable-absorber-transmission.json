@@ -1,0 +1,237 @@
+{
+ "id": "saturable-absorber-transmission",
+ "title": "Transmission of a thick saturable absorber",
+ "computes": "the steady-state (continuous-wave) power transmission of a homogeneously broadened saturable absorber of finite thickness, the exact solution of ln(T/T0) + (T - 1)*I/I_sat = 0",
+ "fields": [
+  "optics"
+ ],
+ "plain": "How much light gets through a dye or crystal that becomes more transparent as the light gets brighter, when the sample is thick enough that the light dims along the way.",
+ "target": {
+  "name": "T",
+  "unit": "1",
+  "meaning": "transmission I_out/I_in"
+ },
+ "inputs": [
+  {
+   "name": "I",
+   "unit": "kg/s**3",
+   "meaning": "incident intensity I_in",
+   "range": [
+    10000.0,
+    100000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "I_sat",
+   "unit": "kg/s**3",
+   "meaning": "saturation intensity of the absorber",
+   "range": [
+    1000000.0,
+    100000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T0",
+   "unit": "1",
+   "meaning": "small-signal transmission exp(-alpha0*L)",
+   "range": [
+    0.01,
+    0.9
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "lambertw((I/I_sat)*T0*exp(I/I_sat))/(I/I_sat)"
+ },
+ "limits": [
+  {
+   "name": "weak light (no saturation): Beer-Lambert",
+   "at": {
+    "I": 1,
+    "I_sat": 100000000.0,
+    "T0": 0.3
+   },
+   "form": "T0",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "strong light (deep saturation): fixed number of photons absorbed",
+   "at": {
+    "I": 10000000000.0,
+    "I_sat": 1000000.0,
+    "T0": 0.5
+   },
+   "form": "1 + log(T0)*I_sat/I",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "I": 1000000.0,
+    "I_sat": 1000000.0,
+    "T0": 0.36787944117144233
+   },
+   "value": 0.5671432904097838,
+   "tolerance": 1e-09,
+   "source": "At I = I_sat and T0 = 1/e the argument of W is 1, so T = W(1) = Omega, the omega constant 0.5671432904097838... (OEIS A030178; Corless et al., Adv. Comput. Math. 5, 329 (1996))"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "small-signal (Beer-Lambert) transmission",
+   "expression": "T0",
+   "source": "Beer-Lambert law"
+  },
+  {
+   "name": "thin-sample approximation: saturated coefficient alpha0/(1 + I/I_sat) applied uniformly through the whole thickness",
+   "expression": "T0**(1/(1 + I/I_sat))",
+   "source": "to trace"
+  },
+  {
+   "name": "implicit transcendental form, solved numerically",
+   "expression": "log(T/T0) + (T - 1)*I/I_sat",
+   "source": "M. Hercher, Appl. Opt. 6, 947 (1967) (to confirm the exact equation number)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "local saturation law",
+   "what": "for a homogeneously broadened two-level absorber the absorption coefficient falls as alpha0/(1 + I/I_sat)",
+   "source": "standard rate-equation result; A. E. Siegman, Lasers (University Science Books, 1986)"
+  },
+  {
+   "stage": "exact integration through the thickness",
+   "what": "dI/dz = -alpha0*I/(1 + I/I_sat) integrates to ln(I_out/I_in) + (I_out - I_in)/I_sat = -alpha0*L, which is the transcendental equation for T",
+   "source": "M. Hercher, Appl. Opt. 6, 947 (1967)"
+  },
+  {
+   "stage": "closed form",
+   "what": "the equation has the form T*x*exp(T*x) = x*T0*exp(x) with x = I/I_sat, so T = W(x*T0*exp(x))/x through the Lambert W function",
+   "source": "R. M. Corless et al., Adv. Comput. Math. 5, 329 (1996) (general Lambert W method; its use for this absorber to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "lambert-w-function",
+   "type": "uses",
+   "note": "the closed form is T = W(x*T0*exp(x))/x with x = I/I_sat"
+  },
+  {
+   "to": "saturated-amplifier-gain",
+   "type": "same structure",
+   "note": "the same integrated equation with the sign of alpha0 reversed gives the gain of a saturated amplifier"
+  },
+  {
+   "to": "frantz-nodvik-pulse-amplification",
+   "type": "same structure",
+   "note": "the pulsed (energy-fluence) version of saturation in a thick medium, in contrast with this steady-state (intensity) version"
+  },
+  {
+   "to": "two-photon-absorption-pulse-transmission",
+   "type": "same structure",
+   "note": "another intensity-dependent absorber where the transmission comes from integrating through the thickness"
+  },
+  {
+   "to": "beer-lambert-polychromatic-absorbance",
+   "type": "limit of",
+   "note": "at low intensity T reduces to the Beer-Lambert value T0 = exp(-alpha0*L)"
+  }
+ ],
+ "sources": [
+  "M. Hercher, \"An analysis of saturable absorbers\", Appl. Opt. 6, 947 (1967)",
+  "A. E. Siegman, Lasers (University Science Books, 1986)",
+  "R. M. Corless, G. H. Gonnet, D. E. G. Hare, D. J. Jeffrey, D. E. Knuth, \"On the Lambert W function\", Adv. Comput. Math. 5, 329 (1996)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "saturable-absorber-transmission",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: weak light (no saturation): Beer-Lambert",
+     "passed": true,
+     "note": "form vs exact 7.00e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: strong light (deep saturation): fixed number of photons absorbed",
+     "passed": true,
+     "note": "form vs exact 6.93e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (At I = I_sat and T0 = 1/e the argument of W is 1, so T = W(1) = Omega, the omega constant 0.5671432904097838... (OEIS A030178; Corless et al., Adv. Comput. Math. 5, 329 (1996)))",
+     "passed": true,
+     "note": "exact 0.5671432904 vs published 0.5671432904097838 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "M. Hercher, \"An analysis of saturable absorbers\", Appl. Opt. 6, 947-954 (1967); A. E. Siegman, Lasers (University Science Books, 1986)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Neither in_use entry has a confirmed source. The thin-sample approximation T0**(1/(1 + I/I_sat)) is marked 'to trace', and the Hercher equation number for the implicit form is marked 'to confirm'. The physics in both is right: the implicit equation ln(T/T0) + (T - 1)x = 0 with x = I/I_sat follows directly from integrating dI/dz = -alpha0*I/(1 + I/I_sat). Only the citations need finishing.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage entry for the closed form leaves 'its use for this absorber to trace'. The algebra is checked and correct. Starting from ln T + xT = ln T0 + x, exponentiate to get T*e^(xT) = T0*e^x. Multiply by x to get (xT)e^(xT) = x*T0*e^x, so T = W(x*T0*e^x)/x on the principal branch. The argument is always positive, so the principal branch is the right one. A source that applies Lambert W to saturable-absorber transmission would still help.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The spec should state when the formula applies. It assumes a plane wave (no averaging over a Gaussian beam's transverse profile), a homogeneously broadened absorber, no excited-state absorption, and continuous-wave or slowly varying light. Under inhomogeneous broadening the local law becomes alpha0/sqrt(1 + I/I_sat), which gives a different transmission. Under excited-state absorption, the case Hercher's own paper treats, T saturates below 1. The 'computes' field mentions homogeneous broadening, but these other limits are not stated.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both limit points lie outside the declared input ranges. The weak limit uses I = 1 and the strong limit uses I = 1e10, against a declared range for I of 1e4 to 1e8. Both are mathematically valid tests of different laws. At the strong-light point the next correction, about ln(T0)/x^2 ≈ 7e-9, is well within the 1e-6 tolerance. Still, it would be cleaner to widen the declared range or note that the limits sit outside it.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The steady-state transmission of a homogeneously broadened saturable absorber, from integrating dI/dz = -alpha0*I/(1 + I/I_sat) through the thickness, is ln(T/T0) + (I_in/I_sat)(T - 1) = 0 (Hercher, Appl. Opt. 6, 947 (1967); Siegman, Lasers (1986), chapter on saturable absorbers). Its closed form is T = W0((I/I_sat)*T0*exp(I/I_sat))/(I/I_sat). The spec's definition matches. Its weak-light limit (Beer-Lambert, T0) and strong-light limit (1 + ln(T0)*I_sat/I) are correct and test different laws. Its published value T = W(1) = Omega = 0.5671432904097838 at x = 1, T0 = 1/e is right and comes from an outside table (OEIS A030178).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

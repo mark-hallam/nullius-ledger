@@ -1,0 +1,294 @@
+{
+ "id": "franck-condon-displaced-oscillator-factors",
+ "title": "Franck–Condon factors of a displaced harmonic oscillator",
+ "computes": "the relative intensity of the vibronic line in which p vibrational quanta are created on net (p negative means quanta absorbed), for one harmonic mode of angular frequency omega whose equilibrium position shifts between the two electronic states (same frequency in both, Huang–Rhys factor S), at temperature T; the weights sum to 1 over all integers p",
+ "fields": [
+  "quantum",
+  "optics",
+  "chemistry",
+  "materials"
+ ],
+ "plain": "When a molecule or a defect in a crystal absorbs or emits light, the energy is shared between the electrons and the vibrations. This gives how much of the light falls in the line that creates p vibrational quanta, depending on how strongly the vibrations couple (S) and on how hot the material is.",
+ "target": {
+  "name": "W",
+  "unit": "1",
+  "meaning": "relative line strength (Franck–Condon weight) of the line with p net quanta created"
+ },
+ "inputs": [
+  {
+   "name": "S",
+   "unit": "1",
+   "meaning": "Huang–Rhys factor (dimensionless displacement squared over 2 in oscillator units: S = M*omega*dQ**2/(2*hbar))",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "p",
+   "unit": "1",
+   "meaning": "net number of vibrational quanta created in the transition. Physical lines need an integer; the definition is the analytic continuation in p, and only integer p is physical",
+   "range": [
+    0,
+    6
+   ]
+  },
+  {
+   "name": "omega",
+   "unit": "1/s",
+   "meaning": "angular frequency of the vibrational mode (the same in both electronic states)",
+   "range": [
+    1000000000000.0,
+    100000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    10,
+    1000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "hbar",
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "exp(-S*cosh(hbar*omega/(2*k_B*T))/sinh(hbar*omega/(2*k_B*T)) + p*hbar*omega/(2*k_B*T))*besseli(p, S/sinh(hbar*omega/(2*k_B*T)))"
+ },
+ "limits": [
+  {
+   "name": "zero temperature (Poisson progression)",
+   "at": {
+    "S": 2,
+    "p": 3,
+    "omega": 100000000000000.0,
+    "T": 1
+   },
+   "form": "exp(-S)*S**p/gamma(p+1)",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "high temperature, strong coupling (classical Gaussian band centred at p = S with variance 2*S*k_B*T/(hbar*omega))",
+   "at": {
+    "S": 5,
+    "p": 3,
+    "omega": 1000000000000.0,
+    "T": 1000
+   },
+   "form": "exp(-(p-S)**2*hbar*omega/(4*S*k_B*T))/sqrt(4*pi*S*k_B*T/(hbar*omega))",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "S": 1,
+    "p": 0,
+    "omega": 100000000000000.0,
+    "T": 1
+   },
+   "value": 0.36787944117,
+   "tolerance": 1e-09,
+   "source": "zero-phonon weight at T -> 0 is e^-S (Huang and Rhys, Proc. R. Soc. Lond. A 204, 406 (1950)); for S = 1 that is e^-1 = 0.36787944117, a standard tabulated constant"
+  },
+  {
+   "at": {
+    "S": 2,
+    "p": 2,
+    "omega": 100000000000000.0,
+    "T": 1
+   },
+   "value": 0.27067056647,
+   "tolerance": 1e-09,
+   "source": "Poisson probability P(2; mean 2) = 2 e^-2 = 0.27067056647, from standard Poisson distribution tables (which table to cite: to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "zero-temperature Poisson (Huang–Rhys) progression",
+   "expression": "exp(-S)*S**p/factorial(p)",
+   "source": "K. Huang and A. Rhys, Proc. R. Soc. Lond. A 204, 406 (1950)"
+  },
+  {
+   "name": "zero-phonon line weight (optical Debye–Waller factor)",
+   "expression": "exp(-S*(2*nb+1))*besseli(0, 2*S*sqrt(nb*(nb+1))), nb = 1/(exp(hbar*omega/(k_B*T))-1)",
+   "source": "M. Lax, J. Chem. Phys. 20, 1752 (1952)"
+  },
+  {
+   "name": "finite-temperature line strengths (Skellam form)",
+   "expression": "exp(-S*(2*nb+1))*((nb+1)/nb)**(p/2)*besseli(p, 2*S*sqrt(nb*(nb+1)))",
+   "source": "K. Huang and A. Rhys (1950); M. Lax (1952); R. Kubo and Y. Toyozawa, Prog. Theor. Phys. 13, 160 (1955)"
+  },
+  {
+   "name": "classical Gaussian band shape",
+   "expression": "exp(-(p-S)**2/(2*S*(2*nb+1)))/sqrt(2*pi*S*(2*nb+1))",
+   "source": "M. Lax, J. Chem. Phys. 20, 1752 (1952)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "principle",
+   "what": "Franck–Condon principle: electronic transitions are vertical, and line intensities are squared overlaps of vibrational wavefunctions",
+   "source": "J. Franck, Trans. Faraday Soc. 21, 536 (1926); E. U. Condon, Phys. Rev. 28, 1182 (1926)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "displaced-oscillator overlaps summed over Boltzmann-weighted initial levels (|<m|n>|^2 in Laguerre polynomials) add up exactly to the modified-Bessel form; at T = 0 it reduces to the Poisson progression e^-S S^p/p!",
+   "source": "K. Huang and A. Rhys, Proc. R. Soc. Lond. A 204, 406 (1950); S. I. Pekar, Zh. Eksp. Teor. Fiz. 20, 510 (1950) (to trace)"
+  },
+  {
+   "stage": "generating-function method",
+   "what": "Lax's generating function and the Kubo–Toyozawa cumulant treatment give the same exact line strengths and their moments (mean S, variance S*coth(hbar*omega/(2*k_B*T)))",
+   "source": "M. Lax, J. Chem. Phys. 20, 1752 (1952); R. Kubo and Y. Toyozawa, Prog. Theor. Phys. 13, 160 (1955)"
+  }
+ ],
+ "links": [
+  {
+   "to": "debye-waller-factor",
+   "type": "same structure",
+   "note": "the zero-phonon weight exp(-S*coth(x/2))*I_0(...) is the optical analogue of the X-ray Debye–Waller attenuation"
+  },
+  {
+   "to": "oscillator-thermal-position-variance",
+   "type": "uses",
+   "note": "the band variance S*coth(hbar*omega/(2*k_B*T)) is the thermal displacement variance of the oscillator"
+  },
+  {
+   "to": "einstein-solid-heat-capacity",
+   "type": "uses",
+   "note": "single-frequency Bose occupation nb = 1/(exp(hbar*omega/(k_B*T))-1)"
+  },
+  {
+   "to": "marcus-hush-chidsey-rate",
+   "type": "limit of",
+   "note": "the classical Gaussian limit with reorganization energy lambda = S*hbar*omega underlies Marcus theory"
+  },
+  {
+   "to": "marcus-outer-sphere-reorganization-energy",
+   "type": "same structure",
+   "note": "lambda = S*hbar*omega links the Huang–Rhys factor to the reorganization energy"
+  },
+  {
+   "to": "morse-oscillator-energy-levels",
+   "type": "same structure",
+   "note": "anharmonic potentials change the progression away from the Poisson form"
+  }
+ ],
+ "sources": [
+  "K. Huang and A. Rhys, Proc. R. Soc. Lond. A 204, 406 (1950)",
+  "M. Lax, J. Chem. Phys. 20, 1752 (1952)",
+  "R. Kubo and Y. Toyozawa, Prog. Theor. Phys. 13, 160 (1955)",
+  "J. Franck, Trans. Faraday Soc. 21, 536 (1926)",
+  "E. U. Condon, Phys. Rev. 28, 1182 (1926)",
+  "S. I. Pekar, Zh. Eksp. Teor. Fiz. 20, 510 (1950) (citation to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "franck-condon-displaced-oscillator-factors",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: zero temperature (Poisson progression)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: high temperature, strong coupling (classical Gaussian band centred at p = S with variance 2*S*k_B*T/(hbar*omega))",
+     "passed": true,
+     "note": "form vs exact 9.54e-05 (allowed 0.01)"
+    },
+    {
+     "check": "published value (zero-phonon weight at T -> 0 is e^-S (Huang and Rhys, Proc. R. Soc. Lond. A 204, 406 (1950)); for S = 1 that is e^-1 = 0.36787944117, a standard tabulated constant)",
+     "passed": true,
+     "note": "exact 0.3678794412 vs published 0.36787944117 (3.9e-12, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Poisson probability P(2; mean 2) = 2 e^-2 = 0.27067056647, from standard Poisson distribution tables (which table to cite: to trace))",
+     "passed": true,
+     "note": "exact 0.2706705665 vs published 0.27067056647 (1.2e-11, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Unresolved citation placeholders ('to trace') remain in known_values[1].source, lineage[1].source, and sources[5].",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "K. Huang and A. Rhys, Proc. R. Soc. Lond. A 204, 406 (1950); M. Lax, J. Chem. Phys. 20, 1752 (1952); R. Kubo and Y. Toyozawa, Prog. Theor. Phys. 13, 160 (1955)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both known_values are at T = 1 K with omega = 1e14 s^-1, where hbar*omega/(k_B*T) is about 764. They therefore only check the zero-temperature Poisson limit, which the first limit already covers. No published value tests the finite-temperature Bessel form, which is the actual content of the exact definition. Suggest adding a value taken from an outside table or figure, for example a zero-phonon (Debye–Waller) weight at an intermediate temperature such as hbar*omega/(k_B*T) = 1 from a tabulated optical-lineshape study.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second known value's source says 'which table to cite: to trace'. 2e^-2 is elementary, but the spec should name a specific reference, such as Abramowitz & Stegun, Handbook of Mathematical Functions, Table 26.x (Poisson), or a textbook that tabulates the Huang–Rhys progression.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Pekar citation (Zh. Eksp. Teor. Fiz. 20, 510 (1950)) is flagged 'to trace'. Pekar's 1950 impurity-centre absorption work is real, but the volume and page could not be confirmed here. The other citations are correct: Huang–Rhys PRSA 204, 406 (1950); Lax JCP 20, 1752 (1952); Kubo–Toyozawa PTP 13, 160 (1955); Franck TFS 21, 536 (1926); Condon PR 28, 1182 (1926).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link type 'limit of' to marcus-hush-chidsey-rate points the wrong way. The classical Gaussian band shape is the high-temperature limit of this formula, and Marcus theory is built on that limit. So the Marcus rate is not something this formula is a limit of. 'same structure' or 'generalizes' would be more accurate.",
+      "severity": "minor"
+     },
+     {
+      "issue": "p is given as a continuous range [0, 6] and evaluated as an analytic continuation. That is fine numerically, but the normalization 'weights sum to 1' and the mean S hold only over integer p, including negative p (anti-Stokes lines). The p range never tests negative p, where the factor exp(p*x/2) suppresses the anti-Stokes lines by detailed balance.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The exact form matches the standard Huang–Rhys/Lax result W_p = exp(-S(2n+1)) ((n+1)/n)^(p/2) I_p(2S sqrt(n(n+1))), with n = 1/(e^x - 1) and x = hbar*omega/(k_B*T). This follows from 2n+1 = coth(x/2), (n+1)/n = e^x and 2 sqrt(n(n+1)) = 1/sinh(x/2). At T -> 0 it reduces to e^-S S^p/p!. At high T, the large-argument asymptotic I_p(z) ~ e^z exp(-p^2/2z)/sqrt(2 pi z) together with exp(-S tanh(x/4)) gives a Gaussian with mean S and variance S coth(x/2) ~ 2 S k_B T/(hbar omega). That is exactly the spec's second limit. References: K. Huang & A. Rhys, Proc. R. Soc. A 204, 406 (1950); M. Lax, J. Chem. Phys. 20, 1752 (1952); R. Kubo & Y. Toyozawa, Prog. Theor. Phys. 13, 160 (1955); see also Stoneham, Theory of Defects in Solids, ch. 10.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

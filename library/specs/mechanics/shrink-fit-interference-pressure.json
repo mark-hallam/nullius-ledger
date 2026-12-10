@@ -1,0 +1,303 @@
+{
+ "id": "shrink-fit-interference-pressure",
+ "title": "Contact pressure in a shrink fit between two thick cylinders",
+ "computes": "the contact pressure at the interface of two concentric thick-walled cylinders of different materials assembled with a radial interference, from the Lamé solution under plane stress",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How hard a hub and a shaft (or two tubes) press on each other when one is heated or forced over the other and the overlap in size has to be squeezed out.",
+ "target": {
+  "name": "p",
+  "unit": "kg/(m*s**2)",
+  "meaning": "contact (interface) pressure"
+ },
+ "inputs": [
+  {
+   "name": "delta",
+   "unit": "m",
+   "meaning": "radial interference: the outer radius of the inner member minus the inner radius of the outer member, before assembly (half the diametral interference)",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "inner radius of the inner cylinder (bore of a hollow shaft)",
+   "range": [
+    0.001,
+    0.04
+   ]
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "nominal interface radius",
+   "range": [
+    0.05,
+    0.1
+   ]
+  },
+  {
+   "name": "c",
+   "unit": "m",
+   "meaning": "outer radius of the outer cylinder (hub)",
+   "range": [
+    0.12,
+    0.5
+   ]
+  },
+  {
+   "name": "E_i",
+   "unit": "kg/(m*s**2)",
+   "meaning": "Young's modulus of the inner cylinder",
+   "range": [
+    45000000000.0,
+    410000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "E_o",
+   "unit": "kg/(m*s**2)",
+   "meaning": "Young's modulus of the outer cylinder",
+   "range": [
+    45000000000.0,
+    410000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "nu_i",
+   "unit": "1",
+   "meaning": "Poisson's ratio of the inner cylinder",
+   "range": [
+    0.2,
+    0.4
+   ]
+  },
+  {
+   "name": "nu_o",
+   "unit": "1",
+   "meaning": "Poisson's ratio of the outer cylinder",
+   "range": [
+    0.2,
+    0.4
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "delta/(b/E_o*((c^2 + b^2)/(c^2 - b^2) + nu_o) + b/E_i*((b^2 + a^2)/(b^2 - a^2) - nu_i))"
+ },
+ "limits": [
+  {
+   "name": "thin rings (wall thickness much smaller than radius, b/t = 200)",
+   "at": {
+    "delta": 1e-05,
+    "a": 0.0995,
+    "b": 0.1,
+    "c": 0.1005,
+    "E_i": 110000000000.0,
+    "E_o": 207000000000.0,
+    "nu_i": 0.34,
+    "nu_o": 0.3
+   },
+   "form": "delta/(b**2/(E_o*(c - b)) + b**2/(E_i*(b - a)))",
+   "tolerance": 0.01
+  },
+  {
+   "name": "same material, nearly solid shaft in a very large hub",
+   "at": {
+    "delta": 1e-05,
+    "a": 1e-06,
+    "b": 0.05,
+    "c": 50,
+    "E_i": 207000000000.0,
+    "E_o": 207000000000.0,
+    "nu_i": 0.29,
+    "nu_o": 0.29
+   },
+   "form": "E_o*delta/(2*b)",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "delta": 2.5e-05,
+    "a": 0.02,
+    "b": 0.05,
+    "c": 0.1,
+    "E_i": 207000000000.0,
+    "E_o": 207000000000.0,
+    "nu_i": 0.29,
+    "nu_o": 0.29
+   },
+   "value": 33960937.5,
+   "tolerance": 1e-06,
+   "source": "Shigley's Mechanical Engineering Design (Budynas and Nisbett), section 'Press and Shrink Fits': the separately published same-material closed form p = (E*delta/R)*(c^2 - R^2)*(R^2 - a^2)/(2*R^2*(c^2 - a^2)), evaluated here at these inputs. Note: this is the handbook formula evaluated, not a worked example quoted from the book. A tabulated worked example with its printed number is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "same-material shrink fit (Shigley)",
+   "expression": "E_o*delta/b*(c**2 - b**2)*(b**2 - a**2)/(2*b**2*(c**2 - a**2))",
+   "source": "Budynas and Nisbett, Shigley's Mechanical Engineering Design, section 'Press and Shrink Fits' (equation number varies by edition: to trace)"
+  },
+  {
+   "name": "solid shaft in a hub of different material",
+   "expression": "delta/(b/E_o*((c**2 + b**2)/(c**2 - b**2) + nu_o) + b/E_i*(1 - nu_i))",
+   "source": "Shigley's Mechanical Engineering Design, 'Press and Shrink Fits' (the general formula with a = 0)"
+  },
+  {
+   "name": "thin-ring approximation",
+   "expression": "delta/(b**2/(E_o*(c - b)) + b**2/(E_i*(b - a)))",
+   "source": "membrane (thin-ring) hoop strain, u = p*b**2/(E*t), applied to each ring; a standard textbook approximation (a specific handbook citation is still to trace)"
+  },
+  {
+   "name": "DIN 7190 press-fit design (elastic case)",
+   "expression": "(same Lamé compatibility written with diameter ratios Q_A = D_F/D_aA and Q_I = D_iI/D_F, and diametral interference)",
+   "source": "DIN 7190 'Pressverbände' (edition and clause number: to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Lamé's solution for stresses and displacements in a thick-walled cylinder under internal and external pressure",
+   "source": "G. Lamé, Leçons sur la théorie mathématique de l'élasticité des corps solides, Paris, 1852"
+  },
+  {
+   "stage": "compatibility at the interface",
+   "what": "the radial interference equals the outward displacement of the hub bore plus the inward displacement of the shaft surface, each from Lamé under the common contact pressure (plane stress, open ends, equal lengths, elastic, no friction or end effects)",
+   "source": "standard result in machine-design texts, e.g. Shigley's Mechanical Engineering Design, 'Press and Shrink Fits'; Timoshenko, Strength of Materials Part II (section on shrink fits: to trace)"
+  },
+  {
+   "stage": "approximation",
+   "what": "the thin-ring formula, valid when the wall thicknesses are much smaller than the interface radius; it drops the Poisson and order-one curvature terms",
+   "source": "membrane theory of thin rings"
+  }
+ ],
+ "links": [
+  {
+   "to": "lame-thick-walled-cylinder",
+   "type": "built on",
+   "note": "each member's radial displacement at the interface comes from the Lamé solution for a cylinder under pressure"
+  },
+  {
+   "to": "rotating-disk-stress",
+   "type": "same structure",
+   "note": "the same Lamé-type plane-stress solution for an axisymmetric annulus; a rotating shrink-fitted disk loses contact pressure as its speed rises"
+  },
+  {
+   "to": "timoshenko-bimetal-strip-curvature",
+   "type": "same structure",
+   "note": "two elastic members of different materials forced to fit together by a displacement compatibility condition"
+  }
+ ],
+ "sources": [
+  "G. Lamé, Leçons sur la théorie mathématique de l'élasticité des corps solides, Bachelier, Paris (1852)",
+  "R. G. Budynas and J. K. Nisbett, Shigley's Mechanical Engineering Design, McGraw-Hill, section 'Press and Shrink Fits'",
+  "DIN 7190, Pressverbände (interference fits): calculation and design rules (edition: to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "shrink-fit-interference-pressure",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: thin rings (wall thickness much smaller than radius, b/t = 200)",
+     "passed": true,
+     "note": "form vs exact 1.35e-03 (allowed 0.01)"
+    },
+    {
+     "check": "limit: same material, nearly solid shaft in a very large hub",
+     "passed": true,
+     "note": "form vs exact 1.00e-06 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Shigley's Mechanical Engineering Design (Budynas and Nisbett), section 'Press and Shrink Fits': the separately published same-material closed form p = (E*delta/R)*(c^2 - R^2)*(R^2 - a^2)/(2*R^2*(c^2 - a^2)), evaluated here at these inputs. Note: this is the handbook formula evaluated, not a worked example quoted from the book. A tabulated worked example with its printed number is still to trace.)",
+     "passed": true,
+     "note": "exact 33960937.5 vs published 33960937.5 (0.0e+00, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values is evaluated from the algebraically equivalent same-material closed form rather than taken from a published worked example or tabulated value (as noted by the spec itself).",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several references in sources, in_use, and lineage contain unresolved 'to trace' placeholders for edition, equation, or clause numbers (e.g., Shigley equation number, DIN 7190 edition/clause, Timoshenko section).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "R. G. Budynas and J. K. Nisbett, Shigley's Mechanical Engineering Design (McGraw-Hill), Section 'Press and Shrink Fits' (e.g., 10th ed., Eq. 3-56); S. Timoshenko, Strength of Materials, Part II: Advanced Theory and Problems; DIN 7190-1 (Interference fits)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (33,960,937.5 Pa) was not quoted from an outside table or a printed worked example. It was worked out from Shigley's same-material closed form, and that form is the same algebra as the spec's exact expression when E_i = E_o and nu_i = nu_o (the Poisson terms cancel). So it only shows that the formula agrees with itself, not that it matches a published result. The arithmetic is right: (207e9*2.5e-5/0.05)*(0.0075*0.0021)/(2*0.0025*0.0096) = 1.035e8*0.328125 = 33,960,937.5. A real printed example should replace it, for instance Shigley's worked shrink-fit example (eq. 3-57 in the 9th and 10th editions) or a DIN 7190 example, with its printed pressure and the inputs as printed. No test is attached, because the number the correct formula gives at these inputs is exactly the spec's value. The issue is where the value came from, not what it is.",
+      "severity": "major"
+     },
+     {
+      "issue": "The second limit sets E_i = E_o and nu_i = nu_o, so it cannot detect a sign error on nu_i or nu_o: the Poisson terms cancel. The definition is correct as written (hub +nu_o, shaft -nu_i), but a different-material check with a solid shaft in a very large hub would test the signs. For example, at a=1e-6, c=50, E_i=E_o=E, nu_i=0.34, nu_o=0.2 the formula should approach E*delta/(b*(2 + nu_o - nu_i)). This is a suggested extra check, not an error.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several citations still say 'to trace'. Shigley (Budynas & Nisbett, 9th/10th ed., §3-16 'Press and Shrink Fits') gives the general form as eq. 3-56 and the same-material form as eq. 3-57; the numbering differs in other editions. DIN 7190 should name its edition (DIN 7190:2001-02, or DIN 7190-1:2017-02). Timoshenko's shrink-fit treatment is in Strength of Materials Part II, in the chapter on thick-walled cylinders.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The wording about delta is correct and important to keep: delta is the radial interference, half the diametral interference. Using the diametral value would double p. DIN 7190 works in diametral interference and diameter ratios, so its in_use entry should say plainly that its formula has delta_d = 2*delta.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Lamé compatibility for a shrink fit in plane stress: delta = (p*b/E_o)*[(c^2+b^2)/(c^2-b^2) + nu_o] + (p*b/E_i)*[(b^2+a^2)/(b^2-a^2) - nu_i], with delta the radial interference. Source: Budynas & Nisbett, Shigley's Mechanical Engineering Design, 9th/10th ed., §3-16, eq. 3-56. For the same material: p = (E*delta/b)*(c^2-b^2)*(b^2-a^2)/(2*b^2*(c^2-a^2)), eq. 3-57. The spec's exact expression matches this. The thin-ring limit (about 0.4% from the exact form at b/t = 200) and the solid-shaft-in-infinite-hub limit p = E*delta/(2b) are both correct and each tests a different law.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

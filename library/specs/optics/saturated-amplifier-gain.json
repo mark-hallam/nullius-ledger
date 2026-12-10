@@ -1,0 +1,237 @@
+{
+ "id": "saturated-amplifier-gain",
+ "title": "Gain of a saturated continuous-wave amplifier",
+ "computes": "the power gain G = P_out/P_in of a homogeneously broadened, unidirectional travelling-wave amplifier driven by a continuous-wave input, from ln(G/G0) = (1 - G)*P_in/P_sat, solved exactly with the Lambert W function",
+ "fields": [
+  "optics"
+ ],
+ "plain": "A laser amplifier gives less boost to a strong input than to a weak one. This finds the actual boost for any input power.",
+ "target": {
+  "name": "G",
+  "unit": "1",
+  "meaning": "saturated power gain P_out/P_in"
+ },
+ "inputs": [
+  {
+   "name": "G0",
+   "unit": "1",
+   "meaning": "small-signal (unsaturated) power gain exp(g0*L)",
+   "range": [
+    2,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "P_in",
+   "unit": "kg*m**2/s**3",
+   "meaning": "input optical power",
+   "range": [
+    1e-06,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "P_sat",
+   "unit": "kg*m**2/s**3",
+   "meaning": "saturation power of the gain medium (power at which the gain coefficient halves)",
+   "range": [
+    0.001,
+    1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "P_sat/P_in*lambertw(G0*P_in/P_sat*exp(P_in/P_sat))"
+ },
+ "limits": [
+  {
+   "name": "weak input (small-signal gain)",
+   "at": {
+    "G0": 100,
+    "P_in": 1e-09,
+    "P_sat": 1
+   },
+   "form": "G0",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "deep saturation (input far above the saturation power)",
+   "at": {
+    "G0": 100,
+    "P_in": 100,
+    "P_sat": 0.01
+   },
+   "form": "1 + P_sat*log(G0)/P_in",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "G0": 3.1152031322856195,
+    "P_in": 0.25,
+    "P_sat": 1
+   },
+   "value": 2.268573161639135,
+   "tolerance": 1e-09,
+   "source": "The inputs are chosen so that the Lambert W argument is exactly 1 (G0 = 4*exp(-0.25)), so G = 4*W(1) = 4*Omega. Omega = 0.5671432904097838... is the omega constant (OEIS A030178; Corless, Gonnet, Hare, Jeffrey and Knuth, Adv. Comput. Math. 5, 329 (1996))"
+  },
+  {
+   "at": {
+    "G0": 3.2974425414002564,
+    "P_in": 0.5,
+    "P_sat": 1
+   },
+   "value": 2.0,
+   "tolerance": 1e-09,
+   "source": "The inputs are chosen so that the Lambert W argument is exactly e (G0 = 2*exp(0.5)), so G = 2*W(e) = 2, using W(e) = 1 (Corless et al., Adv. Comput. Math. 5, 329 (1996)). Check: ln(2/(2*sqrt(e))) = -0.5 = (1 - 2)*0.5"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "implicit saturated-gain relation (amplifier design)",
+   "expression": "G - G0*exp(-(G - 1)*P_in/P_sat)",
+   "source": "G. P. Agrawal, Fiber-Optic Communication Systems (Wiley), chapter on optical amplifiers, written there as G = G0*exp(-(G-1)*P_out/(G*P_s)); edition and equation number to trace"
+  },
+  {
+   "name": "output saturation power (output power at which the gain falls to G0/2)",
+   "expression": "G0*log(2)/(G0 - 2)*P_sat",
+   "source": "G. P. Agrawal, Fiber-Optic Communication Systems, optical amplifiers chapter; equation number to trace"
+  },
+  {
+   "name": "integrated rate equation, normalised form",
+   "expression": "log(G) + (G - 1)*P_in/P_sat - log(G0)",
+   "source": "B. E. A. Saleh and M. C. Teich, Fundamentals of Photonics (Wiley), laser amplifier chapter (nonlinear gain of a saturated amplifier); edition and equation number to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "growth law",
+   "what": "for a homogeneously broadened medium, dP/dz = g0*P/(1 + P/P_sat)",
+   "source": "A. E. Siegman, Lasers (University Science Books, 1986), chapter on laser amplification and gain saturation; section to trace"
+  },
+  {
+   "stage": "exact integration",
+   "what": "integrating over the length L gives ln(P_out/P_in) + (P_out - P_in)/P_sat = g0*L, which is ln(G/G0) = (1 - G)*P_in/P_sat",
+   "source": "Siegman, Lasers (1986); Saleh and Teich, Fundamentals of Photonics"
+  },
+  {
+   "stage": "closed form",
+   "what": "writing x = P_in/P_sat gives G*x*exp(G*x) = G0*x*exp(x), so G = W(G0*x*exp(x))/x on the principal branch (the argument is positive)",
+   "source": "Follows from the definition of Lambert W (Corless et al. 1996); the first paper to use it for this amplifier is to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "frantz-nodvik-pulse-amplification",
+   "type": "same structure",
+   "note": "the pulsed counterpart: saturation set by pulse fluence and saturation fluence, not by continuous power"
+  }
+ ],
+ "sources": [
+  "A. E. Siegman, Lasers, University Science Books (1986)",
+  "B. E. A. Saleh and M. C. Teich, Fundamentals of Photonics, Wiley",
+  "G. P. Agrawal, Fiber-Optic Communication Systems, Wiley",
+  "R. M. Corless, G. H. Gonnet, D. E. G. Hare, D. J. Jeffrey and D. E. Knuth, On the Lambert W function, Adv. Comput. Math. 5, 329-359 (1996)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "saturated-amplifier-gain",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: weak input (small-signal gain)",
+     "passed": true,
+     "note": "form vs exact 9.90e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: deep saturation (input far above the saturation power)",
+     "passed": true,
+     "note": "form vs exact 4.60e-08 (allowed 0.001)"
+    },
+    {
+     "check": "published value (The inputs are chosen so that the Lambert W argument is exactly 1 (G0 = 4*exp(-0.25)), so G = 4*W(1) = 4*Omega. Omega = 0.5671432904097838... is the omega constant (OEIS A030178; Corless, Gonnet, Hare, Jeffrey and Knuth, Adv. Comput. Math. 5, 329 (1996)))",
+     "passed": true,
+     "note": "exact 2.268573162 vs published 2.268573161639135 (2.2e-16, allowed 1e-09)"
+    },
+    {
+     "check": "published value (The inputs are chosen so that the Lambert W argument is exactly e (G0 = 2*exp(0.5)), so G = 2*W(e) = 2, using W(e) = 1 (Corless et al., Adv. Comput. Math. 5, 329 (1996)). Check: ln(2/(2*sqrt(e))) = -0.5 = (1 - 2)*0.5)",
+     "passed": true,
+     "note": "exact 2.0 vs published 2.0 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "A. E. Siegman, Lasers (University Science Books, 1986), Ch. 7; G. P. Agrawal, Fiber-Optic Communication Systems (Wiley), Ch. 6; B. E. A. Saleh and M. C. Teich, Fundamentals of Photonics (Wiley), Ch. 14; R. M. Corless et al., On the Lambert W function, Adv. Comput. Math. 5, 329-359 (1996)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both known values are found by evaluating the spec's own Lambert W closed form at chosen points (G = W(1)/x = 4*Omega and G = W(e)/x = 2). They are not values taken from a textbook table or a measured amplifier. They are still independently checkable: the published constants Omega = W(1) (OEIS A030178) and W(e) = 1 satisfy the implicit relation ln(G/G0) = (1 - G)*P_in/P_sat directly, and the spec states that check for the second value. Both numbers are correct: G0 = 4*exp(-0.25) = 3.11520313228562, giving 4*0.567143290409784 = 2.26857316163914; G0 = 2*exp(0.5) = 3.29744254140026, giving 2. It would be stronger to add one tabulated value from a textbook or paper, or to label these openly as identity checks.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The deep-saturation limit form 1 + P_sat*ln(G0)/P_in is only the leading order. Linearising ln G ≈ G - 1 gives G ≈ 1 + ln(G0)/(1 + P_in/P_sat), so the more accurate form uses P_in + P_sat in the denominator. At the test point (P_in/P_sat = 1e4) the two forms differ by about 5e-8, so the check is valid. It is still a genuinely different law from the exact form.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The regime should be stated explicitly. The model assumes no background (internal) loss, no amplified spontaneous emission, a single-pass travelling wave, and a constant P_sat along the length (homogeneous broadening). For an inhomogeneously broadened medium the growth law becomes dP/dz = g0*P/sqrt(1 + P/P_sat), and this formula does not apply. Fibre amplifiers (EDFAs, erbium-doped fibre amplifiers), as in the Agrawal reference, follow it only approximately. The 'computes' field mentions homogeneous broadening, but the loss and ASE exclusions are missing.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several citations still say 'to trace': the Siegman section (Lasers, 1986, ch. 7 on laser amplification and saturation), the Agrawal and Saleh-Teich editions and equation numbers, and the first use of Lambert W for this amplifier. The books and the Corless et al. paper (Adv. Comput. Math. 5, 329-359, 1996) are real and correctly cited. Agrawal's implicit form G = G0*exp(-(G-1)*P_out/(G*P_s)) is the same as the spec's because P_out/G = P_in. His output saturation power G0*ln2/(G0-2)*P_s is correct for G = G0/2.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "From dP/dz = g0*P/(1 + P/P_sat) integrated over length L: ln(G/G0) = (1 - G)*P_in/P_sat (Siegman, Lasers, 1986, ch. 7; Saleh & Teich, Fundamentals of Photonics, laser amplifiers chapter; Agrawal, Fiber-Optic Communication Systems, optical amplifiers chapter: G = G0*exp(-(G-1)*P_out/(G*P_s))). Writing x = P_in/P_sat, this rearranges to G*x*exp(G*x) = G0*x*exp(x), so G = W0(G0*x*exp(x))/x on the principal branch, where the argument is positive (Corless et al. 1996). The spec's exact expression is the same thing.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "lambertw (principal branch W0 of the Lambert W function)"
+ ]
+}

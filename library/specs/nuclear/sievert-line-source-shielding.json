@@ -1,0 +1,263 @@
+{
+ "id": "sievert-line-source-shielding",
+ "title": "Uncollided flux from a shielded line source (Sievert integral)",
+ "computes": "the uncollided (unscattered) flux at a point at perpendicular distance h from a straight, uniform, isotropic line source, seen through a slab shield parallel to the source of optical thickness b = mu*t, for the source segment that runs from the foot of the perpendicular out to the angle theta: phi = S_L/(4*pi*h) * F(theta, b), with F(theta, b) = integral_0^theta exp(-b*sec(u)) du",
+ "fields": [
+  "nuclear",
+  "mathematics"
+ ],
+ "plain": "How much radiation reaches you, without being scattered, from a long radioactive rod or pipe behind a flat shield. Rays from the ends of the rod pass through the shield at a slant, so they cross more material than rays straight ahead. The Sievert integral adds up all those slanted paths exactly.",
+ "target": {
+  "name": "phi",
+  "unit": "1/(m**2*s)",
+  "meaning": "uncollided particle (photon or neutron) flux at the detector point from one segment of the line source"
+ },
+ "inputs": [
+  {
+   "name": "S_L",
+   "unit": "1/(m*s)",
+   "meaning": "line source strength: particles emitted per second per metre of source, isotropically",
+   "range": [
+    1000000.0,
+    1000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h",
+   "unit": "m",
+   "meaning": "perpendicular distance from the line source to the detector point",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "theta",
+   "unit": "1",
+   "meaning": "angle in radians, seen from the detector, between the perpendicular to the source and the far end of the source segment",
+   "range": [
+    0.05,
+    1.5
+   ]
+  },
+  {
+   "name": "b",
+   "unit": "1",
+   "meaning": "optical thickness of the slab shield along the perpendicular, b = mu*t (linear attenuation coefficient times thickness), in mean free paths",
+   "range": [
+    0,
+    10
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "S_L/(4*pi*h)*integral(exp(-b/cos(u)), u, 0, theta)"
+ },
+ "limits": [
+  {
+   "name": "no shield (b -> 0): bare line source",
+   "at": {
+    "S_L": 1000000000.0,
+    "h": 1,
+    "theta": 1.2,
+    "b": 1e-07
+   },
+   "form": "S_L*theta/(4*pi*h)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "short segment (theta -> 0): the point-source exponential",
+   "at": {
+    "S_L": 1000000000.0,
+    "h": 1,
+    "theta": 0.01,
+    "b": 1
+   },
+   "form": "S_L*theta*exp(-b)/(4*pi*h)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "thick shield (b -> oo): Laplace (saddle-point) form, sec(u) ~ 1 + u**2/2",
+   "at": {
+    "S_L": 1000000000.0,
+    "h": 1,
+    "theta": 1.0,
+    "b": 200
+   },
+   "form": "S_L/(4*pi*h)*exp(-b)*sqrt(pi/(2*b))*erf(theta*sqrt(b/2))",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "S_L": 12.566370614359172,
+    "h": 1,
+    "theta": 1.5707,
+    "b": 1
+   },
+   "value": 0.3282865,
+   "tolerance": 1e-06,
+   "source": "Identity F(pi/2, x) = Ki_1(x) = pi/2 - integral_0^x K_0(t) dt: at a right angle the Sievert integral equals the Bickley-Naylor function (Abramowitz and Stegun, Handbook of Mathematical Functions, section 27.4 for the Sievert integral and its relation to Ki_1; section 11.2 for the Ki_r functions). The Sievert integral itself is tabulated in A&S Table 27.4, and integral_0^x K_0(t) dt in A&S Table 11.1. The exact table entries that give this value are TO TRACE. The value was checked independently against the A&S 11.1 power series for integral_0^1 K_0(t) dt = 1.2425099 and against a rough quadrature of integral_1^oo K_0(t) dt. theta = 1.5707 differs from pi/2 by about 1e-4, and the missing piece of the integral is about exp(-10000), so it is negligible. S_L = 4*pi and h = 1 make phi = F."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "point-source exponential approximation (perpendicular path only, slant penetration ignored)",
+   "expression": "S_L*theta*exp(-b)/(4*pi*h)",
+   "source": "standard shielding-textbook approximation, e.g. J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering, 3rd ed. (Prentice Hall, 2001), chapter 10 (shielding); exact page to trace"
+  },
+  {
+   "name": "segment on both sides of the perpendicular",
+   "expression": "S_L/(4*pi*h)*(integral(exp(-b/cos(u)), u, 0, theta_1) + integral(exp(-b/cos(u)), u, 0, theta_2))",
+   "source": "T. Rockwell III (ed.), Reactor Shielding Design Manual (USAEC TID-7004, 1956), line-source geometry; section to trace"
+  },
+  {
+   "name": "buildup-corrected line source with a Taylor (two-exponential) buildup factor",
+   "expression": "S_L/(4*pi*h)*(A1*integral(exp(-(1 + alpha_1)*b/cos(u)), u, 0, theta) + (1 - A1)*integral(exp(-(1 + alpha_2)*b/cos(u)), u, 0, theta))",
+   "source": "Rockwell, Reactor Shielding Design Manual (1956); also N. M. Schaeffer (ed.), Reactor Shielding for Nuclear Engineers (USAEC TID-25951, 1973); sections to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "origin",
+   "what": "Sievert defines the integral to compute dose distributions around filtered (encapsulated) linear radium sources used in medicine",
+   "source": "R. M. Sievert, Acta Radiologica 1, 89 (1921); volume and page to trace"
+  },
+  {
+   "stage": "special-function link",
+   "what": "at theta = pi/2 the integral becomes the Bickley-Naylor function Ki_1, tabulated for slab and cylinder transport problems",
+   "source": "W. G. Bickley and J. Naylor, Phil. Mag. (7) 20, 343 (1935) (page to trace); Abramowitz and Stegun, sections 11.2 and 27.4"
+  },
+  {
+   "stage": "engineering use",
+   "what": "tabulated F(theta, b) curves become the standard tool for shielding pipes, fuel rods and other line sources, combined with buildup factors",
+   "source": "Rockwell, Reactor Shielding Design Manual (1956)"
+  }
+ ],
+ "links": [],
+ "sources": [
+  "R. M. Sievert, Acta Radiologica 1, 89 (1921) (citation to trace)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (NBS, 1964), section 27.4 and Table 27.4 (Sievert integral), section 11.2 (Ki_r), Table 11.1",
+  "W. G. Bickley and J. Naylor, Phil. Mag. (7) 20, 343 (1935) (page to trace)",
+  "T. Rockwell III (ed.), Reactor Shielding Design Manual, USAEC TID-7004 (1956)",
+  "J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering, 3rd ed. (2001)"
+ ],
+ "_rebuttal": "The reviewer did not review the spec. Its CLI stopped with a usage-limit error, and the text it returned is only part of the review brief. Even so, I checked the two concerns that brief names. (1) Value taken from outside rather than computed from the spec's own definition: the known value comes from a separate identity, the Bickley-Naylor function Ki_1(1) = pi/2 - integral_0^1 K_0. It was checked against the A&S Bessel-integral series, not by evaluating the Sievert integral itself. I have also now cited A&S Table 27.4, which tabulates the Sievert integral directly. The exact table entry is still marked 'to trace' rather than claimed. I fixed one citation error: the Ki_r functions are in A&S section 11.2, not 27.4. (2) Limits that do not test a different law: each limit is a different law. b -> 0 gives the bare line-source law S_L*theta/(4*pi*h). theta -> 0 gives the point-kernel exponential law. b -> oo gives the Laplace/erf asymptotic form. The truncation errors are well inside each tolerance: about 1e-7 relative, about 1.7e-5 relative (b*theta**2/6), and about 3e-3 relative (15/(24*b)) against tolerances of 1e-4, 1e-4 and 1e-2.",
+ "_checked": {
+  "checks": {
+   "id": "sievert-line-source-shielding",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: no shield (b -> 0): bare line source",
+     "passed": true,
+     "note": "form vs exact 1.39e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: short segment (theta -> 0): the point-source exponential",
+     "passed": true,
+     "note": "form vs exact 1.67e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: thick shield (b -> oo): Laplace (saddle-point) form, sec(u) ~ 1 + u**2/2",
+     "passed": true,
+     "note": "form vs exact 6.23e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Identity F(pi/2, x) = Ki_1(x) = pi/2 - integral_0^x K_0(t) dt: at a right angle the Sievert integral equals the Bickley-Naylor function (Abramowitz and Stegun, Handbook of Mathematical Functions, section 27.4 for the Sievert integral and its relation to Ki_1; section 11.2 for the Ki_r functions). The Sievert integral itself is tabulated in A&S Table 27.4, and integral_0^x K_0(t) dt in A&S Table 11.1. The exact table entries that give this value are TO TRACE. The value was checked independently against the A&S 11.1 power series for integral_0^1 K_0(t) dt = 1.2425099 and against a rough quadrature of integral_1^oo K_0(t) dt. theta = 1.5707 differs from pi/2 by about 1e-4, and the missing piece of the integral is about exp(-10000), so it is negligible. S_L = 4*pi and h = 1 make phi = F.)",
+     "passed": true,
+     "note": "exact 0.3282864782 vs published 0.3282865 (6.6e-08, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Several source fields (known_values, in_use, lineage, and sources) still contain placeholder notes ('TO TRACE', 'page to trace', 'section to trace', 'citation to trace') instead of completed bibliographic details, even though the underlying references (Sievert 1921, Bickley & Naylor 1935, A&S 1964, Rockwell 1956, Schaeffer 1973, Lamarsh & Baratta 2001) are real and accurate.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (NBS, 1964), Section 27.4 (Sievert integral) and Section 11.2 (Bickley-Naylor functions Ki_r); T. Rockwell III (ed.), Reactor Shielding Design Manual (USAEC TID-7004, 1956)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   },
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Source citations are still marked 'to trace' (exact A&S table entries for Ki_1(1), Lamarsh page, Rockwell and Schaeffer sections). They are real works. Fuller forms: Sievert, Acta Radiologica 1, 89–128 (1921); Bickley & Naylor, Phil. Mag. (7) 20, 343–347 (1935), 'A short table of the functions Ki_n(x)'. The known value is taken from A&S Table 11.1 (integral_0^1 K_0 = 1.24251 gives pi/2 − 1.24251 = 0.32829), not from the spec's own definition, so it is a valid outside check. The exact table row still needs citing.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Taylor buildup expression is correct with the usual sign convention (alpha_1 is usually negative, so 1 + alpha_1 < 1). It should say that the buildup factor is evaluated on the slanted shield path b*sec(u), and that this is the standard approximation for a homogeneous slab shield. For layered shields it is only approximate.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The thick-shield limit is right to leading order. The next term from sec(u) ≈ 1 + u^2/2 + 5u^4/24 gives a relative correction of about −5/(8b), roughly −0.3% at b = 200. That fits inside the 1% tolerance, but a tighter tolerance would fail. Consider stating the O(1/b) correction.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'computes' text says the slab is 'parallel to the source', but h is the total perpendicular distance (shield plus air). The derivation dphi = S_L*h*sec^2(u) du/(4*pi*h^2*sec^2(u)) * exp(-b*sec(u)) holds as long as only the shield attenuates. Saying explicitly that the air gap does not attenuate would remove the ambiguity.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "phi = S_L/(4*pi*h) * F(theta, b), with F(theta, b) = integral_0^theta exp(-b*sec u) du (Sievert 1921; A&S 27.4; Rockwell TID-7004 §line sources; Lamarsh & Baratta ch. 10). F(pi/2, b) = Ki_1(b) = pi/2 − integral_0^b K_0(t) dt (A&S 11.2, Table 11.1), and Ki_1(1) ≈ 0.32829. The definition, the units, all three limits (bare line source S_L*theta/(4*pi*h); short-segment point-source exponential; Laplace erf form) and the published value are all correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ },
+ "see_also": [
+  "bickley-naylor-functions (F(pi/2, b) = Ki_1(b))",
+  "point-source-exponential-attenuation (for theta -> 0 the Sievert flux becomes S_L*theta*exp(-b)/(4*pi*h): a point source of strength S_L*h*theta seen through the shield along the perpendicular)",
+  "exponential-integral-slab-source (the uncollided flux from plane and disc sources behind slabs uses the same secant-path attenuation, giving E_1 instead of F)"
+ ]
+}

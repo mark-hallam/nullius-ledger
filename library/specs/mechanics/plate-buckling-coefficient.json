@@ -1,0 +1,262 @@
+{
+ "id": "plate-buckling-coefficient",
+ "title": "Buckling stress of a simply supported plate under compression",
+ "computes": "the critical uniaxial compressive stress of a thin, flat, isotropic rectangular plate, simply supported on all four edges and loaded on its two short edges (the edges of width b). The stress is sigma_cr = k*pi^2*E_Y/(12*(1-nu^2))*(t/b)^2 with k = min over integer m of (m*b/a + a/(m*b))^2. The curve k(m) is convex in m and m = j is optimal for sqrt((j-1)*j) <= a/b <= sqrt(j*(j+1)). Across the declared range, 0.05 <= a/b <= 4, the optimum is m = 1 to 4. The minimum over those four is written exactly with min(x, y) = (x + y - abs(x - y))/2, so the definition is the exact one over all integers m in that range. It is not an approximation.",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How hard you can squeeze a thin rectangular panel along its length before it suddenly ripples into waves. A long panel always buckles at the same stress, set by its width and thickness.",
+ "target": {
+  "name": "sigma_cr",
+  "unit": "kg/(m*s**2)",
+  "meaning": "critical (elastic buckling) compressive stress"
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "plate length in the loading direction",
+   "range": [
+    0.05,
+    2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "plate width (the loaded edge)",
+   "range": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "name": "t",
+   "unit": "m",
+   "meaning": "plate thickness",
+   "range": [
+    0.001,
+    0.02
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "E_Y",
+   "unit": "kg/(m*s**2)",
+   "meaning": "Young's modulus",
+   "range": [
+    1000000000.0,
+    400000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "nu",
+   "unit": "1",
+   "meaning": "Poisson's ratio",
+   "range": [
+    0.2,
+    0.45
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(((((b/a + a/b)^2 + (2*b/a + a/(2*b))^2 - abs((b/a + a/b)^2 - (2*b/a + a/(2*b))^2))/2) + (((3*b/a + a/(3*b))^2 + (4*b/a + a/(4*b))^2 - abs((3*b/a + a/(3*b))^2 - (4*b/a + a/(4*b))^2))/2) - abs((((b/a + a/b)^2 + (2*b/a + a/(2*b))^2 - abs((b/a + a/b)^2 - (2*b/a + a/(2*b))^2))/2) - (((3*b/a + a/(3*b))^2 + (4*b/a + a/(4*b))^2 - abs((3*b/a + a/(3*b))^2 - (4*b/a + a/(4*b))^2))/2)))/2)*pi^2*E_Y/(12*(1 - nu^2))*(t/b)^2"
+ },
+ "limits": [
+  {
+   "name": "long plate (a/b an integer, here 4): k = 4",
+   "at": {
+    "a": 2,
+    "b": 0.5,
+    "t": 0.005,
+    "E_Y": 200000000000.0,
+    "nu": 0.3
+   },
+   "form": "4*pi^2*E_Y/(12*(1 - nu^2))*(t/b)^2",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "short wide plate (a << b): the plate buckles as a wide column, k -> (b/a)^2",
+   "at": {
+    "a": 0.05,
+    "b": 1,
+    "t": 0.005,
+    "E_Y": 200000000000.0,
+    "nu": 0.3
+   },
+   "form": "pi^2*E_Y/(12*(1 - nu^2))*(t/a)^2",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a": 1,
+    "b": 1,
+    "t": 0.01,
+    "E_Y": 200000000000.0,
+    "nu": 0.3
+   },
+   "value": 72304794.0,
+   "tolerance": 1e-05,
+   "source": "k = 4 for a square simply supported plate (m = 1), Timoshenko and Gere, Theory of Elastic Stability, 2nd ed. (1961), section 9.2. The value is that published k times pi^2*E_Y/(12*(1-nu^2))*(t/b)^2."
+  },
+  {
+   "at": {
+    "a": 1.41421356237,
+    "b": 1,
+    "t": 0.01,
+    "E_Y": 200000000000.0,
+    "nu": 0.3
+   },
+   "value": 81342893.0,
+   "tolerance": 1e-05,
+   "source": "k = 4.5 at a/b = sqrt(2), where the buckled shape changes from one half-wave to two, Timoshenko and Gere, Theory of Elastic Stability, 2nd ed. (1961), section 9.2. The value is that published k times the same prefactor."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "long-plate design value k_sigma = 4 (internal element, uniform compression)",
+   "expression": "4*pi**2*E_Y/(12*(1 - nu**2))*(t/b)**2",
+   "source": "EN 1993-1-5 (Eurocode 3, plated structural elements), Table 4.1, k_sigma = 4.0 for psi = 1"
+  },
+  {
+   "name": "single half-wave form, valid only for a/b <= sqrt(2)",
+   "expression": "(b/a + a/b)**2*pi**2*E_Y/(12*(1 - nu**2))*(t/b)**2",
+   "source": "Timoshenko and Gere, Theory of Elastic Stability (1961), section 9.2"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "the buckling of a simply supported rectangular plate under in-plane thrust, solved by energy methods: sigma_cr = k*pi^2*D/(b^2*t) with k = (m*b/a + a/(m*b))^2",
+   "source": "G. H. Bryan, Proc. London Math. Soc. 22, 54-67 (1891)"
+  },
+  {
+   "stage": "textbook treatment",
+   "what": "the k against a/b curves (festoon curves), with a minimum of 4 at integer a/b and transitions at a/b = sqrt(m(m+1))",
+   "source": "S. P. Timoshenko and J. M. Gere, Theory of Elastic Stability, 2nd ed., McGraw-Hill (1961)"
+  },
+  {
+   "stage": "design codes",
+   "what": "k = 4 taken as the design value for long internal compression elements",
+   "source": "EN 1993-1-5 Table 4.1"
+  }
+ ],
+ "links": [
+  {
+   "to": "euler-elastica-postbuckling",
+   "type": "same structure",
+   "note": "the plate analogue of Euler column buckling; a plate that is short in the loading direction becomes a wide Euler column with flexural rigidity D = E_Y*t^3/(12*(1-nu^2))"
+  },
+  {
+   "to": "greenhill-self-weight-column-height",
+   "type": "same structure",
+   "note": "elastic stability: an eigenvalue sets the critical load"
+  },
+  {
+   "to": "beam-column-moment-amplification",
+   "type": "uses",
+   "note": "uses the same idea of a critical buckling load"
+  },
+  {
+   "to": "clamped-circular-plate-frequencies",
+   "type": "same structure",
+   "note": "Kirchhoff plate theory with the same flexural rigidity D"
+  }
+ ],
+ "sources": [
+  "G. H. Bryan, On the stability of a plane plate under thrusts in its own plane, with applications to the buckling of the sides of a ship, Proc. London Math. Soc. 22, 54-67 (1891)",
+  "S. P. Timoshenko and J. M. Gere, Theory of Elastic Stability, 2nd ed., McGraw-Hill (1961), chapter 9",
+  "EN 1993-1-5:2006, Eurocode 3: Design of steel structures, Part 1-5: Plated structural elements, Table 4.1"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "plate-buckling-coefficient",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: long plate (a/b an integer, here 4): k = 4",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: short wide plate (a << b): the plate buckles as a wide column, k -> (b/a)^2",
+     "passed": true,
+     "note": "form vs exact 4.98e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (k = 4 for a square simply supported plate (m = 1), Timoshenko and Gere, Theory of Elastic Stability, 2nd ed. (1961), section 9.2. The value is that published k times pi^2*E_Y/(12*(1-nu^2))*(t/b)^2.)",
+     "passed": true,
+     "note": "exact 72304794.15 vs published 72304794.0 (2.0e-09, allowed 1e-05)"
+    },
+    {
+     "check": "published value (k = 4.5 at a/b = sqrt(2), where the buckled shape changes from one half-wave to two, Timoshenko and Gere, Theory of Elastic Stability, 2nd ed. (1961), section 9.2. The value is that published k times the same prefactor.)",
+     "passed": true,
+     "note": "exact 81342893.42 vs published 81342893.0 (5.1e-09, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "S. P. Timoshenko and J. M. Gere, Theory of Elastic Stability, 2nd ed., McGraw-Hill (1961), Section 9.2; G. H. Bryan, Proc. London Math. Soc. 22, 54-67 (1891)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The 'computes' text says the plate is loaded on its 'two short edges (the edges of width b)'. Across the declared range, a/b runs from 0.05 to 4. For a/b < 1 the loaded edges of width b are the long edges, as in the 'short wide plate' limit. The formula and k are correct either way; only the wording is wrong. It should say 'loaded on the two edges of width b'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The k = 4.5 published value sits exactly on the m = 1 / m = 2 crossover, a/b = sqrt(2). There the min() switches branches, so a rounded input (1.41421356237) gives k on either branch to about 1e-11. This is harmless at the 1e-5 tolerance. A point off the crossover would test the m = 2 branch better, for example a/b = 2 with k = 4, or a/b = 3 with k = 4.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Bryan (1891), Proc. London Math. Soc. 22, 54-67; Timoshenko and Gere, Theory of Elastic Stability, 2nd ed. (1961), section 9.2: sigma_cr = k*pi^2*E/(12(1-nu^2))*(t/b)^2, k = min_m (m b/a + a/(m b))^2, k_min = 4 at integer a/b, crossovers at a/b = sqrt(m(m+1)), k = 4.5 at sqrt(2). EN 1993-1-5 Table 4.1 gives k_sigma = 4.0 for psi = 1. Checks: the prefactor at E = 200 GPa, nu = 0.3, t/b = 0.01 is 1.80762e7 Pa, so k = 4 gives 7.23048e7 Pa and k = 4.5 gives 8.13429e7 Pa, both matching the spec. Cutting the range off at m = 4 is valid because a/b = 4 < sqrt(20). The wide-column limit pi^2 D/(a^2 t) is the right different law, since k(m=1) at a/b = 0.05 is 402.0 against 400. The citations are real and correctly placed.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,233 @@
+{
+ "id": "hencky-circular-membrane-deflection",
+ "title": "Large deflection of a clamped, pressurised circular membrane (Hencky)",
+ "computes": "the centre deflection w0 of a clamped circular membrane under uniform pressure, from Hencky's power-series solution of the axisymmetric Foppl membrane equations. The series coefficients follow a nonlinear convolution recursion that this language cannot write as one nsum. The definition therefore carries the stress-function series F(z) = sum c_n z^n to n = 8, with the coefficients worked out exactly from the recursion. It is the Hencky series truncated at z^8, not a closed form. Over the stated range of nu (edge value z below about 0.21), the next term changes w0 by roughly 1e-5 relative. The truncation error has not been bounded rigorously (to trace).",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How far the centre of a thin, tightly clamped round sheet bulges out when you push on it with pressure, for sheets so thin that they stretch rather than bend.",
+ "target": {
+  "name": "w0",
+  "unit": "m",
+  "meaning": "centre deflection of the membrane"
+ },
+ "inputs": [
+  {
+   "name": "q",
+   "unit": "kg/(m*s**2)",
+   "meaning": "uniform pressure difference across the membrane",
+   "range": [
+    100,
+    1000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "radius of the clamped edge",
+   "range": [
+    0.01,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h",
+   "unit": "m",
+   "meaning": "membrane thickness",
+   "range": [
+    1e-05,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "E_Y",
+   "unit": "kg/(m*s**2)",
+   "meaning": "Young's modulus",
+   "range": [
+    100000000.0,
+    1000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "nu",
+   "unit": "1",
+   "meaning": "Poisson's ratio",
+   "range": [
+    0.2,
+    0.49
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "a*(q*a/(E_Y*h))**(1/3) * root((1-nu) - (3-nu)*x - (5-nu)*2/3*x**2 - (7-nu)*13/18*x**3 - (9-nu)*17/18*x**4 - (11-nu)*37/27*x**5 - (13-nu)*1205/567*x**6 - (15-nu)*219241/63504*x**7 - (17-nu)*6634069/1143072*x**8, x, 0.19)**(-2/3) * integral(1/(1 - v - 2/3*v**2 - 13/18*v**3 - 17/18*v**4 - 37/27*v**5 - 1205/567*v**6 - 219241/63504*v**7 - 6634069/1143072*v**8), v, 0, root((1-nu) - (3-nu)*x - (5-nu)*2/3*x**2 - (7-nu)*13/18*x**3 - (9-nu)*17/18*x**4 - (11-nu)*37/27*x**5 - (13-nu)*1205/567*x**6 - (15-nu)*219241/63504*x**7 - (17-nu)*6634069/1143072*x**8, x, 0.19))"
+ },
+ "limits": [
+  {
+   "name": "Poisson ratio near 1 (vanishing edge parameter z = 1/b0^3)",
+   "at": {
+    "q": 10000,
+    "a": 0.1,
+    "h": 0.001,
+    "E_Y": 1000000000.0,
+    "nu": 0.9998
+   },
+   "form": "a*(q*a/(E_Y*h))**(1/3)*((1-nu)/2)**(1/3)",
+   "tolerance": 0.002
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "q": 10000,
+    "a": 0.1,
+    "h": 0.001,
+    "E_Y": 1000000000.0,
+    "nu": 0.3
+   },
+   "value": 0.00653,
+   "tolerance": 0.003,
+   "source": "w0 = 0.653 a (q a/(E h))^(1/3) for nu = 0.3, Hencky's solution with the numerical error corrected: W. B. Fichter, 'Some solutions for the large deflections of uniformly loaded circular membranes', NASA Technical Paper 3658 (1997). Exact table entry and page to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "one-term cube-root formula (Hencky coefficient, nu = 0.3)",
+   "expression": "0.653*a*(q*a/(E_Y*h))**(1/3)",
+   "source": "Fichter, NASA TP-3658 (1997); Hencky, Z. Math. Phys. 63 (1915), corrected"
+  },
+  {
+   "name": "energy-method approximation (Timoshenko, nu = 0.3)",
+   "expression": "0.662*a*(q*a/(E_Y*h))**(1/3)",
+   "source": "S. Timoshenko and S. Woinowsky-Krieger, Theory of Plates and Shells, 2nd ed., McGraw-Hill (1959), section on large deflections of membranes (section number to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "governing equations",
+   "what": "Foppl's nonlinear membrane equations for large deflections of plates with negligible bending stiffness",
+   "source": "A. Foppl, Vorlesungen uber technische Mechanik, Bd. 5 (1907)"
+  },
+  {
+   "stage": "exact series solution",
+   "what": "power series for the radial stress sigma_r = (1/4)(E q^2 a^2/h^2)^(1/3) * sum b_2n xi^2n, with b_2n = b0^(1-3n) c_n. The constant b0 is fixed by zero radial displacement at the edge, sum (2n+1-nu) b_2n = 0. The deflection follows from dw/dxi = -2 xi a (qa/Eh)^(1/3)/S, giving W0 = b0^2 * integral_0^(1/b0^3) dv/F(v).",
+   "source": "H. Hencky, Z. Math. Phys. 63, 311-317 (1915)"
+  },
+  {
+   "stage": "correction",
+   "what": "numerical error in Hencky's original coefficient corrected",
+   "source": "W. Z. Chien (1948), to trace; W. B. Fichter, NASA TP-3658 (1997)"
+  },
+  {
+   "stage": "coefficients in this spec",
+   "what": "c_n from the recursion sum_{k=1..m} 4k(k+1) c_k d_{m-k} = -8 delta_{m1}, where d is the convolution of c with itself: c = 1, -1, -2/3, -13/18, -17/18, -37/27, -1205/567, -219241/63504, -6634069/1143072. Terms up to c7 agree with the values published by Fichter (1997); c8 has not been checked against a published table (to trace).",
+   "source": "derived here from Hencky (1915); checked against Fichter (1997)"
+  }
+ ],
+ "links": [
+  {
+   "to": "circular-membrane-modes",
+   "type": "same structure",
+   "note": "the same clamped circular membrane; that entry covers small-amplitude vibration under prescribed tension, while here the tension is produced by the stretching itself"
+  },
+  {
+   "to": "timoshenko-bimetal-strip-curvature",
+   "type": "same source",
+   "note": "the Timoshenko plate-theory family of formulas"
+  },
+  {
+   "to": "elastica-cantilever-large-deflection",
+   "type": "same structure",
+   "note": "a geometrically nonlinear large-deflection problem with no closed form"
+  }
+ ],
+ "sources": [
+  "H. Hencky, 'Uber den Spannungszustand in kreisrunden Platten mit verschwindender Biegungssteifigkeit', Z. Math. Phys. 63, 311-317 (1915)",
+  "W. B. Fichter, 'Some solutions for the large deflections of uniformly loaded circular membranes', NASA Technical Paper 3658 (1997)",
+  "S. Timoshenko and S. Woinowsky-Krieger, Theory of Plates and Shells, 2nd ed., McGraw-Hill (1959)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "hencky-circular-membrane-deflection",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: Poisson ratio near 1 (vanishing edge parameter z = 1/b0^3)",
+     "passed": true,
+     "note": "form vs exact 2.78e-05 (allowed 0.002)"
+    },
+    {
+     "check": "published value (w0 = 0.653 a (q a/(E h))^(1/3) for nu = 0.3, Hencky's solution with the numerical error corrected: W. B. Fichter, 'Some solutions for the large deflections of uniformly loaded circular membranes', NASA Technical Paper 3658 (1997). Exact table entry and page to trace.)",
+     "passed": true,
+     "note": "exact 0.006534836167 vs published 0.00653 (7.4e-04, allowed 0.003)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "H. Hencky, Z. Math. Phys. 63, 311-317 (1915); W. B. Fichter, 'Some solutions for the large deflections of uniformly loaded circular membranes', NASA TP-3658 (1997); S. Timoshenko and S. Woinowsky-Krieger, Theory of Plates and Shells, 2nd ed., McGraw-Hill (1959)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The limit test uses nu = 0.9998, which is outside the physical range for an isotropic solid (nu ≤ 0.5) and far outside the spec's own input range of 0.2 to 0.49. As a mathematical check it is right: z → (1-nu)/(3-nu) ≈ (1-nu)/2 and F → 1, so w0 → a(qa/Eh)^(1/3) z^(1/3). It does test a different law. The label should say it is a formal, non-physical limit of the series, not a physical regime.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Section numbers are still marked 'to trace'. The 0.662 energy-method coefficient is in Timoshenko and Woinowsky-Krieger, 2nd ed., Ch. 13, article on large deflections of uniformly loaded clamped circular membranes (art. 104 region). The Chien correction is W. Z. Chien, Sci. Rep. Nat. Tsing Hua Univ. A5 (1948) 71-94. The Fichter table entry for b0 = 1.7244 and w0 coefficient 0.6527 at nu = 0.3 is not yet pinned to a page.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The truncation-error claim (about 1e-5 relative at z ≈ 0.21) is plausible: the next coefficient is about 10, so c9 z^9 ≈ 8e-6 in F. But it is not bounded, which the spec admits. The coefficients up to c8 (6634069/1143072) agree with the stress-series coefficients b16 published by Hencky and Fichter, so the 'c8 not checked' note is over-cautious.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Hencky (1915) series solution of the Föppl membrane equations, as corrected by Chien (1948) and tabulated by Fichter (NASA TP-3658, 1997): sigma_r = (1/4)(E q^2 a^2/h^2)^(1/3) * sum b_2n rho^(2n), with b_2n = c_n b0^(1-3n) and c = 1, -1, -2/3, -13/18, -17/18, -37/27, -1205/567, -219241/63504, -6634069/1143072. The edge condition sum (2n+1-nu) b_2n = 0 comes from u = r(sigma_theta - nu sigma_r)/E with sigma_theta = d(r sigma_r)/dr. Vertical equilibrium gives dw/drho = -2 a rho (qa/Eh)^(1/3)/S, so w0 = a(qa/Eh)^(1/3) b0^2 ∫_0^(1/b0^3) dv/F(v). For nu = 0.3: b0 ≈ 1.7244 and w0 ≈ 0.653 a (qa/Eh)^(1/3); Timoshenko's energy method gives 0.662. The spec's definition, coefficients, root bracket (z ≈ 0.195 at nu = 0.3) and published value all match this.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

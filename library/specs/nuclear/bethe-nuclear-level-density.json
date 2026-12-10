@@ -1,0 +1,253 @@
+{
+ "id": "bethe-nuclear-level-density",
+ "title": "Bethe Fermi-gas nuclear level density",
+ "computes": "the density of excited states of a nucleus against excitation energy, for the Fermi-gas model with equally spaced single-particle levels. The exact definition is the inverse Laplace transform of the model's partition function after the particle-number integral is done: rho(U) = (1/2 pi i) integral of (pi/(6a)) * s * exp(a/s + s*U) ds, which equals pi/(6U)*I_2(2*sqrt(a*U)) for U > 0. Its saddle-point (large aU) form is Bethe's formula sqrt(pi)*exp(2*sqrt(a*U))/(12*a^(1/4)*U^(5/4)). It counts all states (every spin projection M); the density of levels of one spin needs a further spin-cutoff factor. The definition is exact for the model, not for real nuclei",
+ "fields": [
+  "nuclear",
+  "quantum",
+  "thermodynamics"
+ ],
+ "plain": "How quickly the number of ways a nucleus can hold extra energy grows as you heat it: very fast, almost exponentially in the square root of the energy.",
+ "target": {
+  "name": "rho",
+  "unit": "s**2/(kg*m**2)",
+  "meaning": "state density (states per joule of excitation energy)"
+ },
+ "inputs": [
+  {
+   "name": "U",
+   "unit": "kg*m**2/s**2",
+   "meaning": "excitation energy above the ground state (1.6e-13 J = 1 MeV)",
+   "range": [
+    1.6e-13,
+    3.2e-12
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "s**2/(kg*m**2)",
+   "meaning": "level-density parameter, a = pi^2*g/6 with g the single-particle level density at the Fermi energy (6.2415e12 per J = 1 per MeV; typically about A/8 per MeV)",
+   "range": [
+    30000000000000.0,
+    200000000000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "pi/(6*U)*besseli(2, 2*sqrt(a*U))"
+ },
+ "limits": [
+  {
+   "name": "high excitation (saddle point): Bethe's formula",
+   "at": {
+    "U": 1.6e-10,
+    "a": 160000000000000.0
+   },
+   "form": "sqrt(pi)*exp(2*sqrt(a*U))/(12*a**(1/4)*U**(5/4))",
+   "tolerance": 0.01
+  },
+  {
+   "name": "low excitation: constant density",
+   "at": {
+    "U": 1.6e-17,
+    "a": 160000000000000.0
+   },
+   "form": "pi*a/12",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "U": 1.602176634e-13,
+    "a": 6241509074460.763
+   },
+   "value": 2251515570000.0,
+   "tolerance": 0.0001,
+   "source": "At a*U = 1 (U = 1 MeV, a = 1 per MeV), rho = pi/(6U)*I_2(2), with I_2(2) = 0.6889484477, the standard tabulated value of the modified Bessel function (Abramowitz and Stegun, Handbook of Mathematical Functions, ch. 9; exact table number to trace). Only the Bessel value comes from outside; the prefactor pi/(6U) is applied by hand: 0.5235987756*0.6889484477 = 0.3607325636, divided by 1.602176634e-13 J gives 2.25151557e12 per J"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Bethe Fermi-gas formula (state density)",
+   "expression": "sqrt(pi)*exp(2*sqrt(a*U))/(12*a**(1/4)*U**(5/4))",
+   "source": "H. A. Bethe, Phys. Rev. 50, 332 (1936); Rev. Mod. Phys. 9, 69 (1937)"
+  },
+  {
+   "name": "Gilbert-Cameron composite formula, Fermi-gas part (with U replaced by U - Delta, the pairing shift, and divided by sqrt(2*pi)*sigma for one spin)",
+   "expression": "sqrt(pi)*exp(2*sqrt(a*U))/(12*a**(1/4)*U**(5/4))",
+   "source": "A. Gilbert and A. G. W. Cameron, Can. J. Phys. 43, 1446 (1965)"
+  },
+  {
+   "name": "Back-shifted Fermi gas, as used in reaction codes and the RIPL-3 library (U replaced by U - E1, the fitted back shift)",
+   "expression": "sqrt(pi)*exp(2*sqrt(a*U))/(12*a**(1/4)*U**(5/4))",
+   "source": "W. Dilg, W. Schantl, H. Vonach and M. Uhl, Nucl. Phys. A 217, 269 (1973); R. Capote et al., Nucl. Data Sheets 110, 3107 (2009)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "model",
+   "what": "the nucleus as a gas of independent fermions with equally spaced single-particle levels; entropy S = 2*sqrt(a*U), with a = pi^2*g/6",
+   "source": "H. A. Bethe, Phys. Rev. 50, 332 (1936)"
+  },
+  {
+   "stage": "exact integral",
+   "what": "the level density as the inverse Laplace transform of the grand partition function over energy and particle number; doing the Gaussian particle-number integral leaves (pi/(6a))*s*exp(a/s), whose inverse transform for U > 0 is pi/(6U)*I_2(2*sqrt(a*U)) (Laplace pair L^-1[s^(-nu-1)*exp(k/s)] = (t/k)^(nu/2)*I_nu(2*sqrt(k*t)), Abramowitz and Stegun ch. 29, entry number to trace)",
+   "source": "to trace (this Bessel form as a published level-density formula)"
+  },
+  {
+   "stage": "saddle point",
+   "what": "the steepest-descent evaluation of that integral, valid for large a*U, gives sqrt(pi)*exp(2*sqrt(a*U))/(12*a^(1/4)*U^(5/4))",
+   "source": "H. A. Bethe, Rev. Mod. Phys. 9, 69 (1937); T. Ericson, Adv. Phys. 9, 425 (1960)"
+  },
+  {
+   "stage": "practical forms",
+   "what": "pairing shift and the constant-temperature match at low energy (Gilbert-Cameron); fitted back shift (back-shifted Fermi gas); shell-dependent a (Ignatyuk)",
+   "source": "Gilbert and Cameron 1965; Dilg et al. 1973; RIPL-3, Capote et al. 2009"
+  }
+ ],
+ "links": [
+  {
+   "to": "free-electron-heat-capacity",
+   "type": "same structure",
+   "note": "the same Fermi-gas result: energy grows as a*T^2, so entropy grows as 2*a*T, with a = pi^2*g/6 set by the density of states at the Fermi energy"
+  },
+  {
+   "to": "stirling-factorial",
+   "type": "same structure",
+   "note": "both are saddle-point asymptotics of an exact integral; here the large parameter is 2*sqrt(a*U)"
+  },
+  {
+   "to": "semi-empirical-binding-energy",
+   "type": "uses",
+   "note": "the ground state that U is measured from, and the pairing term that sets the shift in back-shifted forms"
+  },
+  {
+   "to": "breit-wigner-doppler-broadening",
+   "type": "related",
+   "note": "the level density sets the spacing of the neutron resonances that Breit-Wigner shapes describe"
+  }
+ ],
+ "sources": [
+  "H. A. Bethe, Phys. Rev. 50, 332 (1936)",
+  "H. A. Bethe, Rev. Mod. Phys. 9, 69 (1937)",
+  "T. Ericson, Adv. Phys. 9, 425 (1960)",
+  "A. Gilbert and A. G. W. Cameron, Can. J. Phys. 43, 1446 (1965)",
+  "W. Dilg, W. Schantl, H. Vonach and M. Uhl, Nucl. Phys. A 217, 269 (1973)",
+  "R. Capote et al., RIPL-3, Nucl. Data Sheets 110, 3107 (2009)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, chs. 9 and 29 (exact table and entry numbers to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "bethe-nuclear-level-density",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: high excitation (saddle point): Bethe's formula",
+     "passed": true,
+     "note": "form vs exact 5.89e-03 (allowed 0.01)"
+    },
+    {
+     "check": "limit: low excitation: constant density",
+     "passed": true,
+     "note": "form vs exact 8.53e-04 (allowed 0.01)"
+    },
+    {
+     "check": "published value (At a*U = 1 (U = 1 MeV, a = 1 per MeV), rho = pi/(6U)*I_2(2), with I_2(2) = 0.6889484477, the standard tabulated value of the modified Bessel function (Abramowitz and Stegun, Handbook of Mathematical Functions, ch. 9; exact table number to trace). Only the Bessel value comes from outside; the prefactor pi/(6U) is applied by hand: 0.5235987756*0.6889484477 = 0.3607325636, divided by 1.602176634e-13 J gives 2.25151557e12 per J)",
+     "passed": true,
+     "note": "exact 2.25151557e+12 vs published 2251515570000.0 (1.9e-10, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The spec does not state that the formula is specifically for a two-component (neutron and proton, with equal single-particle level densities g_n = g_p = g/2) Fermi gas. A one-component Fermi gas has a different saddle-point prefactor, exp(2*sqrt(a*U))/(4*sqrt(3)*U), rather than sqrt(pi)*exp(2*sqrt(a*U))/(12*a^(1/4)*U^(5/4)).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The single known_values entry is computed by substituting a tabulated value of I_2(2) into the spec's own formula rather than taken from an independently published nuclear level-density table or paper.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several citations contain unresolved 'to trace' placeholders (Abramowitz and Stegun Table 9.8 for I_2(2) and entry 29.3.81 for the inverse Laplace transform pair, plus the published source for the Bessel form).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. A. Bethe, Rev. Mod. Phys. 9, 69 (1937); T. Ericson, Adv. Phys. 9, 425 (1960); A. Gilbert and A. G. W. Cameron, Can. J. Phys. 43, 1446 (1965)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The spec calls the Bessel form 'exact for the model', which overstates it. pi/(6U)*I_2(2*sqrt(a*U)) is the exact inverse Laplace transform of (pi/(6a))*s*exp(a/s). That integrand already rests on two approximations. First, ln Z is cut off at its Sommerfeld (low-temperature) term a/beta: the zero-point term and the exponentially small corrections are dropped. Second, the particle-number integrals over N and Z are done as Gaussians, which is itself a saddle-point step. The model with equally spaced levels has an exact discrete count (partition numbers), and this smooth expression only approximates it. The better wording is 'exact inverse Laplace transform of the Sommerfeld-approximated, number-projected partition function'. The expression itself is right: for U > 0 it expands to the series sum_m a^(m+2) U^m/(m!(m+2)!) times pi/(6a), it gives Bethe's two-component prefactor sqrt(pi)/(12 a^(1/4) U^(5/4)) at large aU, and it gives pi*a/12 at small aU.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The cited Laplace pair is A&S 29.3.81, L^-1[s^(-nu-1) exp(k/s)] = (t/k)^(nu/2) I_nu(2 sqrt(kt)), and it is stated for nu > -1. Here nu = -2. At that value s*exp(a/s) = s + a + a^2/(2s) + ..., so its inverse transform also contains delta'(U) and a*delta(U) terms at U = 0. Using I_{-2} = I_2, the regular part for U > 0 is (a/U) I_2(2 sqrt(aU)), which is what the spec uses. The spec's 'for U > 0' is therefore correct, but the lineage should say the pair is extended past its stated range by analytic continuation and the singular terms at U = 0 are dropped.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The table and entry numbers left 'to trace' can be filled in. The Bessel table is A&S Table 9.8, which lists x^-2 I_2(x). At x = 2 it gives 0.1722371, and 4 x 0.1722371 = 0.6889484, which confirms I_2(2) = 0.6889484477. The Laplace pair is A&S 29.3.81. For a published level-density formula in Bessel form, Bohr and Mottelson, Nuclear Structure Vol. I, Appendix 2B, treats the Fermi-gas level density and its saddle point, and Ericson 1960 discusses forms beyond the saddle point. A primary source for the I_2 expression itself still needs to be found.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The prefactor sqrt(pi)/(12 a^(1/4) U^(5/4)) belongs to the two-component gas: neutrons and protons, with g_n = g_p = g/2 and both number integrals done. A one-component gas gives exp(2 sqrt(aU))/(sqrt(48) U) instead. The 'computes' text and the lineage should say two components with equal level densities, since the factor pi/(6a) = 1/(pi*g) depends on that choice.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The 1% tolerance on the high-excitation limit only just passes. At U = 1000 MeV and a = 25.6 per MeV, x = 2 sqrt(aU) = 320, and the first asymptotic correction 1 - 15/(8x) is about 0.9941, so the gap is about 0.6%. That is acceptable, but the check point is far outside the input range (1 to 20 MeV), and 1000 MeV is not physical for nuclei. Since the limit is purely mathematical this is a labelling point only.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "H. A. Bethe, Phys. Rev. 50, 332 (1936) and Rev. Mod. Phys. 9, 69 (1937); T. Ericson, Adv. Phys. 9, 425 (1960); A. Bohr and B. R. Mottelson, Nuclear Structure Vol. I (1969), Appendix 2B; Gilbert and Cameron, Can. J. Phys. 43, 1446 (1965): two-component Fermi-gas total state density rho(U) = sqrt(pi) exp(2 sqrt(aU)) / (12 a^(1/4) U^(5/4)), a = pi^2 g/6, equal to the large-aU form of the exact transform (pi/(6U)) I_2(2 sqrt(aU)). Checked by hand: I_2(2) = sum 1/(m!(m+2)!) = 0.68894845 (A&S Table 9.8: 2^-2 I_2(2) = 0.1722371); (pi/6)*0.68894845/1.602176634e-13 J = 2.2515156e12 per J; small-x limit pi*a/12; large-x limit Bethe's formula; all citations (Bethe 1936/1937, Ericson 1960, Gilbert-Cameron 1965, Dilg et al. 1973, Capote et al. RIPL-3 2009) are real and correctly given.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

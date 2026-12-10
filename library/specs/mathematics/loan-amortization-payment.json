@@ -1,0 +1,256 @@
+{
+ "id": "loan-amortization-payment",
+ "title": "Level payment on an amortizing loan",
+ "computes": "the level payment per period that repays a principal P over n periods at a periodic interest rate r (the annuity-certain or capital-recovery payment)",
+ "fields": [
+  "mathematics"
+ ],
+ "plain": "How much you pay each month on a loan so that it is paid off exactly at the end, with interest charged on the balance still owed.",
+ "target": {
+  "name": "A",
+  "unit": "1",
+  "meaning": "payment per period, in the same currency unit as the principal"
+ },
+ "inputs": [
+  {
+   "name": "P",
+   "unit": "1",
+   "meaning": "principal borrowed, in any currency unit",
+   "range": [
+    1000,
+    1000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "1",
+   "meaning": "interest rate per payment period (for example annual rate / 12 for monthly payments); strictly positive",
+   "range": [
+    0.0005,
+    0.02
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "number of payment periods",
+   "range": [
+    6,
+    480
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "P*r/(1 - (1 + r)**(-n))"
+ },
+ "limits": [
+  {
+   "name": "vanishing interest rate (r -> 0, to first order in r)",
+   "at": {
+    "P": 1000,
+    "r": 1e-07,
+    "n": 12
+   },
+   "form": "P/n*(1 + r*(n + 1)/2)",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "very long term (n -> oo): perpetuity, interest-only payment",
+   "at": {
+    "P": 1000,
+    "r": 0.01,
+    "n": 10000
+   },
+   "form": "P*r",
+   "tolerance": 1e-12
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "P": 1,
+    "r": 0.1,
+    "n": 10
+   },
+   "value": 0.16275,
+   "tolerance": 0.0003,
+   "source": "Capital recovery factor (A/P, 10%, 10) = 0.16275, compound-interest factor tables in standard engineering economy textbooks (e.g. Blank and Tarquin, Engineering Economy, interest factor tables; edition and page to trace)"
+  },
+  {
+   "at": {
+    "P": 1,
+    "r": 0.05,
+    "n": 20
+   },
+   "value": 0.08024,
+   "tolerance": 0.0006,
+   "source": "Capital recovery factor (A/P, 5%, 20) = 0.08024, compound-interest factor tables in standard engineering economy textbooks (e.g. Blank and Tarquin, Engineering Economy, interest factor tables; edition and page to trace)"
+  },
+  {
+   "at": {
+    "P": 200000,
+    "r": 0.005,
+    "n": 360
+   },
+   "value": 1199.1,
+   "tolerance": 1e-05,
+   "source": "Monthly payment of 1199.10 on a 200,000 loan at 6% a year over 30 years, a widely quoted mortgage example; specific published table or handbook to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Spreadsheet PMT function (exact, sign convention aside)",
+   "expression": "P*r/(1 - (1 + r)**(-n))",
+   "source": "Microsoft Excel PMT function documentation (returns the negative of this for a positive present value)"
+  },
+  {
+   "name": "Add-on (flat-rate) simple-interest estimate",
+   "expression": "P*(1 + r*n)/n",
+   "source": "Add-on interest consumer instalment lending; standard consumer-finance texts (specific source to trace)"
+  },
+  {
+   "name": "Average-balance simple-interest estimate",
+   "expression": "P/n + P*r*(n + 1)/(2*n)",
+   "source": "to trace (interest charged on the average outstanding balance under straight-line repayment; matches the exact payment only to first order in r)"
+  },
+  {
+   "name": "Interest-only estimate",
+   "expression": "P*r",
+   "source": "to trace (the perpetuity payment, the n -> oo limit of the exact formula)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Set the principal equal to the present value of n level payments, P = sum_{k=1}^{n} A*(1 + r)^(-k), sum the finite geometric series, and solve for A",
+   "source": "Standard annuity-certain result; see S. G. Kellison, The Theory of Interest (present value of an annuity-immediate, a_n = (1 - v^n)/i; edition to trace)"
+  },
+  {
+   "stage": "early tables",
+   "what": "Printed tables of compound interest and annuity present values for fixed terms",
+   "source": "to trace (early 17th-century commercial arithmetic, for example Richard Witt, Arithmeticall Questions, 1613, is commonly cited)"
+  },
+  {
+   "stage": "practice",
+   "what": "Capital recovery factor (A/P, i, n) tabulated in engineering economics; mortgage amortization schedules; spreadsheet PMT function",
+   "source": "Engineering economy textbooks; Microsoft Excel PMT documentation"
+  }
+ ],
+ "links": [],
+ "sources": [
+  "S. G. Kellison, The Theory of Interest (annuity-certain present value; edition to trace)",
+  "L. Blank and A. Tarquin, Engineering Economy, compound interest factor tables (edition to trace)",
+  "Microsoft Excel documentation, PMT function"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "loan-amortization-payment",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: vanishing interest rate (r -> 0, to first order in r)",
+     "passed": true,
+     "note": "form vs exact 1.19e-13 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: very long term (n -> oo): perpetuity, interest-only payment",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-12)"
+    },
+    {
+     "check": "published value (Capital recovery factor (A/P, 10%, 10) = 0.16275, compound-interest factor tables in standard engineering economy textbooks (e.g. Blank and Tarquin, Engineering Economy, interest factor tables; edition and page to trace))",
+     "passed": true,
+     "note": "exact 0.1627453949 vs published 0.16275 (2.8e-05, allowed 0.0003)"
+    },
+    {
+     "check": "published value (Capital recovery factor (A/P, 5%, 20) = 0.08024, compound-interest factor tables in standard engineering economy textbooks (e.g. Blank and Tarquin, Engineering Economy, interest factor tables; edition and page to trace))",
+     "passed": true,
+     "note": "exact 0.08024258719 vs published 0.08024 (3.2e-05, allowed 0.0006)"
+    },
+    {
+     "check": "published value (Monthly payment of 1199.10 on a 200,000 loan at 6% a year over 30 years, a widely quoted mortgage example; specific published table or handbook to trace)",
+     "passed": true,
+     "note": "exact 1199.10105 vs published 1199.1 (8.8e-07, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Several citations in known_values, in_use, lineage, and sources contain 'to trace' placeholders rather than specific editions, page numbers, or published references.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. G. Kellison, The Theory of Interest (McGraw-Hill); L. Blank and A. Tarquin, Engineering Economy (McGraw-Hill)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The third published value (1199.10 for a 200,000 loan at 0.5% a month over 360 months) has no traceable source; it is described only as 'widely quoted'. The value itself is right: the exact formula gives 1199.101. It still needs a named outside table, handbook or lender calculator, so it cannot look as if it was computed from the spec's own definition.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The tolerance on (A/P, 5%, 20) is 0.0006, which is loose for a table printed to 5 decimals (the true value is 0.080243). Something like 1e-4 would match how precise the table is, as the 10%/10 entry already does.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several sources are left 'to trace': the Kellison and Blank & Tarquin editions and pages, the add-on interest and average-balance in-use formulas, and the interest-only estimate. All the cited works are real, and Richard Witt's 'Arithmeticall Questions' (1613) is correctly named as an early English compound-interest table, but editions and pages should be filled in.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Currency amounts (P, A) are given the dimensionless unit '1'. That works because A is linear in P with the same currency, but a reader may be confused; the meaning fields already explain it.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Annuity-immediate present value a_n = (1 - v^n)/i with v = 1/(1+i), so the level payment is A = P/a_n = P*i/(1 - (1+i)^(-n)), the capital recovery factor (A/P, i, n) (Kellison, The Theory of Interest, ch. 3; Blank & Tarquin, Engineering Economy, ch. 2). Checks: (A/P,10%,10) = 0.162745, (A/P,5%,20) = 0.080243, 200000 at 0.5% over 360 periods = 1199.10. For small r, A = (P/n)[1 + r(n+1)/2 + O(r^2)]. As n -> oo, A -> P*r. Continuous-compounding limit: P*i/(1 - e^(-iT)). All of these match the spec.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "geometric series (the present value of n level payments is a finite geometric sum with ratio 1/(1 + r))",
+  "continuous-compounding annuity (with r = i/m and n = m*T, as m -> oo the payment rate tends to P*i/(1 - exp(-i*T)))"
+ ]
+}

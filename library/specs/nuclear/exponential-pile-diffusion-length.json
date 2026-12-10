@@ -1,0 +1,214 @@
+{
+ "id": "exponential-pile-diffusion-length",
+ "title": "Diffusion length from an exponential pile",
+ "computes": "the thermal-neutron diffusion length L of a moderator from the measured axial relaxation constant gam of the fundamental mode in a subcritical cylindrical exponential pile of extrapolated radius R",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "A neutron source sits under a tall column of moderator, and the neutron flux dies away exponentially with height. How fast it dies away, corrected for neutrons leaking out of the sides, tells you how far a neutron diffuses before it is absorbed.",
+ "target": {
+  "name": "L",
+  "unit": "m",
+  "meaning": "thermal diffusion length of the moderator"
+ },
+ "inputs": [
+  {
+   "name": "gam",
+   "unit": "1/m",
+   "meaning": "measured axial relaxation constant (inverse relaxation length) of the fundamental radial mode, taken far enough from the source and the top that higher radial and axial harmonics have died away",
+   "range": [
+    3.2,
+    6.0
+   ]
+  },
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "extrapolated radius of the pile (physical radius plus the extrapolation distance)",
+   "range": [
+    0.8,
+    1.5
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1/sqrt(gam**2 - (root(besselj(0, x), x, 2.405)/R)**2)"
+ },
+ "limits": [
+  {
+   "name": "very wide pile (radial leakage negligible)",
+   "at": {
+    "gam": 4.0,
+    "R": 10000.0
+   },
+   "form": "1/gam",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "gam": 3.0,
+    "R": 1.0
+   },
+   "value": 0.5575541,
+   "tolerance": 1e-05,
+   "source": "1/sqrt(9 - j01**2), using the tabulated first zero of J0, j01 = 2.404825558 (Abramowitz and Stegun, Handbook of Mathematical Functions, Table 9.5). This is an arithmetic check on the tabulated zero, not a measured value."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "textbook one-group relation with the rounded Bessel zero",
+   "expression": "1/sqrt(gam**2 - (2.405/R)**2)",
+   "source": "S. Glasstone and M. C. Edlund, The Elements of Nuclear Reactor Theory (Van Nostrand, 1952), chapter on the exponential experiment"
+  },
+  {
+   "name": "finite-height pile, axial end correction (the fundamental axial mode is a sinh, not a pure exponential)",
+   "expression": "(flux along the axis fitted to sinh(gam*(H - z)), H the extrapolated height; L then from 1/sqrt(gam**2 - (2.405/R)**2))",
+   "source": "to trace (standard treatment in Glasstone and Edlund 1952 and Lamarsh 1966; exact section to trace)"
+  },
+  {
+   "name": "harmonic expansion of the measured flux",
+   "expression": "(flux = sum over n of A_n*besselj(0, j0n*r/R)*exp(-gam_n*z), with gam_n**2 = 1/L**2 + (j0n/R)**2; only n = 1 is kept far from the source)",
+   "source": "to trace (J. R. Lamarsh, Introduction to Nuclear Reactor Theory, Addison-Wesley, 1966; exact section to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first use",
+   "what": "exponential pile experiments on graphite and uranium lattices to measure neutron multiplication and diffusion before the first critical pile",
+   "source": "E. Fermi, 'Elementary theory of the chain-reacting pile', Science 105, 27 (1947)"
+  },
+  {
+   "stage": "one-group diffusion theory",
+   "what": "separating variables in the diffusion equation for a cylinder gives J0(j0n*r/R)*exp(-gam_n*z) with gam_n**2 = 1/L**2 + (j0n/R)**2; the fundamental n = 1 survives furthest from the source",
+   "source": "S. Glasstone and M. C. Edlund, The Elements of Nuclear Reactor Theory (1952)"
+  },
+  {
+   "stage": "exact zero",
+   "what": "the constant 2.405 is the rounded first zero of J0, j01 = 2.404825557695773; this definition uses the exact zero",
+   "source": "Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 9.5"
+  }
+ ],
+ "links": [
+  {
+   "to": "bessel-function-zeros",
+   "type": "uses",
+   "note": "the radial buckling is (j01/R)**2 with j01 the first zero of J0"
+  },
+  {
+   "to": "milne-extrapolation-distance",
+   "type": "uses",
+   "note": "R is the physical radius plus the extrapolation distance"
+  },
+  {
+   "to": "one-group-bare-cylinder-critical-height",
+   "type": "same structure",
+   "note": "the same radial buckling (j01/R)**2 enters the critical condition of a bare cylinder"
+  },
+  {
+   "to": "two-group-critical-buckling",
+   "type": "same structure",
+   "note": "material buckling against geometric buckling; here the axial term has the opposite sign because the pile is subcritical"
+  }
+ ],
+ "sources": [
+  "E. Fermi, Science 105, 27 (1947)",
+  "S. Glasstone and M. C. Edlund, The Elements of Nuclear Reactor Theory (Van Nostrand, 1952)",
+  "J. R. Lamarsh, Introduction to Nuclear Reactor Theory (Addison-Wesley, 1966)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), Table 9.5"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "exponential-pile-diffusion-length",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: very wide pile (radial leakage negligible)",
+     "passed": true,
+     "note": "form vs exact 1.81e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (1/sqrt(9 - j01**2), using the tabulated first zero of J0, j01 = 2.404825558 (Abramowitz and Stegun, Handbook of Mathematical Functions, Table 9.5). This is an arithmetic check on the tabulated zero, not a measured value.)",
+     "passed": true,
+     "note": "exact 0.5575541111 vs published 0.5575541 (2.0e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values is computed directly from the spec's own formula using the tabulated zero j01 rather than taken from an independent published worked example or experimental dataset, and its gam = 3.0 lies outside the spec's stated input range [3.2, 6.0] (though still in the valid domain for R = 1.0).",
+     "severity": "minor"
+    },
+    {
+     "issue": "Two entries in in_use still have 'to trace' placeholders instead of specific chapter/section citations.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. Glasstone and M. C. Edlund, The Elements of Nuclear Reactor Theory (Van Nostrand, 1952); J. R. Lamarsh, Introduction to Nuclear Reactor Theory (Addison-Wesley, 1966)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value (gam = 3, R = 1 gives 0.5575541) is the spec's own formula worked out using the tabulated zero j01. It is not an independent measured or published diffusion length. I recomputed it: 9 - 5.78318596 = 3.21681404, the square root is 1.7935485, and its reciprocal is 0.5575539, which matches. This does check the arithmetic and the Bessel root, but not the physics. A better anchor would be a published exponential-pile result, for example reactor-grade graphite with L of about 0.5 to 0.55 m from Glasstone and Edlund or a Hanford or Argonne exponential-pile report, quoted together with its measured gam and R. The physics itself is correct, so this item gives no counter-value.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known-value point gam = 3.0 lies outside the stated input range for gam (3.2 to 6.0). The formula still gives a valid answer there, so this is only an inconsistency in the spec.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Two in_use entries have 'to trace' sources, with no section given for Glasstone and Edlund or Lamarsh. The sinh form, sinh(gam*(H - z)), for a pile of finite extrapolated height H and the harmonic expansion with gam_n**2 = 1/L**2 + (j0n/R)**2 are both standard and correct. They still need exact citations, for example the chapter on the exponential experiment in Glasstone and Edlund (1952) and the section on measuring diffusion parameters in Lamarsh (1966).",
+      "severity": "minor"
+     },
+     {
+      "issue": "Scope note: 1/L**2 = gam**2 - (j01/R)**2 holds only for a pure, non-multiplying moderator in one-group (thermal) diffusion theory, where the source is a thermal source or is far enough away that the thermal flux is in equilibrium. In a multiplying lattice the same relaxation measurement gives the material buckling, not 1/L**2. The 'computes' text says 'moderator', which is right. Stating explicitly that the pile is non-multiplying would prevent misuse.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "One-group diffusion in a bare, source-free, non-multiplying cylinder: laplacian(phi) - phi/L**2 = 0. Separating variables gives phi = J0(j01*r/R)*exp(-gam*z), which leads to 1/L**2 = gam**2 - (j01/R)**2, with j01 = 2.404825557695773 and R the extrapolated radius. Sources: Glasstone and Edlund, The Elements of Nuclear Reactor Theory (1952), on the exponential experiment; Lamarsh, Introduction to Nuclear Reactor Theory (1966); Fermi, Science 105, 27 (1947); Abramowitz and Stegun, Table 9.5. The very-wide-pile limit L -> 1/gam is correct and tests a different law.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

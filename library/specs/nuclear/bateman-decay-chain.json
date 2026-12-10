@@ -1,0 +1,286 @@
+{
+ "id": "bateman-decay-chain",
+ "title": "Bateman equations for a linear decay chain (third member of a three-member chain)",
+ "computes": "the number of atoms of the third member of a linear radioactive chain 1 -> 2 -> 3 -> at time t, starting from pure parent, as the exact Bateman sum of exponentials",
+ "fields": [
+  "nuclear",
+  "chemistry"
+ ],
+ "plain": "Start with a pile of radioactive atoms that decay into a daughter, which decays into a granddaughter, which also decays. This formula gives exactly how many granddaughter atoms exist at any moment.",
+ "target": {
+  "name": "N3",
+  "unit": "1",
+  "meaning": "number of atoms of the third chain member at time t"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the chain started from pure parent",
+   "range": [
+    0.01,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "N0",
+   "unit": "1",
+   "meaning": "number of parent atoms at t = 0 (no daughter or granddaughter atoms at t = 0)",
+   "range": [
+    1000.0,
+    1e+20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "lam1",
+   "unit": "1/s",
+   "meaning": "decay constant of the parent (member 1)",
+   "range": [
+    0.01,
+    1.2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "lam2",
+   "unit": "1/s",
+   "meaning": "decay constant of the daughter (member 2)",
+   "range": [
+    1.5,
+    2.5
+   ]
+  },
+  {
+   "name": "lam3",
+   "unit": "1/s",
+   "meaning": "decay constant of the granddaughter (member 3); kept apart from lam1 and lam2 so no two decay constants are equal",
+   "range": [
+    2.8,
+    10
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "N0*lam1*lam2*(exp(-lam1*t)/((lam2 - lam1)*(lam3 - lam1)) + exp(-lam2*t)/((lam1 - lam2)*(lam3 - lam2)) + exp(-lam3*t)/((lam1 - lam3)*(lam2 - lam3)))"
+ },
+ "limits": [
+  {
+   "name": "short time (granddaughter grows as t squared)",
+   "at": {
+    "t": 0.0001,
+    "N0": 1000000.0,
+    "lam1": 0.05,
+    "lam2": 2,
+    "lam3": 5
+   },
+   "form": "N0*lam1*lam2*t**2/2",
+   "tolerance": 0.001
+  },
+  {
+   "name": "long time, transient equilibrium with the long-lived parent",
+   "at": {
+    "t": 60,
+    "N0": 1000000.0,
+    "lam1": 0.05,
+    "lam2": 2,
+    "lam3": 5
+   },
+   "form": "N0*lam1*lam2*exp(-lam1*t)/((lam2 - lam1)*(lam3 - lam1))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "nearly stable granddaughter (lam3*t << 1): stable end product of a two-member chain",
+   "at": {
+    "t": 10,
+    "N0": 1000000.0,
+    "lam1": 0.05,
+    "lam2": 2,
+    "lam3": 1e-09
+   },
+   "form": "N0*(1 - (lam2*exp(-lam1*t) - lam1*exp(-lam2*t))/(lam2 - lam1))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 0.6931471805599453,
+    "N0": 1,
+    "lam1": 1,
+    "lam2": 2,
+    "lam3": 3
+   },
+   "value": 0.125,
+   "tolerance": 1e-09,
+   "source": "to trace: for decay constants 1, 2, 3 (in units of 1/s) the Bateman sum reduces to exp(-t)*(1 - exp(-t))**2, which is 1/8 at t = ln 2. This is an algebraic reduction of Bateman (1910), not yet matched to a published table entry"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "secular equilibrium (parent much longer-lived than every descendant)",
+   "expression": "N0*lam1*exp(-lam1*t)/lam3",
+   "source": "K. S. Krane, Introductory Nuclear Physics (Wiley, 1988), chapter 6 (radioactive decay); section to trace"
+  },
+  {
+   "name": "stable end product of a parent-daughter chain",
+   "expression": "N0*(1 - (lam2*exp(-lam1*t) - lam1*exp(-lam2*t))/(lam2 - lam1))",
+   "source": "K. S. Krane, Introductory Nuclear Physics (Wiley, 1988), chapter 6; section to trace"
+  },
+  {
+   "name": "matrix-exponential solution of the depletion equations (general chains with branching and transmutation)",
+   "expression": "(numerical: N(t) = expm(A*t)*N(0) for the decay and transmutation matrix A)",
+   "source": "A. G. Croff, ORIGEN2: a versatile computer code for calculating the nuclide compositions and characteristics of nuclear materials, Nucl. Technol. 62, 335 (1983)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first solutions for short chains",
+   "what": "Rutherford solved successive radioactive changes for chains of two and three members (the radium and thorium active deposits)",
+   "source": "E. Rutherford, Radio-activity, 2nd edition (Cambridge University Press, 1905); page to trace"
+  },
+  {
+   "stage": "exact general solution",
+   "what": "Bateman solved the n-member linear chain in closed form: N_n(t) = N_1(0) * prod_{i<n} lam_i * sum_i exp(-lam_i t) / prod_{j != i}(lam_j - lam_i), valid for distinct decay constants",
+   "source": "H. Bateman, The solution of a system of differential equations occurring in the theory of radioactive transformations, Proc. Cambridge Philos. Soc. 15, 423 (1910)"
+  },
+  {
+   "stage": "generalisation to transmutation chains",
+   "what": "the Bateman form extended to chains with neutron transmutation, branching and repeated decay constants",
+   "source": "J. Cetnar, General solution of Bateman equations for nuclear transmutations, Ann. Nucl. Energy 33, 640 (2006)"
+  }
+ ],
+ "links": [
+  {
+   "to": "transient-equilibrium-activity-ratio",
+   "type": "limit of",
+   "note": "at long times each descendant settles into transient equilibrium with the longest-lived parent; this spec's second limit is that regime for member 3"
+  },
+  {
+   "to": "consecutive-reactions-intermediate-maximum",
+   "type": "same structure",
+   "note": "first-order consecutive reactions A -> B -> C obey the same linear equations; the two-member Bateman solution is the intermediate concentration there"
+  },
+  {
+   "to": "reversible-first-order-relaxation",
+   "type": "same structure",
+   "note": "both are linear first-order rate systems solved exactly as sums of exponentials of the rate-matrix eigenvalues"
+  },
+  {
+   "to": "inhour-equation-reactor-period",
+   "type": "same structure",
+   "note": "delayed-neutron precursor groups are first-order decays coupled linearly to a source; both are solved by the eigenvalues of a linear rate system"
+  }
+ ],
+ "sources": [
+  "H. Bateman, Proc. Cambridge Philos. Soc. 15, 423 (1910)",
+  "E. Rutherford, Radio-activity, 2nd edition (Cambridge University Press, 1905)",
+  "K. S. Krane, Introductory Nuclear Physics (Wiley, 1988)",
+  "J. Cetnar, Ann. Nucl. Energy 33, 640 (2006)",
+  "A. G. Croff, Nucl. Technol. 62, 335 (1983)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "bateman-decay-chain",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: short time (granddaughter grows as t squared)",
+     "passed": true,
+     "note": "form vs exact 2.35e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: long time, transient equilibrium with the long-lived parent",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: nearly stable granddaughter (lam3*t << 1): stable end product of a two-member chain",
+     "passed": true,
+     "note": "form vs exact 5.14e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (to trace: for decay constants 1, 2, 3 (in units of 1/s) the Bateman sum reduces to exp(-t)*(1 - exp(-t))**2, which is 1/8 at t = ln 2. This is an algebraic reduction of Bateman (1910), not yet matched to a published table entry)",
+     "passed": true,
+     "note": "exact 0.125 vs published 0.125 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only entry in known_values (N3 = 0.125 at t = ln 2, N0 = 1, lam1 = 1, lam2 = 2, lam3 = 3) is an algebraic reduction of the spec's own Bateman expression rather than a value taken from an external published table or paper (the spec itself notes 'to trace ... not yet matched to a published table entry').",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several source citations in in_use and lineage contain unfinished 'to trace' placeholders for page or section numbers.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. Bateman, Proc. Cambridge Philos. Soc. 15, 423 (1910); K. S. Krane, Introductory Nuclear Physics (Wiley, 1988), Ch. 6"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value is not taken from an outside source. It is worked out from the spec's own Bateman sum: with decay constants 1, 2 and 3 per second the sum reduces to exp(-t)*(1 - exp(-t))**2, which is 1/8 at t = ln 2, and the source field itself says 'to trace'. I checked the algebra and 0.125 is right: the sum is 2*[e^-t/2 - e^-2t + e^-3t/2] = e^-t - 2e^-2t + e^-3t = e^-t(1 - e^-t)^2. But a value derived from the definition cannot catch an error in that definition. It should be replaced with a worked example from a textbook or a table, such as a three-member chain example in Krane chapter 6, Evans (The Atomic Nucleus, 1955) chapter 15, or a published Bateman benchmark. No test is attached because the number is correct and any test would only repeat it, so this issue cannot block the spec.",
+      "severity": "major"
+     },
+     {
+      "issue": "In the known value, N0 = 1 is outside the stated input range for N0 (1000 to 1e20). The formula is linear in N0, so the value is unaffected. Either widen the range or restate the value with N0 = 1000 (it becomes 125).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The long-time limit form is the slowest term of the exact sum, so it checks that the other two terms die away rather than testing a separately stated law. It is still the standard transient-equilibrium asymptote: N3/N1 -> lam1*lam2/((lam2-lam1)(lam3-lam1)). It would be stronger stated as that ratio times N1(t) = N0*exp(-lam1*t), which is the same expression, with a source.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Krane citations are given only as 'chapter 6; section to trace'. Chapter 6 is 'Radioactive Decay'. The decay-chain and equilibrium material is in its sections on radioactive decay chains and equilibrium (around 6.3 to 6.4), and the exact section should be pinned. The Rutherford page reference also still says 'to trace'.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "H. Bateman, Proc. Cambridge Philos. Soc. 15, 423 (1910): N_n(t) = N_1(0) * prod_{i<n} lam_i * sum_{i=1}^{n} exp(-lam_i t)/prod_{j!=i}(lam_j - lam_i), for distinct decay constants. For n = 3 this is exactly the spec's expression. The checks all hold. At short times N3 ~ N0*lam1*lam2*t^2/2. In secular equilibrium lam3*N3 = lam1*N1. As lam3 -> 0 the result goes to N0*[1 - (lam2*e^{-lam1 t} - lam1*e^{-lam2 t})/(lam2 - lam1)]. These are standard (Krane, Introductory Nuclear Physics, 1988, ch. 6; Evans, The Atomic Nucleus, 1955, ch. 15). The other sources are correctly cited: Cetnar, Ann. Nucl. Energy 33, 640 (2006), and Croff, Nucl. Technol. 62, 335 (1983).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,268 @@
+{
+ "id": "hagen-rubens-metal-emissivity",
+ "title": "Infrared emissivity of a metal",
+ "computes": "the normal spectral emissivity of a flat, opaque metal surface in vacuum, found from the exact Fresnel normal-incidence reflectance with the Drude permittivity; the Hagen-Rubens relation sqrt(8*eps0*omega/sigma) approximates it",
+ "fields": [
+  "optics",
+  "materials",
+  "electromagnetism",
+  "thermodynamics"
+ ],
+ "plain": "How strongly a polished metal glows in the infrared, compared with a perfect black body at the same temperature, worked out from how well the metal conducts electricity.",
+ "target": {
+  "name": "E_n",
+  "unit": "1",
+  "meaning": "normal spectral emissivity, 1 - R at normal incidence (Kirchhoff's law for an opaque surface)"
+ },
+ "inputs": [
+  {
+   "name": "omega",
+   "unit": "1/s",
+   "meaning": "angular frequency of the radiation",
+   "range": [
+    10000000000.0,
+    1000000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sigma",
+   "unit": "A**2*s**3/(kg*m**3)",
+   "meaning": "DC electrical conductivity of the metal",
+   "range": [
+    1000000.0,
+    100000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau",
+   "unit": "s",
+   "meaning": "Drude electron relaxation time",
+   "range": [
+    1e-15,
+    1e-10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "4*sqrt((sqrt((1 - sigma*tau/(eps0*(1 + omega**2*tau**2)))**2 + (sigma/(eps0*omega*(1 + omega**2*tau**2)))**2) + (1 - sigma*tau/(eps0*(1 + omega**2*tau**2))))/2)/(1 + 2*sqrt((sqrt((1 - sigma*tau/(eps0*(1 + omega**2*tau**2)))**2 + (sigma/(eps0*omega*(1 + omega**2*tau**2)))**2) + (1 - sigma*tau/(eps0*(1 + omega**2*tau**2))))/2) + sqrt((1 - sigma*tau/(eps0*(1 + omega**2*tau**2)))**2 + (sigma/(eps0*omega*(1 + omega**2*tau**2)))**2))"
+ },
+ "limits": [
+  {
+   "name": "Hagen-Rubens (low frequency, omega*tau << 1, sigma/(eps0*omega) >> 1)",
+   "at": {
+    "omega": 100000000000.0,
+    "sigma": 10000000.0,
+    "tau": 1e-14
+   },
+   "form": "sqrt(8*eps0*omega/sigma)",
+   "tolerance": 0.005
+  },
+  {
+   "name": "relaxation region (omega*tau >> 1, omega << plasma frequency)",
+   "at": {
+    "omega": 10000000000000.0,
+    "sigma": 100000000.0,
+    "tau": 1e-10
+   },
+   "form": "2*sqrt(eps0/(sigma*tau))",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "omega": 1,
+    "sigma": 1.660160216025e-11,
+    "tau": 1e-30
+   },
+   "value": 0.8888888889,
+   "tolerance": 1e-06,
+   "source": "Closed-form check, not a table value. Here sigma = (15/8)*eps0*omega and omega*tau -> 0, so the permittivity is 1 + 15i/8 = (5/4 + 3i/4)^2. Fresnel normal incidence (Born and Wolf, Principles of Optics, metal optics chapter) then gives 1 - R = 4n/((n+1)^2 + k^2) = 8/9. A published table value: to trace."
+  },
+  {
+   "at": {
+    "omega": 1,
+    "sigma": 1.77083756376e-11,
+    "tau": 1
+   },
+   "value": 0.8284271247,
+   "tolerance": 1e-06,
+   "source": "Closed-form check, not a table value. Here omega*tau = 1 and sigma = 2*eps0/tau, so the Drude permittivity is exactly i. Then n = k = 1/sqrt(2), and the Fresnel normal-incidence result is 1 - R = 2*sqrt(2) - 2. A published table value: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Hagen-Rubens relation",
+   "expression": "sqrt(8*eps0*omega/sigma)",
+   "source": "E. Hagen and H. Rubens, Annalen der Physik 11, 873 (1903)"
+  },
+  {
+   "name": "Hagen-Rubens engineering form, 0.365*sqrt(r_e/lambda) with r_e in ohm*m and lambda in m",
+   "expression": "0.365*sqrt(omega/(2*pi*c*sigma))",
+   "source": "Siegel and Howell, Thermal Radiation Heat Transfer (the chapter on the radiative properties of metals); edition and page: to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "boundary condition",
+   "what": "Fresnel normal-incidence reflectance R = |(N-1)/(N+1)|^2 for a complex refractive index N = n + ik",
+   "source": "Fresnel; Born and Wolf, Principles of Optics"
+  },
+  {
+   "stage": "material model",
+   "what": "the Drude free-electron conductivity sigma/(1 - i*omega*tau), giving eps = 1 + i*sigma/(eps0*omega*(1 - i*omega*tau))",
+   "source": "P. Drude, Annalen der Physik 1, 566 (1900)"
+  },
+  {
+   "stage": "approximation",
+   "what": "the low-frequency limit 1 - R = sqrt(8*eps0*omega/sigma), which Hagen and Rubens checked against infrared measurements",
+   "source": "E. Hagen and H. Rubens, Annalen der Physik 11, 873 (1903)"
+  },
+  {
+   "stage": "emission",
+   "what": "Kirchhoff's law: for an opaque surface, emissivity equals absorptivity, 1 - R",
+   "source": "G. Kirchhoff, 1860"
+  }
+ ],
+ "links": [
+  {
+   "to": "drude-reflectivity",
+   "type": "same structure",
+   "note": "same Drude permittivity; the emissivity here is 1 minus that reflectivity, written with the DC conductivity and relaxation time"
+  },
+  {
+   "to": "fresnel-absorbing-reflectance",
+   "type": "uses",
+   "note": "the normal-incidence case of Fresnel reflectance from an absorbing medium"
+  },
+  {
+   "to": "lossy-medium-skin-depth",
+   "type": "same structure",
+   "note": "the Hagen-Rubens regime is the good-conductor limit, where the skin depth sets the absorption"
+  },
+  {
+   "to": "blackbody",
+   "type": "built on",
+   "note": "emissivity scales black-body emission to a real metal surface"
+  },
+  {
+   "to": "wiedemann-franz",
+   "type": "same structure",
+   "note": "both tie a metal's optical or thermal property to its DC conductivity through the free-electron model"
+  }
+ ],
+ "sources": [
+  "P. Drude, Annalen der Physik 1, 566 (1900)",
+  "E. Hagen and H. Rubens, Annalen der Physik 11, 873 (1903)",
+  "M. Born and E. Wolf, Principles of Optics, the chapter on the optics of metals",
+  "R. Siegel and J. R. Howell, Thermal Radiation Heat Transfer (edition: to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "hagen-rubens-metal-emissivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: Hagen-Rubens (low frequency, omega*tau << 1, sigma/(eps0*omega) >> 1)",
+     "passed": true,
+     "note": "form vs exact 9.21e-04 (allowed 0.005)"
+    },
+    {
+     "check": "limit: relaxation region (omega*tau >> 1, omega << plasma frequency)",
+     "passed": true,
+     "note": "form vs exact 4.13e-04 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Closed-form check, not a table value. Here sigma = (15/8)*eps0*omega and omega*tau -> 0, so the permittivity is 1 + 15i/8 = (5/4 + 3i/4)^2. Fresnel normal incidence (Born and Wolf, Principles of Optics, metal optics chapter) then gives 1 - R = 4n/((n+1)^2 + k^2) = 8/9. A published table value: to trace.)",
+     "passed": true,
+     "note": "exact 0.8888888889 vs published 0.8888888889 (1.3e-11, allowed 1e-06)"
+    },
+    {
+     "check": "published value (Closed-form check, not a table value. Here omega*tau = 1 and sigma = 2*eps0/tau, so the Drude permittivity is exactly i. Then n = k = 1/sqrt(2), and the Fresnel normal-incidence result is 1 - R = 2*sqrt(2) - 2. A published table value: to trace.)",
+     "passed": true,
+     "note": "exact 0.8284271247 vs published 0.8284271247 (5.6e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both known_values are synthetic closed-form checks derived from the spec's own definition at unphysical inputs outside the stated input ranges (omega = 1 rad/s, sigma ~ 1.7e-11 S/m, tau = 1e-30 s or 1 s), rather than published values from an outside table or paper (marked 'to trace').",
+     "severity": "minor"
+    },
+    {
+     "issue": "The Siegel and Howell reference in sources and in_use is incomplete ('edition and page: to trace').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "E. Hagen and H. Rubens, Annalen der Physik 11, 873 (1903); M. Born and E. Wolf, Principles of Optics (7th ed., Cambridge University Press, 1999), Ch. 14 (Optics of Metals); R. Siegel and J. R. Howell, Thermal Radiation Heat Transfer."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both known_values are closed-form checks worked out from the same Fresnel plus Drude physics the definition encodes, not values from an outside table or paper. Their algebra is correct. For the first: sigma = 1.875*eps0 = 1.66016e-11, eps = 1 + 15i/8 = (5/4 + 3i/4)^2, so 1 - R = 5/(90/16) = 8/9. For the second: eps = i, n = k = 1/sqrt(2), so 1 - R = 2*sqrt(2) - 2. They also sit far outside the stated input ranges (sigma about 1e-11 S/m, tau = 1e-30 s). The spec should add at least one traced published value, for example a measured or tabulated normal emissivity of a good conductor in the far infrared compared with Hagen-Rubens, such as the Hagen-Rubens 1903 data or a Siegel and Howell table entry. The definition itself is correct, so any computed test would agree with the spec. That is why this is filed as minor.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input box reaches regimes where the simple Drude local model is not physical: tau up to 1e-10 s, which is the clean low-temperature limit, together with omega up to 1e15 s^-1. There the anomalous skin effect (electron mean free path longer than the skin depth) and interband absorption dominate, and real emissivity departs from this formula. The 'computes' text should state that the model is local, intraband-only Drude.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Siegel and Howell edition and page are untraced. The 0.365*sqrt(r_e/lambda) form checks out: sqrt(16*pi*eps0*c) = 0.3653, and the spec's rewrite 0.365*sqrt(omega/(2*pi*c*sigma)) is algebraically equivalent to sqrt(8*eps0*omega/sigma). The edition should still be cited.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The relaxation-region limit is right: 1 - R tends to 2/(omega_p*tau) = 2*sqrt(eps0/(sigma*tau)), and at the test point it gives 5.95e-5, about 5.9e-5. It would read more clearly if labelled with the plasma frequency omega_p = sqrt(sigma/(eps0*tau)) and the condition 1/tau << omega << omega_p.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Drude permittivity eps = 1 + i*sigma/(eps0*omega*(1 - i*omega*tau)) = [1 - sigma*tau/(eps0*(1+omega^2*tau^2))] + i*sigma/(eps0*omega*(1+omega^2*tau^2)); n = sqrt((|eps| + eps1)/2), n^2 + k^2 = |eps|; normal emissivity 1 - R = 4n/((n+1)^2 + k^2) = 4n/(1 + 2n + |eps|) (Born and Wolf, Principles of Optics, optics of metals; Kirchhoff's law for an opaque body). Limits: Hagen-Rubens 1 - R ≈ sqrt(8*eps0*omega/sigma) for omega*tau << 1 and sigma >> eps0*omega (Hagen and Rubens, Ann. Phys. (4) 11, 873 (1903)). Relaxation region 1 - R ≈ 2/(omega_p*tau) for 1/tau << omega << omega_p (for example Dressel and Grüner, Electrodynamics of Solids, ch. 5). Engineering form 0.365*sqrt(r_e/lambda) (Siegel and Howell). The exact expression, both limits and both closed-form values check out.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

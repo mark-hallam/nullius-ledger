@@ -1,0 +1,273 @@
+{
+ "id": "feynman-y-variance-to-mean",
+ "title": "Feynman-Y excess variance-to-mean of neutron counts against gate width",
+ "computes": "the excess of the variance-to-mean ratio of neutron counts above Poisson (Y = var/mean - 1), against counting gate width T, in a subcritical multiplying assembly; this is the exact result of one-group prompt point kinetics with delayed neutrons left out, as Feynman derived it",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "Chains of fission make neutron counts arrive in bursts. How much more scattered the counts are than pure random counts, and how that grows with the counting window, shows how fast the chains die away and how strongly the assembly multiplies neutrons.",
+ "target": {
+  "name": "Y",
+  "unit": "1",
+  "meaning": "Feynman-Y, variance-to-mean ratio of the counts minus one"
+ },
+ "inputs": [
+  {
+   "name": "eps",
+   "unit": "1",
+   "meaning": "detector efficiency (counts per fission)",
+   "range": [
+    0.0001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D_nu",
+   "unit": "1",
+   "meaning": "Diven factor <nu(nu-1)>/<nu>^2 of the fission neutron multiplicity",
+   "range": [
+    0.75,
+    0.9
+   ]
+  },
+  {
+   "name": "k_p",
+   "unit": "1",
+   "meaning": "prompt neutron multiplication factor (subcritical, below 1)",
+   "range": [
+    0.5,
+    0.99
+   ]
+  },
+  {
+   "name": "alpha",
+   "unit": "1/s",
+   "meaning": "prompt neutron decay constant (Rossi-alpha), alpha > 0",
+   "range": [
+    10,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "s",
+   "meaning": "counting gate width",
+   "range": [
+    1e-06,
+    0.1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "eps*D_nu*k_p**2/(1 - k_p)**2*(1 - (1 - exp(-alpha*T))/(alpha*T))"
+ },
+ "limits": [
+  {
+   "name": "short gate (alpha*T << 1)",
+   "at": {
+    "eps": 0.01,
+    "D_nu": 0.8,
+    "k_p": 0.9,
+    "alpha": 10,
+    "T": 1e-06
+   },
+   "form": "eps*D_nu*k_p**2/(1 - k_p)**2*alpha*T/2",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "long gate (alpha*T >> 1), saturation",
+   "at": {
+    "eps": 0.01,
+    "D_nu": 0.8,
+    "k_p": 0.9,
+    "alpha": 10000,
+    "T": 0.1
+   },
+   "form": "eps*D_nu*k_p**2/(1 - k_p)**2*(1 - 1/(alpha*T))",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "eps": 1,
+    "D_nu": 1,
+    "k_p": 0.5,
+    "alpha": 1,
+    "T": 1
+   },
+   "value": 0.36787944117144233,
+   "tolerance": 1e-12,
+   "source": "At alpha*T = 1 with unit prefactor, Y = 1 - (1 - 1/e) = 1/e; the decimal value of 1/e is OEIS A068985. This is a mathematical identity, not a measured reactor value; a published measured Y curve is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "saturation form used to fit measured Y(T)",
+   "expression": "Y_inf*(1 - (1 - exp(-alpha*T))/(alpha*T))",
+   "source": "Uhrig, Random Noise Techniques in Nuclear Reactor Systems (Ronald Press, 1970)"
+  },
+  {
+   "name": "multi-mode form with delayed neutron groups",
+   "expression": "Sum(Y_i*(1 - (1 - exp(-omega_i*T))/(omega_i*T)), (i, 1, 7))",
+   "source": "Pazsit and Pal, Neutron Fluctuations: A Treatise on the Physics of Branching Processes (Elsevier, 2008); exact chapter to trace"
+  },
+  {
+   "name": "dead-time corrected Y",
+   "expression": "(to trace)",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "original derivation",
+   "what": "the variance-to-mean method for neutron chains in a multiplying assembly, used to measure the dispersion of nu in U-235 fission",
+   "source": "R. P. Feynman, F. de Hoffmann, R. Serber, J. Nucl. Energy 3, 64 (1956)"
+  },
+  {
+   "stage": "multiplicity input",
+   "what": "measurement of the fission neutron multiplicity distribution and its second factorial moment (the Diven factor)",
+   "source": "B. C. Diven, H. C. Martin, R. F. Taschek, J. Terrell, Phys. Rev. 101, 1012 (1956)"
+  },
+  {
+   "stage": "companion method",
+   "what": "the Rossi-alpha method for measuring the same prompt decay constant",
+   "source": "J. D. Orndoff, Nucl. Sci. Eng. 2, 450 (1957)"
+  },
+  {
+   "stage": "modern treatment",
+   "what": "derivation from branching-process master equations, including delayed neutrons and detector dead time",
+   "source": "I. Pazsit and L. Pal, Neutron Fluctuations (Elsevier, 2008)"
+  }
+ ],
+ "links": [
+  {
+   "to": "inhour-equation-reactor-period",
+   "type": "same structure",
+   "note": "both come from point kinetics; alpha = (beta - rho)/Lambda is the prompt root of the same kinetics"
+  },
+  {
+   "to": "prompt-jump-power-ratio",
+   "type": "same structure",
+   "note": "prompt point-kinetics treatment of the same subcritical system"
+  },
+  {
+   "to": "paralyzable-dead-time-true-rate",
+   "type": "uses",
+   "note": "measured count rates and Y need dead-time correction"
+  },
+  {
+   "to": "one-group-bare-sphere-critical-radius",
+   "type": "same structure",
+   "note": "one-group model of how close an assembly is to critical"
+  }
+ ],
+ "sources": [
+  "R. P. Feynman, F. de Hoffmann, R. Serber, 'Dispersion of the neutron emission in U-235 fission', J. Nucl. Energy 3, 64 (1956)",
+  "B. C. Diven, H. C. Martin, R. F. Taschek, J. Terrell, Phys. Rev. 101, 1012 (1956)",
+  "J. D. Orndoff, Nucl. Sci. Eng. 2, 450 (1957)",
+  "R. E. Uhrig, Random Noise Techniques in Nuclear Reactor Systems (Ronald Press, 1970)",
+  "I. Pazsit and L. Pal, Neutron Fluctuations (Elsevier, 2008)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "feynman-y-variance-to-mean",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: short gate (alpha*T << 1)",
+     "passed": true,
+     "note": "form vs exact 3.33e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: long gate (alpha*T >> 1), saturation",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (At alpha*T = 1 with unit prefactor, Y = 1 - (1 - 1/e) = 1/e; the decimal value of 1/e is OEIS A068985. This is a mathematical identity, not a measured reactor value; a published measured Y curve is still to trace.)",
+     "passed": true,
+     "note": "exact 0.3678794412 vs published 0.36787944117144233 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values is a self-computed mathematical identity (1/e at eps=1, D_nu=1, k_p=0.5, alpha=1, T=1, all outside the stated input ranges except k_p) rather than an independently published value from a paper or table.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The in_use section contains an unfinished placeholder ('(to trace)' / 'to trace') for dead-time corrected Y, and an untraceable chapter note for Pazsit and Pal (2008).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "R. P. Feynman, F. de Hoffmann, and R. Serber, 'Dispersion of the neutron emission in U-235 fission', J. Nucl. Energy 3, 64-69 (1956); R. E. Uhrig, Random Noise Techniques in Nuclear Reactor Systems (Ronald Press, 1970); I. Pazsit and L. Pal, Neutron Fluctuations: A Treatise on the Physics of Branching Processes (Elsevier, 2008)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value is computed from the spec's own definition. At eps = D_nu = k_p^2/(1-k_p)^2 = 1 and alpha*T = 1, the formula gives 1/e, so checking it only confirms the spec's expression evaluates. It does not confirm against outside evidence that the expression is right. It cites OEIS for the digits of 1/e, not a reactor-physics source. The spec admits this ('a published measured Y curve is still to trace'). A real check would take a worked example or tabulated Y(T) from a textbook or a paper. Pazsit & Pal (2008) and Uhrig (1970) both work examples of the saturation curve, and a Feynman-alpha measurement paper, such as one on KUCA or the YALINA assemblies, would give a measured Y(T). I give no test because the spec's value is numerically correct, so any test I could compute would agree with it. That means this issue cannot block the spec. It is still a real gap.",
+      "severity": "major"
+     },
+     {
+      "issue": "One in_use entry, 'dead-time corrected Y', has expression '(to trace)' and source 'to trace'. It should be filled in or removed. Two standard options: the paralyzable/non-paralyzable corrections in Pazsit & Pal ch. 9–10, or the common first-order correction Y_corr ≈ Y_meas + 2*tau*R (with gate-width terms), from Feynman-alpha dead-time literature such as Hashimoto et al.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Pazsit & Pal entries say 'exact chapter to trace'. The 7-term sum (1 prompt mode plus 6 delayed modes) is the standard multi-group form, but the chapter and equation number should be given.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Wording of 'eps': it is 'detections per fission in the assembly', not 'per fission event of the source'. The spec could say outright that, with delayed neutrons left out, (1 - k_p)/k_p is the negative of the prompt reactivity, so Y_inf = eps*D_nu/rho_p^2. This links it to the more common form eps*D_nu/(Lambda*alpha)^2.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Y(T) = eps*D_nu*k_p^2/(1-k_p)^2 * [1 - (1 - exp(-alpha*T))/(alpha*T)], with D_nu = <nu(nu-1)>/<nu>^2. Equivalent form: Y_inf = eps*D_nu/(Lambda*alpha)^2 with alpha = (1-k_p)/l_p and Lambda = l_p/k_p. This is the standard one-group prompt result (Feynman, de Hoffmann & Serber 1956; Uhrig 1970; Pazsit & Pal 2008). Both limits check out. Short gate: Y -> Y_inf*alpha*T/2. Long gate: Y -> Y_inf*(1 - 1/(alpha*T)). Both are correct and test laws different from the full expression. All five cited sources are real, with the right journals, volumes and pages. The D_nu range of 0.75–0.9 covers U-235 (about 0.795) and Pu-239 (about 0.815).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -26,6 +26,12 @@ an independent replication.
 
 Agents: the same three commands work from any AI agent that can run a shell; records are plain JSON.
 
+**Lend your AI** (https://stoodfast.com/contribute/): `nullius contribute` picks a job (review a formula, write a
+spec the library is missing), runs it with your own AI command line, checks it with the referee's code and opens a
+pull request only when you say yes. A review is one line appended to `library/reviews/<spec id>.jsonl`; the referee
+computes every test in it again, and an objection counts only when the spec fails its test. Agents: start from
+https://stoodfast.com/contribute/llms.txt.
+
 ## The findings page
 
 **Live: https://stoodfast.com/**

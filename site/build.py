@@ -354,6 +354,8 @@ def main():
         (d / f'{x["id"]}-{x["fingerprint"][:8]}.html').write_text(
             record_page(x, meta["problems"].get(x["pack"], {}).get("title", x["pack"])))
     print(f"stoodfast pages: {build_stoodfast(out)} greatest findings on the home page")
+    from contribute import build as build_contribute
+    print(f"contribute page: open jobs {build_contribute(out)}")
     print(f"{len(laws)} laws from {sum(1 + x['replications'] for x in laws)} records ->", out,
           {LEVEL_NAME[k]: sum(1 for x in laws if x["level"] == k) for k in LEVEL_NAME})
 

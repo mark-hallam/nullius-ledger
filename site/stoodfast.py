@@ -305,7 +305,7 @@ def home(lib: dict, graph: dict, findings: dict, up="") -> str:
 
 <section id="greatest"><h2>The greatest findings</h2><p class="lead">The most exact formulas on record, against the formulas people use today. Updated every time the ledger changes.</p>
 {greatest_explainer()}<div class="grid">{cards}</div><p class="note" style="margin-top:0.875rem"><a href="findings/">Every formula judged &rsaquo;</a></p>
-<div class="card" style="margin-top:1.375rem"><h3 style="margin:0">New: proven errors of formulas engineers use daily</h3><p style="margin:0;color:var(--mut)">More than twenty formulas from pipe flow, groundwater, heat transfer, spectroscopy, coastal engineering, astronomy, magnetism, bearings and colloids, each with its worst error proven over the range people quote, beside the claim made for it. Several quoted claims are too optimistic.</p><a class="more" href="findings/#proven-in-use">See the proven errors &rsaquo;</a></div></section>
+<div class="card" style="margin-top:1.375rem"><h3 style="margin:0">New: proven errors of formulas engineers use daily</h3><p style="margin:0;color:var(--mut)">More than thirty formulas from pipe flow, groundwater, heat transfer, spectroscopy, coastal engineering, astronomy, gravitational waves, DNA stretching, epidemics, magnetism, bearings and colloids, each with its worst error proven over the range people quote, beside the claim made for it. Several quoted claims are too optimistic.</p><a class="more" href="findings/#proven-in-use">See the proven errors &rsaquo;</a></div></section>
 
 <section><h2>How a formula earns its place</h2><p class="lead">Nothing is taken on trust: not a formula, not a reviewer, not an AI.</p>
 <div class="steps">
@@ -459,7 +459,7 @@ def guide(lib: dict, top: list) -> str:
              "a public append-only ledger). Agent first and agent agnostic.", "",
              "Status: beta. Stoodfast is the work of Mark Hallam (https://markhallam.com.au).", "",
              DATA_NOTE + " Some text is written by contributors, and ai-science.json is collected from other sites.", "",
-             "Proven errors of more than 20 formulas in everyday use (among them Voigt width, Cooper-Jacob, Swamee-Jain, Haaland, "
+             "Proven errors of more than 30 formulas in everyday use (among them Voigt width, Cooper-Jacob, Swamee-Jain, Haaland, "
              "Shah-London, Fenton-McKee, Sersic b_n, Ohshima, Wheeler): published-claims.json gives each proven worst error, the claim as quoted with its source, and "
              "the verdict.", "",
              "Lean proofs: formulas whose entry has a 'lean' field are machine-checked in the Stoodfast Lean "
@@ -538,7 +538,7 @@ def record_page(law: dict, title: str) -> str:
 
 
 PROOFS = "https://github.com/mark-hallam/nullius/tree/main/docs/findings/published-claims"
-IN_USE_PROVEN = [   # from docs/findings/published-claims (results.json, batch-2a, batch-2b), Nullius 0.12.0 (10 December 2026)
+IN_USE_PROVEN = [   # from docs/findings/published-claims (results.json, batch-2a, batch-2b, batch-3), Nullius 0.15.0 (11 December 2026)
     # (formula, field, range, kind, error, claim quoted, verdict). kind "upper": a proven upper bound, shown "<= X";
     # kind "lower": only a proven lower bound is known, shown "at least X (proven lower bound)". The error is written
     # without any prefix: the page adds it from the kind, and check_in_use() refuses a row that says otherwise.
@@ -609,6 +609,18 @@ IN_USE_PROVEN = [   # from docs/findings/published-claims (results.json, batch-2
     ("Underwood log-mean temperature difference", "heat exchangers", "end-gap ratio 1&ndash;27",
      "upper", "1.412%", "about 1%",
      "Holds only to rounding."),
+    ("Mandel merger time of an eccentric binary", "gravitational waves", "eccentricity 0&ndash;0.99999",
+     "upper", "2.805%", "within 3%", "Holds."),
+    ("Mandel merger time, as reprinted with e<sup>100</sup>", "gravitational waves", "eccentricity 0&ndash;0.99999",
+     "upper", "6.225%", "within 3%", "The reprint&rsquo;s exponent breaks the claim."),
+    ("Zwick merger-time correction", "gravitational waves", "eccentricity 0&ndash;0.9999",
+     "upper", "11.86%", "about 10% or less", "Slightly too optimistic."),
+    ("Marko&ndash;Siggia DNA stretching", "biophysics", "force 0&ndash;100 kT/L<sub>p</sub>",
+     "upper", "16.67%", "17% at worst; also quoted as about 15%", "17% holds; 15% is too optimistic."),
+    ("Bouchiat DNA stretching", "biophysics", "force 0&ndash;100 kT/L<sub>p</sub>",
+     "upper", "0.3423%", "0.01%", "Too optimistic at low force (34 times); holds from force 10."),
+    ("Turkyilmazoglu epidemic peak time", "epidemiology", "R<sub>0</sub> 1.52&ndash;20",
+     "upper", "3.648%", "more accurate than 4.3%", "Holds on this range."),
 ]
 
 

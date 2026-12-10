@@ -85,6 +85,9 @@ pre{background:var(--card);border-radius:16px;padding:1.125rem 1.25rem;overflow-
 .copies{display:flex;flex-wrap:wrap;gap:0.5rem;margin:0.5rem 0}.copies .copy{float:none}.copyfall{width:100%;font:0.8125rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0.5rem 0;padding:0.5rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 footer{border-top:1px solid var(--soft);color:var(--mut);font-size:0.8125rem}footer .in{max-width:67.5rem;margin:0 auto;padding:1.625rem 1.375rem 3rem;display:flex;flex-wrap:wrap;gap:0.625rem 1.625rem}
 footer a{color:var(--mut)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+.btn:focus-visible{outline:2px solid var(--acc);outline-offset:3px;box-shadow:0 0 0 3px var(--bg)}
+.menu[open]:before{content:"";position:fixed;inset:3.25rem 0 0;background:rgba(0,0,0,.25);z-index:-1}
 @media (max-width:760px){footer .in{gap:0.25rem 1.25rem}footer a{display:inline-flex;align-items:center;min-height:2.75rem}}
 .page{padding-top:3.5rem}.page h1{font-size:clamp(2.125rem,5vw,3.25rem);letter-spacing:-.03em;line-height:1.08;margin:0 0 0.75rem}
 .prose{max-width:44em}.prose h2{font-size:1.625rem;letter-spacing:-.01em;margin:2.75rem 0 0.5rem}.prose p,.prose li{color:var(--fg)}
@@ -97,17 +100,21 @@ const live=document.getElementById('live');
 const say=t=>{if(!live)return;live.textContent='';setTimeout(()=>{live.textContent=t},60)};
 const m=document.querySelector('.menu'),s=m&&m.querySelector('summary');
 if(m){const set=()=>{s.setAttribute('aria-expanded',m.open?'true':'false');s.textContent=m.open?'Close':'Menu'};set();
- m.addEventListener('toggle',set);
+ m.addEventListener('toggle',()=>{set();if(m.open){const f=m.querySelector('.sheet a');if(f)f.focus()}});
+ m.addEventListener('focusout',e=>{if(m.open&&e.relatedTarget&&!m.contains(e.relatedTarget))m.open=false});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){m.open=false;s.focus()}});
  document.addEventListener('click',e=>{if(m.open&&!m.contains(e.target))m.open=false})}
 document.querySelectorAll('.copy').forEach(b=>{const idle=b.textContent;b.addEventListener('click',()=>{
- const code=b.dataset.copy==null?b.nextElementSibling:null,text=code?code.innerText:b.dataset.copy;
+ const block=b.closest('.code'),code=b.dataset.copy==null?b.nextElementSibling:(block?block.querySelector('pre code'):null);
+ const text=b.dataset.copy!=null?b.dataset.copy:code.innerText,tag=block?block.querySelector('.codebar span'):null,tag0=tag?tag.textContent:'';
  const what=(b.getAttribute('aria-label')||'Copy').replace(/^Copy /,'');
- const show=(t,msg)=>{b.textContent=t;say(msg);clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=idle},2000)};
+ const show=(t,msg,note)=>{b.textContent=t;say(msg);if(tag&&note)tag.textContent=note;clearTimeout(b._t);
+  b._t=setTimeout(()=>{b.textContent=idle;if(tag)tag.textContent=tag0},note?6000:2000)};
  const fail=()=>{let el=code;if(!el){el=b.parentNode.querySelector('textarea.copyfall');if(!el){el=document.createElement('textarea');
   el.className='copyfall';el.readOnly=true;el.rows=3;el.setAttribute('aria-label',what);b.parentNode.appendChild(el)}el.value=text;el.select()}
   else{const r=document.createRange();r.selectNodeContents(el);const g=getSelection();g.removeAllRanges();g.addRange(r)}
-  show('Text selected','Could not copy automatically. The '+what+' is selected: press Command-C or Control-C to copy it.')};
+  show('Selected','Could not copy automatically. The '+what+' is selected: press Command-C or Control-C to copy it.',
+   'Selected: press \u2318C (Ctrl+C) to copy')};
  if(!navigator.clipboard||!window.isSecureContext){fail();return}
  navigator.clipboard.writeText(text).then(()=>show('Copied','Copied the '+what+'.'),fail)})});
 })();"""
@@ -128,7 +135,7 @@ def shell(title: str, body: str, active: str = "", depth: int = 0, desc: str = "
             f'content="{E(desc)}"><meta name="color-scheme" content="light dark">{alt}<style>{CSS}</style></head><body>'
             f'<a class="skip" href="#content">Skip to content</a>{header(active, depth)}<main id="content">{body}</main>'
             f'{LIVE}<footer><div class="in"><span>Stoodfast: the formulas of science, exact and verified.</span>'
-            f'<a href="{up}llms.txt">llms.txt</a><a href="{up}stoodfast.json">stoodfast.json</a>'
+            f'<a href="{up}llms.txt">Site llms.txt</a><a href="{up}stoodfast.json">stoodfast.json</a>'
             f'<a href="{REPO}">Nullius, the referee</a><a href="{LEDGER}">The public ledger</a>'
             f'<span>A reference, not professional advice.</span>'
             f'<span>Stoodfast is in beta. It is the work of Mark Hallam: more at '

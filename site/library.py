@@ -216,24 +216,24 @@ def graph(lib, out):
 
 
 CSS_EXTRA = """
-.crumbs{font-size:15px;margin:0 0 18px}.eq{overflow-x:auto;margin:10px 0;padding:10px 0}
+.crumbs{font-size:0.9375rem;margin:0 0 1.125rem}.eq{overflow-x:auto;margin:0.625rem 0;padding:0.625rem 0}
 .eq.wide{-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
 .eq .tn{color:#c2410c;text-decoration:underline}@media (prefers-color-scheme:dark){.eq .tn{color:#fdba74}}
-html{scroll-padding-top:68px}.eq .plain{display:block;font-size:13px}
-math{font-size:19px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
-.chip{font-size:13px;color:var(--mut);background:var(--card);border-radius:999px;padding:3px 10px}
-.search{width:100%;font:inherit;font-size:17px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);margin:0 0 12px}
-.list{background:var(--card);border-radius:16px;overflow:hidden;margin:0 0 30px}
-.row{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line);color:var(--fg);text-decoration:none}
+html{scroll-padding-top:4.25rem}.eq .plain{display:block;font-size:0.8125rem}
+math{font-size:1.1875rem}.chips{display:flex;gap:0.5rem;flex-wrap:wrap;margin:0.5rem 0 1.125rem}
+.chip{font-size:0.8125rem;color:var(--mut);background:var(--card);border-radius:999px;padding:0.1875rem 0.625rem}
+.search{width:100%;font:inherit;font-size:1.0625rem;padding:0.625rem 0.875rem;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);margin:0 0 0.75rem}
+.list{background:var(--card);border-radius:16px;overflow:hidden;margin:0 0 1.875rem}
+.row{display:flex;align-items:center;gap:0.875rem;padding:0.875rem 1.125rem;border-top:1px solid var(--line);color:var(--fg);text-decoration:none}
 .row:first-child{border-top:0}.row:hover{background:var(--line);text-decoration:none}.row .t{flex:1}.row .t b{display:block}
-.row .t span{color:var(--mut);font-size:14px}.row .e{text-align:right;font-size:15px;color:var(--acc);white-space:nowrap}
-.row .e span{display:block;color:var(--mut);font-size:12px}.chev{color:var(--mut);font-size:20px}
-.box{background:var(--card);border-radius:18px;padding:20px 22px;margin:0 0 18px}.box h3{margin-top:0}
-table.r{width:100%;border-collapse:collapse;font-size:14px}table.r td,table.r th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
-table.r th{color:var(--mut);font-weight:500;border-top:0}code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace}
-ul.l{padding-left:20px}ul.l li{margin:0 0 8px}.hide{display:none}
+.row .t span{color:var(--mut);font-size:0.875rem}.row .e{text-align:right;font-size:0.9375rem;color:var(--acc);white-space:nowrap}
+.row .e span{display:block;color:var(--mut);font-size:0.75rem}.chev{color:var(--mut);font-size:1.25rem}
+.box{background:var(--card);border-radius:18px;padding:1.25rem 1.375rem;margin:0 0 1.125rem}.box h3{margin-top:0}
+table.r{width:100%;border-collapse:collapse;font-size:0.875rem}table.r td,table.r th{text-align:left;padding:0.5rem 0.375rem;border-top:1px solid var(--line);vertical-align:top}
+table.r th{color:var(--mut);font-weight:500;border-top:0}code{font:0.8125rem ui-monospace,SFMono-Regular,Menlo,monospace}
+ul.l{padding-left:1.25rem}ul.l li{margin:0 0 0.5rem}.hide{display:none}
 #map{width:100%;height:auto;background:var(--card);border-radius:18px}
-#map text{font:12px -apple-system,BlinkMacSystemFont,sans-serif;fill:var(--fg)}#map .p text{fill:var(--mut)}
+#map text{font:0.75rem -apple-system,BlinkMacSystemFont,sans-serif;fill:var(--fg)}#map .p text{fill:var(--mut)}
 #map line{stroke:var(--line);stroke-width:1.5}#map line.on{stroke:var(--acc);stroke-width:2.5}
 #map circle{fill:var(--acc)}#map .p circle{fill:var(--mut)}#map g{cursor:pointer}#map g.dim{opacity:.25}
 """
@@ -247,7 +247,7 @@ REVERSE = {"verified connection": "verified connection", "uses": "used by", "bui
 def _shell(title, body, css, desc="", alt=""):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" '
             f'content="width=device-width,initial-scale=1"><title>{E(title)}</title><meta name="description" '
-            f'content="{E(desc)}">{alt}<style>{css}{CSS_EXTRA}</style></head><body><main>{body}<p class="note" style="margin-top:44px">Stoodfast is in beta. It is the work of '
+            f'content="{E(desc)}">{alt}<style>{css}{CSS_EXTRA}</style></head><body><main>{body}<p class="note" style="margin-top:2.75rem">Stoodfast is in beta. It is the work of '
             f'Mark Hallam: more at <a href="https://markhallam.com.au" rel="author">markhallam.com.au</a>. A reference, '
             f'not professional advice.</p></main></body></html>')
 
@@ -270,9 +270,11 @@ def index_page(lib, out, css):
         else:
             err = '<span>exact definition</span>'
 
-        rows += (f'<a class="row" href="{fid}.html" data-fields="{" ".join(v["fields"])}" data-text="{E((v["title"] + " " + v["computes"]).lower())}">'
+        pr = "1" if best and best["largest_error"] is not None and proven.get("proven") and proven.get("bound") else ""
+        rows += (f'<a class="row" href="{fid}.html" data-proven="{pr}" data-fields="{" ".join(v["fields"])}" data-text="{E((v["title"] + " " + v["computes"]).lower())}">'
                  f'<div class="t"><b>{E(v["title"])}</b><span>{E(cap(v["computes"]))}</span></div>'
                  f'<div class="e">{err}</div><div class="chev" aria-hidden="true">&#x203A;</div></a>')
+    n_proven = rows.count('data-proven="1"')
     used = sorted({f for v in out.values() for f in v["fields"]}, key=list(lib["fields"]).index)
     found = [l_["connection"] for l_ in lib["links"] if l_.get("connection")]
     items = "".join(f'<li><b>{E(c.get("label", ""))}</b>: <a href="{E(c["a"])}.html">{E(out[c["a"]]["title"])}</a> and '
@@ -287,19 +289,21 @@ def index_page(lib, out, css):
 <h1>Formula library</h1>
 <p class="sub">The most exact formula on record for each problem, with its exact definition, where every piece comes from, and how it connects to other formulas. For people and AI agents.</p>
 <input class="search" id="q" type="search" placeholder="Search formulas" aria-label="Search formulas">
+<div class="fchips"><button type="button" class="chipf" id="pf" aria-pressed="false">Proven error bound ({n_proven})</button></div>
 <div class="seg" role="group" aria-label="Field">{seg}</div>
 <div class="list" id="list">{rows}</div>
 <p id="none" class="note hide">No formula matches.</p>
 <div class="box"><h3>How formulas connect</h3><p>Formulas share mathematical pieces: 8 formulas in the library rest on the same Fermi&ndash;Dirac integrals, and the low-temperature resistance of a metal uses the same integral family as the glow of a hot object. Perfect one piece and every formula built on it can improve.</p><p><a href="map.html">Open the relationship map &#x203A;</a></p></div>
-{news}<div class="box"><h3>For AI agents</h3><p>Everything here is machine-readable: <a href="index.json">index.json</a> (every formula), <code>formulas/&lt;id&gt;.json</code> (one formula), <a href="graph.json">graph.json</a> (the relationships), and <a href="llms.txt">llms.txt</a> (how to use them). From a terminal: <code>nullius lookup bcs-gap</code>.</p></div>
+{news}<div class="box"><h3>For AI agents</h3><p>Everything here is machine-readable: <a href="catalog.json">catalog.json</a> (the catalogue), <a href="index.json">index.json</a> (every formula in full; also at all.json), <code>formulas/&lt;id&gt;.json</code> (one formula), <a href="graph.json">graph.json</a> (the relationships), and <a href="llms.txt">llms.txt</a> (how to use them). From a terminal: <code>nullius lookup bcs-gap</code>.</p></div>
 <p class="note">How to read an error: the largest gap between the formula and the exact answer anywhere on the referee&rsquo;s test grid. A tuned number is one chosen to fit rather than derived; each is listed. &ldquo;More accurate&rdquo; is never a claim to be new: a formula is called new only after it is traced back to the original derivations.</p>
 <script>
-const q=document.getElementById('q'),rows=[...document.querySelectorAll('.row')],btns=[...document.querySelectorAll('.seg button')];let f='';
-function show(){{let n=0;rows.forEach(r=>{{const ok=(!f||r.dataset.fields.split(' ').includes(f))&&r.dataset.text.includes(q.value.toLowerCase().trim());r.classList.toggle('hide',!ok);n+=ok}});document.getElementById('none').classList.toggle('hide',n>0)}}
-q.addEventListener('input',show);btns.forEach(b=>b.addEventListener('click',()=>{{btns.forEach(x=>x.setAttribute('aria-pressed',x===b));f=b.dataset.f;show()}}));
+const q=document.getElementById('q'),rows=[...document.querySelectorAll('.row')],btns=[...document.querySelectorAll('.seg button')],pf=document.getElementById('pf');let f='',p=new URLSearchParams(location.search).get('proven')==='1';
+function show(){{let n=0;rows.forEach(r=>{{const ok=(!f||r.dataset.fields.split(' ').includes(f))&&(!p||r.dataset.proven==='1')&&r.dataset.text.includes(q.value.toLowerCase().trim());r.classList.toggle('hide',!ok);n+=ok}});document.getElementById('none').classList.toggle('hide',n>0);pf.setAttribute('aria-pressed',p)}}
+pf.addEventListener('click',()=>{{p=!p;const u=new URL(location.href);if(p)u.searchParams.set('proven','1');else u.searchParams.delete('proven');history.replaceState(null,'',u);show()}});
+q.addEventListener('input',show);btns.forEach(b=>b.addEventListener('click',()=>{{btns.forEach(x=>x.setAttribute('aria-pressed',x===b));f=b.dataset.f;show()}}));show();
 </script>'''
     return _shell("Formula library - Stoodfast", body, css, "The most exact formula on record for each problem, for people and AI agents.",
-                  '<link rel="alternate" type="application/json" href="index.json">')
+                  '<link rel="alternate" type="application/json" href="catalog.json">')
 
 
 def _law_row(x):
@@ -308,7 +312,7 @@ def _law_row(x):
             f'</td><td>{E(tuned)}</td><td><a href="{E(x["record"])}">record</a></td></tr>')
 
 
-def _marked(pf: dict, tuned: list) -> str:
+def _marked(pf: dict, tuned: list, title: str = "") -> str:
     """The typeset formula with its tuned numbers in orange, and its text form as the label screen readers speak."""
     m = (pf.get("mathml") or {}).get("target", "")
     for t in tuned:
@@ -318,7 +322,8 @@ def _marked(pf: dict, tuned: list) -> str:
                           f'<mfrac class="tn"><mn>{p}</mn><mn>{q}</mn></mfrac>')
         else:
             m = m.replace(f"<mn>{p}</mn>", f'<mn class="tn">{p}</mn>')
-    label = E((pf.get("text") or {}).get("target", ""))
+    t = (pf.get("text") or {}).get("target", "")
+    label = E(f"{title} = {t}" if title and t else t)
     return m.replace("<math ", f'<math aria-label="{label}" ', 1)
 
 
@@ -369,6 +374,100 @@ def _lean_box(v) -> str:
             f'<ul class="l">{rows}</ul></div>')
 
 
+def _copy(label: str, text: str, visible: str) -> str:
+    """A copy button (the behaviour is added to every page by stoodfast.rebrand)."""
+    return (f'<button class="copy" type="button" aria-label="{E(label)}" data-copy="{html.escape(text, True)}">'
+            f'{E(visible)}</button>')
+
+
+def _forms(pf: dict, title: str) -> list[tuple[str, str, str, str]]:
+    """(key, label, mathml, text) for each typeset line of a pure form: the target first, then each input."""
+    out = []
+    for k, m in (pf.get("mathml") or {}).items():
+        t = (pf.get("text") or {}).get(k, "")
+        name = k.split(":", 1)[1] if k.startswith("input:") else title
+        out.append((k, f"{name} = {t}" if t else name, m, t))
+    return out
+
+
+def _copies(pf: dict, title: str, what: str) -> str:
+    """Copy the form as LaTeX, Python or plain text."""
+    def joined(field, sep="\n"):
+        parts = []
+        for k, val in (pf.get(field) or {}).items():
+            if not val:
+                continue
+            name = k.split(":", 1)[1] if k.startswith("input:") else None
+            if field == "python":
+                parts.append((f"# {name}\n" if name else f"# {title}\n") + val)
+            else:
+                parts.append(f"{name} = {val}" if name else val)
+        return ("\n\n" if field == "python" else sep).join(parts)
+    btns = [(f"Copy {what} as LaTeX", joined("latex"), "Copy LaTeX"),
+            (f"Copy {what} as Python", joined("python"), "Copy Python"),
+            (f"Copy {what} as text", joined("text"), "Copy text")]
+    return '<div class="copies">' + "".join(_copy(a, b, c) for a, b, c in btns if b) + '</div>'
+
+
+def _unit(u: str) -> str:
+    """'kg*m**2/(s**3*A*K)' -> 'kg·m²/(s³·A·K)'; '1' -> 'dimensionless'."""
+    import re
+    if not u or u.strip() == "1":
+        return "dimensionless"
+    sup = str.maketrans("0123456789-/", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻ᐟ")
+    u = re.sub(r"\*\*\(?(-?\d+(?:/\d+)?)\)?", lambda m: m.group(1).translate(sup), u)
+    return u.replace("*", "·")
+
+
+CONSTANT_NAMES = {"k_B": "Boltzmann constant", "e": "elementary charge", "h": "Planck constant",
+                  "hbar": "reduced Planck constant", "c": "speed of light in vacuum", "N_A": "Avogadro constant",
+                  "R": "molar gas constant", "pi": "&pi;", "mu0": "magnetic constant", "mu_0": "magnetic constant",
+                  "epsilon0": "electric constant", "epsilon_0": "electric constant", "G": "Newtonian constant of gravitation",
+                  "m_e": "electron mass", "sigma_SB": "Stefan&ndash;Boltzmann constant", "F": "Faraday constant",
+                  "euler_gamma": "Euler&rsquo;s constant &gamma;", "zeta3": "&zeta;(3)"}
+
+
+def _symbols(pf: dict) -> str:
+    """A symbols-and-units table built from the pure form: its symbols, its named constants and its functions."""
+    rows = ""
+    for k, sym in (pf.get("symbols") or {}).items():
+        r = sym.get("range")
+        rng = f", from {r[0]:g} to {r[1]:g}" if isinstance(r, (list, tuple)) and len(r) == 2 and all(
+            isinstance(x, (int, float)) for x in r) else ""
+        rows += (f'<tr><td><code>{E(k)}</code></td><td>{E(sym.get("meaning") or "")}{E(rng)}</td>'
+                 f'<td>{E(_unit(sym.get("unit") or ""))}</td></tr>')
+    for k in pf.get("constants") or []:
+        rows += f'<tr><td><code>{E(k)}</code></td><td>{CONSTANT_NAMES.get(k, "named constant")}</td><td></td></tr>'
+    for k, d in (pf.get("functions") or {}).items():
+        rows += f'<tr><td><code>{E(k)}</code></td><td colspan="2">{E(d)}</td></tr>'
+    if not rows:
+        return ""
+    return (f'<h4 style="margin:1rem 0 0.25rem">Symbols and units</h4><div style="overflow-x:auto"><table class="r">'
+            f'<tr><th>Symbol</th><th>Meaning</th><th>Unit (SI)</th></tr>{rows}</table></div>')
+
+
+def _range_short(over: dict) -> str:
+    """The range a proven bound covers, from the certificate (never invented): '|S| 1.89–1,206 µV/K'."""
+    parts = []
+    for k, ab in (over or {}).items():
+        if not (isinstance(ab, (list, tuple)) and len(ab) == 2):
+            continue
+        a, b = ab
+        if k == "S":
+            parts.append(f"|S| {a * 1e6:.3g}–{b * 1e6:,.0f} µV/K")
+        elif k == "eta":
+            parts.append(f"η from {a:g} to {b:g}")
+        else:
+            parts.append(f"{k} from {a:.4g} to {b:.4g}")
+    return "; ".join(parts)
+
+
+def _proven_where(v) -> str:
+    c = v.get("proven_error_bound") or {}
+    where = _range_short(c.get("covers") or c.get("range") or {})
+    return f"proven for {E(where)}" if where else "proven over the whole range"
+
+
 def formula_page(lib, v, css):
     best, use = v["most_exact_formula"], v["formula_in_use"]
     chips = "".join(f'<span class="chip">{E(lib["fields"][f])}</span>' for f in v["fields"])
@@ -387,7 +486,7 @@ def formula_page(lib, v, css):
         else:
             more = ""
         top = (f'<div class="box"><h3>Most exact formula on record</h3>'
-               + ((f'<div class="nums"><div class="num"><b>&le; {E(pct_up(v["proven_error_bound"]["bound"]))}</b><span>proven bound over the whole range</span></div>'
+               + ((f'<div class="nums"><div class="num"><b>&le; {E(pct_up(v["proven_error_bound"]["bound"]))}</b><span>{_proven_where(v)}</span></div>'
                    f'<div class="num"><b>{E(best["largest_error_text"])}</b><span>largest error, measured at 400 points</span></div>')
                   if best["largest_error"] is not None and (v.get("proven_error_bound") or {}).get("bound") else
                   f'<div class="nums"><div class="num"><b>{E(best["largest_error_text"])}</b><span>largest error, measured at 400 points</span></div>'
@@ -401,8 +500,9 @@ def formula_page(lib, v, css):
                   f'{E(use.get("reason") or "")}.</p>' if use and use.get("survived") is False and use.get("reason") else "")
                + f'<p class="law">{E(best["name"])}</p>'
                + (f'<p class="kind">{E(best["label"])}</p>' if best["label"] else "")
-               + (f'<div class="eq">{_marked((v.get("pure") or {}).get("most_exact_formula") or {}, best["tuned_numbers"])}</div>'
+               + (f'<div class="eq">{_marked((v.get("pure") or {}).get("most_exact_formula") or {}, best["tuned_numbers"], v["title"])}</div>'
                   f'<p class="note">Tuned numbers are shown in orange and underlined in the formula.</p>'
+                  + _copies((v.get("pure") or {}).get("most_exact_formula") or {}, v["title"], "the most exact formula")
                   if (v.get("pure") or {}).get("most_exact_formula") else "")
                + f'<details><summary>The formula as judged, as text</summary><pre>{E(best["expression"])}</pre></details><p class="meta">Judged {E(best["judged"])} by referee {E(best["referee"])} &middot; <a href="{E(best["record"])}">the verdict, gate by gate ({E(v["id"])}/{E(best["id"])})</a> &middot; replay it: <code>nullius rejudge --ledger nullius-ledger --record {E(v["id"])}/{E(best["id"])}</code></p></div>')
     else:
@@ -410,15 +510,15 @@ def formula_page(lib, v, css):
     ex = v["exact_definition"]
     pure_ = v.get("pure") or {}
     pd = pure_.get("exact_definition")
-    shown = ""
+    shown, extra = "", ""
     if pd:
-        rows_ = ""
-        for k, m in pd["mathml"].items():
-            rows_ += f'<div class="eq">{m}</div>'
+        rows_ = "".join(f'<div class="eq">{m.replace("<math ", f"<math aria-label=" + chr(34) + E(lab) + chr(34) + " ", 1)}</div>'
+                        for _, lab, m, _ in _forms(pd, v["title"]))
         tv = pd.get("test_values") or []
         tvr = "".join(f'<tr><td><code>{E(", ".join(f"{a}={b}" for a, b in {**(t.get("inputs") or {}), **t["at"]}.items()))}</code></td>'
                       f'<td><code>{E(t["value"])}</code></td></tr>' for t in tv[:5])
-        shown = (f'{rows_}<p class="note">Exact master, fingerprint <code>{E(pd["fingerprint"][:22])}&hellip;</code>. '
+        shown = rows_ + _copies(pd, v["title"], "the exact definition") + _symbols(pd)
+        extra = (f'<p class="note">Exact master, fingerprint <code>{E(pd["fingerprint"][:22])}&hellip;</code>. '
                  + ('Text, LaTeX, MathML and Python are all generated from it, and checked to read back to it exactly and '
                     'to agree with it to 40 digits.</p>' if all(c.get("passed") for c in pd.get("checks", [])) else
                     'Text, LaTeX, MathML and Python are generated from it. Not every generated form has passed its '
@@ -430,9 +530,11 @@ def formula_page(lib, v, css):
     dfor = v.get("defined_for") or ""
     exact = (f'<div class="box"><h3>Exact definition</h3>'
              + (f'<p><b>What it assumes:</b> this is {E(dfor)}.</p>' if dfor and dfor != v["computes"] else "")
-             + f'{shown}<h4 style="margin:14px 0 4px">As plain text</h4><p>{E(ex["text"])}</p>'
+             + (shown or f'<p>{E(ex["text"])}</p>')
              + ('<p class="note">It has a closed form: the formula above is exact.</p>' if ex.get("closed_form_exists")
-                else '<p class="note">It has no closed form: it is computed numerically, to any precision. The formula above is the closest single equation on record.</p>')
+                else '<p class="note">It has no closed form: it is computed numerically, to any precision. The most exact formula below is the closest single equation on record.</p>')
+             + (f'<details><summary>As plain text</summary><p>{E(ex["text"])}</p></details>' if shown else "")
+             + extra
              + (f'<p>Compute it exactly: <code>{E(ex["python"])}</code> in the <a href="https://github.com/mark-hallam/nullius">nullius</a> package.</p>' if ex.get("python") else "")
              + f'<p><a href="{E(ex["code"])}">The reference code</a></p></div>')
     ranked = "".join(_law_row(x) for x in v["every_formula_by_accuracy"])
@@ -468,7 +570,7 @@ def formula_page(lib, v, css):
         con_ = ""
     body = (f'<p class="crumbs"><a href="index.html">&#x2039; Formula library</a></p><h1>{E(v["title"])}</h1>'
             f'<p class="sub">{E(v["plain"] or cap(v["computes"]))}</p><div class="chips">{chips}</div>'
-            f'{top}{exact}{_lean_box(v)}{table}{con_}{lin}{con}'
+            f'{exact}{top}{_lean_box(v)}{table}{con_}{lin}{con}'
             f'<p class="note">For agents: <a href="{v["id"]}.json">{v["id"]}.json</a> &middot; <code>nullius lookup {v["id"]}</code></p>'
             '<script>document.querySelectorAll(".eq").forEach(e=>{if(e.scrollWidth>e.clientWidth+4){e.classList.add("wide");e.tabIndex=0;'
             'e.setAttribute("role","region");e.setAttribute("aria-label","Formula, wider than the screen: scroll sideways");'
@@ -503,7 +605,34 @@ G.nodes.forEach(n=>{{const g=document.createElementNS(NS,'g');g.setAttribute('cl
 function draw(){{const near=new Set(sel?[sel]:[]);lines.forEach(([l,e])=>{{const on=sel&&(l.from===sel||l.to===sel);e.classList.toggle('on',!!on);if(on){{near.add(l.from);near.add(l.to)}}}});
  Object.entries(groups).forEach(([id,g])=>g.classList.toggle('dim',!!sel&&!near.has(id)))}}
 </script>'''
-    return _shell("How formulas connect - Stoodfast", body, css, "Relationship map of the formulas in the Nullius library.")
+    return _shell("How formulas connect - Stoodfast", body, css, "Relationship map of the formulas in the Nullius library.",
+                  '<link rel="alternate" type="application/json" href="graph.json">')
+
+
+def error_summary(v) -> dict:
+    """One formula's accuracy in a few fields: proven or measured, the value, and how a page shows it."""
+    best, pb = v.get("most_exact_formula"), v.get("proven_error_bound") or {}
+    if best and best.get("largest_error") is not None and pb.get("proven") and pb.get("bound"):
+        return {"kind": "proven", "bound": pb["bound"], "text": f"<= {pct_up(pb['bound'])}",
+                "measured_largest_error": best["largest_error"]}
+    if best and best.get("largest_error") is not None:
+        return {"kind": "measured", "largest_error": best["largest_error"], "text": best["largest_error_text"]}
+    if best:
+        return {"kind": "agrees with measurements", "text": "within the measurements' uncertainty"}
+    if v["exact_definition"].get("closed_form_exists"):
+        return {"kind": "exact closed form", "text": "exact"}
+    return {"kind": "exact definition only", "text": "computed from its exact definition"}
+
+
+def catalogue(lib, out) -> dict:
+    """formulas/catalog.json: a light catalogue an agent can read whole; each entry links to its full JSON."""
+    return {"about": "The Stoodfast formula catalogue: one short entry per formula. Each entry's json link has the full "
+                     "entry (exact definition, most exact formula, tuned numbers, proven or measured error, pure form, "
+                     "lineage); every full entry at once is formulas/all.json. Errors are relative fractions "
+                     "(5.38e-5 = 0.0054%).",
+            "full": f"{SITE}formulas/all.json", "fields": lib["fields"],
+            "formulas": {fid: {"id": fid, "title": v["title"], "computes": v["computes"], "fields": v["fields"],
+                               "error": error_summary(v), "json": v["json"]} for fid, v in sorted(out.items())}}
 
 
 def guide(out):
@@ -513,7 +642,8 @@ def guide(out):
              "Use it like this: look up a formula; if you need the exact answer, compute the exact definition (Python "
              "path given); if you need one equation, use most_exact_formula and quote its largest_error and its "
              "tuned_numbers. Never present a formula here as new unless its 'newness' says the literature was checked.", "",
-             f"- All formulas: {SITE}formulas/index.json",
+             f"- Catalogue (light, one short entry per formula): {SITE}formulas/catalog.json",
+             f"- Every formula in full (one large file): {SITE}formulas/index.json (the same file is also at formulas/all.json)",
              f"- Relationships: {SITE}formulas/graph.json",
              "- From a terminal: `pip install git+https://github.com/mark-hallam/nullius` then `nullius lookup <id>`", "",
              "## Formulas", ""]
@@ -558,8 +688,10 @@ def build(out_dir: Path, meta, by_pack, css):
                      "all_checks_passed": pf.get("all_checks_passed"),
                      "file": f"{SITE}formulas/pure/{fid}.json"}
     g = graph(lib, out)
-    (d / "index.json").write_text(json.dumps({"about": lib["_about"], "fields": lib["fields"], "formulas": out},
-                                             indent=1, ensure_ascii=False) + "\n")
+    (d / "all.json").write_text(json.dumps({"about": lib["_about"], "fields": lib["fields"], "formulas": out},
+                                           indent=1, ensure_ascii=False) + "\n")
+    (d / "catalog.json").write_text(json.dumps(catalogue(lib, out), indent=1, ensure_ascii=False) + "\n")
+    (d / "index.json").write_text((d / "all.json").read_text())   # the full library stays at index.json: older engines read it
     (d / "graph.json").write_text(json.dumps(g, indent=1, ensure_ascii=False) + "\n")
     (d / "llms.txt").write_text(guide(out))
     (d / "index.html").write_text(index_page(lib, out, css))

@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+NEW_FORMULA_RULE = "at least twice as accurate as the formula in use, with no more tuned numbers than it"
 LEVEL_NAME = {3: "Literature-checked", 2: "Beats the formula in use", 1: "Passed the checks", 0: "Rejected"}
 
 
@@ -104,8 +105,7 @@ def classify(meta, laws):
                     x["kind"] = (f"Better fit: {extra} more tuned number{'' if extra == 1 else 's'} than the formula in "
                                  "use. More accurate, but tuning is not a discovery.")
                 elif x["error"] * 2 <= base_err:
-                    x["kind"] = ("New formula (the label's rule: at least twice as accurate as the formula in use, with no more tuned "
-                                 "numbers than it).")
+                    x["kind"] = f"New formula: {NEW_FORMULA_RULE}."
                 else:
                     x["kind"] = "More accurate than the formula in use, but by less than a factor of two."
             if not x["survived"]:
@@ -206,26 +206,27 @@ def card(law, p, site):
 CSS = """
 :root{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73;--line:#e5e5ea;--card:#f5f5f7;--acc:#0071e3;--ok:#248a3d;--warn:#b25000}
 @media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f5f7;--mut:#a1a1a6;--line:#2c2c2e;--card:#1c1c1e;--acc:#2997ff;--ok:#30d158;--warn:#ff9f0a}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
-main{max-width:860px;margin:0 auto;padding:48px 22px 90px}h1{font-size:40px;line-height:1.1;letter-spacing:-.02em;margin:0 0 10px}
-h2{font-size:24px;letter-spacing:-.01em;margin:52px 0 12px}h3{font-size:20px;margin:6px 0 4px;letter-spacing:-.01em}p{margin:0 0 12px}
-.sub{color:var(--mut);font-size:20px;margin-bottom:28px;max-width:40em}a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
-.stats{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 30px}.stats div{flex:1 1 150px;background:var(--card);border-radius:16px;padding:16px 18px}
-.stats b{display:block;font-size:30px;letter-spacing:-.02em}.stats span{color:var(--mut);font-size:14px}
-.seg{display:inline-flex;background:var(--card);border-radius:10px;padding:3px;margin:6px 0 20px;flex-wrap:wrap}
-.seg button{font:inherit;font-size:14px;border:0;background:transparent;color:var(--fg);padding:7px 14px;border-radius:8px;cursor:pointer}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1.0625rem/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
+main{max-width:53.75rem;margin:0 auto;padding:3rem 1.375rem 5.625rem}h1{font-size:2.5rem;line-height:1.1;letter-spacing:-.02em;margin:0 0 0.625rem}
+h2{font-size:1.5rem;letter-spacing:-.01em;margin:3.25rem 0 0.75rem}h3{font-size:1.25rem;margin:0.375rem 0 0.25rem;letter-spacing:-.01em}p{margin:0 0 0.75rem}
+.sub{color:var(--mut);font-size:1.25rem;margin-bottom:1.75rem;max-width:40em}a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.stats{display:flex;gap:0.875rem;flex-wrap:wrap;margin:0 0 1.875rem}.stats div{flex:1 1 9.375rem;background:var(--card);border-radius:16px;padding:1rem 1.125rem}
+.stats b{display:block;font-size:1.875rem;letter-spacing:-.02em}.stats span{color:var(--mut);font-size:0.875rem}
+.seg{display:inline-flex;background:var(--card);border-radius:10px;padding:0.1875rem;margin:0.375rem 0 1.25rem;flex-wrap:wrap}
+.seg button{font:inherit;font-size:0.875rem;border:0;background:transparent;color:var(--fg);padding:0.4375rem 0.875rem;border-radius:8px;cursor:pointer}
+.seg.one{flex-wrap:nowrap;max-width:100%}.seg.one button{white-space:nowrap;padding:0.4375rem 0.75rem}@media (max-width:560px){.seg.one{display:grid;grid-template-columns:1fr 1fr;width:100%}}
 .seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:600}
-.card{background:var(--card);border-radius:18px;padding:22px 24px;margin:0 0 16px}.plain{color:var(--mut)}
-.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.card{background:var(--card);border-radius:18px;padding:1.375rem 1.5rem;margin:0 0 1rem}.plain{color:var(--mut)}
+.tag{display:inline-block;font-size:0.75rem;font-weight:600;letter-spacing:.02em;padding:0.1875rem 0.5625rem;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
 .tag.l3{color:var(--ok);border-color:var(--ok)}.tag.l2{color:var(--acc);border-color:var(--acc)}.tag.l0{color:var(--warn);border-color:var(--warn)}
-.nums{display:flex;gap:26px;flex-wrap:wrap;margin:14px 0 12px}.num b{display:block;font-size:28px;letter-spacing:-.02em;color:var(--acc)}
-.num span{color:var(--mut);font-size:14px}.num.old b{color:var(--mut)}.law{font-weight:600;margin-bottom:6px}.kind{font-size:15px;margin:0 0 8px}.note{font-size:15px;color:var(--mut)}
-details{margin:8px 0 10px}summary{cursor:pointer;color:var(--acc);font-size:15px}
-pre{font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0 0}
-.meta{font-size:13px;color:var(--mut);margin:0 0 6px}.links{font-size:15px;margin:0}.links a{margin-right:18px}
-table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
-ol,ul{padding-left:22px}li{margin:6px 0}.foot{color:var(--mut);font-size:14px;margin-top:50px}.hide{display:none}
-code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);padding:1px 5px;border-radius:5px}
+.nums{display:flex;gap:1.625rem;flex-wrap:wrap;margin:0.875rem 0 0.75rem}.num b{display:block;font-size:1.75rem;letter-spacing:-.02em;color:var(--acc)}
+.num span{color:var(--mut);font-size:0.875rem}.num.old b{color:var(--mut)}.law{font-weight:600;margin-bottom:0.375rem}.kind{font-size:0.9375rem;margin:0 0 0.5rem}.note{font-size:0.9375rem;color:var(--mut)}
+details{margin:0.5rem 0 0.625rem}summary{cursor:pointer;color:var(--acc);font-size:0.9375rem}
+pre{font:0.8125rem/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0.75rem 0.875rem;margin:0.625rem 0 0}
+.meta{font-size:0.8125rem;color:var(--mut);margin:0 0 0.375rem}.links{font-size:0.9375rem;margin:0}.links a{margin-right:1.125rem}
+table{width:100%;border-collapse:collapse;font-size:0.9375rem}th,td{text-align:left;padding:0.5625rem 0.5rem;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
+ol,ul{padding-left:1.375rem}li{margin:0.375rem 0}.foot{color:var(--mut);font-size:0.875rem;margin-top:3.125rem}.hide{display:none}
+code{font:0.875rem ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);padding:1px 0.3125rem;border-radius:5px}
 """
 
 JS = """
@@ -257,15 +258,15 @@ def page(meta, laws, by_pack):
 <link rel="alternate" type="application/json" href="findings.json" title="Findings, machine-readable">
 <style>{CSS}</style></head><body><main>
 <h1>{E(site["title"])}</h1>
-<p class="sub">Every formula Nullius, Stoodfast&rsquo;s open referee, has judged: what passed, what did not and why, straight from the public ledger. The greatest of them are on the <a href="../">home page</a>; each formula&rsquo;s own page has its exact form and proof.</p>
-<p class="note">How the labels fit together: a formula <b>passed the checks</b> if its units are proved and it holds on data and exact theory; it <b>beats the formula in use</b> if it is also more accurate than what people use today; it is <b>literature-checked</b> once a search did not find it in print. Separately, a result is a <b>new formula</b> if it uses no more tuned numbers than the formula in use, and a <b>better fit</b> if it uses more.</p>
+<p class="sub">Every candidate formula Nullius, Stoodfast&rsquo;s open referee, has judged: what passed, what did not and why, straight from the public ledger. Each formula&rsquo;s own page has its exact form and proof.</p>
+<p class="note">How the labels fit together: a formula <b>passed the checks</b> if its units are proved and it holds on data and exact theory; it <b>beats the formula in use</b> if it is also more accurate than what people use today; it is <b>literature-checked</b> once a search did not find it in print. Separately, a result is a <b>new formula</b> if it is {NEW_FORMULA_RULE}, and a <b>better fit</b> if it is more accurate only by using more tuned numbers.</p>
 
 <div class="stats"><div><b>{count[3]}</b><span>literature-checked formulas, for {solved} problems</span></div><div><b>{count[3] + count[2] + count[1]}</b><span>formulas that passed the checks</span></div><div><b>{count[0]}</b><span>formulas rejected, with the reason kept</span></div><div><b>{len(by_pack)}</b><span>problems open to anyone</span></div>{crowd}</div>
 <h2>Latest findings</h2>
-<div class="seg" role="group" aria-label="Which formulas to show">
-<button data-min="3" data-max="3" aria-pressed="true">Beat the formula in use, literature-checked ({count[3]})</button>
-<button data-min="2" data-max="2" aria-pressed="false">Beat the formula in use, not yet literature-checked ({count[2]})</button>
-<button data-min="1" data-max="1" aria-pressed="false">Passed the checks ({count[1]})</button>
+<div class="seg one" role="group" aria-label="Which formulas to show">
+<button data-min="3" data-max="3" aria-pressed="true">Literature-checked ({count[3]})</button>
+<button data-min="2" data-max="2" aria-pressed="false">Beats in use ({count[2]})</button>
+<button data-min="1" data-max="1" aria-pressed="false">Passed ({count[1]})</button>
 <button data-min="0" data-max="0" aria-pressed="false">Rejected ({count[0]})</button>
 </div>
 {cards}
@@ -274,7 +275,7 @@ def page(meta, laws, by_pack):
 <ol>
 <li><b>Passed the checks.</b> The units are proved consistent, the formula holds on numbers it was not tuned on, and it matches exact theory at the extremes. Automatic.</li>
 <li><b>Beats the formula in use.</b> It passed, and its largest error is smaller than that of the formula people use today, judged by the same referee on the same test grid. Before it is accepted, it is also judged again with the fitting and scoring data swapped, on three more random splits, and re-checked in 50-digit arithmetic. Automatic.</li>
-<li><b>Tuned numbers.</b> Every card says how many numbers in the formula were tuned to fit the data rather than derived from theory (fitted constants, every decimal written into the formula, and every power written as a fraction such as 87/10, the usual way a switch steepness is written; a tuned whole number is named in the formula&rsquo;s notes). Numbers that come from theory are written exactly, with fractions, &pi;, square roots, Euler&rsquo;s constant and the zeta values &zeta;(3) to &zeta;(11), so you can see at a glance which numbers are theory and which were tuned. Each tuned number is a limitation: it is only trusted over the range it was tuned on. Adding tuned numbers always improves a fit, so it is never a breakthrough on its own: the referee calls a result a <i>new formula</i> only if it uses no more tuned numbers than the formula in use, and a <i>better fit</i> otherwise.</li>
+<li><b>Tuned numbers.</b> Every card says how many numbers in the formula were tuned to fit the data rather than derived from theory (fitted constants, every decimal written into the formula, and every power written as a fraction such as 87/10, the usual way a switch steepness is written; a tuned whole number is named in the formula&rsquo;s notes). Numbers that come from theory are written exactly, with fractions, &pi;, square roots, Euler&rsquo;s constant and the zeta values &zeta;(3) to &zeta;(11), so you can see at a glance which numbers are theory and which were tuned. Each tuned number is a limitation: it is only trusted over the range it was tuned on. Adding tuned numbers always improves a fit, so it is never a breakthrough on its own: the referee calls a result a <i>new formula</i> only if it is {NEW_FORMULA_RULE}, and a <i>better fit</i> if it is more accurate only by using more tuned numbers.</li>
 <li><b>Literature-checked.</b> A search of the published literature did not find the formula, and the note on the card says what was not read. This is "not found in the sources checked". It is never a claim to be first.</li>
 </ol>
 <p>Errors are the largest gap between the formula and the exact answer over the referee's whole test grid, which is wider than the range some published formulas were made for.</p>
@@ -338,8 +339,8 @@ def main():
     print(f"formula library: {n} formulas, {k} links -> {out / 'formulas'}")
     (out / "404.html").write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" '
         'content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Not found - '
-        'Stoodfast</title><body style="font:17px -apple-system,system-ui,sans-serif;max-width:560px;margin:18vh auto;'
-        'padding:0 24px"><h1 style="font-size:34px">That page is not here.</h1><p>The address may have changed.</p>'
+        'Stoodfast</title><body style="font:1.0625rem -apple-system,system-ui,sans-serif;max-width:35rem;margin:18vh auto;'
+        'padding:0 1.5rem"><h1 style="font-size:2.125rem">That page is not here.</h1><p>The address may have changed.</p>'
         '<p><a href="https://stoodfast.com/formulas/">Open the formula library</a> &middot; '
         '<a href="https://stoodfast.com/">Stoodfast home</a></p></body></html>')
     from stoodfast import build as build_stoodfast, record_page

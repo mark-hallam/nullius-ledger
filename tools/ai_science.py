@@ -5,7 +5,11 @@
 An AI with web search (Claude Code, `claude -p`, signed in on this machine) lists recent results with their primary
 sources. Every item is then checked here before it is kept: the source link must open, the date must be recent and
 well formed, the summary must be short and in the collector's own words (no quotation), and the same result is not
-kept twice. These are reports by others, linked to their evidence; the page says so.
+kept twice. An item that mentions Lean must match what its source says about Lean: the source must mention Lean, and
+if the source says the Lean code is still to come, the item must say it is not yet released and must not carry a
+Lean-checked label. These are reports by others, linked to their evidence; the page says so.
+
+    python3 tools/ai_science.py --check-lean # re-check the Lean wording of every item already listed (no AI, no writes)
 """
 from __future__ import annotations
 
@@ -34,7 +38,9 @@ Reply with a JSON array only, up to {n} items, newest first. Each item:
 {{"date": "YYYY-MM-DD (publication date)", "title": "a factual title in your own words, at most 14 words, saying who
  reports or claims it ('X reports ...', 'preprint claims ...') unless independent verification is published",
  "status": "one of: Peer-reviewed, Preprint, Lean-checked, Lean-checked claim, Announcement",
- "what": "what was found and what AI did, in your own words, at most 45 words, no quotation",
+ "what": "what was found and what AI did, in your own words, at most 45 words, no quotation. Say what the source
+ says about Lean and no more: if it says the Lean code is still to come, write 'Lean formalisation reported; code not
+ yet released' and do not use a Lean-checked status",
  "field": "one of: {fields}", "who": "the team or organisation",
  "source_url": "the primary source", "source_name": "journal, arXiv, or organisation"}}"""
 
@@ -49,13 +55,49 @@ def ask(prompt: str) -> str:
     return data["result"]
 
 
-def opens(url: str) -> bool:
+def fetch(url: str) -> str | None:
+    """The source's text (tags stripped), or None if it does not open."""
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "stoodfast-feed (+https://stoodfast.com)"})
         with urllib.request.urlopen(req, timeout=30) as r:
-            return r.status < 400
+            if r.status >= 400:
+                return None
+            raw = r.read(4_000_000).decode("utf-8", "replace")
     except Exception:  # noqa: BLE001 - a link that does not open is not kept
-        return False
+        return None
+    raw = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", raw)
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw))
+
+
+def opens(url: str) -> bool:
+    return fetch(url) is not None
+
+
+LEAN = re.compile(r"\bLean\b")
+LEAN_PENDING = re.compile(r"(will be|to be|is being) (added|released|published|uploaded|made (public|available))"
+                          r"|added shortly|released shortly|coming soon|forthcoming|not yet (been )?(released|public|"
+                          r"available|published)", re.I)
+SAYS_UNRELEASED = re.compile(r"not yet (been )?(released|public|available|published)", re.I)
+LEAN_LABELS = ("Lean-checked", "Lean-checked claim")
+
+
+def lean_problem(item: dict, source_text: str | None) -> str | None:
+    """Why the item's Lean wording does not match its source, or None. Only items that mention Lean are checked."""
+    words = " ".join(str(item.get(k, "")) for k in ("title", "what"))
+    if not LEAN.search(words) and item.get("status") not in LEAN_LABELS:
+        return None
+    if source_text is None:
+        return "the source does not open, so its Lean claim cannot be checked"
+    near = [m for m in LEAN.finditer(source_text)]
+    if not near:
+        return "it mentions Lean but the source does not"
+    pending = any(LEAN_PENDING.search(source_text[max(0, m.start() - 300):m.end() + 300]) for m in near)
+    if pending:
+        if item.get("status") in LEAN_LABELS:
+            return "the source says the Lean code is still to come, so it cannot be labelled Lean-checked"
+        if not SAYS_UNRELEASED.search(words):
+            return "the source says the Lean code is still to come; the item must say it is not yet released"
+    return None
 
 
 def norm(s: str) -> str:
@@ -82,13 +124,29 @@ def check(item: dict, known_urls: set, known_titles: set) -> str | None:
         return "too long"
     if re.search(r"[“”\"]", item["what"]):
         return "contains a quotation"
-    if not opens(item["source_url"]):
+    text = fetch(item["source_url"])
+    if text is None:
         return "the source does not open"
-    return None
+    return lean_problem(item, text)
+
+
+def check_lean_all(feed: dict) -> int:
+    """Re-check the Lean wording of every listed item against its source; print each mismatch."""
+    bad = 0
+    for x in feed.get("items", []):
+        why = lean_problem(x, fetch(x["source_url"])) if LEAN.search(x.get("title", "") + " " + x.get("what", "")) \
+            or x.get("status") in LEAN_LABELS else None
+        if why:
+            bad += 1
+            print(f"  {x['date']} {x['title'][:70]}: {why}")
+    print(f"{bad} item(s) whose Lean wording does not match the source")
+    return 1 if bad else 0
 
 
 def main() -> int:
     feed = json.loads(FEED.read_text()) if FEED.exists() else {"updated": None, "items": []}
+    if "--check-lean" in sys.argv[1:]:
+        return check_lean_all(feed)
     items = feed.get("items", [])
     urls = {x["source_url"] for x in items}
     titles = {norm(x["title"]) for x in items}

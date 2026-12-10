@@ -1,0 +1,317 @@
+{
+ "id": "tec-heat-sink-operating-point",
+ "title": "Peltier cooler operating point with finite heat sinks",
+ "computes": "the cold-junction temperature of a Peltier (thermoelectric) cooler module driven at current I. On the cold side the module draws heat from a reservoir at T_s through a thermal resistance R_c. On the hot side it rejects heat to ambient at T_a through a thermal resistance R_h. The two junction energy balances are solved together. The cooling power follows as Q_c = (T_s - T_c)/R_c",
+ "fields": [
+  "thermoelectrics",
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "How cold the cold face of a Peltier cooler really gets, and how much heat it pulls, once the heat sinks on both sides are not perfect.",
+ "target": {
+  "name": "T_c",
+  "unit": "K",
+  "meaning": "cold-junction temperature of the module"
+ },
+ "inputs": [
+  {
+   "name": "I",
+   "unit": "A",
+   "meaning": "drive current",
+   "range": [
+    0.2,
+    5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "S_m",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "module Seebeck coefficient (2N times the couple-averaged leg Seebeck coefficient), assumed independent of temperature",
+   "range": [
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "name": "R_e",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "module electrical resistance",
+   "range": [
+    1,
+    4
+   ]
+  },
+  {
+   "name": "K_m",
+   "unit": "kg*m**2/(s**3*K)",
+   "meaning": "module thermal conductance between the junctions",
+   "range": [
+    0.2,
+    1
+   ]
+  },
+  {
+   "name": "R_c",
+   "unit": "s**3*K/(kg*m**2)",
+   "meaning": "thermal resistance between the cooled reservoir and the cold junction",
+   "range": [
+    0.05,
+    2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R_h",
+   "unit": "s**3*K/(kg*m**2)",
+   "meaning": "thermal resistance between the hot junction and ambient (heat sink plus interface)",
+   "range": [
+    0.02,
+    0.5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T_s",
+   "unit": "K",
+   "meaning": "temperature of the cooled reservoir (load side)",
+   "range": [
+    250,
+    320
+   ]
+  },
+  {
+   "name": "T_a",
+   "unit": "K",
+   "meaning": "ambient temperature on the hot side",
+   "range": [
+    280,
+    320
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "((I**2*R_e/2 + T_s/R_c)*(K_m + 1/R_h - S_m*I) + K_m*(I**2*R_e/2 + T_a/R_h)) / ((S_m*I + K_m + 1/R_c)*(K_m + 1/R_h - S_m*I) - K_m**2)"
+ },
+ "limits": [
+  {
+   "name": "zero current: pure conduction through the series resistances R_h, 1/K_m and R_c",
+   "at": {
+    "I": 1e-06,
+    "S_m": 0.05,
+    "R_e": 2,
+    "K_m": 0.5,
+    "R_c": 0.5,
+    "R_h": 0.1,
+    "T_s": 280,
+    "T_a": 300
+   },
+   "form": "T_s + (T_a - T_s)*R_c/(R_c + R_h + 1/K_m)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "ideal hot sink and adiabatic cold side (no-load cold temperature)",
+   "at": {
+    "I": 3,
+    "S_m": 0.05,
+    "R_e": 2,
+    "K_m": 0.5,
+    "R_c": 1000000000.0,
+    "R_h": 1e-09,
+    "T_s": 290,
+    "T_a": 300
+   },
+   "form": "(K_m*T_a + I**2*R_e/2)/(S_m*I + K_m)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "I": 4.832396974,
+    "S_m": 0.05,
+    "R_e": 2.5,
+    "K_m": 0.5,
+    "R_c": 1000000000.0,
+    "R_h": 1e-09,
+    "T_s": 300,
+    "T_a": 300
+   },
+   "value": 241.6198487,
+   "tolerance": 1e-06,
+   "source": "Ioffe's maximum temperature difference: with ideal sinks and no load, T_c,min = (sqrt(1 + 2*Z*T_h) - 1)/Z with Z = S_m**2/(R_e*K_m) = 0.002 per K and T_h = 300 K, reached at I = S_m*T_c/R_e. A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "cold-junction energy balance (constant properties, Thomson heat neglected)",
+   "expression": "S_m*I*T_c - I**2*R_e/2 - K_m*(T_h - T_c) - (T_s - T_c)/R_c",
+   "source": "D. M. Rowe (ed.), CRC Handbook of Thermoelectrics (CRC Press, 1995), chapter on thermoelectric refrigeration; page to trace"
+  },
+  {
+   "name": "hot-junction energy balance",
+   "expression": "S_m*I*T_h + I**2*R_e/2 - K_m*(T_h - T_c) - (T_h - T_a)/R_h",
+   "source": "D. M. Rowe (ed.), CRC Handbook of Thermoelectrics (CRC Press, 1995); page to trace"
+  },
+  {
+   "name": "cooling power at the operating point",
+   "expression": "(T_s - T_c)/R_c",
+   "source": "R. Chein and G. Huang, Applied Thermal Engineering 24, 2207 (2004), TEC with heat-sink thermal resistance; equation number to trace"
+  },
+  {
+   "name": "equivalent-circuit TEC model with heat-sink resistances",
+   "expression": "(same two balances, solved by circuit simulation)",
+   "source": "S. Lineykin and S. Ben-Yaakov, IEEE Transactions on Industry Applications 43, 505 (2007)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "junction energy balances",
+   "what": "Peltier heat minus half the Joule heat minus back-conduction, for constant-property legs",
+   "source": "E. Altenkirch, Physikalische Zeitschrift 12, 920 (1911)"
+  },
+  {
+   "stage": "ideal-sink performance limits",
+   "what": "optimum current, maximum temperature difference 0.5*Z*T_c**2, maximum COP (coefficient of performance)",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957)"
+  },
+  {
+   "stage": "finite heat-exchanger coupling",
+   "what": "both junction temperatures floating, set by the sink resistances; the two balances are linear in T_c and T_h at fixed current and solve exactly",
+   "source": "to trace (first appearance); treated in Chein and Huang 2004 and in Lineykin and Ben-Yaakov 2007"
+  }
+ ],
+ "links": [
+  {
+   "to": "peltier-max-temperature-difference",
+   "type": "limit of",
+   "note": "R_h -> 0, R_c -> oo, I = S_m*T_c/R_e gives Delta T_max = Z*T_c**2/2"
+  },
+  {
+   "to": "peltier-cooler-optimum-current",
+   "type": "built on",
+   "note": "same constant-property junction balances, with ideal sinks"
+  },
+  {
+   "to": "thermoelectric-cooler-max-cop",
+   "type": "built on",
+   "note": "the COP follows from Q_c and the electrical input I**2*R_e + S_m*I*(T_h - T_c)"
+  },
+  {
+   "to": "teg-heat-exchanger-thermal-matching",
+   "type": "same structure",
+   "note": "the generator counterpart: a module between finite thermal resistances"
+  },
+  {
+   "to": "two-stage-peltier-cascade-cop",
+   "type": "same structure",
+   "note": "stages coupled through junction energy balances"
+  },
+  {
+   "to": "contact-resistance-teg-power",
+   "type": "same structure",
+   "note": "parasitic resistances in series with the module"
+  },
+  {
+   "to": "engineering-figure-of-merit",
+   "type": "uses",
+   "note": "Z = S_m**2/(R_e*K_m)"
+  }
+ ],
+ "sources": [
+  "E. Altenkirch, Phys. Z. 12, 920 (1911)",
+  "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London (1957)",
+  "D. M. Rowe (ed.), CRC Handbook of Thermoelectrics, CRC Press (1995)",
+  "R. Chein and G. Huang, Appl. Therm. Eng. 24, 2207 (2004)",
+  "S. Lineykin and S. Ben-Yaakov, IEEE Trans. Ind. Appl. 43, 505 (2007)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "tec-heat-sink-operating-point",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: zero current: pure conduction through the series resistances R_h, 1/K_m and R_c",
+     "passed": true,
+     "note": "form vs exact 1.92e-08 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: ideal hot sink and adiabatic cold side (no-load cold temperature)",
+     "passed": true,
+     "note": "form vs exact 3.68e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Ioffe's maximum temperature difference: with ideal sinks and no load, T_c,min = (sqrt(1 + 2*Z*T_h) - 1)/Z with Z = S_m**2/(R_e*K_m) = 0.002 per K and T_h = 300 K, reached at I = S_m*T_c/R_e. A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957))",
+     "passed": true,
+     "note": "exact 241.6198488 vs published 241.6198487 (5.7e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "D. M. Rowe (ed.), CRC Handbook of Thermoelectrics (CRC Press, 1995); R. Chein and G. Huang, Appl. Therm. Eng. 24, 2207 (2004); S. Lineykin and S. Ben-Yaakov, IEEE Trans. Ind. Appl. 43, 505 (2007)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value is Ioffe's closed-form result, T_c,min = (sqrt(1 + 2*Z*T_h) - 1)/Z, worked out at the spec's own parameters. It is not a number read from a table or measurement. I checked it independently: Z = 0.05^2/(2.5*0.5) = 0.002 per K, sqrt(2.2) = 1.4832397, so T_c = 241.61985 K. The current I = S_m*T_c/R_e = 4.8324 A also matches. The formula is the published one, so this is acceptable. It does test the same regime as the second limit, though (ideal hot sink, no load), so it adds little independent coverage. A value with finite R_h and R_c from Chein and Huang (2004) or Lineykin and Ben-Yaakov (2007) would exercise the coupled solution.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input meaning of S_m reads '2N times the couple-averaged leg Seebeck coefficient'. The usual wording is N*(alpha_p - alpha_n), where N is the number of couples. The two are equal if 'leg-averaged' means the mean of |alpha_p| and |alpha_n|, but the current phrasing is ambiguous.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several sources still carry 'page to trace' or 'equation number to trace' (Rowe, Chein and Huang), and the lineage lists the first appearance of the finite heat-exchanger treatment as 'to trace'. The citations themselves are real: Altenkirch, Phys. Z. 12, 920 (1911); Ioffe, Infosearch (1957); Rowe (ed.), CRC Handbook of Thermoelectrics (1995); Chein and Huang, Appl. Therm. Eng. 24, 2207 (2004); Lineykin and Ben-Yaakov, IEEE Trans. Ind. Appl. 43, 505 (2007).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The model's assumptions should be stated in the 'computes' text: constant properties, Thomson heat neglected, Joule heat split equally between the junctions, and no electrical contact resistance. Q_c = (T_s - T_c)/R_c turns negative when the current is too high or too low, and the text could say so.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Steady-state constant-property thermoelectric-cooler balances (Altenkirch 1911; Ioffe 1957). Cold junction: S*I*T_c = I^2*R/2 + K*(T_h - T_c) + (T_s - T_c)/R_c. Hot junction: S*I*T_h + I^2*R/2 = K*(T_h - T_c) + (T_h - T_a)/R_h. At fixed I both are linear in T_c and T_h. Solving them by Cramer's rule gives T_c = [b1*(K + 1/R_h - S*I) + K*b2] / [(S*I + K + 1/R_c)*(K + 1/R_h - S*I) - K^2], with b1 = I^2*R/2 + T_s/R_c and b2 = I^2*R/2 + T_a/R_h. This matches the spec exactly. Both limits are correct: zero current gives conduction through the series resistances R_c, 1/K and R_h, and R_h -> 0 with R_c -> infinity gives the no-load T_c = (K*T_a + I^2*R/2)/(S*I + K). Ioffe's Delta T_max = Z*T_c^2/2 gives 241.6198 K at Z = 0.002 per K and T_h = 300 K. The finite-sink treatment appears in Chein and Huang (2004) and Lineykin and Ben-Yaakov (2007).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

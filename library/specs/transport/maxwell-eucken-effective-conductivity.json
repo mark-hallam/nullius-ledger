@@ -1,0 +1,292 @@
+{
+ "id": "maxwell-eucken-effective-conductivity",
+ "title": "Effective thermal conductivity of spheres dispersed in a continuous phase (Maxwell–Eucken)",
+ "computes": "the effective thermal conductivity of a two-phase material: spheres of one phase (the dispersed phase) scattered at a given volume fraction through a second phase (the continuous phase)",
+ "fields": [
+  "transport",
+  "materials",
+  "thermodynamics"
+ ],
+ "plain": "How well a mix of beads or bubbles in a matrix, such as foam, insulation or a filled plastic, conducts heat, given how well each part conducts and how much of the beads there is.",
+ "target": {
+  "name": "k_eff",
+  "unit": "kg*m/(s**3*K)",
+  "meaning": "effective thermal conductivity of the dispersion"
+ },
+ "inputs": [
+  {
+   "name": "k_c",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity of the continuous phase",
+   "range": [
+    0.02,
+    5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k_d",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity of the dispersed spheres",
+   "range": [
+    0.01,
+    400
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "v_d",
+   "unit": "1",
+   "meaning": "volume fraction of the dispersed phase",
+   "range": [
+    0.001,
+    0.6
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "k_c*(2*k_c + k_d - 2*v_d*(k_c - k_d))/(2*k_c + k_d + v_d*(k_c - k_d))"
+ },
+ "limits": [
+  {
+   "name": "dilute dispersion (first order in v_d)",
+   "at": {
+    "k_c": 1,
+    "k_d": 10,
+    "v_d": 1e-05
+   },
+   "form": "k_c*(1 + 3*v_d*(k_d - k_c)/(k_d + 2*k_c))",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "insulating spheres or voids (k_d much less than k_c)",
+   "at": {
+    "k_c": 1,
+    "k_d": 1e-10,
+    "v_d": 0.3
+   },
+   "form": "k_c*2*(1 - v_d)/(2 + v_d)",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "perfectly conducting spheres (k_d much greater than k_c)",
+   "at": {
+    "k_c": 1,
+    "k_d": 10000000000.0,
+    "v_d": 0.3
+   },
+   "form": "k_c*(1 + 2*v_d)/(1 - v_d)",
+   "tolerance": 1e-08
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k_c": 1,
+    "k_d": 1e-12,
+    "v_d": 0.5
+   },
+   "value": 0.4,
+   "tolerance": 1e-09,
+   "source": "Maxwell's closed form for non-conducting spheres, k/k_c = 2(1 - v)/(2 + v), in J. C. Maxwell, A Treatise on Electricity and Magnetism (1873), Vol. 1, Art. 314. This is an analytic reduction; a tabulated numerical value from an outside handbook is still to trace."
+  },
+  {
+   "at": {
+    "k_c": 1,
+    "k_d": 1000000000000.0,
+    "v_d": 0.5
+   },
+   "value": 4.0,
+   "tolerance": 1e-09,
+   "source": "Maxwell's limit for perfectly conducting spheres, k/k_c = (1 + 2v)/(1 - v), Maxwell (1873), Vol. 1, Art. 314. This is an analytic reduction; a tabulated numerical value is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Maxwell–Eucken form 1 (continuous phase is the better conductor)",
+   "expression": "k_c*(2*k_c + k_d - 2*v_d*(k_c - k_d))/(2*k_c + k_d + v_d*(k_c - k_d))",
+   "source": "J. Wang, J. K. Carson, M. F. North, D. J. Cleland, Int. J. Heat Mass Transfer 49, 3075 (2006)"
+  },
+  {
+   "name": "Maxwell–Eucken form 2 (phases swapped: the better conductor is dispersed)",
+   "expression": "k_d*(2*k_d + k_c - 2*(1 - v_d)*(k_d - k_c))/(2*k_d + k_c + (1 - v_d)*(k_d - k_c))",
+   "source": "Wang, Carson, North and Cleland (2006); Carson, Lovatt, Tanner and Cleland, Int. J. Heat Mass Transfer 48, 2150 (2005)"
+  },
+  {
+   "name": "Hamilton–Crosser with shape factor n (n = 3 for spheres gives Maxwell–Eucken)",
+   "expression": "k_c*(k_d + (n - 1)*k_c - (n - 1)*v_d*(k_c - k_d))/(k_d + (n - 1)*k_c + v_d*(k_c - k_d))",
+   "source": "R. L. Hamilton, O. K. Crosser, Ind. Eng. Chem. Fundam. 1, 187 (1962)"
+  },
+  {
+   "name": "Landauer effective-medium theory (symmetric counterpart; neither phase is continuous)",
+   "expression": "(1 - v_d)*(k_c - k_eff)/(k_c + 2*k_eff) + v_d*(k_d - k_eff)/(k_d + 2*k_eff)",
+   "source": "R. Landauer, J. Appl. Phys. 23, 779 (1952). This is an implicit equation in k_eff, set to zero."
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation (single sphere, dilute, extended to finite fraction)",
+   "what": "Maxwell's result for the conductivity of a medium containing scattered spheres",
+   "source": "J. C. Maxwell, A Treatise on Electricity and Magnetism (Clarendon Press, 1873), Vol. 1, Art. 314"
+  },
+  {
+   "stage": "application to heat conduction",
+   "what": "Eucken applied Maxwell's formula to the thermal conductivity of heterogeneous materials and porous solids; this gives the name Maxwell–Eucken",
+   "source": "A. Eucken, around 1932 to 1940 (exact citation to trace)"
+  },
+  {
+   "stage": "proved as a bound",
+   "what": "form 1 equals the Hashin–Shtrikman upper bound when the continuous phase is the better conductor, and form 2 equals the lower bound",
+   "source": "Z. Hashin, S. Shtrikman, J. Appl. Phys. 33, 3125 (1962)"
+  },
+  {
+   "stage": "generalisation to non-spherical inclusions",
+   "what": "empirical shape factor n; n = 3 gives back Maxwell–Eucken",
+   "source": "Hamilton and Crosser (1962)"
+  }
+ ],
+ "links": [
+  {
+   "to": "maxwell-garnett-effective-permittivity",
+   "type": "same structure",
+   "note": "the same Maxwell mixing formula, with permittivity in place of thermal conductivity"
+  },
+  {
+   "to": "hashin-shtrikman-bulk-modulus-bounds",
+   "type": "same structure",
+   "note": "the Hashin–Shtrikman bounds on conductivity are the two Maxwell–Eucken forms"
+  },
+  {
+   "to": "bruggeman-effective-medium-permittivity",
+   "type": "same structure",
+   "note": "the symmetric effective-medium counterpart (Bruggeman–Landauer)"
+  },
+  {
+   "to": "chapman-enskog-gas-thermal-conductivity",
+   "type": "uses",
+   "note": "supplies k_c or k_d for the gas phase of a foam"
+  }
+ ],
+ "sources": [
+  "J. C. Maxwell, A Treatise on Electricity and Magnetism, Vol. 1, Art. 314 (1873)",
+  "Z. Hashin, S. Shtrikman, J. Appl. Phys. 33, 3125 (1962)",
+  "R. L. Hamilton, O. K. Crosser, Ind. Eng. Chem. Fundam. 1, 187 (1962)",
+  "R. Landauer, J. Appl. Phys. 23, 779 (1952)",
+  "J. Wang, J. K. Carson, M. F. North, D. J. Cleland, Int. J. Heat Mass Transfer 49, 3075 (2006)",
+  "J. K. Carson, S. J. Lovatt, D. J. Tanner, A. C. Cleland, Int. J. Heat Mass Transfer 48, 2150 (2005)",
+  "A. Eucken (to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "maxwell-eucken-effective-conductivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: dilute dispersion (first order in v_d)",
+     "passed": true,
+     "note": "form vs exact 1.69e-10 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: insulating spheres or voids (k_d much less than k_c)",
+     "passed": true,
+     "note": "form vs exact 8.39e-11 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: perfectly conducting spheres (k_d much greater than k_c)",
+     "passed": true,
+     "note": "form vs exact 2.41e-10 (allowed 1e-08)"
+    },
+    {
+     "check": "published value (Maxwell's closed form for non-conducting spheres, k/k_c = 2(1 - v)/(2 + v), in J. C. Maxwell, A Treatise on Electricity and Magnetism (1873), Vol. 1, Art. 314. This is an analytic reduction; a tabulated numerical value from an outside handbook is still to trace.)",
+     "passed": true,
+     "note": "exact 0.4 vs published 0.4 (1.8e-12, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Maxwell's limit for perfectly conducting spheres, k/k_c = (1 + 2v)/(1 - v), Maxwell (1873), Vol. 1, Art. 314. This is an analytic reduction; a tabulated numerical value is still to trace.)",
+     "passed": true,
+     "note": "exact 4.0 vs published 4.0 (4.5e-12, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both entries in known_values are analytic limit reductions (already tested in limits) rather than independently published or tabulated numerical values from an outside handbook or paper.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The Eucken reference in lineage and sources is incomplete ('to trace'); the standard citations are A. Eucken, VDI-Forschungsheft 353 (1932) and A. Eucken, Forsch. Geb. Ingenieurwes. 11, 6 (1940).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. C. Maxwell, A Treatise on Electricity and Magnetism, Vol. 1, Art. 314 (Clarendon Press, 1873); A. Eucken, VDI-Forschungsheft 353 (1932); Z. Hashin and S. Shtrikman, J. Appl. Phys. 33, 3125 (1962)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both known_values come from the spec's own formula in the k_d→0 and k_d→∞ limits (0.4 and 4.0 at v_d = 0.5); no outside table supplies them, and the spec says so. They are arithmetically right: 2(0.5)/2.5 = 0.4 and 2/0.5 = 4. A measured or handbook-tabulated value is still needed, for example a Maxwell–Eucken (ME1) prediction set against data in Carson et al. (2005) or Wang et al. (2006). I list this as minor without a test because any number I could give would come from the same closed form, so a test here could not tell a right formula from a wrong one.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Eucken citation is missing. The standard one is A. Eucken, 'Die Wärmeleitfähigkeit keramischer feuerfester Stoffe', VDI-Forschungsheft 353 (Forschung auf dem Gebiete des Ingenieurwesens, Ausgabe B, Band 3, 1932). Eucken's 1940 paper in Forsch. Gebiete Ingenieurwes. 11, 6 is also cited for the porous-material application.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to 'hashin-shtrikman-bulk-modulus-bounds' is mislabelled. Maxwell–Eucken forms 1 and 2 equal the Hashin–Shtrikman bounds for conductivity (and permeability), not for the bulk modulus. The elastic bounds have a different structure: they involve the shear modulus. The link should point to a conductivity-bounds entry, or the note should say the analogy is only structural.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The labels on form 2 are ambiguous. As written, the dispersed-phase material (conductivity k_d) becomes the continuous matrix with fraction 1 − v_d. That makes 'the better conductor is dispersed' true only when k_c > k_d, which is form 1's regime. It would read more clearly as: 'k_d material continuous at fraction 1 − v_d; k_c material dispersed'. The algebra is correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "On regime: Maxwell's derivation is exact only to first order in v_d, because it ignores how neighbouring spheres affect each other. At finite v_d the formula is exact only as the Hashin–Shtrikman bound, which a coated-sphere assemblage reaches. For v_d near 0.6, with a large conductivity contrast (k_d/k_c up to 2×10⁴ in the stated input ranges) and spheres touching, real dispersions go well above ME1. The spec should state this, perhaps by limiting the claimed accuracy to non-percolating dispersions.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "k_eff = k_c[2k_c + k_d − 2v_d(k_c − k_d)]/[2k_c + k_d + v_d(k_c − k_d)]. Sources: J. C. Maxwell, Treatise on Electricity and Magnetism Vol. 1, Art. 314 (1873); Z. Hashin and S. Shtrikman, J. Appl. Phys. 33, 3125 (1962); J. Wang et al., Int. J. Heat Mass Transfer 49, 3075 (2006), Table 1 (ME1/ME2); R. L. Hamilton and O. K. Crosser, Ind. Eng. Chem. Fundam. 1, 187 (1962), with n = 3. The definition, the three limits (dilute k_c[1 + 3v(k_d − k_c)/(k_d + 2k_c)], insulating 2(1 − v)/(2 + v), perfectly conducting (1 + 2v)/(1 − v)), the Hamilton–Crosser and Landauer forms, and the bound statements (ME1 is the upper bound when k_c > k_d; ME2 is the lower bound) are all standard and correct. The citations for Hashin–Shtrikman, Hamilton–Crosser, Landauer, Wang et al. and Carson et al. are real and correctly given.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

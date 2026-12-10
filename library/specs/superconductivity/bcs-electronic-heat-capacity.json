@@ -1,0 +1,238 @@
+{
+ "id": "bcs-electronic-heat-capacity",
+ "title": "Electronic heat capacity of a BCS superconductor",
+ "computes": "the electronic heat capacity of a weak-coupling BCS superconductor, C_es/(gamma*T_c), as a function of reduced temperature t = T/T_c. The quasiparticle energy integral uses the self-consistent gap and its temperature derivative from the universal weak-coupling gap equation (cutoff hbar*omega_D >> k_B*T_c). The spec is parametric in y = Delta(T)/(k_B*T): the gap equation gives ln(1/t) = G(y) in closed integral form, and implicit differentiation gives T*dDelta^2/dT exactly, so the definition needs no root finding and no numerical derivative.",
+ "fields": [
+  "superconductivity",
+  "thermodynamics"
+ ],
+ "plain": "How much heat the electrons in a superconductor absorb as it warms. The value jumps up as the metal cools through the transition, then dies away exponentially because an energy gap opens.",
+ "target": {
+  "name": "c",
+  "unit": "1",
+  "meaning": "electronic heat capacity in the superconducting state divided by gamma*T_c, where gamma*T is the normal-state electronic heat capacity"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "1",
+   "meaning": "reduced temperature T/T_c",
+   "range": [
+    0.07,
+    1
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "parametric",
+  "parameter": "y",
+  "range": [
+   0.05,
+   25
+  ],
+  "scale": "log",
+  "inputs": {
+   "t": "exp(-integral(tanh(x/2)/x - tanh(sqrt(x^2+y^2)/2)/sqrt(x^2+y^2), x, 0, oo))"
+  },
+  "target": "exp(-integral(tanh(x/2)/x - tanh(sqrt(x^2+y^2)/2)/sqrt(x^2+y^2), x, 0, oo))*3/(2*pi^2)*(integral(x^2/cosh(sqrt(x^2+y^2)/2)^2, x, 0, oo) + integral(1/cosh(sqrt(x^2+y^2)/2)^2, x, 0, oo)/integral(tanh(sqrt(x^2+y^2)/2)/(x^2+y^2)^(3/2) - 1/(2*(x^2+y^2)*cosh(sqrt(x^2+y^2)/2)^2), x, 0, oo))"
+ },
+ "limits": [
+  {
+   "name": "just below T_c (BCS specific-heat jump)",
+   "at": {
+    "y": 0.01
+   },
+   "form": "1 + 12/(7*zeta(3))",
+   "tolerance": 0.002
+  },
+  {
+   "name": "low temperature (exponential freeze-out across the gap)",
+   "at": {
+    "y": 100
+   },
+   "form": "t*3*sqrt(2)/pi^(3/2)*(pi*exp(-euler_gamma)/t)^(5/2)*exp(-pi*exp(-euler_gamma)/t)",
+   "tolerance": 0.03
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "y": 0.001
+   },
+   "value": 2.42613,
+   "tolerance": 0.0001,
+   "source": "BCS jump Delta C/(gamma*T_c) = 12/(7*zeta(3)) = 1.43 (Bardeen, Cooper and Schrieffer, Phys. Rev. 108, 1175 (1957)), so C_es/(gamma*T_c) = 2.426 at T_c from below; also tabulated by Muhlschlegel, Z. Phys. 155, 313 (1959)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "BCS jump at T_c",
+   "expression": "1 + 12/(7*zeta(3))",
+   "source": "Bardeen, Cooper and Schrieffer, Phys. Rev. 108, 1175 (1957)"
+  },
+  {
+   "name": "low-temperature exponential law, C_es = 2*sqrt(2*pi)*N(0)*k_B*Delta0*(Delta0/k_B T)^(3/2)*exp(-Delta0/k_B T), with Delta0 = 1.764 k_B T_c",
+   "expression": "t*3*sqrt(2)/pi**1.5*(1.764/t)**2.5*exp(-1.764/t)",
+   "source": "M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996), ch. 3; exact equation number to trace"
+  },
+  {
+   "name": "two-fluid (Gorter-Casimir) cubic law",
+   "expression": "3*t**3",
+   "source": "C. J. Gorter and H. B. G. Casimir, Phys. Z. 35, 963 (1934)"
+  },
+  {
+   "name": "empirical exponential fit a*exp(-b/t)",
+   "expression": "a*exp(-b/t)",
+   "source": "Corak, Goodman, Satterthwaite and Wexler, Phys. Rev. 102, 656 (1956); fitted values of a and b to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "phenomenology",
+   "what": "two-fluid model, which gives a cubic low-temperature heat capacity and a jump at T_c",
+   "source": "Gorter and Casimir, 1934"
+  },
+  {
+   "stage": "experiment",
+   "what": "exponential electronic heat capacity of superconductors, evidence for an energy gap",
+   "source": "Corak, Goodman, Satterthwaite and Wexler, Phys. Rev. 102, 656 (1956)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "quasiparticle entropy and heat capacity with the self-consistent gap, the jump 12/(7 zeta(3)) and exponential decay",
+   "source": "Bardeen, Cooper and Schrieffer, Phys. Rev. 108, 1175 (1957)"
+  },
+  {
+   "stage": "tabulation",
+   "what": "numerical tables of the BCS gap, entropy and heat capacity against T/T_c",
+   "source": "B. Muhlschlegel, Z. Phys. 155, 313 (1959)"
+  },
+  {
+   "stage": "parametric form",
+   "what": "C_es/(gamma T) = (3/(2 pi^2)) int_0^oo (x^2 + 1/H(y)) sech^2(sqrt(x^2+y^2)/2) dx, with t = exp(-G(y)) from the weak-coupling gap equation and T dDelta^2/dT taken by implicit differentiation (G'(y) = y H(y)); this rewrites the textbook form C_es = 2 beta k_B sum_k (-df/dE)(E^2 + (beta/2) dDelta^2/dbeta) (Tinkham 1996)",
+   "source": "to trace (derived here from the BCS gap equation and the Tinkham heat-capacity expression)"
+  }
+ ],
+ "links": [
+  {
+   "to": "bcs-gap",
+   "type": "uses",
+   "note": "the parameter y = Delta/(k_B T) and t = exp(-G(y)) are the weak-coupling BCS gap equation"
+  },
+  {
+   "to": "free-electron-heat-capacity",
+   "type": "limit of",
+   "note": "the normal state, y = 0, gives C = gamma*T, and the target is normalised to it"
+  },
+  {
+   "to": "bcs-critical-field",
+   "type": "same structure",
+   "note": "the same BCS free energy; the condensation energy and H_c(T) are thermodynamically tied to C_es - C_en"
+  },
+  {
+   "to": "bcs-penetration-depth-temperature",
+   "type": "built on",
+   "note": "the same self-consistent gap Delta(T)"
+  },
+  {
+   "to": "two-level-schottky-heat-capacity",
+   "type": "same structure",
+   "note": "the low-temperature law is activated exponentially across an energy gap"
+  }
+ ],
+ "sources": [
+  "J. Bardeen, L. N. Cooper and J. R. Schrieffer, Phys. Rev. 108, 1175 (1957)",
+  "B. Muhlschlegel, Z. Phys. 155, 313 (1959)",
+  "M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996), ch. 3",
+  "W. S. Corak, B. B. Goodman, C. B. Satterthwaite and A. Wexler, Phys. Rev. 102, 656 (1956)",
+  "C. J. Gorter and H. B. G. Casimir, Phys. Z. 35, 963 (1934)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "bcs-electronic-heat-capacity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: just below T_c (BCS specific-heat jump)",
+     "passed": true,
+     "note": "form vs exact 2.09e-05 (allowed 0.002)"
+    },
+    {
+     "check": "limit: low temperature (exponential freeze-out across the gap)",
+     "passed": true,
+     "note": "form vs exact 1.37e-02 (allowed 0.03)"
+    },
+    {
+     "check": "published value (BCS jump Delta C/(gamma*T_c) = 12/(7*zeta(3)) = 1.43 (Bardeen, Cooper and Schrieffer, Phys. Rev. 108, 1175 (1957)), so C_es/(gamma*T_c) = 2.426 at T_c from below; also tabulated by Muhlschlegel, Z. Phys. 155, 313 (1959))",
+     "passed": true,
+     "note": "exact 2.426126417 vs published 2.42613 (1.5e-06, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "J. Bardeen, L. N. Cooper and J. R. Schrieffer, Phys. Rev. 108, 1175 (1957); B. Muhlschlegel, Z. Phys. 155, 313 (1959); M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996), ch. 3"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact definition checks out. Start from Tinkham's C_es = 2*beta*k_B*sum_k(-df/dE)(E^2 + (beta/2)*dDelta^2/dbeta), set x = beta*xi and gamma = (2*pi^2/3)*N(0)*k_B^2. This gives C_es/(gamma*T) = 3/(2*pi^2)*integral (x^2 + y^2 + (1/2)*beta^3*dDelta^2/dbeta)*sech^2(E/2) dx. The gap equation ln(1/t) = G(y) gives dG/dy = y*H(y), with H the spec's denominator integral (positive). Differentiating it with respect to beta gives y*H*(Delta + beta*Delta') = 1/beta. So (1/2)*beta^3*dDelta^2/dbeta = 1/H - y^2, and the bracket becomes x^2 + 1/H, as the spec has it. The factor t turns this into C/(gamma*T_c). At y = 0 the x^2 term gives exactly 1, the normal state. No change needed.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The only known value (y = 0.001 -> 2.42613) is the same number as the jump limit 1 + 12/(7*zeta(3)). It adds no independent check of the curve in between. Add values from Muhlschlegel's 1959 table at intermediate temperatures (for example t = 0.5 and t = 0.3), taken from the published table, not computed from this definition.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Sources marked 'to trace'. The Tinkham heat-capacity expression is eq. (3.50) of the 2nd edition (the low-temperature form follows from it, near eq. 3.51). The Corak et al. fit for vanadium is reported as C_es/(gamma*T_c) ≈ 9.17*exp(-1.50*T_c/T), valid roughly for 2.5 < T_c/T < 6. Check these numbers against the paper before quoting them. The parametric rewrite is a derivation, not a published source, and should say so.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The low-temperature limit is correct to leading order. Its relative corrections are of order 1/y, about 1% at y = 100, so the 3% tolerance is right. The in_use version uses 1.764 where the exact definition uses pi*exp(-euler_gamma) = 1.7639. That is consistent, and only a labelling matter.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Bardeen, Cooper and Schrieffer, Phys. Rev. 108, 1175 (1957): jump DeltaC/(gamma*T_c) = 12/(7*zeta(3)) = 1.426. M. Tinkham, Introduction to Superconductivity, 2nd ed. (1996), eq. (3.50): C_es = 2*beta*k_B*sum_k(-df/dE)(E^2 + (beta/2)*dDelta^2/dbeta), with low-temperature form C_es ≈ 2*sqrt(2*pi)*N(0)*k_B*Delta0*(Delta0/k_B*T)^(3/2)*exp(-Delta0/k_B*T). B. Muhlschlegel, Z. Phys. 155, 313 (1959): tables of the weak-coupling gap, entropy and heat capacity against T/T_c.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

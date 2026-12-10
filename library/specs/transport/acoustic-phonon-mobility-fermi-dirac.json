@@ -1,0 +1,296 @@
+{
+ "id": "acoustic-phonon-mobility-fermi-dirac",
+ "title": "Acoustic-phonon deformation-potential mobility at any degeneracy",
+ "computes": "the drift mobility of carriers in one isotropic parabolic band, limited only by elastic scattering from longitudinal acoustic phonons through a deformation potential, at any reduced Fermi level. Relaxation-time approximation with equipartition phonons, tau(E) = tau_0*(E/k_B T)^(-1/2), averaged over Fermi-Dirac statistics",
+ "fields": [
+  "transport",
+  "thermoelectrics",
+  "materials"
+ ],
+ "plain": "How easily electrons or holes drift through a crystal when their main obstacle is the thermal shaking of the lattice. The answer holds whether the carriers are sparse, as in a lightly doped semiconductor, or crowded, as in a degenerate thermoelectric.",
+ "target": {
+  "name": "mu",
+  "unit": "A*s**2/kg",
+  "meaning": "drift (conductivity) mobility, m^2/(V s)"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    10,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eta",
+   "unit": "1",
+   "meaning": "reduced Fermi level (E_F - E_c)/(k_B T)",
+   "range": [
+    -10,
+    40
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "D",
+   "unit": "kg*m**2/s**2",
+   "meaning": "acoustic deformation potential (1 to 20 eV)",
+   "range": [
+    1.602176634e-19,
+    3.204353268e-18
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c_l",
+   "unit": "kg/(m*s**2)",
+   "meaning": "longitudinal elastic constant, rho*v_l^2",
+   "range": [
+    10000000000.0,
+    500000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "m_r",
+   "unit": "1",
+   "meaning": "band effective mass as a fraction of the free-electron mass",
+   "range": [
+    0.05,
+    2
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "e",
+  "hbar",
+  "k_B",
+  "m_e"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*pi*e*hbar^4*c_l*fermi(0, eta)/(3*sqrt(2)*D^2*(m_r*m_e)^(5/2)*(k_B*T)^(3/2)*fermi(1/2, eta))"
+ },
+ "limits": [
+  {
+   "name": "nondegenerate (Bardeen-Shockley)",
+   "at": {
+    "T": 300,
+    "eta": -30,
+    "D": 1.602176634e-18,
+    "c_l": 100000000000.0,
+    "m_r": 1
+   },
+   "form": "2*sqrt(2*pi)*e*hbar^4*c_l/(3*D^2*(m_r*m_e)^(5/2)*(k_B*T)^(3/2))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "strongly degenerate (scattering time at the Fermi level)",
+   "at": {
+    "T": 300,
+    "eta": 200,
+    "D": 1.602176634e-18,
+    "c_l": 100000000000.0,
+    "m_r": 1
+   },
+   "form": "pi*e*hbar^4*c_l/(sqrt(2)*D^2*(m_r*m_e)^(5/2)*(k_B*T)^(3/2)*sqrt(eta))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 300,
+    "eta": 0,
+    "D": 1.602176634e-18,
+    "c_l": 100000000000.0,
+    "m_r": 1
+   },
+   "value": 0.0055353,
+   "tolerance": 0.001,
+   "source": "Hand-assembled, so not fully independent of this definition: the Bardeen-Shockley prefactor (Phys. Rev. 80, 72 (1950)) with CODATA 2018 constants gives 6.1103e-3 m^2/(V s). That is multiplied by F_0(0)/F_{1/2}(0) in the Gamma-normalized convention, ln 2 / 0.765147 = 0.90590, with 0.765147 taken from J. S. Blakemore, Solid-State Electronics 25, 1067 (1982)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Bardeen-Shockley nondegenerate mobility",
+   "expression": "2*sqrt(2*pi)*e*hbar**4*c_l/(3*D**2*(m_r*m_e)**Rational(5,2)*(k_B*T)**Rational(3,2))",
+   "source": "J. Bardeen and W. Shockley, Phys. Rev. 80, 72 (1950)"
+  },
+  {
+   "name": "T^-3/2 scaling from a reference temperature",
+   "expression": "mu_ref*(T/T_ref)**Rational(-3,2)",
+   "source": "standard semiconductor practice, e.g. S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed. (Wiley, 2007)"
+  },
+  {
+   "name": "degeneracy correction for thermoelectrics: mu = mu_0 * F_0/(2 F_1/2) in the unnormalized integrals",
+   "expression": "mu_0*sqrt(pi)*fermi(0, eta)/(2*fermi(Rational(1,2), eta))",
+   "source": "to trace (widely used in the thermoelectric single-parabolic-band literature, e.g. the Snyder group's papers)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "deformation-potential theory and nondegenerate mobility",
+   "what": "a uniform band-edge shift D times the dilatation couples carriers to long-wavelength acoustic phonons, giving mu proportional to T^-3/2 m*^-5/2",
+   "source": "J. Bardeen and W. Shockley, Phys. Rev. 80, 72 (1950)"
+  },
+  {
+   "stage": "anisotropic generalization",
+   "what": "deformation-potential tensors for many-valley semiconductors",
+   "source": "C. Herring and E. Vogt, Phys. Rev. 101, 944 (1956)"
+  },
+  {
+   "stage": "Fermi-Dirac average of the relaxation time",
+   "what": "<<tau>> = tau_0 * Gamma(s+5/2) F_{s+1/2}(eta) / (Gamma(5/2) F_{1/2}(eta)) with s = -1/2, giving the F_0/F_{1/2} ratio at any degeneracy",
+   "source": "M. Lundstrom, Fundamentals of Carrier Transport, 2nd ed. (Cambridge University Press, 2000)"
+  }
+ ],
+ "links": [
+  {
+   "to": "weighted-mobility",
+   "type": "same structure",
+   "note": "the same acoustic-phonon SPB mobility with the degeneracy ratio F_0/F_1/2"
+  },
+  {
+   "to": "seebeck-mass",
+   "type": "same structure",
+   "note": "shares eta and the single-parabolic-band Fermi integrals with r = -1/2"
+  },
+  {
+   "to": "hall-factor",
+   "type": "built on",
+   "note": "the Hall mobility is this drift mobility times the acoustic-phonon Hall factor"
+  },
+  {
+   "to": "lorenz-seebeck",
+   "type": "same structure",
+   "note": "the same acoustic-phonon scattering exponent and Fermi integrals"
+  },
+  {
+   "to": "brooks-herring-ionized-impurity-mobility",
+   "type": "same structure",
+   "note": "the companion scattering mechanism; combined with this one through Matthiessen's rule"
+  },
+  {
+   "to": "semiconductor-fermi-dirac-carrier-density",
+   "type": "uses",
+   "note": "eta is fixed by the carrier density through F_1/2"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "converts this mobility into a diffusivity at any degeneracy"
+  },
+  {
+   "to": "thermoelectric-quality-factor-optimal-zt",
+   "type": "uses",
+   "note": "the nondegenerate mobility mu_0 sets the quality factor B"
+  }
+ ],
+ "sources": [
+  "J. Bardeen and W. Shockley, Phys. Rev. 80, 72 (1950)",
+  "C. Herring and E. Vogt, Phys. Rev. 101, 944 (1956)",
+  "M. Lundstrom, Fundamentals of Carrier Transport, 2nd ed., Cambridge University Press (2000)",
+  "J. S. Blakemore, Solid-State Electronics 25, 1067 (1982)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "acoustic-phonon-mobility-fermi-dirac",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "9 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: nondegenerate (Bardeen-Shockley)",
+     "passed": true,
+     "note": "form vs exact 1.37e-14 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: strongly degenerate (scattering time at the Fermi level)",
+     "passed": true,
+     "note": "form vs exact 3.08e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Hand-assembled, so not fully independent of this definition: the Bardeen-Shockley prefactor (Phys. Rev. 80, 72 (1950)) with CODATA 2018 constants gives 6.1103e-3 m^2/(V s). That is multiplied by F_0(0)/F_{1/2}(0) in the Gamma-normalized convention, ln 2 / 0.765147 = 0.90590, with 0.765147 taken from J. S. Blakemore, Solid-State Electronics 25, 1067 (1982))",
+     "passed": true,
+     "note": "exact 0.005535338654 vs published 0.0055353 (7.0e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values[0] is hand-assembled from the spec's own definition (Bardeen-Shockley prefactor times F_0(0)/F_{1/2}(0)) rather than taken from an independent published table or paper.",
+     "severity": "minor"
+    },
+    {
+     "issue": "in_use[2] has a label mismatch: its name writes 'mu = mu_0 * F_0/(2 F_1/2) in the unnormalized integrals' (omitting the sqrt(pi) factor), whereas its expression correctly includes sqrt(pi); its source is also left as 'to trace'.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. Bardeen and W. Shockley, Phys. Rev. 80, 72 (1950); M. Lundstrom, Fundamentals of Carrier Transport, 2nd ed. (Cambridge University Press, 2000)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The published value at eta = 0 (0.0055353) is not independent of the definition. It is the Bardeen-Shockley prefactor, computed with CODATA constants (it checks out at about 6.110e-3), multiplied by the F_0/F_1/2 ratio taken from this spec's own relaxation-time average. Only Blakemore's F_1/2(0) = 0.765147 comes from outside, and that is correct. The number itself is right: in the unnormalized convention, (sqrt(pi)/2)*ln2/0.678094 = 0.90590. But no outside mobility table confirms the degeneracy correction. A value from a published SPB tabulation (for example a Lundstrom table or a numerical solution of the Boltzmann transport equation) would be better.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Regime. The input range allows T down to 10 K with eta up to 40. The model assumes equipartition and elastic scattering (n_q ≈ k_B T/(ħω_q) ≫ 1). For degenerate carriers this fails below roughly the Bloch-Grüneisen temperature 2ħ v_l k_F/k_B, which is often tens of kelvin. Below that, mu rises faster than T^-3/2. The formula is still the standard exact result inside its stated model, but the 'computes' text should state this validity condition.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The third in_use label says 'mu = mu_0 * F_0/(2 F_1/2) in the unnormalized integrals', but its expression is mu_0*sqrt(pi)*F_0/(2 F_1/2). The expression is the correct one: it tends to mu_0 as eta goes to -infinity. Only the label is wrong. Its source is also still 'to trace'. May and Snyder (2012) or Kang and Snyder (Nature Materials 16, 252 (2017)) could be cited.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The spec does not state the fermi(j, eta) convention, and the formula depends on it. The exact expression is right only with the unnormalized F_j = ∫ x^j/(1+e^(x-eta)) dx: in the nondegenerate limit, F_0/F_1/2 tends to 2/sqrt(pi), which cancels the sqrt(pi)/2 in the prefactor. The lineage entry quotes Lundstrom's Gamma-normalized form, which is also correct. The convention should be stated explicitly.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Bardeen and Shockley, Phys. Rev. 80, 72 (1950): mu_0 = 2 sqrt(2 pi) e ħ^4 c_l / (3 D^2 m*^(5/2) (k_B T)^(3/2)). Fermi-Dirac generalization with tau ∝ E^(-1/2) (Lundstrom, Fundamentals of Carrier Transport, 2nd ed., 2000, ch. 3): mu = mu_0 * F_0(eta)/F_1/2(eta) with Gamma-normalized integrals, equal to mu_0 * (sqrt(pi)/2) * F_0/F_1/2 with unnormalized integrals. That reproduces the spec's exact expression. Checks: as eta → -infinity it tends to Bardeen-Shockley (correct); as eta → +infinity it tends to e*tau(E_F)/m* = (pi/sqrt(2)) * (same factors) / sqrt(eta) (correct). Both limits test laws different from the general one. Sources checked: Herring and Vogt, Phys. Rev. 101, 944 (1956), and Blakemore, Solid-State Electronics 25, 1067 (1982), are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

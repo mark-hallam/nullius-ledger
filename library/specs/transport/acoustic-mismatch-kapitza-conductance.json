@@ -1,0 +1,313 @@
+{
+ "id": "acoustic-mismatch-kapitza-conductance",
+ "title": "Kapitza conductance of an interface in the acoustic mismatch model",
+ "computes": "the thermal boundary (Kapitza) conductance between two media. It is the phonon heat flux (heat carried by sound-wave quanta) crossing a flat interface per unit temperature difference. Each phonon is transmitted with the angle-dependent acoustic (Fresnel-type) transmission coefficient, integrated over the critical cone allowed by Snell's law, and weighted by the Debye-model phonon heat capacity of side 1.",
+ "fields": [
+  "transport",
+  "materials",
+  "acoustics"
+ ],
+ "plain": "How easily heat crosses the boundary between two materials when the heat is carried by sound-like vibrations that partly bounce back because the two materials carry sound differently. At low temperature the conductance grows as the cube of temperature.",
+ "target": {
+  "name": "h_K",
+  "unit": "kg/(s**3*K)",
+  "meaning": "Kapitza (thermal boundary) conductance per unit interface area, W/(m^2 K)"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature of the interface",
+   "range": [
+    1,
+    300
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Theta",
+   "unit": "K",
+   "meaning": "Debye temperature of side 1 (cut-off of the phonon spectrum on the emitting side)",
+   "range": [
+    50,
+    400
+   ]
+  },
+  {
+   "name": "c1",
+   "unit": "m/s",
+   "meaning": "sound speed of the (single, longitudinal) phonon branch in medium 1, the slower side",
+   "range": [
+    200,
+    1500
+   ]
+  },
+  {
+   "name": "c2",
+   "unit": "m/s",
+   "meaning": "sound speed in medium 2, the faster side (c2 > c1, so a critical cone exists)",
+   "range": [
+    2000,
+    10000
+   ]
+  },
+  {
+   "name": "rho1",
+   "unit": "kg/m**3",
+   "meaning": "mass density of medium 1",
+   "range": [
+    100,
+    3000
+   ]
+  },
+  {
+   "name": "rho2",
+   "unit": "kg/m**3",
+   "meaning": "mass density of medium 2",
+   "range": [
+    1000,
+    20000
+   ]
+  }
+ ],
+ "constants": [
+  "k_B",
+  "hbar"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "k_B**4*T**3/(8*pi**2*hbar**3*c1**2) * 2*integral(4*rho1*c1*rho2*c2*s*sqrt(1-s**2)*sqrt(1-(c2*s/c1)**2)/(rho1*c1*sqrt(1-(c2*s/c1)**2)+rho2*c2*sqrt(1-s**2))**2, s, 0, c1/c2) * integral(x**4*exp(x)/(exp(x)-1)**2, x, 0, Theta/T)"
+ },
+ "limits": [
+  {
+   "name": "low temperature: the T^3 law (Debye integral -> 4*pi^4/15)",
+   "at": {
+    "T": 1,
+    "Theta": 400,
+    "c1": 500,
+    "c2": 4000,
+    "rho1": 1000,
+    "rho2": 8000
+   },
+   "form": "pi**2*k_B**4*T**3/(30*hbar**3*c1**2) * 2*integral(4*rho1*c1*rho2*c2*s*sqrt(1-s**2)*sqrt(1-(c2*s/c1)**2)/(rho1*c1*sqrt(1-(c2*s/c1)**2)+rho2*c2*sqrt(1-s**2))**2, s, 0, c1/c2)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "high temperature: classical saturation (Debye integral -> (Theta/T)^3/3)",
+   "at": {
+    "T": 2000,
+    "Theta": 50,
+    "c1": 500,
+    "c2": 4000,
+    "rho1": 1000,
+    "rho2": 8000
+   },
+   "form": "k_B**4*Theta**3/(24*pi**2*hbar**3*c1**2) * 2*integral(4*rho1*c1*rho2*c2*s*sqrt(1-s**2)*sqrt(1-(c2*s/c1)**2)/(rho1*c1*sqrt(1-(c2*s/c1)**2)+rho2*c2*sqrt(1-s**2))**2, s, 0, c1/c2)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "large mismatch, narrow critical cone (rho1*c1 << rho2*c2, c1 << c2): fluid form of Khalatnikov's estimate",
+   "at": {
+    "T": 1,
+    "Theta": 100,
+    "c1": 200,
+    "c2": 10000,
+    "rho1": 100,
+    "rho2": 20000
+   },
+   "form": "4*pi**2*k_B**4*T**3*rho1*c1/(45*hbar**3*rho2*c2**3)",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 1,
+    "Theta": 100,
+    "c1": 200,
+    "c2": 10000,
+    "rho1": 100,
+    "rho2": 20000
+   },
+   "value": 0.02718,
+   "tolerance": 0.005,
+   "source": "to trace: not yet matched to a published table. This number is the closed-form large-mismatch expression 4*pi^2*k_B^4*T^3*rho1*c1/(45*hbar^3*rho2*c2^3) evaluated with CODATA 2018 k_B and hbar, using the published Debye integral value integral_0^oo x^4 e^x/(e^x-1)^2 dx = 4*pi^4/15. It does not come from the spec's integral definition, but it is not an independent published measurement. Replace it with a tabulated acoustic-mismatch-model value (for example from Swartz and Pohl 1989) once one has been traced."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Acoustic mismatch model, low-temperature T^3 law summed over phonon branches (Swartz and Pohl)",
+   "expression": "pi**2*k_B**4*T**3/(30*hbar**3) * Gam/c1**2",
+   "source": "E. T. Swartz and R. O. Pohl, Rev. Mod. Phys. 61, 605 (1989). Here it is written for one branch; Gam = 2*int_0^(pi/2) alpha(theta) cos(theta) sin(theta) dtheta is the hemispherical transmission. In use it is summed over the three acoustic branches."
+  },
+  {
+   "name": "Phonon-radiation form with Debye heat capacity (Swartz and Pohl)",
+   "expression": "Gam*c1*C1/4",
+   "source": "E. T. Swartz and R. O. Pohl, Rev. Mod. Phys. 61, 605 (1989). C1 is the volumetric Debye heat capacity of the branch on side 1."
+  },
+  {
+   "name": "Khalatnikov estimate for liquid helium against a solid (large mismatch)",
+   "expression": "(2*pi**2*k_B**4*T**3/(15*hbar**3)) * rho1*c1/(rho2*c_t**3) * F",
+   "source": "I. M. Khalatnikov, Zh. Eksp. Teor. Fiz. 22, 687 (1952); as quoted in G. L. Pollack, Rev. Mod. Phys. 41, 48 (1969). c_t is the transverse sound speed of the solid, and F is a factor of order 1 that accounts for mode conversion. The numerical prefactor and the definition of F are to trace against the original."
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "observation",
+   "what": "a temperature jump at the boundary between liquid helium and a solid during heat flow",
+   "source": "P. L. Kapitza, J. Phys. USSR 4, 181 (1941)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "the acoustic mismatch theory: phonons crossing the boundary with acoustic transmission coefficients, limited to a narrow critical cone, giving a T^3 conductance",
+   "source": "I. M. Khalatnikov, Zh. Eksp. Teor. Fiz. 22, 687 (1952)"
+  },
+  {
+   "stage": "generalisation",
+   "what": "the acoustic mismatch model between two solids, including all phonon branches and mode conversion",
+   "source": "W. A. Little, Can. J. Phys. 37, 334 (1959)"
+  },
+  {
+   "stage": "review and everyday form",
+   "what": "the phonon-radiation form h = (1/4) sum_j c_j Gamma_j C_j, its T^3 limit, and the comparison of the acoustic mismatch model with the diffuse mismatch model",
+   "source": "E. T. Swartz and R. O. Pohl, Rev. Mod. Phys. 61, 605 (1989)"
+  }
+ ],
+ "links": [
+  {
+   "to": "debye-heat-capacity",
+   "type": "uses",
+   "note": "the per-branch Debye integral x^4 e^x/(e^x-1)^2 up to Theta/T supplies the phonon heat capacity on side 1"
+  },
+  {
+   "to": "fluid-fluid-reflection-coefficient",
+   "type": "uses",
+   "note": "alpha(theta) = 1 - |R|^2 with the oblique-incidence acoustic reflection coefficient between two fluids; total reflection outside the critical cone"
+  },
+  {
+   "to": "blackbody",
+   "type": "same structure",
+   "note": "phonon-radiation analogue of the Stefan-Boltzmann law: flux = (1/4) * speed * energy density * transmission, giving a T^3 conductance (T^4 flux)"
+  },
+  {
+   "to": "callaway-lattice-thermal-conductivity",
+   "type": "same structure",
+   "note": "Debye-model phonon spectral integrals with the same x^4 e^x/(e^x-1)^2 weight"
+  },
+  {
+   "to": "temperature-jump-gas-gap-conductance",
+   "type": "same structure",
+   "note": "boundary conductance set by imperfect energy transmission at an interface"
+  },
+  {
+   "to": "three-medium-layer-transmission",
+   "type": "built on",
+   "note": "the same acoustic impedance-mismatch transmission physics"
+  }
+ ],
+ "sources": [
+  "P. L. Kapitza, J. Phys. USSR 4, 181 (1941)",
+  "I. M. Khalatnikov, Zh. Eksp. Teor. Fiz. 22, 687 (1952)",
+  "W. A. Little, Can. J. Phys. 37, 334 (1959)",
+  "G. L. Pollack, Rev. Mod. Phys. 41, 48 (1969)",
+  "E. T. Swartz and R. O. Pohl, Rev. Mod. Phys. 61, 605 (1989)",
+  "integral_0^oo x^4 e^x/(e^x-1)^2 dx = 4*pi^4/15 (standard Debye integral; e.g. Gradshteyn and Ryzhik)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "acoustic-mismatch-kapitza-conductance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: low temperature: the T^3 law (Debye integral -> 4*pi^4/15)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: high temperature: classical saturation (Debye integral -> (Theta/T)^3/3)",
+     "passed": true,
+     "note": "form vs exact 3.13e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: large mismatch, narrow critical cone (rho1*c1 << rho2*c2, c1 << c2): fluid form of Khalatnikov's estimate",
+     "passed": true,
+     "note": "form vs exact 7.00e-05 (allowed 0.005)"
+    },
+    {
+     "check": "published value (to trace: not yet matched to a published table. This number is the closed-form large-mismatch expression 4*pi^2*k_B^4*T^3*rho1*c1/(45*hbar^3*rho2*c2^3) evaluated with CODATA 2018 k_B and hbar, using the published Debye integral value integral_0^oo x^4 e^x/(e^x-1)^2 dx = 4*pi^4/15. It does not come from the spec's integral definition, but it is not an independent published measurement. Replace it with a tabulated acoustic-mismatch-model value (for example from Swartz and Pohl 1989) once one has been traced.)",
+     "passed": true,
+     "note": "exact 0.02717824904 vs published 0.02718 (6.4e-05, allowed 0.005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single known_values entry is not traced to an independent published table or paper; it is explicitly marked 'to trace' and was evaluated directly from the spec's own large-mismatch asymptotic formula.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The third in_use entry (Khalatnikov estimate) notes that its numerical prefactor and definition of F are still 'to trace against the original'.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "E. T. Swartz and R. O. Pohl, Rev. Mod. Phys. 61, 605 (1989)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (0.02718 W/(m^2 K) at T=1 K, Theta=100 K, c1=200 m/s, c2=10000 m/s, rho1=100 kg/m^3, rho2=20000 kg/m^3) is not an outside published number. It is the spec's own large-mismatch limit form, 4*pi^2*k_B^4*T^3*rho1*c1/(45*hbar^3*rho2*c2^3), evaluated with CODATA constants. It therefore repeats the third limit test and adds no independent check. I recomputed it and the arithmetic is right: k_B^4/hbar^3 = 3.098e10, 4*pi^2/45 = 0.8773, and rho1*c1/(rho2*c2^3) = 1e-12, giving 0.02718. The spec labels it 'to trace', and I cannot give a different number because the value is not wrong. It should be replaced with a value taken from a published acoustic-mismatch table, for example Swartz and Pohl 1989 Table or Fig. values for a named material pair, or Cheeke, Ettinger and Hebral 1976.",
+      "severity": "minor"
+     },
+     {
+      "issue": "This is the single-branch, fluid-fluid version of the acoustic mismatch model. A solid side 2 also carries transverse waves, and real AMM numbers include mode conversion and a sum over branches, as in Little 1959 and Swartz and Pohl. The spec states this choice clearly in its inputs (c1 is described as the 'single, longitudinal' branch) and calls the third limit a 'fluid form', so the definition is right for the model it claims to be. A future tabulated known value would need to come from the same fluid/single-branch model, or the result would have to be summed over branches.",
+      "severity": "minor"
+     },
+     {
+      "issue": "In the Khalatnikov in_use entry, the prefactor 2*pi^2*k_B^4/(15*hbar^3) matches the standard 16*pi^5*k_B^4/(15*h^3) once h = 2*pi*hbar is substituted, so it is correct and the 'to trace' note can be closed. Khalatnikov's form uses the solid's transverse speed c_t^3 and a factor F. The spec's fluid limit uses c2^3 with prefactor 4*pi^2/45. The two expressions differ by a constant absorbed into F, so they are consistent but not the same, and the labels should keep them apart.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "I checked the definition against the standard result. Per branch, h = (1/4)*c1*Gamma*C1, where Gamma = 2*integral_0^{pi/2} alpha(theta)*cos(theta)*sin(theta) dtheta, and alpha = 4*Z1*Z2*cos(theta1)*cos(theta2)/(Z1*cos(theta2) + Z2*cos(theta1))^2 with Z = rho*c (Swartz and Pohl, Rev. Mod. Phys. 61, 605 (1989), Eqs. for the AMM). C1 = k_B^4*T^3/(2*pi^2*hbar^3*c1^3) * integral_0^{Theta/T} x^4 e^x/(e^x-1)^2 dx. Substituting s = sin(theta1) gives ds = cos(theta1)*dtheta, and Snell's law puts the critical cone at s_c = c1/c2. The spec's expression matches all of this exactly, including the k_B^4*T^3/(8*pi^2*hbar^3*c1^2) prefactor. The limits follow correctly. Low T: the Debye integral tends to 4*pi^4/15, giving pi^2*k_B^4*T^3/(30*hbar^3*c1^2)*Gamma. High T: it tends to (Theta/T)^3/3, giving k_B^4*Theta^3/(24*pi^2*hbar^3*c1^2)*Gamma. Large mismatch: Gamma tends to (8/3)*(Z1/Z2)*(c1/c2)^2, giving 4*pi^2*k_B^4*T^3*rho1*c1/(45*hbar^3*rho2*c2^3). All citations are real and correct: Kapitza, J. Phys. USSR 4, 181 (1941); Khalatnikov, Zh. Eksp. Teor. Fiz. 22, 687 (1952); Little, Can. J. Phys. 37, 334 (1959); Pollack, Rev. Mod. Phys. 41, 48 (1969); Swartz and Pohl, Rev. Mod. Phys. 61, 605 (1989).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

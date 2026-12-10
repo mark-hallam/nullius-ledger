@@ -1,0 +1,256 @@
+{
+ "id": "rachford-rice-flash",
+ "title": "Rachford–Rice isothermal flash (three components)",
+ "computes": "the vapour mole fraction of a three-component mixture flashed at fixed temperature and pressure, from the feed composition and the equilibrium ratios K_i = y_i/x_i, by solving the Rachford–Rice equation; the phase compositions follow from it",
+ "fields": [
+  "thermodynamics",
+  "chemistry"
+ ],
+ "plain": "How much of a liquid mixture boils off into vapour at a given temperature and pressure, and what each phase then contains.",
+ "target": {
+  "name": "V_frac",
+  "unit": "1",
+  "meaning": "vapour fraction: moles of vapour per mole of feed (between 0 and 1 in the two-phase region)"
+ },
+ "inputs": [
+  {
+   "name": "z1",
+   "unit": "1",
+   "meaning": "feed mole fraction of component 1 (the light component)",
+   "range": [
+    0.3,
+    0.4
+   ]
+  },
+  {
+   "name": "z2",
+   "unit": "1",
+   "meaning": "feed mole fraction of component 2 (the intermediate component); component 3 has z3 = 1 - z1 - z2",
+   "range": [
+    0.2,
+    0.3
+   ]
+  },
+  {
+   "name": "K1",
+   "unit": "1",
+   "meaning": "equilibrium ratio y1/x1 of component 1",
+   "range": [
+    3,
+    6
+   ]
+  },
+  {
+   "name": "K2",
+   "unit": "1",
+   "meaning": "equilibrium ratio y2/x2 of component 2",
+   "range": [
+    1.1,
+    1.5
+   ]
+  },
+  {
+   "name": "K3",
+   "unit": "1",
+   "meaning": "equilibrium ratio y3/x3 of component 3 (the heavy component)",
+   "range": [
+    0.1,
+    0.3
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "root(z1*(K1-1)/(1+x*(K1-1)) + z2*(K2-1)/(1+x*(K2-1)) + (1-z1-z2)*(K3-1)/(1+x*(K3-1)), x, 0.5)"
+ },
+ "limits": [
+  {
+   "name": "intermediate component vanishes (binary flash of components 1 and 3)",
+   "at": {
+    "z1": 0.35,
+    "z2": 1e-06,
+    "K1": 4,
+    "K2": 1.3,
+    "K3": 0.2
+   },
+   "form": "-(z1*(K1-1)+(1-z1)*(K3-1))/((K1-1)*(K3-1))",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "intermediate component does not fractionate (K2 -> 1)",
+   "at": {
+    "z1": 0.35,
+    "z2": 0.25,
+    "K1": 4,
+    "K2": 1.0000001,
+    "K3": 0.2
+   },
+   "form": "-(z1*(K1-1)+(1-z1-z2)*(K3-1))/((K1-1)*(K3-1)*(1-z2))",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "z1": 0.45,
+    "z2": 0.35,
+    "K1": 1.779545,
+    "K2": 0.889455,
+    "K3": 0.457455
+   },
+   "value": 0.7364,
+   "tolerance": 0.001,
+   "source": "Smith, Van Ness and Abbott, Introduction to Chemical Engineering Thermodynamics, 7th ed. (2005), Example 10.5: acetone(1)/acetonitrile(2)/nitromethane(3) at 80 degC and 110 kPa, Raoult's law with Psat = 195.75, 97.84, 50.32 kPa (K_i = Psat_i/P), result V = 0.7364 (x1 = 0.2859, y1 = 0.5087). Example number in other editions: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Rachford–Rice objective (set to zero and solved for V_frac)",
+   "expression": "z1*(K1-1)/(1+V_frac*(K1-1)) + z2*(K2-1)/(1+V_frac*(K2-1)) + (1-z1-z2)*(K3-1)/(1+V_frac*(K3-1))",
+   "source": "Rachford and Rice, 1952"
+  },
+  {
+   "name": "liquid composition of component 1 (likewise for 2 and 3); vapour composition is y1 = K1*x1",
+   "expression": "z1/(1+V_frac*(K1-1))",
+   "source": "Rachford and Rice, 1952"
+  },
+  {
+   "name": "first Newton step from the bubble point (V_frac = 0), a common starting estimate",
+   "expression": "(z1*K1+z2*K2+(1-z1-z2)*K3-1)/(z1*(K1-1)**2+z2*(K2-1)**2+(1-z1-z2)*(K3-1)**2)",
+   "source": "to trace (standard Newton iteration on the Rachford–Rice function)"
+  },
+  {
+   "name": "bounds on the physical root, valid also for the negative flash",
+   "expression": "1/(1-K1) < V_frac < 1/(1-K3)",
+   "source": "Whitson and Michelsen, 1989"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "component balances z_i = V*y_i + (1-V)*x_i with y_i = K_i*x_i, combined as sum(y_i - x_i) = 0, give a function that falls monotonically in V between its poles, so the root is unique",
+   "source": "Rachford and Rice, 1952"
+  },
+  {
+   "stage": "extension",
+   "what": "the negative flash: the same equation solved for V outside [0, 1], between the poles 1/(1-K_max) and 1/(1-K_min), for single-phase feeds",
+   "source": "Whitson and Michelsen, 1989"
+  },
+  {
+   "stage": "numerical practice",
+   "what": "tighter solution windows and robust iteration for the Rachford–Rice equation",
+   "source": "Leibovici and Neoschil, 1992"
+  }
+ ],
+ "links": [
+  {
+   "to": "clausius-clapeyron-vapour-pressure",
+   "type": "uses",
+   "note": "Raoult's-law equilibrium ratios K_i = Psat_i(T)/P come from the pure-component vapour pressures"
+  },
+  {
+   "to": "margules-activity-coefficient-bubble-pressure",
+   "type": "uses",
+   "note": "for non-ideal liquids K_i = gamma_i*Psat_i/P; the bubble pressure is the V_frac = 0 edge of the flash"
+  },
+  {
+   "to": "peng-robinson-compressibility",
+   "type": "uses",
+   "note": "in equation-of-state flashes K_i is the ratio of liquid to vapour fugacity coefficients, and the Rachford–Rice solve is the inner loop"
+  }
+ ],
+ "sources": [
+  "H. H. Rachford Jr. and J. D. Rice, Procedure for use of electronic digital computers in calculating flash vaporization hydrocarbon equilibrium, J. Petrol. Technol. 4(10), 19 (1952)",
+  "C. H. Whitson and M. L. Michelsen, The negative flash, Fluid Phase Equilibria 53, 51-71 (1989)",
+  "C. F. Leibovici and J. Neoschil, A new look at the Rachford-Rice equation, Fluid Phase Equilibria 74, 303-308 (1992)",
+  "J. M. Smith, H. C. Van Ness and M. M. Abbott, Introduction to Chemical Engineering Thermodynamics, 7th ed., McGraw-Hill (2005), Example 10.5"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rachford-rice-flash",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: intermediate component vanishes (binary flash of components 1 and 3)",
+     "passed": true,
+     "note": "form vs exact 3.24e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: intermediate component does not fractionate (K2 -> 1)",
+     "passed": true,
+     "note": "form vs exact 5.13e-08 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Smith, Van Ness and Abbott, Introduction to Chemical Engineering Thermodynamics, 7th ed. (2005), Example 10.5: acetone(1)/acetonitrile(2)/nitromethane(3) at 80 degC and 110 kPa, Raoult's law with Psat = 195.75, 97.84, 50.32 kPa (K_i = Psat_i/P), result V = 0.7364 (x1 = 0.2859, y1 = 0.5087). Example number in other editions: to trace.)",
+     "passed": true,
+     "note": "exact 0.7365229217 vs published 0.7364 (1.7e-04, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "H. H. Rachford Jr. and J. D. Rice, J. Petrol. Technol. 4(10), 19 (1952); J. M. Smith, H. C. Van Ness, and M. M. Abbott, Introduction to Chemical Engineering Thermodynamics, 7th ed., McGraw-Hill (2005), Example 10.5"
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-fable-5-2)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The single published value (Smith, Van Ness and Abbott, Example 10.5) lies outside every declared input range: z1 = 0.45 against [0.3, 0.4], z2 = 0.35 against [0.2, 0.3], K1 = 1.78 against [3, 6], K2 = 0.889 against [1.1, 1.5], K3 = 0.457 against [0.1, 0.3]. The value itself is right and is genuinely from the textbook: K_i = Psat_i/110 kPa reproduces V = 0.7364, and back-substitution gives x = (0.2859, 0.3810, 0.3331) and y1 = 0.5087, summing to 1. Either widen the ranges to cover it (for example z1 [0.3, 0.5], z2 [0.2, 0.4], K1 [1.5, 6], K2 [0.8, 1.5], K3 [0.1, 0.5]) or add a second published case inside the current ranges. If the ranges are widened, re-check that the feed stays two-phase (sum z_i*K_i > 1 and sum z_i/K_i > 1) so the root stays in (0, 1).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use entry 'bounds on the physical root' is a double inequality (1/(1-K1) < V_frac < 1/(1-K3)), not an expression that evaluates to a number. It is physically correct, given K1 is the largest and K3 the smallest K, but it may not be machine-checkable in that form. Consider splitting it into two expressions for the lower and upper pole.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'exact.form' is labelled 'explicit' although the definition is an implicit root of the Rachford–Rice function (root(..., x, 0.5)). The equation is the standard one, sum z_i*(K_i-1)/(1+V*(K_i-1)) = 0, and the root is unique between the poles because the function falls monotonically there; the starting guess 0.5 lies between the poles for all declared inputs. This is a labelling point only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'plain' text says 'how much of a liquid mixture boils off'; the feed need not be liquid, since the flash applies to any feed of overall composition z. The first-Newton-step source and the example number in other editions are marked 'to trace'. The Newton step itself is algebraically correct: V1 = (sum z_i*K_i - 1)/sum z_i*(K_i-1)^2.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "H. H. Rachford Jr. and J. D. Rice, J. Petrol. Technol. 4(10), 19 (1952); C. H. Whitson and M. L. Michelsen, 'The negative flash', Fluid Phase Equilibria 53, 51-71 (1989); J. M. Smith, H. C. Van Ness and M. M. Abbott, Introduction to Chemical Engineering Thermodynamics, 7th ed. (2005), Section 10.6 and Example 10.5 (V = 0.7364, x1 = 0.2859, y1 = 0.5087). Both limits are the exact closed-form binary solution V = -(z1*(K1-1) + z3*(K3-1))/((K1-1)*(K3-1)*(z1+z3)), which I re-derived by hand and which gives about 0.2208 and 0.4056 at the stated points; they do test a different (closed-form) law from the numerical root.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

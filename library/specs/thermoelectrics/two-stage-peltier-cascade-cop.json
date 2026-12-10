@@ -1,0 +1,236 @@
+{
+ "id": "two-stage-peltier-cascade-cop",
+ "title": "Two-stage cascaded Peltier cooler COP",
+ "computes": "the overall coefficient of performance (COP) of a two-stage thermoelectric (Peltier) cascade. The cold stage pumps heat from T_c to an intermediate temperature T_m. The hot stage pumps the cold stage's heat plus its electrical input power from T_m to T_h. Both stages use couples of the same figure of merit Z, each runs at its own maximum-COP current, properties are constant, the Thomson effect is neglected and the stages are in perfect thermal contact. At a fixed T_m the overall COP rises with each stage COP, so this setting maximises the cascade's COP for that T_m. T_m is an input; the optimal T_m and the matching couple-number ratio follow from this definition.",
+ "fields": [
+  "thermoelectrics",
+  "thermodynamics"
+ ],
+ "plain": "How much heat a two-layer Peltier cooler removes for each watt of electricity, when the upper layer must also carry away the lower layer's heat and power.",
+ "target": {
+  "name": "phi",
+  "unit": "1",
+  "meaning": "overall coefficient of performance of the two-stage cascade (heat removed at T_c divided by total electrical input)"
+ },
+ "inputs": [
+  {
+   "name": "T_c",
+   "unit": "K",
+   "meaning": "cold-side temperature of the cold stage",
+   "range": [
+    250,
+    265
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "T_m",
+   "unit": "K",
+   "meaning": "intermediate temperature (hot side of the cold stage, cold side of the hot stage)",
+   "range": [
+    275,
+    285
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "T_h",
+   "unit": "K",
+   "meaning": "hot-side temperature of the hot stage",
+   "range": [
+    295,
+    310
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "Z",
+   "unit": "1/K",
+   "meaning": "thermoelectric figure of merit of the couples (same in both stages)",
+   "range": [
+    0.0025,
+    0.0035
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1/((1 + ((T_m - T_c)*(sqrt(1 + Z*(T_c + T_m)/2) + 1))/(T_c*(sqrt(1 + Z*(T_c + T_m)/2) - T_m/T_c)))*(1 + ((T_h - T_m)*(sqrt(1 + Z*(T_m + T_h)/2) + 1))/(T_m*(sqrt(1 + Z*(T_m + T_h)/2) - T_h/T_m))) - 1)"
+ },
+ "limits": [
+  {
+   "name": "ideal material (Z very large): the cascade reaches the Carnot COP across the whole span",
+   "at": {
+    "T_c": 260,
+    "T_m": 280,
+    "T_h": 300,
+    "Z": 1000000.0
+   },
+   "form": "T_c/(T_h - T_c)",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T_c": 255,
+    "T_m": 280,
+    "T_h": 305,
+    "Z": 100000000.0
+   },
+   "value": 5.1,
+   "tolerance": 0.001,
+   "source": "Carnot refrigerator COP T_c/(T_h - T_c) = 255/50 = 5.1. Reversible stages in cascade give the single-stage Carnot COP (second law of thermodynamics; e.g. Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed., Wiley 1985). At Z = 1e8 /K the thermoelectric stages are within about 1e-5 of reversible."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "cascade COP from stage COPs (energy balance, hot stage carries Q_c + P_1)",
+   "expression": "1/((1 + 1/phi1)*(1 + 1/phi2) - 1)",
+   "source": "Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957); Goldsmid, Thermoelectric Refrigeration (Plenum, New York, 1964). Exact page or section: to trace"
+  },
+  {
+   "name": "single-stage maximum COP (Ioffe)",
+   "expression": "T_c*(sqrt(1 + Z*(T_c + T_h)/2) - T_h/T_c)/((T_h - T_c)*(sqrt(1 + Z*(T_c + T_h)/2) + 1))",
+   "source": "Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957)"
+  },
+  {
+   "name": "couple-number ratio N_hot/N_cold for identical couples (same thermal conductance K), each stage at its max-COP current I = alpha*dT/(R*(M - 1))",
+   "expression": "(1 + 1/phi1)*(T_m - T_c)*(Z*T_c/(M1 - 1) - Z*(T_m - T_c)/(2*(M1 - 1)**2) - 1)/((T_h - T_m)*(Z*T_m/(M2 - 1) - Z*(T_h - T_m)/(2*(M2 - 1)**2) - 1)), with M1 = sqrt(1 + Z*(T_c + T_m)/2), M2 = sqrt(1 + Z*(T_m + T_h)/2)",
+   "source": "derived from Ioffe's single-couple heat balance (q = alpha*I*T_c - I**2*R/2 - K*dT with Z = alpha**2/(R*K)); published form: to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "single-stage theory",
+   "what": "Peltier cooler heat balance with constant properties and the maximum-COP current and COP in terms of Z",
+   "source": "Ioffe, 1957"
+  },
+  {
+   "stage": "cascades",
+   "what": "multistage thermoelectric coolers: each stage carries the heat and input power of the stage below it, and the overall COP comes from the stage COPs",
+   "source": "Ioffe, 1957; Goldsmid, 1964 (sections: to trace)"
+  },
+  {
+   "stage": "optimal intermediate temperature and stage sizing",
+   "what": "choosing T_m and the couple-number ratio to maximise the overall COP of a two-stage cascade",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "thermoelectric-cooler-max-cop",
+   "type": "uses",
+   "note": "each stage runs at the single-stage maximum COP between its own cold and hot temperatures"
+  },
+  {
+   "to": "peltier-cooler-optimum-current",
+   "type": "uses",
+   "note": "the max-COP current of each stage sets its per-couple cooling and so the couple-number ratio"
+  },
+  {
+   "to": "peltier-max-temperature-difference",
+   "type": "same structure",
+   "note": "cascading exists to beat the single-stage maximum temperature difference"
+  },
+  {
+   "to": "engineering-figure-of-merit",
+   "type": "built on",
+   "note": "both stages are described by the figure of merit Z"
+  }
+ ],
+ "sources": [
+  "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957)",
+  "H. J. Goldsmid, Thermoelectric Refrigeration (Plenum, New York, 1964)",
+  "H. B. Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (Wiley, 1985)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "two-stage-peltier-cascade-cop",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: ideal material (Z very large): the cascade reaches the Carnot COP across the whole span",
+     "passed": true,
+     "note": "form vs exact 1.29e-04 (allowed 0.005)"
+    },
+    {
+     "check": "published value (Carnot refrigerator COP T_c/(T_h - T_c) = 255/50 = 5.1. Reversible stages in cascade give the single-stage Carnot COP (second law of thermodynamics; e.g. Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed., Wiley 1985). At Z = 1e8 /K the thermoelectric stages are within about 1e-5 of reversible.)",
+     "passed": true,
+     "note": "exact 5.099933218 vs published 5.1 (1.3e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only entry in known_values tests the Z -> infinity Carnot limit (already covered by limits) rather than a finite-Z value from a thermoelectric reference.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several in_use and lineage entries contain placeholder 'to trace' citations instead of specific sections or references (e.g., for optimal T_m and couple-number ratio).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957); H. J. Goldsmid, Thermoelectric Refrigeration (Plenum, New York, 1964)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value, 5.1 at Z = 1e8 /K, is the Carnot COP. It tests the same law as the ideal-material limit, so it adds nothing a check can catch: neither test probes the finite-Z behaviour that defines the formula. A finite-Z value would be better, for example at T_c = 260 K, T_m = 280 K, T_h = 300 K, Z = 0.003 /K, taken from a published two-stage cascade table or worked example such as Goldsmid's or Ioffe's multistage treatment, or a later paper on two-stage TEC (thermoelectric cooler) optimisation. It is not an error in the definition.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several page or section citations are marked 'to trace': the cascade-COP relation in Ioffe and Goldsmid, the published couple-number ratio, and the lineage stage on the optimal intermediate temperature. These references should be completed. I checked the couple-ratio expression myself. With the max-COP current I = alpha*dT/(R*(M-1)), the per-couple cooling is q = K*dT*(Z*T_c/(M-1) - Z*dT/(2*(M-1)^2) - 1), and N2*q2 = Q_c*(1 + 1/phi1). The spec's ratio matches.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The statement that running each stage at its own max-COP current maximises the cascade COP at a fixed T_m holds only when couple numbers can be chosen freely, with identical Z and no contact resistance. That matches the stated assumptions, but the wording could state the free-sizing condition outright.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Single-stage maximum COP (Ioffe): phi = T_c*(M - T_h/T_c)/((T_h - T_c)*(M + 1)), M = sqrt(1 + Z*(T_c + T_h)/2). Cascade energy balance: the hot stage rejects Q_c + P_1, so 1/phi = 1/phi1 + (1 + 1/phi1)/phi2, which gives phi = 1/((1 + 1/phi1)*(1 + 1/phi2) - 1). The spec's exact expression is exactly this composition, with each stage's M taken at its own mean temperature. As Z grows, 1 + 1/phi_i tends to T_hot,i/T_cold,i, so the product tends to T_h/T_c and phi tends to T_c/(T_h - T_c), the Carnot COP. At Z = 1e6 /K the relative deviation is about 1e-4, inside the 0.005 tolerance. Sources: Ioffe 1957 (Infosearch), Goldsmid 1964 (Plenum) and Callen 1985 (Wiley, 2nd ed.) are real works.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

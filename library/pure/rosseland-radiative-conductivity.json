@@ -1,0 +1,386 @@
+{
+ "id": "rosseland-radiative-conductivity",
+ "exact_definition": {
+  "format": "nullius-formula/1",
+  "kind": "exact definition",
+  "symbols": {
+   "T": {
+    "unit": "K",
+    "meaning": "local temperature",
+    "range": [
+     300,
+     10000000
+    ]
+   },
+   "beta0": {
+    "unit": "1/m",
+    "meaning": "scale of the spectral absorption coefficient (its value at x = h*nu/(k_B*T) = 1, without the stimulated-emission factor)",
+    "range": [
+     0.01,
+     10000
+    ]
+   },
+   "p": {
+    "unit": "1",
+    "meaning": "power-law exponent of the absorption coefficient in frequency, beta_nu proportional to nu^(-p) (p = 3: Kramers free-free and bound-free)",
+    "range": [
+     0,
+     6
+    ]
+   }
+  },
+  "constants": [
+   "sigma_SB"
+  ],
+  "functions": {
+   "exp": "exp",
+   "integral": "integral(f, t, a, b): the integral of f over t from a to b"
+  },
+  "definition": {
+   "op": "*",
+   "args": [
+    {
+     "num": "20"
+    },
+    {
+     "sym": "sigma_SB"
+    },
+    {
+     "op": "^",
+     "args": [
+      {
+       "const": "pi"
+      },
+      {
+       "num": "-4"
+      }
+     ]
+    },
+    {
+     "op": "^",
+     "args": [
+      {
+       "sym": "T"
+      },
+      {
+       "num": "3"
+      }
+     ]
+    },
+    {
+     "op": "^",
+     "args": [
+      {
+       "sym": "beta0"
+      },
+      {
+       "num": "-1"
+      }
+     ]
+    },
+    {
+     "fn": "integral",
+     "var": "_b1",
+     "args": [
+      {
+       "op": "*",
+       "args": [
+        {
+         "op": "^",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "num": "1"
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": "-1"
+              },
+              {
+               "fn": "exp",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": "-1"
+                  },
+                  {
+                   "sym": "_b1"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "num": "-3"
+          }
+         ]
+        },
+        {
+         "op": "^",
+         "args": [
+          {
+           "sym": "_b1"
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "num": "4"
+            },
+            {
+             "sym": "p"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "fn": "exp",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": "-1"
+            },
+            {
+             "sym": "_b1"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "num": "0"
+      },
+      {
+       "const": "oo"
+      }
+     ]
+    }
+   ]
+  },
+  "fingerprint": "nff1:8013bc16ce19e9667127e61d5333e24d9b9a2e23b9266bbdfc118e9f50ea9407",
+  "text": {
+   "target": "20*sigma_SB*T^3*integral(_b1^(4 + p)*exp(-_b1)/(1 - exp(-_b1))^3, _b1, 0, oo)/(pi^4*beta0)"
+  },
+  "latex": {
+   "target": "\\frac{20 \\sigma_{SB} {T}^{3} \\int_{0}^{\\infty} \\frac{{u_{1}}^{4 + p} \\mathrm{e}^{-u_{1}}}{{\\left(1 - \\mathrm{e}^{-u_{1}}\\right)}^{3}} \\, du_{1}}{{\\pi}^{4} \\mathrm{beta0}}"
+  },
+  "mathml": {
+   "target": "<math display=\"block\"><mrow><msub><mi>k</mi><mi>R</mi></msub><mo>=</mo><mfrac><mrow><mn>20</mn><mo>&#x2062;</mo><msub><mi>&sigma;</mi><mi>SB</mi></msub><mo>&#x2062;</mo><msup><mi>T</mi><mn>3</mn></msup><mo>&#x2062;</mo><mrow><msubsup><mo>&#x222B;</mo><mn>0</mn><mi>&#x221E;</mi></msubsup><mfrac><mrow><msup><msub><mi>u</mi><mn>1</mn></msub><mrow><mn>4</mn><mo>+</mo><mi>p</mi></mrow></msup><mo>&#x2062;</mo><msup><mi mathvariant=\"normal\">e</mi><mrow><mo>&#x2212;</mo><mrow><msub><mi>u</mi><mn>1</mn></msub></mrow></mrow></msup></mrow><mrow><msup><mrow><mo>(</mo><mrow><mn>1</mn><mo>&#x2212;</mo><msup><mi mathvariant=\"normal\">e</mi><mrow><mo>&#x2212;</mo><mrow><msub><mi>u</mi><mn>1</mn></msub></mrow></mrow></msup></mrow><mo>)</mo></mrow><mn>3</mn></msup></mrow></mfrac><mo>d</mo><msub><mi>u</mi><mn>1</mn></msub></mrow></mrow><mrow><msup><mi>&#x3C0;</mi><mn>4</mn></msup><mo>&#x2062;</mo><mi>beta0</mi></mrow></mfrac></mrow></math>"
+  },
+  "python": {
+   "target": "def f(T, beta0, p, sigma_SB):\n    return (mp.mpf(20) * sigma_SB * mp.power(mp.pi, mp.mpf(-4)) * mp.power(T, mp.mpf(3)) * mp.power(beta0, mp.mpf(-1)) * mp.quad(lambda _b1: (mp.power((mp.mpf(1) + (mp.mpf(-1) * mp.exp((mp.mpf(-1) * _b1)))), mp.mpf(-3)) * mp.power(_b1, (mp.mpf(4) + p)) * mp.exp((mp.mpf(-1) * _b1))), [mp.mpf(0), mp.inf]))\n"
+  },
+  "test_values": [
+   {
+    "at": {
+     "T": "300.0",
+     "beta0": "0.01",
+     "p": "0.0"
+    },
+    "value": "861.69907543429811201391035577"
+   },
+   {
+    "at": {
+     "T": "519.0001752203864",
+     "beta0": "1.0",
+     "p": "2.0"
+    },
+    "value": "1203.66311529113410381505772629"
+   },
+   {
+    "at": {
+     "T": "897.8706062626379",
+     "beta0": "100.0",
+     "p": "4.0"
+    },
+    "value": "3418.96053959482781543972446692"
+   },
+   {
+    "at": {
+     "T": "1553.31667325181",
+     "beta0": "10000.0",
+     "p": "6.0"
+    },
+    "value": "15857.5789930692931157147320885"
+   },
+   {
+    "at": {
+     "T": "2687.2387519681224",
+     "beta0": "0.01",
+     "p": "0.0"
+    },
+    "value": "619313.609773335625875604084799"
+   },
+   {
+    "at": {
+     "T": "4648.924610434891",
+     "beta0": "1.0",
+     "p": "2.0"
+    },
+    "value": "865087.325881444421382160752493"
+   },
+   {
+    "at": {
+     "T": "8042.642291340239",
+     "beta0": "100.0",
+     "p": "4.0"
+    },
+    "value": "2457248.53816500128576151609859"
+   },
+   {
+    "at": {
+     "T": "13913.775861468228",
+     "beta0": "10000.0",
+     "p": "6.0"
+    },
+    "value": "11397034.9608578149333968068494"
+   },
+   {
+    "at": {
+     "T": "24070.84036693063",
+     "beta0": "0.01",
+     "p": "0.0"
+    },
+    "value": "445108226.508389086802824092384"
+   },
+   {
+    "at": {
+     "T": "41642.56789379648",
+     "beta0": "1.0",
+     "p": "2.0"
+    },
+    "value": "621748786.594408804432187965682"
+   },
+   {
+    "at": {
+     "T": "72041.66677835734",
+     "beta0": "100.0",
+     "p": "4.0"
+    },
+    "value": "1766054421.62535476532526015535"
+   },
+   {
+    "at": {
+     "T": "124632.12560378684",
+     "beta0": "10000.0",
+     "p": "6.0"
+    },
+    "value": "8191187693.64390284923255999069"
+   },
+   {
+    "at": {
+     "T": "215613.65008818184",
+     "beta0": "0.01",
+     "p": "0.0"
+    },
+    "value": "319904698005.836523227420021992"
+   },
+   {
+    "at": {
+     "T": "373011.740585578",
+     "beta0": "1.0",
+     "p": "2.0"
+    },
+    "value": "446858417718.3948256448188357"
+   },
+   {
+    "at": {
+     "T": "645310.5290772528",
+     "beta0": "100.0",
+     "p": "4.0"
+    },
+    "value": "1269284800336.71046204432141848"
+   },
+   {
+    "at": {
+     "T": "1116387.5922088476",
+     "beta0": "10000.0",
+     "p": "6.0"
+    },
+    "value": "5887106257279.85541545137997623"
+   },
+   {
+    "at": {
+     "T": "1931351.1865675233",
+     "beta0": "0.01",
+     "p": "0.0"
+    },
+    "value": "229919398724652.960217895098713"
+   },
+   {
+    "at": {
+     "T": "3341238.680802151",
+     "beta0": "1.0",
+     "p": "2.0"
+    },
+    "value": "321162581722975.09932405097393"
+   },
+   {
+    "at": {
+     "T": "5780344.869298162",
+     "beta0": "100.0",
+     "p": "4.0"
+    },
+    "value": "912250429340162.657126806778285"
+   },
+   {
+    "at": {
+     "T": "10000000.0",
+     "beta0": "10000.0",
+     "p": "6.0"
+    },
+    "value": "4231134895296947.58650067586743"
+   }
+  ],
+  "checks": [
+   {
+    "check": "text form parses back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "LaTeX form reads back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "MathML form reads back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "canonical vs as written: agree at every test point to 1e-40",
+    "passed": true,
+    "largest_difference": 0.0
+   },
+   {
+    "check": "python vs tree: agree at every test point to 1e-40",
+    "passed": true,
+    "largest_difference": 2.3424783188945368e-51
+   }
+  ],
+  "target": {
+   "name": "k_R",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "Rosseland radiative thermal conductivity",
+   "role": "target"
+  },
+  "constant_values": {
+   "sigma_SB": "2*pi^5*k_B^4/(15*h^3*c^2)"
+  }
+ },
+ "formulas_on_record": [],
+ "all_checks_passed": true
+}

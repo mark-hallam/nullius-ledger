@@ -1,0 +1,238 @@
+{
+ "id": "jaynes-cummings-collapse-revival",
+ "title": "Collapse and revival of a two-level atom in a coherent cavity field",
+ "computes": "the atomic inversion W(t) = P_e - P_g of a two-level atom, prepared in its excited state, interacting resonantly (rotating-wave Jaynes-Cummings model) with a single cavity mode in a coherent state of mean photon number nbar",
+ "fields": [
+  "quantum",
+  "optics"
+ ],
+ "plain": "An atom in a mirror box swaps energy with the light; with a classical-like light field the swapping washes out, falls silent, and then comes back again at a predictable time.",
+ "target": {
+  "name": "W",
+  "unit": "1",
+  "meaning": "atomic inversion, probability excited minus probability ground (between -1 and 1)"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "interaction time",
+   "range": [
+    1e-07,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "g",
+   "unit": "1/s",
+   "meaning": "atom-field coupling (vacuum Rabi angular frequency is 2g)",
+   "range": [
+    10000.0,
+    100000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "nbar",
+   "unit": "1",
+   "meaning": "mean photon number of the coherent field",
+   "range": [
+    2,
+    25
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "nsum(exp(-nbar + n*log(nbar) - loggamma(n+1))*cos(2*g*sqrt(n+1)*t), n, 0, 250)",
+  "note": "The exact inversion is the Poisson-weighted sum over n from 0 to infinity. It is cut off at n = 250 so that it evaluates quickly. For nbar <= 25 the Poisson weight left out beyond n = 250 is below exp(-355), about 1e-154, and each cosine is at most 1 in size, so the cut-off sum equals the infinite sum to far beyond any working precision. Writing the Poisson weight as a log-gamma exponential avoids overflowing factorials."
+ },
+ "limits": [
+  {
+   "name": "short time (quadratic start of the decay)",
+   "at": {
+    "t": 1e-07,
+    "g": 10000.0,
+    "nbar": 10
+   },
+   "form": "1 - 2*g**2*t**2*(nbar + 1)",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "near-vacuum field (single vacuum Rabi oscillation)",
+   "at": {
+    "t": 1e-05,
+    "g": 10000.0,
+    "nbar": 1e-08
+   },
+   "form": "cos(2*g*t)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 0,
+    "g": 10000.0,
+    "nbar": 10
+   },
+   "value": 1.0,
+   "tolerance": 1e-12,
+   "source": "initial condition of the excited atom, W(0) = 1 (Shore and Knight, J. Mod. Opt. 40, 1195 (1993), review of the Jaynes-Cummings model)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Gaussian collapse envelope (large nbar, before the first revival)",
+   "expression": "cos(2*g*sqrt(nbar)*t)*exp(-g**2*t**2/2)",
+   "source": "Eberly, Narozhny and Sanchez-Mondragon, Phys. Rev. Lett. 44, 1323 (1980); Cummings, Phys. Rev. 140, A1051 (1965)"
+  },
+  {
+   "name": "revival time",
+   "expression": "2*pi*sqrt(nbar)/g",
+   "source": "Eberly, Narozhny and Sanchez-Mondragon, Phys. Rev. Lett. 44, 1323 (1980)"
+  },
+  {
+   "name": "collapse time (1/e of the Gaussian envelope)",
+   "expression": "sqrt(2)/g",
+   "source": "Shore and Knight, J. Mod. Opt. 40, 1195 (1993); to trace: some texts quote 1/g instead"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "model",
+   "what": "the quantized two-level atom coupled to one field mode in the rotating-wave approximation, solved exactly within each two-state manifold {|e,n>, |g,n+1>}",
+   "source": "E. T. Jaynes and F. W. Cummings, Proc. IEEE 51, 89 (1963)"
+  },
+  {
+   "stage": "collapse",
+   "what": "the spread of Rabi frequencies 2g*sqrt(n+1) across the Poisson photon distribution dephases the oscillation, giving a Gaussian collapse",
+   "source": "F. W. Cummings, Phys. Rev. 140, A1051 (1965)"
+  },
+  {
+   "stage": "revival",
+   "what": "the discreteness of n brings neighbouring terms back into phase at t_R = 2*pi*sqrt(nbar)/g, a purely quantum effect",
+   "source": "J. H. Eberly, N. B. Narozhny and J. J. Sanchez-Mondragon, Phys. Rev. Lett. 44, 1323 (1980)"
+  },
+  {
+   "stage": "observation",
+   "what": "revivals seen with Rydberg atoms in a micromaser cavity, and later with a coherent field in a cavity resolved photon number by photon number",
+   "source": "G. Rempe, H. Walther and N. Klein, Phys. Rev. Lett. 58, 353 (1987); M. Brune et al., Phys. Rev. Lett. 76, 1800 (1996)"
+  }
+ ],
+ "links": [
+  {
+   "to": "rabi-oscillation-detuned-probability",
+   "type": "built on",
+   "note": "each Fock-state term is a resonant Rabi oscillation at frequency 2g*sqrt(n+1)"
+  },
+  {
+   "to": "bloch-siegert-shift",
+   "type": "same structure",
+   "note": "the correction that comes from dropping the rotating-wave approximation used in this model"
+  },
+  {
+   "to": "power-broadened-linewidth",
+   "type": "same structure",
+   "note": "two-level atom driven by a field; the semiclassical counterpart"
+  }
+ ],
+ "sources": [
+  "E. T. Jaynes and F. W. Cummings, Proc. IEEE 51, 89 (1963)",
+  "F. W. Cummings, Phys. Rev. 140, A1051 (1965)",
+  "J. H. Eberly, N. B. Narozhny and J. J. Sanchez-Mondragon, Phys. Rev. Lett. 44, 1323 (1980)",
+  "B. W. Shore and P. L. Knight, J. Mod. Opt. 40, 1195 (1993)",
+  "G. Rempe, H. Walther and N. Klein, Phys. Rev. Lett. 58, 353 (1987)",
+  "M. Brune et al., Phys. Rev. Lett. 76, 1800 (1996)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "jaynes-cummings-collapse-revival",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: short time (quadratic start of the decay)",
+     "passed": true,
+     "note": "form vs exact 8.73e-11 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: near-vacuum field (single vacuum Rabi oscillation)",
+     "passed": true,
+     "note": "form vs exact 2.02e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (initial condition of the excited atom, W(0) = 1 (Shore and Knight, J. Mod. Opt. 40, 1195 (1993), review of the Jaynes-Cummings model))",
+     "passed": true,
+     "note": "exact 1.0 vs published 1.0 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "B. W. Shore and P. L. Knight, 'The Jaynes-Cummings Model', J. Mod. Opt. 40, 1195 (1993); J. H. Eberly, N. B. Narozhny, and J. J. Sanchez-Mondragon, Phys. Rev. Lett. 44, 1323 (1980)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value is W(0) = 1. Any form of the sum gives 1 at t = 0, so this check cannot catch a wrong factor in the Rabi frequency (for example g*sqrt(n+1)*t in place of 2*g*sqrt(n+1)*t) or a wrong photon weighting. Add a non-trivial point from the literature, such as an inversion value read from the nbar = 10 or nbar = 25 collapse-revival curves in Eberly et al. (1980) or Shore and Knight (1993), expressed in units of g*t. The short-time limit already pins the factor 2 and the (nbar + 1) weighting, so this is a gap in coverage, not an error.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The source for the collapse-time entry still says 'to trace: some texts quote 1/g instead'. sqrt(2)/g is right for the 1/e point of the envelope exp(-g^2 t^2/2), which comes from the variance of the Poisson weights (equal to nbar) and the linearised Rabi frequency 2g*sqrt(n+1) ≈ 2g*sqrt(nbar) + g(n - nbar)/sqrt(nbar). Texts that quote 1/g use a different convention for the collapse time, or a coupling g that is twice this one. State this, and remove the 'to trace' placeholder.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Gaussian-collapse entry uses 2*g*sqrt(nbar) as the carrier frequency. A more accurate leading carrier is 2*g*sqrt(nbar + 1/2), or the phase taken at the mean of sqrt(n+1). The difference matters only at large g*t and moderate nbar, and the entry is labelled as an approximation, so this is acceptable as an in-use form.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The near-vacuum limit is checked at nbar = 1e-8, which is outside the declared input range [2, 25]. The physics is right: the correction is about nbar*(cos(2*sqrt(2)*g*t) - cos(2*g*t)), around 1e-8, well inside the 1e-6 tolerance. But the range note should say that limit checks are allowed outside the working range.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Resonant Jaynes-Cummings model in the rotating-wave approximation, H_int = ħg(a σ+ + a† σ-), atom starting in |e>, field in a coherent state: W(t) = Σ_n e^{-nbar} nbar^n / n! · cos(2 g sqrt(n+1) t). See Shore and Knight, J. Mod. Opt. 40, 1195 (1993), and Eberly, Narozhny and Sanchez-Mondragon, PRL 44, 1323 (1980). I checked: the short-time expansion 1 - 2g²t²(nbar+1), with the next-order term about 9e-11 at the test point, inside the 1e-8 tolerance; the vacuum limit cos(2gt); the collapse envelope exp(-g²t²/2), giving t_c = sqrt(2)/g at 1/e; the revival time t_R = 2π sqrt(nbar)/g; and the truncation at n = 250, where the left-out Poisson tail is below about e^-354 for nbar = 25. All six sources are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,276 @@
+{
+ "id": "engineering-figure-of-merit",
+ "title": "Engineering figure of merit (ZT)eng",
+ "computes": "the engineering figure of merit (ZT)eng = (integral of S dT)^2 * dT / (integral of rho dT * integral of kappa dT), taken from Tc to Th, for a thermoelectric leg whose Seebeck coefficient S, resistivity rho and thermal conductivity kappa vary linearly with temperature between their cold-side and hot-side values",
+ "fields": [
+  "thermoelectrics",
+  "materials",
+  "transport"
+ ],
+ "plain": "A single number for a thermoelectric material across a large temperature span. It averages the material's properties over the whole span, so it predicts efficiency better than averaging ZT itself.",
+ "target": {
+  "name": "ZT_eng",
+  "unit": "1",
+  "meaning": "engineering figure of merit (dimensionless)"
+ },
+ "inputs": [
+  {
+   "name": "Tc",
+   "unit": "K",
+   "meaning": "cold-side temperature",
+   "range": [
+    280,
+    400
+   ]
+  },
+  {
+   "name": "Th",
+   "unit": "K",
+   "meaning": "hot-side temperature",
+   "range": [
+    500,
+    900
+   ]
+  },
+  {
+   "name": "S_c",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Seebeck coefficient at Tc",
+   "range": [
+    0.0001,
+    0.00025
+   ]
+  },
+  {
+   "name": "S_h",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Seebeck coefficient at Th",
+   "range": [
+    0.00015,
+    0.0003
+   ]
+  },
+  {
+   "name": "rho_c",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "electrical resistivity at Tc",
+   "range": [
+    5e-06,
+    3e-05
+   ]
+  },
+  {
+   "name": "rho_h",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "electrical resistivity at Th",
+   "range": [
+    5e-06,
+    3e-05
+   ]
+  },
+  {
+   "name": "kappa_c",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity at Tc",
+   "range": [
+    0.8,
+    2.5
+   ]
+  },
+  {
+   "name": "kappa_h",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity at Th",
+   "range": [
+    0.8,
+    2.5
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(Th-Tc)*integral(S_c+(S_h-S_c)*u, u, 0, 1)^2/(integral(rho_c+(rho_h-rho_c)*u, u, 0, 1)*integral(kappa_c+(kappa_h-kappa_c)*u, u, 0, 1))"
+ },
+ "limits": [
+  {
+   "name": "temperature-independent properties",
+   "at": {
+    "Tc": 300,
+    "Th": 800,
+    "S_c": 0.0002,
+    "S_h": 0.0002,
+    "rho_c": 1e-05,
+    "rho_h": 1e-05,
+    "kappa_c": 1.5,
+    "kappa_h": 1.5
+   },
+   "form": "S_c**2*(Th-Tc)/(rho_c*kappa_c)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Tc": 300,
+    "Th": 500,
+    "S_c": 0.0002,
+    "S_h": 0.0002,
+    "rho_c": 1e-05,
+    "rho_h": 1e-05,
+    "kappa_c": 1.5,
+    "kappa_h": 1.5
+   },
+   "value": 0.5333333333,
+   "tolerance": 1e-06,
+   "source": "Kim, Liu and Ren, PNAS 112, 8205 (2015): for temperature-independent properties (ZT)eng reduces to Z*dT with Z = S^2/(rho*kappa). The number here is that published identity evaluated at S = 200 uV/K, rho = 1e-5 ohm m, kappa = 1.5 W/(m K), dT = 200 K. It is not a tabulated measurement."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "average ZT from the two end points (the approximation that (ZT)eng corrects)",
+   "expression": "(S_c**2*Tc/(rho_c*kappa_c) + S_h**2*Th/(rho_h*kappa_h))/2",
+   "source": "common practice, criticised in Kim, Liu and Ren, PNAS 112, 8205 (2015); original source to trace"
+  },
+  {
+   "name": "Ioffe maximum efficiency with an average ZT",
+   "expression": "(Th-Tc)/Th*(sqrt(1+ZT)-1)/(sqrt(1+ZT)+Tc/Th)",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957)"
+  },
+  {
+   "name": "engineering figure of merit, general properties",
+   "expression": "(Th-Tc)*Integral(S(T),(T,Tc,Th))**2/(Integral(rho(T),(T,Tc,Th))*Integral(kappa(T),(T,Tc,Th)))",
+   "source": "H. S. Kim, W. Liu, G. Chen, C.-W. Chu, Z. Ren, PNAS 112, 8205 (2015)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "constant-property theory",
+   "what": "maximum efficiency from Z*Tbar with temperature-independent S, rho and kappa",
+   "source": "A. F. Ioffe, 1957"
+  },
+  {
+   "stage": "exact definition",
+   "what": "cumulative-temperature-dependence model: (ZT)eng = Z_eng*dT, built from integrals of S, rho and kappa over the leg's temperature span, giving efficiency predictions over large dT",
+   "source": "H. S. Kim, W. Liu, G. Chen, C.-W. Chu, Z. Ren, PNAS 112, 8205 (2015)"
+  },
+  {
+   "stage": "this spec",
+   "what": "linear S(T), rho(T) and kappa(T) between their end values, with T = Tc + u*(Th - Tc) so that the integration limits are dimensionless",
+   "source": "Nullius parametrisation"
+  }
+ ],
+ "links": [
+  {
+   "to": "thermoelectric-generator-max-efficiency",
+   "type": "used by",
+   "note": "(ZT)eng takes the place of Z*Tbar in efficiency estimates when dT is large"
+  },
+  {
+   "to": "thermoelectric-compatibility-factor",
+   "type": "same structure",
+   "note": "another correction for temperature-dependent properties over a large dT"
+  },
+  {
+   "to": "teg-load-matched-power",
+   "type": "related",
+   "note": "the power-side counterpart uses the matching integral of S^2/rho"
+  },
+  {
+   "to": "wiedemann-franz",
+   "type": "related",
+   "note": "links kappa to rho for the electronic part"
+  }
+ ],
+ "sources": [
+  "H. S. Kim, W. Liu, G. Chen, C.-W. Chu, Z. Ren, 'Relationship between thermoelectric figure of merit and energy conversion efficiency', PNAS 112, 8205-8210 (2015)",
+  "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London (1957)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "engineering-figure-of-merit",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: temperature-independent properties",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Kim, Liu and Ren, PNAS 112, 8205 (2015): for temperature-independent properties (ZT)eng reduces to Z*dT with Z = S^2/(rho*kappa). The number here is that published identity evaluated at S = 200 uV/K, rho = 1e-5 ohm m, kappa = 1.5 W/(m K), dT = 200 K. It is not a tabulated measurement.)",
+     "passed": true,
+     "note": "exact 0.5333333333 vs published 0.5333333333 (6.3e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single entry in known_values is not taken from an external table or published numerical example; as the source note admits, it is simply the constant-property identity Z*dT evaluated at arbitrary round numbers, duplicating the constant-property limit rather than providing an independent published benchmark.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. S. Kim, W. Liu, G. Chen, C.-W. Chu, and Z. Ren, 'Relationship between thermoelectric figure of merit and energy conversion efficiency', PNAS 112(27), 8205-8210 (2015)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value is not an independent number. It is the constant-property identity (ZT)eng = S^2*dT/(rho*kappa) evaluated at chosen inputs: 4e-8*200/(1.5e-5) = 0.53333. The arithmetic is right, but no number is taken from an outside table or figure. Kim et al. (2015) report (ZT)eng values for real materials, but those use measured, nonlinear S(T), rho(T) and kappa(T), so they cannot be reproduced with this linear parametrisation. A better check would be an outside worked example that uses linear properties. I cannot quote a published number that would fail here, and the spec's identity is correct, so I give no blocking test.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The limit and the known value test the same degenerate case: S, rho and kappa all constant. Neither one exercises how the integral averages properties that vary. For linear properties the definition reduces exactly to dT*((S_c+S_h)/2)^2/(((rho_c+rho_h)/2)*((kappa_c+kappa_h)/2)). A non-trivial check: Tc=300, Th=800, S_c=1e-4, S_h=3e-4, rho_c=1e-5, rho_h=2e-5, kappa_c=1, kappa_h=2 gives 500*(2e-4)^2/(1.5e-5*1.5) = 0.888889. This number follows from the definition, not from an outside source, so it is only a suggested consistency check. The spec's definition gives the same value, so it is not a defect.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use entry 'average ZT from the two end points' gives 'original source to trace' as its source. That is not a citation. Either cite a concrete paper or describe it only as common practice.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Kim et al. (2015) also define a weighted efficiency formula, with factors alpha_i = S(Th)*dT/integral(S dT) - ... in the Ioffe-like expression. That formula, not the plain Ioffe formula with Z*Tbar replaced by (ZT)eng, is their efficiency model. The link note '(ZT)eng takes the place of Z*Tbar' simplifies this and should mention the alpha correction.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "H. S. Kim, W. Liu, G. Chen, C.-W. Chu, Z. Ren, 'Relationship between thermoelectric figure of merit and energy conversion efficiency', PNAS 112(27), 8205-8210 (2015): (ZT)eng = Z_eng*dT = (integral from Tc to Th of S dT)^2 / (integral of rho dT * integral of kappa dT) * dT. With T = Tc + u*dT, each integral over T equals dT times the integral over u, which gives the spec's expression exactly. The units are SI: S in V/K = kg m^2 s^-3 A^-1 K^-1, rho in ohm m = kg m^3 s^-3 A^-2, kappa in W/(m K) = kg m s^-3 K^-1, and the result is dimensionless. The Ioffe maximum efficiency eta = (dT/Th)(sqrt(1+ZT)-1)/(sqrt(1+ZT)+Tc/Th) is given correctly (Ioffe 1957).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

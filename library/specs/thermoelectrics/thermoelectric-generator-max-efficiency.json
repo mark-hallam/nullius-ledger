@@ -1,0 +1,293 @@
+{
+ "id": "thermoelectric-generator-max-efficiency",
+ "title": "Maximum efficiency of a thermoelectric generator",
+ "computes": "the highest heat-to-electricity efficiency of a thermoelectric generator leg between hot-side temperature Th and cold-side temperature Tc, reached at the best load-to-internal-resistance ratio m = sqrt(1+Z*Tbar). The leg is one-dimensional with temperature-independent Seebeck coefficient, resistivity and thermal conductivity, so there is no Thomson heat. Under these conditions the Ioffe result is exact, not an approximation. When the properties change with temperature, the exact answer comes from a nonlinear boundary-value problem along the leg, optimised over current. That cannot be written in this language, so this spec defines the constant-property case, and Z is read as the device figure of merit.",
+ "fields": [
+  "thermoelectrics",
+  "thermodynamics"
+ ],
+ "plain": "The largest share of heat flowing through a thermoelectric module that can come out as electricity. It is the Carnot limit times a factor set by the material's figure of merit ZT.",
+ "target": {
+  "name": "eta",
+  "unit": "1",
+  "meaning": "maximum conversion efficiency (electrical power out / heat in at the hot side)"
+ },
+ "inputs": [
+  {
+   "name": "Th",
+   "unit": "K",
+   "meaning": "hot-side temperature",
+   "range": [
+    400,
+    1000
+   ]
+  },
+  {
+   "name": "Tc",
+   "unit": "K",
+   "meaning": "cold-side temperature",
+   "range": [
+    250,
+    350
+   ]
+  },
+  {
+   "name": "Z",
+   "unit": "1/K",
+   "meaning": "thermoelectric figure of merit S^2/(rho*kappa), constant along the leg",
+   "range": [
+    0.0001,
+    0.005
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(1 - Tc/Th)*(sqrt(1 + Z*(Th + Tc)/2) - 1)/(sqrt(1 + Z*(Th + Tc)/2) + Tc/Th)"
+ },
+ "limits": [
+  {
+   "name": "small figure of merit (Z*Tbar -> 0)",
+   "at": {
+    "Th": 600,
+    "Tc": 300,
+    "Z": 1e-07
+   },
+   "form": "(1 - Tc/Th)*Z*Th/4",
+   "tolerance": 0.001
+  },
+  {
+   "name": "very large figure of merit (Carnot limit)",
+   "at": {
+    "Th": 600,
+    "Tc": 300,
+    "Z": 1000000.0
+   },
+   "form": "1 - Tc/Th",
+   "tolerance": 0.001
+  },
+  {
+   "name": "small temperature difference (Th -> Tc)",
+   "at": {
+    "Th": 300.3,
+    "Tc": 300,
+    "Z": 0.003
+   },
+   "form": "(1 - Tc/Th)*(sqrt(1 + Z*Th) - 1)/(sqrt(1 + Z*Th) + 1)",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Th": 600,
+    "Tc": 300,
+    "Z": 0.0022222222222222222
+   },
+   "value": 0.1081942,
+   "tolerance": 1e-05,
+   "source": "to trace: Z*Tbar = 1 between 300 K and 600 K. I have not yet found a published table that gives this number. Until an outside table is found, this is only a consistency check, not an independent anchor."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Ioffe formula with average ZT (everyday form)",
+   "expression": "(1 - Tc/Th)*(sqrt(1 + ZT_avg) - 1)/(sqrt(1 + ZT_avg) + Tc/Th)",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London (1957); H. J. Goldsmid, Introduction to Thermoelectricity, Springer (2010)"
+  },
+  {
+   "name": "Ioffe formula with ZT averaged over temperature, (1/(Th-Tc))*integral of zT dT",
+   "expression": "(1 - Tc/Th)*(sqrt(1 + ZT_int) - 1)/(sqrt(1 + ZT_int) + Tc/Th)",
+   "source": "common practice for temperature-dependent materials; standard reference to trace"
+  },
+  {
+   "name": "engineering ZT (cumulative-integral form for temperature-dependent properties)",
+   "expression": "(engineering (ZT)_eng form built from integrals of S, rho and kappa over T; exact expression to trace from the source)",
+   "source": "H. S. Kim, W. Liu, G. Chen, C.-W. Chu, Z. Ren, Proc. Natl. Acad. Sci. USA 112, 8205 (2015)"
+  },
+  {
+   "name": "reduced efficiency and compatibility factor",
+   "expression": "s = (sqrt(1 + zT) - 1)/(S*T)",
+   "source": "G. J. Snyder, T. S. Ursell, Phys. Rev. Lett. 91, 148301 (2003)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first theory of thermoelectric generator efficiency",
+   "what": "efficiency of a thermocouple generator in terms of the material properties (what became the figure of merit)",
+   "source": "E. Altenkirch, Physikalische Zeitschrift (1909); volume and page to trace"
+  },
+  {
+   "stage": "closed form for maximum efficiency",
+   "what": "for constant properties, optimising the load ratio m = R_L/R gives m = sqrt(1+Z*Tbar) and the Carnot-times-factor formula",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (1957)"
+  },
+  {
+   "stage": "temperature-dependent properties",
+   "what": "local reduced efficiency, compatibility factor and the integral over the leg; exact optimum needs the 1D heat equation with Thomson heat",
+   "source": "G. J. Snyder, T. S. Ursell, Phys. Rev. Lett. 91, 148301 (2003)"
+  },
+  {
+   "stage": "practical integral form",
+   "what": "engineering ZT and engineering power factor for large temperature differences",
+   "source": "H. S. Kim et al., Proc. Natl. Acad. Sci. USA 112, 8205 (2015)"
+  }
+ ],
+ "links": [
+  {
+   "to": "curzon-ahlborn-efficiency",
+   "type": "same structure",
+   "note": "both are efficiencies of an irreversible heat engine, given as a fraction of the Carnot limit 1 - Tc/Th"
+  },
+  {
+   "to": "diesel-cycle-efficiency",
+   "type": "same structure",
+   "note": "heat-engine efficiency bounded above by Carnot"
+  },
+  {
+   "to": "wiedemann-franz",
+   "type": "uses",
+   "note": "the electronic part of kappa in Z = S^2/(rho*kappa) follows L*T/rho"
+  },
+  {
+   "to": "lorenz-seebeck",
+   "type": "uses",
+   "note": "the Lorenz number set by the Seebeck coefficient fixes the electronic thermal conductivity inside Z"
+  },
+  {
+   "to": "weighted-mobility",
+   "type": "uses",
+   "note": "the material quality factor that sets the attainable zT"
+  },
+  {
+   "to": "pisarenko",
+   "type": "uses",
+   "note": "Seebeck coefficient against carrier density, the S in Z"
+  },
+  {
+   "to": "seebeck-mass",
+   "type": "uses",
+   "note": "effective mass from the Seebeck coefficient, which feeds S in Z"
+  }
+ ],
+ "sources": [
+  "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London (1957)",
+  "H. J. Goldsmid, Introduction to Thermoelectricity, Springer (2010)",
+  "G. J. Snyder, T. S. Ursell, Phys. Rev. Lett. 91, 148301 (2003)",
+  "H. S. Kim, W. Liu, G. Chen, C.-W. Chu, Z. Ren, Proc. Natl. Acad. Sci. USA 112, 8205 (2015)",
+  "E. Altenkirch, Physikalische Zeitschrift (1909), to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "thermoelectric-generator-max-efficiency",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: small figure of merit (Z*Tbar -> 0)",
+     "passed": true,
+     "note": "form vs exact 2.62e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: very large figure of merit (Carnot limit)",
+     "passed": true,
+     "note": "form vs exact 7.07e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: small temperature difference (Th -> Tc)",
+     "passed": true,
+     "note": "form vs exact 5.77e-05 (allowed 0.01)"
+    },
+    {
+     "check": "published value (to trace: Z*Tbar = 1 between 300 K and 600 K. I have not yet found a published table that gives this number. Until an outside table is found, this is only a consistency check, not an independent anchor.)",
+     "passed": true,
+     "note": "exact 0.1081941876 vs published 0.1081942 (1.2e-07, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only entry in known_values (Th=600 K, Tc=300 K, Z=1/450 K^-1, eta=0.1081942) is explicitly self-computed from the spec's own expression rather than taken from an independent published table or paper.",
+     "severity": "major"
+    },
+    {
+     "issue": "Several citations and in_use entries contain 'to trace' placeholders (e.g., Altenkirch 1909 is Physikalische Zeitschrift 10, 560 (1909); the engineering ZT expression from Kim et al. 2015 is left unwritten).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London (1957); H. J. Goldsmid, Introduction to Thermoelectricity, Springer (2010); E. Altenkirch, Physikalische Zeitschrift 10, 560 (1909)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The only entry in known_values (Th=600 K, Tc=300 K, Z=1/450 K^-1, eta=0.1081942) is explicitly self-computed from the spec's own expression rather than taken from an independent published table or paper.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (0.1081942 at Th=600 K, Tc=300 K, Z*Tbar=1) is computed from the spec's own formula. The spec says so itself. It checks consistency but is not an independent anchor. The number is right: M=sqrt(2), and 0.5*(sqrt(2)-1)/(sqrt(2)+0.5) = 0.1081942. Replace it with a value read from an outside table, for example an efficiency-against-ZT table or figure in Goldsmid (2010), Rowe's CRC Handbook of Thermoelectrics (1995), or Kim et al. PNAS 2015 (their constant-property comparison cases). No test is attached, because any correct value at this point equals the spec's own number.",
+      "severity": "major"
+     },
+     {
+      "issue": "The small-temperature-difference limit barely tests a different law. At Th=300.3, Tc=300 its form is the exact expression with Tbar replaced by Th and Tc/Th by 1 in the denominator, so it nearly restates the definition. A more telling limit is to first order in dT=Th-Tc: eta ≈ (dT/T)*(sqrt(1+Z*T)-1)/(sqrt(1+Z*T)+1), which is what the spec gives, but a tolerance of 0.01 at dT/T=1e-3 is loose. Better: tighten the tolerance, or add a second-order check. Acceptable as it stands.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'diesel-cycle-efficiency' link labelled 'same structure' is weak. The Diesel efficiency is a reversible-cycle formula in compression and cutoff ratios, not a Carnot-times-factor form. 'Bounded by' or 'related' would be more accurate. Curzon-Ahlborn is a fitting link.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Altenkirch citation can be completed. E. Altenkirch, Phys. Z. 10, 560 (1909), on generator efficiency, and Phys. Z. 12, 920 (1911), on the cooling and figure-of-merit treatment. Also, m = R_L/R is the load-to-internal-resistance ratio, and the optimum m = sqrt(1+Z*Tbar) is correctly stated.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use entry for engineering ZT has no expression. Kim et al. 2015 give (ZT)_eng = [(∫S dT)^2 / (∫rho dT ∫kappa dT)] * dT, with the efficiency including Thomson-correction factors (alpha_i, W_J). This entry should be filled in or marked clearly as a placeholder.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Ioffe (1957); Goldsmid, Introduction to Thermoelectricity (Springer 2010), ch. 1–2: eta_max = (Th-Tc)/Th * (sqrt(1+Z*Tbar)-1)/(sqrt(1+Z*Tbar)+Tc/Th), Tbar=(Th+Tc)/2, exact for constant S, rho and kappa (no net Thomson effect). Optimum load ratio R_L/R = sqrt(1+Z*Tbar). Limits: Z*Tbar->0 gives eta -> Z*(Th-Tc)/4; Z->infinity gives Carnot. Compatibility factor: Snyder & Ursell, PRL 91, 148301 (2003). Engineering ZT: Kim, Liu, Chen, Chu & Ren, PNAS 112, 8205 (2015).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

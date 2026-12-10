@@ -1,0 +1,311 @@
+{
+ "id": "wet-bulb-temperature",
+ "title": "Thermodynamic wet-bulb temperature",
+ "computes": "the thermodynamic (adiabatic-saturation) wet-bulb temperature of moist air from its dry-bulb temperature, pressure and relative humidity, by solving the adiabatic-saturation energy balance with the constant-heat-capacity saturation vapour pressure",
+ "fields": [
+  "thermodynamics",
+  "geophysics"
+ ],
+ "plain": "The lowest temperature air can be cooled to by evaporating water into it until it is saturated, with no heat added or removed.",
+ "target": {
+  "name": "T_w",
+  "unit": "K",
+  "meaning": "thermodynamic wet-bulb temperature"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "dry-bulb air temperature",
+   "range": [
+    283,
+    318
+   ]
+  },
+  {
+   "name": "p",
+   "unit": "kg/(m*s**2)",
+   "meaning": "total air pressure",
+   "range": [
+    80000,
+    105000
+   ]
+  },
+  {
+   "name": "RH",
+   "unit": "1",
+   "meaning": "relative humidity (fraction, over liquid water)",
+   "range": [
+    0.2,
+    1
+   ]
+  },
+  {
+   "name": "cp_a",
+   "unit": "m**2/(s**2*K)",
+   "meaning": "specific heat of dry air at constant pressure",
+   "range": [
+    1004,
+    1007
+   ]
+  },
+  {
+   "name": "cp_v",
+   "unit": "m**2/(s**2*K)",
+   "meaning": "specific heat of water vapour at constant pressure",
+   "range": [
+    1850,
+    1870
+   ]
+  },
+  {
+   "name": "cp_l",
+   "unit": "m**2/(s**2*K)",
+   "meaning": "specific heat of liquid water",
+   "range": [
+    4180,
+    4190
+   ]
+  },
+  {
+   "name": "L_0",
+   "unit": "m**2/s**2",
+   "meaning": "latent heat of vaporisation at the reference temperature T_0",
+   "range": [
+    2490000,
+    2510000
+   ]
+  },
+  {
+   "name": "R_v",
+   "unit": "m**2/(s**2*K)",
+   "meaning": "specific gas constant of water vapour",
+   "range": [
+    461,
+    462
+   ]
+  },
+  {
+   "name": "eps",
+   "unit": "1",
+   "meaning": "ratio of molar masses of water and dry air",
+   "range": [
+    0.621,
+    0.623
+   ]
+  },
+  {
+   "name": "T_0",
+   "unit": "K",
+   "meaning": "reference (triple-point) temperature",
+   "range": [
+    273.15,
+    273.16
+   ]
+  },
+  {
+   "name": "p_0",
+   "unit": "kg/(m*s**2)",
+   "meaning": "saturation vapour pressure at T_0",
+   "range": [
+    610,
+    612
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "T*root((cp_a*(T - x*T) + (eps*RH*p_0*exp((L_0 - (cp_v - cp_l)*T_0)/R_v*(1/T_0 - 1/T) + (cp_v - cp_l)/R_v*log(T/T_0))/(p - RH*p_0*exp((L_0 - (cp_v - cp_l)*T_0)/R_v*(1/T_0 - 1/T) + (cp_v - cp_l)/R_v*log(T/T_0))))*(L_0 + cp_v*(T - T_0) - cp_l*(x*T - T_0)) - (eps*p_0*exp((L_0 - (cp_v - cp_l)*T_0)/R_v*(1/T_0 - 1/(x*T)) + (cp_v - cp_l)/R_v*log(x*T/T_0))/(p - p_0*exp((L_0 - (cp_v - cp_l)*T_0)/R_v*(1/T_0 - 1/(x*T)) + (cp_v - cp_l)/R_v*log(x*T/T_0))))*(L_0 + (cp_v - cp_l)*(x*T - T_0)))/(cp_a*T), x, 0.97)",
+  "derivation": "Per kg of dry air, with the make-up liquid water entering at the wet-bulb temperature T_w (Carrier's adiabatic saturator; ASHRAE: h + (W_s* - W) h_w* = h_s*), and enthalpies h_l = cp_l (T - T_0), h_v = L_0 + cp_v (T - T_0): cp_a (T - T_w) + W [L_0 + cp_v (T - T_0) - cp_l (T_w - T_0)] - W_s(T_w) [L_0 + (cp_v - cp_l)(T_w - T_0)] = 0, with W = eps e/(p - e). Solved for W this is W = (L(T_w) W_s - cp_a (T - T_w)) / (L_0 + cp_v (T - T_0) - cp_l (T_w - T_0)); with T_0 = 0 °C, L_0 = 2501 kJ/kg, cp_v = 1.86, cp_l = 4.186, cp_a = 1.006 kJ/(kg K) it is exactly the ASHRAE form W = ((2501 - 2.326 t*) W_s* - 1.006 (t - t*)) / (2501 + 1.86 t - 4.186 t*)."
+ },
+ "limits": [
+  {
+   "name": "saturated air (RH = 1): no evaporative cooling, wet bulb equals dry bulb (a check that the inlet and outlet use the same saturation relation and that the root x = 1 is the one selected; the energy balance itself is tested by the known value and by the reduction to the ASHRAE form)",
+   "at": {
+    "T": 300,
+    "p": 101325,
+    "RH": 1,
+    "cp_a": 1006,
+    "cp_v": 1860,
+    "cp_l": 4186,
+    "L_0": 2501000,
+    "R_v": 461.5,
+    "eps": 0.62198,
+    "T_0": 273.16,
+    "p_0": 611.657
+   },
+   "form": "T",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 293.15,
+    "p": 101325,
+    "RH": 0.5,
+    "cp_a": 1006,
+    "cp_v": 1860,
+    "cp_l": 4186,
+    "L_0": 2501000,
+    "R_v": 461.5,
+    "eps": 0.62198,
+    "T_0": 273.16,
+    "p_0": 611.657
+   },
+   "value": 286.85,
+   "tolerance": 0.002,
+   "source": "Stull 2011, J. Appl. Meteor. Climatol. 50, 2267: worked example T = 20 °C, RH = 50 % at standard sea-level pressure gives Tw = 13.7 °C (psychrometric-chart value). The exact expression gives about 286.93 K (13.78 °C) with these inputs; the relative tolerance 0.002 (about 0.6 K) covers that difference, the psychrometric vs thermodynamic wet-bulb difference and the rounding to 0.1 °C."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Stull 2011 empirical fit (sea-level pressure, T in °C, RH in %)",
+   "expression": "273.15 + (T - 273.15)*atan(0.151977*sqrt(100*RH + 8.313659)) + atan(T - 273.15 + 100*RH) - atan(100*RH - 1.676331) + 0.00391838*(100*RH)**1.5*atan(0.023101*100*RH) - 4.686035",
+   "source": "R. Stull, J. Appl. Meteor. Climatol. 50, 2267 (2011)"
+  },
+  {
+   "name": "ASHRAE psychrometric relation, humidity ratio from wet bulb (solved iteratively for the wet bulb)",
+   "expression": "(fitted constant-property form: W = ((2501 - 2.326*t_w)*W_s(t_w) - 1.006*(t - t_w))/(2501 + 1.86*t - 4.186*t_w), t in °C; equation number to trace)",
+   "source": "ASHRAE Handbook - Fundamentals, chapter 1 Psychrometrics (edition and equation number to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "concept",
+   "what": "adiabatic saturation temperature as the thermodynamic definition of the wet bulb",
+   "source": "W. H. Carrier, Rational psychrometric formulae, Trans. ASME 33, 1005 (1911)"
+  },
+  {
+   "stage": "saturation pressure",
+   "what": "Clausius-Clapeyron integrated exactly with a latent heat linear in temperature (constant heat capacities, ideal vapour, negligible liquid volume)",
+   "source": "D. M. Romps, J. Atmos. Sci. 74, 3891 (2017)"
+  },
+  {
+   "stage": "engineering practice",
+   "what": "tabulated and charted thermodynamic wet-bulb temperatures with the energy balance in humidity-ratio form",
+   "source": "ASHRAE Handbook - Fundamentals, chapter 1 (edition to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "clausius-clapeyron-vapour-pressure",
+   "type": "uses",
+   "note": "the saturation vapour pressure at the wet bulb and the dry bulb is the integrated Clausius-Clapeyron relation with constant heat capacities"
+  },
+  {
+   "to": "barometric-pressure-lapse-rate",
+   "type": "same structure",
+   "note": "pressure p sets the humidity ratio; wet bulb falls with altitude at fixed vapour pressure"
+  }
+ ],
+ "sources": [
+  "W. H. Carrier, Trans. ASME 33, 1005 (1911)",
+  "D. M. Romps, J. Atmos. Sci. 74, 3891 (2017)",
+  "R. Stull, J. Appl. Meteor. Climatol. 50, 2267 (2011)",
+  "ASHRAE Handbook - Fundamentals, chapter 1 Psychrometrics (edition to trace)"
+ ],
+ "_rebuttal": "Issue 1 (major) is wrong, so the expression stays as it was. The adiabatic saturator in Carrier's definition, and in ASHRAE's, takes its make-up liquid water at the wet-bulb temperature T_w (ASHRAE: h + (W_s* - W) h_w* = h_s*, where h_w* is liquid water at t*), not at the dry-bulb temperature. Per kg of dry air this gives cp_a (T - T_w) + W [L_0 + cp_v (T - T_0) - cp_l (T_w - T_0)] = W_s L(T_w), with L(T_w) = L_0 + (cp_v - cp_l)(T_w - T_0). That is term for term the numerator of the spec's expression, and the outlet liquid enthalpy is already in it: it is the -cp_l (T_w - T_0) inside L(T_w) and inside the W bracket. Solved for W it is exactly the ASHRAE equation W = ((2501 - 2.326 t*) W_s* - 1.006 (t - t*)) / (2501 + 1.86 t - 4.186 t*): set T_0 = 0 °C and the stated constants, then 2.326 = 4.186 - 1.86. The reviewer's formula does not reduce to that ASHRAE equation, so its 286.99 K does not come from ASHRAE's balance. Solving the spec's balance at 20 °C and 50 % RH gives e_s(T) ≈ 2337 Pa, W ≈ 0.007258 and T_w ≈ 286.93 K (13.78 °C). I kept the cited chart value of 13.7 °C and now state the computed value in the source note. The tolerance of 0.002 is relative, about 0.6 K, so it covers both numbers. Issue 2 (minor) is partly accepted: the RH = 1 limit checks that the inlet and outlet use the same saturation relation and that the right root is chosen. It does not test the energy balance, and the limit's name now says so. It stays because it is a correct limit. The energy balance is tested by the known value and by the exact reduction to the ASHRAE humidity-ratio form, now written out in exact.derivation.",
+ "_checked": {
+  "checks": {
+   "id": "wet-bulb-temperature",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "11 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: saturated air (RH = 1): no evaporative cooling, wet bulb equals dry bulb (a check that the inlet and outlet use the same saturation relation and that the root x = 1 is the one selected; the energy balance itself is tested by the known value and by the reduction to the ASHRAE form)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Stull 2011, J. Appl. Meteor. Climatol. 50, 2267: worked example T = 20 °C, RH = 50 % at standard sea-level pressure gives Tw = 13.7 °C (psychrometric-chart value). The exact expression gives about 286.93 K (13.78 °C) with these inputs; the relative tolerance 0.002 (about 0.6 K) covers that difference, the psychrometric vs thermodynamic wet-bulb difference and the rounding to 0.1 °C.)",
+     "passed": true,
+     "note": "exact 286.9321882 vs published 286.85 (2.9e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The ASHRAE Handbook - Fundamentals citation leaves '(edition and equation number to trace)' / '(edition to trace)' placeholders in `in_use`, `lineage`, and `sources` (e.g., 2017/2021 SI edition, Ch. 1, Eq. 35).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "W. H. Carrier, 'Rational Psychrometric Formulae', Trans. ASME 33, 1005-1053 (1911); ASHRAE Handbook - Fundamentals, Ch. 1 (Psychrometrics); R. Stull, J. Appl. Meteor. Climatol. 50, 2267-2269 (2011)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: Expecting ',' delimiter: line 1 column 572 (char 571)",
+      "severity": "major"
+     }
+    ]
+   },
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only limit (RH = 1 gives T_w = T) holds by construction: the inlet and outlet use the same saturation relation, so x = 1 is always a root. It checks root selection but not the physics of the energy balance. A stronger second check would be an independent published value at a different state. One example is the ASHRAE Fundamentals ch. 1 worked example: t = 40 °C, t* = 20 °C, p = 101.325 kPa, which gives W ≈ 0.0065 and RH ≈ 14 %. Another is a tabulated wet bulb at reduced pressure, such as p ≈ 80 kPa, to test the pressure dependence through W = eps e/(p - e). The spec states the limitation openly, and the known value does test the energy balance, so this is not blocking.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The tolerance on the known value is loose. A relative 0.002 is about 0.57 K, while the stated gap is about 0.08 K (286.93 K against 286.85 K). Stull's 13.7 °C is his empirical fit or chart value, rounded to 0.1 °C. Standard psychrometric calculators give about 13.8 °C for 20 °C, 50 % RH and 101.325 kPa, which agrees with the exact expression. A relative tolerance of about 5e-4 would still pass and would be more discriminating.",
+      "severity": "minor"
+     },
+     {
+      "issue": "There is a small reference-state mismatch. L_0 = 2501 kJ/kg and the ASHRAE coefficients are referenced to 0 °C (273.15 K), but the test inputs use T_0 = 273.16 K with p_0 = 611.657 Pa (triple-point values). The effect is about 0.01 K, far inside tolerance. Using T_0 = 273.15 K with p_0 ≈ 611.2 Pa, or the triple-point latent heat (about 2500.9 kJ/kg), throughout would make the reference state consistent.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The ASHRAE equation number is still marked 'to trace'. In ASHRAE Handbook – Fundamentals (2017, 2021), ch. 1 Psychrometrics, this relation is Eq. (33). The companion form below freezing is Eq. (35). The spec's version (coefficient 2.326 = 4.186 - 1.86) is transcribed correctly. Note that ASHRAE evaluates W_s* with the Hyland–Wexler saturation pressure, not the constant-c_p integrated Clausius–Clapeyron used here. This is a small model difference and should be stated.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The exact definition is valid only for liquid water, i.e. T_w above 0 °C. Below freezing, the make-up water and saturation are over ice, which needs cp_i, the latent heat of sublimation and ASHRAE Eq. (35). The input ranges (T ≥ 283 K, RH ≥ 0.2) keep T_w above 0 °C, so this is only a scope note for the 'computes' or 'plain' text.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Adiabatic-saturation energy balance per kg of dry air (Carrier 1911; ASHRAE Fundamentals ch. 1, h + (W_s* − W) h_w* = h_s*, Eq. 33). With h_v = L_0 + c_pv (T − T_0), h_w = c_pl (T − T_0) and dry-air enthalpy c_pa T, this gives c_pa (T − T_w) + W [L_0 + c_pv (T − T_0) − c_pl (T_w − T_0)] − W_s(T_w) [L_0 + (c_pv − c_pl)(T_w − T_0)] = 0, with W = ε e/(p − e) and e = RH·e_s(T). Here e_s(T) = p_0 (T/T_0)^((c_pv − c_pl)/R_v) · exp[(L_0 − (c_pv − c_pl) T_0)/R_v · (1/T_0 − 1/T)], the integrated Clausius–Clapeyron relation with constant heat capacities (Romps 2017, J. Atmos. Sci. 74, 3891). The spec's residual and saturation pressure match this exactly; I checked the enthalpy bookkeeping term by term. All the citations are real and correct: Carrier, Trans. ASME 33, 1005 (1911); Romps, JAS 74, 3891 (2017); Stull, JAMC 50, 2267 (2011). Stull's fit coefficients are transcribed correctly. The known value (Stull's 13.7 °C at 20 °C, 50 % RH, sea level) is external, and it is consistent with the exact result of about 13.8 °C within the psychrometric/thermodynamic difference and rounding.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

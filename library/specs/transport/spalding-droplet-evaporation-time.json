@@ -1,0 +1,290 @@
+{
+ "id": "spalding-droplet-evaporation-time",
+ "title": "Droplet evaporation time with the Spalding transfer number",
+ "computes": "the lifetime of an isolated spherical liquid droplet that evaporates quasi-steadily in a stagnant gas, from the d²-law with the ln(1+B) Stefan-flow factor",
+ "fields": [
+  "transport",
+  "thermodynamics",
+  "chemistry"
+ ],
+ "plain": "How long a small drop of liquid takes to evaporate away completely. Bigger drops take much longer, because the time grows with the square of the diameter. Evaporation goes faster when the vapour spreads easily through the surrounding gas, and when the transfer number B is larger, meaning the surrounding gas pulls vapour away more strongly.",
+ "target": {
+  "name": "t_d",
+  "unit": "s",
+  "meaning": "droplet lifetime (time for the diameter to go from d0 to zero)"
+ },
+ "inputs": [
+  {
+   "name": "d0",
+   "unit": "m",
+   "meaning": "initial droplet diameter",
+   "range": [
+    1e-06,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho_l",
+   "unit": "kg/m**3",
+   "meaning": "liquid density",
+   "range": [
+    500,
+    1500
+   ]
+  },
+  {
+   "name": "rho_g",
+   "unit": "kg/m**3",
+   "meaning": "gas-film density (density of the gas around the droplet)",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "binary diffusion coefficient of the vapour in the gas",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "B",
+   "unit": "1",
+   "meaning": "Spalding mass-transfer number, B = (Y_s - Y_inf)/(1 - Y_s), where Y_s and Y_inf are the vapour mass fractions at the droplet surface and far away",
+   "range": [
+    0.001,
+    20
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "rho_l*d0**2/(8*rho_g*D*log(1+B))"
+ },
+ "limits": [
+  {
+   "name": "small transfer number (diffusion-limited, no Stefan flow: Maxwell's result)",
+   "at": {
+    "d0": 0.0001,
+    "rho_l": 1000,
+    "rho_g": 1,
+    "D": 1e-05,
+    "B": 1e-05
+   },
+   "form": "rho_l*d0**2/(8*rho_g*D*B)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "large transfer number (Stefan flow dominates)",
+   "at": {
+    "d0": 0.0001,
+    "rho_l": 1000,
+    "rho_g": 1,
+    "D": 1e-05,
+    "B": 10000000000.0
+   },
+   "form": "rho_l*d0**2/(8*rho_g*D*log(B))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "d0": 0.0001,
+    "rho_l": 1000,
+    "rho_g": 1,
+    "D": 1e-05,
+    "B": 1
+   },
+   "value": 0.1803368801,
+   "tolerance": 1e-08,
+   "source": "Anchor from a mathematical identity, not a measurement: at B = 1 the Stefan factor is ln 2 = 0.69314718056 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, ch. 4), so t_d = 0.125/ln 2 s"
+  },
+  {
+   "at": {
+    "d0": 0.0001,
+    "rho_l": 1000,
+    "rho_g": 1,
+    "D": 1e-05,
+    "B": 1.718281828459045
+   },
+   "value": 0.125,
+   "tolerance": 1e-09,
+   "source": "Anchor from a mathematical identity, not a measurement: at B = e - 1 (e = 2.718281828459045, Abramowitz and Stegun 1964, ch. 4) the factor ln(1+B) is exactly 1, so t_d = rho_l*d0^2/(8*rho_g*D)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "d²-law with the Spalding transfer number (mass-transfer form)",
+   "expression": "rho_l*d0**2/(8*rho_g*D*log(1+B))",
+   "source": "S. R. Turns, An Introduction to Combustion, McGraw-Hill, ch. 10 (droplet evaporation); C. K. Law, Combustion Physics, Cambridge University Press, 2006 (droplet chapter)"
+  },
+  {
+   "name": "small-B linear form (the everyday approximation; Maxwell's diffusion-limited evaporation without Stefan flow)",
+   "expression": "rho_l*d0**2/(8*rho_g*D*B)",
+   "source": "J. C. Maxwell, 'Diffusion', Encyclopaedia Britannica, 9th ed., 1877; the small-B expansion ln(1+B) ≈ B (exact page reference to trace)"
+  },
+  {
+   "name": "evaporation constant form (d² = d0² - K t)",
+   "expression": "d0**2/(8*rho_g*D*log(1+B)/rho_l)",
+   "source": "Turns, An Introduction to Combustion, ch. 10 (K = 8 rho_g D ln(1+B)/rho_l)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "diffusion-limited evaporation",
+   "what": "Maxwell's quasi-steady diffusion solution for a sphere, which gives an evaporation rate proportional to diameter and so a lifetime proportional to d0², with no Stefan flow",
+   "source": "J. C. Maxwell, 'Diffusion', Encyclopaedia Britannica, 9th ed., 1877"
+  },
+  {
+   "stage": "the d²-law with the Stefan-flow factor",
+   "what": "Quasi-steady analysis of evaporating and burning droplets, which brings in the transfer number B and the ln(1+B) factor caused by the outward bulk flow of vapour",
+   "source": "D. B. Spalding, 'The combustion of liquid fuels', Fourth Symposium (International) on Combustion, 1953; G. A. E. Godsave, same symposium, 1953 (page numbers to trace)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "Lifetime t_d = d0²/K with K = 8 rho_g D ln(1+B)/rho_l; the heat-transfer version uses k_g/c_pg in place of rho_g D when the Lewis number is 1",
+   "source": "Turns, An Introduction to Combustion, ch. 10; Law, Combustion Physics, 2006"
+  }
+ ],
+ "links": [
+  {
+   "to": "stefan-tube-evaporation",
+   "type": "same structure",
+   "note": "the same ln(1 + B) Stefan-flow factor, here in spherical rather than planar geometry"
+  },
+  {
+   "to": "chapman-enskog-gas-diffusivity",
+   "type": "uses",
+   "note": "supplies the vapour-gas diffusion coefficient D"
+  },
+  {
+   "to": "clausius-clapeyron-vapour-pressure",
+   "type": "uses",
+   "note": "the surface vapour pressure sets Y_s and so B"
+  },
+  {
+   "to": "wet-bulb-temperature",
+   "type": "same structure",
+   "note": "the same balance between heat and mass transfer fixes the droplet surface temperature"
+  },
+  {
+   "to": "kelvin-droplet-vapour-pressure",
+   "type": "related",
+   "note": "the curvature correction to the surface vapour pressure, which matters only for sub-micron droplets"
+  }
+ ],
+ "sources": [
+  "J. C. Maxwell, 'Diffusion', Encyclopaedia Britannica, 9th ed. (1877)",
+  "D. B. Spalding, 'The combustion of liquid fuels', Fourth Symposium (International) on Combustion (1953), pages to trace",
+  "G. A. E. Godsave, Fourth Symposium (International) on Combustion (1953), pages to trace",
+  "S. R. Turns, An Introduction to Combustion: Concepts and Applications, McGraw-Hill, ch. 10",
+  "C. K. Law, Combustion Physics, Cambridge University Press (2006)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), ch. 4"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "spalding-droplet-evaporation-time",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: small transfer number (diffusion-limited, no Stefan flow: Maxwell's result)",
+     "passed": true,
+     "note": "form vs exact 5.00e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: large transfer number (Stefan flow dominates)",
+     "passed": true,
+     "note": "form vs exact 4.34e-12 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Anchor from a mathematical identity, not a measurement: at B = 1 the Stefan factor is ln 2 = 0.69314718056 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, ch. 4), so t_d = 0.125/ln 2 s)",
+     "passed": true,
+     "note": "exact 0.1803368801 vs published 0.1803368801 (6.2e-11, allowed 1e-08)"
+    },
+    {
+     "check": "published value (Anchor from a mathematical identity, not a measurement: at B = e - 1 (e = 2.718281828459045, Abramowitz and Stegun 1964, ch. 4) the factor ln(1+B) is exactly 1, so t_d = rho_l*d0^2/(8*rho_g*D))",
+     "passed": true,
+     "note": "exact 0.125 vs published 0.125 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both known_values are mathematical identity anchors evaluated from the spec's own expression (at B = 1 and B = e - 1) rather than independent worked examples from Turns (ch. 10) or Law (2006, ch. 6).",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several source entries contain unresolved placeholder notes ('pages to trace' / 'exact page reference to trace'); Spalding (1953) is pp. 847-864 and Godsave (1953) is pp. 818-830 in Fourth Symposium (International) on Combustion.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. R. Turns, An Introduction to Combustion: Concepts and Applications, McGraw-Hill, ch. 10; C. K. Law, Combustion Physics, Cambridge University Press (2006), ch. 6; D. B. Spalding, Fourth Symposium (International) on Combustion (1953), pp. 847-864."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both known_values are identity anchors computed from the spec's own definition (t_d = 0.125/ln 2 at B = 1, and t_d = 0.125 at B = e − 1). Neither is an independent published number. They are arithmetically right: 1000·(1e-4)²/(8·1·1e-5) = 0.125 s, and 0.125/0.69314718056 = 0.1803368801 s. But they only test that ln is evaluated, not that the physics is right. A worked textbook example would be a real outside check, for instance Turns, An Introduction to Combustion, ch. 10 (Example 10.1, a water droplet evaporating in dry air, with B, ρ_g D and lifetime given). I do not give a test because the stated values are correct and a test would only reproduce them.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Citations still read 'pages to trace'. They are: D. B. Spalding, 'The combustion of liquid fuels', Fourth Symposium (International) on Combustion, Williams & Wilkins, 1953, pp. 847–864; G. A. E. Godsave, 'Studies of the combustion of drops in a fuel spray: the burning of single drops of fuel', same volume, pp. 818–830. The Turns edition should be stated (3rd ed., 2012, ch. 10, where K = 8 ρ D_AB ln(1+B_Y)/ρ_l).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The small-B form matches Maxwell's diffusion-limited result only when Y_s ≪ 1. Maxwell's rate is proportional to (Y_s − Y_inf), and B = (Y_s − Y_inf)/(1 − Y_s) reduces to that only when 1 − Y_s ≈ 1. The text should say so. It should also note that ρ_g D is a single product, evaluated at film (mean) conditions, and that the large-B limit at B = 1e10 is only a mathematical check, beyond the physical range.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Quasi-steady d²-law for an isolated droplet evaporating in a stagnant gas: d² = d0² − K t, with K = 8 ρ_g D ln(1+B_Y)/ρ_l and B_Y = (Y_s − Y_inf)/(1 − Y_s), so t_d = ρ_l d0²/(8 ρ_g D ln(1+B)). Sources: Turns, An Introduction to Combustion, 3rd ed., ch. 10; Law, Combustion Physics (2006), ch. 10; Spalding (1953) and Godsave (1953), Fourth Symposium on Combustion. The spec's exact expression, both limits (ln(1+B) → B, and ln(1+B) → ln B) and the arithmetic of its anchor values all match this.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

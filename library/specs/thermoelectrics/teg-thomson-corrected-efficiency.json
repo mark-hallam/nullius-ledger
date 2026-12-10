@@ -1,0 +1,274 @@
+{
+ "id": "teg-thomson-corrected-efficiency",
+ "title": "Generator efficiency with the Thomson effect",
+ "computes": "the efficiency of one thermoelectric generator leg at a given current density, from the exact solution of the 1D steady heat equation with Joule and Thomson heat, for constant resistivity, thermal conductivity and Thomson coefficient tau (so S(T) = S_h + tau*ln(T/Th), linear in T to first order in (T-Th)/Th); a Seebeck coefficient exactly linear in T gives a Riccati equation with no closed form in this language and is not what this spec computes",
+ "fields": [
+  "thermoelectrics",
+  "thermodynamics"
+ ],
+ "plain": "How much of the heat flowing through a thermoelectric leg becomes electricity when the leg's voltage per degree changes with temperature, which adds a small extra heating or cooling along the leg.",
+ "target": {
+  "name": "eta",
+  "unit": "1",
+  "meaning": "conversion efficiency: electrical power out divided by heat in at the hot end"
+ },
+ "inputs": [
+  {
+   "name": "Th",
+   "unit": "K",
+   "meaning": "hot-end temperature",
+   "range": [
+    400,
+    900
+   ]
+  },
+  {
+   "name": "Tc",
+   "unit": "K",
+   "meaning": "cold-end temperature",
+   "range": [
+    280,
+    350
+   ]
+  },
+  {
+   "name": "S_h",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Seebeck coefficient at the hot end",
+   "range": [
+    0.0001,
+    0.0003
+   ]
+  },
+  {
+   "name": "tau",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Thomson coefficient, taken as constant",
+   "range": [
+    1e-06,
+    5e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "electrical resistivity",
+   "range": [
+    8e-06,
+    2e-05
+   ]
+  },
+  {
+   "name": "kap",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity",
+   "range": [
+    0.5,
+    3
+   ]
+  },
+  {
+   "name": "J",
+   "unit": "A/m**2",
+   "meaning": "current density, flowing from the hot end to the cold end",
+   "range": [
+    100000,
+    1000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "leg length",
+   "range": [
+    0.001,
+    0.003
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "((S_h - tau)*(Th - Tc) - tau*Tc*log(Tc/Th) - rho*J*L)/(S_h*Th - rho*kap/tau - tau*(Tc - Th - rho*J*L/tau)/(exp(tau*J*L/kap) - 1))"
+ },
+ "limits": [
+  {
+   "name": "vanishing Thomson coefficient (constant properties)",
+   "at": {
+    "Th": 700,
+    "Tc": 300,
+    "S_h": 0.0002,
+    "tau": 1e-10,
+    "rho": 1e-05,
+    "kap": 1.5,
+    "J": 500000,
+    "L": 0.002
+   },
+   "form": "(S_h*(Th - Tc) - rho*J*L)/(S_h*Th + kap*(Th - Tc)/(J*L) - rho*J*L/2)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Th": 500,
+    "Tc": 300,
+    "S_h": 0.0002,
+    "tau": 1e-09,
+    "rho": 1e-05,
+    "kap": 1.6,
+    "J": 1656854.249,
+    "L": 0.001
+   },
+   "value": 0.0822583,
+   "tolerance": 0.001,
+   "source": "Ioffe maximum efficiency for constant properties, eta = (dT/Th)*(sqrt(1+Z*Tm)-1)/(sqrt(1+Z*Tm)+Tc/Th), here at Z*Tm = 1 and the optimum current J = S*dT/(rho*L*(1+sqrt(2))) (A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London, 1957)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "constant-property efficiency at a given current",
+   "expression": "(S*(Th - Tc) - rho*J*L)/(S*Th + kap*(Th - Tc)/(J*L) - rho*J*L/2)",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (1957)"
+  },
+  {
+   "name": "constant-property maximum efficiency",
+   "expression": "((Th - Tc)/Th)*(sqrt(1 + Z*(Th + Tc)/2) - 1)/(sqrt(1 + Z*(Th + Tc)/2) + Tc/Th)",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (1957)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "heat equation with Thomson heat",
+   "what": "kap*T'' - tau*J*T' + rho*J**2 = 0 for a current-carrying conductor",
+   "source": "C. A. Domenicali, Rev. Mod. Phys. 26, 237 (1954)"
+  },
+  {
+   "stage": "device efficiency with temperature-dependent properties",
+   "what": "efficiency of a generator leg including Thomson heat",
+   "source": "B. Sherman, R. R. Heikes and R. W. Ure, J. Appl. Phys. 31, 1 (1960)"
+  },
+  {
+   "stage": "constant-property maximum",
+   "what": "the Ioffe efficiency formula this one reduces to as tau goes to 0",
+   "source": "A. F. Ioffe (1957)"
+  }
+ ],
+ "links": [
+  {
+   "to": "thermoelectric-generator-max-efficiency",
+   "type": "limit of",
+   "note": "tau -> 0 at the optimum current gives the constant-property maximum"
+  },
+  {
+   "to": "thomson-heat-leg-temperature-profile",
+   "type": "uses",
+   "note": "the same temperature profile T(x) with Thomson heat"
+  },
+  {
+   "to": "kelvin-relations-peltier-thomson",
+   "type": "built on",
+   "note": "tau = T*dS/dT links the Thomson coefficient to the slope of S(T)"
+  },
+  {
+   "to": "thermoelectric-compatibility-factor",
+   "type": "same structure",
+   "note": "another exact treatment of a leg whose properties vary with temperature"
+  },
+  {
+   "to": "segmented-leg-reduced-efficiency",
+   "type": "same structure",
+   "note": "efficiency of a leg with temperature-dependent properties"
+  },
+  {
+   "to": "engineering-figure-of-merit",
+   "type": "same structure",
+   "note": "Kim et al.'s engineering ZT also adds Thomson heat to the leg efficiency"
+  }
+ ],
+ "sources": [
+  "C. A. Domenicali, Rev. Mod. Phys. 26, 237 (1954)",
+  "B. Sherman, R. R. Heikes and R. W. Ure, J. Appl. Phys. 31, 1 (1960)",
+  "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London (1957)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "teg-thomson-corrected-efficiency",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: vanishing Thomson coefficient (constant properties)",
+     "passed": true,
+     "note": "form vs exact 1.81e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Ioffe maximum efficiency for constant properties, eta = (dT/Th)*(sqrt(1+Z*Tm)-1)/(sqrt(1+Z*Tm)+Tc/Th), here at Z*Tm = 1 and the optimum current J = S*dT/(rho*L*(1+sqrt(2))) (A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London, 1957))",
+     "passed": true,
+     "note": "exact 0.08225798634 vs published 0.0822583 (3.8e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "C. A. Domenicali, Rev. Mod. Phys. 26, 237 (1954); B. Sherman, R. R. Heikes, and R. W. Ure, J. Appl. Phys. 31, 1 (1960); A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London (1957)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "Both checks sit at tau close to 0 (1e-10 for the limit, 1e-9 for the published value), so neither one tests the Thomson correction itself. The definition is still correct. I derived it independently: the temperature profile is T = Th + B(exp(aL·x/L) - 1) + (rho*J/tau)*x, where a = tau*J/kap and B = (Tc - Th - rho*J*L/tau)/(exp(tau*J*L/kap) - 1). The heat entering the hot end is q_h = J*(S_h*Th - tau*B - rho*kap/tau). The power out is J*(integral of S dT from Tc to Th - rho*J*L), and that integral equals (S_h - tau)(Th - Tc) - tau*Tc*ln(Tc/Th). These match the numerator and denominator exactly. A useful extra check would be a finite-tau value from a published table, such as Sherman, Heikes and Ure (1960) or a numerical solution of the heat equation.",
+      "severity": "minor"
+     },
+     {
+      "issue": "As tau goes to 0, the terms rho*kap/tau and tau*B in the denominator cancel each other, and exp(tau*J*L/kap) - 1 loses precision. At the limit point, plain float64 arithmetic gives an error of order 1e-4, which is the same size as the stated tolerance. The expression should use expm1, or rely on Nullius's multi-precision check. This is a numerical-robustness note, not a physics error.",
+      "severity": "minor"
+     },
+     {
+      "issue": "'computes' says S(T) is 'linear in T to first order in (T-Th)/Th'. More precisely: S(T) = S_h + tau*ln(T/Th) follows exactly from a constant tau = T dS/dT, and it is only approximately linear. This is wording only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Steady 1D leg with constant rho, kap and tau. Heat equation kap*T'' - tau*J*T' + rho*J^2 = 0 (Domenicali, Rev. Mod. Phys. 26, 237 (1954)). Efficiency eta = [∫_{Tc}^{Th} S dT - rho*J*L] / [S_h*Th - kap*T'(0)/J], which reduces as tau → 0 to Ioffe's constant-property efficiency (S*dT - rho*J*L)/(S*Th + kap*dT/(J*L) - rho*J*L/2). At the optimum current J = S*dT/(rho*L*(1+sqrt(1+Z*Tm))) this gives eta_max = (dT/Th)(M-1)/(M+Tc/Th) with M = sqrt(1+Z*Tm). For Th=500 K, Tc=300 K and Z*Tm=1 that is 0.0822583 (Ioffe 1957; Sherman, Heikes and Ure, J. Appl. Phys. 31, 1 (1960)). All three sources are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

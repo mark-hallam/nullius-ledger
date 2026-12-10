@@ -1,0 +1,314 @@
+{
+ "id": "nusselt-film-condensation",
+ "title": "Nusselt laminar film condensation on a vertical plate",
+ "computes": "the average heat-transfer coefficient of a laminar condensate film on a cooled vertical plate of height L, from Nusselt's analysis kept exact within its own assumptions. These are: the film flows smoothly, gravity balances viscosity with no inertia and no shear from the vapour, the temperature profile across the film is linear, and properties are constant. The vapour buoyancy (rho_l - rho_v) and the enthalpy of the subcooled film (h_fg + 3*c_p*dT/8) are both kept. The local film thickness is delta(x) = (4*k_l*mu_l*dT*x/(g*rho_l*(rho_l-rho_v)*h_fg'))**(1/4), the local coefficient is k_l/delta(x), and the average over the plate is 4/3 of the local value at x = L.",
+ "fields": [
+  "thermodynamics",
+  "fluids"
+ ],
+ "plain": "How well a cold vertical wall pulls heat out of steam or another vapour that condenses on it and runs down as a thin liquid film.",
+ "target": {
+  "name": "h_avg",
+  "unit": "kg/(s**3*K)",
+  "meaning": "plate-averaged condensation heat-transfer coefficient (W/(m^2 K))"
+ },
+ "inputs": [
+  {
+   "name": "rho_l",
+   "unit": "kg/m**3",
+   "meaning": "condensate (liquid) density",
+   "range": [
+    500,
+    1500
+   ]
+  },
+  {
+   "name": "rho_v",
+   "unit": "kg/m**3",
+   "meaning": "vapour density",
+   "range": [
+    0.01,
+    50
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h_fg",
+   "unit": "m**2/s**2",
+   "meaning": "latent heat of condensation",
+   "range": [
+    100000,
+    3000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c_p",
+   "unit": "m**2/(s**2*K)",
+   "meaning": "liquid specific heat capacity",
+   "range": [
+    1000,
+    5000
+   ]
+  },
+  {
+   "name": "dT",
+   "unit": "K",
+   "meaning": "wall subcooling T_sat - T_wall",
+   "range": [
+    1,
+    50
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k_l",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "liquid thermal conductivity",
+   "range": [
+    0.05,
+    0.7
+   ]
+  },
+  {
+   "name": "mu_l",
+   "unit": "kg/(m*s)",
+   "meaning": "liquid dynamic viscosity",
+   "range": [
+    0.0001,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "plate height",
+   "range": [
+    0.01,
+    2
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "g_n"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(4/3)*(g_n*rho_l*(rho_l-rho_v)*(h_fg+3*c_p*dT/8)*k_l**3/(4*mu_l*dT*L))**(1/4)"
+ },
+ "limits": [
+  {
+   "name": "negligible vapour density and subcooling (textbook Nusselt result)",
+   "at": {
+    "rho_l": 1000,
+    "rho_v": 0.01,
+    "h_fg": 2257000,
+    "c_p": 1000,
+    "dT": 1,
+    "k_l": 0.6,
+    "mu_l": 0.0003,
+    "L": 0.5
+   },
+   "form": "(2*sqrt(2)/3)*(g_n*rho_l**2*h_fg*k_l**3/(mu_l*dT*L))**(1/4)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "subcooling-dominated film (large Jakob number)",
+   "at": {
+    "rho_l": 1000,
+    "rho_v": 1,
+    "h_fg": 1,
+    "c_p": 4000,
+    "dT": 50,
+    "k_l": 0.6,
+    "mu_l": 0.0003,
+    "L": 0.5
+   },
+   "form": "(4/3)*(g_n*rho_l*(rho_l-rho_v)*(3*c_p*dT/8)*k_l**3/(4*mu_l*dT*L))**(1/4)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "rho_l": 1,
+    "rho_v": 1e-06,
+    "h_fg": 1,
+    "c_p": 1e-06,
+    "dT": 1,
+    "k_l": 1,
+    "mu_l": 1,
+    "L": 9.80665
+   },
+   "value": 0.943,
+   "tolerance": 0.001,
+   "source": "The coefficient 0.943 of the average Nusselt film-condensation coefficient on a vertical plate, h = 0.943*(g*rho_l*(rho_l-rho_v)*k^3*h_fg/(mu*dT*L))^(1/4). Nusselt (1916), as tabulated in Incropera et al., Fundamentals of Heat and Mass Transfer, ch. 10 (equation number to trace). At this point the dimensional group is 1 and the vapour-density and subcooling corrections are below 1e-6."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Textbook Nusselt result (vapour density and subcooling dropped)",
+   "expression": "0.943*(g_n*rho_l**2*h_fg*k_l**3/(mu_l*dT*L))**(1/4)",
+   "source": "Nusselt (1916); standard in heat-transfer texts"
+  },
+  {
+   "name": "Rohsenow-corrected latent heat (Incropera form)",
+   "expression": "0.943*(g_n*rho_l*(rho_l-rho_v)*h_fg*(1+0.68*c_p*dT/h_fg)*k_l**3/(mu_l*dT*L))**(1/4)",
+   "source": "W. M. Rohsenow, Trans. ASME 78, 1645 (1956); Incropera et al., Fundamentals of Heat and Mass Transfer, ch. 10"
+  },
+  {
+   "name": "Local film thickness",
+   "expression": "(4*k_l*mu_l*dT*x/(g_n*rho_l*(rho_l-rho_v)*(h_fg+3*c_p*dT/8)))**(1/4)",
+   "source": "Nusselt (1916); the 3/8 subcooling factor for a linear profile is given in Bejan, Convection Heat Transfer, film-condensation chapter (to trace)"
+  },
+  {
+   "name": "McAdams wavy-film enhancement",
+   "expression": "1.2*0.943*(g_n*rho_l*(rho_l-rho_v)*h_fg*k_l**3/(mu_l*dT*L))**(1/4)",
+   "source": "W. H. McAdams, Heat Transmission, 3rd ed. (1954) (page to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "original analysis",
+   "what": "laminar gravity-driven condensate film with viscous-gravity balance and linear temperature profile; delta ~ x^(1/4), average = 4/3 local",
+   "source": "W. Nusselt, Z. Ver. Dtsch. Ing. 60, 541 and 569 (1916)"
+  },
+  {
+   "name": "",
+   "stage": "subcooling correction",
+   "what": "film enthalpy carried by subcooled liquid adds a fraction of c_p*dT to h_fg; exactly 3/8 for the linear profile and parabolic velocity, and 0.68 empirically for the nonlinear profile",
+   "source": "W. M. Rohsenow, Trans. ASME 78, 1645 (1956)"
+  },
+  {
+   "stage": "boundary-layer treatment",
+   "what": "full similarity solution with inertia and convection terms, which confirms Nusselt at small Jakob number and large Prandtl number",
+   "source": "E. M. Sparrow and J. L. Gregg, J. Heat Transfer 81, 13 (1959)"
+  }
+ ],
+ "links": [
+  {
+   "to": "annular-poiseuille-flow",
+   "type": "same structure",
+   "note": "the condensate film is a half-Poiseuille gravity-driven layer with a free, shear-free surface"
+  },
+  {
+   "to": "clausius-clapeyron-vapour-pressure",
+   "type": "uses",
+   "note": "sets T_sat, and hence dT, from the vapour pressure"
+  },
+  {
+   "to": "log-mean-temperature-difference",
+   "type": "used by",
+   "note": "condenser sizing combines h_avg with the log-mean temperature difference"
+  },
+  {
+   "to": "stefan-melting-front",
+   "type": "same structure",
+   "note": "phase-change front whose growth is set by conduction across a layer with latent-heat balance; Jakob number plays the same role"
+  }
+ ],
+ "sources": [
+  "W. Nusselt, Die Oberflächenkondensation des Wasserdampfes, Z. Ver. Dtsch. Ing. 60, 541-546 and 569-575 (1916)",
+  "W. M. Rohsenow, Heat transfer and temperature distribution in laminar film condensation, Trans. ASME 78, 1645-1648 (1956)",
+  "E. M. Sparrow and J. L. Gregg, A boundary-layer treatment of laminar-film condensation, J. Heat Transfer 81, 13-18 (1959)",
+  "F. P. Incropera, D. P. DeWitt, T. L. Bergman, A. S. Lavine, Fundamentals of Heat and Mass Transfer, ch. 10 (edition and equation numbers to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "nusselt-film-condensation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "9 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: negligible vapour density and subcooling (textbook Nusselt result)",
+     "passed": true,
+     "note": "form vs exact 3.90e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: subcooling-dominated film (large Jakob number)",
+     "passed": true,
+     "note": "form vs exact 3.33e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (The coefficient 0.943 of the average Nusselt film-condensation coefficient on a vertical plate, h = 0.943*(g*rho_l*(rho_l-rho_v)*k^3*h_fg/(mu*dT*L))^(1/4). Nusselt (1916), as tabulated in Incropera et al., Fundamentals of Heat and Mass Transfer, ch. 10 (equation number to trace). At this point the dimensional group is 1 and the vapour-density and subcooling corrections are below 1e-6.)",
+     "passed": true,
+     "note": "exact 0.9428088943 vs published 0.943 (2.0e-04, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In lineage, the 0.68 Rohsenow subcooling factor is described as '0.68 empirically for the nonlinear profile', whereas Rohsenow (1956) obtained 0.68 analytically/numerically from the energy equation with the nonlinear temperature profile (not empirically).",
+     "severity": "minor"
+    },
+    {
+     "issue": "Unresolved placeholder notes ('equation number to trace', 'page to trace', 'edition and equation numbers to trace') remain in known_values, in_use, and sources, and the second lineage entry has an empty 'name' field.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "W. Nusselt, Z. Ver. Dtsch. Ing. 60, 541-546 and 569-575 (1916); W. M. Rohsenow, Trans. ASME 78, 1645-1648 (1956); F. P. Incropera et al., Fundamentals of Heat and Mass Transfer, ch. 10"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The second limit (subcooling-dominated film) is taken at h_fg = 1 J/kg, which gives a Jakob number of about 2e5. That is far outside the input range (h_fg from 1e5 to 3e6) and far outside where Nusselt's assumptions hold (no inertia, linear temperature profile, Ja well below 1). The limiting law it tests (h_avg proportional to (c_p)^(1/4), with no dependence on dT) is a real consequence of the model and is algebraically correct, since it differs by only about 3e-6. But it is a limit of the idealised model, not of the physics. At large Ja, Rohsenow's and Sparrow-Gregg's analyses show the 3/8 linear-profile factor no longer applies. The limit's name should say it is a formal limit of the model, or the limit should be replaced by a moderate-Ja check.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage calls Rohsenow's 0.68 'empirical'. Rohsenow (1956) derived 0.68 from an analysis that allows a nonlinear temperature profile (convection inside the film), not from a fit to data. The 3/8 value is the linear-profile integral result, as in Rohsenow and in Bejan. Wording only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Placeholders are still open: the Incropera edition and equation number (the 0.943 result is eq. 10.43 in the 6th and 7th editions, near there in the others), the Bejan chapter, and the McAdams page. One lineage entry also has an empty 'name' field. The citations themselves check out: Nusselt, Z. VDI 60, 541-546 and 569-575 (1916); Rohsenow, Trans. ASME 78, 1645-1648 (1956); Sparrow and Gregg, J. Heat Transfer 81, 13-18 (1959).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The spec calls this 'Nusselt's analysis kept exact', but Nusselt (1916) used h_fg and rho_l^2. The (rho_l - rho_v) buoyancy and the h_fg + 3*c_p*dT/8 enthalpy are later refinements of the same model (Rohsenow, and the standard integral treatment). They are internally consistent with the stated assumptions, but the 'computes' text should credit them rather than present them as Nusselt's own result.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The exact expression is right. The local film thickness is delta = [4 k mu dT x / (g rho_l (rho_l - rho_v) h'_fg)]^(1/4) and the local coefficient is h_x = k/delta. Averaging over the plate gives h_avg = (4/3)(1/4)^(1/4) [g rho_l (rho_l - rho_v) h'_fg k^3 / (mu dT L)]^(1/4), and the coefficient (4/3)(1/4)^(1/4) = 0.9428 is the textbook 0.943 (Incropera et al., Fundamentals of Heat and Mass Transfer, eq. 10.43, there with Rohsenow's h'_fg = h_fg(1 + 0.68 Ja)). The h'_fg = h_fg + (3/8) c_p dT used here is the correct value for a linear temperature profile with the parabolic Nusselt velocity profile (Rohsenow 1956; Bejan, Convection Heat Transfer, film-condensation chapter). The 0.943 known value is taken correctly at a point where the dimensional group equals 1 and both corrections are below 1e-6. The first limit falls within its 1e-4 tolerance (the corrections are about 4e-5). The in-use forms (Rohsenow 0.68, McAdams 1.2 wavy-film factor) match the literature. Units are consistent: kg/(s^3 K) is W/(m^2 K).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

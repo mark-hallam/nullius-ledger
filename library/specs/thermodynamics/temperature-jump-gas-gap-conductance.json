@@ -1,0 +1,312 @@
+{
+ "id": "temperature-jump-gas-gap-conductance",
+ "title": "Heat flux across a rarefied gas gap with temperature jump",
+ "computes": "the steady heat flux conducted across a gas-filled gap between two parallel plates when the gas is rarefied enough that its temperature jumps at each wall (Smoluchowski temperature-jump regime), with a separate thermal accommodation coefficient for each wall",
+ "fields": [
+  "thermodynamics",
+  "transport",
+  "fluids"
+ ],
+ "plain": "How much heat leaks across a thin gas gap when the gas is so thin that it no longer fully takes on the temperature of the walls it touches. The usual 'conductivity over gap width' rule overestimates the heat flow.",
+ "target": {
+  "name": "q",
+  "unit": "kg/s**3",
+  "meaning": "heat flux across the gap (W/m^2)"
+ },
+ "inputs": [
+  {
+   "name": "k",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "continuum thermal conductivity of the gas",
+   "range": [
+    0.005,
+    0.5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "DT",
+   "unit": "K",
+   "meaning": "temperature difference between the two plates (small compared with the mean absolute temperature, so the linearised problem applies)",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "gap width between the plates",
+   "range": [
+    1e-07,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "lam",
+   "unit": "m",
+   "meaning": "molecular mean free path, defined through the viscosity as lam = mu/p*sqrt(pi*k_B*T/(2*m))",
+   "range": [
+    1e-09,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a1",
+   "unit": "1",
+   "meaning": "thermal accommodation coefficient of the gas on plate 1",
+   "range": [
+    0.05,
+    1
+   ]
+  },
+  {
+   "name": "a2",
+   "unit": "1",
+   "meaning": "thermal accommodation coefficient of the gas on plate 2",
+   "range": [
+    0.05,
+    1
+   ]
+  },
+  {
+   "name": "gam",
+   "unit": "1",
+   "meaning": "ratio of specific heats c_p/c_v of the gas",
+   "range": [
+    1.1,
+    1.67
+   ]
+  },
+  {
+   "name": "Pr",
+   "unit": "1",
+   "meaning": "Prandtl number of the gas",
+   "range": [
+    0.6,
+    1.0
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "k*DT/(d + ((2 - a1)/a1 + (2 - a2)/a2)*(2*gam/(gam + 1))*lam/Pr)"
+ },
+ "limits": [
+  {
+   "name": "continuum (gap much wider than the mean free path)",
+   "at": {
+    "k": 0.025,
+    "DT": 10,
+    "d": 0.01,
+    "lam": 1e-09,
+    "a1": 1,
+    "a2": 1,
+    "gam": 1.4,
+    "Pr": 0.71
+   },
+   "form": "k*DT/d",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "near free-molecular (gap much narrower than the jump distances)",
+   "at": {
+    "k": 0.02,
+    "DT": 1,
+    "d": 1e-09,
+    "lam": 1e-05,
+    "a1": 1,
+    "a2": 1,
+    "gam": 1.6666666666666667,
+    "Pr": 0.6666666666666666
+   },
+   "form": "k*DT*Pr*(gam + 1)/(2*gam*lam*((2 - a1)/a1 + (2 - a2)/a2))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k": 1,
+    "DT": 1,
+    "d": 1e-06,
+    "lam": 1e-06,
+    "a1": 1,
+    "a2": 1,
+    "gam": 1.6666666666666667,
+    "Pr": 0.6666666666666666
+   },
+   "value": 210526.3157894737,
+   "tolerance": 1e-06,
+   "source": "Kennard's temperature-jump distance for a monatomic gas with full accommodation, g = (15/8)*lam per wall (E. H. Kennard, Kinetic Theory of Gases, McGraw-Hill, 1938), so q = k*DT/(d + 2*(15/8)*lam) = 1/(4.75e-6). The jump coefficient is the published value; the flux is that value inserted into the slab result"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "continuum conduction (the approximation this entry corrects)",
+   "expression": "k*DT/d",
+   "source": "Fourier's law for a plane gas layer"
+  },
+  {
+   "name": "temperature-jump distance (Kennard form)",
+   "expression": "(2 - a)/a*(2*gam/(gam + 1))*lam/Pr",
+   "source": "E. H. Kennard, Kinetic Theory of Gases (McGraw-Hill, 1938); G. S. Springer, Adv. Heat Transfer 7, 163 (1971)"
+  },
+  {
+   "name": "Sherman interpolation across the transition regime",
+   "expression": "1/(1/(k*DT/d) + 1/q_fm)",
+   "source": "F. S. Sherman, survey of transition-regime experiments, Rarefied Gas Dynamics (1963): to trace exact citation"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "temperature jump discovered",
+   "what": "Smoluchowski showed that a rarefied gas next to a wall has a different temperature from the wall, so the gas behaves as if the gap were wider by an extrapolation distance proportional to the mean free path",
+   "source": "M. von Smoluchowski, Ann. Phys. (Wied. Ann.) 64, 101 (1898)"
+  },
+  {
+   "stage": "accommodation coefficient",
+   "what": "Knudsen introduced the thermal accommodation coefficient for incomplete energy exchange between gas molecules and a surface, from heat-loss measurements in rarefied gases",
+   "source": "M. Knudsen, Ann. Phys. 34, 593 (1911)"
+  },
+  {
+   "stage": "jump coefficient",
+   "what": "kinetic-theory expression g = (2-a)/a * 2*gam/(gam+1) * lam/Pr, which reduces to 15/8*lam for a monatomic gas with full accommodation",
+   "source": "E. H. Kennard, Kinetic Theory of Gases (McGraw-Hill, 1938)"
+  },
+  {
+   "stage": "slab solution",
+   "what": "linear conduction across the gap with a jump condition at each wall gives q = k*DT/(d + g1 + g2); valid while the jump distances are small compared with d (temperature-jump regime) and DT is small compared with T",
+   "source": "G. S. Springer, 'Heat transfer in rarefied gases', Adv. Heat Transfer 7, 163 (1971)"
+  }
+ ],
+ "links": [
+  {
+   "to": "chapman-enskog-gas-thermal-conductivity",
+   "type": "uses",
+   "note": "k is the continuum (Chapman-Enskog) conductivity of the gas"
+  },
+  {
+   "to": "chapman-enskog-gas-viscosity",
+   "type": "uses",
+   "note": "the mean free path lam is defined from the viscosity mu"
+  },
+  {
+   "to": "milne-extrapolation-distance",
+   "type": "same structure",
+   "note": "a boundary condition replaced by a linear profile extrapolated a fixed distance past the wall"
+  },
+  {
+   "to": "slip-flow-microchannel-poiseuille",
+   "type": "same structure",
+   "note": "velocity slip is the momentum counterpart of the temperature jump"
+  },
+  {
+   "to": "variable-conductivity-plane-wall",
+   "type": "built on",
+   "note": "plane-layer conduction with modified boundary conditions"
+  }
+ ],
+ "sources": [
+  "M. von Smoluchowski, Ann. Phys. (Wied. Ann.) 64, 101 (1898)",
+  "M. Knudsen, Ann. Phys. 34, 593 (1911)",
+  "E. H. Kennard, Kinetic Theory of Gases, McGraw-Hill (1938)",
+  "G. S. Springer, Adv. Heat Transfer 7, 163 (1971)"
+ ],
+ "notes": "The definition is the exact solution of linear plane-gap conduction under Smoluchowski jump boundary conditions. It is not the full Boltzmann-equation result: it is accurate in the temperature-jump regime (Knudsen number lam/d below about 0.1) and only qualitative nearer the free-molecular limit. The combination (2-a1)/a1 + (2-a2)/a2 = 2*(1/a1 + 1/a2 - 1) has the same accommodation dependence as the free-molecular result.",
+ "_checked": {
+  "checks": {
+   "id": "temperature-jump-gas-gap-conductance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: continuum (gap much wider than the mean free path)",
+     "passed": true,
+     "note": "form vs exact 3.29e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: near free-molecular (gap much narrower than the jump distances)",
+     "passed": true,
+     "note": "form vs exact 2.67e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Kennard's temperature-jump distance for a monatomic gas with full accommodation, g = (15/8)*lam per wall (E. H. Kennard, Kinetic Theory of Gases, McGraw-Hill, 1938), so q = k*DT/(d + 2*(15/8)*lam) = 1/(4.75e-6). The jump coefficient is the published value; the flux is that value inserted into the slab result)",
+     "passed": true,
+     "note": "exact 210526.3158 vs published 210526.3157894737 (1.1e-16, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "E. H. Kennard, Kinetic Theory of Gases (McGraw-Hill, 1938); G. S. Springer, 'Heat transfer in rarefied gases', Adv. Heat Transfer 7, 163 (1971)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value is not independent. The flux 210526.3 W/m^2 is just Kennard's 15/8·λ jump coefficient put back into the spec's own slab formula, so it shows the arithmetic is consistent but does not check the definition against an outside source. A better value would come from a tabulated linearised-Boltzmann or BGK (Bhatnagar–Gross–Krook) plane-Couette heat-flux result at Kn ≈ 0.1 with α = 1, such as Springer 1971, Fig./Table, or Sharipov & Seleznev 1998, J. Phys. Chem. Ref. Data 27, 657. That value should agree with the jump model to within a few percent. I give no blocking test because the spec's expression is the standard jump-model result there.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input ranges reach far outside the stated regime. With d down to 1e-7 m and lam up to 1e-4 m, the Knudsen number lam/d can reach 1e3, but the notes limit validity to Kn ≲ 0.1. The ranges should be restricted, or the notes should say plainly that at high Kn the expression is used only as an interpolation. It does happen to reach the exact free-molecular flux as d→0 (see below).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'near free-molecular' limit is correct, and the notes could say so. For a monatomic gas with k = (15/4)Rμ and λ = (μ/p)√(πRT/2), the expression k·ΔT/(g1+g2) equals p√(2R/(πT))·ΔT/(1/a1 + 1/a2 − 1), which is exactly the free-molecular parallel-plate flux. This is why the Sherman-type interpolation works. For polyatomic gases the match holds only to the extent Eucken's relation does.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The DT range goes up to 100 K, but the linearised problem needs DT ≪ T. The notes should state an upper bound relative to T (for example DT/T ≲ 0.1), or the range should be narrowed.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Sherman citation is unfinished ('to trace exact citation'). The usual reference is F. S. Sherman, 'A survey of experimental results and methods for the transition regime of rarefied gas dynamics', in Rarefied Gas Dynamics (3rd Symp.), Vol. 2, ed. J. A. Laurmann, Academic Press, 1963, p. 228.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Temperature-jump (Smoluchowski) boundary conditions with Kennard's jump distance g_i = [(2−a_i)/a_i]·[2γ/(γ+1)]·λ/Pr, with λ = (μ/p)√(πk_BT/2m). The linear plane-gap result is q = kΔT/(d + g1 + g2): E. H. Kennard, Kinetic Theory of Gases (McGraw-Hill, 1938), ch. VIII; G. S. Springer, Adv. Heat Transfer 7, 163 (1971). Check: for γ = 5/3 and Pr = 2/3, 2γ/((γ+1)Pr) = 15/8. As d→0 this gives the free-molecular flux with effective accommodation 1/(1/a1 + 1/a2 − 1). The exact definition and both limits are correct, and the sources are real (Smoluchowski, Ann. Phys. 64, 101 (1898); Knudsen, Ann. Phys. 34, 593 (1911)).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

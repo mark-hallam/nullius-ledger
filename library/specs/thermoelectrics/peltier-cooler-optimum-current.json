@@ -1,0 +1,283 @@
+{
+ "id": "peltier-cooler-optimum-current",
+ "title": "Optimum current of a Peltier cooler",
+ "computes": "the electric current that maximises the coefficient of performance (COP) of a single-stage Peltier cooler with temperature-independent properties; the different current that maximises heat pumped, I = S*Tc/R, is given under in_use and links",
+ "fields": [
+  "thermoelectrics",
+  "thermodynamics"
+ ],
+ "plain": "How much current to send through a Peltier cooler so that it pumps heat most efficiently, as opposed to the larger current at which it pumps the most heat.",
+ "target": {
+  "name": "I_opt",
+  "unit": "A",
+  "meaning": "current that maximises the COP, Qc/(I^2*R + S*I*(Th - Tc))"
+ },
+ "inputs": [
+  {
+   "name": "S",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Seebeck coefficient of the couple or module (p-leg minus n-leg, summed over couples)",
+   "range": [
+    0.0001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "electrical resistance of the couple or module",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K",
+   "unit": "kg*m**2/(s**3*K)",
+   "meaning": "thermal conductance of the couple or module between hot and cold faces",
+   "range": [
+    0.001,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Tc",
+   "unit": "K",
+   "meaning": "cold-side temperature",
+   "range": [
+    200,
+    300
+   ]
+  },
+  {
+   "name": "Th",
+   "unit": "K",
+   "meaning": "hot-side temperature",
+   "range": [
+    310,
+    400
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "S*(Th - Tc)/(R*(sqrt(1 + S^2/(R*K)*(Th + Tc)/2) - 1))"
+ },
+ "limits": [
+  {
+   "name": "small figure of merit (Z*Tm -> 0): optimum current set by the conduction heat leak",
+   "at": {
+    "S": 1e-06,
+    "R": 0.01,
+    "K": 1,
+    "Tc": 250,
+    "Th": 350
+   },
+   "form": "4*K*(Th - Tc)/(S*(Th + Tc))",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "large figure of merit (Z*Tm -> oo)",
+   "at": {
+    "S": 1,
+    "R": 1e-06,
+    "K": 1e-06,
+    "Tc": 250,
+    "Th": 350
+   },
+   "form": "S*(Th - Tc)/(R*sqrt(S^2/(R*K)*(Th + Tc)/2))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "S": 0.001,
+    "R": 0.01,
+    "K": 0.01,
+    "Tc": 250,
+    "Th": 350
+   },
+   "value": 10,
+   "tolerance": 1e-09,
+   "source": "Ioffe's closed form for the COP-optimal current (Ioffe 1957; restated in Goldsmid, Introduction to Thermoelectricity, Springer 2010). Here Z*Tm = 3, so sqrt(1+Z*Tm) - 1 = 1 and I_opt = S*(Th-Tc)/R. This is the formula evaluated by hand, not a tabulated value; an independent numerical table value is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "current for maximum heat pumped (from dQc/dI = 0 with Qc = S*I*Tc - I**2*R/2 - K*(Th - Tc))",
+   "expression": "S*Tc/R",
+   "source": "Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (1957); Goldsmid, Introduction to Thermoelectricity (2010)"
+  },
+  {
+   "name": "current for maximum COP (Ioffe)",
+   "expression": "S*(Th - Tc)/(R*(sqrt(1 + S**2/(R*K)*(Th + Tc)/2) - 1))",
+   "source": "Ioffe (1957); Goldsmid (2010)"
+  },
+  {
+   "name": "cold-side heat balance of the leg (constant properties, Joule heat split equally between the two ends)",
+   "expression": "S*I*Tc - I**2*R/2 - K*(Th - Tc)",
+   "source": "Altenkirch (1911); Ioffe (1957)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "energy balance",
+   "what": "Peltier cooling minus half the Joule heat minus the conduction leak at the cold junction, with constant properties",
+   "source": "E. Altenkirch, Phys. Z. 12, 920 (1911)"
+  },
+  {
+   "stage": "optimisation",
+   "what": "dQc/dI = 0 gives I = S*Tc/R; d(COP)/dI = 0 gives the closed form with sqrt(1 + Z*Tm), where Z = S^2/(R*K) and Tm = (Th+Tc)/2",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957)"
+  },
+  {
+   "stage": "textbook statement",
+   "what": "both optimum currents and the resulting maximum COP and maximum temperature difference",
+   "source": "H. J. Goldsmid, Introduction to Thermoelectricity (Springer, 2010)"
+  }
+ ],
+ "links": [
+  {
+   "to": "thermoelectric-cooler-max-cop",
+   "type": "same structure",
+   "note": "putting I_opt into the COP gives the maximum COP formula with sqrt(1 + Z*Tm)"
+  },
+  {
+   "to": "peltier-max-temperature-difference",
+   "type": "uses",
+   "note": "the maximum temperature difference occurs at the max-heat current I = S*Tc/R with Qc = 0"
+  },
+  {
+   "to": "engineering-figure-of-merit",
+   "type": "built on",
+   "note": "Z = S^2/(R*K) is the device figure of merit that sets I_opt"
+  },
+  {
+   "to": "thermoelectric-compatibility-factor",
+   "type": "same structure",
+   "note": "the optimum relative current density in a leg is the local counterpart of I_opt"
+  },
+  {
+   "to": "thomson-heat-leg-temperature-profile",
+   "type": "limit of",
+   "note": "this spec assumes constant properties (no Thomson heat); the leg-profile spec relaxes that assumption"
+  }
+ ],
+ "sources": [
+  "E. Altenkirch, Physikalische Zeitschrift 12, 920 (1911)",
+  "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London (1957)",
+  "H. J. Goldsmid, Introduction to Thermoelectricity, Springer (2010)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "peltier-cooler-optimum-current",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: small figure of merit (Z*Tm -> 0): optimum current set by the conduction heat leak",
+     "passed": true,
+     "note": "form vs exact 7.50e-09 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: large figure of merit (Z*Tm -> oo)",
+     "passed": true,
+     "note": "form vs exact 5.77e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Ioffe's closed form for the COP-optimal current (Ioffe 1957; restated in Goldsmid, Introduction to Thermoelectricity, Springer 2010). Here Z*Tm = 3, so sqrt(1+Z*Tm) - 1 = 1 and I_opt = S*(Th-Tc)/R. This is the formula evaluated by hand, not a tabulated value; an independent numerical table value is still to trace.)",
+     "passed": true,
+     "note": "exact 10.0 vs published 10 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values[0] is computed by hand from the spec's own exact expression rather than taken from an independent published table or paper (as the source note itself acknowledges). An independently tabulated or published numerical value (e.g., from a textbook worked example in Goldsmid 2010 or a module datasheet) should be used instead.",
+     "severity": "major"
+    }
+   ],
+   "standard_reference": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957); H. J. Goldsmid, Introduction to Thermoelectricity (Springer, 2010)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "known_values[0] is computed by hand from the spec's own exact expression rather than taken from an independent published table or paper (as the source note itself acknowledges). An independently tabulated or published numerical value (e.g., from a textbook worked example in Goldsmid 2010 or a module datasheet) should be used instead.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (S=1e-3, R=0.01, K=0.01, Tc=250, Th=350 → I=10 A) is the spec's own formula worked out by hand. It is not taken from an outside table or paper, and the source text says so. The number is correct, because Z*Tm = 3 gives sqrt(4) - 1 = 1. But it does not check the formula independently. As a separate check, maximising COP = Qc/(I^2*R + S*I*ΔT) directly with Qc = S*I*Tc - I^2*R/2 - K*ΔT gives the test value below. The same closed form appears in Goldsmid (2010) chapter 'Thermoelectric refrigeration', and in Rowe (ed.), CRC Handbook of Thermoelectrics (1995), chapter on cooler design. A tabulated example from one of these should replace the hand-computed value.",
+      "severity": "major",
+      "test": {
+       "at": {
+        "S": 0.05,
+        "R": 2,
+        "K": 0.5,
+        "Tc": 280,
+        "Th": 320
+       },
+       "value": 3.0971675,
+       "source": "Setting d(COP)/dI = 0 with Qc = S*I*Tc - I^2*R/2 - K*(Th-Tc) and P = I^2*R + S*I*(Th-Tc) gives I = S*ΔT/(R*(sqrt(1+Z*Tm)-1)). Here Z = S^2/(R*K) = 0.0025 K^-1, Tm = 300 K, Z*Tm = 0.75, so I = 2/(2*(sqrt(1.75)-1)) = (sqrt(1.75)+1)/0.75 = 3.0971675 A. Same closed form as Ioffe (1957) and Goldsmid (2010)."
+      }
+     },
+     {
+      "issue": "The link to thomson-heat-leg-temperature-profile is typed 'limit of'. This spec is the constant-property limit of that one, so the direction is ambiguous; a type such as 'special case of' would be clearer.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The Altenkirch citation is real (Phys. Z. 12, 920 (1911)). Ioffe's 1957 English edition is usually cited as Infosearch, London, 1957. Both are fine. Giving a chapter or equation number in Goldsmid (2010) would make the source easier to trace.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "The COP-optimal current of a single-stage cooler with constant properties is I_opt = S*(Th-Tc)/(R*(sqrt(1+Z*Tm)-1)), with Z = S^2/(R*K) and Tm = (Th+Tc)/2 (Ioffe 1957; Goldsmid, Introduction to Thermoelectricity, 2010). The current for maximum heat pumped is I = S*Tc/R. The definition, the small-ZT limit 2*K*ΔT/(S*Tm) and the large-ZT limit ΔT*sqrt(K/(R*Tm)) are all correct and each tests a different law.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,246 @@
+{
+ "id": "sphere-transient-conduction",
+ "title": "Centre temperature of a sphere cooling or heating by surface convection",
+ "computes": "the dimensionless centre temperature theta0 = (T(0,t) - T_inf)/(T_i - T_inf) of a solid sphere, initially at a uniform temperature T_i and suddenly exposed to a fluid at T_inf with heat transfer coefficient h, as the exact eigenfunction series in the Biot number Bi = h*r0/k and the Fourier number Fo = alpha*t/r0**2",
+ "fields": [
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "How fast the middle of a ball (a ball bearing, a potato, a fuel pellet) reaches the temperature of the fluid around it once it is dropped in.",
+ "target": {
+  "name": "theta0",
+  "unit": "1",
+  "meaning": "dimensionless centre temperature (T(0,t) - T_inf)/(T_i - T_inf)"
+ },
+ "inputs": [
+  {
+   "name": "Bi",
+   "unit": "1",
+   "meaning": "Biot number h*r0/k (surface heat transfer coefficient times radius over thermal conductivity)",
+   "range": [
+    0.05,
+    50
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Fo",
+   "unit": "1",
+   "meaning": "Fourier number alpha*t/r0**2 (dimensionless time)",
+   "range": [
+    0.05,
+    2
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "nsum(4*(sin(root(x - (n - 1/2)*pi + atan((1 - Bi)/x), x, (n - 1/2)*pi)) - root(x - (n - 1/2)*pi + atan((1 - Bi)/x), x, (n - 1/2)*pi)*cos(root(x - (n - 1/2)*pi + atan((1 - Bi)/x), x, (n - 1/2)*pi)))/(2*root(x - (n - 1/2)*pi + atan((1 - Bi)/x), x, (n - 1/2)*pi) - sin(2*root(x - (n - 1/2)*pi + atan((1 - Bi)/x), x, (n - 1/2)*pi)))*exp(-root(x - (n - 1/2)*pi + atan((1 - Bi)/x), x, (n - 1/2)*pi)**2*Fo), n, 1, oo)",
+  "note": "theta0 = sum_n C_n*exp(-zeta_n**2*Fo), with C_n = 4*(sin zeta_n - zeta_n*cos zeta_n)/(2*zeta_n - sin 2*zeta_n). The eigenvalues are the positive roots of 1 - zeta*cot(zeta) = Bi. They are written here in the equivalent pole-free form zeta = (n - 1/2)*pi - atan((1 - Bi)/zeta), which picks out the n-th root in ((n-1)*pi, n*pi) for every Bi > 0. The guess (n - 1/2)*pi lies in the same interval."
+ },
+ "limits": [
+  {
+   "name": "long time (one-term Heisler form), Bi = 1 where zeta_1 = pi/2 exactly",
+   "at": {
+    "Bi": 1,
+    "Fo": 3
+   },
+   "form": "4/pi*exp(-pi**2*Fo/4)",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "small Biot number (lumped capacitance, L_c = r0/3)",
+   "at": {
+    "Bi": 0.01,
+    "Fo": 10
+   },
+   "form": "exp(-3*Bi*Fo)",
+   "tolerance": 0.01
+  },
+  {
+   "name": "large Biot number at long time (surface held at T_inf)",
+   "at": {
+    "Bi": 10000,
+    "Fo": 1
+   },
+   "form": "2*exp(-pi**2*Fo)",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Bi": 10,
+    "Fo": 1
+   },
+   "value": 0.00061757,
+   "tolerance": 0.001,
+   "source": "One-term value C1*exp(-zeta1**2*Fo) using the tabulated sphere coefficients at Bi = 10.0 (zeta1 = 2.8363, C1 = 1.9249), Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Table 5.1. At Fo = 1 the higher terms are below 1e-10 relative."
+  },
+  {
+   "at": {
+    "Bi": 0.1,
+    "Fo": 2
+   },
+   "value": 0.57189,
+   "tolerance": 0.001,
+   "source": "One-term value C1*exp(-zeta1**2*Fo) using the tabulated sphere coefficients at Bi = 0.1 (zeta1 = 0.5423, C1 = 1.0298), Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Table 5.1. Edition-specific table number: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "one-term approximation (Heisler chart), valid for Fo > 0.2",
+   "expression": "C1*exp(-zeta1**2*Fo)  # C1, zeta1 read from a table against Bi",
+   "source": "Heisler, Trans. ASME 69, 227 (1947); Incropera et al., Fundamentals of Heat and Mass Transfer, Sec. 5.6 and Table 5.1"
+  },
+  {
+   "name": "lumped capacitance (Bi < 0.1 on L_c = r0/3)",
+   "expression": "exp(-3*Bi*Fo)",
+   "source": "Incropera et al., Fundamentals of Heat and Mass Transfer, Sec. 5.1-5.2"
+  },
+  {
+   "name": "fixed surface temperature series (Bi -> oo)",
+   "expression": "2*Sum((-1)**(n+1)*exp(-n**2*pi**2*Fo), (n, 1, oo))",
+   "source": "Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed. (1959), chapter on the sphere (section number: to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "separation of variables for radial conduction in a sphere with a Newton cooling boundary, giving the transcendental eigenvalue equation 1 - zeta*cot(zeta) = Bi",
+   "source": "Fourier, Theorie analytique de la chaleur (1822)"
+  },
+  {
+   "stage": "standard reference solution",
+   "what": "series solution for the sphere with surface heat transfer, tabulated and discussed",
+   "source": "Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford (1959)"
+  },
+  {
+   "stage": "engineering charts",
+   "what": "long-time one-term centre-temperature charts against Fo with 1/Bi as parameter",
+   "source": "M. P. Heisler, Trans. ASME 69, 227-236 (1947)"
+  }
+ ],
+ "links": [
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "same structure",
+   "note": "the same eigenfunction series with the slab eigenvalue equation zeta*tan(zeta) = Bi"
+  },
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "limit of",
+   "note": "at short times the region near the surface behaves like a semi-infinite solid"
+  },
+  {
+   "to": "spherical-particle-intercalation-fraction",
+   "type": "same structure",
+   "note": "diffusion in a sphere solved by a radial eigenfunction series, here with a flux boundary instead of convection"
+  },
+  {
+   "to": "radiative-cooling-time",
+   "type": "related",
+   "note": "lumped (uniform-temperature) cooling, which this series reduces to at small Bi"
+  }
+ ],
+ "sources": [
+  "M. P. Heisler, Temperature charts for induction and constant-temperature heating, Trans. ASME 69, 227-236 (1947)",
+  "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959)",
+  "F. P. Incropera, D. P. DeWitt, T. L. Bergman and A. S. Lavine, Fundamentals of Heat and Mass Transfer, Wiley, Chapter 5 and Table 5.1"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "sphere-transient-conduction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: long time (one-term Heisler form), Bi = 1 where zeta_1 = pi/2 exactly",
+     "passed": true,
+     "note": "form vs exact 6.38e-27 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: small Biot number (lumped capacitance, L_c = r0/3)",
+     "passed": true,
+     "note": "form vs exact 3.59e-03 (allowed 0.01)"
+    },
+    {
+     "check": "limit: large Biot number at long time (surface held at T_inf)",
+     "passed": true,
+     "note": "form vs exact 1.97e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (One-term value C1*exp(-zeta1**2*Fo) using the tabulated sphere coefficients at Bi = 10.0 (zeta1 = 2.8363, C1 = 1.9249), Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Table 5.1. At Fo = 1 the higher terms are below 1e-10 relative.)",
+     "passed": true,
+     "note": "exact 0.0006175679729 vs published 0.00061757 (3.3e-06, allowed 0.001)"
+    },
+    {
+     "check": "published value (One-term value C1*exp(-zeta1**2*Fo) using the tabulated sphere coefficients at Bi = 0.1 (zeta1 = 0.5423, C1 = 1.0298), Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Table 5.1. Edition-specific table number: to trace.)",
+     "passed": true,
+     "note": "exact 0.5719093741 vs published 0.57189 (3.4e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed. (1959), sphere with Newtonian surface cooling: θ0 = Σ C_n exp(-ζ_n² Fo), C_n = 2(sin ζ_n - ζ_n cos ζ_n)/(ζ_n - sin ζ_n cos ζ_n) = 4(sin ζ_n - ζ_n cos ζ_n)/(2ζ_n - sin 2ζ_n), positive roots of 1 - ζ cot ζ = Bi (Bi = h r0/k, Fo = α t/r0²). Equivalent one-term coefficients in Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Table 5.1 (Bi=0.1: ζ1=0.5423, C1=1.0298; Bi=1: ζ1=π/2, C1=4/π; Bi=10: ζ1=2.8363, C1=1.9249). Limits: Bi→0 gives lumped θ=exp(-3 Bi Fo) with Lc=r0/3; Bi→∞ gives 2 Σ (-1)^{n+1} exp(-n² π² Fo)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The Carslaw and Jaeger section number is marked 'to trace', and the Incropera table number is marked 'edition-specific'. The sphere with surface heat transfer is in Carslaw and Jaeger §9.4, and the sphere coefficients are in Table 5.1 of Incropera 6th and 7th editions. These are citation details only; the values themselves are correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Bi = 1 limit at Fo = 3 checks the exact eigenvalue pi/2 and C1 = 4/pi. It is not a separate physical regime from the exact series: it only confirms that higher modes have died out. The other two limits do test different laws: the lumped exp(-3*Bi*Fo), and the Dirichlet 2*exp(-pi^2*Fo), where C_n goes to 2*(-1)^(n+1) as zeta_n goes to n*pi. Together they are enough.",
+      "severity": "minor"
+     },
+     {
+      "issue": "At Bi = 0.01 and Fo = 10 the exact value is about 0.7437, because zeta1^2 ≈ 3Bi - 1.8Bi^2 and C1 ≈ 1 + Bi/5. The lumped value is exp(-0.3) = 0.7408. The difference is about 0.4% relative. That is within the 0.01 tolerance, but the margin is smaller than the label suggests.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Sec. 5.6.2, Eq. 5.50-5.52 and Table 5.1 (sphere: Bi = 0.1 gives zeta1 = 0.5423, C1 = 1.0298; Bi = 10 gives zeta1 = 2.8363, C1 = 1.9249). Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed. (1959), §9.4. The eigenvalue condition 1 - zeta*cot(zeta) = Bi, the coefficient C_n = 4(sin zeta_n - zeta_n cos zeta_n)/(2 zeta_n - sin 2zeta_n) and the centre value theta0 = sum C_n exp(-zeta_n^2 Fo) are all standard. The pole-free form zeta = (n-1/2)pi - atan((1-Bi)/zeta) is algebraically the same as cot(zeta) = (1-Bi)/zeta, and it picks out the n-th root in ((n-1)pi, n*pi). The published values were checked: 1.9249*exp(-2.8363^2) = 6.1757e-4 and 1.0298*exp(-2*0.5423^2) = 0.57189.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

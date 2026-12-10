@@ -1,0 +1,244 @@
+{
+ "id": "optimal-carrier-concentration",
+ "title": "Optimal carrier concentration for peak zT",
+ "computes": "the carrier concentration at which a single parabolic band thermoelectric with acoustic-phonon scattering reaches its maximum zT, for a given thermoelectric quality factor B, effective mass and temperature",
+ "fields": [
+  "thermoelectrics",
+  "materials",
+  "transport"
+ ],
+ "plain": "How heavily to dope a thermoelectric so it converts heat to electricity as well as it can: a better material (larger B) wants less doping, and a heavier band or a hotter device wants more.",
+ "target": {
+  "name": "n",
+  "unit": "1/m**3",
+  "meaning": "optimal carrier concentration (carriers per cubic metre) at the zT maximum"
+ },
+ "inputs": [
+  {
+   "name": "B",
+   "unit": "1",
+   "meaning": "thermoelectric quality factor B = (k_B/e)^2*sigma_E0*T/kappa_L (sigma_E0 is the transport coefficient, with sigma = sigma_E0*ln(1+exp(eta))); it follows from the optimal eta, from about 0.002 at eta = 0.5 up to about 5.5e4 at eta = -10"
+  },
+  {
+   "name": "m_r",
+   "unit": "1",
+   "meaning": "density-of-states effective mass in units of the electron mass",
+   "range": [
+    0.1,
+    5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "absolute temperature",
+   "range": [
+    100,
+    1000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "k_B",
+  "h",
+  "m_e"
+ ],
+ "exact": {
+  "form": "parametric",
+  "parameter": "eta",
+  "range": [
+   -10,
+   0.5
+  ],
+  "scale": "linear",
+  "inputs": {
+   "B": "1/((2*fermi(1,eta)/fermi(0,eta) - eta)*fermi(0,eta)/(2*(2*(fermi(0,eta)^2 - fermi(1,eta)/(1+exp(-eta)))/fermi(0,eta)^2 - 1)*fermi(0,eta) + (2*fermi(1,eta)/fermi(0,eta) - eta)/(1+exp(-eta)))*((3/(1+exp(-eta))*fermi(2,eta) - 2*fermi(0,eta)*fermi(1,eta))*fermi(0,eta) - (3*fermi(0,eta)*fermi(2,eta) - 4*fermi(1,eta)^2)/(1+exp(-eta)))/fermi(0,eta)^2 - (3*fermi(0,eta)*fermi(2,eta) - 4*fermi(1,eta)^2)/fermi(0,eta))"
+  },
+  "target": "4*pi*(2*m_r*m_e*k_B*T)^(3/2)/h^3*fermi(1/2, eta)"
+ },
+ "limits": [
+  {
+   "name": "large quality factor (non-degenerate optimum, eta_opt -> -W(4B))",
+   "at": {
+    "eta": -10,
+    "m_r": 1,
+    "T": 300
+   },
+   "form": "2*(2*pi*m_r*m_e*k_B*T/h^2)^(3/2)*exp(eta)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "eta": 0,
+    "m_r": 1,
+    "T": 300
+   },
+   "value": 1.92007e+25,
+   "tolerance": 0.002,
+   "source": "Product of two tabulated values: N_c = 2.509e19 cm^-3 (free-electron mass, 300 K; Sze and Ng, Physics of Semiconductor Devices, 3rd ed., 2007) and the normalised Fermi-Dirac integral at the band edge, 0.765147 (Blakemore, Solid-State Electronics 25, 1067 (1982)). At eta = 0 this definition gives B of about 0.123 (computed here, not taken from a table)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "everyday scaling rule (fixed optimal eta)",
+   "expression": "n_opt = n_300*(m_r*T/300)**(3/2)",
+   "source": "Snyder and Toberer, Nat. Mater. 7, 105 (2008); Pei, Wang and Snyder, Adv. Mater. 24, 6125 (2012)"
+  },
+  {
+   "name": "non-degenerate optimum",
+   "expression": "2*(2*pi*m_r*m_e*k_B*T/h**2)**(3/2)*LambertW(4*B)/(4*B)",
+   "source": "to trace (it follows from the eta -> -oo expansion of the exact condition: B = -eta*exp(-eta)/4)"
+  },
+  {
+   "name": "rule of thumb",
+   "expression": "n_opt ~ 1e25 to 1e26 m**-3 (1e19 to 1e20 cm**-3)",
+   "source": "Snyder and Toberer, Nat. Mater. 7, 105 (2008)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "quality factor",
+   "what": "zT of one band depends only on the reduced Fermi level eta and the material quality factor B",
+   "source": "Chasmar and Stratton, J. Electron. Control 7, 52 (1959)"
+  },
+  {
+   "stage": "optimal doping",
+   "what": "zT = s^2*F0/(1/B + L*F0) is maximised over eta, with s = 2F1/F0 - eta and L = (3F0F2 - 4F1^2)/F0^2 (acoustic-phonon scattering). Setting dzT/deta = 0 gives B as an explicit function of eta_opt, which is the parametric definition used here. The carrier density is then n = 4*pi*(2 m* k_B T)^(3/2)/h^3 * F_1/2(eta_opt)",
+   "source": "Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (1957); May and Snyder, in Materials, Preparation, and Characterization in Thermoelectrics (CRC, 2012)"
+  },
+  {
+   "stage": "weighted mobility form",
+   "what": "B written in terms of the weighted mobility mu_w and kappa_L",
+   "source": "Snyder et al., Adv. Mater. 32, 2001537 (2020)"
+  }
+ ],
+ "links": [
+  {
+   "to": "weighted-mobility",
+   "type": "uses",
+   "note": "sigma_E0 in B is set by the weighted mobility"
+  },
+  {
+   "to": "semiconductor-fermi-dirac-carrier-density",
+   "type": "uses",
+   "note": "n = N_c * normalised F_1/2(eta_opt)"
+  },
+  {
+   "to": "pisarenko",
+   "type": "same structure",
+   "note": "the same single-band Seebeck coefficient 2F1/F0 - eta"
+  },
+  {
+   "to": "lorenz-seebeck",
+   "type": "uses",
+   "note": "the electronic Lorenz number (3F0F2 - 4F1^2)/F0^2 enters kappa_e"
+  },
+  {
+   "to": "nondegenerate-seebeck-reduced-fermi-level",
+   "type": "limit of",
+   "note": "when B is large the optimum moves into the non-degenerate regime"
+  },
+  {
+   "to": "two-band-bipolar-seebeck",
+   "type": "neglects",
+   "note": "minority carriers are left out, so the optimum is not valid at narrow gaps or at high T"
+  },
+  {
+   "to": "kane-band-seebeck",
+   "type": "generalised by",
+   "note": "non-parabolic bands shift eta_opt"
+  }
+ ],
+ "sources": [
+  "G. J. Snyder and E. S. Toberer, Nat. Mater. 7, 105 (2008)",
+  "R. P. Chasmar and R. Stratton, J. Electron. Control 7, 52 (1959)",
+  "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, 1957)",
+  "Y. Pei, H. Wang and G. J. Snyder, Adv. Mater. 24, 6125 (2012)",
+  "A. F. May and G. J. Snyder, in Materials, Preparation, and Characterization in Thermoelectrics, ed. D. M. Rowe (CRC, 2012)",
+  "G. J. Snyder et al., Adv. Mater. 32, 2001537 (2020)",
+  "J. S. Blakemore, Solid-State Electronics 25, 1067 (1982)",
+  "S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed. (Wiley, 2007)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "optimal-carrier-concentration",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: large quality factor (non-degenerate optimum, eta_opt -> -W(4B))",
+     "passed": true,
+     "note": "form vs exact 1.61e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Product of two tabulated values: N_c = 2.509e19 cm^-3 (free-electron mass, 300 K; Sze and Ng, Physics of Semiconductor Devices, 3rd ed., 2007) and the normalised Fermi-Dirac integral at the band edge, 0.765147 (Blakemore, Solid-State Electronics 25, 1067 (1982)). At eta = 0 this definition gives B of about 0.123 (computed here, not taken from a table).)",
+     "passed": true,
+     "note": "exact 1.920069302e+25 vs published 1.92007e+25 (3.6e-07, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "A. F. May and G. J. Snyder, in Materials, Preparation, and Characterization in Thermoelectrics, ed. D. M. Rowe (CRC, 2012); R. P. Chasmar and R. Stratton, J. Electron. Control 7, 52 (1959)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The limit and the published value both check only how n follows from eta (that is, n = N_c times the normalised F_1/2(eta)). Neither checks the hard part, B(eta_opt), which comes from setting dzT/deta = 0. I checked that part by hand. With F0 = ln(1+e^eta), F1, F2 and F0' = 1/(1+e^-eta), the spec's expression is 1/B = (f/f')*(L*F0)' - L*F0, where f = s^2*F0, s = 2F1/F0 - eta and L*F0 = (3F0F2 - 4F1^2)/F0. That is the correct stationarity condition for zT = s^2*F0/(1/B + L*F0). At eta = 0 it gives B = 0.1229, which matches the spec. As eta -> -infinity it reduces to B = -eta*exp(-eta)/4, so eta_opt = -W(4B). Even so, nothing outside the spec tests B(eta_opt). A non-degenerate limit written for B would add that coverage, for example B -> -eta*exp(-eta)/4 at eta = -10, or an independently published value of eta_opt or zT_max at a given B (May and Snyder 2012, or Snyder et al. 2020).",
+      "severity": "minor"
+     },
+     {
+      "issue": "Source wording: Sze and Ng tabulate N_c for Si, Ge and GaAs, not for the free-electron mass. The value 2.509e19 cm^-3 is the standard prefactor 2(2*pi*m0*kT/h^2)^(3/2) at 300 K. It is correct (I get 2.5094e25 m^-3, and times 0.765147 that gives 1.92008e25 m^-3, which matches), but it should be cited as that standard prefactor rather than as a Sze table entry. Blakemore's value of 0.765147 for the normalised F_1/2(0) is correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The spec does not state that the stationary point is a maximum of zT rather than a minimum. It also does not state that B(eta) is monotonic over [-10, 0.5], which is what makes it invertible so that each B has one optimum. Both hold over this range, but the spec should say so. It should also say that m_r is the density-of-states mass including valley degeneracy (N_v^(2/3) times the band mass).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Single parabolic band, acoustic-phonon scattering (lambda = 0): zT = (2F1/F0 - eta)^2 F0 / (1/B + L F0), with L = (3F0F2 - 4F1^2)/F0^2 and B = (k_B/e)^2 sigma_E0 T / kappa_L (Chasmar and Stratton 1959; May and Snyder, CRC 2012; Snyder et al., Adv. Mater. 32, 2001537 (2020)). eta_opt comes from dzT/deta = 0, and n = 4*pi*(2 m* k_B T)^(3/2)/h^3 * F_1/2(eta_opt). In the non-degenerate limit B = -eta*e^(-eta)/4, so n = N_c W(4B)/(4B).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,256 @@
+{
+ "id": "little-parks-oscillation",
+ "title": "Little-Parks oscillation of the critical temperature of a superconducting cylinder",
+ "computes": "the shift of the superconducting transition temperature, Delta Tc = Tc - Tc0, of a hollow thin-walled superconducting cylinder in an axial magnetic field, as a function of the applied flux in units of the flux quantum, including the finite wall thickness and the full Abrikosov-Gor'kov pair-breaking (digamma) equation",
+ "fields": [
+  "superconductivity",
+  "quantum"
+ ],
+ "plain": "A tiny superconducting tube loses its superconductivity at a slightly lower temperature when a magnetic field threads it, and the loss rises and falls periodically each time one more flux quantum passes through the tube.",
+ "target": {
+  "name": "dTc",
+  "unit": "K",
+  "meaning": "transition temperature shift Tc - Tc0 (zero or negative)"
+ },
+ "inputs": [
+  {
+   "name": "phi",
+   "unit": "1",
+   "meaning": "applied flux through the cylinder at the mean wall radius, in units of the superconducting flux quantum h/(2e). On 0 < phi < 1 only the fluxoid states n = 0 and n = 1 compete, and the definition takes the lower of the two",
+   "range": [
+    0.02,
+    0.98
+   ]
+  },
+  {
+   "name": "Tc0",
+   "unit": "K",
+   "meaning": "zero-field transition temperature",
+   "range": [
+    0.5,
+    10
+   ]
+  },
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "mean radius of the cylinder wall",
+   "range": [
+    1e-07,
+    1e-06
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "wall thickness (d < 2R; the order parameter is taken as uniform across the wall)",
+   "range": [
+    5e-09,
+    5e-08
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "xi0",
+   "unit": "m",
+   "meaning": "Ginzburg-Landau coherence length extrapolated to T = 0, defined by xi(T)^2 = xi0^2*Tc0/(Tc0 - T). In the dirty limit xi0^2 = pi*hbar*D/(8*k_B*Tc0)",
+   "range": [
+    1e-08,
+    1e-07
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "Tc0*root(log(1/t) - 2*integral((1 - s**(2*(2*xi0**2*(phi**2*(1 + d**2/(4*R**2)) + (2*R/d*atanh(d/(2*R)) - 2*phi - abs(2*R/d*atanh(d/(2*R)) - 2*phi))/2)/(pi**2*R**2))/t))/(1 - s**2), s, 0, 1), t, 1 - xi0**2*(phi**2*(1 + d**2/(4*R**2)) + (2*R/d*atanh(d/(2*R)) - 2*phi - abs(2*R/d*atanh(d/(2*R)) - 2*phi))/2)/R**2) - Tc0"
+ },
+ "limits": [
+  {
+   "name": "small shift, n = 0 fluxoid state (Tinkham / Groff-Parks Ginzburg-Landau result)",
+   "at": {
+    "phi": 0.3,
+    "Tc0": 1.2,
+    "R": 1e-06,
+    "d": 1e-08,
+    "xi0": 1e-08
+   },
+   "form": "-Tc0*xi0**2*phi**2*(1 + d**2/(4*R**2))/R**2",
+   "tolerance": 0.001
+  },
+  {
+   "name": "small shift, n = 1 fluxoid state with the thick-wall correction to order (d/2R)^2",
+   "at": {
+    "phi": 0.9,
+    "Tc0": 1.2,
+    "R": 1e-06,
+    "d": 2e-07,
+    "xi0": 1e-08
+   },
+   "form": "-Tc0*xi0**2/R**2*((1 - phi)**2 + d**2/(4*R**2)*(phi**2 + 1/3))",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "phi": 0.4,
+    "Tc0": 1,
+    "R": 1e-06,
+    "d": 1e-08,
+    "xi0": 1.9634708657e-06
+   },
+   "value": -0.75,
+   "tolerance": 1e-06,
+   "source": "Abramowitz and Stegun, Handbook of Mathematical Functions (1964), 6.3.2 and 6.3.3: psi(1) = -gamma and psi(1/2) = -gamma - 2 ln 2, so psi(1) - psi(1/2) = 2 ln 2. These inputs make the pair-breaking parameter alpha/(2 pi k_B Tc0) = 1/8, so Tc = Tc0/4 solves ln(Tc0/Tc) = psi(1/2 + alpha/(2 pi k_B Tc)) - psi(1/2), giving Delta Tc = -0.75 K. The point lies outside the input box; xi0 is chosen to 1e-10 relative."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Little-Parks thin-wall parabola (Ginzburg-Landau, wall thickness neglected)",
+   "expression": "-Tc0*xi0**2/R**2*Min(phi**2, (1 - phi)**2)",
+   "source": "W. A. Little and R. D. Parks, Phys. Rev. Lett. 9, 9 (1962); M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996), section 4.8"
+  },
+  {
+   "name": "Tinkham / Groff-Parks finite-thickness form (n = 0 branch shown; general n: (n - phi)**2 + d**2/(4*R**2)*(phi**2 + n**2/3))",
+   "expression": "-Tc0*xi0**2/R**2*Min(phi**2*(1 + d**2/(4*R**2)), (1 - phi)**2 + d**2/(4*R**2)*(phi**2 + 1/3))",
+   "source": "M. Tinkham, Phys. Rev. 129, 2413 (1963); R. P. Groff and R. D. Parks, Phys. Rev. 176, 567 (1968)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "prediction of fluxoid quantization and experiment",
+   "what": "the transition temperature of a thin hollow cylinder oscillates with period h/(2e) in applied flux",
+   "source": "W. A. Little and R. D. Parks, Phys. Rev. Lett. 9, 9 (1962)"
+  },
+  {
+   "stage": "finite wall thickness",
+   "what": "the kinetic term (n/r - phi*r/R^2)^2 averaged over the wall gives (n - phi)^2 + (d/2R)^2*(phi^2 + n^2/3) to second order. Exactly, with delta = d/(2R) and weight r dr, it gives n^2*atanh(delta)/delta - 2*n*phi + phi^2*(1 + delta^2), which is what the definition uses",
+   "source": "M. Tinkham, Phys. Rev. 129, 2413 (1963); R. P. Groff and R. D. Parks, Phys. Rev. 176, 567 (1968)"
+  },
+  {
+   "stage": "large shifts: pair-breaking equation",
+   "what": "the orbital depairing energy enters the Abrikosov-Gor'kov equation ln(Tc0/Tc) = psi(1/2 + alpha/(2 pi k_B Tc)) - psi(1/2). Here alpha/(2 pi k_B Tc0) = 2 xi0^2 g/(pi^2 R^2), which reduces to the Ginzburg-Landau shift for small alpha. The digamma difference is written as 2*integral_0^1 (1 - s^(2x))/(1 - s^2) ds",
+   "source": "A. A. Abrikosov and L. P. Gor'kov, Sov. Phys. JETP 12, 1243 (1961); P. G. de Gennes, Superconductivity of Metals and Alloys (Benjamin, 1966). Application to the Little-Parks geometry: Groff and Parks (1968); exact equation numbers to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "abrikosov-gorkov-pair-breaking",
+   "type": "uses",
+   "note": "the same digamma pair-breaking equation, with the pair-breaking parameter set by the fluxoid kinetic energy in the cylinder wall"
+  },
+  {
+   "to": "whh-upper-critical-field",
+   "type": "same structure",
+   "note": "orbital depairing entering ln(Tc0/T) = psi(1/2 + x) - psi(1/2)"
+  },
+  {
+   "to": "bcs-critical-field",
+   "type": "same structure",
+   "note": "field suppression of superconductivity, here periodic in flux because of fluxoid quantization"
+  }
+ ],
+ "sources": [
+  "W. A. Little and R. D. Parks, Phys. Rev. Lett. 9, 9 (1962)",
+  "M. Tinkham, Phys. Rev. 129, 2413 (1963)",
+  "R. P. Groff and R. D. Parks, Phys. Rev. 176, 567 (1968)",
+  "A. A. Abrikosov and L. P. Gor'kov, Sov. Phys. JETP 12, 1243 (1961)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), 6.3.2-6.3.3",
+  "M. Tinkham, Introduction to Superconductivity, 2nd ed. (1996), section 4.8"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "little-parks-oscillation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: small shift, n = 0 fluxoid state (Tinkham / Groff-Parks Ginzburg-Landau result)",
+     "passed": true,
+     "note": "form vs exact 1.39e-06 (allowed 0.001)"
+    },
+    {
+     "check": "limit: small shift, n = 1 fluxoid state with the thick-wall correction to order (d/2R)^2",
+     "passed": true,
+     "note": "form vs exact 9.39e-04 (allowed 0.005)"
+    },
+    {
+     "check": "published value (Abramowitz and Stegun, Handbook of Mathematical Functions (1964), 6.3.2 and 6.3.3: psi(1) = -gamma and psi(1/2) = -gamma - 2 ln 2, so psi(1) - psi(1/2) = 2 ln 2. These inputs make the pair-breaking parameter alpha/(2 pi k_B Tc0) = 1/8, so Tc = Tc0/4 solves ln(Tc0/Tc) = psi(1/2 + alpha/(2 pi k_B Tc)) - psi(1/2), giving Delta Tc = -0.75 K. The point lies outside the input box; xi0 is chosen to 1e-10 relative.)",
+     "passed": true,
+     "note": "exact -0.7500000005 vs published -0.75 (6.9e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In in_use[1].name, the label says '(n = 0 branch shown; ...)', whereas the expression actually takes Min(...) over both the n = 0 and n = 1 branches.",
+     "severity": "minor"
+    },
+    {
+     "issue": "In lineage[2].source, the placeholder note 'exact equation numbers to trace' is left in the citation text.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "R. P. Groff and R. D. Parks, Phys. Rev. 176, 567 (1968); M. Tinkham, Phys. Rev. 129, 2413 (1963); M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996), section 4.8"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The published value of -0.75 K rests on an outside identity, ψ(1) − ψ(1/2) = 2 ln 2 (Abramowitz and Stegun 6.3.2 and 6.3.3), so the digamma solve is checked against an independent number. The step from ξ0 to the pair-breaking parameter, α/(2π k_B Tc0) = 2 ξ0² g/(π² R²), is not from that table. It is the spec's own dirty-limit convention, ξ0² = πħD/(8 k_B Tc0) with α = ħD g/(2R²). I checked it and it is right: it reproduces the Ginzburg-Landau slope, because ψ'(1/2) = π²/2. Still, the value tests the solver and this convention together; it is not a number quoted from a paper. The test point (ξ0 ≈ 1.96 µm) also lies outside the stated input box. A published value inside the box, such as a Groff-Parks digamma curve point, would be stronger.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage leaves the exact Groff-Parks and de Gennes equation numbers as 'to trace'. They should be filled in. The citation 'section 4.8' of Tinkham's Introduction to Superconductivity should also be checked against the 2nd edition, where the Little-Parks discussion is in chapter 4.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The pair-breaking (digamma) form is the dirty-limit result (the coherence length ξ0 set by the diffusion constant D). The regime note sits only inside the ξ0 input text. It would be clearer stated in 'computes': the formula assumes a uniform order parameter across the wall (d well below ξ(T)) and the dirty limit.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Wall average with weight r dr over [R − d/2, R + d/2], with δ = d/(2R): ⟨1/r²⟩ = atanh(δ)/(δ R²) and ⟨r²⟩ = R²(1 + δ²). So g_n = n² atanh(δ)/δ − 2nφ + φ²(1 + δ²), which expands to Tinkham's (n − φ)² + δ²(φ² + n²/3) (Tinkham, Phys. Rev. 129, 2413 (1963)). The spec's (x − |x|)/2 term is min(x, 0), so it correctly picks the lower of the n = 0 and n = 1 states. The Ginzburg-Landau shift is ΔTc/Tc0 = −ξ0² g/R². For large shifts the definition uses the Abrikosov-Gor'kov equation ln(Tc0/Tc) = ψ(1/2 + ρ Tc0/Tc) − ψ(1/2), with ρ = 2 ξ0² g/(π² R²) (Groff and Parks, Phys. Rev. 176, 567 (1968)); this reduces to the Ginzburg-Landau result because ψ'(1/2) = π²/2. The integral is correct: ψ(1/2 + x) − ψ(1/2) = 2∫₀¹ (1 − s^{2x})/(1 − s²) ds. The two limits test the Ginzburg-Landau parabola and the Tinkham thick-wall law, both distinct from the exact definition. I checked the second numerically: exact g = 0.021453 against 0.021433 for the approximation, within tolerance. All cited sources (Little-Parks 1962, Tinkham 1963, Groff-Parks 1968, Abrikosov-Gor'kov 1961, Abramowitz-Stegun 1964) are real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

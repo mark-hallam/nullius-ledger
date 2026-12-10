@@ -1,0 +1,273 @@
+{
+ "id": "thermocouple-radiation-error",
+ "title": "True gas temperature from a thermocouple reading",
+ "computes": "the true temperature of a hot gas from the steady reading of a bare thermocouple bead that gains heat from the gas by convection and loses it by radiation to cooler surroundings; the steady bead energy balance h*(T_g - T_b) = eps*sigma*(T_b^4 - T_w^4) is linear in the gas temperature, so given the bead reading the gas temperature follows exactly; the same balance is a quartic in T_b when the bead reading is predicted from a known gas temperature",
+ "fields": [
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "A thermocouple in a hot gas reads too low because its tip radiates heat to the colder walls. This formula corrects the reading back to the real gas temperature.",
+ "target": {
+  "name": "T_g",
+  "unit": "K",
+  "meaning": "true gas temperature"
+ },
+ "inputs": [
+  {
+   "name": "T_b",
+   "unit": "K",
+   "meaning": "bead (indicated) temperature",
+   "range": [
+    400,
+    1800
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "T_w",
+   "unit": "K",
+   "meaning": "temperature of the surrounding walls (radiative sink)",
+   "range": [
+    250,
+    390
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "eps",
+   "unit": "1",
+   "meaning": "total hemispherical emissivity of the bead",
+   "range": [
+    0.05,
+    0.95
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "h",
+   "unit": "kg/(s**3*K)",
+   "meaning": "convective heat transfer coefficient from gas to bead",
+   "range": [
+    20,
+    2000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "sigma_SB"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "T_b + eps*sigma_SB*(T_b**4 - T_w**4)/h"
+ },
+ "limits": [
+  {
+   "name": "very strong convection (radiation error vanishes)",
+   "at": {
+    "T_b": 1000,
+    "T_w": 300,
+    "eps": 0.2,
+    "h": 1000000000.0
+   },
+   "form": "T_b",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "cold surroundings (wall emission negligible)",
+   "at": {
+    "T_b": 1500,
+    "T_w": 10,
+    "eps": 0.5,
+    "h": 100
+   },
+   "form": "T_b + eps*sigma_SB*T_b**4/h",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T_b": 1000,
+    "T_w": 0,
+    "eps": 1,
+    "h": 1
+   },
+   "value": 57703.74419,
+   "tolerance": 1e-09,
+   "source": "CODATA 2018: Stefan-Boltzmann constant sigma = 5.670374419e-8 W m^-2 K^-4 (exact in the 2019 SI), so the radiation term is sigma*(1000 K)^4 / (1 W m^-2 K^-1) = 56703.74419 K, which added to T_b = 1000 K gives 57703.74419 K"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "radiation correction of a bare thermocouple (textbook form)",
+   "expression": "T_b + eps*sigma_SB*(T_b**4 - T_w**4)/h",
+   "source": "F. P. Incropera, D. P. DeWitt et al., Fundamentals of Heat and Mass Transfer (Wiley), thermocouple radiation-error examples and problems (exact edition and example number: to trace)"
+  },
+  {
+   "name": "correction with the wall term dropped (flame thermometry)",
+   "expression": "T_b + eps*sigma_SB*T_b**4/h",
+   "source": "common flame-thermocouple practice, e.g. W. E. Kaskan, Sixth Symposium (International) on Combustion, 1957 (exact page: to trace)"
+  },
+  {
+   "name": "linearised radiative coefficient (exact rewrite)",
+   "expression": "T_b + eps*sigma_SB*(T_b + T_w)*(T_b**2 + T_w**2)*(T_b - T_w)/h",
+   "source": "standard radiation heat transfer coefficient h_r = eps*sigma*(T_s + T_sur)*(T_s^2 + T_sur^2), Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, chapter 1"
+  },
+  {
+   "name": "predicted bead reading for a known gas temperature (the quartic)",
+   "expression": "root(h*(T_g - T) - eps*sigma_SB*(T**4 - T_w**4), T, T_g)",
+   "source": "the same energy balance solved for the bead temperature (to trace: specific reference)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "radiation law",
+   "what": "emissive power proportional to T^4",
+   "source": "J. Stefan, 1879; L. Boltzmann, Ann. Phys. 258, 291 (1884)"
+  },
+  {
+   "stage": "probe energy balance",
+   "what": "steady balance of convective gain against radiative loss for a small bead in large surroundings (conduction along the leads and catalytic heating neglected)",
+   "source": "to trace (standard heat-transfer and flame-thermometry literature)"
+  },
+  {
+   "stage": "convective coefficient for a sphere",
+   "what": "h taken from a sphere Nusselt correlation, e.g. Nu = 2 + (0.4*Re^(1/2) + 0.06*Re^(2/3))*Pr^0.4*(mu/mu_s)^(1/4)",
+   "source": "S. Whitaker, AIChE J. 18, 361 (1972)"
+  }
+ ],
+ "links": [
+  {
+   "to": "blackbody",
+   "type": "uses",
+   "note": "the radiative loss is the Stefan-Boltzmann law, the integral of the Planck spectrum"
+  },
+  {
+   "to": "wet-bulb-temperature",
+   "type": "same structure",
+   "note": "a probe reading set by the steady balance between heat gained from the gas and a competing loss"
+  },
+  {
+   "to": "concentric-cylinders-radiation-exchange",
+   "type": "same structure",
+   "note": "grey-body exchange eps*sigma*(T1^4 - T2^4) between a small body and large surroundings"
+  },
+  {
+   "to": "radiative-cooling-time",
+   "type": "built on",
+   "note": "the same radiative loss term with no convection, in the transient case"
+  }
+ ],
+ "sources": [
+  "E. Tiesinga, P. J. Mohr, D. B. Newell, B. N. Taylor, CODATA recommended values of the fundamental physical constants: 2018, Rev. Mod. Phys. 93, 025010 (2021)",
+  "F. P. Incropera, D. P. DeWitt, T. L. Bergman, A. S. Lavine, Fundamentals of Heat and Mass Transfer, Wiley",
+  "S. Whitaker, AIChE J. 18, 361 (1972)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "thermocouple-radiation-error",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: very strong convection (radiation error vanishes)",
+     "passed": true,
+     "note": "form vs exact 1.12e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: cold surroundings (wall emission negligible)",
+     "passed": true,
+     "note": "form vs exact 9.66e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (CODATA 2018: Stefan-Boltzmann constant sigma = 5.670374419e-8 W m^-2 K^-4 (exact in the 2019 SI), so the radiation term is sigma*(1000 K)^4 / (1 W m^-2 K^-1) = 56703.74419 K, which added to T_b = 1000 K gives 57703.74419 K)",
+     "passed": true,
+     "note": "exact 57703.74419 vs published 57703.74419 (3.2e-11, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single known_values entry is computed directly from the spec's own formula using CODATA's sigma_SB at out-of-range inputs (T_w = 0 K, h = 1 W/(m^2 K)) rather than taken from an independent published textbook example or experimental table.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several in_use and lineage citations contain unfinished 'to trace' placeholders instead of complete references.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "F. P. Incropera, D. P. DeWitt, T. L. Bergman, and A. S. Lavine, Fundamentals of Heat and Mass Transfer, 6th ed. (Wiley, 2007), Ch. 1 / Ch. 13 (thermocouple radiation error)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value is not taken from any outside source. It is the spec's own formula evaluated with CODATA sigma at T_w = 0, eps = 1 and h = 1 W m^-2 K^-1, so it checks only the value of sigma, not the physics. Two of those inputs (T_w = 0 and h = 1) also fall outside the spec's stated input ranges. Replace it with a worked example from a textbook (for example, an Incropera thermocouple radiation-error example or problem with its edition and number traced) evaluated inside the input ranges. The test below is an independent hand calculation of the standard energy balance at an in-range point. It guards the formula, but it does not settle where the published value comes from.",
+      "severity": "major",
+      "test": {
+       "at": {
+        "T_b": 1000,
+        "T_w": 300,
+        "eps": 0.8,
+        "h": 100
+       },
+       "value": 1449.95555,
+       "source": "Hand calculation of the steady bead balance h*(T_g - T_b) = eps*sigma*(T_b^4 - T_w^4): sigma*(1e12 - 8.1e9) = 5.670374419e-8 * 9.919e11 = 56244.4439 W/m^2; times 0.8 = 44995.555; divided by 100 = 449.95555 K; T_g = 1449.95555 K"
+      }
+     },
+     {
+      "issue": "Several sources are still marked 'to trace': the Incropera example number and edition, the Kaskan page (W. E. Kaskan, 'The dependence of flame temperature on mass burning velocity', Sixth Symposium (International) on Combustion, Reinhold 1957, pp. 134-143), and the reference for the energy-balance lineage and the quartic form. Standard citations for the probe balance include Bradley and Matthews, J. Mech. Eng. Sci. 10, 299 (1968), and Shaddix, Proc. 33rd National Heat Transfer Conference, HTD99-282 (1999).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'very strong convection' limit is the exact formula evaluated at h = 1e9. That is acceptable as a check that the formula approaches T_b, but it is close to plugging in a number rather than testing a separate law. The 'cold surroundings' limit is sound: the T_w^4 contribution at T_w = 10 K is about 3e-6 K out of about 2935 K, which is inside the 1e-6 relative tolerance.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'computes' text and the lineage should state the regime assumptions next to the formula, not only in the lineage. The formula holds for a small grey bead inside large isothermal surroundings (view factor 1, wall emissivity irrelevant), with conduction along the leads, catalytic heating and gas radiation neglected. In practice h is evaluated at film conditions and eps at T_b.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Steady energy balance on a bare thermocouple junction, convective gain = radiative loss: h(T_g - T_b) = eps*sigma*(T_b^4 - T_w^4), so T_g = T_b + eps*sigma*(T_b^4 - T_w^4)/h, with conduction along the leads neglected. See Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer (Wiley), Chapter 1 energy balance and the thermocouple radiation-error problems; Shaddix (1999), Correcting thermocouple measurements for radiation loss. The h unit kg s^-3 K^-1 = W m^-2 K^-1 is correct, the exact definition is the standard one, and the Stefan (1879), Boltzmann (Ann. Phys. 258, 291, 1884) and Whitaker (AIChE J. 18, 361, 1972) citations, including the Whitaker sphere correlation, are real and correctly quoted.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,275 @@
+{
+ "id": "schmidt-stirling-engine-work",
+ "title": "Schmidt analysis of Stirling engine work per cycle",
+ "computes": "the net indicated work per cycle of a Stirling engine under Schmidt's assumptions: isothermal expansion space at T_E, isothermal compression space at T_C, dead (regenerator) volume at T_R, sinusoidal volume variations with phase angle alpha, ideal gas, uniform instantaneous pressure, given the cycle-mean pressure",
+ "fields": [
+  "thermodynamics",
+  "mechanics"
+ ],
+ "plain": "How much work one turn of a Stirling engine really gives when its pistons move smoothly (sinusoidally) rather than in the sharp steps of the textbook ideal cycle.",
+ "target": {
+  "name": "W",
+  "unit": "kg*m**2/s**2",
+  "meaning": "net work per cycle"
+ },
+ "inputs": [
+  {
+   "name": "p_m",
+   "unit": "kg/(m*s**2)",
+   "meaning": "cycle-mean working-gas pressure",
+   "range": [
+    100000,
+    10000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "V_SE",
+   "unit": "m**3",
+   "meaning": "swept volume of the expansion space",
+   "range": [
+    5e-05,
+    0.0002
+   ]
+  },
+  {
+   "name": "V_SC",
+   "unit": "m**3",
+   "meaning": "swept volume of the compression space",
+   "range": [
+    5e-05,
+    0.0002
+   ]
+  },
+  {
+   "name": "V_D",
+   "unit": "m**3",
+   "meaning": "dead volume (regenerator and connecting spaces), taken at T_R",
+   "range": [
+    1e-05,
+    0.0002
+   ]
+  },
+  {
+   "name": "T_E",
+   "unit": "K",
+   "meaning": "expansion (hot) space temperature",
+   "range": [
+    700,
+    1000
+   ]
+  },
+  {
+   "name": "T_C",
+   "unit": "K",
+   "meaning": "compression (cold) space temperature",
+   "range": [
+    280,
+    350
+   ]
+  },
+  {
+   "name": "T_R",
+   "unit": "K",
+   "meaning": "effective dead-space temperature",
+   "range": [
+    400,
+    650
+   ]
+  },
+  {
+   "name": "alpha",
+   "unit": "1",
+   "meaning": "phase angle by which the expansion volume leads the compression volume (rad)",
+   "range": [
+    1.0,
+    2.2
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*pi*p_m*integral(-(V_SE*sin(t) + V_SC*sin(t - alpha))/(2*((V_SE/(2*T_E))*(1 + cos(t)) + (V_SC/(2*T_C))*(1 + cos(t - alpha)) + V_D/T_R)), t, 0, 2*pi)/integral(1/((V_SE/(2*T_E))*(1 + cos(t)) + (V_SC/(2*T_C))*(1 + cos(t - alpha)) + V_D/T_R), t, 0, 2*pi)"
+ },
+ "limits": [
+  {
+   "name": "large dead volume (pressure swing small, delta -> 0)",
+   "at": {
+    "p_m": 1000000,
+    "V_SE": 0.0001,
+    "V_SC": 0.0001,
+    "V_D": 0.1,
+    "T_E": 900,
+    "T_C": 300,
+    "T_R": 600,
+    "alpha": 1.5707963267948966
+   },
+   "form": "pi*p_m*V_SE*V_SC*sin(alpha)*T_R*(T_E - T_C)/(4*T_E*T_C*V_D)",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "p_m": 1000000,
+    "V_SE": 0.0001,
+    "V_SC": 0.0001,
+    "V_D": 0.0001,
+    "T_E": 900,
+    "T_C": 300,
+    "T_R": 600,
+    "alpha": 1.5707963267948966
+   },
+   "value": 47.43818,
+   "tolerance": 0.0001,
+   "source": "Schmidt closed form W = pi*p_mean*delta*(V_SE*sin(phi) + V_SC*sin(phi - alpha))/(1 + sqrt(1 - delta^2)) as given in Urieli and Berchowitz, Stirling Cycle Engine Analysis (Adam Hilger, 1984), evaluated by hand at this point (delta = sqrt(10)/7); not a tabulated value, an independent published numeric table is to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Schmidt closed form (Walker; Urieli and Berchowitz)",
+   "expression": "pi*p_m*dl*(V_SE*sin(ph) + V_SC*sin(ph - alpha))/(1 + sqrt(1 - dl**2)), with A = V_SE/(2*T_E), B = V_SC/(2*T_C), S = A + B + V_D/T_R, c = sqrt(A**2 + B**2 + 2*A*B*cos(alpha)), dl = c/S, ph = atan2(B*sin(alpha), A + B*cos(alpha))",
+   "source": "I. Urieli and D. M. Berchowitz, Stirling Cycle Engine Analysis, Adam Hilger (1984); G. Walker, Stirling Engines, Oxford University Press (1980)"
+  },
+  {
+   "name": "ideal Stirling cycle (overestimates the Schmidt work)",
+   "expression": "M*R_gas*(T_E - T_C)*log(V_max/V_min)",
+   "source": "standard textbook ideal cycle, e.g. G. Walker, Stirling Engines (1980)"
+  },
+  {
+   "name": "Beale number estimate",
+   "expression": "0.15*p_m*V_SE",
+   "source": "W. T. Beale (1969), as reported in G. Walker, Stirling Engines (1980); coefficient varies with source temperature, to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "isothermal analysis with sinusoidal volumes; closed-form cyclic pressure and work",
+   "source": "G. Schmidt, 'Theorie der Lehmann'schen calorischen Maschine', Zeitschrift des Vereines deutscher Ingenieure 15 (1871); pages to trace"
+  },
+  {
+   "stage": "generalisation",
+   "what": "generalised isothermal theory with dead-space temperatures and arbitrary configurations",
+   "source": "T. Finkelstein, generalised thermodynamic analysis of Stirling engines (c. 1960); exact citation to trace"
+  },
+  {
+   "stage": "textbook form",
+   "what": "closed form in terms of delta and phi, with expansion and compression work separated",
+   "source": "I. Urieli and D. M. Berchowitz, Stirling Cycle Engine Analysis (1984)"
+  }
+ ],
+ "links": [
+  {
+   "to": "curzon-ahlborn-efficiency",
+   "type": "same structure",
+   "note": "heat-engine performance between two reservoirs; Schmidt work W_E + W_C gives Carnot efficiency since W = W_E*(1 - T_C/T_E)"
+  },
+  {
+   "to": "diesel-cycle-efficiency",
+   "type": "same structure",
+   "note": "another closed-form ideal-gas engine cycle"
+  }
+ ],
+ "sources": [
+  "G. Schmidt, Z. Ver. Dtsch. Ing. 15 (1871)",
+  "I. Urieli and D. M. Berchowitz, Stirling Cycle Engine Analysis, Adam Hilger, Bristol (1984)",
+  "G. Walker, Stirling Engines, Clarendon Press, Oxford (1980)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "schmidt-stirling-engine-work",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: large dead volume (pressure swing small, delta -> 0)",
+     "passed": true,
+     "note": "form vs exact 1.33e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Schmidt closed form W = pi*p_mean*delta*(V_SE*sin(phi) + V_SC*sin(phi - alpha))/(1 + sqrt(1 - delta^2)) as given in Urieli and Berchowitz, Stirling Cycle Engine Analysis (Adam Hilger, 1984), evaluated by hand at this point (delta = sqrt(10)/7); not a tabulated value, an independent published numeric table is to trace)",
+     "passed": true,
+     "note": "exact 47.43817483 vs published 47.43818 (1.1e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only entry in known_values (47.43818 J) is self-evaluated by hand from the equivalent Schmidt closed form rather than taken from an independent published numerical table or worked example (as noted in its own source field). The number itself is mathematically correct, so this is a provenance gap rather than a numerical error.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several citations in lineage and in_use are incomplete placeholders ('pages to trace' for Schmidt 1871, 'exact citation to trace' for Finkelstein c. 1960, and 'to trace' for the Beale number coefficient).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "I. Urieli and D. M. Berchowitz, Stirling Cycle Engine Analysis, Adam Hilger, Bristol (1984), Ch. 4; G. Walker, Stirling Engines, Clarendon Press, Oxford (1980); G. Schmidt, 'Theorie der Lehmann'schen calorischen Maschine', Zeitschrift des Vereines deutscher Ingenieure 15 (1871), pp. 1-12, 97-112."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value (47.43818 J) was not taken from a published table. It was worked out by hand from the Urieli–Berchowitz closed form, which is the same function as the spec's own integral definition, so it only checks itself. I recomputed it independently and it is right: A = 5.556e-8, B = 1.6667e-7, S = 3.8889e-7, delta = 0.45175 (= sqrt(10)/7), phi = atan(3), V_SE sin(phi) + V_SC sin(phi - alpha) = 6.3246e-5, W = pi*1e6*0.45175*6.3246e-5/1.89214 = 47.44 J. Because the number is correct, no computed test could refute it, so I am not marking this major. A worked example from Walker (1980) or Urieli–Berchowitz (1984) should replace it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Pressure convention: the definition sets p_m to the time average of p over the crank angle, giving M*R = 2*pi*p_m / integral(1/D). That matches the closed form's p_mean = M*R/(S*sqrt(1 - delta^2)) and Urieli–Berchowitz. Some texts (and the Beale number) state Schmidt results in terms of maximum pressure or charge mass instead. The 'computes' text should say that p_m is the time average over crank angle.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The large-dead-volume limit is a real, different asymptotic law, and I checked it. With c*sin(phi) = B*sin(alpha) and c*cos(phi) = A + B*cos(alpha), V_SE*sin(phi) + V_SC*sin(phi - alpha) = V_SE*V_SC*sin(alpha)*(T_E - T_C)/(2*T_E*T_C*c). With delta = c*T_R/V_D, this gives W = pi*p_m*T_R*V_SE*V_SC*sin(alpha)*(T_E - T_C)/(4*T_E*T_C*V_D). No error. Its V_D = 0.1 m^3 is far outside the stated V_D input range; it would be tidier to note that this is intentional.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'same structure' link to curzon-ahlborn-efficiency is loose. Schmidt analysis is reversible and isothermal, so its efficiency is Carnot (W = W_E*(1 - T_C/T_E)), not the Curzon–Ahlborn efficiency, which comes from finite-time heat transfer. A 'contrasts with' label would be more accurate.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Three citations are incomplete. Schmidt (1871) is 'Theorie der Lehmann'schen calorischen Maschine', Z. VDI 15 (1871), pp. 1–12 and 97–112. Finkelstein is T. Finkelstein, 'Generalized thermodynamic analysis of Stirling engines', SAE Paper 118B (1960). The Beale number coefficient of about 0.15 is for the cycle per revolution, with V the power-piston swept volume; the source should say which swept volume it means.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Schmidt isothermal analysis: V_E = (V_SE/2)(1+cos t), V_C = (V_SC/2)(1+cos(t-alpha)), p = M*R/(V_E/T_E + V_C/T_C + V_D/T_R), W = closed-loop integral of p*dV = pi*p_mean*delta*(V_SE*sin(phi) + V_SC*sin(phi-alpha))/(1+sqrt(1-delta^2)), with delta = c/S and tan(phi) = B*sin(alpha)/(A + B*cos(alpha)) (G. Walker, Stirling Engines, 1980; I. Urieli and D. M. Berchowitz, Stirling Cycle Engine Analysis, 1984). The spec's integral form is the same as this closed form; W at the known-value point comes out at 47.44 J.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

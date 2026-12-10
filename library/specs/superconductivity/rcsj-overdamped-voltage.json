@@ -1,0 +1,252 @@
+{
+ "id": "rcsj-overdamped-voltage",
+ "title": "DC voltage of an overdamped Josephson junction (RSJ / RCSJ time average)",
+ "computes": "the time-averaged (DC) voltage across a current-biased Josephson junction in the resistively and capacitively shunted junction model, taken in the overdamped limit (McCumber parameter beta_c -> 0), as the time average of the Josephson relation V = (hbar/2e) dphi/dt over one period of phase slip",
+ "fields": [
+  "superconductivity",
+  "electromagnetism"
+ ],
+ "plain": "Once you push more current through a Josephson junction than its critical current, the superconducting phase starts slipping and the junction develops a voltage. Averaged over time, that voltage grows from zero at the critical current and approaches Ohm's law at high current.",
+ "target": {
+  "name": "V",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "time-averaged DC voltage across the junction"
+ },
+ "inputs": [
+  {
+   "name": "Ic",
+   "unit": "A",
+   "meaning": "junction critical current",
+   "range": [
+    1e-06,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "i_r",
+   "unit": "1",
+   "meaning": "reduced bias current I/Ic (bias current over critical current), above 1 so the junction is in the running (voltage) state",
+   "range": [
+    1.05,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "shunt (normal-state) resistance of the junction",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*pi*R*Ic/integral(1/(i_r - sin(phi)), phi, 0, 2*pi)"
+ },
+ "limits": [
+  {
+   "name": "high bias (Ohmic) limit, I >> Ic",
+   "at": {
+    "Ic": 0.0001,
+    "i_r": 1000,
+    "R": 10
+   },
+   "form": "R*Ic*i_r",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "near threshold, I -> Ic from above (square-root onset)",
+   "at": {
+    "Ic": 0.0001,
+    "i_r": 1.01,
+    "R": 10
+   },
+   "form": "R*Ic*sqrt(2*(i_r - 1))",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Ic": 0.001,
+    "i_r": 2,
+    "R": 10
+   },
+   "value": 0.01732050808,
+   "tolerance": 1e-08,
+   "source": "closed-form overdamped RSJ characteristic V = R*sqrt(I^2 - Ic^2) (Aslamazov and Larkin, JETP Lett. 9, 87 (1969); Tinkham, Introduction to Superconductivity, 2nd ed. (1996), chapter 6), evaluated at I = 2 Ic: V = sqrt(3) R Ic"
+  },
+  {
+   "at": {
+    "Ic": 0.0001,
+    "i_r": 1.25,
+    "R": 4
+   },
+   "value": 0.0003,
+   "tolerance": 1e-08,
+   "source": "same closed form (Tinkham, Introduction to Superconductivity, 2nd ed., chapter 6), at I = 1.25 Ic: V = 0.75 R Ic"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "overdamped RSJ I-V characteristic",
+   "expression": "R*Ic*sqrt(i_r**2 - 1)",
+   "source": "Stewart, Appl. Phys. Lett. 12, 277 (1968); McCumber, J. Appl. Phys. 39, 3113 (1968); Tinkham, Introduction to Superconductivity, 2nd ed. (1996), chapter 6"
+  },
+  {
+   "name": "Josephson frequency of the voltage oscillation",
+   "expression": "(2*e/h)*R*Ic*sqrt(i_r**2 - 1)",
+   "source": "Josephson, Phys. Lett. 1, 251 (1962), combined with the RSJ DC voltage"
+  },
+  {
+   "name": "hysteretic (finite beta_c) RCSJ characteristic",
+   "expression": "(numerical solution of the RCSJ equation; no closed form)",
+   "source": "Stewart 1968; McCumber 1968; tabulated curves to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "phase-voltage relation",
+   "what": "the AC Josephson relation V = (hbar/2e) dphi/dt and the supercurrent Ic*sin(phi)",
+   "source": "B. D. Josephson, Phys. Lett. 1, 251 (1962)"
+  },
+  {
+   "stage": "RCSJ model",
+   "what": "junction modelled as an ideal Josephson element in parallel with a resistor and a capacitor; the phase obeys a damped-pendulum equation with McCumber parameter beta_c = 2*e*Ic*R**2*C/hbar",
+   "source": "W. C. Stewart, Appl. Phys. Lett. 12, 277 (1968); D. E. McCumber, J. Appl. Phys. 39, 3113 (1968)"
+  },
+  {
+   "stage": "exact overdamped time average",
+   "what": "for beta_c -> 0 the equation is first order, (hbar/2eR) dphi/dt = I - Ic*sin(phi); the slip period is T = (hbar/2eR) * integral_0^2pi dphi/(I - Ic*sin(phi)), and the DC voltage is (hbar/2e)*2pi/T, so hbar/2e cancels and V = 2*pi*R / integral_0^2pi dphi/(I - Ic*sin(phi)) = R*sqrt(I^2 - Ic^2). That time-average integral is the definition used here",
+   "source": "Aslamazov and Larkin, JETP Lett. 9, 87 (1969); Tinkham, Introduction to Superconductivity, 2nd ed. (1996), chapter 6"
+  },
+  {
+   "stage": "thermal noise extension",
+   "what": "rounding of the characteristic near Ic by thermal noise, which this noise-free spec leaves out",
+   "source": "V. Ambegaokar and B. I. Halperin, Phys. Rev. Lett. 22, 1364 (1969)"
+  }
+ ],
+ "links": [
+  {
+   "to": "ambegaokar-baratoff-critical-current",
+   "type": "uses",
+   "note": "supplies Ic (and the IcRn product) that sets the voltage scale R*Ic"
+  },
+  {
+   "to": "bcs-gap",
+   "type": "built on",
+   "note": "the gap sets Ic through Ambegaokar-Baratoff"
+  },
+  {
+   "to": "pendulum-period-large-amplitude",
+   "type": "same structure",
+   "note": "the RCSJ phase obeys a driven, damped pendulum equation; the overdamped running state is its first-order limit"
+  }
+ ],
+ "sources": [
+  "B. D. Josephson, Phys. Lett. 1, 251 (1962)",
+  "W. C. Stewart, Appl. Phys. Lett. 12, 277 (1968)",
+  "D. E. McCumber, J. Appl. Phys. 39, 3113 (1968)",
+  "L. G. Aslamazov and A. I. Larkin, JETP Lett. 9, 87 (1969)",
+  "V. Ambegaokar and B. I. Halperin, Phys. Rev. Lett. 22, 1364 (1969)",
+  "M. Tinkham, Introduction to Superconductivity, 2nd ed., McGraw-Hill (1996), chapter 6"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rcsj-overdamped-voltage",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: high bias (Ohmic) limit, I >> Ic",
+     "passed": true,
+     "note": "form vs exact 5.00e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: near threshold, I -> Ic from above (square-root onset)",
+     "passed": true,
+     "note": "form vs exact 2.49e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (closed-form overdamped RSJ characteristic V = R*sqrt(I^2 - Ic^2) (Aslamazov and Larkin, JETP Lett. 9, 87 (1969); Tinkham, Introduction to Superconductivity, 2nd ed. (1996), chapter 6), evaluated at I = 2 Ic: V = sqrt(3) R Ic)",
+     "passed": true,
+     "note": "exact 0.01732050808 vs published 0.01732050808 (2.5e-10, allowed 1e-08)"
+    },
+    {
+     "check": "published value (same closed form (Tinkham, Introduction to Superconductivity, 2nd ed., chapter 6), at I = 1.25 Ic: V = 0.75 R Ic)",
+     "passed": true,
+     "note": "exact 0.0003 vs published 0.0003 (2.2e-16, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "M. Tinkham, Introduction to Superconductivity, 2nd ed., McGraw-Hill (1996), Chapter 6 (Section 6.3, RCSJ model); W. C. Stewart, Appl. Phys. Lett. 12, 277 (1968); D. E. McCumber, J. Appl. Phys. 39, 3113 (1968); L. G. Aslamazov and A. I. Larkin, JETP Lett. 9, 87 (1969)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both limit checkpoints sit outside the input ranges the spec declares. The Ohmic limit is tested at i_r = 1000, but the range is [1.05, 100]. The threshold limit is tested at i_r = 1.01, below the range minimum of 1.05. The physics in both is right. At i_r = 1000, R*Ic*sqrt(i_r^2-1)/(R*Ic*i_r) = 1 - 5e-7, which is within the 1e-5 tolerance. At i_r = 1.01, sqrt(i_r^2-1)/sqrt(2(i_r-1)) = sqrt(1.005) = 1.0025, which is within the 0.01 tolerance. Either widen the declared range or move the checkpoints inside it, for example i_r = 100 with a tolerance of about 1e-4, and i_r = 1.05 with a tolerance of about 0.02.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both known values are the closed form V = R*sqrt(I^2 - Ic^2) evaluated by hand at I = 2 Ic and I = 1.25 Ic. The closed form is published (Aslamazov and Larkin 1969; Tinkham section 6.3) and is not the spec's own integral definition, so this is an independent check and passes. It is still not a value read from a table. A digitised point from a published curve, such as Stewart 1968 or McCumber 1968 at beta_c = 0, would be a stronger outside check. Both numbers are correct: sqrt(3)*10*1e-3 = 0.017320508076, and 0.75*4*1e-4 = 3.0e-4.",
+      "severity": "minor"
+     },
+     {
+      "issue": "For the Tinkham reference, give the section: the RCSJ model and its overdamped I-V curve are in section 6.3 of chapter 6.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Aslamazov and Larkin citation, JETP Lett. 9, 87 (1969), is the English translation of Pis'ma ZhETF 9, 150 (1969). Giving both would help readers find it.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Overdamped RSJ model (beta_c -> 0): (hbar/2eR) dphi/dt = I - Ic sin(phi). The integral over 0 to 2*pi of dphi/(i - sin(phi)) equals 2*pi/sqrt(i^2 - 1) for i > 1. This gives V = (hbar/2e)*2*pi/T = R*Ic*sqrt(i_r^2 - 1) = R*sqrt(I^2 - Ic^2), and the spec's exact definition matches it. References: Aslamazov and Larkin, JETP Lett. 9, 87 (1969); Stewart, Appl. Phys. Lett. 12, 277 (1968); McCumber, J. Appl. Phys. 39, 3113 (1968); Tinkham, Introduction to Superconductivity, 2nd ed. (1996), section 6.3. All other details also check out: beta_c = 2e*Ic*R^2*C/hbar, the Josephson frequency f = 2eV/h, and the Josephson 1962 and Ambegaokar-Halperin 1969 citations.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

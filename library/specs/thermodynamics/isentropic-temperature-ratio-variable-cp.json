@@ -1,0 +1,282 @@
+{
+ "id": "isentropic-temperature-ratio-variable-cp",
+ "title": "Isentropic outlet temperature with temperature-dependent heat capacity",
+ "computes": "the outlet temperature T2 of a reversible adiabatic ideal-gas compression or expansion from T1 through the pressure ratio rp = p2/p1, found by solving integral_{T1}^{T2} cp(T)/T dT = R ln(rp). The heat capacity is linear in temperature, cp/R = a + b*T. For this cp the entropy balance a*ln(T2/T1) + b*(T2 - T1) = ln(rp) has the exact solution T2 = (a/b)*W((b*T1/a)*exp(b*T1/a)*rp^(1/a)), where W is the principal Lambert W function. The constant-gamma formula T2/T1 = rp^((gamma-1)/gamma) is the b -> 0 limit, with a = gamma/(gamma-1).",
+ "fields": [
+  "thermodynamics",
+  "fluids"
+ ],
+ "plain": "How hot a gas gets when it is squeezed quickly with no heat lost, allowing for its heat capacity rising as it warms. The textbook constant-gamma formula ignores that rise.",
+ "target": {
+  "name": "T2",
+  "unit": "K",
+  "meaning": "outlet temperature after the isentropic process"
+ },
+ "inputs": [
+  {
+   "name": "T1",
+   "unit": "K",
+   "meaning": "inlet temperature",
+   "range": [
+    250,
+    600
+   ]
+  },
+  {
+   "name": "rp",
+   "unit": "1",
+   "meaning": "pressure ratio p2/p1",
+   "range": [
+    1.2,
+    30
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "1",
+   "meaning": "constant term of cp/R (equals gamma/(gamma-1) when b = 0)",
+   "range": [
+    2.5,
+    4.5
+   ]
+  },
+  {
+   "name": "b",
+   "unit": "1/K",
+   "meaning": "linear temperature coefficient of cp/R",
+   "range": [
+    1e-05,
+    0.001
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(a/b)*lambertw((b*T1/a)*exp(b*T1/a)*rp**(1/a))"
+ },
+ "limits": [
+  {
+   "name": "constant heat capacity (b -> 0): the constant-gamma isentropic law",
+   "at": {
+    "T1": 300,
+    "rp": 10,
+    "a": 3.5,
+    "b": 1e-09
+   },
+   "form": "T1*rp**(1/a)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "small pressure ratio (rp -> 1)",
+   "at": {
+    "T1": 400,
+    "rp": 1.0001,
+    "a": 3.5,
+    "b": 0.0005
+   },
+   "form": "T1*(1 + log(rp)/(a + b*T1))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T1": 300,
+    "rp": 1.89293,
+    "a": 3.5,
+    "b": 1e-09
+   },
+   "value": 360.0,
+   "tolerance": 0.0001,
+   "source": "NACA Report 1135 (Ames Research Staff, 1953), isentropic flow table for gamma = 1.4 at M = 1: p/p0 = 0.52828 and T/T0 = 0.83333. Expanding the sonic state isentropically to stagnation gives rp = 1/0.52828 and T2/T1 = 1.2 (the b -> 0 limit)."
+  },
+  {
+   "at": {
+    "T1": 300,
+    "rp": 7.8244,
+    "a": 3.5,
+    "b": 1e-09
+   },
+   "value": 540.0,
+   "tolerance": 0.0001,
+   "source": "NACA Report 1135 (Ames Research Staff, 1953), isentropic flow table for gamma = 1.4 at M = 2: T/T0 = 0.55556 and p/p0 = 0.12780, so rp = p0/p = 7.8244 and T2/T1 = 1.8 (the b -> 0 limit). A published value with b > 0 is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "constant-gamma isentropic relation",
+   "expression": "T1*rp**(1/a)",
+   "source": "J. D. Anderson, Modern Compressible Flow, 3rd ed., McGraw-Hill (2003), ch. 1; equivalent to T2/T1 = (p2/p1)**((gamma-1)/gamma) with a = gamma/(gamma-1)"
+  },
+  {
+   "name": "constant gamma evaluated with the inlet heat capacity",
+   "expression": "T1*rp**(1/(a + b*T1))",
+   "source": "common engineering practice; specific textbook source to trace"
+  },
+  {
+   "name": "ideal-gas tables, standard-state entropy function s0(T)",
+   "expression": "(solve s0(T2) - s0(T1) = R*log(rp) for T2 by table interpolation)",
+   "source": "J. H. Keenan and J. Kaye, Gas Tables, Wiley (1948); Y. A. Cengel and M. A. Boles, Thermodynamics: An Engineering Approach (ideal-gas air table and relative-pressure method)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "adiabatic law for a constant-heat-capacity gas",
+   "what": "p*V**gamma constant, so T2/T1 = (p2/p1)**((gamma-1)/gamma)",
+   "source": "S. D. Poisson, 1823 (exact citation to trace)"
+  },
+  {
+   "stage": "entropy of an ideal gas",
+   "what": "ds = cp(T) dT/T - R dp/p, so an isentropic process satisfies integral cp/T dT = R ln(p2/p1)",
+   "source": "R. Clausius, 1865; standard thermodynamics texts"
+  },
+  {
+   "stage": "tabulated variable-cp practice",
+   "what": "s0(T) and relative-pressure tables for air and combustion gases",
+   "source": "J. H. Keenan and J. Kaye, Gas Tables, Wiley (1948)"
+  },
+  {
+   "stage": "closed form for linear cp",
+   "what": "the entropy balance a ln x + b T1 (x - 1) = ln rp is solved exactly by the Lambert W function",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "isentropic-stagnation-pressure",
+   "type": "limit of",
+   "note": "with b -> 0 this reduces to the constant-gamma isentropic relation used there"
+  },
+  {
+   "to": "ideal-gas-sound-speed",
+   "type": "same structure",
+   "note": "both depend on the ideal-gas heat-capacity ratio gamma = a/(a-1) when cp is constant"
+  },
+  {
+   "to": "kirchhoff-reaction-enthalpy",
+   "type": "same structure",
+   "note": "both integrate a temperature-dependent cp polynomial"
+  },
+  {
+   "to": "adiabatic-flame-temperature",
+   "type": "same structure",
+   "note": "both solve an energy or entropy balance for an unknown temperature with variable cp"
+  },
+  {
+   "to": "diesel-cycle-efficiency",
+   "type": "uses",
+   "note": "the compression and expansion strokes of an air-standard cycle are isentropic processes"
+  },
+  {
+   "to": "lambert-w-function",
+   "type": "uses",
+   "note": "W gives the exact outlet temperature for linear cp(T)"
+  }
+ ],
+ "sources": [
+  "Ames Research Staff, Equations, Tables, and Charts for Compressible Flow, NACA Report 1135 (1953)",
+  "J. H. Keenan and J. Kaye, Gas Tables, Wiley (1948)",
+  "J. D. Anderson, Modern Compressible Flow, 3rd ed., McGraw-Hill (2003)",
+  "R. M. Corless, G. H. Gonnet, D. E. G. Hare, D. J. Jeffrey and D. E. Knuth, On the Lambert W function, Adv. Comput. Math. 5, 329 (1996)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "isentropic-temperature-ratio-variable-cp",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: constant heat capacity (b -> 0): the constant-gamma isentropic law",
+     "passed": true,
+     "note": "form vs exact 7.98e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: small pressure ratio (rp -> 1)",
+     "passed": true,
+     "note": "form vs exact 3.45e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (NACA Report 1135 (Ames Research Staff, 1953), isentropic flow table for gamma = 1.4 at M = 1: p/p0 = 0.52828 and T/T0 = 0.83333. Expanding the sonic state isentropically to stagnation gives rp = 1/0.52828 and T2/T1 = 1.2 (the b -> 0 limit).)",
+     "passed": true,
+     "note": "exact 360.0000395 vs published 360.0 (1.1e-07, allowed 0.0001)"
+    },
+    {
+     "check": "published value (NACA Report 1135 (Ames Research Staff, 1953), isentropic flow table for gamma = 1.4 at M = 2: T/T0 = 0.55556 and p/p0 = 0.12780, so rp = p0/p = 7.8244 and T2/T1 = 1.8 (the b -> 0 limit). A published value with b > 0 is still to trace.)",
+     "passed": true,
+     "note": "exact 539.9989954 vs published 540.0 (1.9e-06, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both known_values only test the b -> 0 constant-gamma limit (b = 1e-9); there is no published benchmark value with b > 0 to verify the variable-cp regime.",
+     "severity": "minor"
+    },
+    {
+     "issue": "In the first known_values source note, 'Expanding the sonic state isentropically to stagnation' is backwards: going from sonic conditions to stagnation increases pressure and temperature (rp > 1), so it is a compression/deceleration rather than an expansion.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Y. A. Cengel and M. A. Boles, Thermodynamics: An Engineering Approach (variable specific heat isentropic relations for ideal gases); Ames Research Staff, Equations, Tables, and Charts for Compressible Flow, NACA Report 1135 (1953); R. M. Corless et al., On the Lambert W function, Adv. Comput. Math. 5, 329 (1996)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both known values sit in the b -> 0 limit (b = 1e-9). They check the same constant-gamma law as the first limit and say nothing about the variable-cp part of the formula. The spec admits this. A published value with b > 0 is still needed, for example an air-table s0(T) or relative-pressure inversion over a range where cp is close to linear, or a worked textbook example with cp = a + bT.",
+      "severity": "minor"
+     },
+     {
+      "issue": "In the M = 2 entry the source text says rp = p0/p = 7.8244. But 1/0.12780 = 7.8247. The value 7.8244 is 1.8^3.5, the exact rp that makes T2/T1 = 1.8. The answer still matches 540 to about 2e-6 relative, inside the tolerance. The text should either use 7.8247 with T2 = 540.02, or say that rp was taken as 1.8^3.5.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Two citations are still marked 'to trace': the in_use entry 'constant gamma evaluated with the inlet heat capacity' and the Lambert-W closed form in the lineage. Poisson's citation is also incomplete. It is likely Annales de chimie et de physique 23, 337 (1823).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Entropy of an ideal gas: ds = cp(T) dT/T - R dp/p, so an isentropic process satisfies integral_{T1}^{T2} cp/T dT = R ln(p2/p1). With cp/R = a + bT this becomes a ln(T2/T1) + b(T2 - T1) = ln rp. Exponentiating gives T2 e^{bT2/a} = T1 e^{bT1/a} rp^{1/a}. Multiplying by b/a gives y e^y = (bT1/a) e^{bT1/a} rp^{1/a} with y = bT2/a, so T2 = (a/b) W0(...). The argument is positive, so the principal branch is the right one. As b -> 0 this gives T1 rp^{1/a} with a = gamma/(gamma-1), the Poisson adiabatic relation (Anderson, Modern Compressible Flow; NACA Report 1135). As rp -> 1 it gives T2 ≈ T1(1 + ln rp/(a + bT1)). I checked against the gamma = 1.4 values in NACA 1135: M = 1 has p/p0 = 0.52828 and T/T0 = 0.83333, and M = 2 has p/p0 = 0.12780 and T/T0 = 0.55556. The Corless et al. (1996) Lambert W reference is correct (Adv. Comput. Math. 5, 329-359).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

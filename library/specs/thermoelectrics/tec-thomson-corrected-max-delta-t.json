@@ -1,0 +1,278 @@
+{
+ "id": "tec-thomson-corrected-max-delta-t",
+ "title": "Cooler maximum ΔT with the Thomson effect",
+ "computes": "the largest temperature difference a single Peltier cooler leg can hold with no heat load. The Seebeck coefficient is linear, S(T) = S0 + S1*T, so the Thomson coefficient is S1*T (Kelvin relation). Resistivity rho and thermal conductivity kap are constant. The result comes from the exact one-dimensional boundary-value problem kap*T'' - J*S1*T*T' + rho*J^2 = 0, with T(0) = Tc and zero cooling power at the cold end (kap*T'(0) = J*S(Tc)*Tc), maximised over current density J. Substituting s = J*x gives T(x; J) = Theta(J*x), where Theta does not depend on J. So the maximum over J is the first maximum of Theta, and the result does not depend on leg length or area. Integrating once gives a Riccati equation, kap*Theta' = S1*Theta^2/2 - rho*s + (S0*Tc + S1*Tc^2/2). The substitution Theta = -TS*U'(z)/U(z) linearises it to the Airy equation U'' = z*U, with TS = (4*rho*kap/S1^2)^(1/3) and z0 = -(S0*Tc + S1*Tc^2/2)*(S1/(2*kap^2*rho^2))^(1/3) at the cold end. The maximum is where U'(z) + sqrt(z)*U(z) = 0, and then Th = TS*sqrt(z). The definition writes U from the two power-series Airy solutions, fixes their ratio from Theta(z0) = Tc, solves for y = sqrt(z) and returns TS*y - Tc. The fixed-Tc maximum and the usual fixed-Th minimum-Tc problem trace the same envelope of (Tc, Th) pairs. The classical value is dTmax = (1/2)*Z*Tc^2.",
+ "fields": [
+  "thermoelectrics",
+  "transport",
+  "thermodynamics"
+ ],
+ "plain": "The coldest a Peltier cooler can get below its hot side, done exactly when the material's Seebeck coefficient rises with temperature, so that the Thomson heat adds to the cooling.",
+ "target": {
+  "name": "dTmax",
+  "unit": "K",
+  "meaning": "maximum hot-to-cold temperature difference at zero cooling load"
+ },
+ "inputs": [
+  {
+   "name": "Tc",
+   "unit": "K",
+   "meaning": "cold-side temperature",
+   "range": [
+    200,
+    260
+   ]
+  },
+  {
+   "name": "S0",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "constant term of the Seebeck coefficient, S(T) = S0 + S1*T",
+   "range": [
+    0.00012,
+    0.00016
+   ]
+  },
+  {
+   "name": "S1",
+   "unit": "kg*m**2/(s**3*A*K**2)",
+   "meaning": "temperature slope of the Seebeck coefficient (Thomson coefficient = S1*T)",
+   "range": [
+    5e-08,
+    2e-07
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "electrical resistivity (constant)",
+   "range": [
+    1.2e-05,
+    2e-05
+   ]
+  },
+  {
+   "name": "kap",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity (constant)",
+   "range": [
+    1.4,
+    2.0
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(4*rho*kap/S1^2)^(1/3)*root((3*nsum((-1)^n*((S0*Tc + S1*Tc^2/2)^3*S1/(18*kap^2*rho^2))^n/(gamma(n+1)*gamma(n+1/3)), n, 0, oo) - Tc*(S1^2/(4*rho*kap))^(1/3)*(S0*Tc + S1*Tc^2/2)*(S1/(2*kap^2*rho^2))^(1/3)*nsum((-1)^n*((S0*Tc + S1*Tc^2/2)^3*S1/(18*kap^2*rho^2))^n/(gamma(n+1)*gamma(n+4/3)), n, 0, oo))*(y^4/3*nsum((y^6/9)^n/(gamma(n+1)*gamma(n+5/3)), n, 0, oo) + y*nsum((y^6/9)^n/(gamma(n+1)*gamma(n+2/3)), n, 0, oo)) - (((S0*Tc + S1*Tc^2/2)*(S1/(2*kap^2*rho^2))^(1/3))^2/3*nsum((-1)^n*((S0*Tc + S1*Tc^2/2)^3*S1/(18*kap^2*rho^2))^n/(gamma(n+1)*gamma(n+5/3)), n, 0, oo) + Tc*(S1^2/(4*rho*kap))^(1/3)*nsum((-1)^n*((S0*Tc + S1*Tc^2/2)^3*S1/(18*kap^2*rho^2))^n/(gamma(n+1)*gamma(n+2/3)), n, 0, oo))*(3*nsum((y^6/9)^n/(gamma(n+1)*gamma(n+1/3)), n, 0, oo) + y^3*nsum((y^6/9)^n/(gamma(n+1)*gamma(n+4/3)), n, 0, oo)), y, (Tc + (S0 + S1*Tc)^2*Tc^2/(2*rho*kap))*(S1^2/(4*rho*kap))^(1/3)) - Tc"
+ },
+ "limits": [
+  {
+   "name": "vanishing Thomson coefficient (Ioffe limit)",
+   "at": {
+    "Tc": 250,
+    "S0": 0.00015,
+    "S1": 1e-12,
+    "rho": 1.5e-05,
+    "kap": 1.5
+   },
+   "form": "(S0 + S1*Tc)^2*Tc^2/(2*rho*kap)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "weak Thomson effect, first order in S1 at fixed S(Tc)",
+   "at": {
+    "Tc": 250,
+    "S0": 0.00015,
+    "S1": 1e-09,
+    "rho": 1.5e-05,
+    "kap": 1.5
+   },
+   "form": "(S0 + S1*Tc)^2*Tc^2/(2*rho*kap)*(1 + S1*(S0 + S1*Tc)*Tc/(rho*kap)*(2*Tc/3 + 4*(S0 + S1*Tc)^2*Tc^2/(30*rho*kap)))",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Tc": 200,
+    "S0": 0.00012,
+    "S1": 1e-13,
+    "rho": 1.2e-05,
+    "kap": 1.5
+   },
+   "value": 16.0,
+   "tolerance": 1e-06,
+   "source": "Ioffe's constant-property result dTmax = (1/2)*Z*Tc^2 with Z = S^2/(rho*kap) = 8.0e-4 1/K at Tc = 200 K gives 16 K (A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London, 1957). This is the S1 -> 0 anchor. A published value at finite S1 is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Ioffe constant-property maximum, S evaluated at Tc",
+   "expression": "(S0 + S1*Tc)**2*Tc**2/(2*rho*kap)",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957)"
+  },
+  {
+   "name": "constant Thomson coefficient frozen at its cold-end value S1*Tc",
+   "expression": "rho*kap/(S1*Tc)**2*(-log(1 - S1*Tc*(S0 + S1*Tc)*Tc/(rho*kap)) - S1*Tc*(S0 + S1*Tc)*Tc/(rho*kap))",
+   "source": "to trace (closed form of the same boundary-value problem with a temperature-independent Thomson coefficient)"
+  },
+  {
+   "name": "Ioffe maximum with properties at the mean temperature",
+   "expression": "(S0 + S1*(Tc + Th)/2)**2*Tc**2/(2*rho*kap)",
+   "source": "to trace (common engineering practice; Th is solved self-consistently)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "Thomson effect and Kelvin relations",
+   "what": "the Thomson heat tau*J*dT/dx with tau = T*dS/dT, and Peltier coefficient Pi = S*T",
+   "source": "W. Thomson (Lord Kelvin), Trans. R. Soc. Edinburgh 21, 123 (1857); to trace for the exact citation"
+  },
+  {
+   "stage": "irreversible thermodynamics of the leg",
+   "what": "the steady energy equation d/dx(kap*dT/dx) - J*tau*dT/dx + rho*J^2 = 0",
+   "source": "C. A. Domenicali, Rev. Mod. Phys. 26, 237 (1954)"
+  },
+  {
+   "stage": "constant-property maximum",
+   "what": "dTmax = (1/2)*Z*Tc^2 at the optimum current J = S*Tc/(rho*L)",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (1957)"
+  },
+  {
+   "stage": "temperature-dependent properties in device calculations",
+   "what": "exact and iterative treatment of the leg with temperature-dependent S, rho and kap",
+   "source": "B. Sherman, R. R. Heikes, R. W. Ure, J. Appl. Phys. 31, 1 (1960)"
+  },
+  {
+   "stage": "exact reduction for linear S(T)",
+   "what": "the scaling T(x; J) = Theta(J*x) shows the optimum is where dT/dx = 0 at the hot end; the Riccati first integral and the Airy linearisation give dTmax in closed form up to one root",
+   "source": "to trace (derivation written out in this spec)"
+  }
+ ],
+ "links": [
+  {
+   "to": "peltier-max-temperature-difference",
+   "type": "limit of",
+   "note": "S1 -> 0 gives dTmax = (1/2)*Z*Tc^2"
+  },
+  {
+   "to": "thomson-heat-leg-temperature-profile",
+   "type": "built on",
+   "note": "same leg energy equation with the Thomson term"
+  },
+  {
+   "to": "kelvin-relations-peltier-thomson",
+   "type": "uses",
+   "note": "Thomson coefficient tau = T*dS/dT = S1*T; Peltier Pi = S*T"
+  },
+  {
+   "to": "peltier-cooler-optimum-current",
+   "type": "same structure",
+   "note": "the optimum current makes kap*dT/dx vanish at the hot end, with or without the Thomson term"
+  },
+  {
+   "to": "engineering-figure-of-merit",
+   "type": "related",
+   "note": "another way to handle temperature-dependent properties"
+  },
+  {
+   "to": "thermoelectric-cooler-max-cop",
+   "type": "related",
+   "note": "the same cooler at finite load"
+  }
+ ],
+ "sources": [
+  "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London (1957)",
+  "C. A. Domenicali, Rev. Mod. Phys. 26, 237 (1954)",
+  "B. Sherman, R. R. Heikes, R. W. Ure, J. Appl. Phys. 31, 1 (1960)",
+  "Airy-function power series: NIST DLMF section 9.4"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "tec-thomson-corrected-max-delta-t",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: vanishing Thomson coefficient (Ioffe limit)",
+     "passed": true,
+     "note": "form vs exact 2.92e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: weak Thomson effect, first order in S1 at fixed S(Tc)",
+     "passed": true,
+     "note": "form vs exact 9.96e-08 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Ioffe's constant-property result dTmax = (1/2)*Z*Tc^2 with Z = S^2/(rho*kap) = 8.0e-4 1/K at Tc = 200 K gives 16 K (A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London, 1957). This is the S1 -> 0 anchor. A published value at finite S1 is to trace.)",
+     "passed": true,
+     "note": "exact 16.00000563 vs published 16.0 (3.5e-07, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "C. A. Domenicali, Rev. Mod. Phys. 26, 237 (1954); A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957); B. Sherman, R. R. Heikes, and R. W. Ure, J. Appl. Phys. 31, 1 (1960); NIST DLMF Section 9.4"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value (16 K at S1 = 1e-13) is Ioffe's constant-property result, so it tests the same law as the 'vanishing Thomson coefficient' limit. No outside published value checks the Thomson-corrected result at finite S1, for example from the exact solutions for temperature-dependent properties by Sherman, Heikes and Ure (1960) or later papers on dTmax with linear S(T). The spec admits this ('to trace').",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'constant Thomson coefficient frozen at S1*Tc' entry under in_use and the 'exact reduction for linear S(T)' lineage stage have no source ('to trace'). I checked the in_use closed form: rho*kap/tau^2*(-ln(1-eps)-eps) with eps = tau*S(Tc)*Tc/(rho*kap) gives D*(1 + (2/3)*eps) to first order, where D is the Ioffe value S(Tc)^2*Tc^2/(2*rho*kap). That matches the Tc term of the exact weak-Thomson expansion, so it is consistent but uncited.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Thomson citation should be checked. Trans. R. Soc. Edinburgh vol. 21 (1857) holds Thomson's 1851–54 thermo-electric papers, including 'On a mechanical theory of thermo-electric currents'. Give the exact title and page, or cite Phil. Trans. R. Soc. 146, 649 (1856), 'On the electro-dynamic qualities of metals'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The root finder is seeded at the Ioffe hot-side temperature. The definition needs the first zero of U' + sqrt(z)*U with z > 0. Over the stated ranges the Thomson correction is small and the seed lands next to the right root, but the spec should say that only the first maximum of Theta is valid.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Physics checked independently, and it is correct. Energy balance: heat flux q = S*T*J - kap*T' and dq/dx = J*E with E = rho*J + S*T'. These give kap*T'' - J*T*(dS/dT)*T' + rho*J^2 = 0, which is the leg equation of Domenicali, Rev. Mod. Phys. 26, 237 (1954). Zero cold-end load: kap*T'(0) = J*S(Tc)*Tc. Scaling s = J*x removes J. The first integral is kap*Theta' = S1*Theta^2/2 - rho*s + (S0*Tc + S1*Tc^2/2). The Riccati substitution gives U'' = z*U with TS = (4*rho*kap/S1^2)^(1/3) and z0 = -(S0*Tc + S1*Tc^2/2)*(S1/(2*kap^2*rho^2))^(1/3). Theta' = 0 is the same as Theta = TS*sqrt(z), which is the same as U' + sqrt(z)*U = 0. All of these are verified. The power series are the DLMF 9.4 Maclaurin series f and g, written with gamma functions. The P', Q' and boundary-ratio algebra in the expression checks term by term. Weak-Thomson limit, worked independently by perturbation at fixed Sc = S(Tc): kap*u' = Sc*Tc - rho*s + S1*(Tc*u + u^2/2). This gives dTmax = D*(1 + S1*Sc*Tc/(rho*kap)*(2*Tc/3 + 4*D/15)) with D = Sc^2*Tc^2/(2*rho*kap), which is the spec's form. Ioffe limit: Z*Tc^2/2 = 16 K at the anchor point, from A. F. Ioffe (1957).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

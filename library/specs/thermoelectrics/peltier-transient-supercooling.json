@@ -1,0 +1,326 @@
+{
+ "id": "peltier-transient-supercooling",
+ "title": "Transient supercooling of a Peltier leg after a current step",
+ "computes": "the change in cold-junction temperature of a thermoelectric leg against time after its current is stepped from a steady value I0 to a pulse value Ip. It covers the extra drop beyond the steady state and how long that drop lasts, for a leg with constant properties, a constant Peltier coefficient at the cold junction, no heat load and no Thomson heat. The cold end is adiabatic apart from the Peltier heat, and the hot end is held at a fixed temperature.",
+ "fields": [
+  "thermoelectrics",
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "When you briefly push more current through a Peltier cooler, the cold side first gets colder than it can in steady operation. The cooling acts at the junction straight away, but the extra resistive heat made inside the leg takes time to diffuse there. This gives the temperature change and its timing.",
+ "target": {
+  "name": "dT_c",
+  "unit": "K",
+  "meaning": "cold-junction temperature at time t minus its steady value at current I0 (negative means colder)"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the current was stepped from I0 to Ip",
+   "range": [
+    0.01,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "leg length (cold junction at x = 0, hot end at x = L held at fixed temperature)",
+   "range": [
+    0.0005,
+    0.005
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Ac",
+   "unit": "m**2",
+   "meaning": "leg cross-sectional area",
+   "range": [
+    5e-07,
+    1e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity of the leg",
+   "range": [
+    0.5,
+    3
+   ]
+  },
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "thermal diffusivity of the leg, k/(density*specific heat)",
+   "range": [
+    5e-07,
+    2e-06
+   ]
+  },
+  {
+   "name": "rho_e",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "electrical resistivity of the leg",
+   "range": [
+    5e-06,
+    2e-05
+   ]
+  },
+  {
+   "name": "Pi_c",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "Peltier coefficient at the cold junction, S*T_c, held constant",
+   "range": [
+    0.03,
+    0.08
+   ]
+  },
+  {
+   "name": "I0",
+   "unit": "A",
+   "meaning": "steady current before the pulse",
+   "range": [
+    0,
+    3
+   ]
+  },
+  {
+   "name": "Ip",
+   "unit": "A",
+   "meaning": "pulse current after the step",
+   "range": [
+    4,
+    12
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "rho_e*(Ip**2 - I0**2)*L**2/(2*k*Ac**2) - Pi_c*(Ip - I0)*L/(k*Ac) - nsum((2/L)*(-Pi_c*(Ip - I0)/(k*Ac)*(L/((n + 1/2)*pi))**2 + rho_e*(Ip**2 - I0**2)/(k*Ac**2)*(-1)**n*(L/((n + 1/2)*pi))**3)*exp(-D*((n + 1/2)*pi/L)**2*t), n, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "short time (semi-infinite leg: Peltier flux step plus uniform Joule heating)",
+   "at": {
+    "t": 0.01,
+    "L": 0.003,
+    "Ac": 1e-06,
+    "k": 1.5,
+    "D": 1e-06,
+    "rho_e": 1e-05,
+    "Pi_c": 0.06,
+    "I0": 2,
+    "Ip": 6
+   },
+   "form": "-2*Pi_c*(Ip - I0)/(k*Ac)*sqrt(D*t/pi) + rho_e*(Ip**2 - I0**2)*D*t/(k*Ac**2)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "long time (new steady state)",
+   "at": {
+    "t": 100,
+    "L": 0.001,
+    "Ac": 1e-06,
+    "k": 1.5,
+    "D": 1e-06,
+    "rho_e": 1e-05,
+    "Pi_c": 0.06,
+    "I0": 2,
+    "Ip": 6
+   },
+   "form": "rho_e*(Ip**2 - I0**2)*L**2/(2*k*Ac**2) - Pi_c*(Ip - I0)*L/(k*Ac)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 100,
+    "L": 0.001,
+    "Ac": 1e-06,
+    "k": 1.5,
+    "D": 1e-06,
+    "rho_e": 1e-05,
+    "Pi_c": 0.06,
+    "I0": 0,
+    "Ip": 6
+   },
+   "value": -120,
+   "tolerance": 1e-06,
+   "source": "Ioffe's maximum steady temperature drop of a single leg with no load, dT_max = Z*T_c**2/2 = Pi_c**2/(2*rho_e*k), reached at the optimum current I = Pi_c*Ac/(rho_e*L). Here S = 2e-4 V/K, T_c = 300 K, so Z*T_c**2/2 = 120 K at 6 A (A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London, 1957)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "short-pulse (semi-infinite) supercooling",
+   "expression": "-2*Pi_c*(Ip - I0)/(k*Ac)*sqrt(D*t/pi) + rho_e*(Ip**2 - I0**2)*D*t/(k*Ac**2)",
+   "source": "constant surface flux and uniform internal heating of a semi-infinite solid (H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford, 1959); its use for pulsed Peltier junctions: to trace"
+  },
+  {
+   "name": "time of the deepest supercooling (semi-infinite approximation, valid when it is much shorter than L**2/D)",
+   "expression": "(Pi_c*Ac/(rho_e*(Ip + I0)))**2/(pi*D)",
+   "source": "follows from the short-pulse form by setting d(dT_c)/dt = 0; published statement: to trace"
+  },
+  {
+   "name": "depth of the deepest supercooling (semi-infinite approximation)",
+   "expression": "-Pi_c**2*(Ip - I0)/(pi*k*rho_e*(Ip + I0))",
+   "source": "follows from the short-pulse form at the time of the minimum; published statement: to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first proposal",
+   "what": "pulsing the current of a Peltier cooler to get a cold-side temperature below the steady minimum for a short time",
+   "source": "Stilbans and Fedorovich, 1958 (Sov. Phys. Tech. Phys.; volume and page: to trace)"
+  },
+  {
+   "stage": "fast transient experiments",
+   "what": "measured the cold-junction transient under high pulsed currents",
+   "source": "Landecker and Findlay, Solid-State Electronics 3, 239 (1961); Idnurm and Landecker, J. Appl. Phys. 34, 1806 (1963)"
+  },
+  {
+   "stage": "transient analysis",
+   "what": "the fast transient response of Peltier junctions modelled with the heat equation in the leg",
+   "source": "Hoyos, Rao and Jerger, Energy Conversion 17, 45 (1977) (details: to trace)"
+  },
+  {
+   "stage": "modern analysis",
+   "what": "supercooling from a current pulse, analysed with the transient heat equation and compared with the steady limit",
+   "source": "G. J. Snyder, J.-P. Fleurial, T. Caillat, R. Yang and G. Chen, J. Appl. Phys. 92, 1564 (2002)"
+  },
+  {
+   "stage": "exact solution here",
+   "what": "linear superposition about the steady state at I0. The model is a uniform Joule source plus a Peltier flux step at an adiabatic cold end, with a fixed-temperature hot end; its eigenfunction series uses cos((n + 1/2)*pi*x/L)",
+   "source": "separation of variables as in Carslaw and Jaeger, 1959"
+  }
+ ],
+ "links": [
+  {
+   "to": "peltier-max-temperature-difference",
+   "type": "limit of",
+   "note": "at long times with I0 = 0 and the optimum pulse current, the change becomes the steady maximum drop Z*T_c**2/2"
+  },
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "same structure",
+   "note": "the same slab eigenfunction series in the Fourier number D*t/L**2"
+  },
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "same structure",
+   "note": "the short-time limit is the semi-infinite solid response to a surface flux"
+  },
+  {
+   "to": "thomson-heat-leg-temperature-profile",
+   "type": "built on",
+   "note": "the steady leg profile; here the Thomson heat is neglected"
+  },
+  {
+   "to": "thermoelectric-cooler-max-cop",
+   "type": "related",
+   "note": "the steady operation of the same cooler"
+  }
+ ],
+ "sources": [
+  "G. J. Snyder, J.-P. Fleurial, T. Caillat, R. Yang and G. Chen, Supercooling of Peltier cooler using a current pulse, J. Appl. Phys. 92, 1564 (2002)",
+  "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959)",
+  "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London (1957)",
+  "J. Idnurm and K. Landecker, J. Appl. Phys. 34, 1806 (1963)",
+  "K. Landecker and A. W. Findlay, Solid-State Electronics 3, 239 (1961)",
+  "Stilbans and Fedorovich, 1958: to trace",
+  "Hoyos, Rao and Jerger, Energy Conversion 17, 45 (1977): to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "peltier-transient-supercooling",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "9 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: short time (semi-infinite leg: Peltier flux step plus uniform Joule heating)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: long time (new steady state)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Ioffe's maximum steady temperature drop of a single leg with no load, dT_max = Z*T_c**2/2 = Pi_c**2/(2*rho_e*k), reached at the optimum current I = Pi_c*Ac/(rho_e*L). Here S = 2e-4 V/K, T_c = 300 K, so Z*T_c**2/2 = 120 K at 6 A (A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London, 1957))",
+     "passed": true,
+     "note": "exact -120.0 vs published -120 (1.1e-16, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Constant-property leg with no Thomson heat and no cold-side load: ρc ∂T/∂t = k ∂²T/∂x² + ρ_e I²/Ac², T(L)=T_h, and k ∂T/∂x(0)=Π_c I/Ac. The deviation from the I0 steady state is the quarter-wave cosine series cos((n+1/2)πx/L) (Neumann at the cold end, Dirichlet at the hot end); its x=0 value is the given sum. Short time is Carslaw & Jaeger (1959) semi-infinite constant flux, surface change (2q''/k)√(Dt/π), plus uniform volumetric heating (ρ_e Δ(I²)/(ρc Ac²))t. Long time is the steady drop ΠIL/(kAc)−ρ_e I²L²/(2k Ac²); with I0=0 and I=Π_c Ac/(ρ_e L) this is Ioffe's ΔT_max=ZT_c²/2=Π_c²/(2ρ_e k) (Semiconductor Thermoelements, 1957). Pulse application: Snyder, Fleurial, Caillat, Yang & Chen, J. Appl. Phys. 92, 1564 (2002)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "Stilbans and Fedorovich (1958) is left as 'to trace'. The usual citation is L. S. Stil'bans and N. A. Fedorovich, 'Cooling of thermoelectric cells under nonstationary conditions', Zh. Tekh. Fiz. 28, 489 (1958), translated in Sov. Phys. Tech. Phys. 3, 460 (1958). Please confirm the volume and page before relying on it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Hoyos, Rao and Jerger, Energy Conversion 17, 45 (1977) is the paper 'Fast transient response of novel Peltier junctions'. The title can be added and the 'to trace' tag removed once the volume and page are confirmed.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The published value of -120 K is computed from Ioffe's closed form Pi_c**2/(2*rho_e*k) rather than read from a table. This is acceptable because it is Ioffe's standard published result, and the spec checks a different law at a different point (the long-time limit with I0 = 0 at the optimum current). The source could also say that T_c here means the cold-junction temperature in the new steady state, which is the one consistent with the constant Pi_c = S*T_c.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Peltier coefficient is held constant at S*T_c, and Thomson heat and the heat capacity of the junction and strap are neglected. These are stated assumptions. Real deep-supercooling transients (Snyder et al. 2002) are partly limited by the strap's heat capacity and by the temperature dependence of Pi, so the in_use values for depth and timing are idealised upper bounds. This is wording only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Checked by derivation. The leg obeys T_t = D*T_xx + D*rho_e*J**2/k, with the Peltier flux condition k*T_x(0) = Pi*I/Ac at the cold end and T(L) = T_h at the hot end. The steady drop is rho_e*I**2*L**2/(2*k*Ac**2) - Pi*I*L/(k*Ac); its minimum, -Pi**2/(2*rho_e*k), is reached at I = Pi*Ac/(rho_e*L) (Ioffe, 1957). The perturbation about the steady state at I0 expands in cos((n+1/2)*pi*x/L) with norm L/2. Its coefficients come from integrating by parts: -a/lambda_n**2 + q*(-1)**n/lambda_n**3, with a = Pi*(Ip-I0)/(k*Ac) and q = rho_e*(Ip**2-I0**2)/(k*Ac**2). The spec's series matches this. The short-time limit is the semi-infinite surface-flux response -2*(F/k)*sqrt(D*t/pi) plus the uniform heating term q*D*t (Carslaw and Jaeger, 1959, section 2.9). The time and depth of the minimum follow exactly: t* = (Pi*Ac/(rho_e*(Ip+I0)))**2/(pi*D) and dT* = -Pi**2*(Ip-I0)/(pi*k*rho_e*(Ip+I0)). Checked numerically: Pi = 0.06 V, rho_e = 1e-5 ohm m and k = 1.5 W/(m K) give 120 K at 6 A. Reference for the physics: Snyder, Fleurial, Caillat, Yang and Chen, J. Appl. Phys. 92, 1564 (2002).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

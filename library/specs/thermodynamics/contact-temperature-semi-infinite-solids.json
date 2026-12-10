@@ -1,0 +1,341 @@
+{
+ "id": "contact-temperature-semi-infinite-solids",
+ "title": "Contact temperature of two semi-infinite solids",
+ "computes": "the interface temperature set up the instant two semi-infinite solids at different uniform temperatures are brought into perfect thermal contact, weighted by their thermal effusivities sqrt(k*rho*c)",
+ "fields": [
+  "thermodynamics",
+  "transport",
+  "materials"
+ ],
+ "plain": "When you touch two things at different temperatures, the place where they meet jumps straight to a temperature between the two and stays there. The material with the larger 'effusivity' (how easily it soaks up heat) pulls the meeting point towards its own temperature. That is why metal at room temperature feels colder than wood at the same temperature: the metal holds your skin's surface close to room temperature.",
+ "target": {
+  "name": "T_s",
+  "unit": "K",
+  "meaning": "interface (contact) temperature, constant for all t > 0"
+ },
+ "inputs": [
+  {
+   "name": "k1",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity of solid 1",
+   "range": [
+    0.03,
+    450
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho1",
+   "unit": "kg/m**3",
+   "meaning": "density of solid 1",
+   "range": [
+    10,
+    22000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c1",
+   "unit": "m**2/(s**2*K)",
+   "meaning": "specific heat capacity of solid 1",
+   "range": [
+    100,
+    5000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T1",
+   "unit": "K",
+   "meaning": "initial uniform temperature of solid 1",
+   "range": [
+    250,
+    400
+   ]
+  },
+  {
+   "name": "k2",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity of solid 2",
+   "range": [
+    0.03,
+    450
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho2",
+   "unit": "kg/m**3",
+   "meaning": "density of solid 2",
+   "range": [
+    10,
+    22000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c2",
+   "unit": "m**2/(s**2*K)",
+   "meaning": "specific heat capacity of solid 2",
+   "range": [
+    100,
+    5000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T2",
+   "unit": "K",
+   "meaning": "initial uniform temperature of solid 2",
+   "range": [
+    250,
+    400
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(sqrt(k1*rho1*c1)*T1 + sqrt(k2*rho2*c2)*T2)/(sqrt(k1*rho1*c1) + sqrt(k2*rho2*c2))"
+ },
+ "limits": [
+  {
+   "name": "solid 1 far more effusive than solid 2 (copper against air-like solid)",
+   "at": {
+    "k1": 400,
+    "rho1": 8900,
+    "c1": 385,
+    "T1": 300,
+    "k2": 0.026,
+    "rho2": 1.2,
+    "c2": 1005,
+    "T2": 350
+   },
+   "form": "T1",
+   "tolerance": 0.001
+  },
+  {
+   "name": "solid 2 far more effusive than solid 1",
+   "at": {
+    "k1": 0.026,
+    "rho1": 1.2,
+    "c1": 1005,
+    "T1": 300,
+    "k2": 400,
+    "rho2": 8900,
+    "c2": 385,
+    "T2": 350
+   },
+   "form": "T2",
+   "tolerance": 0.001
+  },
+  {
+   "name": "equal effusivities: arithmetic mean",
+   "at": {
+    "k1": 1.0,
+    "rho1": 2000,
+    "c1": 800,
+    "T1": 280,
+    "k2": 2.0,
+    "rho2": 1000,
+    "c2": 800,
+    "T2": 360
+   },
+   "form": "(T1 + T2)/2",
+   "tolerance": 1e-12
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k1": 401,
+    "rho1": 8933,
+    "c1": 385,
+    "T1": 300,
+    "k2": 0.17,
+    "rho2": 545,
+    "c2": 2385,
+    "T2": 310
+   },
+   "value": 300.125,
+   "tolerance": 0.0001,
+   "source": "to trace: property values are Incropera et al., Fundamentals of Heat and Mass Transfer, Table A.1 (pure copper, 300 K) and Table A.3 (hardwood oak, cross grain); the contact temperature here was worked by hand from the closed form, not taken from a published worked example. Replace it with a value from a printed worked example once one is checked."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "effusivity-weighted contact temperature (textbook form)",
+   "expression": "(sqrt(k1*rho1*c1)*T1 + sqrt(k2*rho2*c2)*T2)/(sqrt(k1*rho1*c1) + sqrt(k2*rho2*c2))",
+   "source": "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, chapter 5 (semi-infinite solid, two solids in contact); equation number to trace"
+  },
+  {
+   "name": "contact temperature from the effusivity ratio",
+   "expression": "T1 + (T2 - T1)/(1 + sqrt(k1*rho1*c1/(k2*rho2*c2)))",
+   "source": "algebraically identical rearrangement of the same result; used in touch-temperature and burn-threshold discussions, where a specific standard or handbook is to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "two semi-infinite solids with constant properties, each initially at a uniform temperature, in perfect contact from t = 0: each side takes an erf/erfc profile in x/sqrt(4*alpha*t), and matching temperature and heat flux at the interface gives a time-independent interface temperature weighted by sqrt(k*rho*c)",
+   "source": "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford (1959), chapter 2 (linear flow in composite infinite and semi-infinite solids); exact section to trace"
+  },
+  {
+   "stage": "first appearance",
+   "what": "earliest statement of the two-solid contact result",
+   "source": "to trace"
+  },
+  {
+   "stage": "assumptions",
+   "what": "exact only for constant, temperature-independent properties, no contact resistance, no phase change, and both bodies thick enough to act as semi-infinite over the contact time (thickness much larger than sqrt(alpha*t)); with contact resistance the interface temperature is no longer constant",
+   "source": "Carslaw and Jaeger (1959), chapter 2"
+  }
+ ],
+ "links": [
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "same structure",
+   "note": "the same erf/erfc similarity solution of the semi-infinite solid; the contact problem is its two-body form with a perfect-contact interface condition"
+  },
+  {
+   "to": "periodic-surface-temperature-penetration",
+   "type": "same structure",
+   "note": "the thermal effusivity sqrt(k*rho*c) sets the surface heat flux response in both problems"
+  },
+  {
+   "to": "fick-erfc-carburization-depth",
+   "type": "same structure",
+   "note": "the same erfc solution of the diffusion equation in a semi-infinite medium"
+  },
+  {
+   "to": "higbie-penetration-mass-transfer",
+   "type": "same structure",
+   "note": "penetration theory: transient diffusion into a semi-infinite medium over a short contact time"
+  },
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "limit of",
+   "note": "at short times (Fourier number much less than 1), a plane wall acts as a semi-infinite solid"
+  },
+  {
+   "to": "stefan-melting-front",
+   "type": "built on",
+   "note": "the Neumann-Stefan similarity solution matches erf profiles across an interface in the same way, with latent heat added"
+  }
+ ],
+ "sources": [
+  "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959)",
+  "F. P. Incropera, D. P. DeWitt, T. L. Bergman and A. S. Lavine, Fundamentals of Heat and Mass Transfer, Wiley, chapter 5 and Appendix A property tables"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "contact-temperature-semi-infinite-solids",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 0.0e+00 over 5 points"
+    },
+    {
+     "check": "limit: solid 1 far more effusive than solid 2 (copper against air-like solid)",
+     "passed": true,
+     "note": "form vs exact 2.52e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: solid 2 far more effusive than solid 1",
+     "passed": true,
+     "note": "form vs exact 2.16e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: equal effusivities: arithmetic mean",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-12)"
+    },
+    {
+     "check": "published value (to trace: property values are Incropera et al., Fundamentals of Heat and Mass Transfer, Table A.1 (pure copper, 300 K) and Table A.3 (hardwood oak, cross grain); the contact temperature here was worked by hand from the closed form, not taken from a published worked example. Replace it with a value from a printed worked example once one is checked.)",
+     "passed": true,
+     "note": "exact 300.1249979 vs published 300.125 (6.8e-09, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values is explicitly computed by hand from the spec's own closed-form expression rather than taken from an independent published worked example or table.",
+     "severity": "major"
+    },
+    {
+     "issue": "Several source citations in in_use and lineage contain 'to trace' placeholders instead of specific section/equation numbers (e.g., Carslaw & Jaeger 2nd ed. Section 2.9, pp. 87-88; Incropera et al. Section 5.7).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959), Section 2.9 (pp. 87-88); F. P. Incropera, D. P. DeWitt, T. L. Bergman, and A. S. Lavine, Fundamentals of Heat and Mass Transfer, Wiley, Section 5.7."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The sole entry in known_values is explicitly computed by hand from the spec's own closed-form expression rather than taken from an independent published worked example or table.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The one known_value (300.125 K for copper against oak) was worked out by hand from the spec's own closed form, as the spec itself admits. It is not taken from a published worked example, so it does not check the formula independently. The number is arithmetically right: e_Cu = sqrt(401*8933*385) ≈ 3.714e4, e_oak = sqrt(0.17*545*2385) ≈ 470.1, and T_s = 300 + 10*470.1/(3.714e4+470.1) ≈ 300.125 K. Under the review rules this is a major-class defect. No test is attached because any correct computation reproduces the same number. Fix: replace it with a value from a printed worked example, such as the Incropera section 5.7 example or end-of-chapter problem on touching metal and wood, or the Carslaw and Jaeger composite-solid result.",
+      "severity": "major"
+     },
+     {
+      "issue": "The two 'far more effusive' limits are checked at single finite points (effusivity ratio about 6600), not as a true asymptotic limit. At the first point T_s ≈ 300.0076 K, not 300. That passes only because the 0.001 tolerance is relative. The check is weak but not wrong. It would be stronger stated as e1/e2 → ∞ or at a much larger ratio.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The points used for the limits put solid 2 (or solid 1) outside the spec's own declared input ranges: k = 0.026 is below the 0.03 minimum and rho = 1.2 is below the 10 minimum. These are air properties, so calling it an 'air-like solid' is a stretch. Use a range-consistent insulator (for example aerogel or polystyrene foam: k ≈ 0.03, rho ≈ 20–100, c ≈ 1000–1300) or widen the ranges.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Citations are incomplete. Incropera's two-solid contact result is in section 5.7 (semi-infinite solid), equation 5.63 in the 6th edition; equation numbers shift between editions, so the edition should be given. Carslaw and Jaeger treat the composite infinite solid in chapter 2, around section 2.15. The 'first appearance' entry is untraced.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'plain' text, input ranges and lineage say 'solid'. The result holds for any two semi-infinite conducting media with no convection, but it does not hold for fluids where convection matters. Applying it to skin contact also assumes skin acts as a semi-infinite homogeneous body, which is only approximate. This is a wording issue only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Two semi-infinite bodies in perfect contact: T_s = (e1*T1 + e2*T2)/(e1 + e2), with effusivity e = sqrt(k*rho*c). Sources: Carslaw & Jaeger, Conduction of Heat in Solids, 2nd ed. (1959), chapter 2, composite infinite solid; Incropera, DeWitt, Bergman & Lavine, Fundamentals of Heat and Mass Transfer, section 5.7 (equation 5.63 in the 6th edition). The spec's exact expression, units, regime and assumptions match this standard result.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

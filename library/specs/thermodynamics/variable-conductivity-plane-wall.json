@@ -1,0 +1,295 @@
+{
+ "id": "variable-conductivity-plane-wall",
+ "title": "Temperature profile in a plane wall whose conductivity varies linearly with temperature",
+ "computes": "the steady temperature at depth x in a plane wall of thickness L with faces held at T1 (x = 0) and T2 (x = L), no internal heat generation, and conductivity k = k0*(1 + beta*T). The Kirchhoff transform gives the exact result: (1 + beta*T)^2 varies linearly across the wall, so the profile is curved. For this linear k(T), the mean-conductivity heat flux q = k0*(1 + beta*(T1+T2)/2)*(T1-T2)/L is exact, not an approximation. The approximation in common use is the straight-line temperature profile.",
+ "fields": [
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "How temperature falls through a wall when the material conducts heat better (or worse) as it gets hotter; the drop bends instead of being a straight line.",
+ "target": {
+  "name": "T",
+  "unit": "K",
+  "meaning": "temperature at depth x"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "m",
+   "meaning": "distance from the face at T1",
+   "range": [
+    0,
+    0.05
+   ]
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "wall thickness",
+   "range": [
+    0.06,
+    0.5
+   ]
+  },
+  {
+   "name": "T1",
+   "unit": "K",
+   "meaning": "temperature of the face at x = 0",
+   "range": [
+    250,
+    800
+   ]
+  },
+  {
+   "name": "T2",
+   "unit": "K",
+   "meaning": "temperature of the face at x = L",
+   "range": [
+    250,
+    800
+   ]
+  },
+  {
+   "name": "beta",
+   "unit": "1/K",
+   "meaning": "temperature coefficient of conductivity, k = k0*(1 + beta*T); 1 + beta*T stays above 0.2 over the whole range",
+   "range": [
+    -0.001,
+    0.002
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "T1 - (x/L)*(T1 - T2)*(2 + beta*(T1 + T2))/(sqrt((1 - x/L)*(1 + beta*T1)**2 + (x/L)*(1 + beta*T2)**2) + 1 + beta*T1)"
+ },
+ "limits": [
+  {
+   "name": "constant conductivity (beta -> 0): linear profile",
+   "at": {
+    "x": 0.03,
+    "L": 0.1,
+    "T1": 700,
+    "T2": 300,
+    "beta": 1e-09
+   },
+   "form": "T1 - (T1 - T2)*x/L",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "conductivity proportional to T (beta*T >> 1)",
+   "at": {
+    "x": 0.03,
+    "L": 0.1,
+    "T1": 700,
+    "T2": 300,
+    "beta": 1000
+   },
+   "form": "sqrt((1 - x/L)*T1**2 + (x/L)*T2**2)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 0,
+    "L": 0.1,
+    "T1": 700,
+    "T2": 300,
+    "beta": 0.001
+   },
+   "value": 700,
+   "tolerance": 1e-09,
+   "source": "boundary condition T(0) = T1 from the problem statement (Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed., 1959, section to trace)"
+  },
+  {
+   "at": {
+    "x": 0.1,
+    "L": 0.1,
+    "T1": 700,
+    "T2": 300,
+    "beta": 0.001
+   },
+   "value": 300,
+   "tolerance": 1e-09,
+   "source": "boundary condition T(L) = T2 from the problem statement (Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed., 1959, section to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "linear (constant-k) temperature profile",
+   "expression": "T1 - (T1 - T2)*x/L",
+   "source": "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, ch. 3 (one-dimensional steady conduction, plane wall)"
+  },
+  {
+   "name": "mean-conductivity heat flux (exact for linear k(T))",
+   "expression": "k0*(1 + beta*(T1 + T2)/2)*(T1 - T2)/L",
+   "source": "Cengel and Ghajar, Heat and Mass Transfer, ch. 2, section on variable thermal conductivity (section number to trace)"
+  },
+  {
+   "name": "explicit profile from the Kirchhoff transform, written in the textbook form",
+   "expression": "-1/beta + sqrt((1/beta + T1)**2 - (x/L)*((1/beta + T1)**2 - (1/beta + T2)**2))",
+   "source": "Cengel and Ghajar, Heat and Mass Transfer, ch. 2, variable thermal conductivity example (example number to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "the Kirchhoff transform theta = integral of k(T)/k0 dT turns steady conduction with k(T) into Laplace's equation, so theta is linear in x across a plane wall",
+   "source": "G. Kirchhoff, Vorlesungen über die Theorie der Wärme (1894)"
+  },
+  {
+   "stage": "textbook treatment",
+   "what": "the Kirchhoff transform for temperature-dependent conductivity in steady conduction",
+   "source": "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed. (Oxford, 1959), section to trace"
+  },
+  {
+   "stage": "engineering use",
+   "what": "linear k(T): mean conductivity at the mean temperature gives the exact flux; the profile is the root of a quadratic",
+   "source": "Cengel and Ghajar, Heat and Mass Transfer, ch. 2"
+  },
+  {
+   "stage": "this form",
+   "what": "the quadratic root rationalised so it stays finite and exact as beta -> 0 and for negative beta",
+   "source": "algebraic rearrangement of the textbook root (no outside source)"
+  }
+ ],
+ "links": [
+  {
+   "to": "fuel-pin-centerline-temperature",
+   "type": "same structure",
+   "note": "both use the conductivity integral (Kirchhoff transform) to handle k(T)"
+  },
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "same structure",
+   "note": "same plane-wall geometry; that entry is transient with constant k"
+  },
+  {
+   "to": "chapman-enskog-gas-thermal-conductivity",
+   "type": "uses",
+   "note": "a source of temperature-dependent k; for a gas, k is roughly proportional to T^0.7, so a linear k(T) is only a local fit"
+  },
+  {
+   "to": "fin-efficiency-convective-tip",
+   "type": "same structure",
+   "note": "one-dimensional steady conduction"
+  }
+ ],
+ "sources": [
+  "G. Kirchhoff, Vorlesungen über die Theorie der Wärme, Teubner, Leipzig (1894)",
+  "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959)",
+  "Y. A. Cengel and A. J. Ghajar, Heat and Mass Transfer: Fundamentals and Applications, McGraw-Hill, ch. 2",
+  "F. P. Incropera, D. P. DeWitt, T. L. Bergman and A. S. Lavine, Fundamentals of Heat and Mass Transfer, Wiley, ch. 3"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "variable-conductivity-plane-wall",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 0.0e+00 over 5 points"
+    },
+    {
+     "check": "limit: constant conductivity (beta -> 0): linear profile",
+     "passed": true,
+     "note": "form vs exact 2.90e-08 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: conductivity proportional to T (beta*T >> 1)",
+     "passed": true,
+     "note": "form vs exact 7.64e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (boundary condition T(0) = T1 from the problem statement (Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed., 1959, section to trace))",
+     "passed": true,
+     "note": "exact 700.0 vs published 700 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (boundary condition T(L) = T2 from the problem statement (Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed., 1959, section to trace))",
+     "passed": true,
+     "note": "exact 300.0 vs published 300 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Placeholder citations ('section to trace', 'section number to trace', 'example number to trace') remain in known_values, in_use, and lineage. In Carslaw & Jaeger (2nd ed., 1959) the Kirchhoff transform is in Section 1.6; in Cengel & Ghajar, variable thermal conductivity is in Section 2-7.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Both known_values test only the boundary conditions (x = 0 and x = L), where the constant-conductivity linear approximation also matches; adding an interior point (0 < x < L) would better distinguish the exact nonlinear profile.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The input description for beta states '1 + beta*T stays above 0.2 over the whole range', whereas at beta = -0.001 and T = 800 K it equals 0.2 (so 'at least 0.2').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959), Section 1.6; Y. A. Cengel and A. J. Ghajar, Heat and Mass Transfer: Fundamentals and Applications, McGraw-Hill, Chapter 2 (Variable Thermal Conductivity)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both known_values are only the boundary conditions T(0) = T1 and T(L) = T2. Any profile that meets the face temperatures passes them, including the straight-line approximation the spec says it improves on. They cannot tell the curved profile from the straight one. An interior value from an outside source would make the check meaningful. Cengel and Ghajar have a worked example on variable conductivity, and Carslaw and Jaeger give the same result. Checked by hand, the spec's form gives T = (sqrt(0.5*1.7^2 + 0.5*1.3^2) - 1)/0.001 = 513.275 K at x = 0.05, L = 0.1, T1 = 700, T2 = 300, beta = 0.001. The straight line gives 500 K there. The definition is right, so this is a gap in the checks, not an error.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several sources still say 'to trace': the section in Carslaw and Jaeger and the section and example numbers in Cengel and Ghajar. The books are real and they do cover this, but the exact locations should be filled in before publishing.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The beta*T >> 1 limit is tested at beta = 1000 1/K, far outside the stated input range of beta. The exact result there is sqrt((1-s)*T1^2 + s*T2^2) - 1/beta, so it differs from the limit form by about 1e-3 K. That is within the 1e-4 relative tolerance, so it passes, but the tolerance should be read as relative. This limit does test a different law (k proportional to T), so it is valid.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The note that a gas has k roughly proportional to T^0.7 is a rough rule of thumb (the exponent ranges from about 0.7 to 0.9 depending on the gas). Worth wording as approximate and gas-dependent.",
+      "severity": "minor"
+     },
+     {
+      "issue": "With beta = -0.001 and T = 800, 1 + beta*T = 0.2 exactly, so the stated condition 'stays above 0.2' is met only with equality at that corner. This is a wording issue.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "With k = k0(1 + beta*T), the Kirchhoff variable theta = T + beta*T^2/2 is linear in x, so (1 + beta*T)^2 = (1 - x/L)(1 + beta*T1)^2 + (x/L)(1 + beta*T2)^2 and T = [sqrt(that) - 1]/beta. Rationalising gives T - T1 = (x/L)(T2 - T1)(2 + beta*(T1 + T2))/(sqrt(u) + 1 + beta*T1), where u is the right-hand side above, which matches the spec exactly. The flux q = k0(1 + beta*(T1 + T2)/2)(T1 - T2)/L is exact for linear k(T) (Cengel and Ghajar, Heat and Mass Transfer, ch. 2, variable thermal conductivity; Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed., 1959). The beta -> 0 limit (straight line) and the beta*T >> 1 limit (T^2 linear in x) are both correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,304 @@
+{
+ "id": "wilke-gas-mixture-viscosity",
+ "title": "Viscosity of a gas mixture (Wilke rule)",
+ "computes": "the viscosity of a ternary low-density gas mixture from the pure-gas viscosities, molar masses and mole fractions, through the Wilke interaction sum mu_mix = sum_i y_i mu_i / sum_j y_j Phi_ij with Phi_ij = [1 + (mu_i/mu_j)^(1/2) (M_j/M_i)^(1/4)]^2 / [8 (1 + M_i/M_j)]^(1/2). The definition here is the Wilke rule itself, which is a semi-empirical simplification of the Chapman-Enskog mixture theory, not that rigorous theory. The general N-component rule is written out for three components; a binary mixture is the limit where one mole fraction goes to zero.",
+ "fields": [
+  "transport",
+  "fluids",
+  "chemistry"
+ ],
+ "plain": "How thick (viscous) a mix of gases is, worked out from how thick each gas is on its own and how heavy its molecules are. Simply averaging by amount is the crude version.",
+ "target": {
+  "name": "mu_mix",
+  "unit": "kg/(m*s)",
+  "meaning": "dynamic viscosity of the gas mixture"
+ },
+ "inputs": [
+  {
+   "name": "y1",
+   "unit": "1",
+   "meaning": "mole fraction of component 1",
+   "range": [
+    0.02,
+    0.45
+   ]
+  },
+  {
+   "name": "y2",
+   "unit": "1",
+   "meaning": "mole fraction of component 2 (component 3 takes the remainder, 1 - y1 - y2 >= 0.1)",
+   "range": [
+    0.02,
+    0.45
+   ]
+  },
+  {
+   "name": "mu1",
+   "unit": "kg/(m*s)",
+   "meaning": "viscosity of pure component 1 at the mixture temperature",
+   "range": [
+    5e-06,
+    6e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu2",
+   "unit": "kg/(m*s)",
+   "meaning": "viscosity of pure component 2 at the mixture temperature",
+   "range": [
+    5e-06,
+    6e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu3",
+   "unit": "kg/(m*s)",
+   "meaning": "viscosity of pure component 3 at the mixture temperature",
+   "range": [
+    5e-06,
+    6e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "M1",
+   "unit": "kg/mol",
+   "meaning": "molar mass of component 1",
+   "range": [
+    0.002,
+    0.35
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "M2",
+   "unit": "kg/mol",
+   "meaning": "molar mass of component 2",
+   "range": [
+    0.002,
+    0.35
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "M3",
+   "unit": "kg/mol",
+   "meaning": "molar mass of component 3",
+   "range": [
+    0.002,
+    0.35
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "y1*mu1/(y1 + y2*(1 + sqrt(mu1/mu2)*(M2/M1)**(1/4))**2/sqrt(8*(1 + M1/M2)) + (1 - y1 - y2)*(1 + sqrt(mu1/mu3)*(M3/M1)**(1/4))**2/sqrt(8*(1 + M1/M3))) + y2*mu2/(y1*(1 + sqrt(mu2/mu1)*(M1/M2)**(1/4))**2/sqrt(8*(1 + M2/M1)) + y2 + (1 - y1 - y2)*(1 + sqrt(mu2/mu3)*(M3/M2)**(1/4))**2/sqrt(8*(1 + M2/M3))) + (1 - y1 - y2)*mu3/(y1*(1 + sqrt(mu3/mu1)*(M1/M3)**(1/4))**2/sqrt(8*(1 + M3/M1)) + y2*(1 + sqrt(mu3/mu2)*(M2/M3)**(1/4))**2/sqrt(8*(1 + M3/M2)) + (1 - y1 - y2))"
+ },
+ "limits": [
+  {
+   "name": "identical gases (every Phi_ij = 1)",
+   "at": {
+    "y1": 0.3,
+    "y2": 0.2,
+    "mu1": 1.8e-05,
+    "mu2": 1.8e-05,
+    "mu3": 1.8e-05,
+    "M1": 0.028,
+    "M2": 0.028,
+    "M3": 0.028
+   },
+   "form": "mu1",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "trace amounts of components 1 and 2 (pure component 3)",
+   "at": {
+    "y1": 1e-08,
+    "y2": 1e-08,
+    "mu1": 1.5e-05,
+    "mu2": 2e-05,
+    "mu3": 1.8e-05,
+    "M1": 0.044,
+    "M2": 0.032,
+    "M3": 0.028
+   },
+   "form": "mu3",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "y1": 0.133,
+    "y2": 0.039,
+    "mu1": 1.462e-05,
+    "mu2": 2.031e-05,
+    "mu3": 1.754e-05,
+    "M1": 0.04401,
+    "M2": 0.032,
+    "M3": 0.02802
+   },
+   "value": 1.714e-05,
+   "tolerance": 0.0005,
+   "source": "Bird, Stewart and Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), Example 1.4-1: CO2 (0.133) / O2 (0.039) / N2 (0.828) at 293 K and 1 atm, pure viscosities 1462, 2031 and 1754 micropoise, Wilke prediction 1714 micropoise (observed 1793 micropoise)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "simple mole-fraction mixing (crude)",
+   "expression": "y1*mu1 + y2*mu2 + (1 - y1 - y2)*mu3",
+   "source": "common textbook first approximation; to trace a first citation"
+  },
+  {
+   "name": "Herning-Zipperer square-root-of-molar-mass rule",
+   "expression": "(y1*mu1*sqrt(M1) + y2*mu2*sqrt(M2) + (1 - y1 - y2)*mu3*sqrt(M3))/(y1*sqrt(M1) + y2*sqrt(M2) + (1 - y1 - y2)*sqrt(M3))",
+   "source": "F. Herning and L. Zipperer, Gas- und Wasserfach 79, 49 (1936)"
+  },
+  {
+   "name": "Wilke rule (the form in this spec, as used in handbooks)",
+   "expression": "sum_i y_i*mu_i/sum_j y_j*Phi_ij, Phi_ij = (1 + sqrt(mu_i/mu_j)*(M_j/M_i)**(1/4))**2/sqrt(8*(1 + M_i/M_j))",
+   "source": "Bird, Stewart and Lightfoot, Transport Phenomena, 2nd ed., Eq. 1.4-15 and 1.4-16"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "rigorous theory",
+   "what": "Chapman-Enskog first-approximation viscosity of a multicomponent gas mixture (ratio of determinants)",
+   "source": "S. Chapman and T. G. Cowling, The Mathematical Theory of Non-Uniform Gases (Cambridge University Press)"
+  },
+  {
+   "stage": "empirical forerunner",
+   "what": "mixing weighted by the square root of molar mass",
+   "source": "Herning and Zipperer, 1936"
+  },
+  {
+   "stage": "simplification",
+   "what": "Buddenberg and Wilke simplified the kinetic-theory mixture expression, and Wilke reduced it to the interaction sum with Phi_ij, using pure-gas viscosities only",
+   "source": "J. W. Buddenberg and C. R. Wilke, Ind. Eng. Chem. 41, 1345 (1949); C. R. Wilke, J. Chem. Phys. 18, 517 (1950)"
+  },
+  {
+   "stage": "extension",
+   "what": "the same Phi_ij interaction parameters were carried over to mixture thermal conductivity (Wassiljewa form with Mason-Saxena coefficients)",
+   "source": "E. A. Mason and S. C. Saxena, Phys. Fluids 1, 361 (1958)"
+  }
+ ],
+ "links": [
+  {
+   "to": "chapman-enskog-gas-viscosity",
+   "type": "uses",
+   "note": "the pure-gas viscosities mu_i that the Wilke sum combines are often computed this way"
+  },
+  {
+   "to": "chapman-enskog-gas-thermal-conductivity",
+   "type": "same structure",
+   "note": "mixture thermal conductivity by the Wassiljewa / Mason-Saxena sum reuses Wilke's Phi_ij"
+  },
+  {
+   "to": "chapman-enskog-gas-diffusivity",
+   "type": "built on",
+   "note": "the same kinetic-theory treatment of a low-density gas mixture"
+  }
+ ],
+ "sources": [
+  "C. R. Wilke, J. Chem. Phys. 18, 517 (1950)",
+  "J. W. Buddenberg and C. R. Wilke, Ind. Eng. Chem. 41, 1345 (1949)",
+  "R. B. Bird, W. E. Stewart and E. N. Lightfoot, Transport Phenomena, 2nd ed., Wiley (2002), Section 1.4 and Example 1.4-1",
+  "F. Herning and L. Zipperer, Gas- und Wasserfach 79, 49 (1936)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "wilke-gas-mixture-viscosity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 0.0e+00 over 5 points"
+    },
+    {
+     "check": "limit: identical gases (every Phi_ij = 1)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: trace amounts of components 1 and 2 (pure component 3)",
+     "passed": true,
+     "note": "form vs exact 1.08e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Bird, Stewart and Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), Example 1.4-1: CO2 (0.133) / O2 (0.039) / N2 (0.828) at 293 K and 1 atm, pure viscosities 1462, 2031 and 1754 micropoise, Wilke prediction 1714 micropoise (observed 1793 micropoise))",
+     "passed": true,
+     "note": "exact 1.714299146e-5 vs published 1.714e-05 (1.7e-04, allowed 0.0005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In known_values[0].source, the unit 'micropoise' is off by a factor of 10: 1 micropoise = 1e-7 kg/(m*s), so 1.462e-5, 2.031e-5, 1.754e-5, and 1.714e-5 kg/(m*s) are 146.2, 203.1, 175.4, and 171.4 micropoise (observed 179.3 micropoise), not 1462, 2031, 1754, 1714, and 1793 micropoise (Bird, Stewart and Lightfoot Example 1.4-1 tabulates them in 1e-7 g/(cm*s) = 0.1 micropoise). The SI values in 'at' and 'value' are correct.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "C. R. Wilke, J. Chem. Phys. 18, 517 (1950); R. B. Bird, W. E. Stewart and E. N. Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), Eqs. 1.4-15 and 1.4-16, Example 1.4-1."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact expression is the standard Wilke (1950) rule, and it is written out correctly for three components. Each denominator holds y_i*Phi_ii with Phi_ii = 1, plus y_j*Phi_ij, where Phi_ij = [1 + (mu_i/mu_j)^(1/2)(M_j/M_i)^(1/4)]^2 / [8(1 + M_i/M_j)]^(1/2). The indices and the (M_j/M_i)^(1/4) orientation match Bird, Stewart and Lightfoot Eqs. 1.4-15 and 1.4-16. The published value is taken from an outside source, not from the spec's own definition: BSL Example 1.4-1 gives CO2/O2/N2 at 0.133/0.039/0.828 and 293 K, pure viscosities 1462, 2031 and 1754 micropoise, molar masses 44.01, 32.00 and 28.02, a Wilke prediction of 1714 micropoise and an observed 1793. Both limits test a different law: identical gases give mu_mix = mu, and a pure third component gives mu_mix = mu3. No change is needed.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage and extension entries overstate one point. Mason and Saxena's thermal-conductivity coefficients A_ij are not exactly Wilke's Phi_ij. Their 1958 paper multiplies Phi_ij by an empirical factor epsilon of about 1.065, and only later handbook practice often sets epsilon = 1. The extension entry and the 'same structure' link should say that the coefficients are 'Wilke-type' or 'Phi_ij times an empirical factor epsilon'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'built on' link to chapman-enskog-gas-diffusivity is loose. The Wilke viscosity rule does not use diffusivities. Its Phi_ij comes from a Sutherland-type form with hard-sphere kinetic-theory assumptions. A softer link type, such as 'related' or 'same kinetic-theory family', would be more accurate.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Wilke's 1950 paper derives the Phi_ij interaction sum from Sutherland's mixture form, with kinetic-theory (hard-sphere) assumptions. The 1949 Buddenberg-Wilke paper is mainly an empirical correlation of mixture viscosity data. Saying that 'Buddenberg and Wilke simplified the kinetic-theory mixture expression' is therefore slightly imprecise. Also, the simple mole-fraction rule in in_use still has no source ('to trace a first citation').",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "C. R. Wilke, J. Chem. Phys. 18, 517 (1950); R. B. Bird, W. E. Stewart, E. N. Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), Eqs. 1.4-15 and 1.4-16 and Example 1.4-1 (mu_mix = 1714 micropoise predicted, 1793 observed); B. E. Poling, J. M. Prausnitz, J. P. O'Connell, The Properties of Gases and Liquids, 5th ed., Section 9-5 (Wilke's method)",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

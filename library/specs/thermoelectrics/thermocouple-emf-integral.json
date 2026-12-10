@@ -1,0 +1,291 @@
+{
+ "id": "thermocouple-emf-integral",
+ "title": "Thermocouple voltage from the Seebeck coefficients",
+ "computes": "the open-circuit EMF (electromotive force) of a thermocouple, V = ∫ (S_A − S_B) dT from the reference junction temperature to the measuring junction temperature, with the couple's relative Seebeck coefficient expanded as a quadratic about the reference temperature",
+ "fields": [
+  "thermoelectrics",
+  "transport",
+  "materials"
+ ],
+ "plain": "How much voltage a thermocouple gives when its two junctions are at different temperatures: you add up the difference in the two wires' Seebeck coefficients over every degree between the junctions.",
+ "target": {
+  "name": "V",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "thermocouple EMF (open-circuit voltage)"
+ },
+ "inputs": [
+  {
+   "name": "T_r",
+   "unit": "K",
+   "meaning": "reference (cold) junction temperature",
+   "range": [
+    250,
+    320
+   ]
+  },
+  {
+   "name": "T_m",
+   "unit": "K",
+   "meaning": "measuring (hot) junction temperature",
+   "range": [
+    330,
+    1000
+   ]
+  },
+  {
+   "name": "a",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "relative Seebeck coefficient S_A - S_B at the reference temperature",
+   "range": [
+    1e-06,
+    0.0001
+   ]
+  },
+  {
+   "name": "b",
+   "unit": "kg*m**2/(s**3*A*K**2)",
+   "meaning": "first temperature derivative of S_A - S_B at the reference temperature",
+   "range": [
+    -1e-07,
+    1e-07
+   ]
+  },
+  {
+   "name": "c",
+   "unit": "kg*m**2/(s**3*A*K**3)",
+   "meaning": "half the second temperature derivative of S_A - S_B at the reference temperature",
+   "range": [
+    -1e-10,
+    1e-10
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(T_m - T_r)*integral(a + b*(T_m - T_r)*u + c*((T_m - T_r)*u)**2, u, 0, 1)"
+ },
+ "limits": [
+  {
+   "name": "small temperature difference (the everyday S·ΔT estimate)",
+   "at": {
+    "T_r": 300,
+    "T_m": 300.001,
+    "a": 4e-05,
+    "b": 1e-07,
+    "c": 1e-10
+   },
+   "form": "a*(T_m - T_r)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "Seebeck coefficient linear in temperature (two-term Avenarius form)",
+   "at": {
+    "T_r": 273.15,
+    "T_m": 373.15,
+    "a": 4e-05,
+    "b": 5e-08,
+    "c": 1e-15
+   },
+   "form": "a*(T_m - T_r) + b*(T_m - T_r)**2/2",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T_r": 273.15,
+    "T_m": 473.15,
+    "a": 3.859e-05,
+    "b": 8.95e-08,
+    "c": -8.25e-11
+   },
+   "value": 0.009288,
+   "tolerance": 0.001,
+   "source": "NIST ITS-90 thermocouple reference table, type T (copper vs copper-nickel), 200 °C with reference junction at 0 °C: 9.288 mV (NIST Monograph 175, 1993). a, b, c were chosen so the quadratic Seebeck fit passes through the type T table at 100, 200 and 300 °C, so this point checks the integral form, not the fit."
+  },
+  {
+   "at": {
+    "T_r": 273.15,
+    "T_m": 673.15,
+    "a": 3.859e-05,
+    "b": 8.95e-08,
+    "c": -8.25e-11
+   },
+   "value": 0.020872,
+   "tolerance": 0.003,
+   "source": "NIST ITS-90 type T table, 400 °C (reference 0 °C): 20.872 mV (NIST Monograph 175, 1993). This point was not used in the fit; the quadratic Seebeck fit gives 20.836 mV, 0.17% low."
+  },
+  {
+   "at": {
+    "T_r": 273.15,
+    "T_m": 323.15,
+    "a": 3.859e-05,
+    "b": 8.95e-08,
+    "c": -8.25e-11
+   },
+   "value": 0.002036,
+   "tolerance": 0.002,
+   "source": "NIST ITS-90 type T table, 50 °C (reference 0 °C): 2.036 mV (NIST Monograph 175, 1993). This point was not used in the fit; the fit gives 2.038 mV."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "linear S·ΔT estimate",
+   "expression": "a*(T_m - T_r)",
+   "source": "standard textbook estimate using a mean Seebeck coefficient; for example D. M. Rowe (ed.), CRC Handbook of Thermoelectrics (1995)"
+  },
+  {
+   "name": "two-term (Avenarius) parabolic EMF",
+   "expression": "a*(T_m - T_r) + b*(T_m - T_r)**2/2",
+   "source": "M. Avenarius, Ann. Phys. (Poggendorff) 119, 406 (1863); exact citation to trace"
+  },
+  {
+   "name": "NIST ITS-90 reference polynomials",
+   "expression": "sum(c_i*t**i for i in range(1, n+1))  # t = T_m - 273.15 in °C, E in µV, type-specific coefficients",
+   "source": "G. W. Burns et al., NIST Monograph 175 (1993), Temperature-Electromotive Force Reference Functions and Tables for the Letter-Designated Thermocouple Types Based on the ITS-90"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "discovery",
+   "what": "Seebeck finds that a circuit of two metals with junctions at different temperatures produces a current (a voltage, in modern terms)",
+   "source": "T. J. Seebeck, Abh. K. Akad. Wiss. Berlin (1822-1823)"
+  },
+  {
+   "stage": "thermodynamic theory",
+   "what": "Kelvin's thermodynamic treatment links the EMF to the Peltier and Thomson coefficients; this gives dV/dT = S_A - S_B, so V is the integral of the relative Seebeck coefficient",
+   "source": "W. Thomson, Proc. R. Soc. Edinburgh 3, 91 (1851); later papers to trace"
+  },
+  {
+   "stage": "empirical form",
+   "what": "the parabolic EMF-temperature law, equivalent to a Seebeck coefficient linear in T",
+   "source": "Avenarius (1863); Tait, thermoelectric diagram (1870s), to trace"
+  },
+  {
+   "stage": "standardisation",
+   "what": "polynomial reference functions for the letter-designated thermocouple types on ITS-90",
+   "source": "NIST Monograph 175 (1993); IEC 60584-1"
+  }
+ ],
+ "links": [
+  {
+   "to": "mott-formula-seebeck",
+   "type": "uses",
+   "note": "the integrand S_A - S_B is the difference of each wire's own Seebeck coefficient, which for metals the Mott formula gives"
+  },
+  {
+   "to": "thomson-heat-leg-temperature-profile",
+   "type": "same structure",
+   "note": "the Thomson coefficient is T dS/dT; the quadratic terms b and c here carry the Thomson heat"
+  },
+  {
+   "to": "engineering-figure-of-merit",
+   "type": "same structure",
+   "note": "the engineering figure of merit also integrates the Seebeck coefficient over the temperature span"
+  },
+  {
+   "to": "teg-load-matched-power",
+   "type": "built on",
+   "note": "the open-circuit voltage of a generator is this integral"
+  }
+ ],
+ "sources": [
+  "G. W. Burns, M. G. Scroger, G. F. Strouse, M. C. Croarkin, W. F. Guthrie, NIST Monograph 175 (1993)",
+  "W. Thomson (Lord Kelvin), Proc. R. Soc. Edinburgh 3, 91 (1851)",
+  "D. D. Pollock, Thermocouples: Theory and Properties, CRC Press (1991)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "thermocouple-emf-integral",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: small temperature difference (the everyday S·ΔT estimate)",
+     "passed": true,
+     "note": "form vs exact 1.25e-06 (allowed 0.001)"
+    },
+    {
+     "check": "limit: Seebeck coefficient linear in temperature (two-term Avenarius form)",
+     "passed": true,
+     "note": "form vs exact 7.84e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (NIST ITS-90 thermocouple reference table, type T (copper vs copper-nickel), 200 °C with reference junction at 0 °C: 9.288 mV (NIST Monograph 175, 1993). a, b, c were chosen so the quadratic Seebeck fit passes through the type T table at 100, 200 and 300 °C, so this point checks the integral form, not the fit.)",
+     "passed": true,
+     "note": "exact 0.009288 vs published 0.009288 (0.0e+00, allowed 0.001)"
+    },
+    {
+     "check": "published value (NIST ITS-90 type T table, 400 °C (reference 0 °C): 20.872 mV (NIST Monograph 175, 1993). This point was not used in the fit; the quadratic Seebeck fit gives 20.836 mV, 0.17% low.)",
+     "passed": true,
+     "note": "exact 0.020836 vs published 0.020872 (1.7e-03, allowed 0.003)"
+    },
+    {
+     "check": "published value (NIST ITS-90 type T table, 50 °C (reference 0 °C): 2.036 mV (NIST Monograph 175, 1993). This point was not used in the fit; the fit gives 2.038 mV.)",
+     "passed": true,
+     "note": "exact 0.0020379375 vs published 0.002036 (9.5e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "G. W. Burns, M. G. Scroger, G. F. Strouse, M. C. Croarkin, and W. F. Guthrie, NIST Monograph 175 (1993), Temperature-Electromotive Force Reference Functions and Tables for the Letter-Designated Thermocouple Types Based on the ITS-90; D. D. Pollock, Thermocouples: Theory and Properties, CRC Press (1991)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The 200 °C known value (9.288 mV) is one of the three NIST points used to fix a, b and c. With these parameters the definition gives 9.288 mV there almost by construction: it checks the integration algebra (aΔ + bΔ²/2 + cΔ³/3), not agreement with an independent measurement. The 50 °C and 400 °C points are independent and do test the form: the fit gives 2.038 mV against 2.036 mV, and 20.836 mV against 20.872 mV. I verified the fit by hand: Δ = 100 K gives 4.279 mV, Δ = 200 K gives 9.288 mV, Δ = 300 K gives 14.862 mV, all matching the NIST type T table. The value comes from an outside table and the spec says it was a fit point, so this is minor.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Some test points fall outside the spec's own input ranges. The small-ΔT limit uses T_m = 300.001 K, but the T_m range is [330, 1000]. The 50 °C known value uses T_m = 323.15 K, which is also below 330. Either widen the T_m range (for example, a lower bound just above T_r) or note that the limits deliberately go outside it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'two-term Avenarius form' limit sets c = 1e-15 instead of c = 0. The cubic term is about 3e-10 V against 4.25 mV, so this is fine numerically, but the label could say it is the c → 0 limit. The Avenarius (1863) and Tait citations are still marked 'to trace'. Poggendorff's Annalen 119 (1863) is the right volume for Avenarius's thermoelectric paper, but the page should be confirmed.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The open-circuit EMF of a thermocouple is E = ∫_{T_r}^{T_m} S_AB(T) dT, where S_AB = S_A − S_B (Thomson/Kelvin relations; D. D. Pollock, Thermocouples: Theory and Properties, CRC 1991). With S_AB = a + b(T−T_r) + c(T−T_r)², this gives E = aΔ + bΔ²/2 + cΔ³/3, which the spec's u-substitution integral reproduces exactly. Published NIST ITS-90 type T values (Burns et al., NIST Monograph 175, 1993; reference junction at 0 °C): 50 °C gives 2.036 mV, 100 °C gives 4.279 mV, 200 °C gives 9.288 mV, 300 °C gives 14.862 mV, 400 °C gives 20.872 mV. The spec's values match these.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

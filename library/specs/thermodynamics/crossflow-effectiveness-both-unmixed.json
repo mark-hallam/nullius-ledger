@@ -1,0 +1,231 @@
+{
+ "id": "crossflow-effectiveness-both-unmixed",
+ "title": "Effectiveness of a crossflow heat exchanger, both fluids unmixed",
+ "computes": "the effectiveness of a single-pass crossflow heat exchanger in which neither fluid is mixed across its flow passage, as a function of the number of transfer units (NTU) and the heat-capacity-rate ratio",
+ "fields": [
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "How much of the largest possible heat a crossflow heat exchanger (like a car radiator) actually transfers, given its size and the two flow rates.",
+ "target": {
+  "name": "eps",
+  "unit": "1",
+  "meaning": "heat-exchanger effectiveness: actual heat duty divided by the largest possible heat duty"
+ },
+ "inputs": [
+  {
+   "name": "NTU",
+   "unit": "1",
+   "meaning": "number of transfer units, U*A/C_min",
+   "range": [
+    0.1,
+    4
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C_r",
+   "unit": "1",
+   "meaning": "heat-capacity-rate ratio C_min/C_max",
+   "range": [
+    0.1,
+    1
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "nsum((1 - exp(-NTU)*nsum(NTU^m/gamma(m+1), m, 0, n))*(1 - exp(-C_r*NTU)*nsum((C_r*NTU)^m/gamma(m+1), m, 0, n)), n, 0, 80)/(C_r*NTU)",
+  "note": "Mason's series: eps = (1/(C_r*NTU)) * sum_{n>=0} P(n+1, NTU) * P(n+1, C_r*NTU), where P(n+1, x) = 1 - exp(-x)*sum_{m=0}^{n} x^m/m! is the regularized lower incomplete gamma function. Every term is positive and P(n+1, x) < x^(n+1)/(n+1)!, so over the declared ranges (NTU <= 4, C_r <= 1) the terms after n = 80 sum to less than 4^81/81! ~ 1e-70; the finite upper limit is a bound on the series tail, not an approximation at any precision the checks use. The finite inner and outer sums evaluate directly, with no infinite-sum extrapolation."
+ },
+ "limits": [
+  {
+   "name": "vanishing capacity ratio (one fluid condensing or boiling)",
+   "at": {
+    "NTU": 1,
+    "C_r": 0.0001
+   },
+   "form": "1 - exp(-NTU)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "small NTU",
+   "at": {
+    "NTU": 0.001,
+    "C_r": 0.5
+   },
+   "form": "NTU",
+   "tolerance": 0.002
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "NTU": 1,
+    "C_r": 1
+   },
+   "value": 0.476,
+   "tolerance": 0.002,
+   "source": "Kays and London, Compact Heat Exchangers, 3rd ed. (McGraw-Hill, 1984), effectiveness table for crossflow with both fluids unmixed: C_r = 1, NTU = 1 gives 0.476 (table number to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "everyday exponential correlation (approximate fit to the exact series)",
+   "expression": "1 - exp((1/C_r)*NTU**0.22*(exp(-C_r*NTU**0.78) - 1))",
+   "source": "Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, effectiveness relations table for heat exchangers (crossflow, single pass, both fluids unmixed); origin of the fit to trace"
+  },
+  {
+   "name": "limit when C_r -> 0",
+   "expression": "1 - exp(-NTU)",
+   "source": "Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, effectiveness relations table (all exchangers with C_r = 0)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first solution",
+   "what": "temperature field of the unmixed-unmixed crossflow exchanger solved as a double series",
+   "source": "W. Nusselt, 'Der Wärmeübergang im Kreuzstrom', Z. VDI 55 (1911) (pages to trace)"
+  },
+  {
+   "stage": "exact series for effectiveness",
+   "what": "effectiveness written as (1/(C_r*NTU)) * sum over n of the product of two incomplete gamma functions",
+   "source": "J. L. Mason, 'Heat transfer in cross flow', Proc. 2nd U.S. National Congress of Applied Mechanics, ASME (1954/1955), pp. 801-803 (year and pages to trace)"
+  },
+  {
+   "stage": "tabulation and charts",
+   "what": "effectiveness tabulated against NTU and C_r for design use",
+   "source": "Kays and London, Compact Heat Exchangers (McGraw-Hill, 1955; 3rd ed. 1984)"
+  },
+  {
+   "stage": "review of closed and series forms",
+   "what": "equivalent Bessel-function and series forms compared",
+   "source": "B. S. Baclic, 'epsilon-Ntu analysis of complicated flow arrangements', in Compact Heat Exchangers (Hemisphere, 1990) (pages to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "effectiveness-ntu-counterflow",
+   "type": "same structure",
+   "note": "same effectiveness-NTU-C_r framework for a different flow arrangement; counterflow bounds crossflow from above"
+  },
+  {
+   "to": "shell-and-tube-effectiveness-ntu",
+   "type": "same structure",
+   "note": "another flow arrangement in the effectiveness-NTU method"
+  },
+  {
+   "to": "log-mean-temperature-difference",
+   "type": "built on",
+   "note": "the LMTD method with a crossflow correction factor is the equivalent alternative to the effectiveness-NTU method"
+  }
+ ],
+ "sources": [
+  "J. L. Mason, 'Heat transfer in cross flow', Proc. 2nd U.S. National Congress of Applied Mechanics, ASME, pp. 801-803 (to trace)",
+  "W. M. Kays and A. L. London, Compact Heat Exchangers, 3rd ed., McGraw-Hill (1984)",
+  "F. P. Incropera and D. P. DeWitt, Fundamentals of Heat and Mass Transfer, Wiley"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "crossflow-effectiveness-both-unmixed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: vanishing capacity ratio (one fluid condensing or boiling)",
+     "passed": true,
+     "note": "form vs exact 2.91e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: small NTU",
+     "passed": true,
+     "note": "form vs exact 7.50e-04 (allowed 0.002)"
+    },
+    {
+     "check": "published value (Kays and London, Compact Heat Exchangers, 3rd ed. (McGraw-Hill, 1984), effectiveness table for crossflow with both fluids unmixed: C_r = 1, NTU = 1 gives 0.476 (table number to trace))",
+     "passed": true,
+     "note": "exact 0.4762223882 vs published 0.476 (4.7e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "J. L. Mason, 'Heat transfer in cross flow', Proc. 2nd U.S. National Congress of Applied Mechanics, ASME (1954), pp. 801-803; W. M. Kays and A. L. London, Compact Heat Exchangers, 3rd ed., McGraw-Hill (1984)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact definition is right. It is Mason's series for single-pass crossflow with both fluids unmixed: eps = (1/(C_r*NTU)) * sum_{n>=0} P(n+1, NTU) * P(n+1, C_r*NTU), where P is the regularized lower incomplete gamma function. The spec writes it correctly as nested finite sums. I checked it by hand at NTU = 1, C_r = 1. The terms for n = 0..5 are 0.399576, 0.069823, 0.006448, 0.000361, 0.0000134 and 0.00000035, which sum to 0.47623, so eps = 0.4762. That matches the Kays and London table entry of 0.476. Truncating at n = 80 is harmless over the declared ranges. No change is needed.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Both limits are right and each tests a different law. As C_r -> 0, only the n = 0 term survives at order C_r*NTU, giving eps -> 1 - exp(-NTU), the law for one fluid condensing or boiling. As NTU -> 0, the n = 0 term is about NTU * C_r*NTU / (C_r*NTU), giving eps -> NTU. No change is needed.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The known value at NTU = 1, C_r = 1 is still marked 'table number to trace'. It should cite the specific Kays and London table (the effectiveness table for crossflow, both fluids unmixed). The number itself is correct and comes from an outside table, not from the spec's own definition.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The in-use correlation eps = 1 - exp[(1/C_r) NTU^0.22 (exp(-C_r NTU^0.78) - 1)] is the standard one in Incropera and DeWitt's table of effectiveness relations. Its origin is still marked to trace; it is usually credited as an empirical fit, often cited through Kays and London or Baclic. This is a provenance gap only.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Some citations are incomplete. The Nusselt 1911 paper needs page numbers; it is usually cited as Z. VDI 55 (1911) 2021-2024, and Nusselt also published a later full treatment in Tech. Mech. Thermodyn. 1 (1930). The Mason citation is usually given as Proc. 2nd U.S. Natl. Congr. Appl. Mech. (ASME, 1955), pp. 801-803; the spec gives the right pages but leaves the year as '1954/1955'. The Incropera and DeWitt reference has no edition.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The link to log-mean-temperature-difference is labelled 'built on'. The LMTD (log-mean temperature difference) method with a correction factor is an equivalent alternative to the effectiveness-NTU method, not a foundation for it, so a label such as 'equivalent method' fits better.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "Mason, J. L., 'Heat transfer in cross flow', Proc. 2nd U.S. National Congress of Applied Mechanics (ASME, 1955), pp. 801-803. Kays and London, Compact Heat Exchangers, 3rd ed. (1984), crossflow both-unmixed effectiveness table (C_r = 1, NTU = 1 gives 0.476). Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, table of effectiveness relations. Baclic (1990) gives the equivalent series and Bessel-function forms.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

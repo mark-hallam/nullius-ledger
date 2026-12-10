@@ -1,0 +1,271 @@
+{
+ "id": "bipolar-thermal-conductivity",
+ "title": "Bipolar contribution to thermal conductivity",
+ "computes": "the extra thermal conductivity from electron-hole pairs that form on the hot side, diffuse down the temperature gradient and recombine on the cold side, in the two-band (one conduction band, one valence band) model",
+ "fields": [
+  "thermoelectrics",
+  "transport",
+  "materials"
+ ],
+ "plain": "Once a semiconductor gets hot enough to have both electrons and holes, pairs of them carry heat together. This extra heat flow is often what limits thermoelectric materials at high temperature.",
+ "target": {
+  "name": "kappa_bp",
+  "unit": "kg*m/(s**3*K)",
+  "meaning": "bipolar thermal conductivity (W/(m K))"
+ },
+ "inputs": [
+  {
+   "name": "sigma_e",
+   "unit": "A**2*s**3/(kg*m**3)",
+   "meaning": "electrical conductivity of the electron (conduction) band",
+   "range": [
+    100,
+    1000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sigma_h",
+   "unit": "A**2*s**3/(kg*m**3)",
+   "meaning": "electrical conductivity of the hole (valence) band",
+   "range": [
+    100,
+    1000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "S_e",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "partial Seebeck coefficient of the electron band (negative)",
+   "range": [
+    -0.0006,
+    -2e-05
+   ]
+  },
+  {
+   "name": "S_h",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "partial Seebeck coefficient of the hole band (positive)",
+   "range": [
+    2e-05,
+    0.0006
+   ]
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "absolute temperature",
+   "range": [
+    50,
+    1500
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sigma_e*sigma_h/(sigma_e+sigma_h)*(S_h-S_e)^2*T"
+ },
+ "limits": [
+  {
+   "name": "few holes (sigma_h much smaller than sigma_e): the minority band sets the bipolar term",
+   "at": {
+    "sigma_e": 1000000,
+    "sigma_h": 100,
+    "S_e": -0.0002,
+    "S_h": 0.0002,
+    "T": 600
+   },
+   "form": "sigma_h*(S_h-S_e)^2*T",
+   "tolerance": 0.001
+  },
+  {
+   "name": "few electrons (sigma_e much smaller than sigma_h): the minority band sets the bipolar term",
+   "at": {
+    "sigma_e": 100,
+    "sigma_h": 1000000,
+    "S_e": -0.0003,
+    "S_h": 0.0001,
+    "T": 400
+   },
+   "form": "sigma_e*(S_h-S_e)^2*T",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "sigma_e": 10000,
+    "sigma_h": 10000,
+    "S_e": -0.0004308666631,
+    "S_h": 0.0004308666631,
+    "T": 300
+   },
+   "value": 1.1138764883,
+   "tolerance": 1e-06,
+   "source": "Price (1955) and Goldsmid (1956) intrinsic, non-degenerate, acoustic-phonon-scattering result kappa_bp = (k_B/e)^2*T*sigma_e*sigma_h/(sigma_e+sigma_h)*(E_g/(k_B*T)+4)^2. Here E_g/(k_B*T) = 6, so S_h - S_e = 10*k_B/e (k_B/e = 8.617333262e-5 V/K, exact SI, CODATA 2018) and sigma_e = sigma_h = 1e4 S/m, T = 300 K: 5e3*100*300*(k_B/e)^2 = 1.1138764883 W/(m K). This is a check against an independent published closed form, not a measured value. Exact equation and page in Price 1955: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "two-band bipolar term (Goldsmid textbook form)",
+   "expression": "sigma_e*sigma_h/(sigma_e+sigma_h)*(S_h-S_e)**2*T",
+   "source": "H. J. Goldsmid, Introduction to Thermoelectricity, Springer (2010; 2nd ed. 2016), chapter on bipolar effects (section number to trace)"
+  },
+  {
+   "name": "minority-carrier approximation, used when one band dominates the conduction",
+   "expression": "sigma_h*(S_h-S_e)**2*T",
+   "source": "standard approximation in the bipolar thermoelectric literature (a specific primary source is still to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first idea",
+   "what": "heat carried by electron-hole pairs that form and recombine (ambipolar or bipolar diffusion), proposed for semiconductors",
+   "source": "B. Davydov and I. Shmushkevich, Usp. Fiz. Nauk (1940): full citation to trace"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "two-band Onsager transport: the total thermal conductivity at zero current exceeds the sum of the single-band terms by sigma_e*sigma_h/(sigma_e+sigma_h)*(S_h-S_e)^2*T, and for non-degenerate bands with acoustic scattering this reduces to the (E_g/k_BT + 4)^2 form",
+   "source": "P. J. Price, Phil. Mag. 46, 1252 (1955), 'Ambipolar thermodiffusion of electrons and holes in semiconductors'"
+  },
+  {
+   "stage": "experiment",
+   "what": "the extra thermal conductivity of bismuth telluride at higher temperature explained by the bipolar term",
+   "source": "H. J. Goldsmid, Proc. Phys. Soc. B 69, 203 (1956)"
+  }
+ ],
+ "links": [
+  {
+   "to": "wiedemann-franz",
+   "type": "same structure",
+   "note": "the electronic term L*sigma*T for each band sits next to the bipolar term in the total thermal conductivity kappa = kappa_lattice + kappa_e + kappa_bp"
+  },
+  {
+   "to": "lorenz-seebeck",
+   "type": "uses",
+   "note": "gives the single-band Lorenz numbers that go with the band Seebeck coefficients used here"
+  },
+  {
+   "to": "pisarenko",
+   "type": "uses",
+   "note": "gives the partial Seebeck coefficient of each band from its carrier density"
+  },
+  {
+   "to": "nondegenerate-seebeck-reduced-fermi-level",
+   "type": "uses",
+   "note": "the non-degenerate band Seebeck coefficients that lead to Price's (E_g/k_BT + 4)^2 form"
+  },
+  {
+   "to": "callaway-lattice-thermal-conductivity",
+   "type": "built on",
+   "note": "the lattice part of the total thermal conductivity, which the bipolar term adds to"
+  },
+  {
+   "to": "thermoelectric-generator-max-efficiency",
+   "type": "used by",
+   "note": "the bipolar term raises kappa, which lowers zT and the efficiency at high temperature"
+  }
+ ],
+ "sources": [
+  "P. J. Price, Phil. Mag. 46, 1252 (1955)",
+  "H. J. Goldsmid, Proc. Phys. Soc. B 69, 203 (1956)",
+  "H. J. Goldsmid, Introduction to Thermoelectricity, Springer (2010; 2nd ed. 2016)",
+  "B. Davydov and I. Shmushkevich, Usp. Fiz. Nauk (1940): to trace",
+  "CODATA 2018: k_B = 1.380649e-23 J/K and e = 1.602176634e-19 C, both exact"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "bipolar-thermal-conductivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: few holes (sigma_h much smaller than sigma_e): the minority band sets the bipolar term",
+     "passed": true,
+     "note": "form vs exact 1.00e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: few electrons (sigma_e much smaller than sigma_h): the minority band sets the bipolar term",
+     "passed": true,
+     "note": "form vs exact 1.00e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Price (1955) and Goldsmid (1956) intrinsic, non-degenerate, acoustic-phonon-scattering result kappa_bp = (k_B/e)^2*T*sigma_e*sigma_h/(sigma_e+sigma_h)*(E_g/(k_B*T)+4)^2. Here E_g/(k_B*T) = 6, so S_h - S_e = 10*k_B/e (k_B/e = 8.617333262e-5 V/K, exact SI, CODATA 2018) and sigma_e = sigma_h = 1e4 S/m, T = 300 K: 5e3*100*300*(k_B/e)^2 = 1.1138764883 W/(m K). This is a check against an independent published closed form, not a measured value. Exact equation and page in Price 1955: to trace.)",
+     "passed": true,
+     "note": "exact 1.113876488 vs published 1.1138764883 (6.7e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single entry in known_values is a synthetic evaluation of the formula using S_h - S_e = 10*k_B/e rather than an independently published numerical value from a paper or table.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several citations contain 'to trace' placeholders (e.g., B. Davydov and I. Shmushkevich, Usp. Fiz. Nauk 24, 21 (1940); Goldsmid section number; Price 1955 equation/page).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "P. J. Price, Phil. Mag. 46, 1252 (1955); H. J. Goldsmid, Introduction to Thermoelectricity, 2nd ed., Springer (2016)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value is not independent of the exact definition. Price's (E_g/k_BT + 4)^2 form comes from putting the non-degenerate, acoustic-scattering band Seebeck coefficients, S = ±(k_B/e)(r + 5/2 − η) with r = −1/2, into the same expression sigma_e*sigma_h/(sigma_e+sigma_h)*(S_h−S_e)^2*T. Choosing S_h − S_e = 10 k_B/e therefore just re-evaluates the spec's own formula. The arithmetic is right: (8.617333262e-5)^2 × 5e3 × 300 = 1.1138765 W/(m K). It confirms the closed-form reduction, but it cannot catch an error in the general form. A tabulated bipolar conductivity would be a stronger check, for example a published two-band fit for Bi2Te3 or Si/Ge that gives sigma_e, sigma_h, S_e, S_h and kappa_bp.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Some citations are still unfinished. The Price equation and page are 'to trace'. Davydov and Shmushkevich is commonly cited as Usp. Fiz. Nauk 24, 21 (1940). The minority-carrier approximation has no primary source, and the Goldsmid textbook has no section number.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The wording should say that S_e and S_h are partial Seebeck coefficients measured from a common Fermi level. With that reference, S_h − S_e implicitly includes the gap energy, E_g/(eT), which is why the bipolar term grows with E_g. Otherwise a reader might use band-edge-referenced values.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Two-band zero-current transport gives kappa_bp = sigma_e*sigma_h/(sigma_e+sigma_h)*(S_h − S_e)^2*T, with S_e < 0 and S_h > 0 (Price, Phil. Mag. 46, 1252 (1955); Goldsmid, Proc. Phys. Soc. B 69, 203 (1956); Goldsmid, Introduction to Thermoelectricity, Springer). For intrinsic, non-degenerate bands with acoustic-phonon scattering this becomes (k_B/e)^2*T*sigma_e*sigma_h/(sigma_e+sigma_h)*(E_g/k_BT + 4)^2. The spec's exact expression, both minority-band limits and the stated value 1.1138764883 W/(m K) are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

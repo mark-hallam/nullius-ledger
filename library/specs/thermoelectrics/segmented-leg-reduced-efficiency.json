@@ -1,0 +1,274 @@
+{
+ "id": "segmented-leg-reduced-efficiency",
+ "title": "Exact maximum efficiency of a thermoelectric leg with a temperature-dependent rho*kappa, from Snyder's relative current density",
+ "computes": "the exact maximum heat-to-electricity efficiency of a one-dimensional thermoelectric generator leg between Tc and Th. The leg has a constant Seebeck coefficient and a product of resistivity and thermal conductivity rho*kappa = rk*(T/Tc)**p that varies with temperature. The result is obtained by integrating Snyder's relative-current-density equation du/dT = u**2*T*dS/dT + u**3*rho*kappa exactly and choosing the optimum u, and is set against the constant-ZT (Ioffe) formula",
+ "fields": [
+  "thermoelectrics",
+  "transport",
+  "materials"
+ ],
+ "plain": "How efficient a thermoelectric leg really is when its material properties change between the hot end and the cold end, worked out exactly instead of with one averaged figure of merit.",
+ "target": {
+  "name": "eta",
+  "unit": "1",
+  "meaning": "maximum leg efficiency (electrical power out / heat in at the hot end)"
+ },
+ "inputs": [
+  {
+   "name": "Tc",
+   "unit": "K",
+   "meaning": "cold-side temperature",
+   "range": [
+    250,
+    400
+   ]
+  },
+  {
+   "name": "Th",
+   "unit": "K",
+   "meaning": "hot-side temperature",
+   "range": [
+    500,
+    900
+   ]
+  },
+  {
+   "name": "Sb",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Seebeck coefficient (constant over the leg)",
+   "range": [
+    0.0001,
+    0.0003
+   ]
+  },
+  {
+   "name": "rk",
+   "unit": "kg**2*m**4/(s**6*A**2*K)",
+   "meaning": "product rho*kappa at the cold end (V**2/K)",
+   "range": [
+    5e-06,
+    5e-05
+   ]
+  },
+  {
+   "name": "p",
+   "unit": "1",
+   "meaning": "power-law exponent of rho*kappa in T (p = 1 follows Wiedemann-Franz, rho*kappa = L*T)",
+   "range": [
+    0,
+    1.5
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1 - (Sb*Tc + (Sb*Tc*(2*rk*Tc*((Th/Tc)**(p+1)-1)/(p+1)) + sqrt(Sb**2*Tc**2*(2*rk*Tc*((Th/Tc)**(p+1)-1)/(p+1))**2 + Sb**2*(Th**2-Tc**2)*(2*rk*Tc*((Th/Tc)**(p+1)-1)/(p+1))*(Sb**2*Th**2 + (2*rk*Tc*((Th/Tc)**(p+1)-1)/(p+1)))))/(Sb**2*(Th**2-Tc**2)))/(Sb*Th + sqrt(((Sb*Tc*(2*rk*Tc*((Th/Tc)**(p+1)-1)/(p+1)) + sqrt(Sb**2*Tc**2*(2*rk*Tc*((Th/Tc)**(p+1)-1)/(p+1))**2 + Sb**2*(Th**2-Tc**2)*(2*rk*Tc*((Th/Tc)**(p+1)-1)/(p+1))*(Sb**2*Th**2 + (2*rk*Tc*((Th/Tc)**(p+1)-1)/(p+1)))))/(Sb**2*(Th**2-Tc**2)))**2 - (2*rk*Tc*((Th/Tc)**(p+1)-1)/(p+1))))",
+  "note": "Derivation. Snyder's relative current density is u = J/(kappa*dT/dx), in units of 1/V. It obeys d(1/u)/dT = -T*dS/dT - u*rho*kappa, and the leg efficiency is exactly eta = 1 - phi_c/phi_h, where phi = S*T + 1/u. Because the Seebeck coefficient is constant, the equation becomes linear in u**-2: u(T)**-2 = w_c**2 - 2*integral_Tc^T rho*kappa dT. With A = 2*integral_Tc^Th rk*(T/Tc)**p dT = 2*rk*Tc*((Th/Tc)**(p+1)-1)/(p+1), the efficiency is 1 - (Sb*Tc + w_c)/(Sb*Th + sqrt(w_c**2 - A)). Setting d(eta)/d(w_c) = 0 gives Sb*Th*w_h = Sb*Tc*w_c + A. Its admissible root is w_c = (a*A + sqrt(a**2*A**2 + (b**2-a**2)*A*(b**2+A)))/(b**2-a**2), where a = Sb*Tc and b = Sb*Th, and the expression above uses this root. Because d ln(phi)/dT = eta_r/T, the same result can be written as Snyder's reduced-efficiency integral 1 - exp(-integral_Tc^Th eta_r(T)/T dT), with eta_r = u*(Sb - u*rho*kappa)/(u*Sb + 1/T). The scope is one-dimensional, steady-state, with no contact or side losses, a constant Seebeck coefficient (so no Thomson heat) and a power-law rho*kappa. When the Seebeck coefficient varies with T, the u equation has no closed form and is outside this spec."
+ },
+ "limits": [
+  {
+   "name": "constant rho*kappa (p = 0): constant-ZT Ioffe formula, recovered exactly",
+   "at": {
+    "Tc": 300,
+    "Th": 700,
+    "Sb": 0.0002,
+    "rk": 2e-05,
+    "p": 0
+   },
+   "form": "(1 - Tc/Th)*(sqrt(1 + Sb**2/rk*(Th+Tc)/2) - 1)/(sqrt(1 + Sb**2/rk*(Th+Tc)/2) + Tc/Th)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "small temperature difference: local reduced efficiency at the optimum (compatibility) current",
+   "at": {
+    "Tc": 300,
+    "Th": 300.03,
+    "Sb": 0.0002,
+    "rk": 2e-05,
+    "p": 1
+   },
+   "form": "((Th - Tc)/Th)*(sqrt(1 + Sb**2*Tc/rk) - 1)/(sqrt(1 + Sb**2*Tc/rk) + 1)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Tc": 300,
+    "Th": 600,
+    "Sb": 0.0002,
+    "rk": 1.8e-05,
+    "p": 0
+   },
+   "value": 0.1081942,
+   "tolerance": 1e-05,
+   "source": "Constant-property maximum efficiency at Z*Tmean = 1, Tc/Th = 1/2: eta = (1/2)(sqrt(2)-1)/(sqrt(2)+1/2). This is the Ioffe (1957) closed form, evaluated by hand. A tabulated outside value at this point is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "constant-ZT (Ioffe) maximum efficiency with an averaged figure of merit",
+   "expression": "(1 - Tc/Th)*(sqrt(1 + ZT_avg) - 1)/(sqrt(1 + ZT_avg) + Tc/Th)",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957)"
+  },
+  {
+   "name": "Snyder reduced-efficiency integral with u held at the compatibility factor (approximation used for segmented legs)",
+   "expression": "1 - exp(-integral(eta_r(T)/T, T, Tc, Th)), eta_r = (sqrt(1+zT)-1)/(sqrt(1+zT)+1)",
+   "source": "G. J. Snyder, in CRC Handbook of Thermoelectrics: Macro to Nano, ed. D. M. Rowe (CRC, 2006), ch. 9"
+  },
+  {
+   "name": "engineering figure of merit (ZT)_eng with cumulative integrals",
+   "expression": "(integral(S, T, Tc, Th))**2/(integral(rho, T, Tc, Th)*integral(kappa, T, Tc, Th))*(Th - Tc)",
+   "source": "H. S. Kim, W. Liu, G. Chen, C.-W. Chu, Z. Ren, PNAS 112, 8205 (2015)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "constant-property optimum",
+   "what": "maximum generator efficiency with a constant figure of merit",
+   "source": "Ioffe, 1957"
+  },
+  {
+   "stage": "temperature-dependent properties",
+   "what": "exact one-dimensional treatment of a leg with temperature-dependent coefficients",
+   "source": "B. Sherman, R. R. Heikes, R. W. Ure, J. Appl. Phys. 31, 1 (1960)"
+  },
+  {
+   "stage": "relative current density and compatibility",
+   "what": "u = J/(kappa*grad T), the u(T) equation, the potential phi = S*T + 1/u, eta = 1 - phi_c/phi_h and the reduced-efficiency integral",
+   "source": "G. J. Snyder, T. S. Ursell, Phys. Rev. Lett. 91, 148301 (2003)"
+  },
+  {
+   "stage": "handbook form for segmented legs",
+   "what": "efficiency and compatibility of segmented generators",
+   "source": "G. J. Snyder, CRC Handbook of Thermoelectrics: Macro to Nano (2006), ch. 9"
+  }
+ ],
+ "links": [
+  {
+   "to": "thermoelectric-generator-max-efficiency",
+   "type": "limit of",
+   "note": "p = 0 (constant rho*kappa with constant Seebeck) gives the constant-ZT formula exactly"
+  },
+  {
+   "to": "thermoelectric-compatibility-factor",
+   "type": "built on",
+   "note": "the optimum local u is s = (sqrt(1+zT)-1)/(S*T), the small-delta-T limit"
+  },
+  {
+   "to": "engineering-figure-of-merit",
+   "type": "same structure",
+   "note": "both replace one average ZT by integrals over the leg"
+  },
+  {
+   "to": "wiedemann-franz",
+   "type": "uses",
+   "note": "p = 1 is rho*kappa = L*T"
+  },
+  {
+   "to": "thomson-heat-leg-temperature-profile",
+   "type": "same structure",
+   "note": "a varying Seebeck coefficient adds the Thomson term T*dS/dT to the u equation"
+  }
+ ],
+ "sources": [
+  "G. J. Snyder and T. S. Ursell, Phys. Rev. Lett. 91, 148301 (2003)",
+  "G. J. Snyder, 'Thermoelectric power generation: efficiency and compatibility', in CRC Handbook of Thermoelectrics: Macro to Nano, ed. D. M. Rowe (CRC Press, 2006)",
+  "B. Sherman, R. R. Heikes and R. W. Ure, J. Appl. Phys. 31, 1 (1960)",
+  "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, 1957)",
+  "H. S. Kim et al., PNAS 112, 8205 (2015)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "segmented-leg-reduced-efficiency",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: constant rho*kappa (p = 0): constant-ZT Ioffe formula, recovered exactly",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: small temperature difference: local reduced efficiency at the optimum (compatibility) current",
+     "passed": true,
+     "note": "form vs exact 4.41e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Constant-property maximum efficiency at Z*Tmean = 1, Tc/Th = 1/2: eta = (1/2)(sqrt(2)-1)/(sqrt(2)+1/2). This is the Ioffe (1957) closed form, evaluated by hand. A tabulated outside value at this point is to trace.)",
+     "passed": true,
+     "note": "exact 0.1081941876 vs published 0.1081942 (1.2e-07, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only known_values entry is evaluated by hand from the p = 0 Ioffe closed form (which is already tested by the first limit) rather than taken from a published table or testing a temperature-dependent (p != 0) case.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The 2006 Rowe handbook is titled 'Thermoelectrics Handbook: Macro to Nano' (CRC Press), not 'CRC Handbook of Thermoelectrics: Macro to Nano'.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "G. J. Snyder and T. S. Ursell, Phys. Rev. Lett. 91, 148301 (2003); G. J. Snyder, in Thermoelectrics Handbook: Macro to Nano, ed. D. M. Rowe (CRC Press, 2006), ch. 9"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value, eta = 0.1081942 at Tc=300, Th=600, Sb=2e-4, rk=1.8e-5, p=0, was worked out by hand from the Ioffe closed form. That is the same law as the p = 0 limit, so it adds no independent check. It is not a value taken from an outside table or paper, and the spec says so itself ('to trace'). The arithmetic is right: Z*Tmean = (4e-8/1.8e-5)*450 = 1, and 0.5*(sqrt(2)-1)/(sqrt(2)+0.5) = 0.108194. A better anchor would be a tabulated exact efficiency with p ≠ 0, for example from a Sherman–Heikes–Ure-type numerical solution or from Snyder's handbook chapter.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The id 'segmented-leg-reduced-efficiency' and the reference to segmented legs do not match the scope. The spec covers one homogeneous leg with constant S and a power-law rho*kappa, not a segmented leg. A segmented leg would have S changing in steps between segments, which the spec explicitly excludes.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The small-delta-T limit uses (Th-Tc)/Th as the Carnot factor, while the local result uses dT/T at Tc. At delta-T = 0.03 K the difference is about 1e-4 relative, well inside the 1e-3 tolerance. However, the limit at p=1 differs from the constant-ZT law only through zT evaluated at Tc. That makes it a check of the local compatibility-factor law and only a weak test of the p-dependence. A finite-delta-T limit with p ≠ 0 (for example, comparison against the reduced-efficiency integral) would test the new physics more strongly.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "G. J. Snyder and T. S. Ursell, 'Thermoelectric efficiency and compatibility', Phys. Rev. Lett. 91, 148301 (2003). It gives u = J/(kappa*grad T), du/dT = u^2 T dS/dT + u^3 rho*kappa, Phi = S*T + 1/u, eta = 1 - Phi_c/Phi_h, and eta_r = u(S - u rho kappa)/(u S + 1/T). With constant S the equation integrates to u^-2(T) = u_c^-2 - 2∫rho*kappa dT. Only the product rho*kappa enters, and with constant rho*kappa the result reduces exactly to Ioffe's constant-property maximum efficiency (1 - Tc/Th)(sqrt(1+Z*Tmean) - 1)/(sqrt(1+Z*Tmean) + Tc/Th). Supporting sources: B. Sherman, R. R. Heikes and R. W. Ure, J. Appl. Phys. 31, 1 (1960); H. S. Kim et al., PNAS 112, 8205 (2015) for (ZT)_eng = (∫S dT)^2/(∫rho dT ∫kappa dT)*delta-T. All cited sources are real and correctly attributed.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

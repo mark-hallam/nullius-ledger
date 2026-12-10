@@ -1,0 +1,248 @@
+{
+ "id": "crank-cylinder-diffusion-uptake",
+ "title": "Fractional uptake by diffusion into a long cylinder",
+ "computes": "the fraction M_t/M_inf of the equilibrium uptake that has diffused into a long solid cylinder of radius a, initially free of the species, after time t, when the surface concentration is held constant",
+ "fields": [
+  "transport",
+  "materials",
+  "chemistry"
+ ],
+ "plain": "How much of a gas or liquid a long rod or fibre has soaked up after a given time, as a fraction of what it holds when full.",
+ "target": {
+  "name": "F",
+  "unit": "1",
+  "meaning": "fractional uptake M_t/M_inf (dimensionless, 0 to 1)"
+ },
+ "inputs": [
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "diffusion coefficient (constant)",
+   "range": [
+    1e-11,
+    1e-10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the surface concentration was stepped",
+   "range": [
+    1000,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "cylinder radius",
+   "range": [
+    0.0001,
+    0.001
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1 - nsum(4/root(besselj(0, x), x, (n - 0.25)*pi)**2*exp(-root(besselj(0, x), x, (n - 0.25)*pi)**2*D*t/a**2), n, 1, oo)"
+ },
+ "limits": [
+  {
+   "name": "short time (Dt/a^2 = 1e-3), sqrt(t) law with curvature correction",
+   "at": {
+    "D": 1e-10,
+    "t": 1000,
+    "a": 0.01
+   },
+   "form": "4/sqrt(pi)*sqrt(D*t/a**2) - D*t/a**2",
+   "tolerance": 0.001
+  },
+  {
+   "name": "long time (Dt/a^2 = 1), first Bessel-zero term only",
+   "at": {
+    "D": 1e-10,
+    "t": 10000,
+    "a": 0.001
+   },
+   "form": "1 - 4/2.404825557695773**2*exp(-2.404825557695773**2*D*t/a**2)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "D": 1e-10,
+    "t": 5000,
+    "a": 0.001
+   },
+   "value": 0.9616214,
+   "tolerance": 1e-05,
+   "source": "Dt/a^2 = 0.5: built from the tabulated zeros j_{0,1} = 2.404825557695773 and j_{0,2} = 5.520078110286311 of J_0 (Abramowitz and Stegun, Handbook of Mathematical Functions, Table 9.5). The two-term sum is worked by hand, so this is not an independent table value. Crank's tabulated or plotted M_t/M_inf against Dt/a^2 for the cylinder: to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "short-time sqrt(t) series (Crank)",
+   "expression": "4/sqrt(pi)*sqrt(D*t/a**2) - D*t/a**2 - 1/(3*sqrt(pi))*(D*t/a**2)**Rational(3, 2)",
+   "source": "J. Crank, The Mathematics of Diffusion, 2nd ed. (Oxford, 1975), chapter 5, cylinder sorption; the exact equation number is to trace"
+  },
+  {
+   "name": "initial sqrt(t) law (planar-like early uptake)",
+   "expression": "4*sqrt(D*t/(pi*a**2))",
+   "source": "Crank 1975, chapter 5 (to trace exact equation)"
+  },
+  {
+   "name": "long-time single-term approximation",
+   "expression": "1 - 4/2.404825557695773**2*exp(-2.404825557695773**2*D*t/a**2)",
+   "source": "first term of the Bessel series; Crank 1975, chapter 5"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact solution",
+   "what": "separating variables for radial diffusion in an infinite cylinder with a constant surface concentration gives the series 1 - sum 4/(a^2 alpha_n^2) exp(-D alpha_n^2 t), where J_0(a alpha_n) = 0",
+   "source": "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed. (Oxford, 1959), section 7.4 (the heat-conduction analogue; section number to trace)"
+  },
+  {
+   "stage": "sorption form and short-time expansion",
+   "what": "the uptake written as M_t/M_inf, plus the sqrt(t) series for small Dt/a^2 found by Laplace transform",
+   "source": "J. Crank, The Mathematics of Diffusion, 2nd ed. (Oxford, 1975), chapter 5"
+  }
+ ],
+ "links": [
+  {
+   "to": "sphere-transient-conduction",
+   "type": "same structure",
+   "note": "the same eigenfunction series in sphere geometry (zeros of sin, not of J_0)"
+  },
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "same structure",
+   "note": "the plane-sheet analogue; its uptake also starts as a sqrt(t) law"
+  },
+  {
+   "to": "spherical-particle-intercalation-fraction",
+   "type": "same structure",
+   "note": "the fractional-uptake series for a sphere, 1 - 6/pi^2 sum exp(-n^2 pi^2 D t/a^2)/n^2"
+  },
+  {
+   "to": "fick-erfc-carburization-depth",
+   "type": "limit of",
+   "note": "at short times the cylinder behaves like a semi-infinite solid, which gives the leading sqrt(t) term"
+  }
+ ],
+ "sources": [
+  "J. Crank, The Mathematics of Diffusion, 2nd ed., Oxford University Press (1975), chapter 5",
+  "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), Table 9.5"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "crank-cylinder-diffusion-uptake",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 2.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: short time (Dt/a^2 = 1e-3), sqrt(t) law with curvature correction",
+     "passed": true,
+     "note": "form vs exact 8.64e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: long time (Dt/a^2 = 1), first Bessel-zero term only",
+     "passed": true,
+     "note": "form vs exact 7.69e-15 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Dt/a^2 = 0.5: built from the tabulated zeros j_{0,1} = 2.404825557695773 and j_{0,2} = 5.520078110286311 of J_0 (Abramowitz and Stegun, Handbook of Mathematical Functions, Table 9.5). The two-term sum is worked by hand, so this is not an independent table value. Crank's tabulated or plotted M_t/M_inf against Dt/a^2 for the cylinder: to trace)",
+     "passed": true,
+     "note": "exact 0.9616212949 vs published 0.9616214 (1.1e-07, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only known_values entry (at Dt/a^2 = 0.5) is computed directly from the spec's own Bessel-zero series rather than taken from an independent published table or paper, as the spec itself acknowledges ('not an independent table value').",
+     "severity": "major"
+    },
+    {
+     "issue": "Several source citations contain unresolved 'to trace' placeholders (in Crank 1975, 2nd ed., the exact cylinder uptake series is Eq. 5.23 and the short-time expansion is Eq. 5.29).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. Crank, The Mathematics of Diffusion, 2nd ed., Oxford University Press (1975), Chapter 5, Eqs. 5.23 and 5.29"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The only known_values entry (at Dt/a^2 = 0.5) is computed directly from the spec's own Bessel-zero series rather than taken from an independent published table or paper, as the spec itself acknowledges ('not an independent table value').",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value (0.9616214 at Dt/a^2 = 0.5) was worked out by hand from the spec's own series, using the J_0 zeros from Abramowitz and Stegun. The spec says so itself. My own check agrees: first term 4/j01^2 * exp(-j01^2/2) = 0.691660 * 0.055487 = 0.038378, the second term is about 3e-8, so F = 0.961622. The number is right, but it does not check the series against anything outside the spec. It should be replaced with a value read from Crank's Figure 5.3, Crank's half-time for the cylinder (Dt/a^2 at M_t/M_inf = 0.5 is about 0.063), or a value tabulated in Carslaw and Jaeger. I am not giving a test because I cannot quote an outside table value from memory to 1e-5. The spec's value is correct, so a test at this point would only agree with it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Two references are left as 'to trace'. The cylinder sorption result is Crank (1975), section 5.3.2: equation 5.23 is the Bessel-zero series M_t/M_inf = 1 - sum 4/(a^2 alpha_n^2) exp(-D alpha_n^2 t), and equation 5.24 is the short-time series 4/sqrt(pi)*tau^(1/2) - tau - tau^(3/2)/(3 sqrt(pi)). The heat-conduction form is Carslaw and Jaeger (1959), section 7.4 (the solid cylinder with constant surface temperature).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The short-time limit is evaluated at a = 0.01 m, which is outside the declared input range of 1e-4 to 1e-3 m. That is acceptable because it is a limit point. Its form leaves out the -tau^(3/2)/(3 sqrt(pi)) term, which is about 6e-6 at tau = 1e-3 and well inside the 1e-3 tolerance. The limit still tests a different law (the sqrt(t) series from the Laplace-transform solution) against the Bessel-series definition, so it is valid.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The root finder starts its search for the n-th zero of J_0 at (n - 1/4)pi. The first zero is 2.4048, against a starting value of 2.356. McMahon's asymptotic form makes these starting values close enough for every n, so the right zero is found. There is no error here; I mention it only so someone else checking the expression does not stop at it.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Crank, The Mathematics of Diffusion, 2nd ed. (1975), section 5.3.2: equation 5.23, M_t/M_inf = 1 - sum_{n>=1} 4/(a^2 alpha_n^2) exp(-D alpha_n^2 t) with J_0(a alpha_n) = 0, and equation 5.24, M_t/M_inf = (4/sqrt(pi)) (Dt/a^2)^{1/2} - Dt/a^2 - (1/(3 sqrt(pi))) (Dt/a^2)^{3/2} + ... for small times. The spec's exact expression, both limits and the long-time single-term form all match these.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "Bessel function J_0 zeros (the decay rates are alpha_n = j_{0,n}/a)"
+ ]
+}

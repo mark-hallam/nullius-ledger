@@ -1,0 +1,269 @@
+{
+ "id": "rectangular-plate-steady-conduction",
+ "title": "Steady temperature in a rectangular plate with one hot edge",
+ "computes": "the steady two-dimensional temperature at a point (x, y) inside a rectangular plate 0<x<W, 0<y<H whose top edge y=H is held at T2 and whose other three edges are held at T1, from the Fourier-series solution of Laplace's equation",
+ "fields": [
+  "thermodynamics",
+  "transport",
+  "mathematics"
+ ],
+ "plain": "How warm each point of a flat rectangular plate settles when one edge is kept hot and the other three are kept cold.",
+ "target": {
+  "name": "T",
+  "unit": "K",
+  "meaning": "steady temperature at the point (x, y)"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "m",
+   "meaning": "position along the hot edge, measured from one cold side edge",
+   "range": [
+    0.05,
+    0.45
+   ]
+  },
+  {
+   "name": "y",
+   "unit": "m",
+   "meaning": "height above the cold bottom edge",
+   "range": [
+    0.1,
+    0.5
+   ]
+  },
+  {
+   "name": "W",
+   "unit": "m",
+   "meaning": "plate width (length of the hot edge)",
+   "range": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "name": "H",
+   "unit": "m",
+   "meaning": "plate height (distance from the cold bottom edge to the hot top edge)",
+   "range": [
+    1,
+    2
+   ]
+  },
+  {
+   "name": "T1",
+   "unit": "K",
+   "meaning": "temperature of the three cold edges",
+   "range": [
+    270,
+    300
+   ]
+  },
+  {
+   "name": "T2",
+   "unit": "K",
+   "meaning": "temperature of the hot edge y = H",
+   "range": [
+    350,
+    600
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "T1 + (T2 - T1)*(4/pi)*nsum(sin((2*k+1)*pi*x/W)/(2*k+1)*exp(-(2*k+1)*pi*(H-y)/W)*(1 - exp(-2*(2*k+1)*pi*y/W))/(1 - exp(-2*(2*k+1)*pi*H/W)), k, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "far from the hot edge (one-term series)",
+   "at": {
+    "x": 0.25,
+    "y": 0.5,
+    "W": 0.5,
+    "H": 2,
+    "T1": 300,
+    "T2": 400
+   },
+   "form": "T1 + (T2 - T1)*(4/pi)*sin(pi*x/W)*sinh(pi*y/W)/sinh(pi*H/W)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "tall plate near the hot edge (semi-infinite strip)",
+   "at": {
+    "x": 0.25,
+    "y": 1.9,
+    "W": 0.5,
+    "H": 2,
+    "T1": 300,
+    "T2": 400
+   },
+   "form": "T1 + (T2 - T1)*(2/pi)*atan(sin(pi*x/W)/sinh(pi*(H - y)/W))",
+   "tolerance": 1e-08
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 0.5,
+    "y": 0.5,
+    "W": 1,
+    "H": 1,
+    "T1": 300,
+    "T2": 400
+   },
+   "value": 325,
+   "tolerance": 1e-09,
+   "source": "Centre of a square plate with one edge hot and three cold: theta = (T - T1)/(T2 - T1) = 1/4 exactly. Four rotated copies of the problem add up to the uniform solution theta = 1 (the standard superposition argument for Laplace's equation; that it appears in Incropera et al., Fundamentals of Heat and Mass Transfer, Sec. 4.2 problems: to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Fourier-series solution (textbook form)",
+   "expression": "T1 + (T2 - T1)*(2/pi)*Sum(((-1)**(n+1) + 1)/n*sin(n*pi*x/W)*sinh(n*pi*y/W)/sinh(n*pi*H/W), (n, 1, oo))",
+   "source": "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, 6th ed., Wiley (2007), Sec. 4.2, Eq. (4.19) (equation number: to trace for other editions)"
+  },
+  {
+   "name": "one-term approximation",
+   "expression": "T1 + (T2 - T1)*(4/pi)*sin(pi*x/W)*sinh(pi*y/W)/sinh(pi*H/W)",
+   "source": "leading term of the same series; used as a quick estimate away from the hot edge (to trace in a handbook)"
+  },
+  {
+   "name": "semi-infinite strip closed form",
+   "expression": "T1 + (T2 - T1)*(2/pi)*atan(sin(pi*x/W)/sinh(pi*(H - y)/W))",
+   "source": "Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford (1959), steady two-dimensional flow chapter (section: to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "origin",
+   "what": "Fourier solves steady conduction in a semi-infinite rectangular strip with one hot edge by a sine series, the problem that introduced Fourier series",
+   "source": "J. Fourier, Theorie analytique de la chaleur, Paris (1822)"
+  },
+  {
+   "stage": "finite rectangle",
+   "what": "separation of variables with sinh(n*pi*y/W)/sinh(n*pi*H/W) for a plate of finite height; standard textbook form",
+   "source": "Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed. (1959); Incropera et al., Fundamentals of Heat and Mass Transfer, Sec. 4.2"
+  },
+  {
+   "stage": "form used here",
+   "what": "only odd n survive; sinh ratio written as exp(-n*pi*(H-y)/W)*(1-exp(-2*n*pi*y/W))/(1-exp(-2*n*pi*H/W)), which is identical and does not overflow",
+   "source": "algebraic identity, no outside source needed"
+  }
+ ],
+ "links": [
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "same structure",
+   "note": "Fourier-series solution of the heat equation, separated by eigenfunctions"
+  },
+  {
+   "to": "saint-venant-rectangular-torsion",
+   "type": "same structure",
+   "note": "series of sines and hyperbolic functions on a rectangle (Poisson equation)"
+  },
+  {
+   "to": "rectangular-duct-poiseuille-flow",
+   "type": "same structure",
+   "note": "series of sines and hyperbolic functions on a rectangle (Poisson equation)"
+  },
+  {
+   "to": "buried-cylinder-conduction-shape-factor",
+   "type": "related",
+   "note": "another exact steady two-dimensional conduction solution of Laplace's equation"
+  },
+  {
+   "to": "gibbs-phenomenon-overshoot",
+   "type": "related",
+   "note": "the series converges slowly and overshoots near the corners where the hot and cold edges meet"
+  }
+ ],
+ "sources": [
+  "F. P. Incropera, D. P. DeWitt, T. L. Bergman, A. S. Lavine, Fundamentals of Heat and Mass Transfer, 6th ed., Wiley (2007), Sec. 4.2",
+  "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959)",
+  "J. Fourier, Theorie analytique de la chaleur, Firmin Didot, Paris (1822)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rectangular-plate-steady-conduction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: far from the hot edge (one-term series)",
+     "passed": true,
+     "note": "form vs exact 7.43e-14 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: tall plate near the hot edge (semi-infinite strip)",
+     "passed": true,
+     "note": "form vs exact 5.73e-12 (allowed 1e-08)"
+    },
+    {
+     "check": "published value (Centre of a square plate with one edge hot and three cold: theta = (T - T1)/(T2 - T1) = 1/4 exactly. Four rotated copies of the problem add up to the uniform solution theta = 1 (the standard superposition argument for Laplace's equation; that it appears in Incropera et al., Fundamentals of Heat and Mass Transfer, Sec. 4.2 problems: to trace))",
+     "passed": true,
+     "note": "exact 325.0 vs published 325 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "F. P. Incropera, D. P. DeWitt, T. L. Bergman, and A. S. Lavine, Fundamentals of Heat and Mass Transfer, 6th ed., Wiley (2007), Sec. 4.2, Eq. (4.19); H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The known value's source is an argument plus a citation still marked 'to trace'. The value itself is right and exact: θ = 1/4 at the centre of a square follows from superposing four rotated copies, which add up to θ = 1. The source line should still state the argument as the main justification, or give a traced citation.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Incropera's notation differs from this spec: Incropera uses L for the width and W for the height, where the spec uses W for the width and H for the height. The source note could say so. The '(equation number: to trace for other editions)' caveat is fine; in the 6th edition the series is Eq. (4.19).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The one-term and semi-infinite-strip expressions are good limit tests but not separate 'in use' formulas from distinct sources. The one-term source is still 'to trace in a handbook', and the Carslaw and Jaeger section is untraced.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The standard result is θ = (T − T1)/(T2 − T1) = (2/π) Σ_{n≥1} [((−1)^{n+1} + 1)/n] sin(nπx/W) sinh(nπy/W)/sinh(nπH/W) (Incropera et al., 6th ed., Sec. 4.2, Eq. 4.19). Only odd n contribute, each with coefficient 4/(πn). I checked the spec's exponential form: sinh(nπy/W)/sinh(nπH/W) = e^{−nπ(H−y)/W}(1 − e^{−2nπy/W})/(1 − e^{−2nπH/W}), so it is an exact identity. Semi-infinite strip check: with r = e^{−πd/W} and d = H − y, Σ_{odd n} r^n sin(nα)/n = ½ atan(2r sin α/(1 − r²)), and 2r/(1 − r²) = 1/sinh(πd/W). This gives θ = (2/π) atan(sin(πx/W)/sinh(π(H − y)/W)), the classical result (Carslaw and Jaeger). Both limits test different laws at points where the neglected terms are tiny: about e^{−6π·1.5/0.5} relative for the one-term limit, and about e^{−2π·3.8} for the strip. The centre value of 325 K for a square with T1 = 300 K and T2 = 400 K is exact. Fourier (1822) treated the semi-infinite rectangular strip, so the lineage is correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,230 @@
+{
+ "id": "rosseland-radiative-conductivity",
+ "title": "Rosseland radiative conductivity of an optically thick medium",
+ "computes": "the effective radiative thermal conductivity k_R = 16*sigma*T^3/(3*beta_R) of an optically thick, non-scattering medium (refractive index 1). beta_R is the Rosseland mean of a spectral absorption coefficient that follows a power law in frequency and includes the stimulated-emission factor: beta_nu = beta0*x^(-p)*(1 - exp(-x)), with x = h*nu/(k_B*T). The Rosseland harmonic mean, 1/beta_R = integral(dB_nu/dT / beta_nu) / integral(dB_nu/dT), then reduces to a dimensionless integral over x divided by 4*pi^4/15. p = 3 gives the Kramers opacity law.",
+ "fields": [
+  "transport",
+  "thermodynamics",
+  "astrophysics"
+ ],
+ "plain": "How well heat travels as trapped thermal radiation through a hot, opaque material such as glass, ceramic insulation or the inside of a star. Radiation diffuses through the material much as heat does in a solid.",
+ "target": {
+  "name": "k_R",
+  "unit": "kg*m/(s**3*K)",
+  "meaning": "Rosseland radiative thermal conductivity"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "local temperature",
+   "range": [
+    300,
+    10000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "beta0",
+   "unit": "1/m",
+   "meaning": "scale of the spectral absorption coefficient (its value at x = h*nu/(k_B*T) = 1, without the stimulated-emission factor)",
+   "range": [
+    0.01,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "p",
+   "unit": "1",
+   "meaning": "power-law exponent of the absorption coefficient in frequency, beta_nu proportional to nu^(-p) (p = 3: Kramers free-free and bound-free)",
+   "range": [
+    0,
+    6
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [
+  "sigma_SB"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "16*sigma_SB*T**3/(3*beta0)*integral(x**(4+p)*exp(-x)/(1-exp(-x))**3, x, 0, oo)/(4*pi**4/15)"
+ },
+ "limits": [
+  {
+   "name": "steep opacity law (large p): the series sum over n of n*(n+1)/2*n^-(5+p) tends to 1, so the integral tends to Gamma(5+p)",
+   "at": {
+    "T": 10000,
+    "beta0": 1,
+    "p": 20
+   },
+   "form": "16*sigma_SB*T**3/(3*beta0)*gamma(5+p)/(4*pi**4/15)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 10000,
+    "beta0": 1,
+    "p": 3
+   },
+   "value": 59430000.0,
+   "tolerance": 0.001,
+   "source": "Rosseland mean of a Kramers (nu^-3) opacity with stimulated emission: integral of u^7*exp(2u)/(exp(u)-1)^3 du = 196.5 * (4*pi^4/15), so beta_R = beta0/196.5. Clayton, Principles of Stellar Evolution and Nucleosynthesis (1968), chapter 3 (equation number to trace); also Kippenhahn and Weigert, Stellar Structure and Evolution, Kramers opacity section (section number to trace). Value = 16*sigma*T^3/3 * 196.5 with T = 1e4 K, beta0 = 1 /m."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Rosseland diffusion approximation, radiative conductivity",
+   "expression": "16*n**2*sigma_SB*T**3/(3*beta_R)",
+   "source": "M. F. Modest, Radiative Heat Transfer, 3rd ed. (Academic Press, 2013), chapter on the optically thick (Rosseland) approximation; R. Siegel and J. R. Howell, Thermal Radiation Heat Transfer (Taylor and Francis), chapter on the diffusion approximation"
+  },
+  {
+   "name": "Gray-medium radiative conductivity (constant beta, without the stimulated-emission factor)",
+   "expression": "16*sigma_SB*T**3/(3*beta0)",
+   "source": "Modest, Radiative Heat Transfer (2013); Siegel and Howell, Thermal Radiation Heat Transfer"
+  },
+  {
+   "name": "Radiative diffusion in stellar interiors (Kramers opacity, beta_R = beta0/196.5)",
+   "expression": "16*sigma_SB*T**3*196.5/(3*beta0)",
+   "source": "Clayton, Principles of Stellar Evolution and Nucleosynthesis (McGraw-Hill, 1968), chapter 3"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "power-law opacity",
+   "what": "Kramers' semiclassical absorption coefficient, proportional to nu^-3, for free-free and bound-free transitions",
+   "source": "H. A. Kramers, Phil. Mag. 46, 836 (1923)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Rosseland's harmonic mean of the opacity, weighted by dB_nu/dT, for radiative diffusion in an optically thick medium",
+   "source": "S. Rosseland, Mon. Not. R. Astron. Soc. 84, 525 (1924)"
+  },
+  {
+   "stage": "engineering use",
+   "what": "the radiative conductivity 16*n^2*sigma*T^3/(3*beta_R), added to phonon conduction in glass, ceramics and fibrous insulation",
+   "source": "Modest, Radiative Heat Transfer (2013); Siegel and Howell, Thermal Radiation Heat Transfer"
+  }
+ ],
+ "links": [
+  {
+   "to": "blackbody",
+   "type": "built on",
+   "note": "the weight function is dB_nu/dT of the Planck spectrum, and its normalising integral, 4! * zeta(4) = 4*pi^4/15, gives 4*sigma*T^3/pi"
+  },
+  {
+   "to": "blackbody-band-emission-fraction",
+   "type": "same structure",
+   "note": "both integrate Planck-type x^n/(exp(x)-1) kernels"
+  },
+  {
+   "to": "milne-extrapolation-distance",
+   "type": "related",
+   "note": "the diffusion approximation inside the medium, and its boundary correction"
+  },
+  {
+   "to": "eddington-standard-model-radiation-fraction",
+   "type": "used by",
+   "note": "radiative transfer in stellar interiors uses the Rosseland mean opacity"
+  },
+  {
+   "to": "maxwell-eucken-effective-conductivity",
+   "type": "related",
+   "note": "effective conductivity of porous insulation, to which k_R is added"
+  }
+ ],
+ "sources": [
+  "S. Rosseland, Mon. Not. R. Astron. Soc. 84, 525 (1924)",
+  "H. A. Kramers, Phil. Mag. 46, 836 (1923)",
+  "D. D. Clayton, Principles of Stellar Evolution and Nucleosynthesis (McGraw-Hill, 1968), chapter 3",
+  "M. F. Modest, Radiative Heat Transfer, 3rd ed. (Academic Press, 2013)",
+  "R. Siegel and J. R. Howell, Thermal Radiation Heat Transfer (Taylor and Francis)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rosseland-radiative-conductivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: steep opacity law (large p): the series sum over n of n*(n+1)/2*n^-(5+p) tends to 1, so the integral tends to Gamma(5+p)",
+     "passed": true,
+     "note": "form vs exact 8.94e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Rosseland mean of a Kramers (nu^-3) opacity with stimulated emission: integral of u^7*exp(2u)/(exp(u)-1)^3 du = 196.5 * (4*pi^4/15), so beta_R = beta0/196.5. Clayton, Principles of Stellar Evolution and Nucleosynthesis (1968), chapter 3 (equation number to trace); also Kippenhahn and Weigert, Stellar Structure and Evolution, Kramers opacity section (section number to trace). Value = 16*sigma*T^3/3 * 196.5 with T = 1e4 K, beta0 = 1 /m.)",
+     "passed": true,
+     "note": "exact 59431442.03 vs published 59430000.0 (2.4e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The source string in known_values[0] contains unresolved placeholder notes: '(equation number to trace)' and '(section number to trace)'.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. Rosseland, Mon. Not. R. Astron. Soc. 84, 525 (1924); D. D. Clayton, Principles of Stellar Evolution and Nucleosynthesis (McGraw-Hill, 1968), ch. 3; M. F. Modest, Radiative Heat Transfer, 3rd ed. (Academic Press, 2013)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known-value source has unfinished placeholders ('equation number to trace', 'section number to trace'). The number itself is the classic published Rosseland-mean factor for a Kramers nu^-3 opacity with stimulated emission (kappa_R = kappa0/196.5). I checked it independently: the integral of u^7*e^(2u)/(e^u-1)^3 = 7!/2*(zeta(6)+zeta(7)) = 2520*(1.017343+1.008349) = 5104.7, and 5104.7/(4*pi^4/15) = 196.52. With sigma = 5.670374e-8, T = 1e4 K and beta0 = 1/m, 16*sigma*T^3/3*196.52 = 5.943e7 W/(m*K), which matches. The citation still needs the exact equation or page in Clayton (1968), or in Kippenhahn and Weigert.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The large-p limit is tested at p = 20, outside the declared input range [0, 6]. The law is still right. The integrand e^(-x)/(1-e^(-x))^3 expands as the sum over n >= 1 of n(n+1)/2*e^(-nx), so the integral is Gamma(5+p) times the sum of n(n+1)/2*n^-(5+p). At p = 20 the first correction is 3*2^-25, about 9e-8, which is inside the 1e-6 tolerance. Either widen the range or note that the limit lies outside the physical range.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'in_use' Rosseland expression carries n^2, but the exact form sets n = 1 and calls the medium non-scattering. The text says so already. For engineering media such as glass and ceramics, scattering normally enters beta_R through the extinction coefficient, and the spec might say that beta0 is then the extinction scale, not only absorption.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Rosseland (1924), MNRAS 84, 525: 1/beta_R = integral of (1/beta_nu)*dB_nu/dT over integral of dB_nu/dT, with integral of x^4*e^x/(e^x-1)^2 dx = 4*pi^4/15. Radiative conductivity k_R = 16*n^2*sigma*T^3/(3*beta_R) (Modest, Radiative Heat Transfer, 3rd ed., 2013; Siegel and Howell). For beta_nu = beta0*x^-p*(1-e^-x), the integrand x^(4+p)*e^(2x)/(e^x-1)^3 is the same as x^(4+p)*e^(-x)/(1-e^(-x))^3 and integrates to Gamma(5+p)*(zeta(3+p)+zeta(4+p))/2. At p = 3 this gives the classic Kramers factor 196.5 (Clayton 1968, chapter 3). Units kg*m/(s^3*K) = W/(m*K) are correct. The Kramers (1923) Phil. Mag. 46, 836 and Rosseland (1924) MNRAS 84, 525 citations are real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

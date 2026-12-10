@@ -1,0 +1,271 @@
+{
+ "id": "harman-method-zt",
+ "title": "Harman method: ZT from the voltage ratio with heat-loss corrections",
+ "computes": "the ratio V_dc/V_ac of the steady (dc) voltage to the instantaneous ohmic (ac) voltage across a thermoelectric bar carrying a small current. Its ends are held by leads that conduct heat, its side faces lose heat by linearised radiation, and its contacts have electrical resistance",
+ "fields": [
+  "thermoelectrics",
+  "materials"
+ ],
+ "plain": "Pass a small current through a thermoelectric bar and compare the voltage you see at once with the voltage after it settles. The extra voltage measures the material's figure of merit ZT, once heat leaking through the wires, off the surface and at the contacts is accounted for.",
+ "target": {
+  "name": "ratio",
+  "unit": "1",
+  "meaning": "V_dc/V_ac, the steady-state voltage divided by the ohmic voltage"
+ },
+ "inputs": [
+  {
+   "name": "ZT",
+   "unit": "1",
+   "meaning": "true dimensionless figure of merit S^2*sigma*T/kappa of the sample",
+   "range": [
+    0.01,
+    3
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mL",
+   "unit": "1",
+   "meaning": "lateral-loss fin parameter m*L, with m = sqrt(h_r*P/(kappa*A)), where h_r is the linearised radiative (plus gas) surface conductance, P the perimeter, A the cross-section and L the length",
+   "range": [
+    0.01,
+    5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Ke",
+   "unit": "1",
+   "meaning": "end (lead plus thermal-contact) heat conductance at each end divided by the sample conductance kappa*A/L",
+   "range": [
+    0,
+    1
+   ]
+  },
+  {
+   "name": "rc",
+   "unit": "1",
+   "meaning": "total electrical contact resistance of both ends divided by the sample resistance R (2*r_c/R)",
+   "range": [
+    0,
+    0.5
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1 + 2*ZT/((mL*cosh(mL/2)/sinh(mL/2) + Ke)*(1 + rc))"
+ },
+ "limits": [
+  {
+   "name": "no losses (Harman 1958)",
+   "at": {
+    "ZT": 1,
+    "mL": 0.001,
+    "Ke": 0,
+    "rc": 0
+   },
+   "form": "1 + ZT",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "lead heat loss only",
+   "at": {
+    "ZT": 1,
+    "mL": 0.001,
+    "Ke": 0.5,
+    "rc": 0
+   },
+   "form": "1 + ZT/(1 + Ke/2)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "strong lateral radiation",
+   "at": {
+    "ZT": 1,
+    "mL": 60,
+    "Ke": 0.1,
+    "rc": 0.2
+   },
+   "form": "1 + 2*ZT/((mL + Ke)*(1 + rc))",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "ZT": 1,
+    "mL": 2,
+    "Ke": 0,
+    "rc": 0
+   },
+   "value": 1.7615941559557649,
+   "tolerance": 1e-09,
+   "source": "Here the ratio reduces to 1 + tanh(1). Tabulated value tanh(1) = 0.7615941559557649 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), table of hyperbolic functions (table number to trace). The check covers only the tanh arithmetic of the model, not a published Harman measurement."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Harman ideal relation",
+   "expression": "ZT = V_dc/V_ac - 1",
+   "source": "T. C. Harman, J. Appl. Phys. 29, 1373 (1958)"
+  },
+  {
+   "name": "lead (end) heat-loss correction",
+   "expression": "ZT = (V_dc/V_ac - 1)*(1 + Ke/2)",
+   "source": "to trace (lumped end-loss correction used in Harman-method practice)"
+  },
+  {
+   "name": "contact-resistance correction",
+   "expression": "ZT = (V_dc/V_ac - 1)*(1 + rc)",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "original method",
+   "what": "The dc/ac voltage ratio of a current-carrying sample gives 1 + ZT when heat losses are negligible.",
+   "source": "T. C. Harman, J. Appl. Phys. 29, 1373 (1958)"
+  },
+  {
+   "stage": "loss analysis",
+   "what": "Peltier-effect measurements of thermal properties, with corrections for heat losses.",
+   "source": "T. C. Harman, J. H. Cahn and M. J. Logan, J. Appl. Phys. 30, 1351 (1959) (exact correction formulas there to trace)"
+  },
+  {
+   "stage": "this definition",
+   "what": "Exact steady solution of the linearised one-dimensional model, to first order in current. Joule and Thomson heats are second order and drop out. Lateral losses enter as a fin term theta'' = m^2*theta with antisymmetric Peltier sources S*T*I at the ends, end conductances Ke, and contact resistance in V_ac. The model is exact; the closed form needs checking against a published one (to trace).",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "engineering-figure-of-merit",
+   "type": "same structure",
+   "note": "Both give a figure of merit; Harman measures ZT at a single temperature."
+  },
+  {
+   "to": "thermoelectric-generator-max-efficiency",
+   "type": "uses",
+   "note": "The ZT measured here feeds the efficiency formula."
+  },
+  {
+   "to": "fin-efficiency-convective-tip",
+   "type": "same structure",
+   "note": "The lateral-loss factor tanh(mL/2)/(mL/2) is the fin-efficiency function."
+  },
+  {
+   "to": "contact-resistance-teg-power",
+   "type": "same structure",
+   "note": "Contact resistance divides the ohmic and Seebeck parts in the same way."
+  },
+  {
+   "to": "thomson-heat-leg-temperature-profile",
+   "type": "built on",
+   "note": "One-dimensional heat balance in a thermoelectric leg; the Thomson term is second order here."
+  }
+ ],
+ "sources": [
+  "T. C. Harman, Special techniques for measurement of thermoelectric properties, J. Appl. Phys. 29, 1373 (1958)",
+  "T. C. Harman, J. H. Cahn, M. J. Logan, J. Appl. Phys. 30, 1351 (1959)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "harman-method-zt",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: no losses (Harman 1958)",
+     "passed": true,
+     "note": "form vs exact 4.17e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: lead heat loss only",
+     "passed": true,
+     "note": "form vs exact 2.96e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: strong lateral radiation",
+     "passed": true,
+     "note": "form vs exact 4.72e-28 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Here the ratio reduces to 1 + tanh(1). Tabulated value tanh(1) = 0.7615941559557649 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), table of hyperbolic functions (table number to trace). The check covers only the tanh arithmetic of the model, not a published Harman measurement.)",
+     "passed": true,
+     "note": "exact 1.761594156 vs published 1.7615941559557649 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Multiple 'to trace' placeholders remain in known_values (Abramowitz & Stegun Table 4.5), in_use, and lineage, and the sole known_value only verifies tanh(1) arithmetic rather than an independently published Harman-method numerical or experimental benchmark.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "T. C. Harman, J. Appl. Phys. 29, 1373 (1958); T. C. Harman, J. H. Cahn, and M. J. Logan, J. Appl. Phys. 30, 1351 (1959)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value at mL=2, Ke=0, rc=0 is a tabulated tanh(1), not a published Harman-method result. It checks only the arithmetic: the model reduces to 1 + tanh(1). It is taken from an outside table, so it is not self-computed, but no published heat-loss-corrected Harman value backs the loss terms. Add a value from a paper, for example from the Harman, Cahn and Logan (1959) loss analysis, or from a later Harman-correction paper such as Kang et al. or Iwasaki et al. on radiation-corrected Harman ZT.",
+      "severity": "minor"
+     },
+     {
+      "issue": "My own derivation agrees with the exact definition, 1 + 2*ZT/((mL*coth(mL/2) + Ke)*(1 + rc)). The setup is θ'' = m²θ, giving θ = C·sinh(m(x - L/2)), with the end balance S·T·I = κA·θ'(L) + K·θ(L). This gives V_S = 2S²TI/((κA/L)(mL·coth(mL/2) + Ke)) and V_ac = IR(1 + rc). The model leaves out the lead's own Seebeck and Peltier terms: the junction heat is really (S - S_lead)·T·I, and the leads add thermocouple voltages. It also treats the voltage taps as sitting at the current contacts. These assumptions belong in the 'computes' text.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Three sources are still 'to trace': the lead-correction and contact-resistance-correction formulas in in_use, the table number for the Abramowitz and Stegun (A&S) value, and the published closed form for 'this definition'. The two Harman papers are real and correctly cited: J. Appl. Phys. 29, 1373 (1958), and Harman, Cahn and Logan, J. Appl. Phys. 30, 1351 (1959).",
+      "severity": "minor"
+     },
+     {
+      "issue": "All three limits are correct and each tests a different law. As mL→0, mL·coth(mL/2)→2, giving 1+ZT and 1+ZT/(1+Ke/2). For large mL, coth→1, giving the form that is linear in mL. The mL=0.001 points differ from the exact limit by about 1e-7·ZT, which is inside the 1e-6 tolerance.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "T. C. Harman, J. Appl. Phys. 29, 1373 (1958): V_dc/V_ac = 1 + ZT for an adiabatic sample. Lumped end-loss correction: ZT = (V_dc/V_ac - 1)(1 + K_e/2), where K_e is the end conductance per end over κA/L. Contact resistance divides by (1 + 2r_c/R). Lateral losses use the standard fin solution with an antisymmetric Peltier source, replacing 2 by mL·coth(mL/2). The spec's closed form matches an independent derivation of the linearised one-dimensional model.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

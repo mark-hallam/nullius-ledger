@@ -1,0 +1,258 @@
+{
+ "id": "infinite-cylinder-transient-conduction",
+ "title": "Transient conduction in a long cylinder with surface convection",
+ "computes": "the dimensionless temperature theta = (T - T_inf)/(T_i - T_inf) inside a long solid cylinder that starts at a uniform temperature and is suddenly exposed to a fluid with a fixed heat-transfer coefficient, as a function of Fourier number, Biot number and radial position",
+ "fields": [
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "How a hot rod cools from the outside in, at any radius and time, when it is plunged into a cooler fluid.",
+ "target": {
+  "name": "theta",
+  "unit": "1",
+  "meaning": "dimensionless excess temperature (T - T_inf)/(T_i - T_inf)"
+ },
+ "inputs": [
+  {
+   "name": "Fo",
+   "unit": "1",
+   "meaning": "Fourier number alpha*t/r_o**2",
+   "range": [
+    0.2,
+    5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Bi",
+   "unit": "1",
+   "meaning": "Biot number h*r_o/k",
+   "range": [
+    0.5,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rs",
+   "unit": "1",
+   "meaning": "dimensionless radius r/r_o",
+   "range": [
+    0,
+    1
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "nsum(2*Bi*besselj(0, root(z*besselj(1, z) - Bi*besselj(0, z), z, (n - 0.5)*pi)*rs)*exp(-root(z*besselj(1, z) - Bi*besselj(0, z), z, (n - 0.5)*pi)**2*Fo)/(besselj(0, root(z*besselj(1, z) - Bi*besselj(0, z), z, (n - 0.5)*pi))*(root(z*besselj(1, z) - Bi*besselj(0, z), z, (n - 0.5)*pi)**2 + Bi**2)), n, 1, 8)",
+  "note": "The eigenvalue series theta = sum_n C_n exp(-zeta_n^2 Fo) J0(zeta_n r*), where zeta_n is the n-th positive root of zeta J1(zeta) = Bi J0(zeta) and C_n = 2 J1(zeta_n)/(zeta_n (J0(zeta_n)^2 + J1(zeta_n)^2)). The eigen-equation turns this into C_n = 2 Bi/(J0(zeta_n)(zeta_n^2 + Bi^2)). The n-th root lies between j_{1,n-1} and j_{0,n}, an interval about (n - 1/2)*pi wide, so (n - 1/2)*pi is used as the starting guess. Over the declared range (Fo >= 0.2), the first omitted term (n = 9, zeta_9 > 25) is smaller than exp(-125) relative to the sum. Stopping after 8 terms is therefore exact to far beyond working precision, and it keeps evaluation fast."
+ },
+ "limits": [
+  {
+   "name": "long time (one-term solution)",
+   "at": {
+    "Fo": 5,
+    "Bi": 1,
+    "rs": 0
+   },
+   "form": "2*Bi/(besselj(0, root(z*besselj(1, z) - Bi*besselj(0, z), z, 1.2))*(root(z*besselj(1, z) - Bi*besselj(0, z), z, 1.2)**2 + Bi**2))*exp(-root(z*besselj(1, z) - Bi*besselj(0, z), z, 1.2)**2*Fo)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "small Biot number (lumped capacitance)",
+   "at": {
+    "Fo": 1,
+    "Bi": 0.01,
+    "rs": 0.5
+   },
+   "form": "exp(-2*Bi*Fo)",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Fo": 1,
+    "Bi": 1,
+    "rs": 0
+   },
+   "value": 0.24937,
+   "tolerance": 0.001,
+   "source": "Centre temperature C1*exp(-zeta1^2*Fo), using the infinite-cylinder one-term coefficients for Bi = 1.0 (zeta1 = 1.2558, C1 = 1.2071) from Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Table 5.1. At Fo = 1 the second term is about 1e-7 of the first."
+  },
+  {
+   "at": {
+    "Fo": 1,
+    "Bi": 10,
+    "rs": 0
+   },
+   "value": 0.01356,
+   "tolerance": 0.002,
+   "source": "Centre temperature C1*exp(-zeta1^2*Fo), using the infinite-cylinder one-term coefficients for Bi = 10 (zeta1 = 2.1795, C1 = 1.5677) from Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Table 5.1."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "one-term approximation (Heisler chart solution), valid for Fo > 0.2",
+   "expression": "C1*exp(-zeta1**2*Fo)*besselj(0, zeta1*rs)",
+   "source": "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Section 5.6 and Table 5.1; Heisler charts, M. P. Heisler, Trans. ASME 69, 227 (1947)"
+  },
+  {
+   "name": "lumped-capacitance model (Bi < 0.1)",
+   "expression": "exp(-2*Bi*Fo)",
+   "source": "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Section 5.1 (lumped capacitance, characteristic length r_o/2)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "separating variables in the radial heat equation with a convective (Robin) boundary gives an eigenfunction expansion in J0, with eigenvalues set by zeta J1(zeta) = Bi J0(zeta)",
+   "source": "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford (1959); section to trace"
+  },
+  {
+   "stage": "engineering charts",
+   "what": "centre-temperature and position-correction charts built from the one-term solution",
+   "source": "M. P. Heisler, Trans. ASME 69, 227 (1947)"
+  },
+  {
+   "stage": "textbook tables",
+   "what": "tabulated one-term coefficients zeta1 and C1 against Bi",
+   "source": "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Table 5.1"
+  }
+ ],
+ "links": [
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "same structure",
+   "note": "same eigenvalue-series method for a slab: cosines instead of J0, with eigen-equation zeta tan(zeta) = Bi"
+  },
+  {
+   "to": "sphere-transient-conduction",
+   "type": "same structure",
+   "note": "the spherical counterpart: sin(zeta r)/(zeta r) eigenfunctions, with eigen-equation 1 - zeta cot(zeta) = Bi"
+  },
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "limit of",
+   "note": "at very short times (Fo much less than 1), conduction near the surface behaves like a semi-infinite solid with surface convection"
+  },
+  {
+   "to": "crank-cylinder-diffusion-uptake",
+   "type": "same structure",
+   "note": "the same Bessel-root series in mass diffusion, with the Biot number replaced by a surface-exchange (mass-transfer) parameter"
+  },
+  {
+   "to": "radiative-cooling-time",
+   "type": "same structure",
+   "note": "another lumped-body cooling law; the small-Bi limit here is the lumped Newton cooling exp(-2 Bi Fo)"
+  }
+ ],
+ "sources": [
+  "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959)",
+  "M. P. Heisler, Temperature charts for induction and constant-temperature heating, Trans. ASME 69, 227 (1947)",
+  "F. P. Incropera, D. P. DeWitt, T. L. Bergman and A. S. Lavine, Fundamentals of Heat and Mass Transfer, Wiley, Chapter 5 and Table 5.1"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "infinite-cylinder-transient-conduction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: long time (one-term solution)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: small Biot number (lumped capacitance)",
+     "passed": true,
+     "note": "form vs exact 1.29e-03 (allowed 0.005)"
+    },
+    {
+     "check": "published value (Centre temperature C1*exp(-zeta1^2*Fo), using the infinite-cylinder one-term coefficients for Bi = 1.0 (zeta1 = 1.2558, C1 = 1.2071) from Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Table 5.1. At Fo = 1 the second term is about 1e-7 of the first.)",
+     "passed": true,
+     "note": "exact 0.2493797135 vs published 0.24937 (3.9e-05, allowed 0.001)"
+    },
+    {
+     "check": "published value (Centre temperature C1*exp(-zeta1^2*Fo), using the infinite-cylinder one-term coefficients for Bi = 10 (zeta1 = 2.1795, C1 = 1.5677) from Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Table 5.1.)",
+     "passed": true,
+     "note": "exact 0.01356040618 vs published 0.01356 (3.0e-05, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In exact.note, the interval between j_{1,n-1} and j_{0,n} is described as 'an interval about (n - 1/2)*pi wide'. Its width is actually about pi/2; (n - 1/2)*pi is approximately its midpoint.",
+     "severity": "minor"
+    },
+    {
+     "issue": "In lineage[0].source, there is an unfinished placeholder '; section to trace' (the relevant section in Carslaw & Jaeger, 2nd ed., is Chapter VII, Section 7.7).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959), Section 7.7; F. P. Incropera, D. P. DeWitt, T. L. Bergman, and A. S. Lavine, Fundamentals of Heat and Mass Transfer, Wiley, Section 5.6 and Table 5.1."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The 'radiative-cooling-time' link is labelled 'same structure', but radiative cooling follows a T^4 law, not Newton cooling. That law has no exponential exp(-2 Bi Fo) form and no Bessel-root series. A better label would be 'related' or 'contrast'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Carslaw and Jaeger lineage entry says 'section to trace'. The cylinder with radiation (Robin) boundary condition is treated in Carslaw and Jaeger, 2nd ed., Chapter VII (the infinite circular cylinder, section 7.7). The citation should give the section.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lumped-capacitance limit is tested at Bi = 0.01, which is outside the declared input range of Bi from 0.5 to 10. It is still a valid and different law, but this should be noted. The series with the (n - 1/2)*pi starting guess for n = 1 also needs to converge at that small Bi. Nullius reports that it does.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'long time' limit uses the one-term solution at Fo = 5, where the truncated series and the one-term form agree trivially. A point nearer Fo = 0.2 would test the regime where the one-term approximation becomes meaningful (Incropera cites an error under 2% for Fo > 0.2). This affects how good the test is, not whether the spec is correct.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Section 5.6.2 (Eqs. 5.49 to 5.52) and Table 5.1 (Bi = 1.0 gives zeta1 = 1.2558 and C1 = 1.2071; Bi = 10 gives zeta1 = 2.1795 and C1 = 1.5677). Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed. (1959), section 7.7. Heisler, Trans. ASME 69, 227 (1947). Checks done here: the eigen-condition zeta J1(zeta) = Bi J0(zeta) is the standard one. The coefficient C_n = 2 J1/(zeta (J0^2 + J1^2)) reduces correctly to 2 Bi/(J0 (zeta^2 + Bi^2)) through the eigen-equation. The n-th root lies between j_{1,n-1} and j_{0,n}, as the spec states. Lumped capacitance with L_c = r_o/2 gives exp(-(Bi/2)(4 Fo)) = exp(-2 Bi Fo), which matches. The known values check out: 1.2071*exp(-1.2558^2) = 0.2494 and 1.5677*exp(-2.1795^2) = 0.01357, both from table coefficients and not from the spec's own definition. Truncating at 8 terms costs less than exp(-130) relative to the sum for Fo >= 0.2.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

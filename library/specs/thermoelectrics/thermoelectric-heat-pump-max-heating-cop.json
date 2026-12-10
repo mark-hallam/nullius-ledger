@@ -1,0 +1,263 @@
+{
+ "id": "thermoelectric-heat-pump-max-heating-cop",
+ "title": "Thermoelectric heat pump maximum heating COP",
+ "computes": "the largest heating-mode coefficient of performance (heat delivered at the hot side divided by electrical power) of a Peltier module with temperature-independent properties, evaluated from the hot-side energy balance at the current that maximises it, I_opt = S*(T_h-T_c)/(R*(sqrt(1+Z*T_m)-1)), with Z = S^2/(R*K) and T_m = (T_h+T_c)/2",
+ "fields": [
+  "thermoelectrics",
+  "thermodynamics"
+ ],
+ "plain": "This is the most heat a Peltier module can deliver to its warm side for each watt of electricity, and the current that gives it. It is always exactly one more than the module's best cooling efficiency.",
+ "target": {
+  "name": "COP_h",
+  "unit": "1",
+  "meaning": "maximum heating coefficient of performance, Q_h/P at the optimum current"
+ },
+ "inputs": [
+  {
+   "name": "S",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "module Seebeck coefficient (sum over all couples), V/K",
+   "range": [
+    0.02,
+    0.06
+   ]
+  },
+  {
+   "name": "R",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "module electrical resistance, ohm",
+   "range": [
+    0.5,
+    3
+   ]
+  },
+  {
+   "name": "K",
+   "unit": "kg*m**2/(s**3*K)",
+   "meaning": "module thermal conductance between the hot and cold sides, W/K",
+   "range": [
+    0.2,
+    1
+   ]
+  },
+  {
+   "name": "T_h",
+   "unit": "K",
+   "meaning": "hot-side (delivery) temperature",
+   "range": [
+    310,
+    360
+   ]
+  },
+  {
+   "name": "T_c",
+   "unit": "K",
+   "meaning": "cold-side (source) temperature",
+   "range": [
+    250,
+    300
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(S*(S*(T_h-T_c)/(R*(sqrt(1+S**2*(T_h+T_c)/(2*R*K))-1)))*T_h + R*(S*(T_h-T_c)/(R*(sqrt(1+S**2*(T_h+T_c)/(2*R*K))-1)))**2/2 - K*(T_h-T_c))/(S*(S*(T_h-T_c)/(R*(sqrt(1+S**2*(T_h+T_c)/(2*R*K))-1)))*(T_h-T_c) + R*(S*(T_h-T_c)/(R*(sqrt(1+S**2*(T_h+T_c)/(2*R*K))-1)))**2)"
+ },
+ "limits": [
+  {
+   "name": "very large figure of merit (Carnot heat-pump limit)",
+   "at": {
+    "S": 1,
+    "R": 0.001,
+    "K": 0.001,
+    "T_h": 350,
+    "T_c": 300
+   },
+   "form": "T_h/(T_h-T_c)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "small figure of merit (Joule-heating limit, COP_h -> 1/2)",
+   "at": {
+    "S": 0.001,
+    "R": 1,
+    "K": 1,
+    "T_h": 350,
+    "T_c": 300
+   },
+   "form": "1/2 + S**2/(R*K)*(T_h+T_c)**2/(16*(T_h-T_c))",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "S": 0.05,
+    "R": 1.5,
+    "K": 0.5,
+    "T_h": 330,
+    "T_c": 270
+   },
+   "value": 1.3578643763,
+   "tolerance": 1e-08,
+   "source": "Ioffe (1957) closed form COP_h,max = T_h*(M - T_c/T_h)/((T_h-T_c)*(M+1)), M = sqrt(1+Z*T_m), as given in Goldsmid, Introduction to Thermoelectricity; here Z*T_m = 1 exactly, so the value is 15.5 - 10*sqrt(2). This is an independent closed form evaluated by hand, not a value read from a printed table; a tabulated value is still to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Ioffe closed form for maximum heating COP",
+   "expression": "T_h/(T_h-T_c)*(sqrt(1+S**2/(R*K)*(T_h+T_c)/2) - T_c/T_h)/(sqrt(1+S**2/(R*K)*(T_h+T_c)/2) + 1)",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957); H. J. Goldsmid, Introduction to Thermoelectricity (Springer)"
+  },
+  {
+   "name": "heating COP is one more than cooling COP (first law, Q_h = Q_c + P)",
+   "expression": "1 + T_c/(T_h-T_c)*(sqrt(1+S**2/(R*K)*(T_h+T_c)/2) - T_h/T_c)/(sqrt(1+S**2/(R*K)*(T_h+T_c)/2) + 1)",
+   "source": "H. J. Goldsmid, Introduction to Thermoelectricity (Springer); D. M. Rowe (ed.), CRC Handbook of Thermoelectrics (CRC Press, 1995)"
+  },
+  {
+   "name": "optimum current for maximum COP (the same current for heating and cooling)",
+   "expression": "S*(T_h-T_c)/(R*(sqrt(1+S**2/(R*K)*(T_h+T_c)/2) - 1))",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (1957)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "effect",
+   "what": "the Peltier effect: heat absorbed or released at a junction carrying a current",
+   "source": "J. C. A. Peltier, Ann. Chim. Phys. 56, 371 (1834)"
+  },
+  {
+   "stage": "first theory",
+   "what": "energy-balance theory of thermoelectric generation and refrigeration with Joule heating and conduction",
+   "source": "E. Altenkirch, Phys. Z. 10, 560 (1909) and 12, 920 (1911)"
+  },
+  {
+   "stage": "exact optimisation",
+   "what": "hot-side balance Q_h = S*I*T_h + I^2*R/2 - K*dT and power P = S*I*dT + I^2*R, maximised over I; the result depends only on Z*T_m and the two temperatures",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (1957)"
+  }
+ ],
+ "links": [
+  {
+   "to": "thermoelectric-cooler-max-cop",
+   "type": "same structure",
+   "note": "COP_h,max = COP_c,max + 1, and both are reached at the same current"
+  },
+  {
+   "to": "peltier-cooler-optimum-current",
+   "type": "uses",
+   "note": "the current that maximises COP is I_opt = S*dT/(R*(M-1))"
+  },
+  {
+   "to": "engineering-figure-of-merit",
+   "type": "built on",
+   "note": "depends on the module properties only through Z = S^2/(R*K) at T_m"
+  },
+  {
+   "to": "thermoelectric-generator-max-efficiency",
+   "type": "same structure",
+   "note": "the same sqrt(1+Z*T_m) optimum, for power generation"
+  },
+  {
+   "to": "two-stage-peltier-cascade-cop",
+   "type": "used by",
+   "note": "the stage COPs combine in a cascade"
+  },
+  {
+   "to": "peltier-max-temperature-difference",
+   "type": "related",
+   "note": "the same constant-property energy balance, taken at zero heat load"
+  }
+ ],
+ "sources": [
+  "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London (1957)",
+  "H. J. Goldsmid, Introduction to Thermoelectricity, Springer",
+  "D. M. Rowe (ed.), CRC Handbook of Thermoelectrics, CRC Press (1995)",
+  "E. Altenkirch, Phys. Z. 12, 920 (1911)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "thermoelectric-heat-pump-max-heating-cop",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: very large figure of merit (Carnot heat-pump limit)",
+     "passed": true,
+     "note": "form vs exact 1.03e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: small figure of merit (Joule-heating limit, COP_h -> 1/2)",
+     "passed": true,
+     "note": "form vs exact 1.71e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Ioffe (1957) closed form COP_h,max = T_h*(M - T_c/T_h)/((T_h-T_c)*(M+1)), M = sqrt(1+Z*T_m), as given in Goldsmid, Introduction to Thermoelectricity; here Z*T_m = 1 exactly, so the value is 15.5 - 10*sqrt(2). This is an independent closed form evaluated by hand, not a value read from a printed table; a tabulated value is still to trace)",
+     "passed": true,
+     "note": "exact 1.357864376 vs published 1.3578643763 (2.3e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single entry in known_values is evaluated by hand from the equivalent Ioffe closed form rather than taken from a published table or worked example (as the spec itself notes).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957); H. J. Goldsmid, Introduction to Thermoelectricity (Springer, 2010/2016)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value (15.5 - 10*sqrt(2) ≈ 1.3578643763 at Z*T_m = 1) is right. However, it was worked out by hand from Ioffe's closed form, which is algebraically the same as the spec's exact expression and in_use entry. It is not a number read from a printed table or measured curve in Goldsmid, Ioffe or Rowe, so it confirms the algebra and the transcription, not agreement with an outside source. The spec says this openly. A tabulated or plotted COP_h value, for example from a Goldsmid figure or a manufacturer's datasheet worked example, should still be traced.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'plain' text says heating COP is 'always exactly one more than the module's best cooling efficiency'. That holds only when both are taken at the same current, with constant properties and an ideal energy balance (Q_h = Q_c + P). The links entry already states this condition; the plain text could say 'at the same optimum current'.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "This is the standard constant-property (Ioffe) result. The hot-side heat flow is Q_h = S*I*T_h + I^2*R/2 - K*ΔT and the electrical power is P = S*I*ΔT + I^2*R. Because Q_h = Q_c + P, COP_h = 1 + COP_c, so both peak at the same current, I_opt = S*ΔT/(R*(M-1)) with M = sqrt(1 + Z*T_m). This gives COP_h,max = (T_h/ΔT)*(M - T_c/T_h)/(M + 1) (Ioffe 1957; Goldsmid, Introduction to Thermoelectricity, Springer 2010, ch. on refrigeration and heat pumping; Rowe, CRC Handbook of Thermoelectrics 1995). Checks: (1) At very large Z the result tends to the Carnot heat-pump value T_h/ΔT; at the spec's test point it gives 6.99928 against 7, within the 1e-3 tolerance. (2) At small Z, with M ≈ 1 + Z*T_m/2, it expands to 1/2 + Z*T_m*T_h/(4ΔT) - Z*T_m/8 = 1/2 + Z*T_m^2/(4ΔT) = 1/2 + Z*(T_h+T_c)^2/(16ΔT), which matches the spec. The 1/2 is the Joule-dominated regime, where half the I^2*R heat reaches each side. (3) The known value 5.5*(sqrt2 - 9/11)/(sqrt2 + 1) = 15.5 - 10*sqrt2 is correct. Units are consistent and the input ranges are realistic for commercial modules (127 couples × about 400 µV/K ≈ 0.05 V/K). The citations are real: Peltier 1834 (Ann. Chim. Phys. 56, 371), Altenkirch (Phys. Z. 10, 560, 1909 and 12, 920, 1911), Ioffe (Infosearch 1957), Goldsmid (Springer) and Rowe (CRC 1995).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

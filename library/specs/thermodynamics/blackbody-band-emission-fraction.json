@@ -1,0 +1,261 @@
+{
+ "id": "blackbody-band-emission-fraction",
+ "title": "Blackbody fractional emission in a wavelength band",
+ "computes": "the fraction of a blackbody's total emitted power that lies at wavelengths from 0 up to lam, at temperature T (a function of the product lam*T only)",
+ "fields": [
+  "thermodynamics",
+  "optics",
+  "astrophysics"
+ ],
+ "plain": "How much of a hot body's glow comes out at wavelengths shorter than a chosen one. The fraction in a band between two wavelengths is the difference of two such values.",
+ "target": {
+  "name": "F",
+  "unit": "1",
+  "meaning": "fraction of total blackbody emissive power emitted between wavelength 0 and lam"
+ },
+ "inputs": [
+  {
+   "name": "lam",
+   "unit": "m",
+   "meaning": "upper wavelength of the band (the band runs from 0 to lam)",
+   "range": [
+    1e-06,
+    2e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "absolute temperature of the blackbody",
+   "range": [
+    1000,
+    6000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "h",
+  "c",
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "15/pi^4*integral(t^3/(exp(t)-1), t, h*c/(lam*k_B*T), oo)"
+ },
+ "limits": [
+  {
+   "name": "short wavelength or low temperature (Wien tail, first term of the exponential series)",
+   "at": {
+    "lam": 5e-07,
+    "T": 1000
+   },
+   "form": "15/pi^4*exp(-h*c/(lam*k_B*T))*((h*c/(lam*k_B*T))^3 + 3*(h*c/(lam*k_B*T))^2 + 6*(h*c/(lam*k_B*T)) + 6)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "long wavelength or high temperature (Rayleigh-Jeans remainder)",
+   "at": {
+    "lam": 0.0001,
+    "T": 1500
+   },
+   "form": "1 - 5*(h*c/(lam*k_B*T))^3/pi^4",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "lam": 2e-06,
+    "T": 1000
+   },
+   "value": 0.066728,
+   "tolerance": 0.0003,
+   "source": "Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, table of blackbody radiation functions, row lam*T = 2000 um*K (Table 12.1 in the 6th edition; table number in other editions to trace). The table was computed with C2 = 14388 um*K, slightly different from the current h*c/k_B, hence the tolerance."
+  },
+  {
+   "at": {
+    "lam": 4e-06,
+    "T": 1000
+   },
+   "value": 0.480877,
+   "tolerance": 0.0001,
+   "source": "Incropera and DeWitt, same table, row lam*T = 4000 um*K"
+  },
+  {
+   "at": {
+    "lam": 6e-06,
+    "T": 1000
+   },
+   "value": 0.737818,
+   "tolerance": 0.0001,
+   "source": "Incropera and DeWitt, same table, row lam*T = 6000 um*K"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Exponential series (exact; a few terms suffice for x = h*c/(lam*k_B*T) above about 2)",
+   "expression": "15/pi**4*Sum(exp(-n*h*c/(lam*k_B*T))/n*((h*c/(lam*k_B*T))**3 + 3*(h*c/(lam*k_B*T))**2/n + 6*(h*c/(lam*k_B*T))/n**2 + 6/n**3), (n, 1, oo))",
+   "source": "Chang and Rhee, Int. Commun. Heat Mass Transfer 11, 451 (1984); also given in Siegel and Howell, Thermal Radiation Heat Transfer"
+  },
+  {
+   "name": "Small-x power series (for x = h*c/(lam*k_B*T) below about 2)",
+   "expression": "1 - 15/pi**4*(h*c/(lam*k_B*T))**3*(1/3 - (h*c/(lam*k_B*T))/8 + (h*c/(lam*k_B*T))**2/60 - (h*c/(lam*k_B*T))**4/5040 + (h*c/(lam*k_B*T))**6/272160 - (h*c/(lam*k_B*T))**8/13305600)",
+   "source": "Wiebelt, Engineering Radiation Heat Transfer (1966), as quoted in Siegel and Howell; page to trace"
+  },
+  {
+   "name": "Wien-tail single term (short wavelengths)",
+   "expression": "15/pi**4*exp(-h*c/(lam*k_B*T))*((h*c/(lam*k_B*T))**3 + 3*(h*c/(lam*k_B*T))**2 + 6*(h*c/(lam*k_B*T)) + 6)",
+   "source": "first term of the exponential series above"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Planck's spectral distribution integrated over wavelength from 0 to lam and divided by the Stefan-Boltzmann total; the result depends only on lam*T",
+   "source": "Planck, 1901"
+  },
+  {
+   "stage": "tabulation",
+   "what": "tables of the blackbody radiation function against lam*T for engineering use",
+   "source": "Dunkle, Trans. ASME 76, 549 (1954)"
+  },
+  {
+   "stage": "series form",
+   "what": "the rapidly converging exponential series used in computer codes",
+   "source": "Chang and Rhee, 1984"
+  }
+ ],
+ "links": [
+  {
+   "to": "blackbody",
+   "type": "built on",
+   "note": "the integrand is the Planck spectral law; F is its cumulative integral normalised by sigma_SB*T^4"
+  },
+  {
+   "to": "debye-heat-capacity",
+   "type": "same structure",
+   "note": "both are incomplete Bose-Einstein integrals of the kind t^n/(exp(t)-1); the full integral of t^3/(exp(t)-1) is pi^4/15"
+  },
+  {
+   "to": "maxwell-boltzmann-speed-fraction",
+   "type": "same structure",
+   "note": "a cumulative fraction of a thermal distribution below a cut-off"
+  }
+ ],
+ "sources": [
+  "M. Planck, Ann. Phys. 4, 553 (1901)",
+  "R. V. Dunkle, Trans. ASME 76, 549 (1954)",
+  "S. L. Chang and K. T. Rhee, Int. Commun. Heat Mass Transfer 11, 451 (1984)",
+  "F. P. Incropera and D. P. DeWitt, Fundamentals of Heat and Mass Transfer, chapter 12 (blackbody radiation functions table)",
+  "R. Siegel and J. R. Howell, Thermal Radiation Heat Transfer (section and page to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "blackbody-band-emission-fraction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: short wavelength or low temperature (Wien tail, first term of the exponential series)",
+     "passed": true,
+     "note": "form vs exact 1.51e-13 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: long wavelength or high temperature (Rayleigh-Jeans remainder)",
+     "passed": true,
+     "note": "form vs exact 1.61e-06 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, table of blackbody radiation functions, row lam*T = 2000 um*K (Table 12.1 in the 6th edition; table number in other editions to trace). The table was computed with C2 = 14388 um*K, slightly different from the current h*c/k_B, hence the tolerance.)",
+     "passed": true,
+     "note": "exact 0.06672994018 vs published 0.066728 (2.9e-05, allowed 0.0003)"
+    },
+    {
+     "check": "published value (Incropera and DeWitt, same table, row lam*T = 4000 um*K)",
+     "passed": true,
+     "note": "exact 0.4808646436 vs published 0.480877 (2.6e-05, allowed 0.0001)"
+    },
+    {
+     "check": "published value (Incropera and DeWitt, same table, row lam*T = 6000 um*K)",
+     "passed": true,
+     "note": "exact 0.737789418 vs published 0.737818 (3.9e-05, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "F. P. Incropera and D. P. DeWitt, Fundamentals of Heat and Mass Transfer, Ch. 12 (Table 12.1); R. Siegel and J. R. Howell, Thermal Radiation Heat Transfer; R. V. Dunkle, Trans. ASME 76, 549 (1954)."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "cursor-cli (grok-4.7-medium)",
+    "verdict": "not reviewed",
+    "issues": [],
+    "error": "RuntimeError: cursor-agent error (exit 1): ActionRequiredError: Weekly usage limit reached. It resets in 3 days. Buy credits to keep going now, or upgrade your plan for more weekly usage.\n"
+   },
+   {
+    "by": "claude-cli (claude-fable-5-2)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "Both limit test points lie outside the declared input range for lam (5e-07 m and 1e-04 m against a range of 1e-06 to 2e-05 m). The limits themselves are the right laws: the Wien tail is the n=1 term of the exponential series, and the Rayleigh-Jeans remainder 1 - 5x^3/pi^4 follows from the leading x^3/3 term of the integral from 0 to x. Either widen the range or note that the limits are deliberately tested outside it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Rayleigh-Jeans limit test is only weakly discriminating. At lam*T = 0.15 m*K, x is about 0.096, so 1 - F is about 4.5e-05, only about 4.5 times the 1e-05 tolerance. The neglected next term (-x/8 against 1/3, about 3.6 percent of 1 - F, or 1.6e-06) passes. A tighter test would compare 1 - F rather than F, or use a relative tolerance on the remainder.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Title and wording: the title says 'in a wavelength band' but the target is the cumulative fraction F(0 to lam*T). The 'plain' text does explain that a band is the difference of two values. The spec should also state that lam is the wavelength in vacuum (refractive index 1); in a medium the argument becomes n*lam*T.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Source details still to trace. The Incropera and DeWitt table number varies by edition (Table 12.1 in the 5th and 6th editions, renumbered in the 7th, as I recall). The Siegel and Howell section and page and the Wiebelt page are not given. The three published values (0.066728, 0.480877, 0.737818 at lam*T = 2000, 4000, 6000 um*K) match the Incropera table as I recall it and are outside values, not computed from the spec.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Lineage wording: Planck's law was presented in late 1900 and published in Ann. Phys. 4, 553 (1901). The cumulative fraction is a later engineering construct, so 'exact derivation: Planck, 1901' credits Planck for the integrand and the Stefan-Boltzmann normalisation, not for the fractional function itself.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "F(0 to lam*T) = (15/pi^4) * integral from x to infinity of t^3/(exp(t)-1) dt, with x = h*c/(lam*k_B*T) = C2/(lam*T). Siegel and Howell, Thermal Radiation Heat Transfer (blackbody functions section); Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, ch. 12, Table 12.1 (6th ed.); Chang and Rhee, Int. Commun. Heat Mass Transfer 11, 451 (1984), for the series F = (15/pi^4) * sum over n of exp(-n*x)/n * (x^3 + 3x^2/n + 6x/n^2 + 6/n^3). The small-x series coefficients (1/3, -1/8, 1/60, -1/5040, 1/272160, -1/13305600) check against the Bernoulli-number expansion B_n/(n!*(n+3)).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

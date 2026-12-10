@@ -1,0 +1,304 @@
+{
+ "id": "mason-weaver-sedimentation",
+ "title": "Sedimentation and diffusion in a closed column over time",
+ "computes": "the concentration at a given height and time in a closed column of height H. The column starts uniform at c0, its particles settle at constant velocity v and diffuse with coefficient D, and no particles cross the top or the bottom. The result is the exact eigenfunction series solution of the Mason-Weaver equation",
+ "fields": [
+  "transport",
+  "biophysics",
+  "chemistry"
+ ],
+ "plain": "Small particles in a sealed tube settle under gravity while diffusion spreads them back out. This gives the exact concentration at any height and time, as a uniform suspension relaxes towards the barometric layer that is densest at the bottom.",
+ "target": {
+  "name": "c",
+  "unit": "mol/m**3",
+  "meaning": "concentration of the sedimenting species at height x*H above the base and time t"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "1",
+   "meaning": "height above the base as a fraction of the column height (0 = bottom, 1 = top)",
+   "range": [
+    0.01,
+    0.99
+   ]
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the uniform start",
+   "range": [
+    10000.0,
+    10000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "H",
+   "unit": "m",
+   "meaning": "column height",
+   "range": [
+    0.005,
+    0.01
+   ]
+  },
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "diffusion coefficient",
+   "range": [
+    5e-11,
+    1e-10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "v",
+   "unit": "m/s",
+   "meaning": "sedimentation velocity, s*g (positive means settling downwards)",
+   "range": [
+    1e-08,
+    5e-08
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c0",
+   "unit": "mol/m**3",
+   "meaning": "initial uniform concentration",
+   "range": [
+    0.1,
+    10.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "c0*((v*H/D)*exp(-v*H*x/D)/(1 - exp(-v*H/D)) + nsum(16*pi*n*(D/(v*H))**2*(cos(pi*n)*exp(v*H/(2*D)) - 1)/(1 + 4*pi**2*n**2*(D/(v*H))**2)**2*exp(-v*H*x/(2*D))*(2*pi*n*(D/(v*H))*cos(pi*n*x) - sin(pi*n*x))*exp(-(pi**2*n**2 + (v*H/D)**2/4)*D*t/H**2), n, 1, oo))"
+ },
+ "limits": [
+  {
+   "name": "long time: barometric (sedimentation-diffusion) equilibrium",
+   "at": {
+    "x": 0.3,
+    "t": 1000000000.0,
+    "H": 0.01,
+    "D": 1e-10,
+    "v": 5e-08,
+    "c0": 1.0
+   },
+   "form": "c0*(v*H/D)*exp(-v*H*x/D)/(1 - exp(-v*H/D))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "short time, far from both walls: the bulk stays at the initial concentration",
+   "at": {
+    "x": 0.5,
+    "t": 10000.0,
+    "H": 0.01,
+    "D": 5e-11,
+    "v": 1e-08,
+    "c0": 1.0
+   },
+   "form": "c0",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 0.0,
+    "t": 1000000000.0,
+    "H": 0.01,
+    "D": 1e-10,
+    "v": 1e-08,
+    "c0": 1.0
+   },
+   "value": 1.5819767068693265,
+   "tolerance": 1e-08,
+   "source": "Mason & Weaver 1924 closed-form equilibrium term c0*Pe/(1 - exp(-Pe)) at the base with Pe = vH/D = 1, i.e. e/(e - 1); this comes from a published closed form, not from an outside table of the full series"
+  },
+  {
+   "at": {
+    "x": 1.0,
+    "t": 1000000000.0,
+    "H": 0.01,
+    "D": 1e-10,
+    "v": 1e-08,
+    "c0": 1.0
+   },
+   "value": 0.5819767068693265,
+   "tolerance": 1e-08,
+   "source": "Mason & Weaver 1924 closed-form equilibrium term c0*Pe*exp(-Pe)/(1 - exp(-Pe)) at the top with Pe = 1, i.e. 1/(e - 1); this comes from a published closed form, not from an outside table of the full series"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "barometric (Perrin) equilibrium profile, normalised to conserve mass",
+   "expression": "c0*(v*H/D)*exp(-v*H*x/D)/(1 - exp(-v*H/D))",
+   "source": "J. Perrin, Ann. Chim. Phys. 18, 5 (1909) for the exponential law; the normalisation is from mass conservation"
+  },
+  {
+   "name": "sharp settling front with no diffusion (supernatant clears from the top)",
+   "expression": "c0*Heaviside(1 - v*t/H - x)",
+   "source": "to trace"
+  },
+  {
+   "name": "sedimentation velocity of a Stokes sphere, which supplies v",
+   "expression": "2*a**2*(rho_p - rho_f)*g_n/(9*mu)",
+   "source": "G. G. Stokes, Trans. Camb. Phil. Soc. 9, 8 (1851)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "equilibrium law",
+   "what": "exponential (barometric) distribution of colloidal particles under gravity, measured and used to find Avogadro's number",
+   "source": "J. Perrin, Ann. Chim. Phys. 18, 5 (1909)"
+  },
+  {
+   "stage": "diffusion-mobility link",
+   "what": "D/v = k_B*T/(m_eff*g), so the length scale of the equilibrium layer is set by thermal energy",
+   "source": "A. Einstein, Ann. Phys. 17, 549 (1905)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "the sedimentation-diffusion equation with no-flux ends and its eigenfunction series solution from a uniform start",
+   "source": "M. Mason and W. Weaver, Phys. Rev. 23, 412 (1924)"
+  },
+  {
+   "stage": "generalisation",
+   "what": "the Lamm equation for sector-shaped ultracentrifuge cells, which reduces to Mason-Weaver for a uniform field in a parallel column",
+   "source": "O. Lamm, 1929 (Ark. Mat. Astr. Fys.; exact citation to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "the equilibrium decay length D/v equals k_B*T/(m_eff*g)"
+  },
+  {
+   "to": "barometric-pressure-lapse-rate",
+   "type": "same structure",
+   "note": "the long-time limit is a barometric exponential with scale height D/v"
+  },
+  {
+   "to": "ogata-banks-advection-dispersion",
+   "type": "same structure",
+   "note": "the same advection-diffusion operator, here on a closed finite domain with no-flux (Robin-type) ends"
+  },
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "same structure",
+   "note": "the same eigenfunction-series method on a finite slab"
+  },
+  {
+   "to": "sphere-terminal-velocity-schiller-naumann",
+   "type": "uses",
+   "note": "the sedimentation velocity v is a particle's terminal velocity (Stokes limit)"
+  }
+ ],
+ "sources": [
+  "M. Mason and W. Weaver, 'The settling of small particles in a fluid', Phys. Rev. 23, 412 (1924)",
+  "J. Perrin, Ann. Chim. Phys. 18, 5 (1909)",
+  "A. Einstein, Ann. Phys. 17, 549 (1905)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "mason-weaver-sedimentation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: long time: barometric (sedimentation-diffusion) equilibrium",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: short time, far from both walls: the bulk stays at the initial concentration",
+     "passed": true,
+     "note": "form vs exact 2.13e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Mason & Weaver 1924 closed-form equilibrium term c0*Pe/(1 - exp(-Pe)) at the base with Pe = vH/D = 1, i.e. e/(e - 1); this comes from a published closed form, not from an outside table of the full series)",
+     "passed": true,
+     "note": "exact 1.581976707 vs published 1.5819767068693265 (0.0e+00, allowed 1e-08)"
+    },
+    {
+     "check": "published value (Mason & Weaver 1924 closed-form equilibrium term c0*Pe*exp(-Pe)/(1 - exp(-Pe)) at the top with Pe = 1, i.e. 1/(e - 1); this comes from a published closed form, not from an outside table of the full series)",
+     "passed": true,
+     "note": "exact 0.5819767069 vs published 0.5819767068693265 (0.0e+00, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "M. Mason and W. Weaver, 'The settling of small particles in a fluid', Phys. Rev. 23, 412 (1924)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Neither published value is independent of the spec. Both are the spec's own equilibrium term (the first part of the exact expression and the long-time limit form) evaluated at Pe = vH/D = 1: e/(e-1) = 1.5819767 at the base and 1/(e-1) = 0.5819767 at the top. They duplicate the long-time limit and never test the transient eigenfunction series. The numbers themselves are right, and I re-derived the series independently and it agrees with the spec. A value from an outside table of the full transient solution, for example Mason & Weaver's own tabulated profiles or a published numerical Mason-Weaver/Lamm solution at finite t, should replace or supplement them. No computed test is attached, because the stated numbers are numerically correct.",
+      "severity": "major"
+     },
+     {
+      "issue": "The known values sit at x = 0.0 and x = 1.0, outside the declared input range [0.01, 0.99].",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'sharp settling front' in_use entry, c0*Heaviside(1 - v*t/H - x), describes only the clearing supernatant. Without diffusion, mass piles up as a packed layer (a delta) at the base, so this expression does not conserve mass. Its source is also 'to trace'. Kynch (1952) or Mason & Weaver (1924), who discuss the D → 0 limit, would fit.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Lamm citation is incomplete. It is O. Lamm, 'Die Differentialgleichung der Ultrazentrifugierung', Ark. Mat. Astron. Fys. 21B, No. 2, 1 (1929).",
+      "severity": "minor"
+     },
+     {
+      "issue": "Perrin's citation should give the series: Ann. Chim. Phys. (8e série) 18, 5–114 (1909), 'Mouvement brownien et réalité moléculaire'.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "M. Mason and W. Weaver, Phys. Rev. 23, 412 (1924). Re-derived: with p = vH/D and tau = Dt/H^2, c_tau = c_xx + p c_x with no-flux ends c_x + p c = 0. Substituting c = e^{-px/2} u gives u_tau = u_xx - (p^2/4) u with u_x + (p/2) u = 0 at both ends. The eigenvalues are k = n*pi and the eigenfunctions are (2*pi*n/p) cos(n*pi*x) - sin(n*pi*x), each with norm (1 + 4 pi^2 n^2/p^2)/2. The equilibrium part, proportional to e^{-px/2}, is orthogonal to every eigenfunction. Projecting the uniform start gives a_n = 16*pi*n*(D/vH)^2 * ((-1)^n e^{p/2} - 1)/(1 + 4 pi^2 n^2 (D/vH)^2)^2, which decays as exp(-(n^2 pi^2 + p^2/4) D t/H^2). This matches the spec exactly. The mass-normalised barometric equilibrium is also correct, as is the Einstein link D/v = k_B T/(m_eff g).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

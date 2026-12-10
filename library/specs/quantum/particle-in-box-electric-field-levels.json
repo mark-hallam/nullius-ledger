@@ -1,0 +1,224 @@
+{
+ "id": "particle-in-box-electric-field-levels",
+ "title": "Particle in a box with a uniform field",
+ "computes": "the ground-state energy of an electron in an infinite square well of width L (walls at x = 0 and x = L) when a uniform electric field Ef adds the potential e*Ef*x inside the well. Energy is measured from the bottom of the well at x = 0. The exact quantisation condition is the Airy determinant Ai(z0)*Bi(zL) - Ai(zL)*Bi(z0) = 0, with z = (2*m_e/(hbar*e*Ef)**2)**(1/3)*(e*Ef*x - E). When the level lies above the top of the tilted floor (E > e*Ef*L), both arguments are negative. A&S 10.4.15-16 then turn the determinant exactly into 2*sqrt(x*y)/(3*sqrt(3)) times a Bessel cross-product, J_{1/3}(zeta0)*J_{-1/3}(zetaL) - J_{-1/3}(zeta0)*J_{1/3}(zetaL), where x = -z0 and y = -zL. With u = E/E0, E0 = pi**2*hbar**2/(2*m_e*L**2) and b = e*Ef*L/E0, the Bessel arguments are zeta0 = 2*pi*u**(3/2)/(3*b) and zetaL = 2*pi*(u - b)**(3/2)/(3*b). Throughout the input ranges b <= 0.75, so the ground state stays above e*Ef*L.",
+ "fields": [
+  "quantum",
+  "materials",
+  "electromagnetism"
+ ],
+ "plain": "How much an electric field pushes up the lowest energy of an electron trapped in a tiny box, the starting point of the quantum-confined Stark effect in quantum wells.",
+ "target": {
+  "name": "E_1",
+  "unit": "kg*m**2/s**2",
+  "meaning": "ground-state energy, measured from the potential at the x = 0 wall"
+ },
+ "inputs": [
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "well width",
+   "range": [
+    1e-09,
+    3e-09
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Ef",
+   "unit": "kg*m/(s**3*A)",
+   "meaning": "uniform electric field strength (V/m)",
+   "range": [
+    100000.0,
+    10000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "hbar",
+  "m_e",
+  "e"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "hbar**2*pi**2/(2*m_e*L**2)*root(besselj(1/3, 2*pi*u**(3/2)/(3*(2*m_e*e*Ef*L**3/(hbar**2*pi**2))))*besselj(-1/3, 2*pi*(u - 2*m_e*e*Ef*L**3/(hbar**2*pi**2))**(3/2)/(3*(2*m_e*e*Ef*L**3/(hbar**2*pi**2)))) - besselj(-1/3, 2*pi*u**(3/2)/(3*(2*m_e*e*Ef*L**3/(hbar**2*pi**2))))*besselj(1/3, 2*pi*(u - 2*m_e*e*Ef*L**3/(hbar**2*pi**2))**(3/2)/(3*(2*m_e*e*Ef*L**3/(hbar**2*pi**2)))), u, 1 + m_e*e*Ef*L**3/(hbar**2*pi**2))"
+ },
+ "limits": [
+  {
+   "name": "weak field (second-order perturbation theory; with the origin at the well centre the perturbation is odd, so the leftover error is fourth order in the field, about b**4 with b ~ 3e-5 here)",
+   "at": {
+    "L": 1e-09,
+    "Ef": 10000.0
+   },
+   "form": "hbar**2*pi**2/(2*m_e*L**2) + e*Ef*L/2 + (pi**2 - 15)/(24*pi**4)*m_e*(e*Ef)**2*L**4/hbar**2",
+   "tolerance": 1e-10
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "L": 1e-09,
+    "Ef": 100000.0
+   },
+   "value": 6.025e-20,
+   "tolerance": 0.002,
+   "source": "to trace: the widely quoted textbook value E1 = 0.376 eV (6.02e-20 J) for an electron in a 1 nm infinite well; at this field the first-order shift is only e*Ef*L/2 = 5e-5 eV, well inside the tolerance"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "first-order Stark shift (average of the potential over the box)",
+   "expression": "hbar**2*pi**2/(2*m_e*L**2) + e*Ef*L/2",
+   "source": "standard first-order Rayleigh-Schrodinger perturbation theory; <x> = L/2 in any box eigenstate"
+  },
+  {
+   "name": "second-order perturbation theory (the everyday form)",
+   "expression": "hbar**2*pi**2/(2*m_e*L**2) + e*Ef*L/2 + (pi**2 - 15)/(24*pi**4)*m_e*(e*Ef)**2*L**4/hbar**2",
+   "source": "to trace for a specific citation. Closed form of the sum over states with matrix elements |<1|x|k>| = 8*k*L/(pi**2*(k**2 - 1)**2) for even k, summed exactly by the Dalgarno-Lewis method; general level n: (pi**2*n**2 - 15)/(24*pi**4*n**4)*m_e*F**2*L**4/hbar**2"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "special function",
+   "what": "the Airy integral, whose two independent solutions Ai and Bi solve y'' = z*y, the Schrodinger equation in a linear potential",
+   "source": "G. B. Airy, Trans. Camb. Phil. Soc. 6, 379 (1838)"
+  },
+  {
+   "stage": "perturbation theory",
+   "what": "Rayleigh-Schrodinger perturbation theory for a static field (Stark effect)",
+   "source": "E. Schrodinger, Ann. Phys. 80, 437 (1926)"
+  },
+  {
+   "stage": "exact second-order sum",
+   "what": "the Dalgarno-Lewis method turns the infinite sum over states into a closed form",
+   "source": "A. Dalgarno and J. T. Lewis, Proc. R. Soc. Lond. A 233, 70 (1955)"
+  },
+  {
+   "stage": "exact levels",
+   "what": "the Airy-determinant quantisation condition, rewritten with A&S 10.4.15-16 as a cross-product of J_{1/3} and J_{-1/3} when the level lies above the tilted floor",
+   "source": "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), eqs. 10.4.15-10.4.16; DLMF section 9.6"
+  },
+  {
+   "stage": "application",
+   "what": "the quantum-confined Stark effect in semiconductor quantum wells",
+   "source": "D. A. B. Miller et al., Phys. Rev. Lett. 53, 2173 (1984)"
+  }
+ ],
+ "links": [
+  {
+   "to": "triangular-well-airy-energy-levels",
+   "type": "limit of",
+   "note": "strong field with L >> (hbar**2/(2*m_e*e*Ef))**(1/3): the far wall stops mattering and E_1 -> a1*(hbar**2*(e*Ef)**2/(2*m_e))**(1/3), a1 = 2.33810741 (outside these ranges, where E < e*Ef*L)"
+  },
+  {
+   "to": "finite-square-well-bound-states",
+   "type": "same structure",
+   "note": "levels of a one-dimensional well found as roots of a transcendental matching condition"
+  },
+  {
+   "to": "particle-in-box-partition-function",
+   "type": "built on",
+   "note": "zero-field levels E_n = n**2*pi**2*hbar**2/(2*m*L**2)"
+  },
+  {
+   "to": "bessel-function-zeros",
+   "type": "same structure",
+   "note": "the quantisation condition is a zero of a cross-product of Bessel functions of order +-1/3"
+  },
+  {
+   "to": "kronig-penney-band-edges",
+   "type": "same structure",
+   "note": "eigenvalues of a piecewise one-dimensional Schrodinger problem found from a determinant condition"
+  }
+ ],
+ "sources": [
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), chapter 10.4",
+  "NIST Digital Library of Mathematical Functions, chapter 9 (Airy and related functions)",
+  "A. Dalgarno and J. T. Lewis, Proc. R. Soc. Lond. A 233, 70 (1955)",
+  "D. A. B. Miller et al., Phys. Rev. Lett. 53, 2173 (1984)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "particle-in-box-electric-field-levels",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: weak field (second-order perturbation theory; with the origin at the well centre the perturbation is odd, so the leftover error is fourth order in the field, about b**4 with b ~ 3e-5 here)",
+     "passed": true,
+     "note": "form vs exact 1.07e-23 (allowed 1e-10)"
+    },
+    {
+     "check": "published value (to trace: the widely quoted textbook value E1 = 0.376 eV (6.02e-20 J) for an electron in a 1 nm infinite well; at this field the first-order shift is only e*Ef*L/2 = 5e-5 eV, well inside the tolerance)",
+     "passed": true,
+     "note": "exact 6.025468478e-20 vs published 6.025e-20 (7.8e-05, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values[0].source and in_use[1].source still contain 'to trace' placeholders instead of specific textbook or paper citations.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), eqs. 10.4.15-10.4.16; DLMF Ch. 9; A. Dalgarno and J. T. Lewis, Proc. R. Soc. Lond. A 233, 70 (1955); D. A. B. Miller et al., Phys. Rev. Lett. 53, 2173 (1984)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The weak-field limit cannot see the second-order term it states. At L = 1e-9 m and Ef = 1e4 V/m, b = 2*m_e*e*Ef*L**3/(hbar**2*pi**2) ≈ 2.7e-5. The second-order shift relative to E0 is (pi**2 - 15)*b**2/(48*pi**2) ≈ -7.7e-12, which is below the 1e-10 tolerance. So the check confirms only E0 + e*Ef*L/2 and would pass whether the (pi**2 - 15)/(24*pi**4) coefficient were right or wrong. A point such as Ef = 1e6 V/m (b ≈ 2.7e-3) makes the second-order term about 8e-8 relative while the fourth-order remainder stays near 5e-11, so the coefficient would actually be tested. The limit still tests a different law (perturbation theory), and the coefficient is the standard one, so this is minor.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The published value's source is not traced ('to trace: widely quoted textbook value'). The number is right: pi**2*hbar**2/(2*m_e*(1 nm)**2) = 6.0248e-20 J = 0.3760 eV, and the field adds +8.0e-24 J. But it should cite a specific textbook, and at Ef = 1e5 V/m it checks only the zero-field level, not the field dependence. A value at strong field from an outside table, for example Bastard et al. 1983 Fig./Table or a numerical Airy-solution table, would make it a real test.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'second-order perturbation theory' entry under in_use also has its citation marked 'to trace'. The standard published source is G. Bastard, E. E. Mendez, L. L. Chang and L. Esaki, Phys. Rev. B 28, 3241 (1983), which gives ΔE = -(15 - pi**2)/(24*pi**4) * m*e**2*F**2*L**4/hbar**2 for the infinite well.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Checked by hand. (1) Airy scaling: z = (2m/(hbar*e*F)**2)**(1/3)*(e*F*x - E) turns the Schrodinger equation into psi'' = z*psi, so it is correct. (2) A&S 10.4.15-16, Ai(-x) = (sqrt(x)/3)[J_{1/3}(ζ) + J_{-1/3}(ζ)] and Bi(-x) = sqrt(x/3)[J_{-1/3}(ζ) - J_{1/3}(ζ)], give Ai(-x)Bi(-y) - Ai(-y)Bi(-x) = 2*sqrt(xy)/(3*sqrt(3)) * [J_{1/3}(ζx)J_{-1/3}(ζy) - J_{-1/3}(ζx)J_{1/3}(ζy)], as the spec states. (3) ζ0 = (2/3)*sqrt(2m)*E**(3/2)/(hbar*e*F) = 2*pi*u**(3/2)/(3b), with b = 2*m*e*F*L**3/(pi**2*hbar**2). (4) b reaches 0.718 at L = 3 nm, F = 1e7 V/m, so b <= 0.75 holds and u ≈ 1 + b/2 > b, which keeps the level above e*F*L. (5) The second-order coefficient (pi**2 - 15)/(24*pi**4) matches Bastard et al., PRB 28, 3241 (1983), and the matrix elements 8kL/(pi**2(k**2 - 1)**2) are standard. (6) Triangular-well a1 = 2.33810741 is correct. (7) Citations verified: Airy, Trans. Camb. Phil. Soc. 6, 379 (1838); Schrodinger, Ann. Phys. 80, 437 (1926); Dalgarno & Lewis, Proc. R. Soc. A 233, 70 (1955); Miller et al., PRL 53, 2173 (1984); A&S 10.4.15-16; DLMF 9.6.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

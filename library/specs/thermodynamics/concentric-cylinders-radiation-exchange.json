@@ -1,0 +1,291 @@
+{
+ "id": "concentric-cylinders-radiation-exchange",
+ "title": "Grey radiation exchange between long concentric cylinders",
+ "computes": "the net radiant heat flow from an inner cylinder to a surrounding concentric cylinder, both diffuse grey surfaces, across a non-participating gap",
+ "fields": [
+  "thermodynamics"
+ ],
+ "plain": "How much heat a hot pipe or rod loses by radiation to a cooler tube around it, given how shiny each surface is. Thin shields placed in the gap cut this loss further, like extra resistors in series.",
+ "target": {
+  "name": "q",
+  "unit": "kg*m**2/s**3",
+  "meaning": "net radiant heat flow from the inner cylinder (1) to the outer cylinder (2)"
+ },
+ "inputs": [
+  {
+   "name": "T1",
+   "unit": "K",
+   "meaning": "temperature of the inner cylinder's outer surface",
+   "range": [
+    400,
+    1500
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "T2",
+   "unit": "K",
+   "meaning": "temperature of the outer cylinder's inner surface",
+   "range": [
+    250,
+    350
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "eps1",
+   "unit": "1",
+   "meaning": "hemispherical emissivity of the inner surface (grey, diffuse)",
+   "range": [
+    0.05,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eps2",
+   "unit": "1",
+   "meaning": "hemispherical emissivity of the outer surface (grey, diffuse)",
+   "range": [
+    0.05,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r1",
+   "unit": "m",
+   "meaning": "radius of the inner cylinder",
+   "range": [
+    0.01,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r2",
+   "unit": "m",
+   "meaning": "inner radius of the outer cylinder",
+   "range": [
+    0.15,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "length of the cylinders (long enough that end effects can be ignored)",
+   "range": [
+    0.5,
+    10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "sigma_SB"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "sigma_SB*2*pi*r1*L*(T1**4 - T2**4)/(1/eps1 + (r1/r2)*(1/eps2 - 1))"
+ },
+ "assumptions": "Within the diffuse-grey, two-surface enclosure model the result is exact: each surface is opaque, isothermal, diffusely emitting and reflecting, with emissivity independent of wavelength; the gap neither absorbs nor emits; the cylinders are infinitely long (end effects neglected), so F12 = 1 and F21 = r1/r2. A1/A2 = r1/r2.",
+ "limits": [
+  {
+   "name": "small body in a large enclosure (r1/r2 -> 0)",
+   "at": {
+    "T1": 1000,
+    "T2": 300,
+    "eps1": 0.5,
+    "eps2": 0.5,
+    "r1": 0.01,
+    "r2": 1000,
+    "L": 1
+   },
+   "form": "eps1*sigma_SB*2*pi*r1*L*(T1**4 - T2**4)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "narrow gap (r2 -> r1): infinite parallel plates",
+   "at": {
+    "T1": 1000,
+    "T2": 300,
+    "eps1": 0.5,
+    "eps2": 0.5,
+    "r1": 0.1,
+    "r2": 0.100001,
+    "L": 1
+   },
+   "form": "sigma_SB*2*pi*r1*L*(T1**4 - T2**4)/(1/eps1 + 1/eps2 - 1)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T1": 1000,
+    "T2": 0,
+    "eps1": 1,
+    "eps2": 1,
+    "r1": 0.15915494309189535,
+    "r2": 1,
+    "L": 1
+   },
+   "value": 56703.74419,
+   "tolerance": 1e-08,
+   "source": "Black surfaces, A1 = 2*pi*r1*L = 1 m^2, cold surroundings: q = sigma*T1^4 = 5.670374419e-8 * 1e12 W, with sigma = 5.670374419e-8 W m^-2 K^-4 (CODATA 2018, exact in the 2019 SI). This checks the black-body limit and the area factor only, not the emissivity terms."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "two-surface enclosure, long concentric cylinders (textbook table form)",
+   "expression": "sigma_SB*A1*(T1**4 - T2**4)/(1/eps1 + (1 - eps2)/eps2*(r1/r2))",
+   "source": "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, chapter 13, table of special diffuse grey two-surface enclosures (table number to trace by edition)"
+  },
+  {
+   "name": "one thin cylindrical radiation shield at radius r3 (inner face eps3a, outer face eps3b), resistances in series",
+   "expression": "sigma_SB*2*pi*r1*L*(T1**4 - T2**4)/(1/eps1 + (r1/r3)*(1/eps3a + 1/eps3b - 1) + (r1/r2)*(1/eps2 - 1))",
+   "source": "Network (resistance) method: surface resistances (1-eps)/(eps*A) plus space resistances 1/(A_i*F_ij) in series; Incropera et al., chapter 13, radiation shields; Siegel and Howell, Thermal Radiation Heat Transfer (section to trace)"
+  },
+  {
+   "name": "N identical thin shields between equal-area (parallel-plate) surfaces, all emissivities equal",
+   "expression": "sigma_SB*A1*(T1**4 - T2**4)/((N + 1)*(2/eps - 1))",
+   "source": "Incropera et al., chapter 13, radiation shields (parallel-plate case; the cylinder case has area-weighted terms as above)"
+  },
+  {
+   "name": "specularly reflecting outer cylinder (inner diffuse or specular)",
+   "expression": "sigma_SB*A1*(T1**4 - T2**4)/(1/eps1 + 1/eps2 - 1)",
+   "source": "Siegel and Howell, Thermal Radiation Heat Transfer, specular two-surface enclosures (section to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Radiant exchange between concentric spheres and cylinders with grey walls, including the area ratio in the outer surface's term (Christiansen's formula)",
+   "source": "C. Christiansen, Annalen der Physik und Chemie (Wiedemann's Annalen), 1883 (volume and page to trace)"
+  },
+  {
+   "stage": "network formulation",
+   "what": "Surface and space resistances in series, which turns shields into extra series resistances",
+   "source": "A. K. Oppenheim, Trans. ASME 78, 725 (1956), radiation analysis by the network method"
+  },
+  {
+   "stage": "standard reference",
+   "what": "Two-surface enclosure tables and radiation shields",
+   "source": "R. Siegel and J. R. Howell, Thermal Radiation Heat Transfer; F. P. Incropera et al., Fundamentals of Heat and Mass Transfer, chapter 13"
+  }
+ ],
+ "links": [
+  {
+   "to": "blackbody",
+   "type": "built on",
+   "note": "the Stefan-Boltzmann law sigma*T^4 is the black-body emissive power that drives the exchange"
+  },
+  {
+   "to": "coaxial-disk-view-factor",
+   "type": "same structure",
+   "note": "both are view-factor results for two-surface exchange; here F12 = 1 and F21 = r1/r2 exactly"
+  },
+  {
+   "to": "radiative-cooling-time",
+   "type": "uses",
+   "note": "the small-enclosure limit eps1*sigma*A1*(T1^4 - T2^4) is the heat-loss term in radiative cooling"
+  },
+  {
+   "to": "blackbody-band-emission-fraction",
+   "type": "related",
+   "note": "the grey assumption replaces band-by-band exchange; band fractions are needed for non-grey surfaces"
+  }
+ ],
+ "sources": [
+  "F. P. Incropera, D. P. DeWitt, T. L. Bergman, A. S. Lavine, Fundamentals of Heat and Mass Transfer (Wiley), chapter 13: radiation exchange between surfaces",
+  "R. Siegel and J. R. Howell, Thermal Radiation Heat Transfer (Taylor and Francis)",
+  "A. K. Oppenheim, Trans. ASME 78, 725 (1956)",
+  "C. Christiansen, Wiedemann's Annalen, 1883 (to trace)",
+  "CODATA 2018 recommended value of the Stefan-Boltzmann constant"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "concentric-cylinders-radiation-exchange",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: small body in a large enclosure (r1/r2 -> 0)",
+     "passed": true,
+     "note": "form vs exact 5.00e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: narrow gap (r2 -> r1): infinite parallel plates",
+     "passed": true,
+     "note": "form vs exact 3.33e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Black surfaces, A1 = 2*pi*r1*L = 1 m^2, cold surroundings: q = sigma*T1^4 = 5.670374419e-8 * 1e12 W, with sigma = 5.670374419e-8 W m^-2 K^-4 (CODATA 2018, exact in the 2019 SI). This checks the black-body limit and the area factor only, not the emissivity terms.)",
+     "passed": true,
+     "note": "exact 56703.74419 vs published 56703.74419 (3.3e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "F. P. Incropera, D. P. DeWitt, T. L. Bergman, and A. S. Lavine, Fundamentals of Heat and Mass Transfer (Wiley), Ch. 13; R. Siegel and J. R. Howell, Thermal Radiation Heat Transfer (Taylor & Francis); C. Christiansen, Ann. Phys. Chem. (Wiedemann's Annalen) 19, 267 (1883)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value uses black surfaces (eps1 = eps2 = 1). There, the emissivity and area-ratio term (r1/r2)*(1/eps2 - 1) drops out, so the value checks only sigma*A1*T1^4. No published value tests the grey part, which is the part that matters. Add a worked textbook example with grey surfaces. Two candidates: the Incropera chapter 13 example on long concentric cylinders, or a Siegel and Howell example. Quote that example's own inputs and printed answer.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The published value sets T2 = 0 K, which is outside the stated input range of 250 to 350 K. It is harmless for this formula, but it should be said, or T2 should be moved into range. The small-body limit is in the same position: it uses r2 = 1000 m, well outside the r2 range of 0.15 to 1 m. That is acceptable for a limit test.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Some references are left as 'to trace'. Christiansen's paper is C. Christiansen, 'Absolute Bestimmung des Emissions- und Absorptionsvermögens für Wärme', Ann. Phys. Chem. (Wiedemann's Annalen) 19, 267 (1883). The Incropera table of special two-surface enclosures is Table 13.3 in the 6th and 7th editions. The full citation is A. K. Oppenheim, Trans. ASME 78, 725–735 (1956).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The two-surface diffuse grey enclosure is q12 = sigma*A1*(T1^4 - T2^4)/(1/eps1 + (A1/A2)*(1/eps2 - 1)). For infinitely long concentric cylinders, F12 = 1 and A1/A2 = r1/r2 (Incropera et al., Fundamentals of Heat and Mass Transfer, Table 13.3; Siegel and Howell, Thermal Radiation Heat Transfer, two-surface enclosures). Both limits are right: small body in a large enclosure gives eps1*sigma*A1*(T1^4 - T2^4), and a narrow gap gives the parallel-plate result with 1/eps1 + 1/eps2 - 1. I re-derived the four in-use forms. The one-shield series network gives 1/eps1 + (r1/r3)*(1/eps3a + 1/eps3b - 1) + (r1/r2)*(1/eps2 - 1), as stated. For N equal shields between parallel plates the denominator is (N+1)*(2/eps - 1). With a specular outer cylinder the result is 1/eps1 + 1/eps2 - 1, with no area ratio, as in Siegel and Howell. All four are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

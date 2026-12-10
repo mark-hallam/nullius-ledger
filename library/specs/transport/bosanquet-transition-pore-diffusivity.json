@@ -1,0 +1,331 @@
+{
+ "id": "bosanquet-transition-pore-diffusivity",
+ "title": "Pore diffusivity in the transition regime",
+ "computes": "the mean effective diffusivity of gas A through a long straight cylindrical pore at uniform pressure, at any Knudsen number. Molecule-molecule friction (D_AB) and molecule-wall friction (Knudsen D_K) act in series, and the counter-flux of B follows Graham's law (N_B = -sqrt(M_A/M_B) N_A). The definition is the dusty-gas-model equation integrated exactly along the pore. When M_A = M_B, as in self-diffusion, it reduces to the Bosanquet sum 1/D = 1/D_AB + 1/D_K. The closed form of the separate Pollard-Present kinetic-theory result for self-diffusion in a capillary is not reproduced here (to trace). This spec checks against the Bosanquet sum only as a limit of its own definition.",
+ "fields": [
+  "transport",
+  "chemistry"
+ ],
+ "plain": "How fast a gas spreads through a tiny pore when its molecules hit each other and the pore walls about equally often.",
+ "target": {
+  "name": "D_eff",
+  "unit": "m**2/s",
+  "meaning": "mean effective pore diffusivity of A, defined by N_A = D_eff*P*(y0 - yL)/(R*T*L)"
+ },
+ "inputs": [
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "pore radius",
+   "range": [
+    1e-09,
+    1e-06
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    300,
+    1000
+   ]
+  },
+  {
+   "name": "M_A",
+   "unit": "kg/mol",
+   "meaning": "molar mass of the diffusing gas A (the lighter gas)",
+   "range": [
+    0.002,
+    0.016
+   ]
+  },
+  {
+   "name": "M_B",
+   "unit": "kg/mol",
+   "meaning": "molar mass of the counter-diffusing gas B",
+   "range": [
+    0.028,
+    0.2
+   ]
+  },
+  {
+   "name": "D_AB",
+   "unit": "m**2/s",
+   "meaning": "binary molecular diffusivity at the pore pressure",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "y0",
+   "unit": "1",
+   "meaning": "mole fraction of A at the pore inlet",
+   "range": [
+    0.6,
+    1
+   ]
+  },
+  {
+   "name": "yL",
+   "unit": "1",
+   "meaning": "mole fraction of A at the pore outlet",
+   "range": [
+    0,
+    0.4
+   ]
+  }
+ ],
+ "constants": [
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "D_AB/((1 - sqrt(M_A/M_B))*(y0 - yL))*log((1 - (1 - sqrt(M_A/M_B))*yL + D_AB/((2*r/3)*sqrt(8*R*T/(pi*M_A))))/(1 - (1 - sqrt(M_A/M_B))*y0 + D_AB/((2*r/3)*sqrt(8*R*T/(pi*M_A)))))"
+ },
+ "limits": [
+  {
+   "name": "Knudsen regime (pore much narrower than the mean free path)",
+   "at": {
+    "r": 1e-10,
+    "T": 500,
+    "M_A": 0.004,
+    "M_B": 0.028,
+    "D_AB": 0.1,
+    "y0": 1,
+    "yL": 0
+   },
+   "form": "(2*r/3)*sqrt(8*R*T/(pi*M_A))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "molecular (continuum) regime with Graham counter-flux",
+   "at": {
+    "r": 0.001,
+    "T": 500,
+    "M_A": 0.004,
+    "M_B": 0.028,
+    "D_AB": 1e-05,
+    "y0": 1,
+    "yL": 0
+   },
+   "form": "D_AB/((1 - sqrt(M_A/M_B))*(y0 - yL))*log((1 - (1 - sqrt(M_A/M_B))*yL)/(1 - (1 - sqrt(M_A/M_B))*y0))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "equal molar masses (self-diffusion): the Bosanquet sum",
+   "at": {
+    "r": 1e-08,
+    "T": 500,
+    "M_A": 0.004,
+    "M_B": 0.0040004,
+    "D_AB": 1e-05,
+    "y0": 1,
+    "yL": 0
+   },
+   "form": "1/(1/D_AB + 1/((2*r/3)*sqrt(8*R*T/(pi*M_A))))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "r": 1e-10,
+    "T": 500,
+    "M_A": 0.004,
+    "M_B": 0.028,
+    "D_AB": 0.1,
+    "y0": 1,
+    "yL": 0
+   },
+   "value": 1.0845e-07,
+   "tolerance": 0.002,
+   "source": "Knudsen diffusivity D_K = 97 r sqrt(T/M) (r in m, M in g/mol, D_K in m^2/s), the handbook form in C. N. Satterfield, Mass Transfer in Heterogeneous Catalysis (MIT Press, 1970): 97 x 1e-10 x sqrt(500/4) = 1.0845e-7. The coefficient 97 is rounded, hence the 0.2% tolerance."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Bosanquet interpolation",
+   "expression": "1/(1/D_AB + 1/D_K)",
+   "source": "C. H. Bosanquet, British TA Report BR-507 (1944), as cited by Pollard and Present (1948) and by Mason and Malinauskas (1983)"
+  },
+  {
+   "name": "Knudsen diffusivity, handbook form",
+   "expression": "97*r*sqrt(T/(1000*M_A))",
+   "source": "C. N. Satterfield, Mass Transfer in Heterogeneous Catalysis (1970)"
+  },
+  {
+   "name": "Knudsen diffusivity of a long cylinder",
+   "expression": "(2*r/3)*sqrt(8*R*T/(pi*M_A))",
+   "source": "M. Knudsen, Ann. Phys. 28, 75 (1909)"
+  },
+  {
+   "name": "effective diffusivity of a porous pellet",
+   "expression": "eps_p/tau*1/(1/D_AB + 1/D_K)",
+   "source": "Satterfield (1970); porosity eps_p and tortuosity tau are extra inputs of that usage"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "free-molecule limit",
+   "what": "Knudsen diffusion in a long capillary, D_K = (2r/3) v_mean",
+   "source": "M. Knudsen, Ann. Phys. 28, 75 (1909)"
+  },
+  {
+   "stage": "resistances in series",
+   "what": "Bosanquet adds the molecular and wall resistances as reciprocals",
+   "source": "C. H. Bosanquet, BR-507 (1944)"
+  },
+  {
+   "stage": "kinetic-theory transition result",
+   "what": "Pollard and Present derive self-diffusion in a long capillary at all Knudsen numbers and find it close to the Bosanquet sum; the closed form is to trace",
+   "source": "W. G. Pollard and R. D. Present, Phys. Rev. 73, 762 (1948)"
+  },
+  {
+   "stage": "binary counter-diffusion at uniform pressure",
+   "what": "the Knudsen and Stefan-Maxwell terms are combined with Graham's flux ratio (the dusty-gas form)",
+   "source": "R. B. Evans III, G. M. Watson and E. A. Mason, J. Chem. Phys. 35, 2076 (1961)"
+  },
+  {
+   "stage": "integrated flux across a pore",
+   "what": "the logarithmic transition-regime flux used as the definition here",
+   "source": "D. S. Scott and F. A. L. Dullien, AIChE J. 8, 113 (1962); L. B. Rothfeld, AIChE J. 9, 19 (1963)"
+  },
+  {
+   "stage": "monograph",
+   "what": "the dusty-gas model and its transition-regime limits",
+   "source": "E. A. Mason and A. P. Malinauskas, Gas Transport in Porous Media: The Dusty-Gas Model (Elsevier, 1983)"
+  }
+ ],
+ "links": [
+  {
+   "to": "chapman-enskog-gas-diffusivity",
+   "type": "uses",
+   "note": "supplies D_AB"
+  },
+  {
+   "to": "clausing-tube-transmission-probability",
+   "type": "same structure",
+   "note": "free-molecule flow through a tube of finite length; the long-tube limit gives the Knudsen diffusivity"
+  },
+  {
+   "to": "renkin-hindered-pore-diffusion",
+   "type": "same structure",
+   "note": "diffusion in a pore reduced by the pore walls, in liquids rather than gases"
+  },
+  {
+   "to": "stefan-tube-evaporation",
+   "type": "same structure",
+   "note": "the logarithmic integral of Stefan-Maxwell diffusion with a fixed flux ratio; this spec is the case with Graham's ratio plus a Knudsen term"
+  },
+  {
+   "to": "thiele-effectiveness-factor-sphere",
+   "type": "used by",
+   "note": "the effective diffusivity enters the Thiele modulus"
+  }
+ ],
+ "sources": [
+  "W. G. Pollard and R. D. Present, Phys. Rev. 73, 762 (1948)",
+  "R. B. Evans III, G. M. Watson and E. A. Mason, J. Chem. Phys. 35, 2076 (1961)",
+  "D. S. Scott and F. A. L. Dullien, AIChE J. 8, 113 (1962)",
+  "L. B. Rothfeld, AIChE J. 9, 19 (1963)",
+  "E. A. Mason and A. P. Malinauskas, Gas Transport in Porous Media: The Dusty-Gas Model (Elsevier, 1983)",
+  "C. N. Satterfield, Mass Transfer in Heterogeneous Catalysis (MIT Press, 1970)",
+  "M. Knudsen, Ann. Phys. 28, 75 (1909)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "bosanquet-transition-pore-diffusivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: Knudsen regime (pore much narrower than the mean free path)",
+     "passed": true,
+     "note": "form vs exact 7.47e-07 (allowed 0.001)"
+    },
+    {
+     "check": "limit: molecular (continuum) regime with Graham counter-flux",
+     "passed": true,
+     "note": "form vs exact 1.56e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: equal molar masses (self-diffusion): the Bosanquet sum",
+     "passed": true,
+     "note": "form vs exact 1.30e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Knudsen diffusivity D_K = 97 r sqrt(T/M) (r in m, M in g/mol, D_K in m^2/s), the handbook form in C. N. Satterfield, Mass Transfer in Heterogeneous Catalysis (MIT Press, 1970): 97 x 1e-10 x sqrt(500/4) = 1.0845e-7. The coefficient 97 is rounded, hence the 0.2% tolerance.)",
+     "passed": true,
+     "note": "exact 1.084552482e-7 vs published 1.0845e-07 (4.8e-05, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "E. A. Mason and A. P. Malinauskas, Gas Transport in Porous Media: The Dusty-Gas Model (Elsevier, 1983); D. S. Scott and F. A. L. Dullien, AIChE J. 8, 113 (1962); L. B. Rothfeld, AIChE J. 9, 19 (1963)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The only published value is set deep in the Knudsen regime (D_AB/D_K ≈ 1e6), so it checks just the Knudsen term D_K = 97 r sqrt(T/M). That term matches the standard handbook value: (2/3)·sqrt(8R·1000/π) = 97.0. No outside number checks the transition regime itself, for example a measured or tabulated flux from Scott–Dullien or Evans–Watson–Mason at D_AB ≈ D_K. Adding one would strengthen the spec.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The id and title say 'Bosanquet', but the exact definition is the integrated isobaric dusty-gas flux with Graham counter-diffusion. The Bosanquet sum appears only as the equal-mass limit, and the 'computes' text already says so. This is a naming point only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lower end of the r range (1 nm) is close to the configurational and surface-diffusion regime. There, the Knudsen law (2r/3)·v_mean and the cylindrical-pore picture lose accuracy. A note on validity at r of a few nm or less would help.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Knudsen-limit test uses r = 1e-10 m and the molecular-limit test uses r = 1e-3 m. Both lie outside the declared input range. The tests are legitimate, but the spec could say that these points are outside the range on purpose.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Algebra checked. The dusty-gas model for species A at uniform pressure is -(P/RT) dy/dz = (y_B N_A - y_A N_B)/D_AB + N_A/D_KA. Substitute N_B = -sqrt(M_A/M_B) N_A, which is Graham's law and holds exactly for isobaric counter-diffusion at every Knudsen number (Evans, Watson & Mason 1961). This gives -(P/RT) dy/dz = N_A[(1-αy)/D_AB + 1/D_K], with α = 1 - sqrt(M_A/M_B). Integrating over 0..L gives D_eff = D_AB/(α(y0-yL)) · ln[(1 - α·yL + D_AB/D_K)/(1 - α·y0 + D_AB/D_K)], with D_K = (2r/3)·sqrt(8RT/(πM_A)). That is the spec's expression, and it matches Scott & Dullien (1962), Rothfeld (1963) and Mason & Malinauskas (1983). Limits checked. As D_AB/D_K → ∞, D_eff → D_K. As D_K → ∞, it becomes the Stefan–Maxwell–Graham log form. As α → 0, it becomes 1/D = 1/D_AB + 1/D_K, the Bosanquet sum. Each of these is a different law. Published value checked: 97 × 1e-10 × sqrt(125) = 1.0845e-7 m²/s, which matches (2r/3)·v_mean at 500 K for M = 4 g/mol. Citations checked; all are real and correctly cited: Knudsen, Ann. Phys. 28, 75 (1909); Pollard & Present, Phys. Rev. 73, 762 (1948); Evans, Watson & Mason, J. Chem. Phys. 35, 2076 (1961); Scott & Dullien, AIChE J. 8, 113 (1962); Rothfeld, AIChE J. 9, 19 (1963); Satterfield (MIT Press, 1970); Mason & Malinauskas (Elsevier, 1983).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

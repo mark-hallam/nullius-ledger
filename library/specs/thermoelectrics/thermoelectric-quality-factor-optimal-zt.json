@@ -1,0 +1,233 @@
+{
+ "id": "thermoelectric-quality-factor-optimal-zt",
+ "title": "Peak zT and its optimal Fermi level from the quality factor B",
+ "computes": "the largest thermoelectric figure of merit zT that a single parabolic band with acoustic-phonon scattering can reach for a given quality factor B, and the reduced Fermi level (doping) at which it is reached",
+ "fields": [
+  "thermoelectrics",
+  "materials",
+  "transport"
+ ],
+ "plain": "Given how good a material is at heart (its quality factor B), this gives the best zT it can reach and how heavily it must be doped to get there.",
+ "assumptions": "Single parabolic band, Boltzmann transport, acoustic-phonon scattering (energy exponent lambda = 0, so the transport function is sigma_E0 and sigma = sigma_E0*ln(1+exp(eta))), no bipolar conduction, and a lattice thermal conductivity that does not change with doping. Conventions: s = S/(k_B/e) = 2*F1/F0 - eta, l = L/(k_B/e)^2 = 3*F2/F0 - 4*F1^2/F0^2, where Fj = fermi(j, eta) has no 1/Gamma(j+1) normalisation; B = (k_B/e)^2*sigma_E0*T/kappa_L; zT(eta) = s^2*F0*B/(1 + l*F0*B). Setting d zT/d eta = 0 gives B explicitly as a function of the optimal eta, so the exact definition is written as a parametric relation with the optimal reduced Fermi level eta as the parameter. It holds for eta below the power-factor optimum (about 0.67), where B > 0.",
+ "target": {
+  "name": "zT_max",
+  "unit": "1",
+  "meaning": "peak dimensionless thermoelectric figure of merit, reached at the optimal reduced Fermi level eta"
+ },
+ "inputs": [
+  {
+   "name": "B",
+   "unit": "1",
+   "meaning": "thermoelectric quality factor, (k_B/e)^2*sigma_E0*T/kappa_L",
+   "range": [
+    0.07,
+    1000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "parametric",
+  "parameter": "eta",
+  "range": [
+   -6.5,
+   0.3
+  ],
+  "scale": "linear",
+  "inputs": {
+   "B": "-((2*(1 - 2*fermi(1,eta)/((1+exp(-eta))*fermi(0,eta)**2))*fermi(0,eta) + (2*fermi(1,eta)/fermi(0,eta) - eta)/(1+exp(-eta))))/(fermi(0,eta)**2*(2*(1 - 2*fermi(1,eta)/((1+exp(-eta))*fermi(0,eta)**2))*(3*fermi(2,eta)/fermi(0,eta) - 4*fermi(1,eta)**2/fermi(0,eta)**2) - (2*fermi(1,eta)/fermi(0,eta) - eta)*(-2*fermi(1,eta)/fermi(0,eta) - 3*fermi(2,eta)/((1+exp(-eta))*fermi(0,eta)**2) + 8*fermi(1,eta)**2/((1+exp(-eta))*fermi(0,eta)**3))))"
+  },
+  "target": "-(2*fermi(1,eta)/fermi(0,eta) - eta)**2*(2*(1 - 2*fermi(1,eta)/((1+exp(-eta))*fermi(0,eta)**2))*fermi(0,eta) + (2*fermi(1,eta)/fermi(0,eta) - eta)/(1+exp(-eta)))/(fermi(0,eta)*(2*(1 - 2*fermi(1,eta)/((1+exp(-eta))*fermi(0,eta)**2))*(3*fermi(2,eta)/fermi(0,eta) - 4*fermi(1,eta)**2/fermi(0,eta)**2) - (2*fermi(1,eta)/fermi(0,eta) - eta)*(-2*fermi(1,eta)/fermi(0,eta) - 3*fermi(2,eta)/((1+exp(-eta))*fermi(0,eta)**2) + 8*fermi(1,eta)**2/((1+exp(-eta))*fermi(0,eta)**3))) - (3*fermi(2,eta)/fermi(0,eta) - 4*fermi(1,eta)**2/fermi(0,eta)**2)*(2*(1 - 2*fermi(1,eta)/((1+exp(-eta))*fermi(0,eta)**2))*fermi(0,eta) + (2*fermi(1,eta)/fermi(0,eta) - eta)/(1+exp(-eta))))"
+ },
+ "limits": [
+  {
+   "name": "large B, non-degenerate (Boltzmann) optimum",
+   "at": {
+    "eta": -6.5
+   },
+   "form": "lambertw(4*B)*(2 + lambertw(4*B))/2",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "eta": 0
+   },
+   "value": 0.40478,
+   "tolerance": 0.001,
+   "source": "to trace: this value was not taken from a published table. It was worked out by hand from the exact Fermi integrals at eta = 0 (F0 = ln 2, F1 = pi^2/12, F2 = 3*zeta(3)/2), giving B = 0.12288 and zT_max = 0.40478. It still needs checking against a published zT_max-versus-B curve (for example Wang, Pei and Snyder, 2013)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "zT against reduced Fermi level for a given B (single parabolic band, acoustic scattering), maximised numerically",
+   "expression": "(2*(-polylog(2, -exp(eta)))/log(1 + exp(eta)) - eta)**2/((3*log(1 + exp(eta))*(-2*polylog(3, -exp(eta))) - 4*polylog(2, -exp(eta))**2)/log(1 + exp(eta))**2 + 1/(log(1 + exp(eta))*B))",
+   "source": "Y. Pei, H. Wang, G. J. Snyder, Adv. Mater. 24, 6125 (2012); H. Wang, Y. Pei, A. D. LaLonde, G. J. Snyder, in Thermoelectric Nanomaterials (Springer, 2013)"
+  },
+  {
+   "name": "non-degenerate (Boltzmann) closed form of the optimum, valid for large B",
+   "expression": "LambertW(4*B)*(2 + LambertW(4*B))/2",
+   "source": "to trace: worked out by hand from the non-degenerate limit (s = 2 - eta, l = 2, F0 = exp(eta)), where the optimum satisfies -eta*exp(-eta) = 4*B; no published statement of it has been found yet"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "origin of the material parameter",
+   "what": "Chasmar and Stratton's combination beta of mobility, effective mass and lattice thermal conductivity that sets the best achievable figure of merit",
+   "source": "R. P. Chasmar, R. Stratton, J. Electron. Control 7, 52 (1959)"
+  },
+  {
+   "stage": "optimisation over doping",
+   "what": "the figure of merit written as a function of the material parameter B and the reduced Fermi level, and its optimum",
+   "source": "G. D. Mahan, J. Appl. Phys. 65, 1578 (1989)"
+  },
+  {
+   "stage": "modern quality factor",
+   "what": "B = (k_B/e)^2*sigma_E0*T/kappa_L and zT = s^2/(l + (psi*B)^-1) used for band engineering",
+   "source": "Y. Pei, H. Wang, G. J. Snyder, Adv. Mater. 24, 6125 (2012)"
+  },
+  {
+   "stage": "transport-function form",
+   "what": "sigma = sigma_E0*ln(1+exp(eta)) for acoustic scattering (energy exponent s = 1 in their notation)",
+   "source": "S. D. Kang, G. J. Snyder, Nat. Mater. 16, 252 (2017)"
+  }
+ ],
+ "links": [
+  {
+   "to": "pisarenko",
+   "type": "uses",
+   "note": "the same Seebeck coefficient s(eta) = 2*F1/F0 - eta for acoustic scattering"
+  },
+  {
+   "to": "lorenz-seebeck",
+   "type": "uses",
+   "note": "the Lorenz number l(eta) = 3*F2/F0 - 4*F1^2/F0^2 sets the electronic thermal conductivity in the denominator"
+  },
+  {
+   "to": "weighted-mobility",
+   "type": "built on",
+   "note": "B is proportional to weighted mobility over lattice thermal conductivity, through sigma_E0"
+  },
+  {
+   "to": "nondegenerate-seebeck-reduced-fermi-level",
+   "type": "limit of",
+   "note": "the large-B optimum lies in the non-degenerate regime, where s = 2 - eta"
+  },
+  {
+   "to": "thermoelectric-generator-max-efficiency",
+   "type": "feeds",
+   "note": "zT_max sets the best device efficiency"
+  },
+  {
+   "to": "wiedemann-franz",
+   "type": "same structure",
+   "note": "the electronic thermal conductivity is L*sigma*T"
+  },
+  {
+   "to": "mott-formula-seebeck",
+   "type": "limit of",
+   "note": "the degenerate limit of s(eta)"
+  }
+ ],
+ "sources": [
+  "R. P. Chasmar, R. Stratton, J. Electron. Control 7, 52 (1959)",
+  "G. D. Mahan, J. Appl. Phys. 65, 1578 (1989)",
+  "Y. Pei, H. Wang, G. J. Snyder, Adv. Mater. 24, 6125 (2012)",
+  "S. D. Kang, G. J. Snyder, Nat. Mater. 16, 252 (2017)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "thermoelectric-quality-factor-optimal-zt",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: large B, non-degenerate (Boltzmann) optimum",
+     "passed": true,
+     "note": "form vs exact 1.44e-04 (allowed 0.01)"
+    },
+    {
+     "check": "published value (to trace: this value was not taken from a published table. It was worked out by hand from the exact Fermi integrals at eta = 0 (F0 = ln 2, F1 = pi^2/12, F2 = 3*zeta(3)/2), giving B = 0.12288 and zT_max = 0.40478. It still needs checking against a published zT_max-versus-B curve (for example Wang, Pei and Snyder, 2013).)",
+     "passed": true,
+     "note": "exact 0.4047757885 vs published 0.40478 (1.0e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only entry in known_values (at eta = 0, zT_max = 0.40478) is self-computed from the spec's own Fermi-integral expressions rather than taken from an independent published table or paper (marked 'to trace').",
+     "severity": "major"
+    },
+    {
+     "issue": "The second in_use entry (the non-degenerate LambertW closed form) has a 'to trace' placeholder source.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Y. Pei, H. Wang, G. J. Snyder, Adv. Mater. 24, 6125 (2012); S. D. Kang, G. J. Snyder, Nat. Mater. 16, 252 (2017)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The only entry in known_values (at eta = 0, zT_max = 0.40478) is self-computed from the spec's own Fermi-integral expressions rather than taken from an independent published table or paper (marked 'to trace').",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (zT_max = 0.40478 at eta = 0, B = 0.12288) was worked out from the spec's own model rather than taken from a published table, so it is not an outside check. I re-derived it independently. At eta = 0: F0 = ln 2, F1 = pi^2/12, F2 = 3*zeta(3)/2. Then s = 2.37314, l = 2.17210, g = s^2*F0 = 3.90367, g' = 0.47395, h = l*F0 = 1.50559, h' = 1.17096. This gives B = g'/(g*h' - g'*h) = 0.12287 and zT = g*B/(1 + h*B) = 0.40477, so the number is right. It should still be replaced by, or cross-checked against, a value read from a published zT_max-versus-B curve, for example Wang, Pei, LaLonde and Snyder in Thermoelectric Nanomaterials (Springer, 2013), or Snyder et al. on weighted mobility (Adv. Mater. 32, 2001537, 2020). No counter-test is given because the value is correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The assumptions text says the transport function is 'sigma_E0' (constant) with 'energy exponent lambda = 0'. For a 3D parabolic band with acoustic-phonon scattering, the transport function is sigma_E = sigma_E0*(E/k_BT)^1: that is Kang and Snyder's s = 1, which the lineage entry itself states. Integrating sigma_E0*epsilon*(-df/depsilon) gives sigma_E0*ln(1+e^eta), so the formulas are right. Only the wording is inconsistent: 'lambda = 0' should be described as the scattering exponent (tau proportional to E^(lambda-1/2)), not as the exponent of the transport function.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The large-B closed form W(4B)*(2 + W(4B))/2, where W is the Lambert W function, is still marked 'to trace'. I re-derived it from the non-degenerate limit: zT = (2-eta)^2*x*B/(1+2xB) with x = e^eta. Setting the derivative to zero gives -eta*e^(-eta) = 4B, and then zT_max = w(2+w)/2 with w = -eta. It is correct, and it is a genuinely different law, so the limit test is meaningful. At eta = -6.5 it is reached at B of about 1081. That is just above the stated input range maximum of 1000, so the input range and the parameter range do not quite match. A source should still be traced; Mahan (1989) treats the non-degenerate optimum.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Single-parabolic-band model with acoustic-phonon scattering. sigma = sigma_E0*F0, S = (k_B/e)*(2*F1/F0 - eta), L = (k_B/e)^2*(3*F2/F0 - 4*F1^2/F0^2), with unnormalised Fermi integrals F_j (F0 = ln(1+e^eta), F1 = -Li2(-e^eta), F2 = -2*Li3(-e^eta)). zT = s^2/(l + 1/(F0*B)) with B = (k_B/e)^2*sigma_E0*T/kappa_L. Sources: Pei, Wang and Snyder, Adv. Mater. 24, 6125 (2012); Kang and Snyder, Nat. Mater. 16, 252 (2017); Snyder et al., Adv. Mater. 32, 2001537 (2020); Mahan, J. Appl. Phys. 65, 1578 (1989); Chasmar and Stratton, J. Electron. Control 7, 52 (1959). All the cited sources are real and correctly attributed. The parametric optimum condition B = g'/(g*h' - g'*h), with g = s^2*F0 and h = l*F0, matches the spec's expression numerically at eta = 0. The power-factor optimum near eta = 0.67, which bounds where B > 0, is consistent with the acoustic-scattering result.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,255 @@
+{
+ "id": "brayton-optimum-pressure-ratio-component-efficiency",
+ "title": "Brayton cycle optimum pressure ratio with component efficiencies",
+ "computes": "the compressor pressure ratio that gives the highest thermal efficiency of an air-standard simple Brayton (Joule) gas-turbine cycle with constant specific heats, when the compressor and turbine have isentropic efficiencies below one; the pressure ratio for the most net work per unit mass is given under in_use",
+ "fields": [
+  "thermodynamics",
+  "mechanics"
+ ],
+ "plain": "A real gas turbine has a compressor and a turbine that lose some energy, so squeezing the air harder does not keep improving it. This gives the pressure ratio at which the engine turns the most fuel heat into work, for the given inlet temperature, peak temperature and component quality.",
+ "target": {
+  "name": "r_opt",
+  "unit": "1",
+  "meaning": "compressor pressure ratio p2/p1 that maximises the cycle thermal efficiency"
+ },
+ "inputs": [
+  {
+   "name": "T_1",
+   "unit": "K",
+   "meaning": "compressor inlet temperature",
+   "range": [
+    250,
+    320
+   ]
+  },
+  {
+   "name": "T_3",
+   "unit": "K",
+   "meaning": "turbine inlet temperature (cycle peak temperature)",
+   "range": [
+    1000,
+    1800
+   ]
+  },
+  {
+   "name": "eta_c",
+   "unit": "1",
+   "meaning": "compressor isentropic efficiency",
+   "range": [
+    0.75,
+    0.95
+   ]
+  },
+  {
+   "name": "eta_t",
+   "unit": "1",
+   "meaning": "turbine isentropic efficiency",
+   "range": [
+    0.8,
+    0.95
+   ]
+  },
+  {
+   "name": "gam",
+   "unit": "1",
+   "meaning": "ratio of specific heats cp/cv of the working gas (taken as constant)",
+   "range": [
+    1.3,
+    1.41
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(eta_t*(T_3/T_1)*((T_3/T_1) - 1 + 1/eta_c)/(eta_t*(T_3/T_1)/eta_c + sqrt(eta_t*(T_3/T_1)/eta_c*(eta_t*(T_3/T_1)/eta_c - ((T_3/T_1) - 1 + 1/eta_c)*(1 - (T_3/T_1)*(1 - eta_t))))))**(gam/(gam - 1))",
+  "derivation": "Let tau = T_3/T_1 and x = r**((gam-1)/gam). Net work per cp*T_1 is N = eta_t*tau*(1 - 1/x) - (x - 1)/eta_c. Heat added per cp*T_1 is D = tau - 1 - (x - 1)/eta_c. The efficiency N/D is stationary where b*K*x**2 - 2*a*b*x + a*c = 0, with a = eta_t*tau, b = 1/eta_c, c = tau - 1 + b and K = 1 - tau*(1 - eta_t). The maximum is the root inside the working range 1 < x < eta_c*eta_t*tau, which is x = a*c/(a*b + sqrt(a*b*(a*b - c*K))). This rationalised form stays finite when K = 0 or K < 0. Then r_opt = x**(gam/(gam-1)). Within the air-standard, constant-specific-heat model this is exact."
+ },
+ "limits": [
+  {
+   "name": "nearly ideal components (approaches the ideal-cycle limit r = (T_3/T_1)^(gam/(gam-1)), where net work goes to zero)",
+   "at": {
+    "T_1": 300,
+    "T_3": 1200,
+    "eta_c": 0.99999999,
+    "eta_t": 0.99999999,
+    "gam": 1.4
+   },
+   "form": "(T_3/T_1)**(gam/(gam - 1))",
+   "tolerance": 0.005
+  },
+  {
+   "name": "very high turbine inlet temperature ratio",
+   "at": {
+    "T_1": 300,
+    "T_3": 30000000000.0,
+    "eta_c": 0.85,
+    "eta_t": 0.9,
+    "gam": 1.4
+   },
+   "form": "(sqrt((T_3/T_1)*eta_t*eta_c/(1 - eta_t)))**(gam/(gam - 1))",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T_1": 300,
+    "T_3": 1200,
+    "eta_c": 0.99999999,
+    "eta_t": 0.99999999,
+    "gam": 1.4
+   },
+   "value": 128.0,
+   "tolerance": 0.003,
+   "source": "Ideal air-standard Brayton cycle: efficiency 1 - r^(-(k-1)/k) keeps rising with pressure ratio until net work falls to zero at r = (T3/T1)^(k/(k-1)) = 4^3.5 = 128 (standard textbook result, e.g. Cengel & Boles, Thermodynamics: An Engineering Approach, Brayton cycle chapter; exact section to trace). A published numerical optimum for non-ideal components (for example a worked example in Saravanamuttoo et al., Gas Turbine Theory) is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "pressure ratio for maximum specific net work with component efficiencies",
+   "expression": "(eta_c*eta_t*T_3/T_1)**(gam/(2*(gam - 1)))",
+   "source": "standard result of simple-cycle analysis with component losses; e.g. Saravanamuttoo, Rogers, Cohen & Straznicky, Gas Turbine Theory, ch. 2 (exact section to trace)"
+  },
+  {
+   "name": "ideal Brayton cycle pressure ratio for maximum net work",
+   "expression": "(T_3/T_1)**(gam/(2*(gam - 1)))",
+   "source": "Cengel & Boles, Thermodynamics: An Engineering Approach, Brayton cycle chapter (exact section to trace)"
+  },
+  {
+   "name": "ideal Brayton cycle efficiency",
+   "expression": "1 - r**(-(gam - 1)/gam)",
+   "source": "Cengel & Boles, Thermodynamics: An Engineering Approach, Brayton cycle chapter"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "cycle",
+   "what": "constant-pressure heat addition cycle with compression and expansion (Joule / Brayton cycle)",
+   "source": "J. P. Joule (air engine, 1850s; to trace); G. B. Brayton, US Patent 125,166 (1872)"
+  },
+  {
+   "stage": "component losses",
+   "what": "isentropic efficiencies of compressor and turbine in the air-standard analysis; optimum pressure ratios for most work and highest efficiency",
+   "source": "to trace (classical gas-turbine texts; e.g. Saravanamuttoo et al., Gas Turbine Theory)"
+  },
+  {
+   "stage": "closed form",
+   "what": "the efficiency optimum as the smaller root of a quadratic in x = r^((gam-1)/gam), written in rationalised form",
+   "source": "derived here from the air-standard cycle model; a published statement of this exact closed form is to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "curzon-ahlborn-efficiency",
+   "type": "same structure",
+   "note": "with ideal components, the Brayton efficiency at the pressure ratio of most net work is 1 - sqrt(T_1/T_3), the Curzon-Ahlborn value"
+  },
+  {
+   "to": "diesel-cycle-efficiency",
+   "type": "same structure",
+   "note": "another air-standard gas-power cycle with constant specific heats"
+  },
+  {
+   "to": "isentropic-stagnation-pressure",
+   "type": "uses",
+   "note": "the isentropic relation T2s/T1 = r^((gam-1)/gam) for an ideal gas"
+  }
+ ],
+ "sources": [
+  "Y. A. Cengel and M. A. Boles, Thermodynamics: An Engineering Approach, Brayton cycle chapter (edition and section to trace)",
+  "H. I. H. Saravanamuttoo, G. F. C. Rogers, H. Cohen, P. V. Straznicky, Gas Turbine Theory, ch. 2 (edition and section to trace)",
+  "G. B. Brayton, US Patent 125,166 (1872)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "brayton-optimum-pressure-ratio-component-efficiency",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: nearly ideal components (approaches the ideal-cycle limit r = (T_3/T_1)^(gam/(gam-1)), where net work goes to zero)",
+     "passed": true,
+     "note": "form vs exact 6.78e-04 (allowed 0.005)"
+    },
+    {
+     "check": "limit: very high turbine inlet temperature ratio",
+     "passed": true,
+     "note": "form vs exact 1.14e-03 (allowed 0.005)"
+    },
+    {
+     "check": "published value (Ideal air-standard Brayton cycle: efficiency 1 - r^(-(k-1)/k) keeps rising with pressure ratio until net work falls to zero at r = (T3/T1)^(k/(k-1)) = 4^3.5 = 128 (standard textbook result, e.g. Cengel & Boles, Thermodynamics: An Engineering Approach, Brayton cycle chapter; exact section to trace). A published numerical optimum for non-ideal components (for example a worked example in Saravanamuttoo et al., Gas Turbine Theory) is to trace.)",
+     "passed": true,
+     "note": "exact 127.9132796 vs published 128.0 (6.8e-04, allowed 0.003)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "H. I. H. Saravanamuttoo, G. F. C. Rogers, H. Cohen, and P. V. Straznicky, Gas Turbine Theory (ch. 2, Shaft Power Cycles); Y. A. Cengel and M. A. Boles, Thermodynamics: An Engineering Approach (Brayton cycle chapter)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "I re-derived the closed form and it is correct. With N = a(1 - 1/x) - b(x - 1) and D = c - b*x, setting d(N/D)/dx = 0 gives a*c/x^2 - 2*a*b/x + b*(a + b - c) = 0. Here a + b - c = 1 - tau*(1 - eta_t) = K, so b*K*x^2 - 2*a*b*x + a*c = 0. The smaller root (a*b - s)/(b*K), with s = sqrt(a*b*(a*b - c*K)), rationalises exactly to a*c/(a*b + s), which is the spec's expression. The ideal limit (eta = 1 gives x = tau, so r = 4^3.5 = 128) and the high-tau limit (x -> sqrt(tau*eta_t*eta_c/(1 - eta_t))) both follow from it, and the high-tau law is a genuinely different law. No error found.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The only known value (128) is the ideal-component limit. It repeats the first limit at the same point and is derived, not looked up. It does not check the non-ideal optimum against an outside number. A published worked example with eta_c, eta_t < 1 should be added, for example the Saravanamuttoo et al. ch. 2 curves of efficiency against pressure ratio, or a Cengel & Boles worked example. The source text also still says 'to trace'.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "In the ideal limit, the efficiency 'optimum' sits at the edge of the working range, where net work is zero. That makes it a degenerate maximum, not an interior stationary point. Calling it the 'optimum pressure ratio' there may mislead. The limit's name already says this, but the spec could say plainly that for eta < 1 the optimum lies inside the range and moves to the edge as eta -> 1.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Several sources still say 'to trace': the edition and section for Cengel & Boles and for Saravanamuttoo et al., the date of Joule's air engine, and the closed form itself. Brayton's US Patent 125,166 (1872) is real. The in_use results check out: the most-work ratio (eta_c*eta_t*T3/T1)^(gam/(2(gam-1))) and the ideal ratio are both standard and correct, as is the Curzon-Ahlborn link (1 - sqrt(T1/T3)).",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "Air-standard Brayton cycle with compressor and turbine isentropic efficiencies: Saravanamuttoo, Rogers, Cohen & Straznicky, Gas Turbine Theory, ch. 2 (simple cycle with component losses; optimum pressure ratios for most specific work and highest efficiency); Cengel & Boles, Thermodynamics: An Engineering Approach, Brayton cycle chapter (ideal-cycle efficiency 1 - r^(-(k-1)/k) and r for most work = (T3/T1)^(k/(2(k-1)))).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

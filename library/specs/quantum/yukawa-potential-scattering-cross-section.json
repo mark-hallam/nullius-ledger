@@ -1,0 +1,278 @@
+{
+ "id": "yukawa-potential-scattering-cross-section",
+ "title": "Yukawa potential scattering cross-section",
+ "computes": "the total elastic cross-section for a particle of mass m scattered by the screened Coulomb (Yukawa) potential V(r) = V0*exp(-mu*r)/r, at first order in the Born series. This spec defines the first-Born cross-section exactly, as the angular integral of |f_Born|^2. The all-orders cross-section, 4*pi/k**2 * sum_l (2l+1)*sin(delta_l)**2, uses phase shifts delta_l from the radial Schrodinger equation. Those need an ODE (ordinary differential equation) solver, which exactlang cannot express, so that sum is given in the lineage and is not the target here.",
+ "fields": [
+  "quantum",
+  "nuclear",
+  "materials"
+ ],
+ "plain": "How large a target a screened electric charge presents to a passing particle, in the standard first approximation used for electrons on atoms, ions in semiconductors and nucleons exchanging mesons.",
+ "target": {
+  "name": "sigma",
+  "unit": "m**2",
+  "meaning": "total elastic scattering cross-section (first Born approximation)"
+ },
+ "inputs": [
+  {
+   "name": "k",
+   "unit": "1/m",
+   "meaning": "wavenumber of the incident particle in the centre-of-mass frame",
+   "range": [
+    100000000.0,
+    1000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu",
+   "unit": "1/m",
+   "meaning": "inverse screening length of the potential",
+   "range": [
+    100000000.0,
+    100000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "V0",
+   "unit": "kg*m**3/s**2",
+   "meaning": "potential strength, V(r) = V0*exp(-mu*r)/r (Z1*Z2*e**2/(4*pi*eps0) for screened Coulomb); the sign does not affect the Born cross-section",
+   "range": [
+    1e-29,
+    1e-26
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "m",
+   "unit": "kg",
+   "meaning": "reduced mass of the scattering pair",
+   "range": [
+    9e-31,
+    2e-27
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "hbar"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*pi*(2*m*V0/hbar**2)**2/(k**2*mu**2)*integral(t/(1+t**2)**2, t, 0, 2*k/mu)"
+ },
+ "limits": [
+  {
+   "name": "low energy (k << mu)",
+   "at": {
+    "k": 100000000.0,
+    "mu": 100000000000.0,
+    "V0": 2.307077552e-28,
+    "m": 9.1093837015e-31
+   },
+   "form": "16*pi*m**2*V0**2/(hbar**4*mu**4)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "high energy (k >> mu)",
+   "at": {
+    "k": 1000000000000.0,
+    "mu": 1000000000.0,
+    "V0": 2.307077552e-28,
+    "m": 9.1093837015e-31
+   },
+   "form": "4*pi*m**2*V0**2/(hbar**4*k**2*mu**2)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k": 18897261246.0,
+    "mu": 18897261246.0,
+    "V0": 2.307077552e-28,
+    "m": 9.1093837015e-31
+   },
+   "value": 2.8151537e-20,
+   "tolerance": 1e-05,
+   "source": "Textbook closed form for the first-Born total cross-section of the Yukawa potential, sigma = 16*pi*m**2*V0**2/(hbar**4*mu**2*(mu**2+4*k**2)) (Sakurai and Napolitano, Modern Quantum Mechanics, chapter on scattering theory, Born approximation section; equation number to trace). Evaluated at an electron (m = m_e, CODATA 2018), V0 = e**2/(4*pi*eps0), and k = mu = 1/a0. There m*V0/hbar**2 = 1/a0, so sigma = 16*pi*a0**2/5, with a0 = 5.29177210903e-11 m (CODATA 2018). Note that the Born condition is not met at this point; this value checks the Born quantity only."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "first-Born closed form",
+   "expression": "16*pi*m**2*V0**2/(hbar**4*mu**2*(mu**2 + 4*k**2))",
+   "source": "Sakurai and Napolitano, Modern Quantum Mechanics (Born approximation, Yukawa potential); Schiff, Quantum Mechanics (screened Coulomb Born cross-section)"
+  },
+  {
+   "name": "first-Born differential cross-section",
+   "expression": "(2*m*V0/hbar**2)**2/(mu**2 + 4*k**2*sin(theta/2)**2)**2",
+   "source": "Wentzel, Z. Phys. 40, 590 (1926); Sakurai and Napolitano, Modern Quantum Mechanics"
+  },
+  {
+   "name": "Brooks-Herring momentum-transfer form (ionized-impurity scattering)",
+   "expression": "(screened-Coulomb Born cross-section weighted by (1 - cos(theta)), giving log(1+b) - b/(1+b) with b = 4*k**2/mu**2)",
+   "source": "H. Brooks, Adv. Electron. Electron Phys. 7, 85 (1955); C. Herring, unpublished (1955)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "potential",
+   "what": "exp(-mu*r)/r as the static potential of a massive exchanged meson",
+   "source": "H. Yukawa, Proc. Phys.-Math. Soc. Japan 17, 48 (1935)"
+  },
+  {
+   "stage": "approximation",
+   "what": "the first Born approximation, f = -(2m/hbar**2) times the Fourier transform of V over 4*pi",
+   "source": "M. Born, Z. Phys. 38, 803 (1926)"
+  },
+  {
+   "stage": "screened Coulomb scattering",
+   "what": "Born scattering of electrons by a screened atomic field, the same exp(-mu*r)/r form",
+   "source": "G. Wentzel, Z. Phys. 40, 590 (1926)"
+  },
+  {
+   "stage": "exact (all orders)",
+   "what": "sigma = 4*pi/k**2 * sum_l (2l+1)*sin(delta_l)**2. Each delta_l comes from the regular solution of the radial equation u'' + (k**2 - l(l+1)/r**2 - 2*m*V(r)/hbar**2)*u = 0, or from the variable-phase equation. The Born phase shifts are delta_l = -(m*V0/(hbar**2*k))*Q_l(1 + mu**2/(2*k**2)), with Q_l the Legendre function of the second kind. Not expressible in exactlang (it needs an ODE), so it is not this spec's target.",
+   "source": "F. Calogero, Variable Phase Approach to Potential Scattering (Academic Press, 1967); Born phase shifts: to trace"
+  },
+  {
+   "stage": "validity",
+   "what": "Born is reliable when 2*m*|V0|/(hbar**2*mu) << 1 at low energy, or m*|V0|/(hbar**2*k) << 1 at high energy",
+   "source": "Sakurai and Napolitano, Modern Quantum Mechanics; Landau and Lifshitz, Quantum Mechanics (Non-relativistic Theory), section 126 (section number to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "brooks-herring-ionized-impurity-mobility",
+   "type": "used by",
+   "note": "Brooks-Herring mobility is the momentum-transfer version of this Born cross-section"
+  },
+  {
+   "to": "conwell-weisskopf-impurity-mobility",
+   "type": "same structure",
+   "note": "unscreened Coulomb with an impact-parameter cutoff instead of mu"
+  },
+  {
+   "to": "thomas-fermi-screening-length",
+   "type": "uses",
+   "note": "mu = 1/lambda_TF for screening in metals"
+  },
+  {
+   "to": "debye-length-electrolyte",
+   "type": "uses",
+   "note": "mu = 1/lambda_D for screening in electrolytes and plasmas"
+  },
+  {
+   "to": "rutherford-closest-approach",
+   "type": "limit of",
+   "note": "mu -> 0 turns the differential cross-section into Rutherford's (the total diverges)"
+  },
+  {
+   "to": "spherical-square-well-bound-states",
+   "type": "same structure",
+   "note": "another short-range central potential treated by partial waves"
+  }
+ ],
+ "sources": [
+  "H. Yukawa, Proc. Phys.-Math. Soc. Japan 17, 48 (1935)",
+  "M. Born, Z. Phys. 38, 803 (1926)",
+  "G. Wentzel, Z. Phys. 40, 590 (1926)",
+  "J. J. Sakurai and J. Napolitano, Modern Quantum Mechanics (Cambridge University Press)",
+  "F. Calogero, Variable Phase Approach to Potential Scattering (Academic Press, 1967)",
+  "H. Brooks, Adv. Electron. Electron Phys. 7, 85 (1955)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "yukawa-potential-scattering-cross-section",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: low energy (k << mu)",
+     "passed": true,
+     "note": "form vs exact 4.00e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: high energy (k >> mu)",
+     "passed": true,
+     "note": "form vs exact 2.50e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Textbook closed form for the first-Born total cross-section of the Yukawa potential, sigma = 16*pi*m**2*V0**2/(hbar**4*mu**2*(mu**2+4*k**2)) (Sakurai and Napolitano, Modern Quantum Mechanics, chapter on scattering theory, Born approximation section; equation number to trace). Evaluated at an electron (m = m_e, CODATA 2018), V0 = e**2/(4*pi*eps0), and k = mu = 1/a0. There m*V0/hbar**2 = 1/a0, so sigma = 16*pi*a0**2/5, with a0 = 5.29177210903e-11 m (CODATA 2018). Note that the Born condition is not met at this point; this value checks the Born quantity only.)",
+     "passed": true,
+     "note": "exact 2.815153737e-20 vs published 2.8151537e-20 (1.3e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Several source fields contain unfinished 'to trace' placeholders (equation number in Sakurai & Napolitano, Born phase shifts reference, and section number in Landau & Lifshitz).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. J. Sakurai and J. Napolitano, Modern Quantum Mechanics (Cambridge University Press), chapter on Scattering Theory (Born approximation for the Yukawa potential); L. D. Landau and E. M. Lifshitz, Quantum Mechanics (Non-relativistic Theory), §126."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value (2.8151537e-20 m^2 = 16*pi*a0^2/5) is not a number quoted from a table or paper. The spec computes it from the textbook closed form 16*pi*m^2*V0^2/(hbar^4*mu^2*(mu^2+4k^2)), which equals the spec's own integral algebraically. It is still an outside check, since it uses the published closed form and CODATA a0, and the arithmetic is right (16*pi*(5.29177210903e-11)^2/5 = 2.8151537e-20). But it is not an independent published value. A value printed in a source, such as a worked Yukawa or screened-hydrogen Born example, would be stronger.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The spec says the known-value point (k = mu = 1/a0, electron, V0 = e^2/(4*pi*eps0)) is outside Born validity, and it is: m*V0/(hbar^2*mu) = 1. Much of the input box is also far outside Born validity. For example, m = 2e-27 kg, V0 = 1e-26, mu = 1e8 gives 2*m*V0/(hbar^2*mu) of about 4e7. The definition is still the correct first-Born quantity, but the 'plain' description ('the standard first approximation') should say that the number means nothing physically where the Born condition fails.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The equation numbers in Sakurai and Napolitano, and the section number in Landau and Lifshitz, are still marked 'to trace'. Landau and Lifshitz QM section 126 is the Born formula section in the 3rd edition. The Born phase-shift formula delta_l = -(m*V0/(hbar^2*k))*Q_l(1+mu^2/(2k^2)) is correct: it follows from tan(delta_l) ≈ -(2mk/hbar^2)∫ j_l(kr)^2 V(r) r^2 dr and ∫_0^∞ j_l(kr)^2 e^{-mu r} r dr = Q_l(1+mu^2/(2k^2))/(2k^2). It should still cite a source, such as Joachain, Quantum Collision Theory.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link target 'rutherford-closest-approach' is the closest-approach distance, not the Rutherford cross-section. The 'limit of' link (mu -> 0 gives the Rutherford differential cross-section) should point to a Rutherford differential cross-section spec if one exists.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Checked by hand. f_Born(θ) = -(2mV0/hbar^2)/(mu^2+q^2), with q = 2k sin(θ/2). Integrating |f|^2 over angle, using dΩ = 2π d(q^2)/(2k^2), gives σ = (π/k^2)(2mV0/hbar^2)^2[1/mu^2 - 1/(mu^2+4k^2)] = 16π m^2 V0^2/(hbar^4 mu^2 (mu^2+4k^2)). This is Sakurai and Napolitano's Born-approximation section, Schiff, and Wentzel (1926). The spec's integral, 2π A^2/(k^2 mu^2) * (1/2)[1 - 1/(1+4k^2/mu^2)], is the same expression. Both limits are right: 16π m^2V0^2/(hbar^4 mu^4) for k << mu, and 4π m^2V0^2/(hbar^4 k^2 mu^2) for k >> mu. The test points sit at 4k^2/mu^2 = 4e-6 and mu^2/4k^2 = 2.5e-7, well inside the 1e-4 tolerance. The Brooks-Herring momentum-transfer factor ln(1+b) - b/(1+b), with b = 4k^2/mu^2, is right. The low-energy Born criterion 2m|V0|/(hbar^2 mu) << 1 matches Sakurai. The citations check out: Yukawa, Proc. Phys.-Math. Soc. Japan 17, 48 (1935); Born, Z. Phys. 38, 803 (1926); Wentzel, Z. Phys. 40, 590 (1926); Brooks, Adv. Electron. Electron Phys. 7, 85 (1955); Calogero (Academic Press, 1967).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

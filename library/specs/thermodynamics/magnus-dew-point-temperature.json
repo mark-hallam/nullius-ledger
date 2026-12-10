@@ -1,0 +1,281 @@
+{
+ "id": "magnus-dew-point-temperature",
+ "title": "Dew-point temperature from relative humidity",
+ "computes": "the temperature at which moist air at temperature T and relative humidity RH (over liquid water) becomes saturated on cooling at constant pressure and vapour content, i.e. the T_d with e_s(T_d) = RH*e_s(T), using the IAPWS saturation-pressure curve of water",
+ "fields": [
+  "thermodynamics",
+  "geophysics"
+ ],
+ "plain": "How cold air has to get before dew forms, given how warm and how humid it is now.",
+ "target": {
+  "name": "T_d",
+  "unit": "K",
+  "meaning": "dew-point temperature"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "air temperature",
+   "range": [
+    293.15,
+    373.15
+   ]
+  },
+  {
+   "name": "RH",
+   "unit": "1",
+   "meaning": "relative humidity over liquid water as a fraction, e/e_s(T)",
+   "range": [
+    0.4,
+    1.0
+   ]
+  },
+  {
+   "name": "T_c",
+   "unit": "K",
+   "meaning": "critical temperature of water (IAPWS value 647.096 K)",
+   "range": [
+    647.0,
+    647.2
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "T*root((T_c/(x*T))*(-7.85951783*(1 - x*T/T_c) + 1.84408259*(1 - x*T/T_c)**1.5 - 11.7866497*(1 - x*T/T_c)**3 + 22.6807411*(1 - x*T/T_c)**3.5 - 15.9618719*(1 - x*T/T_c)**4 + 1.80122502*(1 - x*T/T_c)**7.5) - (T_c/T)*(-7.85951783*(1 - T/T_c) + 1.84408259*(1 - T/T_c)**1.5 - 11.7866497*(1 - T/T_c)**3 + 22.6807411*(1 - T/T_c)**3.5 - 15.9618719*(1 - T/T_c)**4 + 1.80122502*(1 - T/T_c)**7.5) - log(RH), x, 0.95)",
+  "note": "The root is taken in the dimensionless ratio x = T_d/T. The saturation curve is the Wagner-Pruss equation adopted by IAPWS for the vapour pressure of liquid water: ln(p_s/p_c) = (T_c/T)*(a1*tau + a2*tau^1.5 + a3*tau^3 + a4*tau^3.5 + a5*tau^4 + a6*tau^7.5), with tau = 1 - T/T_c. p_c cancels in the ratio e_s(T_d)/e_s(T). That equation reproduces the IAPWS-95 Maxwell-construction saturation pressure to within its stated uncertainty, so this definition is exact relative to the IAPWS curve, not relative to IAPWS-95 to every digit. The enhancement factor of moist air is neglected, as in the WMO definition of RH."
+ },
+ "limits": [
+  {
+   "name": "saturated air (RH -> 1)",
+   "at": {
+    "T": 300,
+    "RH": 0.99999,
+    "T_c": 647.096
+   },
+   "form": "T",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 303.15,
+    "RH": 0.550789,
+    "T_c": 647.096
+   },
+   "value": 293.15,
+   "tolerance": 0.0001,
+   "source": "IAPWS-95 saturation table (Wagner and Pruss, J. Phys. Chem. Ref. Data 31, 387 (2002)): p_s(20 C) = 2.3392 kPa, p_s(30 C) = 4.2470 kPa, so RH = 2.3392/4.2470 at 30 C has its dew point at 20 C"
+  },
+  {
+   "at": {
+    "T": 323.15,
+    "RH": 0.597871,
+    "T_c": 647.096
+   },
+   "value": 313.15,
+   "tolerance": 0.0001,
+   "source": "IAPWS-95 saturation table (Wagner and Pruss 2002): p_s(40 C) = 7.3849 kPa, p_s(50 C) = 12.352 kPa, so RH = 7.3849/12.352 at 50 C has its dew point at 40 C"
+  },
+  {
+   "at": {
+    "T": 373.15,
+    "RH": 0.467511,
+    "T_c": 647.096
+   },
+   "value": 353.15,
+   "tolerance": 0.0001,
+   "source": "IAPWS-95 saturation table (Wagner and Pruss 2002): p_s(80 C) = 47.414 kPa, p_s(100 C) = 101.418 kPa, so RH = 47.414/101.418 at 100 C has its dew point at 80 C"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Magnus formula, Alduchov-Eskridge coefficients (b = 17.625, c = 243.04 C)",
+   "expression": "273.15 + 243.04*(log(RH) + 17.625*(T - 273.15)/(T - 273.15 + 243.04))/(17.625 - log(RH) - 17.625*(T - 273.15)/(T - 273.15 + 243.04))",
+   "source": "O. A. Alduchov and R. E. Eskridge, J. Appl. Meteor. 35, 601 (1996); reviewed in M. G. Lawrence, Bull. Amer. Meteor. Soc. 86, 225 (2005)"
+  },
+  {
+   "name": "Magnus formula, Sonntag coefficients (b = 17.62, c = 243.12 C), as in the WMO guide",
+   "expression": "273.15 + 243.12*(log(RH) + 17.62*(T - 273.15)/(T - 273.15 + 243.12))/(17.62 - log(RH) - 17.62*(T - 273.15)/(T - 273.15 + 243.12))",
+   "source": "D. Sonntag, Z. Meteorol. 40, 340 (1990); WMO Guide to Instruments and Methods of Observation (WMO-No. 8), annex on humidity formulae"
+  },
+  {
+   "name": "Magnus-Tetens formula (b = 17.27, c = 237.7 C)",
+   "expression": "273.15 + 237.7*(log(RH) + 17.27*(T - 273.15)/(T - 273.15 + 237.7))/(17.27 - log(RH) - 17.27*(T - 273.15)/(T - 273.15 + 237.7))",
+   "source": "O. Tetens, Z. Geophys. 6, 297 (1930); coefficients as given by F. W. Murray, J. Appl. Meteor. 6, 203 (1967)"
+  },
+  {
+   "name": "Buck (1981) Magnus coefficients (b = 17.502, c = 240.97 C)",
+   "expression": "273.15 + 240.97*(log(RH) + 17.502*(T - 273.15)/(T - 273.15 + 240.97))/(17.502 - log(RH) - 17.502*(T - 273.15)/(T - 273.15 + 240.97))",
+   "source": "A. L. Buck, J. Appl. Meteor. 20, 1527 (1981)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "empirical saturation curve",
+   "what": "Magnus's exponential fit e_s = A*exp(b*t/(c + t)) to Regnault-era vapour-pressure data",
+   "source": "G. Magnus, Ann. Phys. Chem. 61, 225 (1844)"
+  },
+  {
+   "stage": "meteorological form",
+   "what": "Tetens's coefficients; inverting the Magnus form gives the closed-form dew point",
+   "source": "O. Tetens, Z. Geophys. 6, 297 (1930)"
+  },
+  {
+   "stage": "thermodynamic basis",
+   "what": "Clausius-Clapeyron relation d ln e_s/dT = L/(R_v T^2), which the Magnus form approximates over a limited range",
+   "source": "R. Clausius, Ann. Phys. 79, 368 (1850)"
+  },
+  {
+   "stage": "reference saturation curve",
+   "what": "Wagner-Pruss vapour-pressure equation, consistent with IAPWS-95",
+   "source": "W. Wagner and A. Pruss, J. Phys. Chem. Ref. Data 22, 783 (1993); IAPWS Revised Supplementary Release on Saturation Properties of Ordinary Water Substance (1992)"
+  },
+  {
+   "stage": "refitted coefficients",
+   "what": "Least-squares Magnus coefficients that minimise error over -40 to 50 C",
+   "source": "O. A. Alduchov and R. E. Eskridge, J. Appl. Meteor. 35, 601 (1996)"
+  }
+ ],
+ "links": [
+  {
+   "to": "clausius-clapeyron-vapour-pressure",
+   "type": "built on",
+   "note": "The Magnus form is an empirical refinement of the integrated Clausius-Clapeyron curve. With constant latent heat L, 1/T_d = 1/T - (R_v/L)*ln(RH)."
+  },
+  {
+   "to": "wet-bulb-temperature",
+   "type": "same structure",
+   "note": "Another humidity temperature defined implicitly through the saturation curve. The wet bulb lies between the dew point and the air temperature."
+  },
+  {
+   "to": "moist-adiabatic-lapse-rate",
+   "type": "uses",
+   "note": "Both depend on the same saturation vapour pressure of water."
+  },
+  {
+   "to": "kelvin-droplet-vapour-pressure",
+   "type": "same structure",
+   "note": "Saturation over a curved droplet shifts the effective dew point."
+  }
+ ],
+ "sources": [
+  "W. Wagner and A. Pruss, J. Phys. Chem. Ref. Data 22, 783 (1993)",
+  "W. Wagner and A. Pruss, J. Phys. Chem. Ref. Data 31, 387 (2002)",
+  "IAPWS, Revised Supplementary Release on Saturation Properties of Ordinary Water Substance (1992)",
+  "G. Magnus, Ann. Phys. Chem. 61, 225 (1844)",
+  "O. Tetens, Z. Geophys. 6, 297 (1930)",
+  "O. A. Alduchov and R. E. Eskridge, J. Appl. Meteor. 35, 601 (1996)",
+  "A. L. Buck, J. Appl. Meteor. 20, 1527 (1981)",
+  "M. G. Lawrence, Bull. Amer. Meteor. Soc. 86, 225 (2005)",
+  "D. Sonntag, Z. Meteorol. 40, 340 (1990): page to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "magnus-dew-point-temperature",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: saturated air (RH -> 1)",
+     "passed": true,
+     "note": "form vs exact 5.67e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (IAPWS-95 saturation table (Wagner and Pruss, J. Phys. Chem. Ref. Data 31, 387 (2002)): p_s(20 C) = 2.3392 kPa, p_s(30 C) = 4.2470 kPa, so RH = 2.3392/4.2470 at 30 C has its dew point at 20 C)",
+     "passed": true,
+     "note": "exact 293.149745 vs published 293.15 (8.7e-07, allowed 0.0001)"
+    },
+    {
+     "check": "published value (IAPWS-95 saturation table (Wagner and Pruss 2002): p_s(40 C) = 7.3849 kPa, p_s(50 C) = 12.352 kPa, so RH = 7.3849/12.352 at 50 C has its dew point at 40 C)",
+     "passed": true,
+     "note": "exact 313.1501992 vs published 313.15 (6.4e-07, allowed 0.0001)"
+    },
+    {
+     "check": "published value (IAPWS-95 saturation table (Wagner and Pruss 2002): p_s(80 C) = 47.414 kPa, p_s(100 C) = 101.418 kPa, so RH = 47.414/101.418 at 100 C has its dew point at 80 C)",
+     "passed": true,
+     "note": "exact 353.149085 vs published 353.15 (2.6e-06, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The last entry in `sources` contains a stray editorial placeholder: `\"D. Sonntag, Z. Meteorol. 40, 340 (1990): page to trace\"`.",
+     "severity": "minor"
+    },
+    {
+     "issue": "In `in_use`, the Magnus-Tetens entry cites F. W. Murray, J. Appl. Meteor. 6, 203 (1967) for `b = 17.27, c = 237.7 C`, whereas Murray (1967) gives `17.2693882` and `T - 35.86 K` (i.e., `c = 237.29 C`, commonly rounded to `237.3 C`).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "W. Wagner and A. Pruss, J. Phys. Chem. Ref. Data 22, 783 (1993); W. Wagner and A. Pruss, J. Phys. Chem. Ref. Data 31, 387 (2002); M. G. Lawrence, Bull. Amer. Meteor. Soc. 86, 225 (2005)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact definition is correct. The Wagner-Pruss / IAPWS (1992) vapour-pressure coefficients a1..a6 = -7.85951783, 1.84408259, -11.7866497, 22.6807411, -15.9618719, 1.80122502 are right, and so are the exponents 1, 1.5, 3, 3.5, 4, 7.5 on tau = 1 - T/T_c and the T_c/T prefactor. The root equation ln p_s(xT) - ln p_s(T) - ln RH = 0 is exactly e_s(T_d) = RH*e_s(T), and p_c cancels as stated. The input range keeps T_d above the triple point for every allowed T and RH (lowest T_d is about 279 K, at T = 293.15 K and RH = 0.4), so saturation over liquid is the right curve throughout. No error was found here.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known-value sources are overstated. Wagner and Pruss (2002), Table 13.1, tabulates saturation properties at round kelvin temperatures (273.16, 275, 280, ... K), not at 20, 30, 40, 50, 80 and 100 C. The quoted pressures (2.3392, 4.2470, 7.3849, 12.352, 47.414, 101.418 kPa) are IAPWS-95 / IAPWS-IF97 values as tabulated elsewhere, for example in steam tables or the NIST Webbook. Some sources give 2.3393 kPa at 20 C. Rounding to 5 significant figures moves ln(p_s) by up to about 2e-5, which shifts T_d by about 3e-4 K, larger than the stated 1e-4 K tolerance. The values agree with IAPWS to the precision that is actually published, so this is about citation and tolerance, not a wrong number. Cite the steam-table or IAPWS-95 source correctly and loosen the tolerance to about 1e-3 K.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The coefficients b = 17.27, c = 237.7 C labelled 'Magnus-Tetens' are not the ones in Tetens (1930) or Murray (1967). Tetens/Murray give 7.5 in base 10 (about 17.27 in base e) with c = 237.3 C. The pair 17.27 / 237.7 C comes from Barenbrug (1974), the version popularised on Wikipedia. Either change c to 237.3, or re-attribute the formula to A. W. T. Barenbrug, Psychrometry and Psychrometric Charts (1974).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The only limit, RH -> 1 giving T_d -> T, is correct but almost trivial: it holds for any monotone saturation curve. A more discriminating limit would be RH -> 1 to first order, T_d ≈ T + ln(RH) / (d ln p_s/dT at T), which is the Clausius-Clapeyron slope. Alternatively, add a check at a second, independent reference point. Optional.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The id 'magnus-dew-point-temperature' names the approximation, while the exact definition is the IAPWS curve. Something like 'dew-point-temperature' would be more accurate. Also, Alduchov-Eskridge fitted their coefficients over -40 to 50 C, so the Magnus in-use forms are being compared outside their fitted range from 50 to 100 C. That is fine for showing their error, but worth saying in the spec.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "IAPWS Revised Supplementary Release on Saturation Properties of Ordinary Water Substance (1992); W. Wagner and A. Pruss, J. Phys. Chem. Ref. Data 22, 783 (1993), eq. for ln(p_s/p_c) with T_c = 647.096 K; consistent with IAPWS-95 (Wagner and Pruss, J. Phys. Chem. Ref. Data 31, 387 (2002)). Dew point is defined by e_s(T_d) = RH*e_s(T) (WMO-No. 8). The other citations all check out: Magnus Ann. Phys. Chem. 61, 225 (1844); Tetens Z. Geophys. 6, 297 (1930); Murray J. Appl. Meteor. 6, 203 (1967); Buck J. Appl. Meteor. 20, 1527 (1981); Sonntag Z. Meteorol. 40, 340 (1990); Alduchov and Eskridge J. Appl. Meteor. 35, 601 (1996); Lawrence BAMS 86, 225 (2005); Clausius Ann. Phys. 79, 368 (1850).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

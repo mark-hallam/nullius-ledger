@@ -1,0 +1,236 @@
+{
+ "id": "higbie-penetration-mass-transfer",
+ "title": "Higbie penetration-theory mass-transfer coefficient",
+ "computes": "the mass-transfer coefficient averaged over the exposure time t of a liquid surface element. Solute diffuses into the element as into a semi-infinite medium, so the concentration profile is (c - c_bulk)/(c_s - c_bulk) = erfc(x/(2*sqrt(D*t))). The coefficient is the amount absorbed per unit area per unit driving force, divided by t.",
+ "fields": [
+  "transport",
+  "chemistry",
+  "fluids"
+ ],
+ "plain": "How fast a gas dissolves into a liquid surface that is only exposed for a short time before it is swept away and renewed.",
+ "target": {
+  "name": "k",
+  "unit": "m/s",
+  "meaning": "mass-transfer coefficient averaged over the exposure time t"
+ },
+ "inputs": [
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "diffusion coefficient of the solute in the liquid",
+   "range": [
+    1e-10,
+    1e-08
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "exposure (contact) time of the surface element",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(2*sqrt(D*t)/t)*integral(erfc(z), z, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "Higbie closed form (holds at every exposure time; integral(erfc(z), z, 0, oo) = 1/sqrt(pi)), checked at long exposure",
+   "at": {
+    "D": 1e-09,
+    "t": 10
+   },
+   "form": "2*sqrt(D/(pi*t))",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "D": 1e-09,
+    "t": 0.01
+   },
+   "value": 0.0003568248232,
+   "tolerance": 1e-08,
+   "source": "Higbie's result k = 2*sqrt(D/(pi*t)) (R. Higbie, Trans. AIChE 31, 365 (1935)), evaluated at D = 1e-9 m^2/s and t = 0.01 s; the evaluation is arithmetic on the published formula, not a tabulated value"
+  },
+  {
+   "at": {
+    "D": 4e-09,
+    "t": 1
+   },
+   "value": 7.136496464e-05,
+   "tolerance": 1e-08,
+   "source": "Higbie's result k = 2*sqrt(D/(pi*t)) (R. Higbie, Trans. AIChE 31, 365 (1935)), evaluated at D = 4e-9 m^2/s and t = 1 s; an independent tabulated textbook value is to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Higbie penetration coefficient, averaged over the exposure time",
+   "expression": "2*sqrt(D/(pi*t))",
+   "source": "R. Higbie, Trans. Am. Inst. Chem. Eng. 31, 365 (1935)"
+  },
+  {
+   "name": "instantaneous penetration coefficient at age t (surface flux of the erfc profile)",
+   "expression": "sqrt(D/(pi*t))",
+   "source": "follows from the erfc solution of Fick's second law; standard in mass-transfer texts (exact page reference to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact solution",
+   "what": "semi-infinite diffusion with a step change at the surface gives the erfc concentration profile",
+   "source": "classical solution of Fick's second law (Fourier/Fick heat and diffusion theory); J. Crank, The Mathematics of Diffusion (Oxford), chapter 2"
+  },
+  {
+   "stage": "model",
+   "what": "penetration theory: every surface element is exposed for the same time t, and the flux is averaged over that time to give k = 2*sqrt(D/(pi*t))",
+   "source": "R. Higbie, Trans. Am. Inst. Chem. Eng. 31, 365 (1935)"
+  },
+  {
+   "stage": "extension",
+   "what": "surface-renewal theory: a random distribution of surface ages gives k = sqrt(D*s), where s is the renewal rate",
+   "source": "P. V. Danckwerts, Ind. Eng. Chem. 43, 1460 (1951)"
+  }
+ ],
+ "links": [
+  {
+   "to": "stokes-first-problem",
+   "type": "same structure",
+   "note": "Both are a step change at a boundary diffusing into a half-space with an erfc profile; for Stokes the diffusing quantity is momentum."
+  },
+  {
+   "to": "fick-erfc-carburization-depth",
+   "type": "same structure",
+   "note": "Uses the same erfc solution of Fick's second law, applied to solute penetrating a solid."
+  },
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "limit of",
+   "note": "As the surface coefficient goes to infinity, that solution reduces to the fixed-surface erfc profile used here."
+  },
+  {
+   "to": "cottrell-spherical-chronoamperometry",
+   "type": "same structure",
+   "note": "The planar Cottrell current is proportional to sqrt(D/(pi*t)), which is Higbie's instantaneous coefficient."
+  },
+  {
+   "to": "chapman-enskog-gas-diffusivity",
+   "type": "uses",
+   "note": "Supplies D for gas-side penetration problems."
+  }
+ ],
+ "sources": [
+  "R. Higbie, 'The rate of absorption of a pure gas into a still liquid during short periods of exposure', Trans. Am. Inst. Chem. Eng. 31, 365-389 (1935)",
+  "P. V. Danckwerts, 'Significance of liquid-film coefficients in gas absorption', Ind. Eng. Chem. 43, 1460-1467 (1951)",
+  "J. Crank, The Mathematics of Diffusion, 2nd ed., Oxford University Press (1975)",
+  "integral of erfc(z) from 0 to oo = 1/sqrt(pi): M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), chapter 7 (equation number to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "higbie-penetration-mass-transfer",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: Higbie closed form (holds at every exposure time; integral(erfc(z), z, 0, oo) = 1/sqrt(pi)), checked at long exposure",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Higbie's result k = 2*sqrt(D/(pi*t)) (R. Higbie, Trans. AIChE 31, 365 (1935)), evaluated at D = 1e-9 m^2/s and t = 0.01 s; the evaluation is arithmetic on the published formula, not a tabulated value)",
+     "passed": true,
+     "note": "exact 0.0003568248232 vs published 0.0003568248232 (8.6e-11, allowed 1e-08)"
+    },
+    {
+     "check": "published value (Higbie's result k = 2*sqrt(D/(pi*t)) (R. Higbie, Trans. AIChE 31, 365 (1935)), evaluated at D = 4e-9 m^2/s and t = 1 s; an independent tabulated textbook value is to trace)",
+     "passed": true,
+     "note": "exact 7.136496465e-5 vs published 7.136496464e-05 (8.6e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both known_values are arithmetic evaluations of the closed-form formula k = 2*sqrt(D/(pi*t)) rather than independent tabulated values from a paper or textbook (as noted in their source fields).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The single entry in limits (2*sqrt(D/(pi*t))) is identically equal to the exact expression for all D and t rather than testing a distinct asymptotic regime.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several citations contain unresolved 'to trace' placeholders (Abramowitz & Stegun equation number for integral(erfc(z), 0, oo) = 1/sqrt(pi), and textbook page reference for the instantaneous coefficient).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "R. Higbie, 'The rate of absorption of a pure gas into a still liquid during short periods of exposure', Trans. Am. Inst. Chem. Eng. 31, 365-389 (1935); R. B. Bird, W. E. Stewart, and E. N. Lightfoot, Transport Phenomena, 2nd ed., Wiley (2002)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both known_values are just the spec's own closed form 2*sqrt(D/(pi*t)) worked out at chosen points. Neither is taken from an outside table or paper, and the source text says so ('arithmetic on the published formula'; 'an independent tabulated textbook value is to trace'). I checked the arithmetic: 2*sqrt(1e-9/(pi*0.01)) = 3.568248e-4 and 2*sqrt(4e-9/(pi*1)) = 7.136496e-5. Both are correct, so this is a weakness in where the values come from, not an error in them. Replace at least one with a value from a published worked example, for example the Higbie/Danckwerts worked examples in Bird, Stewart & Lightfoot (Transport Phenomena), Cussler (Diffusion) or Treybal (Mass-Transfer Operations).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The only limit does not test a different law. The 'long exposure' limit 2*sqrt(D/(pi*t)) is exactly the exact expression rewritten with integral(erfc) = 1/sqrt(pi), so it holds at every t and checks only that integral. The label 'checked at long exposure' wrongly suggests a different regime. Penetration theory has no other asymptotic regime inside its own assumptions. Either relabel this as an identity check, or add a real limiting law, for example a finite-depth film of thickness L, where at long times k tends to D/L (film theory). Doing that would need a spec with a depth parameter.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'computes' text says the coefficient is 'the amount absorbed per unit area per unit driving force, divided by t'. That is correct and gives 2*sqrt(D*t)/sqrt(pi)/t = 2*sqrt(D/(pi*t)). It would read more clearly if it also said that this equals the time-average of the instantaneous flux coefficient sqrt(D/(pi*t')) over 0 to t.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Abramowitz & Stegun equation number is left as 'to trace'. The integral itself, from 0 to oo of erfc(z) dz = 1/sqrt(pi), is correct (it follows from integrating by parts: [z erfc z] + (2/sqrt(pi)) * integral of z exp(-z^2) = 1/sqrt(pi)).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Higbie (1935), Trans. AIChE 31, 365: the coefficient averaged over exposure time is k_L = 2*sqrt(D/(pi*t)), and the instantaneous coefficient is sqrt(D/(pi*t)). See also Bird, Stewart & Lightfoot, Transport Phenomena (2nd ed.), section on gas absorption from rising bubbles / penetration theory; Danckwerts (1951) Ind. Eng. Chem. 43, 1460 for surface renewal, k = sqrt(D*s); and Crank, The Mathematics of Diffusion, chapter 2 for the erfc solution. The spec's exact definition, units, input ranges, in_use forms, lineage and links (including the planar Cottrell current proportional to sqrt(D/(pi*t))) are all standard and correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

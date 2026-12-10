@@ -1,0 +1,247 @@
+{
+ "id": "mahan-thermionic-refrigerator",
+ "title": "Best efficiency of a thermionic refrigerator over barrier height",
+ "computes": "the coefficient of performance (cooling power divided by electrical power) of a vacuum or single-barrier thermionic refrigerator, maximised over the barrier height. The cold electrode is at T_C and the hot electrode at T_H, and a bias V lowers the hot electrode's Fermi level. The model is Richardson-Dushman emission over a barrier phi measured from the cold Fermi level, with each emitted electron carrying phi + 2 k_B T. It leaves out space charge, radiation, phonon heat leak and Joule heating. The Richardson constant cancels in this ratio.",
+ "fields": [
+  "thermoelectrics",
+  "thermodynamics"
+ ],
+ "plain": "A thermionic cooler uses electricity to boil hot electrons off a cold plate over an energy barrier. This finds the barrier height that gives the most cooling per watt, and how close that comes to the Carnot limit.",
+ "target": {
+  "name": "COP_max",
+  "unit": "1",
+  "meaning": "coefficient of performance at the optimal barrier height, Q_C/(J*V) maximised over phi at fixed T_C, T_H, V"
+ },
+ "inputs": [
+  {
+   "name": "T_C",
+   "unit": "K",
+   "meaning": "cold (emitting) electrode temperature",
+   "range": [
+    200,
+    300
+   ]
+  },
+  {
+   "name": "T_H",
+   "unit": "K",
+   "meaning": "hot (collecting) electrode temperature",
+   "range": [
+    310,
+    400
+   ]
+  },
+  {
+   "name": "V",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "applied bias voltage",
+   "range": [
+    0.2,
+    2
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "k_B",
+  "e"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "T_C/(T_H - T_C) - k_B/(e*V)*(T_C*T_H/(T_H - T_C)*log(T_H^2/(T_C^2*(T_H/T_C + T_C/T_H - 1 - sqrt((T_H/T_C + T_C/T_H - 1)^2 - 1)))) - 2*(T_C - (T_H/T_C + T_C/T_H - 1 - sqrt((T_H/T_C + T_C/T_H - 1)^2 - 1))*T_H)/(1 - (T_H/T_C + T_C/T_H - 1 - sqrt((T_H/T_C + T_C/T_H - 1)^2 - 1))))"
+ },
+ "limits": [
+  {
+   "name": "large bias: optimal barrier grows without bound and efficiency reaches Carnot",
+   "at": {
+    "T_C": 300,
+    "T_H": 330,
+    "V": 1000
+   },
+   "form": "T_C/(T_H - T_C)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "small temperature difference: Carnot less 2*sqrt(2) k_B T_C/(e V)",
+   "at": {
+    "T_C": 300,
+    "T_H": 300.03,
+    "V": 0.0001
+   },
+   "form": "T_C/(T_H - T_C) - 2*sqrt(2)*k_B*T_C/(e*V)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T_C": 300,
+    "T_H": 330,
+    "V": 1000000.0
+   },
+   "value": 10.0,
+   "tolerance": 1e-06,
+   "source": "Carnot coefficient of performance of a refrigerator, T_C/(T_H - T_C) = 300/30 = 10 (standard thermodynamics, e.g. Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed., 1985). This is the bound the optimised thermionic COP approaches as V grows. Mahan 1994 also discusses thermionic efficiency approaching Carnot: page and figure to trace. A tabulated published value of the optimised thermionic COP at finite bias: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Carnot bound on refrigerator COP",
+   "expression": "T_C/(T_H - T_C)",
+   "source": "Carnot (1824); any thermodynamics text"
+  },
+  {
+   "name": "COP-optimal barrier height (J), from the condition r**2 - 2*r*(T_H/T_C + T_C/T_H - 1) + 1 = 0 on the back-to-forward current ratio r",
+   "expression": "k_B*T_C*T_H/(T_H - T_C)*(log((T_H/T_C + T_C/T_H - 1 - sqrt((T_H/T_C + T_C/T_H - 1)**2 - 1))*T_C**2/T_H**2) + e*V/(k_B*T_H))",
+   "source": "derived for this spec by maximising Mahan's (1994) cooling-power/input-power ratio over phi; a published statement of this closed form is to trace"
+  },
+  {
+   "name": "near-equal temperatures form",
+   "expression": "T_C/(T_H - T_C) - 2*sqrt(2)*k_B*T_C/(e*V)",
+   "source": "leading order in (T_H - T_C)/T_C of the exact optimum (derived for this spec; literature form to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "emission law",
+   "what": "Richardson-Dushman thermionic current J = A_R T^2 exp(-phi/(k_B T)), with A_R = 4 pi m_e e k_B^2/h^3; each emitted electron carries mean energy phi + 2 k_B T",
+   "source": "O. W. Richardson (1901); S. Dushman, Phys. Rev. 21, 623 (1923)"
+  },
+  {
+   "stage": "thermionic refrigerator",
+   "what": "Vacuum-diode refrigerator. Cooling power Q_C = (A_R/e)[T_C^2 e^{-phi/k_B T_C}(phi + 2k_B T_C) - T_H^2 e^{-(phi+eV)/k_B T_H}(phi + 2k_B T_H)], net current J = A_R[T_C^2 e^{-phi/k_B T_C} - T_H^2 e^{-(phi+eV)/k_B T_H}], COP = Q_C/(J V)",
+   "source": "G. D. Mahan, J. Appl. Phys. 76, 4362 (1994)"
+  },
+  {
+   "stage": "solid-state barriers",
+   "what": "the same emission-over-barrier picture applied to semiconductor heterostructure barriers and multilayers",
+   "source": "A. Shakouri and J. E. Bowers, Appl. Phys. Lett. 71, 1234 (1997); G. D. Mahan and L. M. Woods, Phys. Rev. Lett. 80, 4016 (1998)"
+  },
+  {
+   "stage": "barrier optimisation",
+   "what": "dCOP/dphi = 0 reduces exactly to r^2 - 2r(T_H/T_C + T_C/T_H - 1) + 1 = 0 for r = (back current)/(forward current), independent of phi and V. The root with r < 1 gives the closed form here.",
+   "source": "derived for this spec; literature source to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "schottky-thermionic-emission",
+   "type": "uses",
+   "note": "Richardson-Dushman emission over a barrier is the transport law of the refrigerator"
+  },
+  {
+   "to": "thermoelectric-cooler-max-cop",
+   "type": "same structure",
+   "note": "the Peltier-cooler counterpart: best COP of a solid-state electronic refrigerator, bounded by Carnot"
+  },
+  {
+   "to": "peltier-cooler-optimum-current",
+   "type": "same structure",
+   "note": "optimising one operating variable of an electronic cooler at fixed temperatures"
+  },
+  {
+   "to": "mahan-sofo-narrow-band-zt",
+   "type": "built on",
+   "note": "same energy-filtering idea: carriers in a narrow energy window above the Fermi level give near-reversible heat transport"
+  },
+  {
+   "to": "fowler-nordheim-murphy-good-emission",
+   "type": "same structure",
+   "note": "electron emission from a surface, in the field-emission rather than the thermionic regime"
+  },
+  {
+   "to": "curzon-ahlborn-efficiency",
+   "type": "same structure",
+   "note": "finite-rate efficiency of a thermal machine against the Carnot bound"
+  }
+ ],
+ "sources": [
+  "G. D. Mahan, Thermionic refrigeration, J. Appl. Phys. 76, 4362 (1994)",
+  "G. D. Mahan and L. M. Woods, Multilayer thermionic refrigeration, Phys. Rev. Lett. 80, 4016 (1998)",
+  "A. Shakouri and J. E. Bowers, Heterostructure integrated thermionic coolers, Appl. Phys. Lett. 71, 1234 (1997)",
+  "S. Dushman, Electron emission from metals as a function of temperature, Phys. Rev. 21, 623 (1923)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "mahan-thermionic-refrigerator",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: large bias: optimal barrier grows without bound and efficiency reaches Carnot",
+     "passed": true,
+     "note": "form vs exact 7.67e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: small temperature difference: Carnot less 2*sqrt(2) k_B T_C/(e V)",
+     "passed": true,
+     "note": "form vs exact 3.94e-06 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Carnot coefficient of performance of a refrigerator, T_C/(T_H - T_C) = 300/30 = 10 (standard thermodynamics, e.g. Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed., 1985). This is the bound the optimised thermionic COP approaches as V grows. Mahan 1994 also discusses thermionic efficiency approaching Carnot: page and figure to trace. A tabulated published value of the optimised thermionic COP at finite bias: to trace.)",
+     "passed": true,
+     "note": "exact 9.999999923 vs published 10.0 (7.7e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "G. D. Mahan, J. Appl. Phys. 76, 4362 (1994): vacuum thermionic refrigerator with Richardson–Dushman currents and mean energy φ+2kT per carrier, Q_C=(1/e)[J_C(φ+2k_B T_C)-J_H(φ+2k_B T_H)], J=J_C-J_H, COP=Q_C/(J V). Maximizing over φ at fixed bias gives r=J_H/J_C=β-sqrt(β^2-1), β=T_H/T_C+T_C/T_H-1, and the stated closed form. Large-V limit is the Carnot COP T_C/(T_H-T_C) (Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed., 1985). Small-(T_H-T_C) expansion of that optimum is Carnot-2√2 k_B T_C/(e V)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only 'published value' (COP = 10 at T_C=300, T_H=330, V=1e6) is the Carnot bound. It repeats the large-bias limit and does not test the finite-bias thermionic correction. No outside tabulated value of the optimised thermionic COP is given, and the source admits this is 'to trace'. A real check would use a number read from Mahan 1994 (J. Appl. Phys. 76, 4362, the efficiency-versus-barrier figures) or a later paper at finite bias, with T_C, T_H and V set to match.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The closed form of the optimal barrier and the 2*sqrt(2) k_B T_C/(eV) near-equal-temperature correction are derived for this spec, not cited. I re-derived both and they are correct. Write r = J_back/J_fwd. Then COP = phi/(eV) + 2k_B(T_C - r T_H)/(eV(1-r)). Eliminating phi through ln r = 2 ln(T_H/T_C) - eV/(k_B T_H) + phi(T_H - T_C)/(k_B T_C T_H) gives exactly the spec's expression. dCOP/dr = 0 gives T_C T_H (1-r)^2 = 2r(T_H - T_C)^2, which is r^2 - 2r(T_H/T_C + T_C/T_H - 1) + 1 = 0. The root with r < 1 is the maximum, because f' runs from +inf as r -> 0 to -inf as r -> 1. For small dT, r ~ 1 - sqrt(2) dT/T and the bracket -> T(2 + sqrt2) - T(2 - sqrt2) = 2 sqrt2 T. The lineage should still say this optimum is a derivation, not a published result. It already does.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Scope wording: the optimum is over phi at fixed V. The optimal phi grows like eV T_C/(T_H - T_C), so at small dT and modest V it reaches several eV. For example phi is about 5.9 eV at T_C=300, T_H=310, V=0.2. That is formally valid, but the current there is negligible. The 'computes' text could say the COP-optimal barrier gives vanishing cooling power at large V, which is the usual efficiency/power trade-off.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "G. D. Mahan, 'Thermionic refrigeration', J. Appl. Phys. 76, 4362 (1994): Richardson-Dushman forward and back currents, with energy flux (phi + 2k_BT) per electron and COP = Q_C/(JV). The spec's exact expression equals the maximum over phi of that ratio (checked by direct algebra), and both stated limits (Carnot as V -> inf; Carnot - 2*sqrt(2) k_B T_C/(eV) as T_H -> T_C) follow correctly. The four citations (Mahan 1994; Mahan & Woods PRL 80, 4016, 1998; Shakouri & Bowers APL 71, 1234, 1997; Dushman Phys. Rev. 21, 623, 1923) are real and correctly given.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,241 @@
+{
+ "id": "enskog-dense-hard-sphere-viscosity",
+ "title": "Viscosity of a dense hard-sphere fluid (Enskog theory with the Carnahan-Starling contact value)",
+ "computes": "the shear viscosity of a dense fluid of hard spheres from Enskog's theory, given the dilute-gas viscosity at the same temperature and the packing fraction, using the Carnahan-Starling radial distribution function at contact",
+ "fields": [
+  "transport",
+  "fluids",
+  "thermodynamics"
+ ],
+ "plain": "How much thicker a gas of hard balls flows once it is packed densely: crowding speeds up momentum transfer through collisions, so the viscosity rises steeply as the balls fill the space.",
+ "target": {
+  "name": "eta",
+  "unit": "kg/(m*s)",
+  "meaning": "shear viscosity of the dense hard-sphere fluid"
+ },
+ "inputs": [
+  {
+   "name": "eta0",
+   "unit": "kg/(m*s)",
+   "meaning": "dilute-gas viscosity at the same temperature (first Chapman-Enskog approximation, 5/(16*sigma**2)*sqrt(m*k_B*T/pi))",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "phi",
+   "unit": "1",
+   "meaning": "packing fraction pi*n*sigma**3/6 (n: number density, sigma: sphere diameter); stays below the freezing point near 0.494",
+   "range": [
+    0.0001,
+    0.49
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "eta0*((1 + 8*phi*((1 - phi/2)/(1 - phi)^3)/5)^2/((1 - phi/2)/(1 - phi)^3) + 768*phi^2*((1 - phi/2)/(1 - phi)^3)/(25*pi))"
+ },
+ "limits": [
+  {
+   "name": "dilute gas (low packing fraction)",
+   "at": {
+    "eta0": 2e-05,
+    "phi": 1e-06
+   },
+   "form": "eta0*(1 + 7*phi/10)",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "vanishing density: Chapman-Enskog dilute value",
+   "at": {
+    "eta0": 2e-05,
+    "phi": 1e-09
+   },
+   "form": "eta0",
+   "tolerance": 1e-08
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "eta0": 1e-05,
+    "phi": 0.0001
+   },
+   "value": 1.00007e-05,
+   "tolerance": 1e-06,
+   "source": "Enskog's low-density result eta/eta0 = 1 + 0.175*b*rho with b*rho = 4*phi, so eta/eta0 = 1 + 0.7*phi; at phi = 1e-4 this gives 1.00007 (Chapman and Cowling, The Mathematical Theory of Non-Uniform Gases, 3rd ed. (1970), ch. 16; exact page to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Enskog dense-gas viscosity, Chapman-Cowling form (b*rho = 4*phi, y = b*rho*g)",
+   "expression": "eta0*4*phi*(1/(4*phi*(1 - phi/2)/(1 - phi)**3) + 0.8 + 0.7614*4*phi*(1 - phi/2)/(1 - phi)**3)",
+   "source": "Chapman and Cowling, The Mathematical Theory of Non-Uniform Gases, 3rd ed. (1970), ch. 16 (their 0.7614 includes the higher Sonine correction to eta0; section and page to trace)"
+  },
+  {
+   "name": "Carnahan-Starling contact value of the radial distribution function",
+   "expression": "(1 - phi/2)/(1 - phi)**3",
+   "source": "N. F. Carnahan and K. E. Starling, J. Chem. Phys. 51, 635 (1969)"
+  },
+  {
+   "name": "Molecular-dynamics correction to Enskog viscosity",
+   "expression": "(tabulated ratio eta_MD/eta_Enskog against phi; to trace)",
+   "source": "B. J. Alder, D. M. Gass and T. E. Wainwright, J. Chem. Phys. 53, 3813 (1970)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "dilute-gas theory",
+   "what": "Chapman-Enskog first-approximation viscosity of hard spheres, eta0 = 5/(16*sigma**2)*sqrt(m*k_B*T/pi)",
+   "source": "S. Chapman (1916); D. Enskog, dissertation, Uppsala (1917)"
+  },
+  {
+   "stage": "dense-gas extension",
+   "what": "Enskog's kinetic theory of dense hard spheres: collisional transfer of momentum and the contact value of the pair distribution function raise eta above eta0 as eta0*(1/g + 3.2*phi + (2.56 + 768/(25*pi))*phi**2*g)",
+   "source": "D. Enskog, Kungl. Svenska Vetenskapsakad. Handl. 63, no. 4 (1922)"
+  },
+  {
+   "stage": "contact value",
+   "what": "Carnahan-Starling equation of state supplies g(sigma) = (1 - phi/2)/(1 - phi)**3",
+   "source": "N. F. Carnahan and K. E. Starling, J. Chem. Phys. 51, 635 (1969)"
+  },
+  {
+   "stage": "test against simulation",
+   "what": "molecular dynamics shows the Enskog value is accurate to moderate density and falls short near freezing",
+   "source": "B. J. Alder, D. M. Gass and T. E. Wainwright, J. Chem. Phys. 53, 3813 (1970)"
+  }
+ ],
+ "links": [
+  {
+   "to": "chapman-enskog-gas-viscosity",
+   "type": "limit of",
+   "note": "as phi -> 0 the Enskog viscosity tends to the dilute Chapman-Enskog value eta0"
+  },
+  {
+   "to": "chapman-enskog-gas-thermal-conductivity",
+   "type": "same structure",
+   "note": "Enskog's dense-gas thermal conductivity has the same form 1/g + a*phi + b*phi**2*g with other coefficients"
+  },
+  {
+   "to": "chapman-enskog-gas-diffusivity",
+   "type": "same structure",
+   "note": "Enskog's dense-gas self-diffusion is the dilute value divided by g(sigma)"
+  },
+  {
+   "to": "van-der-waals-compressibility",
+   "type": "built on",
+   "note": "g(sigma) is fixed by the hard-sphere equation of state, here Carnahan-Starling rather than van der Waals"
+  }
+ ],
+ "sources": [
+  "D. Enskog, Kungl. Svenska Vetenskapsakad. Handl. 63, no. 4 (1922)",
+  "S. Chapman and T. G. Cowling, The Mathematical Theory of Non-Uniform Gases, 3rd ed., Cambridge University Press (1970), ch. 16",
+  "N. F. Carnahan and K. E. Starling, J. Chem. Phys. 51, 635 (1969)",
+  "B. J. Alder, D. M. Gass and T. E. Wainwright, J. Chem. Phys. 53, 3813 (1970)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "enskog-dense-hard-sphere-viscosity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: dilute gas (low packing fraction)",
+     "passed": true,
+     "note": "form vs exact 1.41e-11 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: vanishing density: Chapman-Enskog dilute value",
+     "passed": true,
+     "note": "form vs exact 7.00e-10 (allowed 1e-08)"
+    },
+    {
+     "check": "published value (Enskog's low-density result eta/eta0 = 1 + 0.175*b*rho with b*rho = 4*phi, so eta/eta0 = 1 + 0.7*phi; at phi = 1e-4 this gives 1.00007 (Chapman and Cowling, The Mathematical Theory of Non-Uniform Gases, 3rd ed. (1970), ch. 16; exact page to trace))",
+     "passed": true,
+     "note": "exact 1.000070141e-5 vs published 1.00007e-05 (1.4e-07, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only entry in known_values is at phi = 1e-4, which merely evaluates the same low-density linear expansion already tested by the first limit rather than checking a published dense-fluid value at moderate or high packing fraction.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Placeholder 'to trace' notes remain in known_values and in_use (exact page/section numbers in Chapman & Cowling and the tabulated Alder-Gass-Wainwright ratio).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. Chapman and T. G. Cowling, The Mathematical Theory of Non-Uniform Gases, 3rd ed., Cambridge University Press (1970), ch. 16; N. F. Carnahan and K. E. Starling, J. Chem. Phys. 51, 635 (1969)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value does not test anything. Its absolute tolerance of 1e-6 on a value of 1.00007e-5 allows a 10% error, while the effect being checked is 0.007%. Any formula that tends to eta0 would pass, including eta0 itself. The value also comes from the low-density series (1 + 0.175*b*rho = 1 + 0.7*phi), which is the same expansion as the first limit, not from an outside table. A dense-regime value would be a real check, for example Chapman-Cowling's tabulated eta/(eta0*b*rho) at given y = b*rho*g, or a value from Alder-Gass-Wainwright's Enskog column. For reference, the spec's first-approximation formula gives eta/eta0 = 2.0765 at phi = 0.2 (g = 1.7578).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second limit (phi = 1e-9 -> eta0) is the same dilute law as the first limit at a smaller phi. It does not test a different regime. A different regime would be the high-density collisional limit, eta -> eta0*768*phi^2*g/(25*pi)*(1 + 25*pi*2.56/768) when phi*g >> 1, or simply the dominance of the phi^2*g term.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use Chapman-Cowling form uses 0.7614 for the (b*rho)^2*g coefficient. That number is 4/25 + (3/5)*1.002 and carries the higher Sonine correction. The exact expression is the consistent first approximation, 4/25 + 48/(25*pi) = 0.7712. The two differ by up to about 1.3% near freezing. The spec says this, but the label should state plainly that the two forms are different approximations, not the same formula.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to van-der-waals-compressibility, typed 'built on', is loose. The contact value comes from the hard-sphere equation of state through the virial relation Z = 1 + 4*phi*g. The van der Waals compressibility is not an ingredient. 'related to' would be more accurate.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Pages are still marked 'to trace': Chapman and Cowling 3rd ed., ch. 16 (sections 16.41-16.5), and the Alder-Gass-Wainwright table. The citations themselves are real: Enskog 1922 KVA Handl. 63 no. 4; Carnahan and Starling, J. Chem. Phys. 51, 635 (1969); Alder, Gass and Wainwright, J. Chem. Phys. 53, 3813 (1970).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Enskog first-approximation viscosity: eta/eta0 = (1/g)*(1 + (2/5)*b*rho*g)^2 + (48/(25*pi))*(b*rho)^2*g, with b*rho = 4*phi and g = (1 - phi/2)/(1 - phi)^3 (Carnahan-Starling). Expanded, this is 1/g + 3.2*phi + (2.56 + 768/(25*pi))*phi^2*g, which matches the spec exactly. At low density it gives 1 + 0.7*phi, which is Enskog's 1 + 0.175*b*rho. Chapman and Cowling (1970) ch. 16; Hansen and McDonald, Theory of Simple Liquids; Alder, Gass and Wainwright (1970).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

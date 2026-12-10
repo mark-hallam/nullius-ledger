@@ -1,0 +1,248 @@
+{
+ "id": "shell-and-tube-effectiveness-ntu",
+ "title": "Effectiveness of a shell-and-tube heat exchanger",
+ "computes": "the effectiveness of a shell-and-tube heat exchanger with one shell pass and any even number of tube passes (TEMA E shell), as a function of the total number of transfer units and the heat-capacity-rate ratio, extended to N identical shells in series with overall counterflow arrangement",
+ "fields": [
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "What fraction of the most heat a shell-and-tube exchanger could possibly pass actually gets passed, given how big it is (NTU) and how evenly matched the two fluid streams are (Cr), for one shell or several shells in a row.",
+ "target": {
+  "name": "eps",
+  "unit": "1",
+  "meaning": "heat-exchanger effectiveness: actual heat duty divided by the thermodynamic maximum C_min*(T_h,in - T_c,in)"
+ },
+ "inputs": [
+  {
+   "name": "NTU",
+   "unit": "1",
+   "meaning": "total number of transfer units of the whole exchanger, U*A/C_min (shared equally among the N shells)",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Cr",
+   "unit": "1",
+   "meaning": "heat-capacity-rate ratio C_min/C_max. Cr = 1 is left out of the range because the N-shell formula becomes 0/0 there (its limit is N*eps1/(1 + (N-1)*eps1))",
+   "range": [
+    0.05,
+    0.95
+   ]
+  },
+  {
+   "name": "N",
+   "unit": "1",
+   "meaning": "number of identical shells in series (an integer in practice; N = 1 gives the single 1-2n shell)",
+   "range": [
+    1,
+    4
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(((1 - Cr*(2/(1 + Cr + sqrt(1 + Cr**2)/tanh(NTU*sqrt(1 + Cr**2)/(2*N)))))/(1 - 2/(1 + Cr + sqrt(1 + Cr**2)/tanh(NTU*sqrt(1 + Cr**2)/(2*N)))))**N - 1)/(((1 - Cr*(2/(1 + Cr + sqrt(1 + Cr**2)/tanh(NTU*sqrt(1 + Cr**2)/(2*N)))))/(1 - 2/(1 + Cr + sqrt(1 + Cr**2)/tanh(NTU*sqrt(1 + Cr**2)/(2*N)))))**N - Cr)"
+ },
+ "limits": [
+  {
+   "name": "one stream changing phase (Cr -> 0)",
+   "at": {
+    "NTU": 2,
+    "Cr": 1e-06,
+    "N": 1
+   },
+   "form": "1 - exp(-NTU)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "many shells in series (N -> oo) approach pure counterflow",
+   "at": {
+    "NTU": 2,
+    "Cr": 0.5,
+    "N": 200
+   },
+   "form": "(1 - exp(-NTU*(1 - Cr)))/(1 - Cr*exp(-NTU*(1 - Cr)))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "very large single shell (NTU -> oo, N = 1)",
+   "at": {
+    "NTU": 60,
+    "Cr": 0.5,
+    "N": 1
+   },
+   "form": "2/(1 + Cr + sqrt(1 + Cr**2))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "NTU": 1,
+    "Cr": 0.5,
+    "N": 1
+   },
+   "value": 0.54,
+   "tolerance": 0.005,
+   "source": "to trace: tabulated 1-2 shell-and-tube effectiveness in Kays & London, Compact Heat Exchangers (Cr = 0.5, NTU = 1). The value here is read to chart and table precision and has not yet been checked against the printed table"
+  },
+  {
+   "at": {
+    "NTU": 2,
+    "Cr": 0.25,
+    "N": 1
+   },
+   "value": 0.775,
+   "tolerance": 0.005,
+   "source": "to trace: tabulated 1-2 shell-and-tube effectiveness in Kays & London, Compact Heat Exchangers (Cr = 0.25, NTU = 2). Not yet checked against the printed table"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "one shell pass, 2, 4, ... tube passes",
+   "expression": "2/(1 + Cr + sqrt(1 + Cr**2)*(1 + exp(-NTU1*sqrt(1 + Cr**2)))/(1 - exp(-NTU1*sqrt(1 + Cr**2))))",
+   "source": "Incropera, DeWitt, Bergman & Lavine, Fundamentals of Heat and Mass Transfer, Table 11.3 (shell-and-tube, one shell pass)"
+  },
+  {
+   "name": "N shell passes in series (NTU1 = NTU/N in the one-shell formula)",
+   "expression": "(((1 - eps1*Cr)/(1 - eps1))**N - 1)/(((1 - eps1*Cr)/(1 - eps1))**N - Cr)",
+   "source": "Incropera, DeWitt, Bergman & Lavine, Fundamentals of Heat and Mass Transfer, Table 11.3 (shell-and-tube, n shell passes)"
+  },
+  {
+   "name": "LMTD correction-factor (F) method, equivalent to the same exchanger model",
+   "expression": "Q = U*A*F*LMTD_counterflow",
+   "source": "Bowman, Mueller & Nagle, Trans. ASME 62, 283 (1940)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact solution of the 1-2 exchanger",
+   "what": "closed-form temperature solution for one shell pass and two tube passes, with a well-mixed shell fluid at each cross-section and constant U and heat capacities",
+   "source": "to trace: Nagle (1933) and Underwood, J. Inst. Petroleum Technologists (1934)"
+  },
+  {
+   "stage": "design charts",
+   "what": "mean-temperature-difference correction factors F for shell-and-tube and cross-flow arrangements",
+   "source": "R. A. Bowman, A. C. Mueller & W. M. Nagle, Trans. ASME 62, 283 (1940)"
+  },
+  {
+   "stage": "effectiveness-NTU form",
+   "what": "the same results rewritten as effectiveness against NTU and Cr, including the rule for combining identical shells in series",
+   "source": "W. M. Kays & A. L. London, Compact Heat Exchangers (McGraw-Hill, 1955 and later editions)"
+  }
+ ],
+ "links": [
+  {
+   "to": "effectiveness-ntu-counterflow",
+   "type": "limit of",
+   "note": "as the number of shells N goes to infinity at fixed total NTU, the series of shells approaches pure counterflow"
+  },
+  {
+   "to": "log-mean-temperature-difference",
+   "type": "same structure",
+   "note": "the shell-and-tube F correction factor applied to the counterflow LMTD gives the same exchanger model as this effectiveness"
+  }
+ ],
+ "sources": [
+  "W. M. Kays & A. L. London, Compact Heat Exchangers, McGraw-Hill (1st ed. 1955; 3rd ed. 1984)",
+  "F. P. Incropera, D. P. DeWitt, T. L. Bergman & A. S. Lavine, Fundamentals of Heat and Mass Transfer, Wiley, chapter 11, Table 11.3",
+  "R. A. Bowman, A. C. Mueller & W. M. Nagle, Mean temperature difference in design, Trans. ASME 62, 283-294 (1940)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "shell-and-tube-effectiveness-ntu",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: one stream changing phase (Cr -> 0)",
+     "passed": true,
+     "note": "form vs exact 4.32e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: many shells in series (N -> oo) approach pure counterflow",
+     "passed": true,
+     "note": "form vs exact 2.97e-06 (allowed 0.001)"
+    },
+    {
+     "check": "limit: very large single shell (NTU -> oo, N = 1)",
+     "passed": true,
+     "note": "form vs exact 6.32e-30 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (to trace: tabulated 1-2 shell-and-tube effectiveness in Kays & London, Compact Heat Exchangers (Cr = 0.5, NTU = 1). The value here is read to chart and table precision and has not yet been checked against the printed table)",
+     "passed": true,
+     "note": "exact 0.5399395561 vs published 0.54 (1.1e-04, allowed 0.005)"
+    },
+    {
+     "check": "published value (to trace: tabulated 1-2 shell-and-tube effectiveness in Kays & London, Compact Heat Exchangers (Cr = 0.25, NTU = 2). Not yet checked against the printed table)",
+     "passed": true,
+     "note": "exact 0.7747809356 vs published 0.775 (2.8e-04, allowed 0.005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "F. P. Incropera, D. P. DeWitt, T. L. Bergman & A. S. Lavine, Fundamentals of Heat and Mass Transfer, Chapter 11, Table 11.3; W. M. Kays & A. L. London, Compact Heat Exchangers (3rd ed., McGraw-Hill, 1984)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both published values are marked 'to trace' and have not been checked against the printed Kays & London tables. They agree with the closed form (my hand evaluation gives 0.5399 at NTU=1, Cr=0.5 and 0.7748 at NTU=2, Cr=0.25), so they are almost certainly right. But they are still read off a chart or worked out, not taken from a cited printed table. Before they count as independent checks, cite the exact table, edition and page, for example Kays & London, 3rd ed. 1984, the 1-2 shell-and-tube effectiveness table, or Incropera Figure 11.15.",
+      "severity": "minor"
+     },
+     {
+      "issue": "N is an integer by nature, but its range [1, 4] is continuous. Values of N that are not whole numbers have no physical meaning, though the expression still evaluates. Restrict sampling to integers, or say plainly that N is treated as continuous only for the check.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The exact form is right only for a TEMA E shell (one shell pass) with an even number of tube passes. It assumes the shell fluid is mixed at each cross-section, U is constant, there is no leakage or bypass, and the area per pass is equal. The 'computes' text says most of this, but the target meaning could state the Bell-Delaware caveat: real shells with baffle leakage and bypass streams fall below this ideal value. The lineage source 'Nagle (1933)' should read W. M. Nagle, Ind. Eng. Chem. 25, 604 (1933), and Underwood's paper should read J. Inst. Petroleum Technol. 20, 145 (1934).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Incropera, DeWitt, Bergman & Lavine, Fundamentals of Heat and Mass Transfer, Table 11.3. The one-shell result is eps1 = 2/[1 + Cr + sqrt(1+Cr^2)(1+exp(-NTU1 sqrt(1+Cr^2)))/(1-exp(-NTU1 sqrt(1+Cr^2)))], which is identical to the spec's coth(NTU1 sqrt(1+Cr^2)/2) form because (1+e^-x)/(1-e^-x) = coth(x/2). The n-shell result is eps = [((1-eps1 Cr)/(1-eps1))^n - 1]/[((1-eps1 Cr)/(1-eps1))^n - Cr] with NTU1 = NTU/n. Checks: the n-shell formula reduces to eps1 at n=1. At Cr->0, eps1 -> 1-exp(-NTU). At NTU->inf, eps1 -> 2/(1+Cr+sqrt(1+Cr^2)). As n->inf, the series of shells tends to the counterflow result. At Cr=1, the value is n eps1/(1+(n-1)eps1). Kays & London, Compact Heat Exchangers (1955; 3rd ed. 1984), and Bowman, Mueller & Nagle, Trans. ASME 62, 283-294 (1940), are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

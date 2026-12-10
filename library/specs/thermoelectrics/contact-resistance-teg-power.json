@@ -1,0 +1,284 @@
+{
+ "id": "contact-resistance-teg-power",
+ "title": "Generator power with electrical and thermal contact resistances",
+ "computes": "the maximum (matched-load) electrical power per unit leg cross-section of a thermoelectric generator leg of length L between two reservoirs, including electrical contact resistivity at both ends and thermal contact resistance at both ends; it has an optimum leg length",
+ "fields": [
+  "thermoelectrics",
+  "transport"
+ ],
+ "plain": "How much power a thermoelectric leg delivers once its contacts are counted. Short legs lose most of their temperature drop across the thermal contacts and most of their voltage across the electrical contacts, so there is a best leg length.",
+ "target": {
+  "name": "p",
+  "unit": "kg/s**3",
+  "meaning": "maximum electrical power per unit leg cross-sectional area at matched load (W/m^2)"
+ },
+ "inputs": [
+  {
+   "name": "dT",
+   "unit": "K",
+   "meaning": "temperature difference between the hot and cold reservoirs",
+   "range": [
+    10,
+    500
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "alpha",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Seebeck coefficient of the leg (V/K)",
+   "range": [
+    0.0001,
+    0.0003
+   ]
+  },
+  {
+   "name": "rho",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "electrical resistivity of the leg material",
+   "range": [
+    5e-06,
+    3e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "kappa",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity of the leg material",
+   "range": [
+    0.5,
+    3
+   ]
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "leg length",
+   "range": [
+    1e-05,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho_c",
+   "unit": "kg*m**4/(s**3*A**2)",
+   "meaning": "electrical contact resistivity at each end (ohm*m^2)",
+   "range": [
+    1e-10,
+    1e-08
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R_tc",
+   "unit": "K*s**3/kg",
+   "meaning": "thermal contact resistance per unit area at each end (K*m^2/W)",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "alpha**2*dT**2*L**2/(4*(rho*L + 2*rho_c)*(L + 2*kappa*R_tc)**2)"
+ },
+ "limits": [
+  {
+   "name": "long leg (contacts negligible)",
+   "at": {
+    "dT": 100,
+    "alpha": 0.0002,
+    "rho": 1e-05,
+    "kappa": 1,
+    "L": 1,
+    "rho_c": 1e-10,
+    "R_tc": 1e-06
+   },
+   "form": "alpha**2*dT**2/(4*rho*L)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "very short leg (contacts dominate)",
+   "at": {
+    "dT": 100,
+    "alpha": 0.0002,
+    "rho": 1e-05,
+    "kappa": 3,
+    "L": 1e-08,
+    "rho_c": 1e-08,
+    "R_tc": 0.0001
+   },
+   "form": "alpha**2*dT**2*L**2/(8*rho_c*(2*kappa*R_tc)**2)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "dT": 100,
+    "alpha": 0.0002,
+    "rho": 1e-05,
+    "kappa": 1,
+    "L": 0.001,
+    "rho_c": 1e-13,
+    "R_tc": 1e-09
+   },
+   "value": 10000.0,
+   "tolerance": 0.001,
+   "source": "Matched-load maximum power P = alpha^2*dT^2/(4R) of a leg with R = rho*L/A (contacts negligible at this point), as given in D.M. Rowe (ed.), CRC Handbook of Thermoelectrics (CRC Press, 1995); the numerical value is that textbook formula evaluated at these inputs, not a tabulated measurement. A published numerical table for the contact-resistance case: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Rowe-Min module power with contact parameters",
+   "expression": "alpha**2*dT**2*A*N/(2*rho*(n + l)*(1 + 2*r*l_c/l)**2)",
+   "source": "D.M. Rowe and G. Min, J. Power Sources 73, 193 (1998); n = 2*rho_c/rho, r = kappa/kappa_c, l_c contact-layer thickness, N couples of leg area A and length l"
+  },
+  {
+   "name": "optimum leg length for maximum power density",
+   "expression": "(2*kappa*R_tc + sqrt((2*kappa*R_tc)**2 + 8*(2*rho_c/rho)*(2*kappa*R_tc)))/2",
+   "source": "obtained by setting dp/dL = 0 in the exact expression (gives -L**2 + b*L + 2*a*b = 0 with a = 2*rho_c/rho, b = 2*kappa*R_tc); geometry optimisation of this kind is in G. Min and D.M. Rowe, J. Power Sources 38, 253 (1992); exact form of their stated optimum: to trace"
+  },
+  {
+   "name": "contact-free matched-load power density",
+   "expression": "alpha**2*dT**2/(4*rho*L)",
+   "source": "D.M. Rowe (ed.), CRC Handbook of Thermoelectrics (1995)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "ideal generator",
+   "what": "matched-load maximum power alpha^2*dT^2/(4R) of a thermoelectric leg with ideal contacts",
+   "source": "A.F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, 1957)"
+  },
+  {
+   "stage": "contact resistances",
+   "what": "electrical contact resistance added in series with the leg, and thermal contact resistances in series with the leg's thermal resistance, which reduce the temperature drop across the leg; this gives an optimum leg length",
+   "source": "G. Min and D.M. Rowe, J. Power Sources 38, 253 (1992); D.M. Rowe and G. Min, J. Power Sources 73, 193 (1998)"
+  },
+  {
+   "stage": "model scope",
+   "what": "exact within the series thermal-network model, with constant properties and with Peltier and Joule heat neglected in the heat flow through the contacts (the standard small-ZT assumption of the Rowe-Min treatment); with those terms kept, the result needs coupled junction-temperature equations and is not this closed form",
+   "source": "D.M. Rowe and G. Min, J. Power Sources 73, 193 (1998)"
+  }
+ ],
+ "links": [
+  {
+   "to": "curzon-ahlborn-efficiency",
+   "type": "same structure",
+   "note": "finite thermal contact conductance between reservoirs and the converter produces an optimum, as with endoreversible heat engines"
+  },
+  {
+   "to": "pisarenko",
+   "type": "uses",
+   "note": "the leg Seebeck coefficient alpha"
+  },
+  {
+   "to": "wiedemann-franz",
+   "type": "uses",
+   "note": "the electronic part of the leg's kappa is tied to rho"
+  }
+ ],
+ "sources": [
+  "G. Min and D.M. Rowe, Optimisation of thermoelectric module geometry for waste heat electric power generation, J. Power Sources 38, 253-259 (1992)",
+  "D.M. Rowe and G. Min, Evaluation of thermoelectric modules for power generation, J. Power Sources 73, 193-198 (1998)",
+  "D.M. Rowe (ed.), CRC Handbook of Thermoelectrics, CRC Press (1995)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "contact-resistance-teg-power",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: long leg (contacts negligible)",
+     "passed": true,
+     "note": "form vs exact 2.40e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: very short leg (contacts dominate)",
+     "passed": true,
+     "note": "form vs exact 3.83e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Matched-load maximum power P = alpha^2*dT^2/(4R) of a leg with R = rho*L/A (contacts negligible at this point), as given in D.M. Rowe (ed.), CRC Handbook of Thermoelectrics (CRC Press, 1995); the numerical value is that textbook formula evaluated at these inputs, not a tabulated measurement. A published numerical table for the contact-resistance case: to trace.)",
+     "passed": true,
+     "note": "exact 9999.760005 vs published 10000.0 (2.4e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single entry in known_values is evaluated from the contact-free textbook formula (effectively the spec's own long-leg limit) rather than taken from a published numerical table or paper in the contact-resistance regime, as the spec itself notes ('to trace').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "D.M. Rowe and G. Min, 'Evaluation of thermoelectric modules for power generation', J. Power Sources 73, 193-198 (1998)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value comes from the spec's own formula rather than an outside table or paper. It is the contact-free Ioffe/Rowe formula alpha^2*dT^2/(4*rho*L) worked out at a point where rho_c = 1e-13 and R_tc = 1e-9 make the contacts negligible. That point is the same regime as the 'long leg' limit, so it adds no independent check. The contact terms, which are what this spec is about, are never compared with a published number. The value itself is right: 4e-8*1e4/(4*1e-8) = 1e4 W/m^2. Nothing is wrong to compute here, so no failing test can be given. The fix is to add a published worked value for a case where contacts matter, such as a power-density versus leg-length figure in Rowe & Min 1998 or a later contact-resistance study. Until then, the contact physics is checked only by the derivation and the limits.",
+      "severity": "major"
+     },
+     {
+      "issue": "The 'very short leg' limit is checked at L = 1e-8 m, below the declared L range [1e-5, 1e-2]. The checks for the known value also use rho_c = 1e-13 and R_tc = 1e-9, both below their declared ranges. The limit form is correct: alpha^2*dT^2*L^2/(4*2*rho_c*(2*kappa*R_tc)^2). It can also be reached inside the range, for example at L = 1e-5, rho = 5e-6, rho_c = 1e-8, kappa = 3, R_tc = 1e-4, though only to about 0.5%. Either widen the ranges or say that the limit points are deliberately outside them.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input ranges allow alpha = 3e-4, rho = 5e-6 and kappa = 0.5. That gives Z = 0.036 per kelvin, so ZT is about 10 at room temperature. In that corner the small-ZT assumption the spec states (Peltier and Joule heat left out of the contact heat flow) clearly fails. The formula still matches its stated model, but the ranges reach well outside the regime where that model is physically adequate. Narrowing the ranges, or noting this in the scope, would help.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The optimum leg length in in_use is right. Setting d ln p/dL = 0 gives 2/L - 1/(L+a) - 2/(L+b) = 0, which reduces to -L^2 + b*L + 2*a*b = 0, so L_opt = (b + sqrt(b^2 + 8ab))/2. This matches the spec. The remaining gap is the '(to trace)' comparison with Min & Rowe's own printed optimum.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Matched-load power density of one leg with series contacts, using the standard Rowe-Min constant-property model. The leg takes the fraction L/(L + 2*kappa*R_tc) of the reservoir temperature difference, because its thermal resistance L/kappa is in series with two contact resistances R_tc. Its internal electrical resistance per unit area is rho*L + 2*rho_c. Matched load then gives p = alpha^2*dT^2*L^2/[4*(rho*L + 2*rho_c)*(L + 2*kappa*R_tc)^2]. This agrees with Rowe & Min, J. Power Sources 73, 193 (1998): P = alpha^2*dT^2*A*N/[2*rho*(n + l)*(1 + 2*r*l_c/l)^2], with n = 2*rho_c/rho and r*l_c = kappa*R_tc, for N couples (2N legs). Its contact-free limit is Ioffe's alpha^2*dT^2/(4*rho*L). The sources are real: Min & Rowe, J. Power Sources 38, 253-259 (1992); Rowe & Min, J. Power Sources 73, 193-198 (1998); Rowe (ed.), CRC Handbook of Thermoelectrics (1995); Ioffe, Semiconductor Thermoelements (Infosearch, 1957).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

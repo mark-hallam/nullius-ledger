@@ -1,0 +1,245 @@
+{
+ "id": "lower-critical-field-ginzburg-landau",
+ "title": "Lower critical field of a type-II superconductor",
+ "computes": "the lower critical field Hc1, the applied field at which the first vortex enters, in the London hard-core vortex model: Hc1 = Phi0/(4*pi*mu0*lambda^2) * K0(1/kappa). Status note: the exact Ginzburg-Landau (GL) single-vortex line energy comes from solving the nonlinear GL vortex equations for f(r) and the vector potential numerically. Those equations cannot be written in nullius.exactlang, which has no solver for differential equations. This spec therefore defines the closed-form London-model vortex energy, which is exact within that model, and keeps the GL result (ln kappa + 0.497) as a formula in use. The London model's large-kappa constant is 0.116, not GL's 0.497, so the two agree only in the leading ln(kappa) term.",
+ "fields": [
+  "superconductivity",
+  "materials"
+ ],
+ "plain": "The weakest magnetic field that can push the first whirl of current (a vortex) into a superconductor.",
+ "target": {
+  "name": "H_c1",
+  "unit": "A/m",
+  "meaning": "lower critical field (H, not B)"
+ },
+ "inputs": [
+  {
+   "name": "lambda_L",
+   "unit": "m",
+   "meaning": "magnetic penetration depth",
+   "range": [
+    1e-08,
+    1e-06
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "kappa",
+   "unit": "1",
+   "meaning": "Ginzburg-Landau parameter lambda/xi (vortex core radius taken as xi = lambda/kappa)",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "h",
+  "e",
+  "mu0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "h/(2*e)/(4*pi*mu0*lambda_L**2)*besselk(0, 1/kappa)",
+  "note": "London vortex with the field taken at the core edge r = xi: line energy eps1 = Phi0^2 K0(xi/lambda)/(4 pi mu0 lambda^2) and Hc1 = eps1/(mu0 Phi0), with Phi0 = h/(2e). The full GL definition (numerical solution of the GL vortex equations) cannot be expressed in exactlang; see 'computes'."
+ },
+ "limits": [
+  {
+   "name": "extreme type II (large kappa)",
+   "at": {
+    "lambda_L": 1e-07,
+    "kappa": 1000000.0
+   },
+   "form": "h/(2*e)/(4*pi*mu0*lambda_L**2)*(log(2*kappa) - euler_gamma)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "lambda_L": 1e-07,
+    "kappa": 1
+   },
+   "value": 5513.2,
+   "tolerance": 0.001,
+   "source": "K0(1) = 0.4210244382 (Abramowitz and Stegun, Handbook of Mathematical Functions, Table 9.8) times Phi0/(4 pi mu0 lambda^2) = 13094.7 A/m at lambda = 100 nm (CODATA Phi0 = h/2e)"
+  },
+  {
+   "at": {
+    "lambda_L": 1e-07,
+    "kappa": 10
+   },
+   "value": 31781.8,
+   "tolerance": 0.001,
+   "source": "K0(0.1) = 2.4270690247 (Abramowitz and Stegun, Handbook of Mathematical Functions, Table 9.8) times Phi0/(4 pi mu0 lambda^2) = 13094.7 A/m at lambda = 100 nm"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "London leading-log estimate",
+   "expression": "h/(2*e)/(4*pi*mu0*lambda_L**2)*log(kappa)",
+   "source": "M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996), ch. 5"
+  },
+  {
+   "name": "Ginzburg-Landau large-kappa result (numerical vortex core constant)",
+   "expression": "h/(2*e)/(4*pi*mu0*lambda_L**2)*(log(kappa) + 0.497)",
+   "source": "C.-R. Hu and R. S. Thompson, Phys. Rev. B 6, 110 (1972)"
+  },
+  {
+   "name": "Brandt fit to the numerical GL Hc1 at all kappa",
+   "expression": "(fitted correction to log(kappa) + 0.5; exact form to trace)",
+   "source": "E. H. Brandt, Phys. Rev. B 68, 054506 (2003) (to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "theory",
+   "what": "the Ginzburg-Landau equations",
+   "source": "V. L. Ginzburg and L. D. Landau, Zh. Eksp. Teor. Fiz. 20, 1064 (1950)"
+  },
+  {
+   "stage": "vortex solution",
+   "what": "the quantized vortex line and its line energy, Hc1 = eps1/Phi0",
+   "source": "A. A. Abrikosov, Zh. Eksp. Teor. Fiz. 32, 1442 (1957)"
+  },
+  {
+   "stage": "numerical GL core constant",
+   "what": "Hc1 approaches (Phi0/4 pi mu0 lambda^2)(ln kappa + 0.497) at large kappa",
+   "source": "C.-R. Hu and R. S. Thompson, Phys. Rev. B 6, 110 (1972)"
+  },
+  {
+   "stage": "exact point",
+   "what": "at kappa = 1/sqrt(2), Hc1 = Hc = Hc2 exactly (the self-dual Bogomolny point)",
+   "source": "E. B. Bogomolny, Sov. J. Nucl. Phys. 24, 449 (1976)"
+  }
+ ],
+ "links": [
+  {
+   "to": "bcs-penetration-depth-temperature",
+   "type": "uses",
+   "note": "lambda(T) sets the prefactor, so Hc1(T) scales as 1/lambda(T)^2"
+  },
+  {
+   "to": "whh-upper-critical-field",
+   "type": "same structure",
+   "note": "the upper critical field Hc2 = Phi0/(2 pi mu0 xi^2) is the matching upper bound of the vortex state"
+  },
+  {
+   "to": "bcs-critical-field",
+   "type": "built on",
+   "note": "thermodynamic Hc gives Hc1 = Hc (ln kappa + 0.497)/(sqrt(2) kappa) at large kappa"
+  },
+  {
+   "to": "clogston-chandrasekhar-pauli-limit",
+   "type": "same structure",
+   "note": "another critical-field bound of a superconductor"
+  }
+ ],
+ "sources": [
+  "A. A. Abrikosov, Zh. Eksp. Teor. Fiz. 32, 1442 (1957)",
+  "C.-R. Hu and R. S. Thompson, Phys. Rev. B 6, 110 (1972)",
+  "M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), Table 9.8"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "lower-critical-field-ginzburg-landau",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: extreme type II (large kappa)",
+     "passed": true,
+     "note": "form vs exact 2.68e-13 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (K0(1) = 0.4210244382 (Abramowitz and Stegun, Handbook of Mathematical Functions, Table 9.8) times Phi0/(4 pi mu0 lambda^2) = 13094.7 A/m at lambda = 100 nm (CODATA Phi0 = h/2e))",
+     "passed": true,
+     "note": "exact 5513.193267 vs published 5513.2 (1.2e-06, allowed 0.001)"
+    },
+    {
+     "check": "published value (K0(0.1) = 2.4270690247 (Abramowitz and Stegun, Handbook of Mathematical Functions, Table 9.8) times Phi0/(4 pi mu0 lambda^2) = 13094.7 A/m at lambda = 100 nm)",
+     "passed": true,
+     "note": "exact 31781.76702 vs published 31781.8 (1.0e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In exact.note, the relation is written as Hc1 = eps1/(mu0 Phi0), which has an extra factor of mu0 in the denominator; in SI units Hc1 = eps1/Phi0 (as correctly stated in lineage), while Bc1 = mu0*Hc1. The exact.expression itself is correct.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The numerical Ginzburg-Landau vortex core constant 0.497 is from C.-R. Hu, Phys. Rev. B 6, 1756 (1972), rather than C.-R. Hu and R. S. Thompson, Phys. Rev. B 6, 110 (1972) (which is on dynamic vortex structure).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The Brandt (2003) entry in in_use contains an unfinished placeholder expression ('(fitted correction to log(kappa) + 0.5; exact form to trace)') instead of an actual formula.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996), ch. 5; C.-R. Hu, Phys. Rev. B 6, 1756 (1972)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The note in 'exact' says Hc1 = eps1/(mu0 Phi0). That has the wrong units. With eps1 = Phi0^2 K0(xi/lambda)/(4 pi mu0 lambda^2) in J/m, the Gibbs balance per unit length, eps1 - H Phi0 = 0, gives Hc1 = eps1/Phi0 in A/m. The coded expression Phi0 K0(1/kappa)/(4 pi mu0 lambda^2) is correct, and it equals eps1/Phi0. Only the prose is wrong.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both known values are the spec's own closed form evaluated with A&S Table 9.8 values of K0. The Bessel values come from outside, but no outside source publishes the Hc1 numbers themselves. The hard-core London model has no tabulated Hc1 in the literature, so this is acceptable. I checked the arithmetic independently: Phi0/(4 pi mu0 (100 nm)^2) = 13094.7 A/m, times 0.4210244 gives 5513.2 A/m, and times 2.4270690 gives 31781.8 A/m. Both match. A better outside anchor would be Tinkham eq. 5.18, or the Hu-Thompson large-kappa constant at a test point.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'Brandt fit' entry in in_use has no evaluable expression and is marked 'to trace'. Brandt, Phys. Rev. B 68, 054506 (2003) gives Hc1/Hc2 = (ln kappa + alpha(kappa))/(2 kappa^2), with alpha(kappa) = 0.49693 + exp(-0.41477 - 0.775 ln kappa - 0.1303 ln^2 kappa). Since Hc2 = Phi0/(2 pi mu0 xi^2), this is h/(2*e)/(4*pi*mu0*lambda_L**2)*(log(kappa) + 0.49693 + exp(-0.41477 - 0.775*log(kappa) - 0.1303*log(kappa)**2)). Fill this in, or drop the entry.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'computes' text and the input range should say plainly that the hard-core London model is quantitatively poor near kappa ~ 1. At kappa = 1 it gives K0(1) = 0.42, but GL gives roughly ln kappa + alpha with alpha ~ 0.5-0.9 at small kappa. The spec does say the model is London-only, so this is a wording point.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "London-model vortex: B(r) = Phi0 K0(r/lambda)/(2 pi lambda^2). Line energy eps1 = Phi0^2 K0(xi/lambda)/(4 pi mu0 lambda^2), which tends to Phi0^2 (ln kappa + ln 2 - gamma)/(4 pi mu0 lambda^2) = Phi0^2 (ln kappa + 0.116)/(4 pi mu0 lambda^2). Hc1 = eps1/Phi0 (SI, H field), giving the leading-log result Hc1 = Phi0 ln kappa/(4 pi mu0 lambda^2) (Tinkham, Introduction to Superconductivity, 2nd ed., eq. 5.18). The GL large-kappa result is Hc1 = Hc (ln kappa + 0.497)/(sqrt(2) kappa) = Phi0 (ln kappa + 0.497)/(4 pi mu0 lambda^2) (Hu & Thompson 1972; Brandt PRB 68, 054506 (2003) fit alpha(kappa) = 0.49693 + exp(-0.41477 - 0.775 ln kappa - 0.1303 ln^2 kappa)). At the Bogomolny point kappa = 1/sqrt(2), Hc1 = Hc = Hc2. Checked: the large-kappa limit form ln(2 kappa) - euler_gamma is the correct asymptote of K0(1/kappa). The prefactor 13094.7 A/m at lambda = 100 nm is correct. All cited sources (GL 1950, Abrikosov 1957, Hu-Thompson 1972, Bogomolny 1976, Tinkham 1996, A&S 1964) are real and correctly attributed.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

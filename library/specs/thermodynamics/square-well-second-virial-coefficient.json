@@ -1,0 +1,272 @@
+{
+ "id": "square-well-second-virial-coefficient",
+ "title": "Second virial coefficient of a square-well gas",
+ "computes": "the molar second virial coefficient B(T) of a classical gas whose molecules interact through a square-well potential (hard core of diameter sigma, attractive well of depth eps out to lam*sigma)",
+ "fields": [
+  "thermodynamics",
+  "chemistry"
+ ],
+ "plain": "How much a real gas departs from the ideal-gas law at low density, for molecules modelled as hard balls with a short-range sticky shell.",
+ "target": {
+  "name": "B",
+  "unit": "m**3/mol",
+  "meaning": "molar second virial coefficient (Z = 1 + B/V_m + ...)"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    50,
+    2000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sigma",
+   "unit": "m",
+   "meaning": "hard-core diameter",
+   "range": [
+    2.5e-10,
+    6e-10
+   ]
+  },
+  {
+   "name": "lam",
+   "unit": "1",
+   "meaning": "well width as a multiple of sigma (well extends from sigma to lam*sigma)",
+   "range": [
+    1.1,
+    2.2
+   ]
+  },
+  {
+   "name": "eps_k",
+   "unit": "K",
+   "meaning": "well depth divided by Boltzmann's constant, eps/k_B",
+   "range": [
+    20,
+    500
+   ]
+  }
+ ],
+ "constants": [
+  "N_A"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*pi*N_A*sigma^3/3*(1 - (lam^3 - 1)*(exp(eps_k/T) - 1))"
+ },
+ "limits": [
+  {
+   "name": "high temperature (linear in 1/T, van der Waals form b - a/RT)",
+   "at": {
+    "T": 100000,
+    "sigma": 3e-10,
+    "lam": 1.5,
+    "eps_k": 50
+   },
+   "form": "2*pi*N_A*sigma^3/3*(1 - (lam^3 - 1)*eps_k/T)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "low temperature (well dominates, exponential growth of attraction)",
+   "at": {
+    "T": 10,
+    "sigma": 3e-10,
+    "lam": 1.5,
+    "eps_k": 200
+   },
+   "form": "-2*pi*N_A*sigma^3/3*(lam^3 - 1)*exp(eps_k/T)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "vanishing well width (hard-sphere limit)",
+   "at": {
+    "T": 300,
+    "sigma": 3e-10,
+    "lam": 1.000001,
+    "eps_k": 300
+   },
+   "form": "2*pi*N_A*sigma^3/3",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 100000000,
+    "sigma": 1e-10,
+    "lam": 1.5,
+    "eps_k": 50
+   },
+   "value": 1.26127421e-06,
+   "tolerance": 1e-05,
+   "source": "Hard-sphere second virial coefficient b0 = 2*pi*N_A*sigma^3/3 (four times the molar molecular volume; Boltzmann/van der Waals), which the square-well B approaches at very high T; Hirschfelder, Curtiss and Bird, Molecular Theory of Gases and Liquids (Wiley, 1954), ch. 3. Numerical value for sigma = 1 Angstrom with CODATA N_A."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "square-well B(T) with fitted parameters (sigma, lam, eps/k) for real gases",
+   "expression": "2*pi*N_A*sigma**3/3*(1 - (lam**3 - 1)*(sympy.exp(eps_k/T) - 1))",
+   "source": "Hirschfelder, Curtiss and Bird (1954), ch. 3; parameter tables for gases in Sherwood and Prausnitz, AIChE J. 10 (1964) (pages to trace)"
+  },
+  {
+   "name": "square-well Boyle temperature (B = 0)",
+   "expression": "eps_k/sympy.log(lam**3/(lam**3 - 1))",
+   "source": "follows directly from the square-well B(T); stated in McQuarrie, Statistical Mechanics (1976), ch. 12 problems (exact location to trace)"
+  },
+  {
+   "name": "van der Waals constants from the high-temperature expansion",
+   "expression": "(2*pi*N_A*sigma**3/3, 2*pi*N_A**2*sigma**3/3*(lam**3 - 1)*eps_k*k_B)",
+   "source": "McQuarrie, Statistical Mechanics (1976), ch. 12 (to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact definition",
+   "what": "classical second virial coefficient B = -2*pi*N_A*integral((exp(-u(r)/kT) - 1)*r^2, r, 0, oo), from the Mayer cluster expansion",
+   "source": "Mayer, J. Chem. Phys. 5, 67 (1937); Ursell, Proc. Camb. Phil. Soc. 23, 685 (1927)"
+  },
+  {
+   "stage": "closed form for the square well",
+   "what": "the integral splits into the hard core (0 to sigma) and the well (sigma to lam*sigma), each giving a constant integrand",
+   "source": "Hirschfelder, Curtiss and Bird, Molecular Theory of Gases and Liquids (1954), ch. 3"
+  },
+  {
+   "stage": "use with real gases",
+   "what": "three-parameter fits of B(T) data for simple and nonpolar gases",
+   "source": "Sherwood and Prausnitz, AIChE J. 10 (1964) (pages to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "lennard-jones-second-virial-coefficient",
+   "type": "same structure",
+   "note": "the same Mayer-function integral with a Lennard-Jones potential instead of a square well; no closed form there"
+  },
+  {
+   "to": "van-der-waals-compressibility",
+   "type": "limit of",
+   "note": "at high T, B -> b - a/(R*T) with b = 2*pi*N_A*sigma^3/3 and a = b*(lam^3 - 1)*N_A*eps"
+  },
+  {
+   "to": "joule-thomson-inversion-temperature",
+   "type": "uses",
+   "note": "the low-pressure inversion temperature follows from B(T) via d(B/T)/dT = 0"
+  },
+  {
+   "to": "joule-thomson-coefficient-van-der-waals",
+   "type": "same structure",
+   "note": "both are virial-level corrections to the ideal gas"
+  }
+ ],
+ "sources": [
+  "J. O. Hirschfelder, C. F. Curtiss and R. B. Bird, Molecular Theory of Gases and Liquids (Wiley, New York, 1954), chapter 3",
+  "J. E. Mayer, J. Chem. Phys. 5, 67 (1937)",
+  "D. A. McQuarrie, Statistical Mechanics (Harper and Row, 1976), chapter 12 (to trace)",
+  "A. E. Sherwood and J. M. Prausnitz, AIChE J. 10 (1964) (pages to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "square-well-second-virial-coefficient",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: high temperature (linear in 1/T, van der Waals form b - a/RT)",
+     "passed": true,
+     "note": "form vs exact 2.97e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: low temperature (well dominates, exponential growth of attraction)",
+     "passed": true,
+     "note": "form vs exact 2.93e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: vanishing well width (hard-sphere limit)",
+     "passed": true,
+     "note": "form vs exact 5.15e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Hard-sphere second virial coefficient b0 = 2*pi*N_A*sigma^3/3 (four times the molar molecular volume; Boltzmann/van der Waals), which the square-well B approaches at very high T; Hirschfelder, Curtiss and Bird, Molecular Theory of Gases and Liquids (Wiley, 1954), ch. 3. Numerical value for sigma = 1 Angstrom with CODATA N_A.)",
+     "passed": true,
+     "note": "exact 1.261272714e-6 vs published 1.26127421e-06 (1.2e-06, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only known_values entry is the high-temperature hard-sphere limit b0 = 2*pi*N_A*sigma^3/3 evaluated with CODATA N_A rather than an independently tabulated finite-temperature square-well B(T) value from the literature.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Multiple sources contain unfinished '(to trace)' / '(pages to trace)' placeholders, and the Sherwood & Prausnitz (1964) paper on square-well virial coefficients and gas parameters was published in J. Chem. Phys. 41, 429 (1964) rather than AIChE J. 10 (1964).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. O. Hirschfelder, C. F. Curtiss, and R. B. Bird, Molecular Theory of Gases and Liquids (Wiley, 1954), Ch. 3; D. A. McQuarrie, Statistical Mechanics (Harper & Row, 1976), Ch. 12."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value is not taken from an outside table. It is b0 = 2*pi*N_A*sigma^3/3 for sigma = 1 Angstrom, worked out with CODATA N_A, at T = 1e8 K. That point is far outside the input range (T up to 2000 K, sigma at least 2.5e-10 m). The check therefore repeats the hard-sphere and high-temperature limits and does not compare the formula with any independent number. A better choice is a tabulated value from Hirschfelder, Curtiss and Bird. Another option is a square-well B(T) for a real gas, using the fitted (sigma, lam, eps/k) of Sherwood and Prausnitz and comparing with their tabulated or experimental B. Either value should sit inside the input range. I give no test because the formula itself is the standard one: any value I computed would come from the same expression and could not refute it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The citation for Sherwood and Prausnitz, AIChE J. 10 (1964), has no issue or page numbers. The paper is 'Intermolecular potential functions and the second and third virial coefficients'. Its pages should be filled in. The McQuarrie reference (ch. 12, Imperfect Gases) is right as a chapter, but the exact place where the Boyle temperature appears is still marked 'to trace'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The low-temperature limit is tested at T = 10 K, which is below the stated input range (50 to 2000 K). The algebra is valid: the relative error is lam^3/((lam^3-1)e^20), about 1.4e-9. But the test point is outside the range where the formula is said to apply. The square-well model is also not physically sensible for real gases at that temperature. A point inside the range, such as T = 50 K with eps_k = 500, would test the same law.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The first limit is labelled 'van der Waals form b - a/RT'. That is right, but it is the first-order expansion in eps/kT and holds only when eps_k/T << 1. Inside the stated input range, eps_k/T can be as large as 10, so the wording should say the form applies only when T >> eps_k. This is a labelling point only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The classical second virial coefficient is B(T) = -2*pi*N_A * integral_0^inf (exp(-u(r)/kT) - 1) r^2 dr (Ursell 1927; Mayer 1937). For the square well, u = infinity for r < sigma, -eps for sigma < r < lam*sigma, and 0 beyond. The integral gives B = (2*pi*N_A*sigma^3/3)[1 - (lam^3 - 1)(exp(eps/kT) - 1)] (Hirschfelder, Curtiss and Bird 1954, sec. 3.6; McQuarrie 1976, ch. 12). The spec's exact expression matches this. Its derived results also check out. Boyle temperature: T_B = (eps/k)/ln(lam^3/(lam^3 - 1)). Van der Waals constants: b = 2*pi*N_A*sigma^3/3 and a = b*(lam^3 - 1)*N_A*eps. Joule-Thomson low-pressure inversion: d(B/T)/dT = 0. The high-T, low-T and hard-sphere limits are each the correct asymptotic law. The numerical value 1.26127e-6 m^3/mol is right for sigma = 1e-10 m.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

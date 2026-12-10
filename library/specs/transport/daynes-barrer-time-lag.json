@@ -1,0 +1,253 @@
+{
+ "id": "daynes-barrer-time-lag",
+ "title": "Gas permeation through a membrane and its time lag",
+ "computes": "the cumulative amount of gas per unit area that has passed through a plane membrane, initially empty, after the upstream face is held at concentration C1 and the downstream face at zero; at long times it becomes a straight line whose intercept on the time axis is the time lag L**2/(6*D)",
+ "fields": [
+  "transport",
+  "materials",
+  "chemistry"
+ ],
+ "plain": "How much gas has leaked through a thin film since it was first exposed. The straight-line part of that curve, run back to zero, reveals how fast the gas diffuses inside the film.",
+ "target": {
+  "name": "Q",
+  "unit": "mol/m**2",
+  "meaning": "cumulative amount of gas that has permeated, per unit membrane area"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the upstream face was exposed",
+   "range": [
+    20,
+    2000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "membrane thickness",
+   "range": [
+    0.0001,
+    0.0002
+   ]
+  },
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "diffusion coefficient of the gas in the membrane (constant)",
+   "range": [
+    1e-10,
+    2e-10
+   ]
+  },
+  {
+   "name": "C1",
+   "unit": "mol/m**3",
+   "meaning": "dissolved gas concentration held at the upstream face (downstream face kept at zero)",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "D*C1*t/L - L*C1/6 - 2*L*C1/pi**2*nsum((-1)**n/n**2*exp(-D*n**2*pi**2*t/L**2), n, 1, oo)"
+ },
+ "limits": [
+  {
+   "name": "long time (steady state): a straight line with time-axis intercept L**2/(6*D)",
+   "at": {
+    "t": 1000,
+    "L": 0.0001,
+    "D": 1e-10,
+    "C1": 10
+   },
+   "form": "D*C1/L*(t - L**2/(6*D))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "short time (first breakthrough): leading image term of the error-function solution",
+   "at": {
+    "t": 20,
+    "L": 0.0002,
+    "D": 1e-10,
+    "C1": 10
+   },
+   "form": "4*C1*sqrt(D*t)*(exp(-L**2/(4*D*t))/sqrt(pi) - L/(2*sqrt(D*t))*erfc(L/(2*sqrt(D*t))))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 2000,
+    "L": 0.0001,
+    "D": 2e-10,
+    "C1": 1
+   },
+   "value": 0.003983333333,
+   "tolerance": 1e-08,
+   "source": "Crank, The Mathematics of Diffusion, 2nd ed. (1975), section 4.3.2, eq. 4.24b: Q_t -> (D*C1/L)*(t - L**2/(6*D)) as t -> oo (Daynes 1920; Barrer 1939); evaluated at D*t/L**2 = 40, where the transient terms are below 1e-170"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "time-lag diffusivity (Daynes-Barrer)",
+   "expression": "D = L**2/(6*theta)",
+   "source": "Daynes, Proc. R. Soc. Lond. A 97, 286 (1920); Barrer, Trans. Faraday Soc. 35, 628 (1939)"
+  },
+  {
+   "name": "time lag",
+   "expression": "theta = L**2/(6*D)",
+   "source": "Crank, The Mathematics of Diffusion, 2nd ed. (1975), eq. 4.24b"
+  },
+  {
+   "name": "steady-state permeation flux",
+   "expression": "J = D*C1/L",
+   "source": "Crank, The Mathematics of Diffusion, 2nd ed. (1975), section 4.3.2"
+  },
+  {
+   "name": "permeability from solution-diffusion (Henry's law, C1 = S*p1)",
+   "expression": "P = D*S",
+   "source": "Barrer, Trans. Faraday Soc. 35, 628 (1939)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first use",
+   "what": "Daynes solved diffusion through a plane rubber membrane and showed that the intercept of the long-time permeation line gives D, using L**2/(6*D)",
+   "source": "H. A. Daynes, Proc. R. Soc. Lond. A 97, 286-307 (1920)"
+  },
+  {
+   "stage": "established method",
+   "what": "Barrer made the time-lag method the standard way to measure diffusion, solubility and permeability of gases in polymers",
+   "source": "R. M. Barrer, Trans. Faraday Soc. 35, 628-643 (1939)"
+  },
+  {
+   "stage": "textbook statement",
+   "what": "the full Fourier-series solution for Q_t (eq. 4.24a) and its asymptote (eq. 4.24b)",
+   "source": "J. Crank, The Mathematics of Diffusion, 2nd ed., Oxford (1975), section 4.3.2"
+  }
+ ],
+ "links": [
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "same structure",
+   "note": "the same Fourier sine series for a slab with fixed face values, here integrated over time at the far face"
+  },
+  {
+   "to": "fick-erfc-carburization-depth",
+   "type": "limit of",
+   "note": "at short times the membrane acts like a semi-infinite solid, and its erfc and ierfc image terms give the breakthrough"
+  },
+  {
+   "to": "finite-length-warburg-impedance",
+   "type": "same structure",
+   "note": "Fickian diffusion across a finite layer with a fixed boundary value"
+  },
+  {
+   "to": "crank-cylinder-diffusion-uptake",
+   "type": "same structure",
+   "note": "Crank's series solutions for diffusion into a bounded body"
+  },
+  {
+   "to": "higbie-penetration-mass-transfer",
+   "type": "same structure",
+   "note": "short-time penetration limit"
+  }
+ ],
+ "sources": [
+  "H. A. Daynes, Proc. R. Soc. Lond. A 97, 286-307 (1920)",
+  "R. M. Barrer, Trans. Faraday Soc. 35, 628-643 (1939)",
+  "J. Crank, The Mathematics of Diffusion, 2nd ed., Oxford University Press (1975), section 4.3.2, eqs. 4.24a-b"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "daynes-barrer-time-lag",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: long time (steady state): a straight line with time-axis intercept L**2/(6*D)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: short time (first breakthrough): leading image term of the error-function solution",
+     "passed": true,
+     "note": "form vs exact 5.77e-19 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Crank, The Mathematics of Diffusion, 2nd ed. (1975), section 4.3.2, eq. 4.24b: Q_t -> (D*C1/L)*(t - L**2/(6*D)) as t -> oo (Daynes 1920; Barrer 1939); evaluated at D*t/L**2 = 40, where the transient terms are below 1e-170)",
+     "passed": true,
+     "note": "exact 0.003983333333 vs published 0.003983333333 (8.4e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values (0.003983333333 at t=2000, L=1e-4, D=2e-10, C1=1) is not a published tabulated value from Crank (1975), Daynes (1920), or Barrer (1939), but is self-evaluated from the spec's own long-time asymptote.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. Crank, The Mathematics of Diffusion, 2nd ed., Oxford University Press (1975), Section 4.3.2, eqs. 4.24a-b; H. A. Daynes, Proc. R. Soc. Lond. A 97, 286-307 (1920); R. M. Barrer, Trans. Faraday Soc. 35, 628-643 (1939)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The published value is not copied from a table or paper. It is Crank's asymptote (eq. 4.24b) worked out at D*t/L**2 = 40. That formula is an outside source rather than the spec's own Fourier series, and the transient terms (about exp(-40*pi**2), around 1e-171) are far too small to matter, so this is acceptable. A tabulated experimental time-lag point would make a stronger independent check. The arithmetic is right: J = D*C1/L = 2e-6, and t - L**2/(6*D) = 2000 - 8.3333 = 1991.6667, so Q = 3.983333e-3 mol/m**2.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The short-time limit keeps only the n=0 image term of Crank's sum, Q = 4*C1*sqrt(D*t)*sum ierfc((2n+1)L/(2*sqrt(D*t))). At D*t/L**2 = 0.05 the next term is about exp(-45) relative to the first, so the tolerance holds. The limit is still only valid while D*t/L**2 is much smaller than 1, and the label could say so.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Crank, The Mathematics of Diffusion, 2nd ed. (1975), section 4.3.2. Eq. 4.24a: Q_t/(L*C1) = D*t/L**2 - 1/6 - (2/pi**2)*sum (-1)**n/n**2 * exp(-D*n**2*pi**2*t/L**2). Eq. 4.24b gives the time lag L**2/(6*D). The short-time form follows from the image or Laplace solution, Q_t = 4*C1*sqrt(D*t)*sum_{n>=0} ierfc((2n+1)*L/(2*sqrt(D*t))), where ierfc(x) = exp(-x**2)/sqrt(pi) - x*erfc(x). The spec matches both. Daynes, Proc. R. Soc. Lond. A 97, 286-307 (1920) and Barrer, Trans. Faraday Soc. 35, 628-643 (1939) are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

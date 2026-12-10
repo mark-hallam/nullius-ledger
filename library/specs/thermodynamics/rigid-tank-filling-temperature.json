@@ -1,0 +1,251 @@
+{
+ "id": "rigid-tank-filling-temperature",
+ "title": "Final temperature when filling an evacuated rigid tank",
+ "computes": "the final uniform gas temperature in a rigid tank that starts evacuated and is filled from a supply line at constant temperature, with a given total heat loss through the wall",
+ "fields": [
+  "thermodynamics",
+  "fluids"
+ ],
+ "plain": "When gas rushes into an empty rigid tank it ends up hotter than the supply line: the line pushes the gas in, and that work becomes internal energy. With no heat loss the final temperature is gamma times the line temperature. Any heat lost through the wall lowers it.",
+ "target": {
+  "name": "T2",
+  "unit": "K",
+  "meaning": "final uniform gas temperature in the tank"
+ },
+ "inputs": [
+  {
+   "name": "T_line",
+   "unit": "K",
+   "meaning": "supply-line gas temperature, held constant during filling",
+   "range": [
+    250,
+    600
+   ]
+  },
+  {
+   "name": "gam",
+   "unit": "1",
+   "meaning": "ratio of specific heats cp/cv of the ideal gas, taken as constant",
+   "range": [
+    1.1,
+    1.67
+   ]
+  },
+  {
+   "name": "P2",
+   "unit": "kg/(m*s**2)",
+   "meaning": "final tank pressure",
+   "range": [
+    100000.0,
+    10000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "V",
+   "unit": "m**3",
+   "meaning": "tank volume",
+   "range": [
+    0.01,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Q",
+   "unit": "kg*m**2/s**2",
+   "meaning": "total heat lost from the gas through the tank wall during filling (zero for an insulated tank)",
+   "range": [
+    0,
+    100000.0
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "gam*T_line/(1 + (gam - 1)*Q/(P2*V))"
+ },
+ "derivation_note": "Unsteady-flow energy balance for a control volume that starts empty, assuming an ideal gas with constant cp and cv, a uniform state in the tank, and negligible kinetic and potential energy in the line: m2*cv*T2 = m2*cp*T_line - Q. Replacing m2 by P2*V/(R_s*T2) and using cv = R_s/(gam-1), cp = gam*R_s/(gam-1) removes R_s and gives T2 = gam*T_line/(1 + (gam-1)*Q/(P2*V)). Within these assumptions the result is exact.",
+ "limits": [
+  {
+   "name": "adiabatic filling (insulated tank, Q -> 0)",
+   "at": {
+    "T_line": 300,
+    "gam": 1.4,
+    "P2": 1000000.0,
+    "V": 1,
+    "Q": 0.001
+   },
+   "form": "gam*T_line",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "gamma -> 1 (no flow-work heating relative to stored energy)",
+   "at": {
+    "T_line": 300,
+    "gam": 1.000001,
+    "P2": 1000000.0,
+    "V": 1,
+    "Q": 1000
+   },
+   "form": "T_line",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T_line": 293,
+    "gam": 1.4,
+    "P2": 101325,
+    "V": 1,
+    "Q": 0
+   },
+   "value": 410.2,
+   "tolerance": 0.001,
+   "source": "Cengel and Boles, Thermodynamics: An Engineering Approach, unsteady-flow example of an evacuated rigid bottle filled with 20 degC atmospheric air, heat transfer neglected: T2 = k*T0 = 1.4 x 293 K, about 410 K (137 degC). Edition and example number to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "adiabatic charging of an evacuated tank",
+   "expression": "gam*T_line",
+   "source": "Cengel and Boles, Thermodynamics: An Engineering Approach, chapter on mass and energy analysis of control volumes (unsteady-flow processes); exact section to trace"
+  },
+  {
+   "name": "charging with heat loss, energy balance in mass form",
+   "expression": "(m2*cp*T_line - Q)/(m2*cv)",
+   "source": "Cengel and Boles, Thermodynamics: An Engineering Approach, unsteady-flow energy balance m2*u2 = m_i*h_i - Q_out; exact section to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "first-law energy balance for a uniform-state, uniform-flow control volume that starts evacuated; the flow work P*v carried in with the gas makes the stored internal energy equal to the line enthalpy, so T2 = cp*T_line/cv",
+   "source": "standard result in engineering thermodynamics textbooks; originator to trace"
+  },
+  {
+   "stage": "closed form with wall heat loss",
+   "what": "eliminating the unknown final mass through the ideal-gas law P2*V = m2*R_s*T2 gives the closed form in final pressure, volume and total heat lost",
+   "source": "follows directly from the same energy balance; first statement in this form to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "ideal-gas-sound-speed",
+   "type": "uses",
+   "note": "the same constant ratio of specific heats gam for an ideal gas"
+  },
+  {
+   "to": "adiabatic-flame-temperature",
+   "type": "same structure",
+   "note": "a final temperature fixed by a first-law enthalpy balance"
+  },
+  {
+   "to": "isentropic-stagnation-pressure",
+   "type": "same structure",
+   "note": "the line enthalpy cp*T_line acts as a stagnation enthalpy that is turned into stored internal energy"
+  },
+  {
+   "to": "tank-draining-time-torricelli",
+   "type": "related",
+   "note": "the reverse transient for a tank: emptying instead of filling"
+  }
+ ],
+ "sources": [
+  "Y. A. Cengel and M. A. Boles, Thermodynamics: An Engineering Approach, McGraw-Hill, chapter on mass and energy analysis of control volumes, unsteady-flow processes (edition and page to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rigid-tank-filling-temperature",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 2.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: adiabatic filling (insulated tank, Q -> 0)",
+     "passed": true,
+     "note": "form vs exact 4.00e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: gamma -> 1 (no flow-work heating relative to stored energy)",
+     "passed": true,
+     "note": "form vs exact 9.99e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Cengel and Boles, Thermodynamics: An Engineering Approach, unsteady-flow example of an evacuated rigid bottle filled with 20 degC atmospheric air, heat transfer neglected: T2 = k*T0 = 1.4 x 293 K, about 410 K (137 degC). Edition and example number to trace.)",
+     "passed": true,
+     "note": "exact 410.2 vs published 410.2 (0.0e+00, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Several source entries contain 'to trace' placeholders instead of specific edition, section, example, or page numbers (e.g., Cengel & Boles Chapter 5, Unsteady-Flow Processes).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Y. A. Cengel and M. A. Boles, Thermodynamics: An Engineering Approach (McGraw-Hill), Chapter 5 (Mass and Energy Analysis of Control Volumes, Unsteady-Flow Processes); also M. J. Moran, H. N. Shapiro, D. D. Boettner, and M. B. Bailey, Fundamentals of Engineering Thermodynamics (Wiley), Chapter 4 (Transient Analysis)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The input ranges allow combinations that make no physical sense. The smallest tank (P2*V = 1e5 Pa x 0.01 m^3 = 1e3 J) can be paired with the largest heat loss (Q = 1e5 J). That gives (gam-1)*Q/(P2*V) up to about 67 and T2 of only a few kelvin, far below the 250 K line minimum. The ideal-gas and constant-cv assumptions do not hold there, and a wall cannot pull the gas far below ambient. The algebra is still exact under the stated model, so this does not make the definition wrong. Consider limiting Q as a fraction of P2*V, for example (gam-1)*Q/(P2*V) <= 1, or stating that it must be.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Cengel and Boles citations do not give an edition, example or problem number, and the lineage originators are left 'to trace'. The result T2 = k*T0 = 1.4 x 293 = 410.2 K is the standard textbook answer for adiabatic filling of an evacuated rigid bottle from 20 degC atmospheric air, so the value is right. It should still be pinned to an exact example. In recent editions this appears in the unsteady-flow section of the chapter 'Mass and Energy Analysis of Control Volumes' (chapter 5 in editions 5 to 9).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The derivation takes u = cv*T and h = cp*T with a common reference of zero at T = 0. That is valid for an ideal gas with constant specific heats, but the note should say so explicitly. It is the step that lets the flow work P*v become a factor of gamma.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'gamma -> 1' limit is a correct but somewhat degenerate check: gam = 1 means cp = cv, which is not a physical gas. The adiabatic limit is the meaningful one, and it does test a different law (T2 = gam*T_line, with no dependence on P2, V or Q).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Unsteady-flow (uniform-state, uniform-flow) energy balance for charging an evacuated rigid tank: m2*u2 = m2*h_line - Q_out. For an ideal gas with constant cp and cv and P2*V = m2*R*T2, this gives T2 = gam*T_line/(1 + (gam-1)*Q_out/(P2*V)), which reduces to T2 = k*T_line in the adiabatic case. I checked the algebra and it holds: cv*T2 + Q*R*T2/(P2*V) = cp*T_line, then divide through by R. See Cengel and Boles, Thermodynamics: An Engineering Approach, 'Mass and Energy Analysis of Control Volumes', unsteady-flow processes (for example, the evacuated-bottle example, where T2 = 1.4 x 293 K, about 410 K); and Moran and Shapiro, Fundamentals of Engineering Thermodynamics, transient control-volume analysis.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

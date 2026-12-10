@@ -1,0 +1,305 @@
+{
+ "id": "landauer-finite-temperature-conductance",
+ "title": "Landauer conductance at finite temperature",
+ "computes": "the two-terminal linear-response conductance of a single spin-degenerate quantum point contact (saddle-point constriction) at finite temperature, as the energy integral of the transmission times the Fermi-window function",
+ "fields": [
+  "transport",
+  "quantum",
+  "materials"
+ ],
+ "plain": "How much current a nanometre-wide channel lets through per volt when it is warm. The thermal smearing of electron energies averages the channel's transmission over a window a few k_B*T wide. The textbook value (2e^2/h) times the transmission at the Fermi energy holds only at zero temperature.",
+ "target": {
+  "name": "G",
+  "unit": "A**2*s**3/(kg*m**2)",
+  "meaning": "linear-response two-terminal conductance"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature of both reservoirs",
+   "range": [
+    0.5,
+    5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Delta",
+   "unit": "kg*m**2/s**2",
+   "meaning": "Fermi energy minus the saddle-point (subband) energy, E_F - V_0",
+   "range": [
+    -3e-22,
+    3e-22
+   ]
+  },
+  {
+   "name": "hw",
+   "unit": "kg*m**2/s**2",
+   "meaning": "saddle-point curvature energy hbar*omega_x along the channel (sets the width in energy of the transmission step)",
+   "range": [
+    2e-23,
+    2e-22
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "e",
+  "h",
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*e**2/h*(integral(1/(4*cosh(x/2)**2)/(1+exp(-2*pi*(Delta+k_B*T*x)/hw)), x, -oo, -Delta/(k_B*T)) + integral(1/(4*cosh(x/2)**2)/(1+exp(-2*pi*(Delta+k_B*T*x)/hw)), x, -Delta/(k_B*T), oo))"
+ },
+ "limits": [
+  {
+   "name": "zero temperature (k_B*T much smaller than hw/(2*pi)): G -> (2e^2/h)*T(E_F)",
+   "at": {
+    "T": 0.01,
+    "Delta": 1e-23,
+    "hw": 2e-22
+   },
+   "form": "2*e**2/h/(1+exp(-2*pi*Delta/hw))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "sharp transmission step (hw much smaller than k_B*T): G -> (2e^2/h)*f(V_0 - E_F)",
+   "at": {
+    "T": 10,
+    "Delta": 5e-23,
+    "hw": 1e-25
+   },
+   "form": "2*e**2/h/(1+exp(-Delta/(k_B*T)))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 1,
+    "Delta": 0,
+    "hw": 1e-22
+   },
+   "value": 3.874045846e-05,
+   "tolerance": 1e-08,
+   "source": "With the Fermi level at the saddle point, T(E) - 1/2 is odd about E_F and the Fermi window is even, so G = (2e^2/h)/2 = e^2/h = 1/R_K at any temperature. R_K = 25812.80745... ohm (exact in the 2019 SI; CODATA 2018), so 1/R_K = 3.874045846e-5 S"
+  },
+  {
+   "at": {
+    "T": 0.5,
+    "Delta": 3e-22,
+    "hw": 2e-23
+   },
+   "value": 7.748091729e-05,
+   "tolerance": 1e-08,
+   "source": "Fully open channel (T(E) = 1 across the whole Fermi window): G = G_0 = 2e^2/h = 7.748091729e-5 S, conductance quantum, CODATA 2018 recommended values (exact in the 2019 SI)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "zero-temperature Landauer formula (the approximation)",
+   "expression": "2*e**2/h*T_F",
+   "source": "R. Landauer, IBM J. Res. Dev. 1, 223 (1957); Phil. Mag. 21, 863 (1970); S. Datta, Electronic Transport in Mesoscopic Systems (Cambridge University Press, 1995)"
+  },
+  {
+   "name": "Büttiker saddle-point transmission at zero temperature",
+   "expression": "2*e**2/h/(1+exp(-2*pi*Delta/hw))",
+   "source": "M. Büttiker, Phys. Rev. B 41, 7906 (1990)"
+  },
+  {
+   "name": "ideal step transmission smeared only by temperature",
+   "expression": "2*e**2/h/(1+exp(-Delta/(k_B*T)))",
+   "source": "to trace (standard textbook result for a thermally smeared conductance step)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "origin",
+   "what": "conductance as transmission (Landauer formula)",
+   "source": "R. Landauer, IBM J. Res. Dev. 1, 223 (1957)"
+  },
+  {
+   "stage": "two-terminal derivation from linear response",
+   "what": "Kubo-formula derivation of G = (e^2/h) Tr(t t^dagger)",
+   "source": "D. S. Fisher and P. A. Lee, Phys. Rev. B 23, 6851 (1981)"
+  },
+  {
+   "stage": "finite temperature, many channels",
+   "what": "energy integral of transmission times -df/dE",
+   "source": "U. Sivan and Y. Imry, Phys. Rev. B 33, 551 (1986)"
+  },
+  {
+   "stage": "multi-terminal generalisation",
+   "what": "Büttiker formula",
+   "source": "M. Büttiker, Phys. Rev. Lett. 57, 1761 (1986)"
+  },
+  {
+   "stage": "experiment",
+   "what": "quantised conductance steps of a point contact, rounded by temperature",
+   "source": "B. J. van Wees et al., Phys. Rev. Lett. 60, 848 (1988); D. A. Wharam et al., J. Phys. C 21, L209 (1988)"
+  },
+  {
+   "stage": "model transmission",
+   "what": "saddle-point (parabolic-barrier) transmission of a quantum point contact",
+   "source": "E. C. Kemble, Phys. Rev. 48, 549 (1935); M. Büttiker, Phys. Rev. B 41, 7906 (1990)"
+  },
+  {
+   "stage": "review",
+   "what": "Landauer approach to conduction",
+   "source": "Y. Imry and R. Landauer, Rev. Mod. Phys. 71, S306 (1999)"
+  }
+ ],
+ "links": [
+  {
+   "to": "wigner-tunnelling-correction",
+   "type": "same structure",
+   "note": "both take a thermal average of a parabolic-barrier transmission; here the weight is the Fermi window instead of a Boltzmann factor"
+  },
+  {
+   "to": "mott-formula-seebeck",
+   "type": "same structure",
+   "note": "the Seebeck coefficient is the next moment of the same transmission-times-Fermi-window integral; the Mott formula is its low-temperature limit"
+  },
+  {
+   "to": "rectangular-barrier-tunnelling-transmission",
+   "type": "uses",
+   "note": "any transmission T(E) can stand in for the saddle-point form inside the integral"
+  },
+  {
+   "to": "eckart-barrier-transmission",
+   "type": "uses",
+   "note": "an alternative exactly solvable T(E) for the barrier"
+  },
+  {
+   "to": "quantum-johnson-noise",
+   "type": "built on",
+   "note": "at equilibrium the noise of the contact is 4*k_B*T*G with this G (fluctuation-dissipation)"
+  },
+  {
+   "to": "wiedemann-franz",
+   "type": "same structure",
+   "note": "the electronic thermal conductance of the same contact is the second moment of the Fermi window"
+  }
+ ],
+ "sources": [
+  "R. Landauer, IBM J. Res. Dev. 1, 223 (1957)",
+  "R. Landauer, Phil. Mag. 21, 863 (1970)",
+  "D. S. Fisher and P. A. Lee, Phys. Rev. B 23, 6851 (1981)",
+  "U. Sivan and Y. Imry, Phys. Rev. B 33, 551 (1986)",
+  "M. Büttiker, Phys. Rev. Lett. 57, 1761 (1986)",
+  "M. Büttiker, Phys. Rev. B 41, 7906 (1990)",
+  "E. C. Kemble, Phys. Rev. 48, 549 (1935)",
+  "B. J. van Wees et al., Phys. Rev. Lett. 60, 848 (1988)",
+  "D. A. Wharam et al., J. Phys. C 21, L209 (1988)",
+  "S. Datta, Electronic Transport in Mesoscopic Systems (Cambridge University Press, 1995)",
+  "Y. Imry and R. Landauer, Rev. Mod. Phys. 71, S306 (1999)",
+  "CODATA 2018 recommended values: conductance quantum G_0 and von Klitzing constant R_K"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "landauer-finite-temperature-conductance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: zero temperature (k_B*T much smaller than hw/(2*pi)): G -> (2e^2/h)*T(E_F)",
+     "passed": true,
+     "note": "form vs exact 5.65e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: sharp transmission step (hw much smaller than k_B*T): G -> (2e^2/h)*f(V_0 - E_F)",
+     "passed": true,
+     "note": "form vs exact 1.61e-09 (allowed 0.001)"
+    },
+    {
+     "check": "published value (With the Fermi level at the saddle point, T(E) - 1/2 is odd about E_F and the Fermi window is even, so G = (2e^2/h)/2 = e^2/h = 1/R_K at any temperature. R_K = 25812.80745... ohm (exact in the 2019 SI; CODATA 2018), so 1/R_K = 3.874045846e-5 S)",
+     "passed": true,
+     "note": "exact 3.874045865e-5 vs published 3.874045846e-05 (4.9e-09, allowed 1e-08)"
+    },
+    {
+     "check": "published value (Fully open channel (T(E) = 1 across the whole Fermi window): G = G_0 = 2e^2/h = 7.748091729e-5 S, conductance quantum, CODATA 2018 recommended values (exact in the 2019 SI))",
+     "passed": true,
+     "note": "exact 7.74809171e-5 vs published 7.748091729e-05 (2.4e-09, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In known_values[0], the stated value for e^2/h = 1/R_K is 3.874045846e-05 S, which has the last two digits transposed; the exact CODATA 2018 / 2019 SI value is G_0/2 = 3.8740458645...e-05 S (3.874045865e-05 S). It only passes because the relative error (~4.8e-9) is smaller than the 1e-8 tolerance.",
+     "severity": "minor"
+    },
+    {
+     "issue": "in_use[2].source contains an unresolved 'to trace' placeholder instead of a specific textbook citation (e.g., S. Datta, Electronic Transport in Mesoscopic Systems, 1995, or T. Ihn, Semiconductor Nanostructures, 2010).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M. Büttiker, Phys. Rev. B 41, 7906 (1990); S. Datta, Electronic Transport in Mesoscopic Systems (Cambridge University Press, 1995); Y. Imry and R. Landauer, Rev. Mod. Phys. 71, S306 (1999)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The physics checks out. The linear-response Landauer conductance is G = (2e^2/h)∫T(E)(-∂f/∂E)dE. Substituting x = (E-E_F)/(k_B T) turns -∂f/∂E dE into dx/(4cosh^2(x/2)). With E - V_0 = Delta + k_B*T*x, Büttiker's saddle-point transmission T = 1/(1+exp(-2π(E-V_0)/ħω_x)) is reproduced exactly. Splitting the integral at x = -Delta/(k_B T) changes nothing mathematically and only helps the numerics.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both limits sit outside the stated input ranges: T = 0.01 K and T = 10 K against a range of [0.5, 5] K, and hw = 1e-25 J against a range of [2e-23, 2e-22] J. The limits themselves are right and each tests a different law: Büttiker's zero-temperature step, and the thermally smeared ideal step (2e^2/h)·f(V_0-E_F). If the checker requires limit points to lie inside the ranges, say explicitly that limit points may sit outside them.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second published value (Delta = 3e-22 J, T = 0.5 K, hw = 2e-23 J) is really the fully-open-channel limit evaluated at a point; the deviation is about exp(-Delta/k_B T) ~ e^-43. Its number, G_0 = 2e^2/h, comes from CODATA, so it is a legitimate outside value. Still, it adds little beyond a limit test. A measured or tabulated finite-temperature rounding value would be stronger, for example the half-width of a thermally rounded step. The first value (e^2/h at Delta = 0 for any T and hw) is a sound symmetry result: T(E) - 1/2 is odd about V_0 = E_F and the Fermi window is even.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The model has one spin-degenerate channel and no Zeeman splitting. At the top of the Delta range (3e-22 J, about 1.9 meV), a real point contact with a typical transverse spacing ħω_y of 1–4 meV may begin to open its second subband. The 'single channel' wording covers this, but a note that higher subbands (offset by ħω_y) are left out would make the regime explicit.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The third in_use entry has the placeholder source 'to trace'. It should cite a real reference, for example Datta (1995), Ch. 2, or van Houten, Beenakker and van Wees, in Semiconductors and Semimetals 35 (1992), for the thermally smeared conductance step.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "G = (2e^2/h)∫dE T(E)(-∂f/∂E) (Sivan & Imry, PRB 33, 551 (1986); Datta 1995, Eq. 2.5.x), with saddle-point transmission T(E) = 1/(1+exp(-2π(E-V_0)/ħω_x)) (Büttiker, PRB 41, 7906 (1990)). Constants: e^2/h = 1/R_K = 3.874045846e-5 S and G_0 = 7.748091729e-5 S (CODATA 2018, exact in the 2019 SI). All cited bibliographic references (Landauer 1957/1970, Fisher–Lee 1981, Sivan–Imry 1986, Büttiker 1986/1990, Kemble 1935, van Wees 1988, Wharam 1988, Imry–Landauer 1999) are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

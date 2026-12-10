@@ -1,0 +1,233 @@
+{
+ "id": "abrikosov-gorkov-pair-breaking",
+ "title": "Critical temperature of a superconductor with a pair breaker",
+ "computes": "the superconducting transition temperature Tc reduced by magnetic impurities or another time-reversal-breaking pair breaker, from the Abrikosov-Gor'kov digamma equation ln(Tc0/Tc) = psi(1/2 + alpha/(2 pi k_B Tc)) - psi(1/2)",
+ "fields": [
+  "superconductivity",
+  "materials"
+ ],
+ "plain": "How far a superconductor's critical temperature falls when magnetic impurities or another pair breaker are added, all the way to the point where superconductivity disappears.",
+ "target": {
+  "name": "Tc",
+  "unit": "K",
+  "meaning": "transition temperature with the pair breaker present"
+ },
+ "inputs": [
+  {
+   "name": "alpha",
+   "unit": "kg*m**2/s**2",
+   "meaning": "pair-breaking energy (hbar/tau_s in the convention where rho = alpha/(2*pi*k_B*Tc); some authors write hbar/(2*tau_s) for the same quantity)",
+   "range": [
+    1e-26,
+    7.5e-23
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Tc0",
+   "unit": "K",
+   "meaning": "transition temperature of the clean superconductor with no pair breaker",
+   "range": [
+    8,
+    10
+   ]
+  }
+ ],
+ "constants": [
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "Tc0*root(log(1/y) - nsum((alpha/(2*pi*k_B*Tc0*y))/((n + 1/2)*(n + 1/2 + alpha/(2*pi*k_B*Tc0*y))), n, 0, oo), y, 0.7*sqrt(1 - 2*exp(euler_gamma)*alpha/(pi*k_B*Tc0)) + 0.3*(1 - 2*exp(euler_gamma)*alpha/(pi*k_B*Tc0)))"
+ },
+ "notes": "y = Tc/Tc0. The sum is the digamma series psi(1/2+rho) - psi(1/2) = sum_{n>=0} rho/((n+1/2)(n+1/2+rho)) (Abramowitz and Stegun 6.3.16), with rho = alpha/(2 pi k_B Tc). Tc decreases monotonically in alpha and vanishes at alpha_c = pi k_B Tc0/(2 e^euler_gamma) = Delta_00/2, about 0.8819 k_B Tc0. The input ranges keep alpha below 0.8 alpha_c, so the root is unique and lies in (0, 1). The starting guess 0.7*sqrt(1-a) + 0.3*(1-a), with a = alpha/alpha_c, matches both the linear regime and the square-root regime near alpha_c. The 'at' points of the limits and published values that lie outside the input ranges are still valid because they stay below alpha_c.",
+ "limits": [
+  {
+   "name": "weak pair breaking (linear suppression)",
+   "at": {
+    "alpha": 1e-26,
+    "Tc0": 8
+   },
+   "form": "Tc0 - pi*alpha/(4*k_B)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "near the critical pair breaking, Tc -> 0",
+   "at": {
+    "alpha": 1.2175e-22,
+    "Tc0": 10
+   },
+   "form": "sqrt(6*log(pi*k_B*Tc0/(2*exp(euler_gamma)*alpha)))*alpha/(pi*k_B)",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "alpha": 8.674873e-23,
+    "Tc0": 8
+   },
+   "value": 2.0,
+   "tolerance": 1e-06,
+   "source": "At rho = 1/2: psi(1) - psi(1/2) = 2 ln 2 (Abramowitz and Stegun, Handbook of Mathematical Functions, 6.3.2 and 6.3.3), so Tc = Tc0/4 at alpha = pi k_B Tc. With Tc0 = 8 K this gives Tc = 2 K and alpha = 2 pi k_B K = 8.674873e-23 J."
+  },
+  {
+   "at": {
+    "alpha": 1.174016435e-22,
+    "Tc0": 10
+   },
+   "value": 1.353352832,
+   "tolerance": 1e-06,
+   "source": "At rho = 1: psi(3/2) - psi(1/2) = 2 from the recurrence psi(x+1) = psi(x) + 1/x (Abramowitz and Stegun 6.3.5), so Tc = Tc0 e^-2 at alpha = 2 pi k_B Tc. With Tc0 = 10 K this gives Tc = 1.353352832 K and alpha = 1.174016435e-22 J."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "linear suppression at small pair breaking (dilute magnetic impurities)",
+   "expression": "Tc0 - pi*alpha/(4*k_B)",
+   "source": "Abrikosov and Gor'kov, Sov. Phys. JETP 12, 1243 (1961), small-concentration expansion"
+  },
+  {
+   "name": "critical pair breaking where Tc vanishes",
+   "expression": "alpha_c = pi*k_B*Tc0/(2*exp(euler_gamma))",
+   "source": "Abrikosov and Gor'kov, Sov. Phys. JETP 12, 1243 (1961); also K. Maki, in Superconductivity, ed. R. D. Parks (Marcel Dekker, 1969), vol. 2"
+  },
+  {
+   "name": "square-root vanishing of Tc near the critical pair breaking",
+   "expression": "Tc = sqrt(6*log(alpha_c/alpha))*alpha/(pi*k_B)",
+   "source": "follows from the asymptotic series psi(1/2+rho) ~ log(rho) + 1/(24*rho**2) (Abramowitz and Stegun 6.3.18); published reference for this form to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Abrikosov and Gor'kov derived the digamma equation for Tc from the Born approximation for spin-flip scattering by randomly placed magnetic impurities, together with the prediction of gapless superconductivity",
+   "source": "A. A. Abrikosov and L. P. Gor'kov, Zh. Eksp. Teor. Fiz. 39, 1781 (1960) [Sov. Phys. JETP 12, 1243 (1961)]"
+  },
+  {
+   "stage": "properties of the gapless state",
+   "what": "the gap, density of states and the gapless window just below the critical concentration, worked out from the AG theory",
+   "source": "S. Skalski, O. Betbeder-Matibet and P. R. Weiss, Phys. Rev. 136, A1500 (1964)"
+  },
+  {
+   "stage": "generalization",
+   "what": "the same equation applies to any pair breaker that breaks time-reversal symmetry (for example thin films in a parallel field, or orbital and Zeeman pair breaking), with alpha taking a different microscopic form in each case",
+   "source": "K. Maki, in Superconductivity, ed. R. D. Parks (Marcel Dekker, 1969), vol. 2; P. G. de Gennes, Superconductivity of Metals and Alloys (1966); specific chapter and equation numbers to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "bcs-gap",
+   "type": "uses",
+   "note": "alpha_c = Delta_00/2, with Delta_00 = pi k_B Tc0/e^euler_gamma the BCS zero-temperature gap"
+  },
+  {
+   "to": "whh-upper-critical-field",
+   "type": "same structure",
+   "note": "WHH also sets ln(Tc0/T) equal to a digamma difference, with the orbital pair-breaking parameter in place of alpha"
+  },
+  {
+   "to": "bcs-critical-field",
+   "type": "built on",
+   "note": "both reduce to clean BCS theory when alpha = 0"
+  }
+ ],
+ "sources": [
+  "A. A. Abrikosov and L. P. Gor'kov, Zh. Eksp. Teor. Fiz. 39, 1781 (1960) [Sov. Phys. JETP 12, 1243 (1961)]",
+  "S. Skalski, O. Betbeder-Matibet and P. R. Weiss, Phys. Rev. 136, A1500 (1964)",
+  "K. Maki, Gapless superconductivity, in Superconductivity, ed. R. D. Parks (Marcel Dekker, New York, 1969), vol. 2",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (NBS, 1964), sections 6.3.2, 6.3.3, 6.3.5, 6.3.16, 6.3.18"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "abrikosov-gorkov-pair-breaking",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: weak pair breaking (linear suppression)",
+     "passed": true,
+     "note": "form vs exact 7.81e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: near the critical pair breaking, Tc -> 0",
+     "passed": true,
+     "note": "form vs exact 2.54e-04 (allowed 0.005)"
+    },
+    {
+     "check": "published value (At rho = 1/2: psi(1) - psi(1/2) = 2 ln 2 (Abramowitz and Stegun, Handbook of Mathematical Functions, 6.3.2 and 6.3.3), so Tc = Tc0/4 at alpha = pi k_B Tc. With Tc0 = 8 K this gives Tc = 2 K and alpha = 2 pi k_B K = 8.674873e-23 J.)",
+     "passed": true,
+     "note": "exact 2.000000546 vs published 2.0 (2.7e-07, allowed 1e-06)"
+    },
+    {
+     "check": "published value (At rho = 1: psi(3/2) - psi(1/2) = 2 from the recurrence psi(x+1) = psi(x) + 1/x (Abramowitz and Stegun 6.3.5), so Tc = Tc0 e^-2 at alpha = 2 pi k_B Tc. With Tc0 = 10 K this gives Tc = 1.353352832 K and alpha = 1.174016435e-22 J.)",
+     "passed": true,
+     "note": "exact 1.353353306 vs published 1.353352832 (3.5e-07, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "A. A. Abrikosov and L. P. Gor'kov, Zh. Eksp. Teor. Fiz. 39, 1781 (1960) [Sov. Phys. JETP 12, 1243 (1961)]; K. Maki, 'Gapless Superconductivity', in Superconductivity, ed. R. D. Parks (Marcel Dekker, New York, 1969), vol. 2"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both published values come from exact digamma identities: psi(1) - psi(1/2) = 2 ln 2 and psi(3/2) - psi(1/2) = 2 (Abramowitz and Stegun 6.3.2, 6.3.3 and 6.3.5). Both are correct (Tc = Tc0/4 at rho = 1/2, and Tc = Tc0 e^-2 at rho = 1), and the alpha values check out: 2*pi*k_B*1 K = 8.674874e-23 J, and 2*pi*k_B*1.353352832 K = 1.174016e-22 J. They rest on outside mathematical identities rather than on the spec's own numerical definition, but neither is a physical value from the superconductivity literature. A tabulated Tc/Tc0 against alpha/alpha_c curve would make an independent check, for example Maki in Parks vol. 2 or Skalski et al. 1964.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use source for the square-root vanishing near alpha_c says the published reference is still 'to trace'. The result itself is right. Setting psi(1/2+rho) ~ ln rho + 1/(24 rho^2) gives rho^2 = 1/(24 ln(alpha_c/alpha)), so Tc = alpha*sqrt(6 ln(alpha_c/alpha))/(pi k_B). This is the same as the textbook form Tc^2 ~ (6 alpha_c^2/(pi^2 k_B^2))(1 - alpha/alpha_c) to leading order. A traced citation would be Maki (Parks, vol. 2) or Skalski, Betbeder-Matibet and Weiss (1964).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage entry for the generalization leaves its chapter and equation numbers 'to trace'. The scope note could also say the equation holds only for Born-approximation spin-flip scattering. It fails for strong-coupling magnetic impurities (Kondo and Yu-Shiba-Rusinov physics, as in Mueller-Hartmann and Zittartz 1971), and for orbital pair breaking alpha is not a spin-flip rate.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The alpha convention (alpha = hbar/tau_s with rho = alpha/(2 pi k_B T)) is stated correctly. But the AG paper writes the pair-breaking parameter as 1/tau_s, and some reviews define tau_s with an extra factor of 2. The meaning field could add that the spec's alpha is defined only by rho = alpha/(2 pi k_B Tc), giving alpha_c = Delta_00/2. The spec mostly says this already.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Abrikosov and Gor'kov, Sov. Phys. JETP 12, 1243 (1961): ln(Tc0/Tc) = psi(1/2 + alpha/(2 pi k_B Tc)) - psi(1/2). Checked here: the weak limit Tc0 - Tc = pi*alpha/(4 k_B) follows from psi'(1/2) = pi^2/2. The critical value alpha_c = pi k_B Tc0/(2 e^gamma) = Delta_00/2, about 0.8819 k_B Tc0, follows from psi(1/2+rho) ~ ln rho and psi(1/2) = -gamma - 2 ln 2. The square-root vanishing near alpha_c, the series identity (A&S 6.3.16) and the two closed-form values all check out. The limit point alpha = 1.2175e-22 J with Tc0 = 10 K lies below alpha_c = 1.21765e-22 J, and the largest input alpha is 0.77 alpha_c at Tc0 = 8 K. See also Maki in Parks, Superconductivity vol. 2 (1969), and Skalski, Betbeder-Matibet and Weiss, Phys. Rev. 136, A1500 (1964).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

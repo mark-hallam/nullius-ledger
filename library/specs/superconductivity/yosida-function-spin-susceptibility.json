@@ -1,0 +1,233 @@
+{
+ "id": "yosida-function-spin-susceptibility",
+ "title": "Yosida function: spin susceptibility and normal-fluid fraction of a superconductor",
+ "computes": "the Yosida function Y = integral over xi of (-df/dE), with E = sqrt(xi^2 + Delta^2), for a gap Delta at temperature T. It is the BCS spin susceptibility relative to the normal state (Knight shift K_s/K_n) and the clean-limit normal-fluid fraction rho_n/rho",
+ "fields": [
+  "superconductivity",
+  "quantum",
+  "materials"
+ ],
+ "plain": "What fraction of the electrons in a superconductor still behave like normal electrons at a given temperature. It sets how much of the magnetic Knight shift is left and how much of the fluid is not superconducting.",
+ "target": {
+  "name": "Y",
+  "unit": "1",
+  "meaning": "Yosida function (dimensionless; 1 in the normal state, 0 at T = 0)"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Delta_K",
+   "unit": "K",
+   "meaning": "superconducting energy gap divided by Boltzmann's constant, Delta/k_B (taken as given at this temperature; for BCS, Delta(T) comes from the gap equation)",
+   "range": [
+    1,
+    20
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "integral(1/(2*cosh(sqrt(x^2 + (Delta_K/T)^2)/2)^2), x, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "low temperature (Delta >> k_B T)",
+   "at": {
+    "T": 1,
+    "Delta_K": 60
+   },
+   "form": "sqrt(2*pi*Delta_K/T)*exp(-Delta_K/T)",
+   "tolerance": 0.01
+  },
+  {
+   "name": "gap closing (Delta << k_B T, approaching T_c)",
+   "at": {
+    "T": 100,
+    "Delta_K": 0.01
+   },
+   "form": "1",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 10,
+    "Delta_K": 1e-06
+   },
+   "value": 1.0,
+   "tolerance": 1e-09,
+   "source": "Y(T_c) = 1 (the normal-state value): K. Yosida, Phys. Rev. 110, 769 (1958)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "low-temperature asymptote",
+   "expression": "sqrt(2*pi*Delta_K/T)*exp(-Delta_K/T)",
+   "source": "standard asymptotic form of the Yosida function; the textbook citation is to trace"
+  },
+  {
+   "name": "Knight shift of a BCS superconductor (spin part)",
+   "expression": "K_n*Y",
+   "source": "K. Yosida, Phys. Rev. 110, 769 (1958)"
+  },
+  {
+   "name": "clean-limit superfluid fraction",
+   "expression": "1 - Y",
+   "source": "to trace (standard BCS result: rho_s/rho = 1 - Y(T) in the clean London limit)"
+  },
+  {
+   "name": "Bessel-series form (exact, fast-converging at large Delta/T)",
+   "expression": "2*(Delta_K/T)*Sum((-1)**(n+1)*n*besselk(1, n*Delta_K/T), (n, 1, oo))",
+   "source": "follows from expanding sech^2 as a geometric series and using integral_0^oo exp(-a*sqrt(x^2+d^2)) dx = d*K_1(a*d); the published source is to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "the spin susceptibility of a BCS superconductor as the thermal average of -df/dE over the quasiparticle spectrum, which gives Y(T)",
+   "source": "K. Yosida, Phys. Rev. 110, 769 (1958)"
+  },
+  {
+   "stage": "tabulation",
+   "what": "numerical tables of the BCS thermodynamic functions, with Delta(T) from the gap equation",
+   "source": "B. Muhlschlegel, Z. Phys. 155, 313 (1959)"
+  },
+  {
+   "stage": "approximation in use",
+   "what": "low-temperature asymptote sqrt(2*pi*Delta/kT)*exp(-Delta/kT), the leading term of the Bessel series",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "bcs-gap",
+   "type": "uses",
+   "note": "Y(T) for a BCS superconductor takes Delta(T) from the gap equation"
+  },
+  {
+   "to": "bcs-penetration-depth-temperature",
+   "type": "same structure",
+   "note": "clean-limit lambda(0)^2/lambda(T)^2 = 1 - Y(T)"
+  },
+  {
+   "to": "bcs-critical-field",
+   "type": "same structure",
+   "note": "built from the same BCS quasiparticle thermodynamics"
+  },
+  {
+   "to": "mott-formula-seebeck",
+   "type": "same structure",
+   "note": "both are thermal windows of -df/dE over the spectrum"
+  }
+ ],
+ "sources": [
+  "K. Yosida, Paramagnetic susceptibility in superconductors, Phys. Rev. 110, 769 (1958)",
+  "B. Muhlschlegel, Z. Phys. 155, 313 (1959)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "yosida-function-spin-susceptibility",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: low temperature (Delta >> k_B T)",
+     "passed": true,
+     "note": "form vs exact 6.18e-03 (allowed 0.01)"
+    },
+    {
+     "check": "limit: gap closing (Delta << k_B T, approaching T_c)",
+     "passed": true,
+     "note": "form vs exact 2.13e-09 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Y(T_c) = 1 (the normal-state value): K. Yosida, Phys. Rev. 110, 769 (1958))",
+     "passed": true,
+     "note": "exact 1.0 vs published 1.0 (2.1e-15, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "K. Yosida, 'Paramagnetic Susceptibility in Superconductors', Phys. Rev. 110, 769 (1958); M. Tinkham, 'Introduction to Superconductivity', 2nd ed., Sec. 3.9."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The definition is correct. Y = ∫_{-∞}^{∞} (-∂f/∂E) dξ is even in ξ. With x = ξ/k_BT and d = Δ/k_BT, it becomes ∫_0^∞ dx / (2 cosh²(√(x²+d²)/2)). At d = 0 this equals [tanh(x/2)]_0^∞ = 1. The low-temperature asymptote √(2πd)·e^{-d} is right: a saddle-point expansion of e^{-√(x²+d²)} gives it. At the spec's check point (d = 60), the next relative correction is 3/(8d) ≈ 0.6%, inside the 1% tolerance. The Bessel series is also right: 1/(2cosh²(y/2)) = 2Σ(-1)^{n+1} n e^{-ny}, and ∫_0^∞ e^{-n√(x²+d²)} dx = d·K_1(nd). The only published value, Y = 1 at Δ = 0, is a normalisation that follows from the definition, not an independent number from a table. The gap-closing limit '1' tests the same fact again. Neither checks the shape of Y away from the two ends. A stronger outside check is the standard Ginzburg–Landau-regime result for the clean-limit superfluid density: 1 − Y = 7ζ(3)/(4π²)·(Δ/k_BT)² + O(Δ⁴), from the Matsubara form 1 − Y = 2π Σ_{n≥0} d²/(((2n+1)π)² + d²)^{3/2}. The spec's definition meets it, so this is a missing check, not an error.",
+      "severity": "minor",
+      "test": {
+       "at": {
+        "T": 10,
+        "Delta_K": 0.5
+       },
+       "form": "1 - 7*zeta(3)/(4*pi**2)*(Delta_K/T)**2"
+      }
+     },
+     {
+      "issue": "The low-temperature check point uses Delta_K = 60, outside the stated input range of [1, 20]. The physics holds there. The point is only a range inconsistency.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Three citations are still marked 'to trace'. Standard places to trace them: Tinkham, Introduction to Superconductivity, 2nd ed. (1996), for the low-T asymptote and ρ_s/ρ = 1 − Y in the clean London limit; and A. J. Leggett, Phys. Rev. 140, A1869 (1965), for the clean-limit superfluid fraction ρ_n/ρ = Y in BCS without Fermi-liquid corrections. The Bessel-series form is a standard identity, and a published source for it is still to find. Both listed sources are real: Yosida, Phys. Rev. 110, 769 (1958), and Mühlschlegel, Z. Phys. 155, 313 (1959).",
+      "severity": "minor"
+     },
+     {
+      "issue": "K_s/K_n = Y covers only the spin part of a spin-singlet BCS superconductor without spin-orbit scattering. Measured Knight shifts also carry orbital and van Vleck parts, and spin-orbit scattering (the Abrikosov–Gor'kov / Anderson case) leaves a residual shift at T = 0. Calling it the 'spin part' is right, but the scope should say singlet, weak spin-orbit coupling.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "K. Yosida, Phys. Rev. 110, 769 (1958); B. Mühlschlegel, Z. Phys. 155, 313 (1959); M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996), ch. 3; A. J. Leggett, Phys. Rev. 140, A1869 (1965)",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

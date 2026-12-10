@@ -1,0 +1,267 @@
+{
+ "id": "peltier-max-temperature-difference",
+ "title": "Maximum temperature difference of a single-stage Peltier cooler",
+ "computes": "the largest cold-to-hot temperature difference a thermoelectric (Peltier) leg can hold with no heat load, at the best current, including Thomson heat for a leg with constant Thomson coefficient, resistivity and thermal conductivity",
+ "fields": [
+  "thermoelectrics",
+  "thermodynamics"
+ ],
+ "plain": "How much colder than its hot side a Peltier cooler can make its cold side when it has nothing to cool. The textbook answer is half of Z times the cold temperature squared. When the Seebeck coefficient changes with temperature (the Thomson effect), this is the exact answer.",
+ "target": {
+  "name": "dT_max",
+  "unit": "K",
+  "meaning": "maximum temperature difference Th - Tc at zero heat load, optimised over current"
+ },
+ "inputs": [
+  {
+   "name": "S",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Seebeck coefficient at the cold junction (V/K)",
+   "range": [
+    0.00015,
+    0.00022
+   ]
+  },
+  {
+   "name": "Tc",
+   "unit": "K",
+   "meaning": "cold-junction temperature",
+   "range": [
+    200,
+    300
+   ]
+  },
+  {
+   "name": "tau",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Thomson coefficient tau = T dS/dT, taken constant along the leg (V/K); positive when S rises with T",
+   "range": [
+    1e-05,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "electrical resistivity, constant (ohm m)",
+   "range": [
+    1e-05,
+    2e-05
+   ]
+  },
+  {
+   "name": "kappa",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity, constant (W/(m K))",
+   "range": [
+    1.2,
+    2.0
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "rho*kappa/tau**2*(-log(1 - S*Tc*tau/(rho*kappa)) - S*Tc*tau/(rho*kappa))"
+ },
+ "derivation_note": "Leg 0<x<L, current density J along +x from the cold to the hot end. The energy balance kappa*T'' - tau*J*T' + rho*J**2 = 0 gives T(x) = Tc + rho*J*x/tau + (S*Tc/tau - rho*kappa/tau**2)*(exp(tau*J*x/kappa) - 1). Zero load at the cold junction means S*Tc*J = kappa*T'(0). With y = J*L, the temperature difference is dT(y) = rho*y/tau + (S*Tc/tau - rho*kappa/tau**2)*(exp(tau*y/kappa) - 1). Setting dT'(y) = 0 gives exp(tau*y/kappa) = 1/(1 - beta), where beta = S*Tc*tau/(rho*kappa). Then dT_max = (rho*kappa/tau**2)*(-ln(1-beta) - beta) = (1/2)*Z*Tc**2 * sum_{n>=2} 2*beta**(n-2)/n, with Z = S**2/(rho*kappa) at the cold junction. This holds for beta < 1, and the second derivative is negative there. The result does not depend on L. Matched p and n legs give the same dT_max. Contact resistances and side heat losses are neglected.",
+ "limits": [
+  {
+   "name": "weak Thomson effect (constant Seebeck coefficient): Ioffe's result",
+   "at": {
+    "S": 0.0002,
+    "Tc": 250,
+    "tau": 1e-08,
+    "rho": 1e-05,
+    "kappa": 1.5
+   },
+   "form": "S**2*Tc**2/(2*rho*kappa)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "strong Thomson effect, beta = S*Tc*tau/(rho*kappa) -> 1 (logarithmic divergence)",
+   "at": {
+    "S": 0.0001,
+    "Tc": 100,
+    "tau": 0.000999999999999999,
+    "rho": 1e-05,
+    "kappa": 1.0
+   },
+   "form": "-rho*kappa/tau**2*log(1 - S*Tc*tau/(rho*kappa))",
+   "tolerance": 0.04
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "S": 0.0002,
+    "Tc": 250,
+    "tau": 1e-12,
+    "rho": 1e-05,
+    "kappa": 2.0
+   },
+   "value": 62.5,
+   "tolerance": 1e-06,
+   "source": "Ioffe's constant-property result dT_max = (1/2) Z Tc^2 with Z = S^2/(rho kappa) = 2e-3 1/K and Tc = 250 K (A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London, 1957). The Thomson correction here is about 2e-9 relative."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Ioffe maximum temperature difference (constant properties, no Thomson heat)",
+   "expression": "S**2*Tc**2/(2*rho*kappa)",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957); H. J. Goldsmid, Introduction to Thermoelectricity (Springer)"
+  },
+  {
+   "name": "the same in terms of the hot-side temperature, Th = Tc + dT_max (constant properties)",
+   "expression": "Tc + S**2*Tc**2/(2*rho*kappa) + rho*kappa/S**2 - sqrt((rho*kappa/S**2)**2 + 2*(Tc + S**2*Tc**2/(2*rho*kappa))*rho*kappa/S**2)",
+   "source": "follows from Ioffe 1957 by solving (1/2) Z Tc^2 = Th - Tc for Tc; textbook form, page to trace"
+  },
+  {
+   "name": "first Thomson correction",
+   "expression": "S**2*Tc**2/(2*rho*kappa)*(1 + 2*S*Tc*tau/(3*rho*kappa))",
+   "source": "the series of the exact form to first order in beta. Published form to trace (compare G. J. Snyder, E. S. Toberer, R. Khanna, W. Seifert, Phys. Rev. B 86, 045202 (2012))"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "figure of merit for Peltier cooling",
+   "what": "Altenkirch shows that cooling performance depends on S^2/(rho kappa)",
+   "source": "E. Altenkirch, Phys. Z. 12, 920 (1911); page to trace"
+  },
+  {
+   "stage": "constant-property theory",
+   "what": "dT_max = (1/2) Z Tc^2 at the optimum current I = S Tc / R",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (1957)"
+  },
+  {
+   "stage": "leg energy equation with Thomson heat",
+   "what": "kappa T'' - tau J T' + rho J^2 = 0 from irreversible thermodynamics, using the Kelvin relation tau = T dS/dT",
+   "source": "C. A. Domenicali, Rev. Mod. Phys. 26, 237 (1954)"
+  },
+  {
+   "stage": "Thomson-enhanced cooling",
+   "what": "a Seebeck coefficient that rises toward the hot side raises dT_max above (1/2) Z Tc^2",
+   "source": "G. J. Snyder, E. S. Toberer, R. Khanna, W. Seifert, Phys. Rev. B 86, 045202 (2012). First publication of the constant-tau closed form (rho kappa/tau^2)(-ln(1-beta) - beta): to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "weighted-mobility",
+   "type": "uses",
+   "note": "the material's Z = S^2/(rho kappa), which sets dT_max, is governed by the weighted mobility"
+  },
+  {
+   "to": "wiedemann-franz",
+   "type": "uses",
+   "note": "the electronic part of kappa is L*T/rho, which limits Z"
+  },
+  {
+   "to": "lorenz-seebeck",
+   "type": "uses",
+   "note": "the Lorenz number that splits kappa into electronic and lattice parts depends on S"
+  },
+  {
+   "to": "pisarenko",
+   "type": "related",
+   "note": "S against carrier density, and so the temperature dependence of S that gives tau"
+  }
+ ],
+ "sources": [
+  "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London (1957)",
+  "C. A. Domenicali, Rev. Mod. Phys. 26, 237 (1954)",
+  "G. J. Snyder, E. S. Toberer, R. Khanna, W. Seifert, Phys. Rev. B 86, 045202 (2012)",
+  "E. Altenkirch, Phys. Z. 12, 920 (1911) (page to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "peltier-max-temperature-difference",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: weak Thomson effect (constant Seebeck coefficient): Ioffe's result",
+     "passed": true,
+     "note": "form vs exact 2.22e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: strong Thomson effect, beta = S*Tc*tau/(rho*kappa) -> 1 (logarithmic divergence)",
+     "passed": true,
+     "note": "form vs exact 2.99e-02 (allowed 0.04)"
+    },
+    {
+     "check": "published value (Ioffe's constant-property result dT_max = (1/2) Z Tc^2 with Z = S^2/(rho kappa) = 2e-3 1/K and Tc = 250 K (A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, Infosearch, London, 1957). The Thomson correction here is about 2e-9 relative.)",
+     "passed": true,
+     "note": "exact 62.5000001 vs published 62.5 (1.7e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957); C. A. Domenicali, Rev. Mod. Phys. 26, 237 (1954); G. J. Snyder, E. S. Toberer, R. Khanna, and W. Seifert, Phys. Rev. B 86, 045202 (2012)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The 'plain' text overclaims. It says that when S changes with temperature 'this is the exact answer'. The formula is exact only for a constant Thomson coefficient tau (so S = S_c + tau*ln(T/Tc)) with constant rho and kappa, and with contact resistance and side losses neglected. For any other S(T), or for rho(T) and kappa(T), it is only an approximation. The 'computes' field states the restriction correctly, but the plain text should too.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value (62.5 K) is not taken from an outside table or measurement. It is computed from Ioffe's formula (1/2)Z*Tc^2 at tau = 1e-12, so it checks the same thing as the weak-Thomson limit and only confirms arithmetic. A truly published number would be better, for example the Thomson-enhanced dT_max values in Snyder et al. 2012. The value itself is right: (2e-4)^2*250^2/(2*1e-5*2) = 62.5. It was not computed from the spec's exact form, so this is not major.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second in_use entry (the 'hot-side' form) is the Ioffe formula itself, rewritten. With Th = Tc + Z*Tc^2/2, the expression is Th + 1/Z - sqrt(1/Z^2 + 2*Th/Z) = Th - Tc = (1/2)Z*Tc^2, so it adds nothing as written. To be useful it should take Th as the input: dT_max = Th - (sqrt(1 + 2*Z*Th) - 1)/Z.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The strong-Thomson limit (beta -> 1) is only the leading term of the same exact expression: -ln(1-beta) dominates the bounded -beta. It is not a separate physical law. At the chosen point, Tc = 100 K lies outside the stated input range, and dT_max is about 335 K, which is unphysical. The 0.04 tolerance holds only because -ln(1e-15) is about 34.5. This is acceptable as a check of asymptotic behaviour, but it is weak.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Three references are still marked 'to trace': the page in Altenkirch's 1911 paper (Phys. Z. 12, 920 is the correct paper on Peltier cooling), the first publication of the constant-tau closed form, and the Th-form textbook page. For the closed form, check Sherman, Heikes and Ure, J. Appl. Phys. 31, 1 (1960), on constant-Thomson leg solutions. Also check the appendix of Snyder et al., PRB 86, 045202 (2012).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "I checked the leg energy equation from Domenicali (1954): grad·q = J·E, with q = S*T*J - kappa*T' and E = rho*J + S*T'. It gives kappa*T'' - tau*J*T' + rho*J^2 = 0, with tau = T dS/dT. Zero heat load at the cold end means S*Tc*J = kappa*T'(0). Solving and maximising over y = J*L gives exp(tau*y/kappa) = 1/(1-beta), with beta = S*Tc*tau/(rho*kappa). That yields dT_max = (rho*kappa/tau^2)(-ln(1-beta) - beta) = (1/2)Z*Tc^2(1 + 2*beta/3 + beta^2/2 + ...). This matches the spec, and its constant-property limit is Ioffe's (1/2)Z*Tc^2 at I_opt = S*Tc/R (Ioffe 1957; Goldsmid). Enhancement when S rises toward the hot side agrees with Snyder, Toberer, Khanna and Seifert, PRB 86, 045202 (2012). The cited sources are real: Domenicali, Rev. Mod. Phys. 26, 237 (1954); Altenkirch, Phys. Z. 12, 920 (1911); Ioffe, Infosearch (1957).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

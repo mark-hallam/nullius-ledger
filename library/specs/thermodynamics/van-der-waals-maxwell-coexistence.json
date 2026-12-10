@@ -1,0 +1,277 @@
+{
+ "id": "van-der-waals-maxwell-coexistence",
+ "title": "Van der Waals vapour pressure by Maxwell equal-area construction",
+ "computes": "the saturation (vapour) pressure of a van der Waals fluid below its critical temperature, fixed by Maxwell's equal-area rule on the isotherm; the same parametric solution gives the coexisting liquid and vapour molar volumes",
+ "fields": [
+  "thermodynamics",
+  "chemistry"
+ ],
+ "plain": "Below the critical point a van der Waals isotherm has a loop. The boiling pressure is the level that cuts that loop into two equal areas. This spec gives that pressure exactly at every temperature from just below critical down to cold liquid, together with the liquid and vapour volumes that coexist.",
+ "target": {
+  "name": "p",
+  "unit": "kg/(m*s**2)",
+  "meaning": "saturation (coexistence) pressure"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature (below the critical temperature 8a/(27Rb)); a function of the parameter y",
+   "range": [
+    0,
+    0
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "a",
+   "unit": "kg*m**5/(s**2*mol**2)",
+   "meaning": "van der Waals attraction constant",
+   "range": [
+    0.01,
+    2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b",
+   "unit": "m**3/mol",
+   "meaning": "van der Waals excluded volume",
+   "range": [
+    1e-05,
+    0.0002
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "R"
+ ],
+ "exact": {
+  "form": "parametric",
+  "parameter": "y",
+  "range": [
+   0.05,
+   6
+  ],
+  "scale": "log",
+  "inputs": {
+   "T": "2*a*((y*cosh(y) - sinh(y))/(sinh(y)*cosh(y) - y))*(((y*cosh(y) - sinh(y))/(sinh(y)*cosh(y) - y)) + cosh(y))/(R*b*(1 + 2*((y*cosh(y) - sinh(y))/(sinh(y)*cosh(y) - y))*cosh(y) + ((y*cosh(y) - sinh(y))/(sinh(y)*cosh(y) - y))**2)**2)"
+  },
+  "target": "a*((y*cosh(y) - sinh(y))/(sinh(y)*cosh(y) - y))**2*(1 - ((y*cosh(y) - sinh(y))/(sinh(y)*cosh(y) - y))**2)/(b**2*(1 + 2*((y*cosh(y) - sinh(y))/(sinh(y)*cosh(y) - y))*cosh(y) + ((y*cosh(y) - sinh(y))/(sinh(y)*cosh(y) - y))**2)**2)",
+  "note": "y = (1/2)*ln((3*v_g - b... in reduced form (3*v_g/v_c... )): y = (1/2)*ln((v_g - b)/(v_l - b)). With F = (y*cosh(y) - sinh(y))/(sinh(y)*cosh(y) - y) and g = 1 + 2*F*cosh(y) + F**2, the reduced solution is T/T_c = 27*F*(F + cosh(y))/(4*g**2) and p/p_c = 27*F**2*(1 - F**2)/g**2, with T_c = 8a/(27Rb) and p_c = a/(27b**2). Checked by hand: equal pressures at v_l and v_g and the equal-area condition (8T_r/3)*ln((3v_g-1)/(3v_l-1)) + 3/v_g - 3/v_l = p_r*(v_g - v_l) both reduce to the definition of F. y -> 0 is the critical point (0/0 in F), so the range starts at 0.05."
+ },
+ "limits": [
+  {
+   "name": "near the critical point (the coexistence curve leaves the critical point with Clapeyron slope 4 p_c/T_c)",
+   "at": {
+    "y": 0.02,
+    "a": 0.27,
+    "b": 0.0001
+   },
+   "form": "a/(27*b**2)*(1 + 4*(27*R*b*T/(8*a) - 1))",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "low temperature (dense liquid at volume b against a dilute vapour)",
+   "at": {
+    "y": 100,
+    "a": 0.27,
+    "b": 0.0001
+   },
+   "form": "a/b**2*exp(-a/(R*b*T))",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "y": 1.005,
+    "a": 0.27,
+    "b": 0.0001
+   },
+   "value": 647000,
+   "tolerance": 0.001,
+   "source": "to trace: tabulated van der Waals reduced vapour pressure p/p_c = 0.6470 at T/T_c = 0.9 (with v_l/v_c = 0.6034 and v_g/v_c = 2.3488), as given in van der Waals coexistence tables, e.g. D. C. Johnston, arXiv:1402.1205 (2014). With a = 0.27 and b = 1e-4, p_c = 1e6 Pa exactly, and y = 1.005 gives T/T_c = 0.90000 to about 1e-5"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "van der Waals isotherm, reduced form (the curve the construction is drawn on)",
+   "expression": "8*T_r/(3*v_r - 1) - 3/v_r**2",
+   "source": "J. D. van der Waals, doctoral thesis, Leiden (1873)"
+  },
+  {
+   "name": "coexisting liquid molar volume (Lekner's parametric solution)",
+   "expression": "b*(1 + exp(-y)/((y*cosh(y) - sinh(y))/(sinh(y)*cosh(y) - y)))",
+   "source": "J. Lekner, Am. J. Phys. 50, 161 (1982)"
+  },
+  {
+   "name": "coexisting vapour molar volume (Lekner's parametric solution)",
+   "expression": "b*(1 + exp(y)/((y*cosh(y) - sinh(y))/(sinh(y)*cosh(y) - y)))",
+   "source": "J. Lekner, Am. J. Phys. 50, 161 (1982)"
+  },
+  {
+   "name": "linear law near the critical point",
+   "expression": "a/(27*b**2)*(1 + 4*(27*R*b*T/(8*a) - 1))",
+   "source": "to trace (follows from the Clapeyron slope at the critical point, (dp/dT)_v = 4 p_c/T_c)"
+  },
+  {
+   "name": "low-temperature asymptote",
+   "expression": "a/b**2*exp(-a/(R*b*T))",
+   "source": "to trace (low-temperature limit of the parametric solution; relative error about 16*T/(27*T_c))"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "equation of state",
+   "what": "the van der Waals equation, which has a loop below T_c",
+   "source": "J. D. van der Waals, Over de Continuiteit van den Gas- en Vloeistoftoestand, Leiden (1873)"
+  },
+  {
+   "stage": "coexistence rule",
+   "what": "the equal-area rule: the horizontal line that cuts the loop into two equal areas gives the saturation pressure (equal Gibbs energies)",
+   "source": "J. C. Maxwell, Nature 11, 357 and 374 (1875)"
+  },
+  {
+   "stage": "exact solution",
+   "what": "a closed parametric solution of the equal-area conditions in terms of y = (1/2) ln[(3v_g - 1)/(3v_l - 1)]",
+   "source": "J. Lekner, Am. J. Phys. 50, 161 (1982)"
+  },
+  {
+   "stage": "tables and review",
+   "what": "tables of the coexistence curve and its thermodynamic properties",
+   "source": "D. C. Johnston, arXiv:1402.1205 (2014); to trace for the exact table used"
+  }
+ ],
+ "links": [
+  {
+   "to": "van-der-waals-compressibility",
+   "type": "uses",
+   "note": "the same van der Waals equation of state; above T_c, or outside the two-phase region, it gives the single-phase state"
+  },
+  {
+   "to": "clausius-clapeyron-vapour-pressure",
+   "type": "same structure",
+   "note": "the low-temperature limit p ~ (a/b**2) exp(-a/(RbT)) has the Clausius-Clapeyron form, with latent heat about a/b"
+  },
+  {
+   "to": "regular-solution-binodal",
+   "type": "same structure",
+   "note": "a coexistence curve set by equal chemical potentials, with the van der Waals loop playing the part of the spinodal region"
+  },
+  {
+   "to": "joule-thomson-coefficient-van-der-waals",
+   "type": "same equation of state",
+   "note": "another exact property of the van der Waals fluid"
+  },
+  {
+   "to": "redlich-kwong-compressibility",
+   "type": "same structure",
+   "note": "cubic equation of state; the equal-area rule applies the same way"
+  },
+  {
+   "to": "peng-robinson-compressibility",
+   "type": "same structure",
+   "note": "cubic equation of state; its vapour pressure comes from the same equal-fugacity condition"
+  }
+ ],
+ "sources": [
+  "J. D. van der Waals, Over de Continuiteit van den Gas- en Vloeistoftoestand, thesis, Leiden (1873)",
+  "J. C. Maxwell, On the dynamical evidence of the molecular constitution of bodies, Nature 11, 357-359 and 374-377 (1875)",
+  "J. Lekner, Parametric solution of the van der Waals liquid-vapor coexistence curve, Am. J. Phys. 50, 161-163 (1982)",
+  "D. C. Johnston, Thermodynamic properties of the van der Waals fluid, arXiv:1402.1205 (2014)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "van-der-waals-maxwell-coexistence",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: near the critical point (the coexistence curve leaves the critical point with Clapeyron slope 4 p_c/T_c)",
+     "passed": true,
+     "note": "form vs exact 9.48e-09 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: low temperature (dense liquid at volume b against a dilute vapour)",
+     "passed": true,
+     "note": "form vs exact 5.04e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (to trace: tabulated van der Waals reduced vapour pressure p/p_c = 0.6470 at T/T_c = 0.9 (with v_l/v_c = 0.6034 and v_g/v_c = 2.3488), as given in van der Waals coexistence tables, e.g. D. C. Johnston, arXiv:1402.1205 (2014). With a = 0.27 and b = 1e-4, p_c = 1e6 Pa exactly, and y = 1.005 gives T/T_c = 0.90000 to about 1e-5)",
+     "passed": true,
+     "note": "exact 646985.0712 vs published 647000 (2.3e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "exact.note contains unedited draft text ('y = (1/2)*ln((3*v_g - b... in reduced form (3*v_g/v_c... )): ') before the clean definition y = (1/2)*ln((v_g - b)/(v_l - b)), and several source fields retain 'to trace' placeholders.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. Lekner, Parametric solution of the van der Waals liquid-vapor coexistence curve, Am. J. Phys. 50, 161-163 (1982); D. C. Johnston, Thermodynamic properties of the van der Waals fluid, arXiv:1402.1205 (2014)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The in_use note on the low-temperature asymptote gives the relative error as about 16*T/(27*T_c). Expanding the exact parametric solution for large y gives a different result. F ≈ 2(y-1)e^{-y}, g ≈ 2y-1, and a/(RbT) = (2y-1)^2/(2(y-1)) = 2y + 1/(2(y-1)). From these, p_exact/p_asym = (1-1/(2y-1))^2 * exp(1/(2(y-1))) ≈ 1 - 1/(2y). Since T/T_c ≈ 27/(16y), the error is about 8T/(27T_c), half the stated value. The limit itself (tolerance 0.01 at y = 100, where the actual error is about 0.5%) is still correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The source for the known value still says 'to trace' and 'e.g.'. The value itself is correct and independently checked: at y = 1.005, F = 0.45180 and g = 2.60378, giving T_r = 0.90000, p_r = 0.64698, v_l/v_c = 0.60340 and v_g/v_c = 2.34894. These agree with the standard van der Waals coexistence table (p_r = 0.6470, 0.6034, 2.3488 at T_r = 0.9), as in Johnston's arXiv:1402.1205, Table on the coexistence curve. The citation should name the exact table.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'note' field in exact contains a garbled half-sentence ('y = (1/2)*ln((3*v_g - b... in reduced form (3*v_g/v_c... ))'). The T input has a placeholder range of [0, 0]. Both are cosmetic. The definition y = (1/2) ln((v_g-b)/(v_l-b)) = (1/2) ln((3v_g,r-1)/(3v_l,r-1)) is consistent with the lineage entry and with the volume expressions.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The source for the near-critical linear law is marked 'to trace'. It follows directly from (∂p_r/∂T_r) at v_r = 1, which is 8/(3·1-1) = 4: the coexistence curve leaves the critical point tangent to the critical isochore. This is standard (Lekner 1982; Johnston 2014), and the limit at y = 0.02 is correct to O((T_r-1)^2), well inside 1e-4.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "J. Lekner, 'Parametric solution of the van der Waals liquid-vapor coexistence curve', Am. J. Phys. 50, 161 (1982). With f(y) = (y cosh y - sinh y)/(sinh y cosh y - y) and g = 1 + 2f cosh y + f^2: T/T_c = 27 f (f + cosh y)/(4g^2), p/p_c = 27 f^2 (1 - f^2)/g^2, and v_{l,g}/b = 1 + e^{∓y}/f. Here T_c = 8a/(27Rb), p_c = a/(27b^2) and v_c = 3b. The spec's T and p expressions reduce to exactly these. The reduced table values (T_r = 0.9: p_r = 0.6470, v_l = 0.6034, v_g = 2.3488) are in D. C. Johnston, arXiv:1402.1205. Maxwell's equal-area rule: Nature 11, 357 and 374 (1875).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

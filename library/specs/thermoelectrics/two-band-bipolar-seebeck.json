@@ -1,0 +1,273 @@
+{
+ "id": "two-band-bipolar-seebeck",
+ "title": "Bipolar (two-band) Seebeck coefficient",
+ "computes": "the Seebeck coefficient of a semiconductor in which electrons in the conduction band and holes in the valence band both carry current. The total is S = (sigma_e*S_e + sigma_h*S_h)/(sigma_e + sigma_h). Each band is a single parabolic band with acoustic-phonon scattering (tau proportional to E^(-1/2)), solved exactly with Fermi-Dirac integrals. Both bands share one Fermi level, and the band gap separates their reduced Fermi levels.",
+ "fields": [
+  "thermoelectrics",
+  "transport",
+  "materials"
+ ],
+ "plain": "Why the thermoelectric voltage of a semiconductor peaks and then falls as it gets hot. Heat lifts electrons across the band gap, which creates holes, and the holes' voltage has the opposite sign and cancels part of the electrons' voltage.",
+ "target": {
+  "name": "S",
+  "unit": "kg*m**2/(s**3*A*K)",
+  "meaning": "total Seebeck coefficient (V/K). It is negative when electrons dominate and positive when holes dominate."
+ },
+ "inputs": [
+  {
+   "name": "eta",
+   "unit": "1",
+   "meaning": "reduced Fermi level of the electrons, (E_F - E_c)/(k_B*T), measured from the conduction-band edge. The holes' reduced Fermi level is then -eta - eps_g.",
+   "range": [
+    -15,
+    15
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "eps_g",
+   "unit": "1",
+   "meaning": "reduced band gap E_g/(k_B*T). High temperature means a small eps_g.",
+   "range": [
+    1,
+    40
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "w",
+   "unit": "1",
+   "meaning": "the holes' conductivity prefactor divided by the electrons' (the ratio of the two bands' weighted mobilities)",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "k_B",
+  "e"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "k_B/e*(w*(2*fermi(1, -eta-eps_g) + (eta+eps_g)*fermi(0, -eta-eps_g)) - (2*fermi(1, eta) - eta*fermi(0, eta)))/(fermi(0, eta) + w*fermi(0, -eta-eps_g))"
+ },
+ "limits": [
+  {
+   "name": "electrons only, non-degenerate (wide gap, Fermi level well below the conduction band)",
+   "at": {
+    "eta": -20,
+    "eps_g": 100,
+    "w": 1
+   },
+   "form": "-k_B/e*(2 - eta)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "non-degenerate bipolar (Boltzmann statistics in both bands)",
+   "at": {
+    "eta": -25,
+    "eps_g": 40,
+    "w": 3
+   },
+   "form": "k_B/e*(w*exp(-eta-eps_g)*(2+eta+eps_g) - exp(eta)*(2-eta))/(exp(eta) + w*exp(-eta-eps_g))",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "degenerate electrons (Mott limit, metal-like)",
+   "at": {
+    "eta": 40,
+    "eps_g": 100,
+    "w": 1
+   },
+   "form": "-k_B/e*pi**2/(3*eta)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "eta": 0,
+    "eps_g": 100,
+    "w": 1
+   },
+   "value": -0.00020450126,
+   "tolerance": 1e-05,
+   "source": "Closed-form values: F_1(0) = Dirichlet eta(2) = pi^2/12 and F_0(0) = ln 2, so S = -(k_B/e)*pi^2/(6 ln 2). k_B/e = 8.617333262e-5 V/K exactly (CODATA 2018, from the exact SI values of k_B and e). The hole term is negligible here (about e^-100)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Goldsmid-Sharp band gap from the Seebeck maximum",
+   "expression": "2*e*S_max*T_max",
+   "source": "H. J. Goldsmid and J. W. Sharp, J. Electron. Mater. 28, 869 (1999)"
+  },
+  {
+   "name": "Correction to Goldsmid-Sharp for unequal weighted mobilities and degeneracy",
+   "expression": "(two-band Fermi-integral model with weighted-mobility ratio A; numerical E_g from |S|_max and T_max)",
+   "source": "Z. M. Gibbs, H.-S. Kim, H. Wang, G. J. Snyder, Appl. Phys. Lett. 106, 022112 (2015)"
+  },
+  {
+   "name": "Non-degenerate bipolar Seebeck (Boltzmann two-band form)",
+   "expression": "k_B/e*(w*exp(-eta-eps_g)*(2+eta+eps_g) - exp(eta)*(2-eta))/(exp(eta) + w*exp(-eta-eps_g))",
+   "source": "H. J. Goldsmid, Introduction to Thermoelectricity (Springer, 2010), bipolar-conduction chapter (to trace: chapter and equation number)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "parallel conduction",
+   "what": "In carriers that conduct in parallel, the total Seebeck coefficient is the conductivity-weighted mean of the individual Seebeck coefficients.",
+   "source": "to trace (standard result; given in Goldsmid, Introduction to Thermoelectricity, 2010)"
+  },
+  {
+   "stage": "single-band transport integrals",
+   "what": "For a parabolic band with acoustic-phonon scattering, S = (k_B/e)(2F_1/F_0 - eta) and sigma is proportional to F_0(eta) = ln(1 + e^eta).",
+   "source": "to trace (Fermi-Dirac transport integrals; restated in G. J. Snyder et al., Adv. Mater. 32, 2001537 (2020), on weighted mobility)"
+  },
+  {
+   "stage": "band-gap reading of the rollover",
+   "what": "The temperature of the Seebeck peak gives the band gap: E_g is about 2e|S|_max*T_max.",
+   "source": "H. J. Goldsmid and J. W. Sharp, J. Electron. Mater. 28, 869 (1999)"
+  },
+  {
+   "stage": "exact two-band Fermi-integral treatment",
+   "what": "The full degenerate two-band model with a weighted-mobility ratio, which shows when the 2e|S|_max*T_max rule fails",
+   "source": "Z. M. Gibbs et al., Appl. Phys. Lett. 106, 022112 (2015)"
+  }
+ ],
+ "links": [
+  {
+   "to": "pisarenko",
+   "type": "built on",
+   "note": "Each band's Seebeck coefficient comes from the single-parabolic-band relation."
+  },
+  {
+   "to": "weighted-mobility",
+   "type": "uses",
+   "note": "w is the ratio of the holes' weighted mobility to the electrons'. Each band's sigma is its weighted mobility times ln(1 + e^eta)."
+  },
+  {
+   "to": "seebeck-mass",
+   "type": "same structure",
+   "note": "Same Fermi-integral Seebeck coefficient, (k_B/e)(2F_1/F_0 - eta), for each band"
+  },
+  {
+   "to": "semiconductor-fermi-dirac-carrier-density",
+   "type": "uses",
+   "note": "Electrons and holes share one Fermi level, separated by the band gap."
+  },
+  {
+   "to": "lorenz-seebeck",
+   "type": "same structure",
+   "note": "Same single-band acoustic-scattering transport integrals"
+  },
+  {
+   "to": "thermoelectric-generator-max-efficiency",
+   "type": "used by",
+   "note": "Bipolar loss of S limits zT, and so efficiency, at high temperature."
+  }
+ ],
+ "sources": [
+  "H. J. Goldsmid and J. W. Sharp, J. Electron. Mater. 28, 869 (1999)",
+  "Z. M. Gibbs, H.-S. Kim, H. Wang, G. J. Snyder, Appl. Phys. Lett. 106, 022112 (2015)",
+  "H. J. Goldsmid, Introduction to Thermoelectricity, Springer (2010)",
+  "CODATA 2018: k_B and e exact in the SI"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "two-band-bipolar-seebeck",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: electrons only, non-degenerate (wide gap, Fermi level well below the conduction band)",
+     "passed": true,
+     "note": "form vs exact 4.68e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: non-degenerate bipolar (Boltzmann statistics in both bands)",
+     "passed": true,
+     "note": "form vs exact 8.99e-09 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: degenerate electrons (Mott limit, metal-like)",
+     "passed": true,
+     "note": "form vs exact 5.43e-17 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Closed-form values: F_1(0) = Dirichlet eta(2) = pi^2/12 and F_0(0) = ln 2, so S = -(k_B/e)*pi^2/(6 ln 2). k_B/e = 8.617333262e-5 V/K exactly (CODATA 2018, from the exact SI values of k_B and e). The hole term is negligible here (about e^-100).)",
+     "passed": true,
+     "note": "exact -0.0002045012293 vs published -0.00020450126 (1.5e-07, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "H. J. Goldsmid, Introduction to Thermoelectricity (Springer, 2010); Z. M. Gibbs, H.-S. Kim, H. Wang, and G. J. Snyder, Appl. Phys. Lett. 106, 022112 (2015)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (eta=0, eps_g=100, w=1, giving -204.50 uV/K) comes from closed-form Fermi integrals of the spec's own single-band expression, not from an outside table. It is a well-known analytic result (F_1(0)=pi^2/12, F_0(0)=ln 2), and it checks out: -(8.617333e-5)(1.644934/0.693147) = -2.04501e-4 V/K. Better: cite a published single-parabolic-band (SPB) acoustic-scattering table, for example the Snyder group's Pisarenko tables, for this point.",
+      "severity": "minor"
+     },
+     {
+      "issue": "No known value tests the bipolar regime. At eps_g=100 the hole term is about e^-100, so this value only checks the single-band part. Add a published bipolar point, such as a computed |S| versus eps_g curve from Gibbs et al. 2015 (Fig. 1 or 2) at w=1 near the Seebeck maximum, so that the hole sign and the weighting are checked against an outside source and not just against the spec's own Boltzmann limit.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Some lineage and in_use sources still say 'to trace' (the Goldsmid 2010 chapter and equation number; the parallel-conduction and transport-integral stages). These are standard results and the cited works are real, but the exact locations should be filled in.",
+      "severity": "minor"
+     },
+     {
+      "issue": "State the Fermi-integral convention explicitly: F_j(eta) = integral from 0 to infinity of x^j/(1+e^(x-eta)) dx, unnormalised, with no 1/Gamma(j+1) factor. The expression 2F_1/F_0 - eta, the closed forms F_0 = ln(1+e^eta) and F_1(0) = pi^2/12, and the Mott limit pi^2/(3 eta) are all correct only under this convention.",
+      "severity": "minor"
+     },
+     {
+      "issue": "w is described as the ratio of weighted mobilities. Gibbs et al. define A as majority over minority. The spec uses holes over electrons, which is fine, but say plainly that this is the reverse orientation from A whenever the holes are the minority carrier.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Two-band parallel conduction gives S = (sigma_e S_e + sigma_h S_h)/(sigma_e + sigma_h). For a single parabolic band with acoustic-phonon scattering (lambda = 0, tau proportional to E^-1/2): S_i = ±(k_B/e)(2F_1(eta_i)/F_0(eta_i) - eta_i) and sigma_i proportional to mu_w,i ln(1+e^eta_i), with eta_h = -eta - eps_g. This matches Gibbs, Kim, Wang and Snyder, Appl. Phys. Lett. 106, 022112 (2015); Goldsmid and Sharp, J. Electron. Mater. 28, 869 (1999); and Snyder et al., Adv. Mater. 32, 2001537 (2020). The hole-term sign and algebra, the Boltzmann limit (2F_1/F_0 goes to 2), and the degenerate Mott limit pi^2/(3 eta) (from sigma(E) proportional to E for r = -1/2, exact up to e^-eta) are all correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

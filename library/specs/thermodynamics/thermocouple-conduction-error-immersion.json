@@ -1,0 +1,259 @@
+{
+ "id": "thermocouple-conduction-error-immersion",
+ "title": "Thermocouple stem-conduction error",
+ "computes": "the fraction of the gas-to-wall temperature difference that an immersed thermocouple sheath still reads at its tip, because heat conducts along the sheath toward the cooler or hotter wall: (T_tip - T_gas)/(T_wall - T_gas) for a solid round pin fin whose tip also loses heat by convection",
+ "fields": [
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "A thermometer probe pushed into a hot gas reads a little low because heat leaks along it to the cooler pipe wall. This gives how big that reading error is, as a fraction of the gas-to-wall temperature difference.",
+ "target": {
+  "name": "theta_tip",
+  "unit": "1",
+  "meaning": "relative reading error (T_tip - T_gas)/(T_wall - T_gas); 0 is a perfect reading, 1 means the probe reads the wall temperature"
+ },
+ "inputs": [
+  {
+   "name": "h",
+   "unit": "kg/(s**3*K)",
+   "meaning": "convective heat-transfer coefficient from the gas to the sheath, assumed uniform and also acting on the tip face",
+   "range": [
+    1,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity of the sheath, treated as a solid homogeneous rod",
+   "range": [
+    10,
+    400
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m",
+   "meaning": "sheath outer diameter",
+   "range": [
+    0.0001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "immersion length, from the wall to the tip",
+   "range": [
+    0.005,
+    0.2
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1/(cosh(sqrt(4*h/(k*D))*L) + sqrt(h*D/(4*k))*sinh(sqrt(4*h/(k*D))*L))"
+ },
+ "limits": [
+  {
+   "name": "adiabatic tip (small tip Biot number hD/4k)",
+   "at": {
+    "h": 1,
+    "k": 400,
+    "D": 0.0001,
+    "L": 0.1
+   },
+   "form": "1/cosh(sqrt(4*h/(k*D))*L)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "long immersion (mL much greater than 1)",
+   "at": {
+    "h": 1000,
+    "k": 10,
+    "D": 0.001,
+    "L": 0.2
+   },
+   "form": "2*exp(-sqrt(4*h/(k*D))*L)/(1 + sqrt(h*D/(4*k)))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "h": 1,
+    "k": 400,
+    "D": 0.0001,
+    "L": 0.1
+   },
+   "value": 0.6480542737,
+   "tolerance": 0.0005,
+   "source": "mL = 1, where the tip-convection term is about 2e-4 relative: 1/cosh(1) with cosh(1) = 1.5430806348, from the hyperbolic-function tables in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), chapter 4"
+  },
+  {
+   "at": {
+    "h": 1,
+    "k": 400,
+    "D": 0.0001,
+    "L": 0.2
+   },
+   "value": 0.2658022288,
+   "tolerance": 0.0005,
+   "source": "mL = 2, adiabatic-tip value: 1/cosh(2) with cosh(2) = 3.7621956911, from the hyperbolic-function tables in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), chapter 4"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "adiabatic-tip thermocouple conduction error (the usual textbook form)",
+   "expression": "1/cosh(sqrt(4*h/(k*D))*L)",
+   "source": "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, chapter 3 (fins, adiabatic-tip case, applied to thermocouple wells); also in temperature-measurement texts such as Benedict, Fundamentals of Temperature, Pressure, and Flow Measurements (Wiley); exact edition and page to trace"
+  },
+  {
+   "name": "corrected-length approximation for tip convection",
+   "expression": "1/cosh(sqrt(4*h/(k*D))*(L + D/4))",
+   "source": "Harper and Brown, NACA Report 158 (1922), corrected fin length L_c = L + D/4 for a pin fin; as used in Incropera et al., chapter 3"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "fin equation",
+   "what": "steady one-dimensional conduction with lateral convection, d2(theta)/dx2 = m^2*theta with m^2 = hP/(kA) = 4h/(kD) for a round rod",
+   "source": "classical extended-surface theory; Harper and Brown, NACA Report 158 (1922); exact first source to trace"
+  },
+  {
+   "stage": "convective-tip solution",
+   "what": "theta(L)/theta_b = 1/(cosh(mL) + (h/(mk))*sinh(mL)), with h/(mk) = sqrt(hD/(4k)); exact within the one-dimensional, uniform-h, no-radiation model",
+   "source": "Incropera et al., Fundamentals of Heat and Mass Transfer, chapter 3, table of fin temperature distributions (case A, convective tip)"
+  },
+  {
+   "stage": "application to immersed thermocouples",
+   "what": "the sheath is the fin, the wall is the base and the gas is the fluid, so the tip excess temperature is the reading error; radiation error is a separate term",
+   "source": "to trace (standard in temperature-measurement texts)"
+  }
+ ],
+ "links": [
+  {
+   "to": "fin-efficiency-convective-tip",
+   "type": "same structure",
+   "note": "the same pin fin with a convective tip; that entry gives the heat flow, this one gives the tip temperature"
+  },
+  {
+   "to": "annular-fin-efficiency",
+   "type": "same structure",
+   "note": "the same fin equation in a radial geometry"
+  },
+  {
+   "to": "thermocouple-emf-integral",
+   "type": "used with",
+   "note": "that entry gives the voltage for the temperature the junction actually sits at; this one gives how far that temperature is from the gas"
+  }
+ ],
+ "sources": [
+  "F. P. Incropera, D. P. DeWitt, T. L. Bergman, A. S. Lavine, Fundamentals of Heat and Mass Transfer, Wiley, chapter 3 (extended surfaces)",
+  "D. R. Harper and W. B. Brown, Mathematical equations for heat conduction in the fins of air-cooled engines, NACA Report 158 (1922)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), chapter 4"
+ ],
+ "notes": "The title's 1/cosh(mL) is the adiabatic-tip limit. The exact definition here includes convection from the tip face, as the title asks. The model assumes a solid homogeneous rod (a hollow sheath needs m^2 = hP/(kA) with its own perimeter and area), uniform h, a wall at exactly T_wall, and no radiation. The published values are exact hyperbolic-function table entries at points where the tip term changes the result by less than 3e-4 (relative), which is why their tolerance is 5e-4.",
+ "_checked": {
+  "checks": {
+   "id": "thermocouple-conduction-error-immersion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: adiabatic tip (small tip Biot number hD/4k)",
+     "passed": true,
+     "note": "form vs exact 1.90e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: long immersion (mL much greater than 1)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (mL = 1, where the tip-convection term is about 2e-4 relative: 1/cosh(1) with cosh(1) = 1.5430806348, from the hyperbolic-function tables in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), chapter 4)",
+     "passed": true,
+     "note": "exact 0.6479309086 vs published 0.6480542737 (1.9e-04, allowed 0.0005)"
+    },
+    {
+     "check": "published value (mL = 2, adiabatic-tip value: 1/cosh(2) with cosh(2) = 3.7621956911, from the hyperbolic-function tables in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), chapter 4)",
+     "passed": true,
+     "note": "exact 0.2657381841 vs published 0.2658022288 (2.4e-04, allowed 0.0005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In 'notes', the text refers to 'The title's 1/cosh(mL)' and 'as the title asks', but the title ('Thermocouple stem-conduction error') mentions neither 1/cosh(mL) nor tip convection (tip convection is specified in 'computes').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "F. P. Incropera, D. P. DeWitt, T. L. Bergman, and A. S. Lavine, Fundamentals of Heat and Mass Transfer, Wiley, Chapter 3 (Table 3.4, Case A: fin with convective tip, theta(L)/theta_b = 1 / [cosh(mL) + (h/(mk)) sinh(mL)] with m = sqrt(4h/(kD)) and h/(mk) = sqrt(hD/(4k)) for a solid circular pin fin)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both published values sit where the tip-convection term changes the result by only about 2e-4 relative (sqrt(hD/4k) = 2.5e-4). They are adiabatic-tip table entries, so they check the fin-equation core and the definition of m, but nothing outside the spec checks the h/(mk) = sqrt(hD/(4k)) tip term. A tabulated convective-tip value at a moderate tip Biot number (for example, an Incropera worked example with hD/4k around 0.05 to 0.25) would close that gap. The algebra is correct: h/(mk) = h/(k*sqrt(4h/(kD))) = sqrt(hD/(4k)).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input ranges reach h = 1000 W/m^2K, D = 0.01 m and k = 10 W/mK. There the radial Biot number hD/(2k) is 0.5 and the tip Biot number is 0.25, so the one-dimensional fin assumption (radial temperature uniform across the sheath) is strained. The notes should state that the 1D model needs hD/(2k) to be much less than 1.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The notes say 'The title's 1/cosh(mL) is the adiabatic-tip limit', but the title contains no formula. This is a wording mismatch only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The bibliographic details need confirming. Harper and Brown's NACA Report 158 is sometimes dated 1923, because it appeared in the Ninth Annual Report. The Incropera edition, and the Benedict edition and page, are still marked 'to trace'.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Pin fin with a convective tip: theta(L)/theta_b = 1/(cosh(mL) + (h/(mk)) sinh(mL)), with m = sqrt(hP/(kA)) = sqrt(4h/(kD)) for a solid round rod (Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, Table 3.4, case A). The adiabatic-tip limit is 1/cosh(mL) (case B). The corrected length for a pin fin is L_c = L + D/4. The application to the conduction error of an immersed thermocouple or thermowell is standard (Incropera, chapter 3 problems; Benedict, Fundamentals of Temperature, Pressure, and Flow Measurements). Table checks: 1/cosh(1) = 0.6480542737 and 1/cosh(2) = 0.2658022288 (Abramowitz and Stegun, chapter 4).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

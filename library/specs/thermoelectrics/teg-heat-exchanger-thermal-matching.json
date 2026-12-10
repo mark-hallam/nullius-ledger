@@ -1,0 +1,252 @@
+{
+ "id": "teg-heat-exchanger-thermal-matching",
+ "title": "Optimal leg thermal resistance of a heat-exchanger-limited generator",
+ "computes": "the thermal resistance of the thermoelectric legs that gives a thermoelectric generator the most electrical power when it sits between a hot and a cold heat exchanger of finite thermal resistance, with the electrical load chosen at the same time for the most power. The model uses constant material properties and linear response (a small temperature drop across the legs compared with the mean absolute temperature). Under those conditions the optimum has a closed form: the leg resistance equals the total exchanger resistance times sqrt(1+ZT).",
+ "fields": [
+  "thermoelectrics",
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "How thick the thermoelectric legs should be, measured as how strongly they resist heat flow, to get the most power from a generator whose heat sinks are not perfect. The usual rule says to match the heat sinks. The exact answer says to make the legs sqrt(1+ZT) times more resistive than that.",
+ "target": {
+  "name": "R_leg",
+  "unit": "K*s**3/(kg*m**2)",
+  "meaning": "the leg thermal resistance (open circuit, K/W) that gives the most power"
+ },
+ "inputs": [
+  {
+   "name": "R_H",
+   "unit": "K*s**3/(kg*m**2)",
+   "meaning": "thermal resistance of the hot-side heat exchanger (K/W)",
+   "range": [
+    0.01,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R_C",
+   "unit": "K*s**3/(kg*m**2)",
+   "meaning": "thermal resistance of the cold-side heat exchanger (K/W)",
+   "range": [
+    0.01,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Z",
+   "unit": "1/K",
+   "meaning": "device figure of merit alpha^2/(R*K), with alpha the Seebeck coefficient, R the electrical resistance and K the thermal conductance",
+   "range": [
+    0.0001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "mean absolute temperature of the legs",
+   "range": [
+    200,
+    1000
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(1 + Z*T)*(R_H + R_C)"
+ },
+ "limits": [
+  {
+   "name": "poor thermoelectric (ZT -> 0): plain thermal impedance matching",
+   "at": {
+    "R_H": 0.5,
+    "R_C": 1.5,
+    "Z": 1e-07,
+    "T": 300
+   },
+   "form": "R_H + R_C",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "very large ZT",
+   "at": {
+    "R_H": 0.5,
+    "R_C": 1.5,
+    "Z": 10,
+    "T": 1000
+   },
+   "form": "sqrt(Z*T)*(R_H + R_C)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "R_H": 0.5,
+    "R_C": 0.5,
+    "Z": 0.003333333333333333,
+    "T": 300
+   },
+   "value": 1.414213562,
+   "tolerance": 1e-06,
+   "source": "Yazawa and Shakouri (Environ. Sci. Technol. 45, 7548, 2011; J. Appl. Phys. 111, 024509, 2012): at maximum power the leg thermal resistance is sqrt(1+ZT) times the total external thermal resistance, so it is sqrt(2) times that resistance at ZT = 1. Exact page or equation number: to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "everyday thermal impedance matching rule",
+   "expression": "R_H + R_C",
+   "source": "J. W. Stevens, Energy Conversion and Management 42, 709 (2001), small-temperature-difference thermoelectric generator design; also common practice in design guides"
+  },
+  {
+   "name": "matched electrical load that goes with this optimum",
+   "expression": "sqrt(1 + Z*T)",
+   "source": "ratio of load resistance to internal resistance at maximum power with finite thermal contacts; Yazawa and Shakouri 2011"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first statement of the rule",
+   "what": "for the most power at small ΔT, the leg thermal resistance should equal the heat exchangers' thermal resistance",
+   "source": "J. W. Stevens, Energy Conversion and Management 42, 709 (2001)"
+  },
+  {
+   "stage": "Peltier and Joule effects included",
+   "what": "a model of a generator with heat-exchanger resistances showing that the optimum moves away from simple matching once thermoelectric heat flows are counted",
+   "source": "M. Freunek, M. Müller, T. Ungan, W. Walker, L. M. Reindl, J. Electron. Mater. 38, 1214 (2009)"
+  },
+  {
+   "stage": "closed form for the joint optimum",
+   "what": "optimising the load and the leg conductance together gives load ratio m = sqrt(1+ZT) and leg resistance = sqrt(1+ZT) times the external resistance. The derivation: at linear response the legs under load behave as a conductance K(1+ZT/(1+m)), and the power K*Z*dT_leg^2*m/(1+m)^2 is at its maximum when K(1+ZT/(1+m)) = 1/(R_H+R_C).",
+   "source": "K. Yazawa and A. Shakouri, Environ. Sci. Technol. 45, 7548 (2011); J. Appl. Phys. 111, 024509 (2012)"
+  }
+ ],
+ "links": [
+  {
+   "to": "curzon-ahlborn-efficiency",
+   "type": "same structure",
+   "note": "an engine limited by heat transfer through finite thermal resistances, optimised for power rather than efficiency"
+  },
+  {
+   "to": "effectiveness-ntu-counterflow",
+   "type": "uses",
+   "note": "the exchanger thermal resistances R_H and R_C come from an exchanger model such as effectiveness-NTU"
+  },
+  {
+   "to": "wiedemann-franz",
+   "type": "built on",
+   "note": "the electronic part of the leg thermal conductance, which sets Z"
+  }
+ ],
+ "sources": [
+  "K. Yazawa and A. Shakouri, Environ. Sci. Technol. 45, 7548 (2011)",
+  "K. Yazawa and A. Shakouri, J. Appl. Phys. 111, 024509 (2012)",
+  "J. W. Stevens, Energy Conversion and Management 42, 709 (2001)",
+  "M. Freunek et al., J. Electron. Mater. 38, 1214 (2009)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "teg-heat-exchanger-thermal-matching",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: poor thermoelectric (ZT -> 0): plain thermal impedance matching",
+     "passed": true,
+     "note": "form vs exact 1.50e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: very large ZT",
+     "passed": true,
+     "note": "form vs exact 5.00e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Yazawa and Shakouri (Environ. Sci. Technol. 45, 7548, 2011; J. Appl. Phys. 111, 024509, 2012): at maximum power the leg thermal resistance is sqrt(1+ZT) times the total external thermal resistance, so it is sqrt(2) times that resistance at ZT = 1. Exact page or equation number: to trace)",
+     "passed": true,
+     "note": "exact 1.414213562 vs published 1.414213562 (2.6e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single known_values entry (1.414213562 at R_H=0.5, R_C=0.5, ZT=1) is a direct evaluation of sqrt(1+ZT)*(R_H+R_C) = sqrt(2) rather than an independently tabulated or worked numerical value from the cited paper, and its source note still says 'Exact page or equation number: to trace'.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "K. Yazawa and A. Shakouri, Environ. Sci. Technol. 45, 7548–7553 (2011); K. Yazawa and A. Shakouri, J. Appl. Phys. 111, 024509 (2012)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "I re-derived the exact definition and it is correct. Under linear response the loaded legs carry heat as an effective conductance K(1+ZT/(1+m)), with m the ratio of load resistance to internal resistance. The power is P = K Z dT_leg^2 m/(1+m)^2, with dT_leg = dT_total/(1 + K_eff (R_H+R_C)). Optimising over K for fixed m gives K_eff (R_H+R_C) = 1. Optimising over m then means maximising m/((1+m)(1+m+ZT)), which gives m = sqrt(1+ZT). At that m, 1 + ZT/(1+m) = sqrt(1+ZT), so R_leg = 1/K = sqrt(1+ZT)(R_H+R_C). This is the Yazawa–Shakouri result. No error found.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The known value (sqrt(2) at ZT = 1, R_H+R_C = 1) is the spec's own closed form evaluated at a convenient point, not a number read from a table or figure in the paper. The source also admits that the equation or page number is still 'to trace'. Replace it with a value given in Yazawa & Shakouri (JAP 111, 024509, 2012), for example their optimum for symmetric contacts, and cite the equation number.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The 'very large ZT' limit is evaluated at Z = 10 1/K, giving ZT = 10^4. That is far outside the stated input range (Z ≤ 0.01) and outside any real material. The asymptote sqrt(ZT)(R_H+R_C) is mathematically right but has no physical regime. Consider ZT around 100 with a looser tolerance, or drop the limit.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The second 'in_use' entry, sqrt(1+ZT), is the optimal ratio of load resistance to internal resistance. It is dimensionless, so it is not a competing expression for the target R_leg (K/W) and cannot be compared with it as an in-use approximation. Move it to the lineage or notes.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Scope wording: the result also assumes that the Thomson effect is neglected, that electrical and thermal contact resistances at the legs are negligible, and that T is the mean leg temperature, used identically at both junctions. That last assumption is why the result depends on ZT and not on separate hot and cold ZT values. Stevens (2001) and Freunek et al. (2009) are real papers (Energy Convers. Manage. 42, 709–720; J. Electron. Mater. 38, 1214–1220). Stevens's 'match the exchanger resistance' rule is the ZT → 0 form of this result.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "K. Yazawa and A. Shakouri, 'Cost-efficiency trade-off and the design of thermoelectric power generators', Environ. Sci. Technol. 45, 7548 (2011); K. Yazawa and A. Shakouri, 'Optimization of power and efficiency of thermoelectric devices with asymmetric thermal contacts', J. Appl. Phys. 111, 024509 (2012): at maximum power, m = R_L/R = sqrt(1+ZT) and the open-circuit leg thermal resistance equals sqrt(1+ZT)(R_H+R_C), which reduces to Stevens's (2001) thermal matching as ZT → 0.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

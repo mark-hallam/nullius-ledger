@@ -1,0 +1,293 @@
+{
+ "id": "thomson-heat-leg-temperature-profile",
+ "title": "Temperature profile along a thermoelectric leg with Thomson heat",
+ "computes": "the steady temperature T at fractional position s = x/L along a uniform current-carrying leg. The leg has fixed end temperatures T0 at x = 0 and T1 at x = L, constant thermal conductivity k, resistivity rho and Thomson coefficient tau, and current density J flowing in the +x direction. T comes from the one-dimensional energy balance k*T'' + rho*J^2 - tau*J*T' = 0, where Joule heat is rho*J^2 and Thomson heat is -tau*J*dT/dx per unit volume.",
+ "fields": [
+  "thermoelectrics",
+  "transport",
+  "thermodynamics"
+ ],
+ "plain": "How hot each point inside a thermoelectric leg gets when current flows through it. Resistive (Joule) heating bows the profile upward. Thomson heating tilts it toward one end, giving an exponential shape instead of the usual parabola.",
+ "target": {
+  "name": "T",
+  "unit": "K",
+  "meaning": "local temperature in the leg"
+ },
+ "inputs": [
+  {
+   "name": "s",
+   "unit": "1",
+   "meaning": "fractional position x/L along the leg (0 at the T0 end, 1 at the T1 end)",
+   "range": [
+    0,
+    1
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "leg length",
+   "range": [
+    0.001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T0",
+   "unit": "K",
+   "meaning": "temperature of the end at x = 0",
+   "range": [
+    250,
+    350
+   ]
+  },
+  {
+   "name": "T1",
+   "unit": "K",
+   "meaning": "temperature of the end at x = L",
+   "range": [
+    350,
+    600
+   ]
+  },
+  {
+   "name": "k",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity of the leg",
+   "range": [
+    0.5,
+    3
+   ]
+  },
+  {
+   "name": "rho",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "electrical resistivity of the leg",
+   "range": [
+    5e-06,
+    3e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Thomson coefficient (tau = T*dS/dT), taken positive and nonzero here so the closed form never gives 0/0",
+   "range": [
+    1e-05,
+    0.0003
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "J",
+   "unit": "A/m**2",
+   "meaning": "current density along +x",
+   "range": [
+    100000.0,
+    3000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "T0 + (rho*J/tau)*L*s + (T1 - T0 - rho*J*L/tau)*(exp(tau*J*L*s/k) - 1)/(exp(tau*J*L/k) - 1)"
+ },
+ "limits": [
+  {
+   "name": "negligible Thomson heat (parabolic Joule-only profile)",
+   "at": {
+    "s": 0.3,
+    "L": 0.002,
+    "T0": 300,
+    "T1": 400,
+    "k": 1.5,
+    "rho": 1e-05,
+    "tau": 1e-09,
+    "J": 1000000.0
+   },
+   "form": "T0 + (T1 - T0)*s + rho*J**2*L**2*s*(1 - s)/(2*k)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "Thomson-dominated leg (tau*J*L/k >> 1, away from the x = L end)",
+   "at": {
+    "s": 0.3,
+    "L": 0.01,
+    "T0": 300,
+    "T1": 400,
+    "k": 0.5,
+    "rho": 5e-06,
+    "tau": 0.0003,
+    "J": 3000000.0
+   },
+   "form": "T0 + rho*J*L*s/tau",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "s": 0.5,
+    "L": 0.002,
+    "T0": 300,
+    "T1": 300,
+    "k": 1.5,
+    "rho": 1e-05,
+    "tau": 1e-09,
+    "J": 1000000.0
+   },
+   "value": 303.3333333,
+   "tolerance": 1e-06,
+   "source": "Midpoint rise q*L^2/(8k) for a plane wall with uniform heat generation q = rho*J^2 and equal face temperatures (Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, the section on plane walls with thermal energy generation, written there as q*L^2/(2k) for half-thickness L). Here 1e-5*1e12*4e-6/(8*1.5) = 3.333333 K. This is an analytic textbook anchor, not a tabulated measurement. The Thomson correction at tau = 1e-9 is about 1e-18 in relative terms."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Joule-only parabolic leg profile (constant properties, Thomson neglected)",
+   "expression": "T0 + (T1 - T0)*s + rho*J**2*L**2*s*(1 - s)/(2*k)",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957): constant-property leg analysis behind the standard cooler and generator formulas"
+  },
+  {
+   "name": "Joule-only midpoint temperature rise with equal end temperatures",
+   "expression": "rho*J**2*L**2/(8*k)",
+   "source": "standard uniform-generation plane-wall result (Incropera and DeWitt, Fundamentals of Heat and Mass Transfer)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "effect discovered",
+   "what": "Thomson heat: reversible heat -tau*J*dT/dx released or absorbed when current flows along a temperature gradient",
+   "source": "W. Thomson (Lord Kelvin), 1851 to 1856; exact paper to trace"
+  },
+  {
+   "stage": "everyday form",
+   "what": "Constant-property leg energy balance with Joule heat only, which gives the parabolic profile and the Ioffe cooler and generator formulas",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling, 1957"
+  },
+  {
+   "stage": "exact closed form with Thomson term",
+   "what": "Constant-coefficient ODE k*T'' - tau*J*T' + rho*J^2 = 0, solved as a linear plus exponential profile",
+   "source": "B. Sherman, R. R. Heikes and R. W. Ure, J. Appl. Phys. 31, 1 (1960), treatment of the Thomson term; whether this exact closed form appears there is to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "peltier-max-temperature-difference",
+   "type": "built on",
+   "note": "the maximum cooler temperature difference comes from the Joule-only (tau -> 0) limit of this profile"
+  },
+  {
+   "to": "thermoelectric-cooler-max-cop",
+   "type": "built on",
+   "note": "the cooler heat balance uses the end heat fluxes of the tau -> 0 profile (half the Joule heat to each end)"
+  },
+  {
+   "to": "thermoelectric-generator-max-efficiency",
+   "type": "built on",
+   "note": "the constant-property efficiency neglects the Thomson term kept here"
+  },
+  {
+   "to": "contact-resistance-teg-power",
+   "type": "uses",
+   "note": "the same constant-property leg model"
+  },
+  {
+   "to": "fin-efficiency-convective-tip",
+   "type": "same structure",
+   "note": "a one-dimensional second-order conduction balance with a closed exponential-type solution"
+  }
+ ],
+ "sources": [
+  "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957)",
+  "B. Sherman, R. R. Heikes and R. W. Ure, J. Appl. Phys. 31, 1 (1960)",
+  "F. P. Incropera and D. P. DeWitt, Fundamentals of Heat and Mass Transfer (Wiley), plane wall with thermal energy generation"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "thomson-heat-leg-temperature-profile",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: negligible Thomson heat (parabolic Joule-only profile)",
+     "passed": true,
+     "note": "form vs exact 4.28e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: Thomson-dominated leg (tau*J*L/k >> 1, away from the x = L end)",
+     "passed": true,
+     "note": "form vs exact 2.98e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Midpoint rise q*L^2/(8k) for a plane wall with uniform heat generation q = rho*J^2 and equal face temperatures (Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, the section on plane walls with thermal energy generation, written there as q*L^2/(2k) for half-thickness L). Here 1e-5*1e12*4e-6/(8*1.5) = 3.333333 K. This is an analytic textbook anchor, not a tabulated measurement. The Thomson correction at tau = 1e-9 is about 1e-18 in relative terms.)",
+     "passed": true,
+     "note": "exact 303.3333333 vs published 303.3333333 (1.1e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "B. Sherman, R. R. Heikes, and R. W. Ure, 'Calculation of Efficiency of Thermoelectric Devices', J. Appl. Phys. 31, 1 (1960); A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value (midpoint rise rho*J^2*L^2/(8k) with equal end temperatures) is the same Joule-only parabola already used as limit 1, just evaluated at one point. It is an independent textbook result, not something read off this spec's own expression, so it is not circular. But it never tests the Thomson part of the definition. A published value or an independent closed form with a non-negligible Thomson parameter tau*J*L/k (for example from Sherman, Heikes and Ure 1960, or a later paper on Thomson-inclusive legs) would make the anchor much stronger.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input range limits tau to positive values only. Real Thomson coefficients can be negative (for example in n-type legs, or where the Seebeck coefficient falls with temperature), and the closed form holds for any nonzero tau. The restriction is acceptable as a choice of range, but the text should not suggest that tau is physically positive.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage leaves two sources unresolved: the original Thomson paper ('exact paper to trace') and whether Sherman, Heikes and Ure 1960 actually contains this exact closed form. The usual primary source for the Thomson effect is W. Thomson, Trans. R. Soc. Edinburgh 21, 123 (1857), 'On a mechanical theory of thermo-electric currents' (Proc. R. Soc. Edinburgh 1851, with fuller accounts up to 1856). The constant-coefficient solution is standard and also appears in later work, for example the Thomson-inclusive leg analyses in Rowe's CRC Handbook of Thermoelectrics.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Steady 1-D energy balance for a thermoelement with Joule and Thomson heat: d/dx(k dT/dx) + rho*J^2 - tau*J*dT/dx = 0, with tau = T dS/dT (Domenicali, Rev. Mod. Phys. 26, 237 (1954); Sherman, Heikes and Ure, J. Appl. Phys. 31, 1 (1960)). With constant coefficients the solution is T = T0 + (rho*J/tau)x + C(exp(tau*J*x/k) - 1), where C = (T1 - T0 - rho*J*L/tau)/(exp(tau*J*L/k) - 1). This matches the spec. I checked it by substitution: the particular term gives k*0 - tau*J*(rho*J/tau) = -rho*J^2, and both end conditions hold. As tau -> 0 it reduces to the Ioffe parabola T0 + (T1 - T0)s + rho*J^2*L^2*s(1 - s)/(2k). At large tau*J*L/k it reduces to T0 + rho*J*L*s/tau away from x = L. At the spec's test point, where tau*J*L/k = 18, the correction relative to that limit is about 3e-6, inside the 1e-4 tolerance. The Thomson-heat sign convention (generated = -tau*J*dT/dx) and the SI units are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

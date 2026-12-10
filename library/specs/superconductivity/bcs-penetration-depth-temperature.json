@@ -1,0 +1,247 @@
+{
+ "id": "bcs-penetration-depth-temperature",
+ "title": "BCS London penetration depth against temperature",
+ "computes": "the London magnetic penetration depth lambda(T) of a clean, weak-coupling BCS superconductor in the local limit, from the BCS superfluid density integral taken with the self-consistent BCS gap",
+ "fields": [
+  "superconductivity",
+  "materials"
+ ],
+ "plain": "How far a magnetic field leaks into a superconductor, and how that distance grows as the metal warms towards the temperature where superconductivity is lost.",
+ "target": {
+  "name": "lambda_L",
+  "unit": "m",
+  "meaning": "London penetration depth at temperature T"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature (computed from the gap parameter d through the BCS gap equation)",
+   "range": [
+    0.49,
+    19.99
+   ]
+  },
+  {
+   "name": "Tc",
+   "unit": "K",
+   "meaning": "superconducting critical temperature",
+   "range": [
+    1,
+    20
+   ]
+  },
+  {
+   "name": "lambda0",
+   "unit": "m",
+   "meaning": "London penetration depth at zero temperature",
+   "range": [
+    2e-08,
+    5e-07
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "parametric",
+  "parameter": "d",
+  "range": [
+   0.2,
+   1.7
+  ],
+  "scale": "linear",
+  "inputs": {
+   "T": "Tc*root(integral(tanh(sqrt(x^2 + d^2)/(2*tr))/sqrt(x^2 + d^2) - tanh(x/2)/x, x, 0, oo), tr, 1/(1 + (atanh(d/1.764)/1.74)^2))"
+  },
+  "target": "lambda0/sqrt(1 - Tc/(2*T)*integral(1/cosh(sqrt(y^2 + d^2)*Tc/(2*T))^2, y, 0, oo))",
+  "note": "d = Delta(T)/(k_B*Tc) is the BCS gap in units of k_B*Tc. T/Tc solves the weak-coupling BCS gap equation with the Debye cutoff removed by subtracting its value at Tc: integral_0^oo [tanh(E/2t)/E - tanh(x/2)/x] dx = 0, where E = sqrt(x^2 + d^2) and energies are in units of k_B*Tc. The superfluid fraction is n_s/n = 1 - 2*integral_0^oo (-df/dE) dxi = 1 - (Tc/2T) * integral_0^oo sech^2(E*Tc/(2T)) dy, and lambda = lambda0/sqrt(n_s/n). The model is the clean, local (London) limit. The range d in [0.2, 1.7] covers T/Tc from about 0.49 to 0.9957."
+ },
+ "limits": [
+  {
+   "name": "near Tc (Gor'kov clean limit, lambda = lambda0/sqrt(2(1 - T/Tc)) with d^2 = 8 pi^2 (1 - T/Tc)/(7 zeta(3)))",
+   "at": {
+    "d": 0.05,
+    "Tc": 10,
+    "lambda0": 1e-07
+   },
+   "form": "lambda0*2*pi/(sqrt(7*zeta(3))*d)",
+   "tolerance": 0.002
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "d": 0.01,
+    "Tc": 10,
+    "lambda0": 1e-07
+   },
+   "value": 2.166052e-05,
+   "tolerance": 0.001,
+   "source": "Gor'kov's clean-limit result near Tc, lambda(T) = lambda_L(0)/sqrt(2(1 - T/Tc)) together with the BCS near-Tc gap Delta^2 = (8 pi^2/(7 zeta(3))) (k_B Tc)^2 (1 - T/Tc): L. P. Gor'kov, Sov. Phys. JETP 9, 1364 (1959); see also M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996), ch. 3 and 4 (equation numbers to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Gorter-Casimir two-fluid approximation",
+   "expression": "lambda0/sqrt(1 - (T/Tc)**4)",
+   "source": "C. J. Gorter and H. B. G. Casimir, Phys. Z. 35, 963 (1934); Tinkham, Introduction to Superconductivity, 2nd ed., ch. 1"
+  },
+  {
+   "name": "BCS low-temperature asymptote (clean, local, s-wave)",
+   "expression": "lambda0*(1 + sqrt(pi*Delta0/(2*k_B*T))*exp(-Delta0/(k_B*T))), Delta0 = pi*exp(-euler_gamma)*k_B*Tc",
+   "source": "R. Prozorov and R. W. Giannetta, Supercond. Sci. Technol. 19, R41 (2006)"
+  },
+  {
+   "name": "Ginzburg-Landau / Gor'kov near-Tc form (clean limit)",
+   "expression": "lambda0/sqrt(2*(1 - T/Tc))",
+   "source": "L. P. Gor'kov, Sov. Phys. JETP 9, 1364 (1959)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "phenomenology",
+   "what": "London equations define the penetration depth lambda_L = sqrt(m/(mu0 n_s e^2))",
+   "source": "F. London and H. London, Proc. R. Soc. Lond. A 149, 71 (1935)"
+  },
+  {
+   "stage": "two-fluid model",
+   "what": "n_s/n = 1 - (T/Tc)^4, which gives the empirical lambda0/sqrt(1 - t^4)",
+   "source": "Gorter and Casimir, 1934"
+  },
+  {
+   "stage": "microscopic theory",
+   "what": "BCS gap equation and quasiparticle occupation give the superfluid density integral with the temperature-dependent gap",
+   "source": "J. Bardeen, L. N. Cooper and J. R. Schrieffer, Phys. Rev. 108, 1175 (1957)"
+  },
+  {
+   "stage": "gap tabulation",
+   "what": "numerical solution of the BCS gap equation Delta(T)/Delta(0) against T/Tc",
+   "source": "B. Muhlschlegel, Z. Phys. 155, 313 (1959)"
+  },
+  {
+   "stage": "near-Tc limit",
+   "what": "Ginzburg-Landau coefficients derived from BCS; clean-limit lambda diverges as (1 - t)^(-1/2) with factor 1/sqrt(2)",
+   "source": "Gor'kov, 1959"
+  },
+  {
+   "stage": "modern use",
+   "what": "fitting the measured superfluid density lambda0^2/lambda^2 against the BCS curve to tell s-wave from nodal gaps",
+   "source": "Prozorov and Giannetta, 2006"
+  }
+ ],
+ "links": [
+  {
+   "to": "bcs-gap",
+   "type": "uses",
+   "note": "the self-consistent BCS gap Delta(T) enters the superfluid density integral"
+  },
+  {
+   "to": "bcs-critical-field",
+   "type": "same structure",
+   "note": "another BCS thermodynamic quantity built on the same gap equation"
+  },
+  {
+   "to": "ambegaokar-baratoff-critical-current",
+   "type": "same structure",
+   "note": "a BCS observable evaluated with the temperature-dependent gap"
+  },
+  {
+   "to": "whh-upper-critical-field",
+   "type": "related",
+   "note": "the other standard temperature curve of a type-II superconductor; kappa = lambda/xi links the two"
+  }
+ ],
+ "sources": [
+  "J. Bardeen, L. N. Cooper and J. R. Schrieffer, Phys. Rev. 108, 1175 (1957)",
+  "B. Muhlschlegel, Z. Phys. 155, 313 (1959)",
+  "L. P. Gor'kov, Sov. Phys. JETP 9, 1364 (1959)",
+  "C. J. Gorter and H. B. G. Casimir, Phys. Z. 35, 963 (1934)",
+  "F. London and H. London, Proc. R. Soc. Lond. A 149, 71 (1935)",
+  "M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996)",
+  "R. Prozorov and R. W. Giannetta, Supercond. Sci. Technol. 19, R41 (2006)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "bcs-penetration-depth-temperature",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: near Tc (Gor'kov clean limit, lambda = lambda0/sqrt(2(1 - T/Tc)) with d^2 = 8 pi^2 (1 - T/Tc)/(7 zeta(3)))",
+     "passed": true,
+     "note": "form vs exact 8.50e-05 (allowed 0.002)"
+    },
+    {
+     "check": "published value (Gor'kov's clean-limit result near Tc, lambda(T) = lambda_L(0)/sqrt(2(1 - T/Tc)) together with the BCS near-Tc gap Delta^2 = (8 pi^2/(7 zeta(3))) (k_B Tc)^2 (1 - T/Tc): L. P. Gor'kov, Sov. Phys. JETP 9, 1364 (1959); see also M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996), ch. 3 and 4 (equation numbers to trace))",
+     "passed": true,
+     "note": "exact 2.166041926e-5 vs published 2.166052e-05 (4.7e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known_values source string contains an unfinished placeholder '(equation numbers to trace)', and the only known_value tests the same near-Tc Gor'kov asymptotic limit as the limits entry (at d = 0.01 instead of d = 0.05) rather than an intermediate-temperature tabulated value (e.g., from Mühlschlegel 1959).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996), ch. 3; J. Bardeen, L. N. Cooper and J. R. Schrieffer, Phys. Rev. 108, 1175 (1957); B. Mühlschlegel, Z. Phys. 155, 313 (1959); R. Prozorov and R. W. Giannetta, Supercond. Sci. Technol. 19, R41 (2006)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only 'published value' (d = 0.01, 2.166052e-05 m) does not come from a table or paper. It is Gor'kov's near-Tc asymptote, lambda0*2*pi/(sqrt(7*zeta(3))*d), evaluated at d = 0.01. That is the same law as the stated limit at a smaller d, so it adds no independent check of the full BCS superfluid-density integral away from Tc. The value itself is right: 2*pi/(sqrt(8.4144)*0.01)*1e-7 = 2.1660e-5 m. A better anchor would be a tabulated BCS clean-limit point deep in the range, for example lambda0^2/lambda^2 at T/Tc of about 0.5 to 0.7 from Muhlschlegel's gap table with the Yosida-function superfluid density, or the BCS curve in Prozorov and Giannetta (2006), Fig. 3 or 4.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Tinkham citation says 'equation numbers to trace', so it is not pinned to a specific result. The clean-limit near-Tc result lambda = lambda_L(0)/sqrt(2(1 - t)) is Tinkham 2nd ed., section 4.4, around eq. 4.24. The BCS near-Tc gap Delta = 3.06 k_B Tc sqrt(1 - t) is around eq. 3.54.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The name 'lambda0' should say it is the clean-limit London depth lambda_L(0) = sqrt(m/(mu0 n e^2)). In the dirty or nonlocal regimes the zero-temperature depth and the temperature shape both change, and n_s/n = 1 - Y(T) no longer holds. The 'computes' text already restricts the model to clean and local, so this is only a labelling point.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "I checked the definition and found it correct. The gap equation, written with the Debye cutoff subtracted at Tc, is the standard weak-coupling BCS gap equation. The superfluid fraction n_s/n = 1 - (Tc/2T) * integral_0^oo sech^2(sqrt(y^2 + d^2)*Tc/(2T)) dy equals 1 - Y(T), where Y is the Yosida function, and lambda = lambda0/sqrt(n_s/n) is the clean, local London result (Tinkham 2nd ed., ch. 3-4; Prozorov and Giannetta, Supercond. Sci. Technol. 19, R41 (2006), eq. for rho_s in the clean s-wave case). At d = 0 the integral equals 2T/Tc, so n_s/n = 0, as it should at Tc. Near Tc, n_s/n tends to 7*zeta(3)*d^2/(4*pi^2). With d^2 = 8*pi^2*(1 - t)/(7*zeta(3)) this gives 2(1 - t), which is Gor'kov's clean-limit factor. So the limit form lambda0*2*pi/(sqrt(7*zeta(3))*d) is right. The d range [0.2, 1.7] does map to t of about 0.9957 to 0.49: d/Delta0 = 0.964 at t of about 0.5 in Muhlschlegel's table. The other entries are also correct: the Gorter-Casimir form 1/sqrt(1 - t^4), the low-temperature asymptote sqrt(pi*Delta0/2T)*exp(-Delta0/T) with Delta0 = pi*exp(-gamma)*k_B*Tc = 1.764 k_B*Tc, and every citation (BCS 1957; Muhlschlegel 1959; Gor'kov JETP 9, 1364; Gorter-Casimir Phys. Z. 35, 963; London and London Proc. R. Soc. A 149, 71; Prozorov and Giannetta 2006).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

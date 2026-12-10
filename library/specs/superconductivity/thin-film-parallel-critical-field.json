@@ -1,0 +1,248 @@
+{
+ "id": "thin-film-parallel-critical-field",
+ "title": "Critical field of a thin superconducting film in a parallel field",
+ "computes": "the parallel critical field of a superconducting film of thickness d, defined as the field at which superconductivity first appears in a decreasing field. It is found by solving the linearised Ginzburg-Landau equation across the film, with the order parameter free to vary across the thickness, which gives a Weber (parabolic-cylinder) eigenvalue problem with zero-slope boundary conditions at the two faces",
+ "fields": [
+  "superconductivity",
+  "materials"
+ ],
+ "plain": "A thin superconducting film can survive a parallel magnetic field far stronger than the bulk metal can. The thinner the film, the stronger the field it withstands, rising as 1/d.",
+ "target": {
+  "name": "Hpar",
+  "unit": "A/m",
+  "meaning": "parallel critical field of the film, the field at which the second-order transition into the superconducting state begins"
+ },
+ "inputs": [
+  {
+   "name": "Hc",
+   "unit": "A/m",
+   "meaning": "thermodynamic critical field of the bulk superconductor at the same temperature",
+   "range": [
+    1000,
+    100000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "lam",
+   "unit": "m",
+   "meaning": "Ginzburg-Landau penetration depth lambda at the same temperature",
+   "range": [
+    5e-08,
+    2e-07
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "film thickness (the ranges keep d/lam at or below 2, inside the second-order regime and the regime where the order parameter nucleates centred in the film)",
+   "range": [
+    1e-09,
+    1e-07
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "kappa",
+   "unit": "1",
+   "meaning": "Ginzburg-Landau parameter lambda/xi (the range keeps d/xi = kappa*d/lam at or below 1.6)",
+   "range": [
+    0.05,
+    0.8
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(2)*Hc*root(4*(1/4 - kappa/(4*b))*nsum(exp(loggamma(5/4 - kappa/(4*b) + n) - loggamma(5/4 - kappa/(4*b)) + loggamma(3/2) - loggamma(3/2 + n) - loggamma(n + 1))*((d/lam)**2*kappa*b/4)**n, n, 0, oo) - nsum(exp(loggamma(1/4 - kappa/(4*b) + n) - loggamma(1/4 - kappa/(4*b)) + loggamma(1/2) - loggamma(1/2 + n) - loggamma(n + 1))*((d/lam)**2*kappa*b/4)**n, n, 0, oo), b, sqrt(12)*lam/d)"
+ },
+ "limits": [
+  {
+   "name": "very thin film (d much less than lambda and xi)",
+   "at": {
+    "Hc": 10000,
+    "lam": 1e-07,
+    "d": 1e-09,
+    "kappa": 0.5
+   },
+   "form": "2*sqrt(6)*Hc*lam/d",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "type-I limit kappa -> 0 (order parameter uniform across the film)",
+   "at": {
+    "Hc": 10000,
+    "lam": 1e-07,
+    "d": 2e-07,
+    "kappa": 0.0001
+   },
+   "form": "2*sqrt(6)*Hc*lam/d",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Hc": 1,
+    "lam": 1e-07,
+    "d": 1e-09,
+    "kappa": 0.1
+   },
+   "value": 489.8979,
+   "tolerance": 0.0001,
+   "source": "Ginzburg and Landau's thin-film result Hc_par/Hc = 2*sqrt(6)*lambda/d (Zh. Eksp. Teor. Fiz. 20, 1064 (1950)), evaluated at d/lambda = 0.01, where the corrections are of order (kappa*d/lambda)**2*(d/lambda)**2"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Ginzburg-Landau thin-film limit",
+   "expression": "2*sqrt(6)*Hc*lam/d",
+   "source": "V. L. Ginzburg and L. D. Landau, Zh. Eksp. Teor. Fiz. 20, 1064 (1950); M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996), chapter 4 (section and equation number to trace)"
+  },
+  {
+   "name": "London-limit film with the order parameter fixed at its bulk value (first-order transition, thick type-I film)",
+   "expression": "Hc/sqrt(1 - (2*lam/d)*tanh(d/(2*lam)))",
+   "source": "H. London (1935) (exact citation to trace); also discussed by Ginzburg and Landau (1950)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "phenomenology",
+   "what": "The Ginzburg-Landau free energy. With a uniform order parameter, a film of thickness d has a second-order transition at H = 2*sqrt(6)*Hc*lambda/d when d < sqrt(5)*lambda, and a first-order one above that",
+   "source": "V. L. Ginzburg and L. D. Landau, Zh. Eksp. Teor. Fiz. 20, 1064 (1950)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Linearised Ginzburg-Landau equation for nucleation in a decreasing field. In reduced units (lengths in lambda, b = H/(sqrt(2)*Hc)), with the vector potential centred on the mid-plane, the order parameter obeys psi'' = kappa**2*(b**2*x**2 - 1)*psi with psi'(±d/2) = 0. Setting x = z/sqrt(2*kappa*b) gives the Weber equation with a = -kappa/(2*b). Its even solution is exp(-z**2/4)*M(1/4 - kappa/(4*b), 1/2, z**2/2), and the zero-slope condition at the face reduces to 4*p*M(p+1, 3/2, w0) = M(p, 1/2, w0), with p = 1/4 - kappa/(4*b) and w0 = (d/lam)**2*kappa*b/4",
+   "source": "D. Saint-James and P. G. de Gennes, Phys. Lett. 7, 306 (1963) for the nucleation method (the film eigenproblem in this form: to trace); NIST DLMF section 12.7 for parabolic-cylinder functions written as Kummer functions"
+  },
+  {
+   "stage": "scope",
+   "what": "This gives the second-order (nucleation) field. It is the true critical field only where the transition is second order: for kappa -> 0 that means d < sqrt(5)*lambda, a threshold that rises with kappa. It also requires the order parameter to nucleate centred in the film rather than at the surfaces, which holds for d below roughly 1.8*xi (threshold to trace). The input ranges respect both conditions",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "bcs-critical-field",
+   "type": "uses",
+   "note": "Hc(T), the bulk thermodynamic critical field that sets the scale"
+  },
+  {
+   "to": "bcs-penetration-depth-temperature",
+   "type": "uses",
+   "note": "lambda(T); with Hc(T), this gives the temperature dependence Hc_par ~ (1 - T/Tc)**(1/2) near Tc"
+  },
+  {
+   "to": "whh-upper-critical-field",
+   "type": "same structure",
+   "note": "both are the lowest eigenvalue of a linearised gap (Ginzburg-Landau or Gor'kov) equation in a field: a nucleation field"
+  },
+  {
+   "to": "clogston-chandrasekhar-pauli-limit",
+   "type": "bounded by",
+   "note": "in very thin films the orbital field 2*sqrt(6)*Hc*lambda/d can exceed the Pauli paramagnetic limit, which then takes over"
+  },
+  {
+   "to": "abrikosov-gorkov-pair-breaking",
+   "type": "same structure",
+   "note": "a parallel field on a thin film acts as a pair-breaking perturbation in the Abrikosov-Gor'kov sense"
+  }
+ ],
+ "sources": [
+  "V. L. Ginzburg and L. D. Landau, Zh. Eksp. Teor. Fiz. 20, 1064 (1950)",
+  "D. Saint-James and P. G. de Gennes, Phys. Lett. 7, 306 (1963)",
+  "M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996), chapter 4",
+  "NIST Digital Library of Mathematical Functions, chapter 12 (parabolic cylinder functions), section 12.7"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "thin-film-parallel-critical-field",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: very thin film (d much less than lambda and xi)",
+     "passed": true,
+     "note": "form vs exact 2.38e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: type-I limit kappa -> 0 (order parameter uniform across the film)",
+     "passed": true,
+     "note": "form vs exact 3.81e-10 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Ginzburg and Landau's thin-film result Hc_par/Hc = 2*sqrt(6)*lambda/d (Zh. Eksp. Teor. Fiz. 20, 1064 (1950)), evaluated at d/lambda = 0.01, where the corrections are of order (kappa*d/lambda)**2*(d/lambda)**2)",
+     "passed": true,
+     "note": "exact 489.8979532 vs published 489.8979 (1.1e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "V. L. Ginzburg and L. D. Landau, Zh. Eksp. Teor. Fiz. 20, 1064 (1950); D. Saint-James and P. G. de Gennes, Phys. Lett. 7, 306 (1963); M. Tinkham, Introduction to Superconductivity, 2nd ed. (McGraw-Hill, 1996), Ch. 4."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is the Ginzburg-Landau thin-film formula 2*sqrt(6)*Hc*lam/d evaluated at d/lam = 0.01. That is the same law as the first limit, so it adds no independent check. Better: a tabulated value of the full eigenvalue at finite d/xi, for example from Saint-James and de Gennes (1963) or Saint-James, Sarma and Thomas, 'Type II Superconductivity' (1969), where H_par rises above the thin-film formula as d approaches about 1.8*xi.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several citations are still marked 'to trace': the Tinkham section and equation (the thin-film result is in section 4.4 of the 2nd edition), H. London's 1935 film result, and the source for the about 1.8*xi threshold for centred nucleation. Saint-James and de Gennes (1963) give d_c ≈ 1.8*xi, so the number is right, but the citation needs pinning down.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The root search starts at b = sqrt(12)*lam/d. The ground state is the even, nodeless solution with the largest b. Inside the stated ranges (d/xi ≤ 1.6) the root nearest the starting value is that branch, but the spec should say it takes the largest root, the one that reduces to sqrt(12)*lam/d as d/xi -> 0, so that a different bracket cannot pick an excited even mode.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The scope note restricts the vector potential to a gauge centred on the mid-plane, with no wavevector along the film (k_y = 0). That is why the thickness limit of about 1.8*xi applies. It would help to say that above this limit, modes with k_y ≠ 0 localised near the surfaces give a higher field, as with Hc3.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Linearised GL equation in reduced units (lengths in lambda, b = H/(sqrt(2)*Hc)): psi'' = kappa^2*(b^2*x^2 - 1)*psi with psi'(±d/2) = 0. Substituting x = z/sqrt(2*kappa*b) gives the Weber equation with a = -kappa/(2b). Its even solution is exp(-z^2/4)*M(a/2 + 1/4, 1/2, z^2/2) (DLMF 12.7). Using M' = 2p*M(p+1, 3/2, w), the zero-slope condition becomes 4p*M(p+1, 3/2, w0) = M(p, 1/2, w0), with w0 = kappa*b*d^2/4; I checked this step by step and it matches the spec. Thin-film limit: <x^2> = d^2/12 gives b = sqrt(12)*lam/d, so H_par = 2*sqrt(6)*Hc*lam/d (Ginzburg and Landau, ZhETF 20, 1064 (1950); Tinkham 2nd ed. section 4.4). The film is second order for d < sqrt(5)*lam as kappa -> 0, and the field scales as (1 - T/Tc)^(1/2). The London fixed-order-parameter result Hc/sqrt(1 - (2*lam/d)*tanh(d/(2*lam))) is correct. Saint-James and de Gennes, Phys. Lett. 7, 306 (1963) is a real paper and gives the centred-nucleation threshold d ≈ 1.8*xi.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,292 @@
+{
+ "id": "two-band-magnetoresistance",
+ "title": "Two-band Drude magnetoresistance",
+ "computes": "the transverse magnetoresistance Delta rho/rho0 of a conductor with one electron band and one hole band, each with its own density and mobility, at any magnetic field",
+ "fields": [
+  "materials",
+  "transport",
+  "electromagnetism"
+ ],
+ "plain": "How much a material's electrical resistance rises in a magnetic field when electrons and holes both carry current. It grows as field squared at first, then levels off, unless the numbers of electrons and holes are equal, in which case it keeps growing.",
+ "target": {
+  "name": "MR",
+  "unit": "1",
+  "meaning": "relative transverse magnetoresistance (rho_xx(B) - rho_xx(0))/rho_xx(0)"
+ },
+ "inputs": [
+  {
+   "name": "B",
+   "unit": "kg/(s**2*A)",
+   "meaning": "magnetic flux density, perpendicular to the current",
+   "range": [
+    0.01,
+    30
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "n_e",
+   "unit": "m**-3",
+   "meaning": "electron density",
+   "range": [
+    1e+24,
+    1e+28
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "n_h",
+   "unit": "m**-3",
+   "meaning": "hole density",
+   "range": [
+    1e+24,
+    1e+28
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu_e",
+   "unit": "A*s**2/kg",
+   "meaning": "electron mobility (magnitude), m^2/(V s)",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu_h",
+   "unit": "A*s**2/kg",
+   "meaning": "hole mobility (magnitude), m^2/(V s)",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "e"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(e*n_e*mu_e)*(e*n_h*mu_h)*(mu_e + mu_h)**2*B**2/((e*n_e*mu_e + e*n_h*mu_h)**2 + (e*n_h*mu_h*mu_e - e*n_e*mu_e*mu_h)**2*B**2)"
+ },
+ "limits": [
+  {
+   "name": "low field (quadratic B^2 law)",
+   "at": {
+    "B": 0.0001,
+    "n_e": 1e+26,
+    "n_h": 2e+26,
+    "mu_e": 1,
+    "mu_h": 0.5
+   },
+   "form": "(e*n_e*mu_e)*(e*n_h*mu_h)*(mu_e + mu_h)**2*B**2/(e*n_e*mu_e + e*n_h*mu_h)**2",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "high field, uncompensated (saturation)",
+   "at": {
+    "B": 100000,
+    "n_e": 1e+26,
+    "n_h": 2e+26,
+    "mu_e": 1,
+    "mu_h": 0.5
+   },
+   "form": "n_e*n_h*(mu_e + mu_h)**2/(mu_e*mu_h*(n_h - n_e)**2)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "perfect compensation n_e = n_h (non-saturating)",
+   "at": {
+    "B": 10,
+    "n_e": 1e+26,
+    "n_h": 1e+26,
+    "mu_e": 0.3,
+    "mu_h": 0.2
+   },
+   "form": "mu_e*mu_h*B**2",
+   "tolerance": 1e-12
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "B": 1,
+    "n_e": 1e+26,
+    "n_h": 1e+26,
+    "mu_e": 1,
+    "mu_h": 1
+   },
+   "value": 1.0,
+   "tolerance": 1e-09,
+   "source": "Compensated two-band result Delta rho/rho0 = mu_e*mu_h*B^2 (A. B. Pippard, Magnetoresistance in Metals, Cambridge University Press, 1989, chapter 1; exact page to trace). This is an analytic textbook result, not an independent measured table value."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "low-field quadratic magnetoresistance",
+   "expression": "(e*n_e*mu_e)*(e*n_h*mu_h)*(mu_e + mu_h)**2*B**2/(e*n_e*mu_e + e*n_h*mu_h)**2",
+   "source": "Two-band model at small field; e.g. Pippard 1989, ch. 1; Ziman, Principles of the Theory of Solids, 2nd ed. (1972), section on galvanomagnetic effects (section number to trace)"
+  },
+  {
+   "name": "compensated semimetal (Bi, graphite, WTe2 analyses)",
+   "expression": "mu_e*mu_h*B**2",
+   "source": "Pippard 1989; used e.g. in M. N. Ali et al., Nature 514, 205 (2014)"
+  },
+  {
+   "name": "high-field saturation value",
+   "expression": "n_e*n_h*(mu_e + mu_h)**2/(mu_e*mu_h*(n_h - n_e)**2)",
+   "source": "Two-band model as B -> infinity; Pippard 1989, ch. 1"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "single-band Drude model",
+   "what": "one band of free carriers gives no transverse magnetoresistance; the Hall field exactly cancels the Lorentz force",
+   "source": "P. Drude, Ann. Phys. 306, 566 (1900); Ashcroft and Mermin, Solid State Physics (1976), chapter 1"
+  },
+  {
+   "stage": "two-band model",
+   "what": "two Drude conductivity tensors added in parallel and inverted; magnetoresistance appears only because the two bands have different signed mobilities",
+   "source": "Ashcroft and Mermin (1976), chapter 12 (two-band problem; problem number to trace); Pippard 1989, ch. 1"
+  },
+  {
+   "stage": "exact form",
+   "what": "rho_xx = sigma_xx/(sigma_xx^2 + sigma_xy^2) with sigma_xx = sum sigma_i/(1+beta_i^2 B^2), sigma_xy = sum sigma_i beta_i B/(1+beta_i^2 B^2), beta_h = +mu_h, beta_e = -mu_e, giving MR = sigma_e*sigma_h*(mu_e+mu_h)^2 B^2/((sigma_e+sigma_h)^2 + (sigma_h*mu_e - sigma_e*mu_h)^2 B^2)",
+   "source": "derived from the Drude tensors; matches Pippard 1989, ch. 1"
+  }
+ ],
+ "links": [
+  {
+   "to": "two-carrier-hall-coefficient",
+   "type": "same structure",
+   "note": "the same two Drude tensors give the field-dependent Hall coefficient; the term (n_h - n_e) controls both the Hall coefficient at high field and the magnetoresistance saturation"
+  },
+  {
+   "to": "drude-reflectivity",
+   "type": "built on",
+   "note": "both use the Drude conductivity of free carriers"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "mobilities in the model are the drift mobilities of each band"
+  }
+ ],
+ "sources": [
+  "A. B. Pippard, Magnetoresistance in Metals, Cambridge University Press (1989)",
+  "N. W. Ashcroft and N. D. Mermin, Solid State Physics, Holt, Rinehart and Winston (1976), chapters 1 and 12",
+  "J. M. Ziman, Principles of the Theory of Solids, 2nd ed., Cambridge University Press (1972)",
+  "M. N. Ali et al., Nature 514, 205 (2014)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "two-band-magnetoresistance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: low field (quadratic B^2 law)",
+     "passed": true,
+     "note": "form vs exact 6.25e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: high field, uncompensated (saturation)",
+     "passed": true,
+     "note": "form vs exact 1.60e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: perfect compensation n_e = n_h (non-saturating)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-12)"
+    },
+    {
+     "check": "published value (Compensated two-band result Delta rho/rho0 = mu_e*mu_h*B^2 (A. B. Pippard, Magnetoresistance in Metals, Cambridge University Press, 1989, chapter 1; exact page to trace). This is an analytic textbook result, not an independent measured table value.)",
+     "passed": true,
+     "note": "exact 1.0 vs published 1.0 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact two-band expression, the B^2 low-field law, the uncompensated saturation value, and the compensated reduction MR = mu_e*mu_h*B**2 are the standard classical Drude results (electrons and holes in parallel; beta_e = -mu_e, beta_h = +mu_h). The known value 1 is that same compensated identity at mu_e = mu_h = B = 1, not an independent table entry, and the Pippard page and Ziman section are explicitly untraced. The cited books and Ali et al., Nature 514, 205 (2014) are real; Drude, Ann. Phys. 306, 566 (1900) is real. The Einstein-relation link is not used by this formula.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "B": 1,
+       "n_e": 1e+26,
+       "n_h": 1e+26,
+       "mu_e": 1,
+       "mu_h": 1
+      },
+      "value": 1.0,
+      "source": "When n_e = n_h the term (sigma_h*mu_e - sigma_e*mu_h) vanishes identically, so MR = mu_e*mu_h*B**2 for every B. At this point that is 1, the standard compensated two-band result (Pippard, Magnetoresistance in Metals, 1989)."
+     }
+    }
+   ],
+   "standard_reference": "Two-carrier Drude model: sigma_xx = sum sigma_i/(1+mu_i^2 B^2), sigma_xy = sum s_i sigma_i mu_i B/(1+mu_i^2 B^2) with s_e=-1, s_h=+1, sigma_i=n_i e mu_i; MR=(rho_xx(B)-rho_0)/rho_0 = sigma_e*sigma_h*(mu_e+mu_h)^2*B^2/[(sigma_e+sigma_h)^2+(sigma_h*mu_e-sigma_e*mu_h)^2*B^2], equal to mu_e*mu_h*B^2 when n_e=n_h, and saturating at n_e*n_h*(mu_e+mu_h)^2/[mu_e*mu_h*(n_h-n_e)^2] when n_e!=n_h. A. B. Pippard, Magnetoresistance in Metals (Cambridge, 1989); Ashcroft & Mermin, Solid State Physics (1976), ch. 1 (one band: no transverse MR)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known_value (MR = 1.0 at B = 1 T, n_e = n_h, mu_e = mu_h = 1 m^2/(V s)) is just mu_e*mu_h*B^2 from the spec's own compensated limit. The source line itself says it is an analytic result, not an independent tabulated or measured value, so it duplicates the third limit and adds no outside check. The value is correct, so no counter-test can be given. A published external number should replace it, for example a worked example with stated sigma and mu from Pippard 1989, or a fitted two-band data point from a named paper. Graded minor because the formula itself is correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The regime is not stated. The formula is the isotropic, energy-independent-relaxation-time (Drude) two-band model with field-independent mobilities and B perpendicular to the current. Real metals (open orbits, anisotropic Fermi surfaces, Kohler-rule violations) and 2D or thin-film geometries can depart from it. Add this to 'computes' or 'plain'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several citations still say 'to trace'. Page and section numbers in Pippard 1989 ch. 1, the problem number in Ashcroft and Mermin ch. 12 (the two-band magnetoresistance and Hall problem), and the Ziman section on galvanomagnetic effects should be filled in.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Link types are loose. 'drude-reflectivity' as 'built on' is really 'same model' (shared Drude conductivity), and the 'einstein-relation' link is tangential because the model needs no diffusion relation.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "With sigma_e = e n_e mu_e, sigma_h = e n_h mu_h and signed mobilities beta_e = -mu_e, beta_h = +mu_h, the two Drude tensors added in parallel and inverted give rho_xx(B)/rho_xx(0) - 1 = sigma_e sigma_h (mu_e + mu_h)^2 B^2 / [(sigma_e + sigma_h)^2 + (sigma_h mu_e - sigma_e mu_h)^2 B^2]. Here sigma_h mu_e - sigma_e mu_h = e mu_e mu_h (n_h - n_e). Low field: sigma_e sigma_h (mu_e+mu_h)^2 B^2/(sigma_e+sigma_h)^2. Saturation: n_e n_h (mu_e+mu_h)^2/(mu_e mu_h (n_h-n_e)^2). When n_e = n_h it is exactly mu_e mu_h B^2 at every field (Pippard, Magnetoresistance in Metals, CUP 1989, ch. 1; Ashcroft and Mermin ch. 12 problems; used in Ali et al., Nature 514, 205 (2014)). The spec's exact expression, all three limits and the units (mobility A s^2/kg = m^2/(V s)) agree with this. The limit test points are well inside their regimes: relative corrections are about 6e-10 at B = 1e-4 T and about 1.6e-9 at B = 1e5 T. The three limits test different laws. The sources (Pippard 1989, Ashcroft and Mermin 1976, Ziman 1972 2nd ed., Drude Ann. Phys. 306, 566 (1900), Ali et al. Nature 514, 205 (2014)) are real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

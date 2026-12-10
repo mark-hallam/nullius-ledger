@@ -1,0 +1,306 @@
+{
+ "id": "ogata-banks-advection-dispersion",
+ "title": "Solute front in one-dimensional porous-media flow (Ogata–Banks)",
+ "computes": "the concentration at distance x and time t in a semi-infinite one-dimensional porous column that starts solute-free, with uniform seepage velocity v and longitudinal dispersion coefficient D, when the inlet x = 0 is held at concentration C0 from t = 0 onwards",
+ "fields": [
+  "geophysics",
+  "transport",
+  "chemistry"
+ ],
+ "plain": "How a dissolved chemical spreads as it is carried through soil or rock by flowing groundwater. The front moves with the water and smears out as it goes.",
+ "target": {
+  "name": "C",
+  "unit": "mol/m**3",
+  "meaning": "solute concentration at distance x and time t"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "m",
+   "meaning": "distance downstream from the inlet",
+   "range": [
+    0.01,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the inlet concentration was stepped up to C0",
+   "range": [
+    100,
+    1000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "v",
+   "unit": "m/s",
+   "meaning": "mean pore-water (seepage) velocity",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "longitudinal hydrodynamic dispersion coefficient",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C0",
+   "unit": "mol/m**3",
+   "meaning": "constant inlet concentration",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "C0/2*(erfc((x - v*t)/(2*sqrt(D*t))) + exp(v*x/D)*erfc((x + v*t)/(2*sqrt(D*t))))"
+ },
+ "limits": [
+  {
+   "name": "pure diffusion (no flow, v -> 0)",
+   "at": {
+    "x": 0.01,
+    "t": 100,
+    "v": 1e-12,
+    "D": 1e-06,
+    "C0": 1
+   },
+   "form": "C0*erfc(x/(2*sqrt(D*t)))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "long time, far behind the front (column flushed to the inlet concentration)",
+   "at": {
+    "x": 0.1,
+    "t": 1000000,
+    "v": 0.0001,
+    "D": 1e-06,
+    "C0": 1
+   },
+   "form": "C0",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "very large Peclet number vx/D (= 1e5): the second term falls off only as (pi*Pe)^(-1/2) at the front",
+   "at": {
+    "x": 1,
+    "t": 10000,
+    "v": 0.0001,
+    "D": 1e-09,
+    "C0": 1
+   },
+   "form": "C0/2*erfc((x - v*t)/(2*sqrt(D*t)))",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 1,
+    "t": 10000,
+    "v": 0.0001,
+    "D": 0.0001,
+    "C0": 1
+   },
+   "value": 0.713792,
+   "tolerance": 1e-05,
+   "source": "At the advective front x = v*t with Peclet number vx/D = 1 the solution reduces to C/C0 = (1 + e*erfc(1))/2. erf(1) = 0.8427007929 from Abramowitz & Stegun, Handbook of Mathematical Functions (1964), Table 7.1. Arithmetic by hand, not from the Nullius definition."
+  },
+  {
+   "at": {
+    "x": 1,
+    "t": 10000,
+    "v": 0.0001,
+    "D": 2.5e-05,
+    "C0": 1
+   },
+   "value": 0.627698,
+   "tolerance": 1e-05,
+   "source": "At the advective front x = v*t with Peclet number vx/D = 4 the solution reduces to C/C0 = (1 + e^4*erfc(2))/2. erf(2) = 0.9953222650 from Abramowitz & Stegun (1964), Table 7.1. Arithmetic by hand, not from the Nullius definition."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "one-term approximation (the exp(vx/D)*erfc term dropped), common in hydrogeology practice",
+   "expression": "C0/2*erfc((x - v*t)/(2*sqrt(D*t)))",
+   "source": "Ogata & Banks (1961) note that the second term is negligible at large vx/D. It appears in hydrogeology textbooks such as C.W. Fetter, Contaminant Hydrogeology; edition and page to trace."
+  },
+  {
+   "name": "full Ogata–Banks solution",
+   "expression": "C0/2*(erfc((x - v*t)/(2*sqrt(D*t))) + exp(v*x/D)*erfc((x + v*t)/(2*sqrt(D*t))))",
+   "source": "A. Ogata and R.B. Banks, U.S. Geological Survey Professional Paper 411-A (1961)"
+  },
+  {
+   "name": "compendium form (case A1: constant-concentration inlet, semi-infinite column, no decay or production)",
+   "expression": "C0/2*(erfc((x - v*t)/(2*sqrt(D*t))) + exp(v*x/D)*erfc((x + v*t)/(2*sqrt(D*t))))",
+   "source": "M.Th. van Genuchten and W.J. Alves, Analytical Solutions of the One-Dimensional Convective-Dispersive Solute Transport Equation, USDA Technical Bulletin 1661 (1982); case number to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "governing equation",
+   "what": "the one-dimensional advection–dispersion equation dC/dt = D d2C/dx2 - v dC/dx for longitudinal dispersion in porous media",
+   "source": "to trace (dispersion work of the 1950s, e.g. Taylor 1953 and Scheidegger; exact attribution to trace)"
+  },
+  {
+   "stage": "exact solution",
+   "what": "Laplace-transform solution for a step inlet concentration on a semi-infinite domain, giving the two erfc terms",
+   "source": "A. Ogata and R.B. Banks, 'A solution of the differential equation of longitudinal dispersion in porous media', USGS Professional Paper 411-A (1961)"
+  },
+  {
+   "stage": "earlier equivalent result",
+   "what": "the same boundary-value problem solved for chromatographic columns",
+   "source": "to trace (possibly Lapidus & Amundson, J. Phys. Chem. 1952)"
+  },
+  {
+   "stage": "compilation",
+   "what": "catalogued with the variants for other inlet conditions, decay and production",
+   "source": "van Genuchten & Alves, USDA Technical Bulletin 1661 (1982)"
+  }
+ ],
+ "links": [
+  {
+   "to": "fick-erfc-carburization-depth",
+   "type": "limit of",
+   "note": "as v -> 0 the solution becomes the pure-diffusion erfc profile C0*erfc(x/(2*sqrt(D*t)))"
+  },
+  {
+   "to": "stokes-first-problem",
+   "type": "same structure",
+   "note": "step boundary condition on a half-space solved with erfc"
+  },
+  {
+   "to": "axial-dispersion-reactor-conversion",
+   "type": "same structure",
+   "note": "the same advection–dispersion operator, with Peclet number vx/D"
+  },
+  {
+   "to": "taylor-aris-dispersion",
+   "type": "uses",
+   "note": "Taylor–Aris gives an effective longitudinal dispersion coefficient D of the kind this solution takes as input"
+  },
+  {
+   "to": "theis-well-drawdown",
+   "type": "same field",
+   "note": "classic closed-form groundwater solution"
+  },
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "same structure",
+   "note": "a second term of the form exp(...)*erfc(...) added to a leading erfc"
+  }
+ ],
+ "sources": [
+  "A. Ogata and R.B. Banks, A solution of the differential equation of longitudinal dispersion in porous media, U.S. Geological Survey Professional Paper 411-A (1961)",
+  "M.Th. van Genuchten and W.J. Alves, Analytical Solutions of the One-Dimensional Convective-Dispersive Solute Transport Equation, USDA Technical Bulletin 1661 (1982)",
+  "M. Abramowitz and I.A. Stegun, Handbook of Mathematical Functions, NBS Applied Mathematics Series 55 (1964), Table 7.1"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "ogata-banks-advection-dispersion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: pure diffusion (no flow, v -> 0)",
+     "passed": true,
+     "note": "form vs exact 5.00e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: long time, far behind the front (column flushed to the inlet concentration)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: very large Peclet number vx/D (= 1e5): the second term falls off only as (pi*Pe)^(-1/2) at the front",
+     "passed": true,
+     "note": "form vs exact 1.78e-03 (allowed 0.005)"
+    },
+    {
+     "check": "published value (At the advective front x = v*t with Peclet number vx/D = 1 the solution reduces to C/C0 = (1 + e*erfc(1))/2. erf(1) = 0.8427007929 from Abramowitz & Stegun, Handbook of Mathematical Functions (1964), Table 7.1. Arithmetic by hand, not from the Nullius definition.)",
+     "passed": true,
+     "note": "exact 0.7137917881 vs published 0.713792 (3.0e-07, allowed 1e-05)"
+    },
+    {
+     "check": "published value (At the advective front x = v*t with Peclet number vx/D = 4 the solution reduces to C/C0 = (1 + e^4*erfc(2))/2. erf(2) = 0.9953222650 from Abramowitz & Stegun (1964), Table 7.1. Arithmetic by hand, not from the Nullius definition.)",
+     "passed": true,
+     "note": "exact 0.6276978382 vs published 0.627698 (2.6e-07, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "A. Ogata and R.B. Banks, 'A solution of the differential equation of longitudinal dispersion in porous media', U.S. Geological Survey Professional Paper 411-A (1961); M.Th. van Genuchten and W.J. Alves, USDA Technical Bulletin 1661 (1982), Case A1."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The third limit is evaluated at D = 1e-9 m^2/s, which is outside the spec's own input range for D (1e-6 to 1e-4 m^2/s). The physics is right. At the front x = v*t the argument of the second erfc is z = sqrt(Pe), so exp(Pe)*erfc(z) is about 1/(z*sqrt(pi)) = (pi*Pe)^(-1/2), roughly 1.8e-3. That makes the second term about 8.9e-4 against the first term's 0.5, which is inside the 0.005 tolerance. The check does force exp(1e5)*erfc(316.2) to be evaluated, which overflows in float64 unless the multi-precision path handles it. Either widen the D range or say that the limit point is deliberately outside it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The dispersion range of 1e-6 to 1e-4 m^2/s is high for laboratory porous-media columns, where D is typically about 1e-9 to 1e-7 m^2/s. Field-scale values can be larger. This only affects how representative the range is; the formula itself is fine.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Some sources are still marked 'to trace'. The earlier equivalent result is Lapidus & Amundson, J. Phys. Chem. 56, 984 (1952). The porous-media dispersion equation should be credited to Scheidegger (1954) and to the Taylor (1953) work on tubes. The Fetter edition and page are not given. Ogata & Banks (1961) themselves give the large vx/D condition for dropping the second term.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Ogata & Banks, USGS Professional Paper 411-A (1961), eq. for a step inlet on a semi-infinite column: C/C0 = 1/2[erfc((x - vt)/(2 sqrt(Dt))) + exp(vx/D) erfc((x + vt)/(2 sqrt(Dt)))]. The same result is in van Genuchten & Alves, USDA Tech. Bull. 1661 (1982), with R = 1 and no decay. The spec's exact form matches it. I checked both published values by hand: (1 + e*0.1572992)/2 = 0.713792 and (1 + 54.59815*0.00467774)/2 = 0.627698. The v -> 0 limit gives C0*erfc(x/(2 sqrt(Dt))) and the flushed-column limit gives C0; both are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

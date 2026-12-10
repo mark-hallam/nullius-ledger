@@ -1,0 +1,269 @@
+{
+ "id": "gruneisen-debye-thermal-expansion",
+ "title": "Thermal expansion of a solid from the Grüneisen relation with Debye heat capacity",
+ "computes": "the volumetric thermal expansion coefficient alpha = gam*C_V/(B_T*V_m) of a solid, with C_V the full Debye heat capacity at any temperature",
+ "fields": [
+  "materials",
+  "thermodynamics"
+ ],
+ "plain": "How fast a solid swells as it warms. The answer is near zero at very low temperature, grows as T cubed, and levels off once the solid is warmer than its Debye temperature.",
+ "target": {
+  "name": "alpha",
+  "unit": "1/K",
+  "meaning": "volumetric thermal expansion coefficient (1/V)(dV/dT) at constant pressure"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    2,
+    2000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Theta",
+   "unit": "K",
+   "meaning": "Debye temperature",
+   "range": [
+    100,
+    600
+   ]
+  },
+  {
+   "name": "gam",
+   "unit": "1",
+   "meaning": "Grüneisen parameter, taken as independent of temperature (one-parameter quasi-harmonic model)",
+   "range": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "B",
+   "unit": "kg/(m*s**2)",
+   "meaning": "isothermal bulk modulus B_T",
+   "range": [
+    10000000000.0,
+    300000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Vm",
+   "unit": "m**3/mol",
+   "meaning": "molar volume per mole of atoms (to match the 3R-per-mole-of-atoms Debye heat capacity)",
+   "range": [
+    5e-06,
+    3e-05
+   ]
+  }
+ ],
+ "constants": [
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "gam/(B*Vm)*9*R*(T/Theta)**3*integral(t**4*exp(t)/(exp(t)-1)**2, t, 0, Theta/T)"
+ },
+ "limits": [
+  {
+   "name": "high temperature (Dulong-Petit)",
+   "at": {
+    "T": 20000,
+    "Theta": 100,
+    "gam": 2,
+    "B": 100000000000.0,
+    "Vm": 1e-05
+   },
+   "form": "3*R*gam/(B*Vm)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "low temperature (Debye T^3 law)",
+   "at": {
+    "T": 2,
+    "Theta": 500,
+    "gam": 2,
+    "B": 100000000000.0,
+    "Vm": 1e-05
+   },
+   "form": "gam*12*pi**4*R*T**3/(5*Theta**3*B*Vm)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 300,
+    "Theta": 300,
+    "gam": 1,
+    "B": 100000000000.0,
+    "Vm": 1e-05
+   },
+   "value": 2.37394e-05,
+   "tolerance": 0.001,
+   "source": "Tabulated Debye heat-capacity function C_V/(3R) = 0.9517 at Theta/T = 1 (standard Debye-function tables, e.g. E. S. R. Gopal, Specific Heats at Low Temperatures, Plenum 1966, appendix; exact table and page to trace), so alpha = 3R*0.9517*gam/(B*Vm)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Grüneisen relation (isothermal form)",
+   "expression": "gam*C_V/(B*Vm)",
+   "source": "E. Grüneisen, Ann. Phys. 39, 257 (1912); in reviews such as T. H. K. Barron, J. G. Collins and G. K. White, Adv. Phys. 29, 609 (1980)"
+  },
+  {
+   "name": "Grüneisen relation (adiabatic form, equivalent)",
+   "expression": "gam*C_P/(B_S*Vm)",
+   "source": "Barron, Collins and White, Adv. Phys. 29, 609 (1980)"
+  },
+  {
+   "name": "linear expansion coefficient of a cubic solid",
+   "expression": "alpha/3",
+   "source": "standard; e.g. Ashcroft and Mermin, Solid State Physics (1976), ch. 25"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "heat capacity",
+   "what": "Debye model of lattice heat capacity with the integral of t^4 e^t/(e^t-1)^2",
+   "source": "P. Debye, Ann. Phys. 39, 789 (1912)"
+  },
+  {
+   "stage": "expansion law",
+   "what": "Grüneisen's rule: thermal expansion is proportional to heat capacity, and the ratio is set by gam = -dln(omega)/dln(V)",
+   "source": "E. Grüneisen, Ann. Phys. 39, 257 (1912); Handbuch der Physik 10 (1926)"
+  },
+  {
+   "stage": "quasi-harmonic justification and review",
+   "what": "the relation as the one-parameter quasi-harmonic limit, with its validity and departures from it",
+   "source": "T. H. K. Barron, J. G. Collins and G. K. White, Adv. Phys. 29, 609 (1980)"
+  }
+ ],
+ "links": [
+  {
+   "to": "debye-heat-capacity",
+   "type": "uses",
+   "note": "C_V is exactly the Debye heat capacity, scaled by gam/(B*Vm)"
+  },
+  {
+   "to": "einstein-solid-heat-capacity",
+   "type": "same structure",
+   "note": "using the Einstein C_V in place of the Debye one gives the Einstein-Grüneisen expansion"
+  },
+  {
+   "to": "bloch-gruneisen",
+   "type": "same structure",
+   "note": "a Debye-spectrum phonon integral against Theta/T, with a power law at low T and a linear or constant law at high T"
+  },
+  {
+   "to": "vinet-equation-of-state",
+   "type": "built on",
+   "note": "an alternative source of B(V)"
+  },
+  {
+   "to": "debye-waller-factor",
+   "type": "same structure",
+   "note": "the same Debye phonon spectrum and Debye temperature"
+  }
+ ],
+ "sources": [
+  "P. Debye, Ann. Phys. 39, 789 (1912)",
+  "E. Grüneisen, Ann. Phys. 39, 257 (1912)",
+  "T. H. K. Barron, J. G. Collins and G. K. White, Adv. Phys. 29, 609 (1980)",
+  "N. W. Ashcroft and N. D. Mermin, Solid State Physics (1976), ch. 25"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "gruneisen-debye-thermal-expansion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: high temperature (Dulong-Petit)",
+     "passed": true,
+     "note": "form vs exact 1.25e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: low temperature (Debye T^3 law)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Tabulated Debye heat-capacity function C_V/(3R) = 0.9517 at Theta/T = 1 (standard Debye-function tables, e.g. E. S. R. Gopal, Specific Heats at Low Temperatures, Plenum 1966, appendix; exact table and page to trace), so alpha = 3R*0.9517*gam/(B*Vm))",
+     "passed": true,
+     "note": "exact 2.373942379e-5 vs published 2.37394e-05 (1.0e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In known_values[0].source, the citation contains an unfinished placeholder ('exact table and page to trace') rather than the traced table/page reference.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "T. H. K. Barron, J. G. Collins, and G. K. White, 'Thermal expansion of solids at low temperatures', Adv. Phys. 29, 609 (1980); N. W. Ashcroft and N. D. Mermin, Solid State Physics (1976), ch. 25."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The source for the known value is vague and says it still needs tracing ('exact table and page to trace'). The number itself is right: the Debye function C_V/(3R) at Theta/T = 1 is 0.95173, so alpha = 3R*0.95173/(B*Vm) = 2.3739e-5 1/K at the stated inputs. The source should still cite a specific table, for example Gopal (1966) Appendix, or the American Institute of Physics Handbook table of Debye functions.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The temperature range goes up to 2000 K. That is above the melting point of many solids with Theta between 100 and 600 K. Well above Theta, a constant gam and constant B (the strict quasi-harmonic model) also miss real anharmonic growth in alpha. The formula is still correct as the stated model, but the 'meaning' or regime note should say that the high-T plateau is a model result, not what is measured near melting.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The isothermal relation alpha = gam*C_V/(B_T*V) is exact for the one-parameter model, and the adiabatic form gam*C_P/(B_S*V) is equivalent to it. Good. The in_use entry that writes 'B_S' should name it in the inputs, or note that B_S = B_T*(1 + alpha*gam*T), so readers do not put B_T into the adiabatic form.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "alpha_V = gam*C_V/(B_T*V_m), with the Debye C_V = 9R(T/Theta)^3 * integral_0^{Theta/T} x^4 e^x/(e^x-1)^2 dx. Low-T limit: C_V = (12 pi^4/5) R (T/Theta)^3. High-T limit: C_V = 3R, and the first correction, about -(1/20)(Theta/T)^2, is 1.25e-6 at T=20000 K, Theta=100 K, inside the tolerance. See Ashcroft & Mermin ch. 23 and 25; Barron, Collins & White, Adv. Phys. 29, 609 (1980); Grüneisen, Ann. Phys. 39, 257 (1912); Debye, Ann. Phys. 39, 789 (1912).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "birch-murnaghan-equation-of-state (gives B and its pressure dependence; gam may be estimated from B' (Slater gam = B'/2 - 1/6))"
+ ]
+}

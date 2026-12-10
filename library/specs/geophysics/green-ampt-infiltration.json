@@ -1,0 +1,246 @@
+{
+ "id": "green-ampt-infiltration",
+ "title": "Water soaked up by soil under ponding",
+ "computes": "the cumulative infiltration depth F into a uniform soil with water ponded at the surface, from the implicit Green-Ampt equation F - psi*dtheta*ln(1 + F/(psi*dtheta)) = K*t",
+ "fields": [
+  "geophysics",
+  "fluids",
+  "transport"
+ ],
+ "plain": "How much water a soil has soaked up after a given time of rain or flooding. Soaking is fast at first, while dry soil pulls water in, and then slows to a steady rate set by how easily water moves through wet soil.",
+ "target": {
+  "name": "F",
+  "unit": "m",
+  "meaning": "cumulative infiltration depth (volume of water absorbed per unit area of ground)"
+ },
+ "inputs": [
+  {
+   "name": "K",
+   "unit": "m/s",
+   "meaning": "saturated (Green-Ampt effective) hydraulic conductivity",
+   "range": [
+    1e-07,
+    1e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since ponding began",
+   "range": [
+    60,
+    86400
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "psi",
+   "unit": "m",
+   "meaning": "wetting-front suction head (taken positive)",
+   "range": [
+    0.05,
+    0.3
+   ]
+  },
+  {
+   "name": "dtheta",
+   "unit": "1",
+   "meaning": "moisture deficit: saturated minus initial volumetric water content",
+   "range": [
+    0.1,
+    0.4
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "psi*dtheta*root(x - log(1 + x) - K*t/(psi*dtheta), x, K*t/(psi*dtheta) + sqrt(2*K*t/(psi*dtheta)))"
+ },
+ "limits": [
+  {
+   "name": "early time (sorptivity-controlled, F ~ S*sqrt(t) with S^2 = 2*K*psi*dtheta)",
+   "at": {
+    "K": 1e-07,
+    "t": 60,
+    "psi": 0.3,
+    "dtheta": 0.4
+   },
+   "form": "sqrt(2*K*psi*dtheta*t)",
+   "tolerance": 0.01
+  },
+  {
+   "name": "late time (gravity-controlled, rate tends to K)",
+   "at": {
+    "K": 1e-05,
+    "t": 86400,
+    "psi": 0.05,
+    "dtheta": 0.1
+   },
+   "form": "K*t + psi*dtheta*log(1 + K*t/(psi*dtheta))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "K": 1.8055555555555555e-06,
+    "t": 3600,
+    "psi": 0.1668,
+    "dtheta": 0.3402
+   },
+   "value": 0.0317,
+   "tolerance": 0.003,
+   "source": "Chow, Maidment and Mays, Applied Hydrology (McGraw-Hill, 1988), Example 4.3.1: silt loam, K = 0.65 cm/h, psi = 16.68 cm, effective porosity 0.486, initial effective saturation 0.3 (dtheta = 0.340); F after 1 h = 3.17 cm"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Green-Ampt infiltration rate (ponded)",
+   "expression": "K*(1 + psi*dtheta/F)",
+   "source": "Green and Ampt, J. Agric. Sci. 4, 1 (1911); Chow, Maidment and Mays, Applied Hydrology (1988), section 4.3"
+  },
+  {
+   "name": "closed form through the lower Lambert W branch",
+   "expression": "psi*dtheta*(-1 - LambertW(-exp(-1 - K*t/(psi*dtheta)), -1))",
+   "source": "to trace (Lambert W solution of the Green-Ampt equation in the hydrology literature, around 2005)"
+  },
+  {
+   "name": "Philip two-term series (early-time approximation)",
+   "expression": "sqrt(2*K*psi*dtheta*t) + 2*K*t/3",
+   "source": "J. R. Philip, Soil Sci. 84, 257 (1957), with the Green-Ampt sorptivity S^2 = 2*K*psi*dtheta; coefficient 2/3 to trace for the Green-Ampt case"
+  },
+  {
+   "name": "Mein-Larson ponding time under steady rain of intensity i > K",
+   "expression": "K*psi*dtheta/(i*(i - K))",
+   "source": "R. G. Mein and C. L. Larson, Water Resour. Res. 9, 384 (1973)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "piston-flow (sharp wetting front) model with constant suction at the front, integrated in time to give the implicit equation for F",
+   "source": "W. H. Green and G. A. Ampt, J. Agric. Sci. 4, 1-24 (1911)"
+  },
+  {
+   "stage": "extension",
+   "what": "application to steady rainfall with a ponding time",
+   "source": "R. G. Mein and C. L. Larson, Water Resour. Res. 9, 384 (1973)"
+  },
+  {
+   "stage": "parameter tables",
+   "what": "Green-Ampt K, psi and porosity for the USDA soil texture classes",
+   "source": "W. J. Rawls, D. L. Brakensiek and N. Miller, J. Hydraul. Eng. 109, 62 (1983)"
+  }
+ ],
+ "links": [
+  {
+   "to": "washburn-capillary-rise-gravity",
+   "type": "same structure",
+   "note": "capillary suction driving flow against a growing resistance, with gravity, gives the same x - ln(1 + x) implicit form"
+  },
+  {
+   "to": "theis-well-drawdown",
+   "type": "same field",
+   "note": "both are standard groundwater and soil hydrology formulas"
+  },
+  {
+   "to": "terzaghi-consolidation-degree",
+   "type": "same field",
+   "note": "flow of water through soil pores"
+  }
+ ],
+ "sources": [
+  "W. H. Green and G. A. Ampt, Studies on soil physics, part I: the flow of air and water through soils, J. Agric. Sci. 4, 1-24 (1911)",
+  "V. T. Chow, D. R. Maidment and L. W. Mays, Applied Hydrology, McGraw-Hill (1988), section 4.3 and Example 4.3.1",
+  "R. G. Mein and C. L. Larson, Water Resour. Res. 9, 384-394 (1973)",
+  "W. J. Rawls, D. L. Brakensiek and N. Miller, J. Hydraul. Eng. 109, 62-70 (1983)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "green-ampt-infiltration",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: early time (sorptivity-controlled, F ~ S*sqrt(t) with S^2 = 2*K*psi*dtheta)",
+     "passed": true,
+     "note": "form vs exact 3.33e-03 (allowed 0.01)"
+    },
+    {
+     "check": "limit: late time (gravity-controlled, rate tends to K)",
+     "passed": true,
+     "note": "form vs exact 1.65e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Chow, Maidment and Mays, Applied Hydrology (McGraw-Hill, 1988), Example 4.3.1: silt loam, K = 0.65 cm/h, psi = 16.68 cm, effective porosity 0.486, initial effective saturation 0.3 (dtheta = 0.340); F after 1 h = 3.17 cm)",
+     "passed": true,
+     "note": "exact 0.03165594991 vs published 0.0317 (1.4e-03, allowed 0.003)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Green and Ampt, J. Agric. Sci. 4, 1-24 (1911); standard ponded form (negligible surface depth) F - ψ Δθ ln(1 + F/(ψ Δθ)) = K t, with f = K (1 + ψ Δθ/F), as in Chow, Maidment and Mays, Applied Hydrology (1988), §4.3. Equivalent explicit solution F = ψ Δθ [-1 - W_{-1}(-exp(-1 - K t/(ψ Δθ)))]. Early time: F ~ sqrt(2 K ψ Δθ t); one-step late-time form F ~ K t + ψ Δθ ln(1 + K t/(ψ Δθ)). Chow Example 4.3.1 silt loam (K = 0.65 cm/h, ψ = 16.68 cm, θ_e = 0.486, S_e = 0.3) gives F(1 h) = 3.17 cm. Ponding time under steady rain i > K: t_p = K ψ Δθ / (i (i - K)) (Mein and Larson, Water Resour. Res. 9, 384-394, 1973)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The 'in_use' Lambert W entry cites its source only as 'to trace ... around 2005'. The standard reference is D. A. Barry, J.-Y. Parlange, L. Li, D.-S. Jeng and M. Crapper, 'Green-Ampt approximations', Adv. Water Resour. 28, 1003-1009 (2005). The expression itself is correct. With y = 1 + x, the equation becomes y - ln y = 1 + tau, so (-y)e^{-y} = -e^{-1-tau}. Because y > 1, the lower branch W_{-1} applies, which gives x = -1 - W_{-1}(-e^{-1-tau}).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Philip two-term entry marks the coefficient 2/3 as 'to trace'. It follows directly from the Green-Ampt equation. Expanding x - ln(1+x) = x^2/2 - x^3/3 + ... = tau with x = s + a*s^2 and s = sqrt(2*tau) gives a = 1/3, so x ≈ sqrt(2*tau) + 2*tau/3. That is F ≈ sqrt(2*K*psi*dtheta*t) + 2*K*t/3. Philip's general A coefficient for other soil models lies between K/3 and 2K/3. The spec should say 2/3 is specific to Green-Ampt, not a property of Philip's series in general.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Chow, Maidment and Mays split this calculation across two worked examples, 4.3.1 and 4.3.2. The 1 h infiltration for silt loam (F = 3.17 cm, f ≈ 1.31 cm/h) may sit in Example 4.3.2 in some printings, so the example number should be checked. The value itself checks out: psi*dtheta = 16.68*0.340 = 5.67 cm, and 3.17 - 5.67*ln(1 + 3.17/5.67) = 0.651 ≈ K*t = 0.65 cm.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Green and Ampt (1911). Ponded cumulative infiltration satisfies F - psi*dtheta*ln(1 + F/(psi*dtheta)) = K*t. The rate is f = K*(1 + psi*dtheta/F). The explicit solution is F = psi*dtheta*(-1 - W_{-1}(-exp(-1 - K*t/(psi*dtheta)))) (Barry et al., Adv. Water Resour. 28, 1003, 2005). At early times F ≈ sqrt(2*K*psi*dtheta*t) + 2*K*t/3, and at late times F ≈ K*t + psi*dtheta*ln(1 + K*t/(psi*dtheta)). Chow, Maidment and Mays, Applied Hydrology (1988), section 4.3, give F = 3.17 cm after 1 h for silt loam. The other citations check out: Green and Ampt, J. Agric. Sci. 4, 1-24 (1911); Mein and Larson, Water Resour. Res. 9, 384-394 (1973); Rawls, Brakensiek and Miller, J. Hydraul. Eng. 109, 62-70 (1983).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "lambertw (F/(psi*dtheta) = -1 - W_{-1}(-exp(-1 - K*t/(psi*dtheta))))"
+ ]
+}

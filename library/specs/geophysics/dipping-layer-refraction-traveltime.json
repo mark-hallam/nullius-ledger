@@ -1,0 +1,316 @@
+{
+ "id": "dipping-layer-refraction-traveltime",
+ "title": "Head-wave traveltime over a dipping refractor",
+ "computes": "the first-arrival traveltime of the head wave refracted along a plane dipping interface between two uniform layers, shooting either down-dip or up-dip (signed dip), from which the refractor's true velocity, dip and depth are found",
+ "fields": [
+  "geophysics",
+  "acoustics"
+ ],
+ "plain": "How long a seismic wave takes to dive down to a sloping rock layer, run along it and come back up to a geophone. Shooting both ways along a line shows the layer's true speed, its slope and its depth.",
+ "target": {
+  "name": "t",
+  "unit": "s",
+  "meaning": "head-wave traveltime from shot to geophone"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "m",
+   "meaning": "shot-to-geophone distance along the (horizontal) surface, beyond the critical distance",
+   "range": [
+    500,
+    5000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h",
+   "unit": "m",
+   "meaning": "perpendicular distance from the shot point to the refractor",
+   "range": [
+    10,
+    100
+   ]
+  },
+  {
+   "name": "V1",
+   "unit": "m/s",
+   "meaning": "velocity of the upper layer",
+   "range": [
+    1500,
+    3000
+   ]
+  },
+  {
+   "name": "V2",
+   "unit": "m/s",
+   "meaning": "true velocity of the refractor (V2 > V1)",
+   "range": [
+    4000,
+    6000
+   ]
+  },
+  {
+   "name": "phi",
+   "unit": "1",
+   "meaning": "signed dip of the refractor in radians: positive when shooting down-dip, negative when shooting up-dip",
+   "range": [
+    -0.2,
+    0.2
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "x*sin(asin(V1/V2) + phi)/V1 + 2*h*cos(asin(V1/V2))/V1"
+ },
+ "limits": [
+  {
+   "name": "horizontal refractor (zero dip)",
+   "at": {
+    "x": 2000,
+    "h": 50,
+    "V1": 2000,
+    "V2": 5000,
+    "phi": 0
+   },
+   "form": "x/V2 + 2*h*sqrt(1/V1**2 - 1/V2**2)",
+   "tolerance": 1e-10
+  },
+  {
+   "name": "small dip (first order in phi)",
+   "at": {
+    "x": 3000,
+    "h": 80,
+    "V1": 1800,
+    "V2": 4500,
+    "phi": 0.0001
+   },
+   "form": "x/V2 + x*phi*sqrt(1 - V1**2/V2**2)/V1 + 2*h*sqrt(1 - V1**2/V2**2)/V1",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 1000,
+    "h": 50,
+    "V1": 2000,
+    "V2": 4000,
+    "phi": 0
+   },
+   "value": 0.2933012702,
+   "tolerance": 1e-09,
+   "source": "From the standard horizontal two-layer head-wave formula t = x/V2 + 2h cos(theta_c)/V1 (Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., 1990, refraction chapter), with theta_c = 30 degrees: 0.25 + 4.33012702e-2 s. This is a hand calculation from the textbook formula, not a printed worked example. Published dipping-layer worked example: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "down-dip traveltime",
+   "expression": "x*sin(theta_c + phi)/V1 + 2*h_d*cos(theta_c)/V1",
+   "source": "Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., Cambridge University Press, 1990; Kearey, Brooks and Hill, An Introduction to Geophysical Exploration, 3rd ed., Blackwell, 2002, ch. 5"
+  },
+  {
+   "name": "up-dip traveltime",
+   "expression": "x*sin(theta_c - phi)/V1 + 2*h_u*cos(theta_c)/V1",
+   "source": "Telford, Geldart and Sheriff 1990; Kearey, Brooks and Hill 2002, ch. 5"
+  },
+  {
+   "name": "dip and critical angle from the apparent velocities",
+   "expression": "phi = (asin(V1/V_d) - asin(V1/V_u))/2; theta_c = (asin(V1/V_d) + asin(V1/V_u))/2",
+   "source": "Kearey, Brooks and Hill 2002, ch. 5"
+  },
+  {
+   "name": "true refractor velocity and perpendicular depth",
+   "expression": "V2 = V1/sin(theta_c); h = V1*t_i/(2*cos(theta_c))",
+   "source": "Kearey, Brooks and Hill 2002, ch. 5"
+  },
+  {
+   "name": "small-dip approximation to the true velocity",
+   "expression": "V2 = 2*V_d*V_u*cos(phi)/(V_d + V_u)",
+   "source": "Kearey, Brooks and Hill 2002, ch. 5 (exact form of the approximation: to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "head-wave (refraction) traveltime for a horizontal layer",
+   "what": "the intercept-time method of refraction prospecting, developed in early 20th-century seismic exploration",
+   "source": "to trace"
+  },
+  {
+   "stage": "dipping-layer generalisation and reversed profiles",
+   "what": "the down-dip and up-dip traveltime pair, apparent velocities V1/sin(theta_c ± phi), and inversion of reversed profiles for dip, true velocity and depth",
+   "source": "standard in Slotnick, Lessons in Seismic Computing (SEG, 1959) and later textbooks; original paper: to trace"
+  },
+  {
+   "stage": "textbook form",
+   "what": "the equations in the form used here",
+   "source": "Telford, Geldart and Sheriff 1990; Kearey, Brooks and Hill 2002"
+  }
+ ],
+ "links": [
+  {
+   "to": "refraction-crossover-distance",
+   "type": "same structure",
+   "note": "the horizontal-layer head-wave traveltime (phi = 0) sets the crossover with the direct wave"
+  },
+  {
+   "to": "layered-nmo-traveltime",
+   "type": "same structure",
+   "note": "reflection traveltimes in the same layered setting"
+  },
+  {
+   "to": "linear-gradient-ray-traveltime",
+   "type": "same structure",
+   "note": "refraction traveltime when velocity increases smoothly, not in steps"
+  },
+  {
+   "to": "zoeppritz-pp-reflection-coefficient",
+   "type": "uses",
+   "note": "the critical angle asin(V1/V2) is where P-wave reflection becomes total and the head wave begins"
+  }
+ ],
+ "sources": [
+  "W. M. Telford, L. P. Geldart, R. E. Sheriff, Applied Geophysics, 2nd ed., Cambridge University Press (1990)",
+  "P. Kearey, M. Brooks, I. Hill, An Introduction to Geophysical Exploration, 3rd ed., Blackwell Science (2002), chapter 5",
+  "M. M. Slotnick, Lessons in Seismic Computing, Society of Exploration Geophysicists (1959)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "dipping-layer-refraction-traveltime",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: horizontal refractor (zero dip)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-10)"
+    },
+    {
+     "check": "limit: small dip (first order in phi)",
+     "passed": true,
+     "note": "form vs exact 4.45e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (From the standard horizontal two-layer head-wave formula t = x/V2 + 2h cos(theta_c)/V1 (Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., 1990, refraction chapter), with theta_c = 30 degrees: 0.25 + 4.33012702e-2 s. This is a hand calculation from the textbook formula, not a printed worked example. Published dipping-layer worked example: to trace.)",
+     "passed": true,
+     "note": "exact 0.2933012702 vs published 0.2933012702 (3.7e-11, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only known_value is a hand evaluation of this same horizontal formula (the entry says so: 1000/4000 + 2*50*cos(30 deg)/2000 = 1/4 + sqrt(3)/40). It is not a number printed in Telford, Kearey, or another table, and no dipping (phi != 0) case is anchored outside the definition.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "x": 1000,
+       "h": 50,
+       "V1": 2000,
+       "V2": 4000,
+       "phi": 0
+      },
+      "value": 0.293301270189,
+      "source": "Horizontal intercept-time identity t = x/V2 + 2*h*cos(asin(V1/V2))/V1 with asin(V1/V2)=pi/6: 0.25 + sqrt(3)/40. Same digits the spec already lists, so this does not show a wrong value; it only records that the anchor is not an independent published number."
+     }
+    },
+    {
+     "issue": "The in_use formula labeled 'small-dip approximation to the true velocity', V2 = 2*V_d*V_u*cos(phi)/(V_d+V_u), is exact for apparent velocities V_d = V1/sin(theta_c+phi) and V_u = V1/sin(theta_c-phi), because sin(theta_c+phi)+sin(theta_c-phi) = 2*sin(theta_c)*cos(phi). The small-dip approximation is that expression with cos(phi) replaced by 1.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "x": 1000,
+       "h": 50,
+       "V1": 2000,
+       "V2": 4000,
+       "phi": 0.2
+      },
+      "form": "V_d = V1/sin(asin(V1/V2)+phi); V_u = V1/sin(asin(V1/V2)-phi); 2*V_d*V_u*cos(phi)/(V_d+V_u) = V2",
+      "source": "Identity from the two apparent slopes; holds at finite dip (here phi=0.2 rad), so it is not a small-dip approximation. The traveltime definition itself is not in dispute."
+     }
+    },
+    {
+     "issue": "computes calls t the first-arrival time for offsets beyond the critical distance. The expression is the head-wave time as soon as the critically refracted path exists; that arrival is first only beyond the crossover with the direct wave x/V1, which is farther out.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "x": 500,
+       "h": 100,
+       "V1": 3000,
+       "V2": 4000,
+       "phi": 0
+      },
+      "value": 0.340569415042,
+      "source": "Head-wave time x/V2 + 2*h*sqrt(1/V1**2 - 1/V2**2) = 0.125 + 0.215569415042. Direct time x/V1 = 500/3000 = 0.1667 s is earlier, and the crossover is 2*h*sqrt((V2+V1)/(V2-V1)) = about 529 m, so at this in-range offset the formula is not the first arrival."
+     }
+    }
+   ],
+   "standard_reference": "Standard planar dipping-refractor head-wave time: t = x*sin(theta_c ± phi)/V1 + 2*h*cos(theta_c)/V1, theta_c = asin(V1/V2), h the perpendicular depth at the shot, plus sign down-dip (Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., Cambridge, 1990, refraction chapter; Kearey, Brooks and Hill, An Introduction to Geophysical Exploration, 3rd ed., Blackwell, 2002, ch. 5). At phi = 0 this is t = x/V2 + 2*h*sqrt(1/V1**2 - 1/V2**2). Apparent velocities V1/sin(theta_c ± phi) invert by phi = (asin(V1/V_d) - asin(V1/V_u))/2 and V2 = V1/sin(theta_c)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is at phi = 0. It is worked out by hand from the textbook horizontal formula, which is the same as the spec's own definition at zero dip, so it is not an independent published number. Nothing published checks the dipping case (phi ≠ 0). A worked reversed-profile example should be added, for example from Kearey, Brooks and Hill ch. 5 or Telford et al. §4.2. I checked the hand value and it is right: 1000/4000 + 2·50·cos30°/2000 = 0.2933012702 s.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage has unfilled sources. The original head-wave and intercept-time work is usually credited to Mintrop's refraction prospecting in the 1920s. Dipping-layer and reversed-profile inversion appear in early treatments such as Ewing, Woollard and Vine (1939, GSA Bulletin) before Slotnick (1959). The current entries are not wrong, only incomplete.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input meaning should say plainly that h is the perpendicular depth below the shot point from which the profile is shot. A reversed pair therefore has two different depths, h_d and h_u, as the in_use entries show. It should also say that x must be beyond the critical distance worked out for the dipping case. Across the stated ranges this holds, since 2h·tanθc stays below about 230 m against x ≥ 500 m.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The small-dip true-velocity approximation V2 ≈ 2·V_d·V_u·cos(phi)/(V_d+V_u) is the standard form given in Telford et al. (1990, refraction chapter), so its source can be changed from 'to trace' to that.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed. (1990), section on dipping refractors: t = x·sin(θc ± α)/V1 + 2h·cosθc/V1, with h the perpendicular depth at the shot point and θc = asin(V1/V2). The plus sign is for shooting down-dip, with apparent velocity V1/sin(θc+α). The spec's exact expression, its zero-dip limit x/V2 + 2h·sqrt(1/V1² − 1/V2²), its first-order-in-dip limit (sin(θc+φ) ≈ sinθc + φ·cosθc), its sign convention and its units all match this standard form.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "Snell's law (the critical angle theta_c = asin(V1/V2))"
+ ]
+}

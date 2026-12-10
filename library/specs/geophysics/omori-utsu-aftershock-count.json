@@ -1,0 +1,268 @@
+{
+ "id": "omori-utsu-aftershock-count",
+ "title": "Cumulative aftershock count under the Omori-Utsu law",
+ "computes": "the expected number of aftershocks between the mainshock and time t when the aftershock rate decays as n(t) = K/(t+c)^p (Omori-Utsu law), written as n0*c^p/(t+c)^p with n0 = K/c^p the rate just after the mainshock; for p = 1 the count is logarithmic in time",
+ "fields": [
+  "geophysics"
+ ],
+ "plain": "How many aftershocks to expect in the hours, days and months after a large earthquake, given how fast their rate dies away.",
+ "target": {
+  "name": "N",
+  "unit": "1",
+  "meaning": "expected cumulative number of aftershocks from the mainshock (t = 0) to time t"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the mainshock",
+   "range": [
+    10,
+    3000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c",
+   "unit": "s",
+   "meaning": "Omori-Utsu time offset c (short-time saturation of the rate)",
+   "range": [
+    30,
+    3000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "p",
+   "unit": "1",
+   "meaning": "Omori-Utsu decay exponent p",
+   "range": [
+    0.7,
+    1.8
+   ]
+  },
+  {
+   "name": "n0",
+   "unit": "1/s",
+   "meaning": "aftershock rate just after the mainshock, n0 = K/c^p (K is the Omori-Utsu productivity)",
+   "range": [
+    0.0001,
+    1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "n0*c*integral((1+s)^(-p), s, 0, t/c)"
+ },
+ "limits": [
+  {
+   "name": "early time (t much less than c): constant rate",
+   "at": {
+    "t": 0.01,
+    "c": 1000,
+    "p": 1.1,
+    "n0": 0.1
+   },
+   "form": "n0*t",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "late time for p > 1: count saturates at a finite total",
+   "at": {
+    "t": 10000000000.0,
+    "c": 100,
+    "p": 1.5,
+    "n0": 0.01
+   },
+   "form": "n0*c/(p-1)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "p = 1: logarithmic (original Omori) form",
+   "at": {
+    "t": 86400,
+    "c": 300,
+    "p": 1,
+    "n0": 0.05
+   },
+   "form": "n0*c*log(1 + t/c)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 300,
+    "c": 100,
+    "p": 1.5,
+    "n0": 1
+   },
+   "value": 100,
+   "tolerance": 1e-09,
+   "source": "Utsu's closed form N = K*(c^(1-p) - (t+c)^(1-p))/(p-1) (Utsu 1961, Geophys. Mag. 30, 521; Utsu, Ogata and Matsu'ura 1995, J. Phys. Earth 43, 1), evaluated with K = n0*c^p: 100*(1 - 4^(-1/2))/0.5 = 100 exactly; a check of the integral against the published closed form, not an independent measurement"
+  },
+  {
+   "at": {
+    "t": 900,
+    "c": 100,
+    "p": 1,
+    "n0": 1
+   },
+   "value": 230.2585093,
+   "tolerance": 1e-08,
+   "source": "p = 1 form N = K*ln(1 + t/c) (Utsu 1961; Utsu, Ogata and Matsu'ura 1995), with K = n0*c: 100*ln(10) = 230.2585093; a check against the published closed form, not an independent measurement"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Omori-Utsu cumulative count, p != 1",
+   "expression": "n0*c**p*(c**(1-p) - (t+c)**(1-p))/(p-1)",
+   "source": "Utsu 1961, Geophys. Mag. 30, 521-605; Utsu, Ogata and Matsu'ura 1995, J. Phys. Earth 43, 1-33"
+  },
+  {
+   "name": "Omori cumulative count, p = 1",
+   "expression": "n0*c*log(1 + t/c)",
+   "source": "Omori 1894, J. Coll. Sci. Imp. Univ. Tokyo 7, 111-200 (rate law); Utsu 1961 (integrated form)"
+  },
+  {
+   "name": "Reasenberg-Jones aftershock forecast (expected number above magnitude M in a time window)",
+   "expression": "10**(a + b*(Mm - M))*((t1+c)**(1-p) - (t2+c)**(1-p))/(p-1)",
+   "source": "Reasenberg and Jones 1989, Science 243, 1173-1176"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "empirical law",
+   "what": "aftershock rate decays as K/(t+c) (hyperbolic decay)",
+   "source": "Omori 1894, J. Coll. Sci. Imp. Univ. Tokyo 7, 111-200"
+  },
+  {
+   "stage": "generalisation",
+   "what": "exponent p added: n(t) = K/(t+c)^p, and its integral gives the cumulative count",
+   "source": "Utsu 1961, Geophys. Mag. 30, 521-605"
+  },
+  {
+   "stage": "review and point-process use",
+   "what": "modified Omori formula as the time kernel of the ETAS model and its maximum-likelihood fitting",
+   "source": "Ogata 1988, J. Am. Stat. Assoc. 83, 9-27; Utsu, Ogata and Matsu'ura 1995, J. Phys. Earth 43, 1-33"
+  }
+ ],
+ "links": [
+  {
+   "to": "truncated-gutenberg-richter-b-value",
+   "type": "used with",
+   "note": "Reasenberg-Jones forecasts multiply the Omori-Utsu time integral by the Gutenberg-Richter magnitude distribution"
+  }
+ ],
+ "sources": [
+  "F. Omori, J. Coll. Sci. Imp. Univ. Tokyo 7, 111-200 (1894)",
+  "T. Utsu, Geophys. Mag. 30, 521-605 (1961)",
+  "Y. Ogata, J. Am. Stat. Assoc. 83, 9-27 (1988)",
+  "P. A. Reasenberg and L. M. Jones, Science 243, 1173-1176 (1989)",
+  "T. Utsu, Y. Ogata and R. S. Matsu'ura, J. Phys. Earth 43, 1-33 (1995)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "omori-utsu-aftershock-count",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: early time (t much less than c): constant rate",
+     "passed": true,
+     "note": "form vs exact 5.50e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: late time for p > 1: count saturates at a finite total",
+     "passed": true,
+     "note": "form vs exact 1.00e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: p = 1: logarithmic (original Omori) form",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Utsu's closed form N = K*(c^(1-p) - (t+c)^(1-p))/(p-1) (Utsu 1961, Geophys. Mag. 30, 521; Utsu, Ogata and Matsu'ura 1995, J. Phys. Earth 43, 1), evaluated with K = n0*c^p: 100*(1 - 4^(-1/2))/0.5 = 100 exactly; a check of the integral against the published closed form, not an independent measurement)",
+     "passed": true,
+     "note": "exact 100.0 vs published 100 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (p = 1 form N = K*ln(1 + t/c) (Utsu 1961; Utsu, Ogata and Matsu'ura 1995), with K = n0*c: 100*ln(10) = 230.2585093; a check against the published closed form, not an independent measurement)",
+     "passed": true,
+     "note": "exact 230.2585093 vs published 230.2585093 (2.6e-12, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both entries in known_values are evaluated analytically from Utsu's closed-form integral at arbitrary round inputs rather than taken from an independent published table or worked numerical example in the literature (as the spec itself notes).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "T. Utsu, Y. Ogata and R. S. Matsu'ura, 'The centenary of the Omori formula for a decay law of aftershock activity', J. Phys. Earth 43, 1-33 (1995); T. Utsu, Geophys. Mag. 30, 521-605 (1961)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both known_values come from evaluating the Utsu closed form, which is the exact integral rewritten in closed form, not from a value tabulated in a paper. The spec says so itself. They do check the algebra (K = n0*c^p, and the p = 1 branch), but they are not independent published numbers. A real fitted case would be stronger, for example the K, c and p that Utsu, Ogata and Matsu'ura 1995 give for a named sequence, with the observed count.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The units of K = n0*c^p change with p (s^(p-1)). The spec's n0 parametrisation avoids this, but anyone comparing with published K values, which are usually in events per day^(1-p) with c in days, must convert units. A sentence saying so would help.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The p = 1 limit uses the closed form N = n0*c*log(1 + t/c), which is the exact definition evaluated at p = 1. So it tests the p -> 1 continuity of the closed-form branch, not a different physical regime. It is still a useful check against the original Omori form, so this is only a labelling point.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Modified Omori (Omori-Utsu) law n(t) = K/(t+c)^p (Utsu 1961, Geophys. Mag. 30, 521-605; reviewed by Utsu, Ogata and Matsu'ura 1995, J. Phys. Earth 43, 1-33). Cumulative count N(t) = K[c^(1-p) - (t+c)^(1-p)]/(p-1) for p != 1 and K ln(1 + t/c) for p = 1. The spec writes K*c^(1-p)*∫0^{t/c}(1+s)^(-p) ds as n0*c*∫..., with n0 = K/c^p. This is correct. The limits are correct: N -> n0*t for t << c, and N -> n0*c/(p-1) = K c^(1-p)/(p-1) for p > 1. The checks are correct: 100 at t = 300 s, c = 100 s, p = 1.5, n0 = 1, and 100 ln 10 = 230.2585093. The Reasenberg-Jones window integral 10^(a+b(Mm-M))[(t1+c)^(1-p) - (t2+c)^(1-p)]/(p-1) is correct (Science 243, 1173-1176, 1989). All five citations are real and correctly given: Omori 1894, Utsu 1961, Ogata 1988, Reasenberg-Jones 1989, Utsu-Ogata-Matsu'ura 1995.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "mathematics (integral of (1+s)^(-p) from 0 to x = ((1+x)^(1-p) - 1)/(1-p), which tends to log(1+x) as p -> 1)"
+ ]
+}

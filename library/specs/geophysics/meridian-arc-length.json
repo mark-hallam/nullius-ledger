@@ -1,0 +1,236 @@
+{
+ "id": "meridian-arc-length",
+ "title": "Ellipsoidal meridian arc length",
+ "computes": "the distance along a meridian of an ellipsoid of revolution from the equator to geodetic latitude phi",
+ "fields": [
+  "geophysics",
+  "mathematics"
+ ],
+ "plain": "How far you travel along the Earth's surface going due north from the equator to a given latitude, allowing for the Earth being slightly flattened at the poles.",
+ "target": {
+  "name": "M",
+  "unit": "m",
+  "meaning": "meridian arc length from the equator to latitude phi"
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "equatorial (semi-major) radius of the ellipsoid",
+   "range": [
+    6300000,
+    6400000
+   ]
+  },
+  {
+   "name": "ecc2",
+   "unit": "1",
+   "meaning": "first eccentricity squared of the ellipsoid, e^2 = f*(2 - f)",
+   "range": [
+    0.001,
+    0.01
+   ]
+  },
+  {
+   "name": "phi",
+   "unit": "1",
+   "meaning": "geodetic latitude in radians",
+   "range": [
+    0.01,
+    1.5707963267948966
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "a*(1 - ecc2)*integral((1 - ecc2*sin(t)^2)^(-3/2), t, 0, phi)"
+ },
+ "limits": [
+  {
+   "name": "sphere (vanishing eccentricity)",
+   "at": {
+    "a": 6378137,
+    "ecc2": 1e-10,
+    "phi": 1.0
+   },
+   "form": "a*phi",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "near the equator",
+   "at": {
+    "a": 6378137,
+    "ecc2": 0.0066943800229,
+    "phi": 1e-05
+   },
+   "form": "a*(1 - ecc2)*phi",
+   "tolerance": 1e-08
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a": 6378137,
+    "ecc2": 0.0066943800229,
+    "phi": 1.5707963267948966
+   },
+   "value": 10001965.7293,
+   "tolerance": 1e-09,
+   "source": "GRS80 meridian quadrant Q = 10 001 965.7293 m (H. Moritz, Geodetic Reference System 1980, Bulletin Geodesique 54, 395 (1980); reprinted J. Geodesy 74, 128 (2000)); e^2 = 0.00669438002290"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Snyder series in e^2 (USGS, to e^6)",
+   "expression": "a*((1 - ecc2/4 - 3*ecc2**2/64 - 5*ecc2**3/256)*phi - (3*ecc2/8 + 3*ecc2**2/32 + 45*ecc2**3/1024)*sin(2*phi) + (15*ecc2**2/256 + 45*ecc2**3/1024)*sin(4*phi) - (35*ecc2**3/3072)*sin(6*phi))",
+   "source": "J. P. Snyder, Map Projections: A Working Manual, USGS Professional Paper 1395 (1987), eq. 3-21"
+  },
+  {
+   "name": "Helmert series in the third flattening n (to n^4)",
+   "expression": "a/(1 + (1 - sqrt(1 - ecc2))/(1 + sqrt(1 - ecc2)))*((1 + ((1 - sqrt(1 - ecc2))/(1 + sqrt(1 - ecc2)))**2/4 + ((1 - sqrt(1 - ecc2))/(1 + sqrt(1 - ecc2)))**4/64)*phi - 3*((1 - sqrt(1 - ecc2))/(1 + sqrt(1 - ecc2)) - ((1 - sqrt(1 - ecc2))/(1 + sqrt(1 - ecc2)))**3/8)/2*sin(2*phi) + 15*(((1 - sqrt(1 - ecc2))/(1 + sqrt(1 - ecc2)))**2 - ((1 - sqrt(1 - ecc2))/(1 + sqrt(1 - ecc2)))**4/4)/16*sin(4*phi) - 35*((1 - sqrt(1 - ecc2))/(1 + sqrt(1 - ecc2)))**3/48*sin(6*phi) + 315*((1 - sqrt(1 - ecc2))/(1 + sqrt(1 - ecc2)))**4/512*sin(8*phi))",
+   "source": "F. R. Helmert, Die mathematischen und physikalischen Theorieen der hoeheren Geodaesie, vol. 1 (1880)"
+  },
+  {
+   "name": "spherical approximation",
+   "expression": "a*phi",
+   "source": "elementary; to trace for a specific handbook citation"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact definition",
+   "what": "arc length as the integral of the meridian radius of curvature a*(1 - e^2)/(1 - e^2*sin(phi)^2)^(3/2); for the full quadrant it is a times the complete elliptic integral of the second kind E(e)",
+   "source": "classical geodesy; to trace for first statement"
+  },
+  {
+   "stage": "series expansion",
+   "what": "expansion in powers of e^2, then Helmert's faster-converging series in the third flattening n",
+   "source": "F. W. Bessel (1837), to trace; F. R. Helmert (1880)"
+  },
+  {
+   "stage": "everyday form",
+   "what": "truncated e^2 series used for Transverse Mercator and UTM map projections",
+   "source": "J. P. Snyder, USGS Professional Paper 1395 (1987)"
+  },
+  {
+   "stage": "high-order form",
+   "what": "Kruger-type series in n to n^6 and beyond, accurate to nanometres",
+   "source": "C. F. F. Karney, J. Geodesy 85, 475 (2011)"
+  }
+ ],
+ "links": [
+  {
+   "to": "agm-complete-elliptic-integral",
+   "type": "uses",
+   "note": "the quarter meridian is a*E(e), the complete elliptic integral of the second kind"
+  },
+  {
+   "to": "ellipse-perimeter-ramanujan",
+   "type": "same structure",
+   "note": "the meridian ellipse's perimeter is 4 times the quarter meridian"
+  },
+  {
+   "to": "vincenty-ellipsoid-geodesic-distance",
+   "type": "same structure",
+   "note": "a meridian is the special case of an ellipsoidal geodesic along a line of constant longitude"
+  },
+  {
+   "to": "haversine-great-circle-distance",
+   "type": "limit of",
+   "note": "as e^2 goes to 0 the arc becomes a*phi on a sphere"
+  },
+  {
+   "to": "somigliana-normal-gravity",
+   "type": "uses",
+   "note": "same reference-ellipsoid parameters a and e^2 (GRS80, WGS84)"
+  }
+ ],
+ "sources": [
+  "H. Moritz, Geodetic Reference System 1980, Bulletin Geodesique 54, 395 (1980); J. Geodesy 74, 128 (2000)",
+  "J. P. Snyder, Map Projections: A Working Manual, USGS Professional Paper 1395 (1987)",
+  "F. R. Helmert, Die mathematischen und physikalischen Theorieen der hoeheren Geodaesie (Teubner, Leipzig, 1880)",
+  "C. F. F. Karney, Transverse Mercator with an accuracy of a few nanometers, J. Geodesy 85, 475 (2011)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "meridian-arc-length",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: sphere (vanishing eccentricity)",
+     "passed": true,
+     "note": "form vs exact 5.91e-11 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: near the equator",
+     "passed": true,
+     "note": "form vs exact 3.35e-13 (allowed 1e-08)"
+    },
+    {
+     "check": "published value (GRS80 meridian quadrant Q = 10 001 965.7293 m (H. Moritz, Geodetic Reference System 1980, Bulletin Geodesique 54, 395 (1980); reprinted J. Geodesy 74, 128 (2000)); e^2 = 0.00669438002290)",
+     "passed": true,
+     "note": "exact 10001965.73 vs published 10001965.7293 (7.0e-12, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Meridian arc from the equator is ∫_0^φ M(t) dt with meridional radius M(φ)=a(1-e²)(1-e² sin²φ)^{-3/2}; the quadrant is a E(e) (E the complete elliptic integral of the second kind, modulus e). GRS80: a=6378137 m, e²=0.00669438002290, Q=10001965.7293 m (H. Moritz, Bull. Géod. 54, 395–405 (1980); J. Geodesy 74, 128–133 (2000)). Series: Snyder, USGS PP 1395 (1987) eq. 3-21 (e² to e^6); Helmert n=(1-√(1-e²))/(1+√(1-e²)) through n^4, Die mathematischen und physikalischen Theorieen der höheren Geodäsie, vol. 1 (1880)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "Two lineage sources are still marked 'to trace': the first statement of the exact meridian-arc integral, and Bessel (1837) for the e^2 series. The spherical-approximation entry in in_use also has no handbook citation. These are provenance gaps; they do not affect the physics.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The near-equator limit a*(1 - ecc2)*phi uses the meridian radius of curvature at the equator, a(1 - e^2). The first correction is of order (3/2)e^2*phi^3/3, which is about 3e-13 relative at phi = 1e-5. That is far inside the stated tolerance, so the limit is correct but only weakly tests the e^2 structure. This is a tolerance and wording point only.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "M(phi) = integral from 0 to phi of a(1 - e^2)/(1 - e^2 sin^2 t)^(3/2) dt; quarter meridian Q = a*E(e). GRS80 (Moritz 1980, Bull. Geod. 54, 395; J. Geod. 74, 128, 2000): a = 6378137 m, e^2 = 0.00669438002290, Q = 10 001 965.7293 m. Snyder (USGS Prof. Paper 1395, 1987) eq. 3-21: the e^2 series to e^6, matching the spec. Helmert series in n = (a - b)/(a + b) = (1 - sqrt(1 - e^2))/(1 + sqrt(1 - e^2)): M = a/(1 + n)[(1 + n^2/4 + n^4/64)phi - (3/2)(n - n^3/8)sin 2phi + (15/16)(n^2 - n^4/4)sin 4phi - (35/48)n^3 sin 6phi + (315/512)n^4 sin 8phi], matching the spec. Karney, J. Geod. 85, 475 (2011).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

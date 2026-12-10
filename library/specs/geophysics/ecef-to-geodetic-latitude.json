@@ -1,0 +1,267 @@
+{
+ "id": "ecef-to-geodetic-latitude",
+ "title": "Earth-centred (ECEF) to geodetic latitude and height",
+ "computes": "the geodetic latitude of a point given in Earth-centred, Earth-fixed Cartesian coordinates, as the exact root of the ellipsoid-normal equation; the ellipsoidal height then follows in closed form. Valid domain: p well above a*e^2 = a*f*(2-f) (about 42.7 km on WGS 84, at most about 127 km over the allowed range of a and f), where the normal equation has a single root in the northern hemisphere; the input range p >= 1e6 m keeps clear of the region near the polar axis where there can be more than one root",
+ "fields": [
+  "geophysics",
+  "mathematics"
+ ],
+ "plain": "Turns a satellite-style x, y, z position measured from the Earth's centre into the latitude a map would show, on an Earth that is slightly flattened at the poles.",
+ "target": {
+  "name": "phi",
+  "unit": "1",
+  "meaning": "geodetic latitude in radians: the angle between the equatorial plane and the ellipsoid normal through the point"
+ },
+ "inputs": [
+  {
+   "name": "p",
+   "unit": "m",
+   "meaning": "distance from the polar axis, sqrt(X**2 + Y**2); must be well above a*f*(2-f) (about 43 km on WGS 84) for the root to be unique, and the range here starts at 1e6 m",
+   "range": [
+    1000000.0,
+    8000000.0
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "Z",
+   "unit": "m",
+   "meaning": "Earth-centred Z coordinate (along the polar axis, northern hemisphere)",
+   "range": [
+    10000.0,
+    7000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "equatorial radius (semi-major axis) of the reference ellipsoid",
+   "range": [
+    6300000.0,
+    6400000.0
+   ]
+  },
+  {
+   "name": "f",
+   "unit": "1",
+   "meaning": "flattening of the reference ellipsoid, (a - b)/a",
+   "range": [
+    0.001,
+    0.01
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "root(p*sin(x) - Z*cos(x) - f*(2-f)*a*sin(x)*cos(x)/sqrt(1 - f*(2-f)*sin(x)^2), x, atan(Z/((1-f)^2*p)))"
+ },
+ "limits": [
+  {
+   "name": "sphere (flattening near zero, tested at f = 1e-7): geodetic latitude becomes the geocentric latitude",
+   "at": {
+    "p": 4000000.0,
+    "Z": 4000000.0,
+    "a": 6378137,
+    "f": 1e-07
+   },
+   "form": "atan(Z/p)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "far from the ellipsoid (distance r much larger than a): the normal points back to the centre; the gap between geodetic and geocentric latitude falls off as about e^2*a/r",
+   "at": {
+    "p": 1000000000000.0,
+    "Z": 1000000000000.0,
+    "a": 6378137,
+    "f": 0.0033528106647474805
+   },
+   "form": "atan(Z/p)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "p": 3774400.71,
+    "Z": 5124304.349,
+    "a": 6378137,
+    "f": 0.0033528106647474805
+   },
+   "value": 0.93915109,
+   "tolerance": 1e-06,
+   "source": "IOGP Publication 373-7-2 (Geomatics Guidance Note 7, part 2), worked example for EPSG method 9602 (geographic/geocentric conversions), WGS 84: latitude 53 deg 48' 33.820\" N, longitude 2 deg 07' 46.380\" E, h = 73.0 m corresponds to X = 3771793.968 m, Y = 140253.342 m, Z = 5124304.349 m. Here p = sqrt(X^2 + Y^2), about 3774400.7 m (rounded to about 1 cm), and the latitude converts to 0.93915109 rad. The published latitude is given to 0.001 arcsec, well inside the 1e-6 rad tolerance. Section number in the guidance note to confirm against the current edition; I checked the figures by hand against the forward formula (Z = (N(1-e^2)+h) sin(phi), p = (N+h) cos(phi)) to about 1 m. The point sits 73 m above the ellipsoid, so it tests the full root and not only the surface-point formula"
+  },
+  {
+   "at": {
+    "p": 4517590.88,
+    "Z": 4487348.41,
+    "a": 6378137,
+    "f": 0.0033528106647474805
+   },
+   "value": 0.7853981633974483,
+   "tolerance": 1e-06,
+   "source": "Supporting check from the definition, not an independent published value: WGS 84 defining constants a = 6378137 m, 1/f = 298.257223563, e^2 = 0.00669437999014 (NIMA TR8350.2, 3rd ed., 2000). The surface point at geodetic latitude 45 deg is p = a*cos(45 deg)/sqrt(1 - e^2/2), Z = (1 - e^2)*p, worked by hand and rounded to 1 cm"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "spherical (geocentric) latitude",
+   "expression": "atan(Z/p)",
+   "source": "standard; it ignores flattening and is off by up to about 0.19 deg (11.5 arcmin) at 45 deg latitude on WGS 84"
+  },
+  {
+   "name": "surface-point formula (geodetic latitude from geocentric latitude, tan(phi) = tan(psi)/(1-e^2)), exact only at zero height",
+   "expression": "atan(Z/((1-f)**2*p))",
+   "source": "follows from the normal to the meridian ellipse; standard geodesy texts, for example W. Torge, Geodesy (de Gruyter; section to trace). Not the parametric (reduced) latitude, which is atan(Z/((1-f)*p)) on the surface"
+  },
+  {
+   "name": "Bowring one-step formula",
+   "expression": "atan((Z + f*(2-f)/(1-f)**2*a*(1-f)*sin(atan(Z/((1-f)*p)))**3)/(p - f*(2-f)*a*cos(atan(Z/((1-f)*p)))**3))",
+   "source": "B. R. Bowring, Survey Review 23(181), 323-327 (1976)"
+  },
+  {
+   "name": "ellipsoidal height once phi is known (exact, closed form)",
+   "expression": "p*cos(phi) + Z*sin(phi) - a*sqrt(1 - f*(2-f)*sin(phi)**2)",
+   "source": "identity h = p cos(phi) + Z sin(phi) - a^2/N, algebraically equal to the form h = p/cos(phi) - N given in IOGP Publication 373-7-2, EPSG method 9602 (that form loses accuracy near the poles; this one does not)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact relation",
+   "what": "the point lies on the normal to the ellipsoid of revolution: p sin(phi) - Z cos(phi) = e^2 N(phi) sin(phi) cos(phi), with N = a/sqrt(1 - e^2 sin^2 phi) and e^2 = f(2 - f)",
+   "source": "classical geodesy; textbook treatment in W. A. Heiskanen and H. Moritz, Physical Geodesy (Freeman, 1967), ch. 5 (section number to confirm); first historical source to trace"
+  },
+  {
+   "stage": "iteration",
+   "what": "fixed-point iteration on tan(phi) = (Z + e^2 N sin(phi))/p, started from the geocentric latitude",
+   "source": "Heiskanen and Moritz, Physical Geodesy (1967), ch. 5 (section number to confirm); also IOGP Publication 373-7-2, EPSG method 9602 notes; first source to trace"
+  },
+  {
+   "stage": "accurate one-step approximation",
+   "what": "Bowring's parametric-latitude start gives sub-millimetre accuracy for terrestrial heights after one step",
+   "source": "B. R. Bowring, Survey Review 23(181), 323-327 (1976)"
+  },
+  {
+   "stage": "closed form",
+   "what": "solution through the quartic in closed form",
+   "source": "M. Heikkinen, Zeitschrift fuer Vermessungswesen 107, 207-211 (1982); H. Vermeille, Journal of Geodesy 76, 451-454 (2002)"
+  }
+ ],
+ "links": [
+  {
+   "to": "somigliana-normal-gravity",
+   "type": "feeds",
+   "note": "normal gravity is a function of the geodetic latitude that this formula gives"
+  },
+  {
+   "to": "vincenty-ellipsoid-geodesic-distance",
+   "type": "same structure",
+   "note": "same ellipsoid of revolution (a, f) and an iterative solution of an ellipsoid relation"
+  },
+  {
+   "to": "haversine-great-circle-distance",
+   "type": "limit of",
+   "note": "the spherical-Earth picture this formula reduces to when f -> 0"
+  },
+  {
+   "to": "kepler-equation-orbit-position",
+   "type": "same structure",
+   "note": "a transcendental equation in one angle solved by root-finding from a closed-form start"
+  }
+ ],
+ "sources": [
+  "IOGP Publication 373-7-2, Geomatics Guidance Note 7, part 2: Coordinate Conversions and Transformations including Formulas (EPSG method 9602, geographic/geocentric conversions)",
+  "B. R. Bowring, 'Transformation from spatial to geographical coordinates', Survey Review 23(181), 323-327 (1976)",
+  "M. Heikkinen, Zeitschrift fuer Vermessungswesen 107, 207-211 (1982)",
+  "H. Vermeille, 'Direct transformation from geocentric coordinates to geodetic coordinates', Journal of Geodesy 76, 451-454 (2002)",
+  "W. A. Heiskanen and H. Moritz, Physical Geodesy (W. H. Freeman, 1967)",
+  "NIMA TR8350.2, Department of Defense World Geodetic System 1984, 3rd ed. (2000)"
+ ],
+ "_rebuttal": "All three issues accepted. Issue 1: the EPSG 9602 worked example is now the main known value, and the self-calculated 45-degree point stays beside it, labelled as a supporting check from the definition. I checked the EPSG figures by hand against the forward formula and they agree to about 1 m. The source wording states that the section number still needs confirming. Issue 2: I added the EPSG height form and Heiskanen and Moritz for the normal equation and the iteration. I cite the Heiskanen and Moritz chapter but not a section number, because I am not certain of it, and the first historical sources stay marked 'to trace'. I also fixed a naming error the reviewer did not raise: atan(Z/((1-f)^2 p)) is the geodetic latitude of a surface point, not the parametric latitude. Issue 3: the domain bound p well above a*e^2 (about 43 km) is now stated, and the far-field falloff of about e^2*a/r is noted.",
+ "_checked": {
+  "checks": {
+   "id": "ecef-to-geodetic-latitude",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: sphere (flattening near zero, tested at f = 1e-7): geodetic latitude becomes the geocentric latitude",
+     "passed": true,
+     "note": "form vs exact 1.44e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: far from the ellipsoid (distance r much larger than a): the normal points back to the centre; the gap between geodetic and geocentric latitude falls off as about e^2*a/r",
+     "passed": true,
+     "note": "form vs exact 1.93e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (IOGP Publication 373-7-2 (Geomatics Guidance Note 7, part 2), worked example for EPSG method 9602 (geographic/geocentric conversions), WGS 84: latitude 53 deg 48' 33.820\" N, longitude 2 deg 07' 46.380\" E, h = 73.0 m corresponds to X = 3771793.968 m, Y = 140253.342 m, Z = 5124304.349 m. Here p = sqrt(X^2 + Y^2), about 3774400.7 m (rounded to about 1 cm), and the latitude converts to 0.93915109 rad. The published latitude is given to 0.001 arcsec, well inside the 1e-6 rad tolerance. Section number in the guidance note to confirm against the current edition; I checked the figures by hand against the forward formula (Z = (N(1-e^2)+h) sin(phi), p = (N+h) cos(phi)) to about 1 m. The point sits 73 m above the ellipsoid, so it tests the full root and not only the surface-point formula)",
+     "passed": true,
+     "note": "exact 0.9391511018 vs published 0.93915109 (1.3e-08, allowed 1e-06)"
+    },
+    {
+     "check": "published value (Supporting check from the definition, not an independent published value: WGS 84 defining constants a = 6378137 m, 1/f = 298.257223563, e^2 = 0.00669437999014 (NIMA TR8350.2, 3rd ed., 2000). The surface point at geodetic latitude 45 deg is p = a*cos(45 deg)/sqrt(1 - e^2/2), Z = (1 - e^2)*p, worked by hand and rounded to 1 cm)",
+     "passed": true,
+     "note": "exact 0.7853981634 vs published 0.7853981633974483 (2.4e-12, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Ellipsoid normal: p sin φ − Z cos φ = e² N(φ) sin φ cos φ, N = a/sqrt(1 − e² sin²φ), e² = f(2−f), so φ is the unique root for p > a e²; h = p cos φ + Z sin φ − a²/N. IOGP 373-7-2 (EPSG 9602); Heiskanen & Moritz, Physical Geodesy (1967); Bowring, Survey Review 23(181), 323–327 (1976); WGS 84 constants in NIMA TR8350.2."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The second known value (the 45 degree surface point) was worked out from the definition, not taken from an outside table. It is correctly labelled as a supporting check, and the independent EPSG 9602 worked example carries the published-value test, so this is acceptable. If an independent second point is wanted, use the NGA/NIMA or GeographicLib test points.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Two citations still lack locations. For IOGP 373-7-2, the EPSG 9602 formulas and worked example sit in the geographic/geocentric conversions section (section 2.2.1 in recent editions). For Heiskanen and Moritz, the treatment is in chapter 5 (\"geometry of the ellipsoid\" and its coordinate sections). This is wording only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "I checked each part by hand. Normal equation: substituting p = (N+h)cos(phi) and Z = (N(1-e^2)+h)sin(phi) into p sin(phi) - Z cos(phi) gives e^2 N sin(phi) cos(phi), with N = a/sqrt(1 - e^2 sin^2 phi) and e^2 = f(2-f). That is exactly the root expression. EPSG 9602 worked example: 53 deg 48' 33.820\" = 0.93915109 rad, and sqrt(3771793.968^2 + 140253.342^2) = 3774400.71 m, both confirmed. 45 deg point: a cos45/sqrt(1-e^2/2) = 4517590.9 m and (1-e^2)p = 4487348.4 m, confirmed. Domain: the evolute's cusp on the equatorial axis is at p = (a^2-b^2)/a = a e^2, which is 42.7 km on WGS 84 and 127 km for a = 6.4e6 m, f = 0.01. Bowring: tan(phi) = (Z + e'^2 b sin^3 beta)/(p - e^2 a cos^3 beta), with tan(beta) = Z/((1-f)p) and e'^2 b = e^2 a/(1-f). Height: h = p cos(phi) + Z sin(phi) - a sqrt(1 - e^2 sin^2 phi). Largest geodetic-geocentric gap is about 0.192 deg at 45 deg. Citations: Bowring, Survey Review 23(181) 323-327 (1976); Heikkinen, ZfV 107, 207-211 (1982); Vermeille, J. Geodesy 76, 451-454 (2002); NIMA TR8350.2 (2000).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

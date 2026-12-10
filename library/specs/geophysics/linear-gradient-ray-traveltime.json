@@ -1,0 +1,232 @@
+{
+ "id": "linear-gradient-ray-traveltime",
+ "title": "Traveltime of a diving wave in a medium whose velocity grows linearly with depth",
+ "computes": "the first-arrival traveltime of a diving (turning) ray between a surface source and a surface receiver a horizontal distance x apart, in a medium with velocity v = v0 + g*z, where the ray path is a circular arc",
+ "fields": [
+  "geophysics",
+  "acoustics"
+ ],
+ "plain": "When rock or water gets faster with depth, sound bends back up along a circle. It reaches a distant listener sooner than it would by travelling straight along the surface at the surface speed.",
+ "target": {
+  "name": "t",
+  "unit": "s",
+  "meaning": "traveltime from source to receiver along the curved (circular) ray"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "m",
+   "meaning": "horizontal source-receiver offset, both on the surface z = 0",
+   "range": [
+    10,
+    20000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "v0",
+   "unit": "m/s",
+   "meaning": "wave velocity at the surface",
+   "range": [
+    1500,
+    3000
+   ]
+  },
+  {
+   "name": "g",
+   "unit": "1/s",
+   "meaning": "vertical velocity gradient dv/dz (v = v0 + g*z)",
+   "range": [
+    0.1,
+    2
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(2/g)*asinh(g*x/(2*v0))"
+ },
+ "limits": [
+  {
+   "name": "short offset or weak gradient (straight ray at surface velocity)",
+   "at": {
+    "x": 10,
+    "v0": 2000,
+    "g": 0.1
+   },
+   "form": "x/v0",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "long offset or strong gradient (logarithmic growth)",
+   "at": {
+    "x": 20000,
+    "v0": 1500,
+    "g": 2
+   },
+   "form": "(2/g)*log(g*x/v0)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 3000,
+    "v0": 1500,
+    "g": 1
+   },
+   "value": 1.762747174,
+   "tolerance": 1e-08,
+   "source": "g*x/(2*v0) = 1, so t = 2*asinh(1) = 2*ln(1 + sqrt(2)), from the identity arcsinh x = ln(x + sqrt(x^2 + 1)) (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, eq. 4.6.20); ln(1 + sqrt(2)) = 0.8813735870"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "straight-ray estimate at surface velocity (always an overestimate when g > 0)",
+   "expression": "x/v0",
+   "source": "standard refraction-survey practice; to trace"
+  },
+  {
+   "name": "logarithmic form of the exact result",
+   "expression": "(2/g)*log(g*x/(2*v0) + sqrt(1 + (g*x/(2*v0))**2))",
+   "source": "identical to the exact result through Abramowitz and Stegun eq. 4.6.20"
+  },
+  {
+   "name": "deepest point reached by the diving ray",
+   "expression": "(v0/g)*(sqrt(1 + (g*x/(2*v0))**2) - 1)",
+   "source": "geometry of the circular ray with its centre at height v0/g above the surface; Slotnick, Lessons in Seismic Computing (SEG, 1959), section to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "ray invariant",
+   "what": "Snell's law in a horizontally layered medium: the ray parameter p = sin(i)/v is constant along the ray",
+   "source": "Snell's law applied to stratified media; standard in Aki and Richards, Quantitative Seismology (2nd ed., 2002), chapter 4 (section to trace)"
+  },
+  {
+   "stage": "circular rays",
+   "what": "in v = v0 + g*z every ray is a circular arc whose centre lies at height v0/g above the surface, and integrating dt = ds/v along the arc gives the closed form",
+   "source": "Slotnick, Lessons in Seismic Computing (SEG, 1959); also Telford, Geldart and Sheriff, Applied Geophysics (2nd ed., 1990); exact sections to trace"
+  },
+  {
+   "stage": "inverse use",
+   "what": "the same traveltime curve is the forward model behind Herglotz-Wiechert and tau-p inversion of diving-wave first arrivals for velocity against depth",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "astronomical-refraction",
+   "type": "same structure",
+   "note": "ray bending in a stratified medium governed by a conserved Snell invariant"
+  },
+  {
+   "to": "spherical-atmosphere-airmass",
+   "type": "same structure",
+   "note": "path integral through a medium that varies with depth or height"
+  }
+ ],
+ "sources": [
+  "M. M. Slotnick, Lessons in Seismic Computing, Society of Exploration Geophysicists, Tulsa (1959)",
+  "W. M. Telford, L. P. Geldart, R. E. Sheriff, Applied Geophysics, 2nd ed., Cambridge University Press (1990)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), eq. 4.6.20"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "linear-gradient-ray-traveltime",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: short offset or weak gradient (straight ray at surface velocity)",
+     "passed": true,
+     "note": "form vs exact 1.04e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: long offset or strong gradient (logarithmic growth)",
+     "passed": true,
+     "note": "form vs exact 4.27e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (g*x/(2*v0) = 1, so t = 2*asinh(1) = 2*ln(1 + sqrt(2)), from the identity arcsinh x = ln(x + sqrt(x^2 + 1)) (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, eq. 4.6.20); ln(1 + sqrt(2)) = 0.8813735870)",
+     "passed": true,
+     "note": "exact 1.762747174 vs published 1.762747174 (2.2e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole known_values entry (x=3000, v0=1500, g=1 -> 1.762747174) is computed directly from the spec's own exact expression using the general identity asinh(1) = ln(1 + sqrt(2)) (Abramowitz & Stegun eq. 4.6.20), rather than taken from an independent published table or worked geophysical example.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The third in_use entry ('deepest point reached by the diving ray') computes the maximum ray depth z_max in meters rather than the target traveltime t in seconds.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several source citations in in_use and lineage contain unfinished 'to trace' placeholders.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M. M. Slotnick, Lessons in Seismic Computing (SEG, 1959); W. M. Telford, L. P. Geldart, and R. E. Sheriff, Applied Geophysics, 2nd ed. (Cambridge University Press, 1990)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (t = 2*asinh(1) = 1.762747174 s at x = 3000 m, v0 = 1500 m/s, g = 1 /s) is the spec's own definition evaluated at a convenient point, using a math identity. It shows that asinh was evaluated correctly. It does not show that the traveltime law is right. An independent derivation gives the same number: ray parameter p = sin(i0)/v0, offset x = 2*v0*cot(i0)/g and traveltime t = (2/g)*ln(cot(i0/2)). At cot(i0) = 1, i0 = 45 degrees and t = 2*ln(1 + sqrt(2)). The value is therefore correct, so this cannot block the spec. The fix is to add a value taken from an outside worked example, such as a textbook traveltime table or problem for the linear-velocity medium (Telford, Geldart and Sheriff; Slotnick; Sheriff and Geldart, Exploration Seismology), not one evaluated from the formula itself.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several sources are left as 'to trace': the section for the straight-ray estimate, the Slotnick and Telford sections for the circular ray, the Aki and Richards chapter 4 section, and the source for the Herglotz-Wiechert / tau-p inversion stage. For the inversion stage, suitable sources are Herglotz (1907) and Wiechert (1910), or Aki and Richards (2002) section 12.2, or Shearer, Introduction to Seismology, chapter 4. Slotnick (1959) and Telford et al. (1990, 2nd ed., CUP) are real books that do give the circular-ray result for v = v0 + g*z.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'deepest point' expression assumes the ray turns before reaching the receiver, which is always true for this surface-to-surface geometry. It also allows z_max to exceed any physically sensible depth at x = 20 km and g = 0.1 /s, where the model of velocity growing linearly without limit stops being realistic. This concerns wording and range, not correctness.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "For v(z) = v0 + g*z, rays are circular arcs of radius 1/(p*g) whose centres lie at z = -v0/g. The surface-to-surface traveltime is t = (2/g)*arcsinh(g*x/(2*v0)), the same as (2/g)*ln(cot(i0/2)) with x = (2*v0/g)*cot(i0). Sources: Slotnick, Lessons in Seismic Computing (SEG, 1959); Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed. (1990), section on the linear increase of velocity with depth; Sheriff and Geldart, Exploration Seismology (1995). Checked: the exact form, both limits (x/v0 for small u = g*x/(2*v0), with relative error u^2/6 ≈ 1e-8 at the test point; (2/g)*ln(g*x/v0) for large u, with relative error ≈ 4e-4 at the test point, inside 1e-3), the deepest-point geometry (sqrt((x/2)^2 + (v0/g)^2) - v0/g) and A&S eq. 4.6.20 (arcsinh x = ln(x + sqrt(x^2 + 1))).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

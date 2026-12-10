@@ -1,0 +1,245 @@
+{
+ "id": "fick-erfc-carburization-depth",
+ "title": "Case depth in carburizing from the error-function profile",
+ "computes": "the depth below the surface at which the carbon concentration reaches a chosen level, from the error-function solution of Fick's second law for a semi-infinite solid with a fixed surface concentration and a uniform initial concentration",
+ "fields": [
+  "materials",
+  "transport"
+ ],
+ "plain": "How deep the hardened carbon-rich layer reaches after a steel part has been held in a carburizing atmosphere for a given time.",
+ "target": {
+  "name": "x_c",
+  "unit": "m",
+  "meaning": "case depth: the depth at which the concentration equals C_x"
+ },
+ "inputs": [
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "diffusion coefficient of carbon in the solid (taken as independent of concentration)",
+   "range": [
+    1e-12,
+    1e-10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "carburizing time",
+   "range": [
+    600,
+    300000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C_s",
+   "unit": "mol/m**3",
+   "meaning": "fixed surface carbon concentration",
+   "range": [
+    1000,
+    1500
+   ]
+  },
+  {
+   "name": "C_x",
+   "unit": "mol/m**3",
+   "meaning": "carbon concentration that defines the case depth",
+   "range": [
+    400,
+    900
+   ]
+  },
+  {
+   "name": "C_0",
+   "unit": "mol/m**3",
+   "meaning": "uniform initial carbon concentration of the part",
+   "range": [
+    10,
+    300
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*sqrt(D*t)*root(erfc(u) - (C_x - C_0)/(C_s - C_0), u, 0.5)"
+ },
+ "limits": [
+  {
+   "name": "shallow level (C_x close to C_s): the profile is linear near the surface",
+   "at": {
+    "D": 1e-11,
+    "t": 36000,
+    "C_s": 1000,
+    "C_x": 999,
+    "C_0": 10
+   },
+   "form": "sqrt(pi*D*t)*(C_s - C_x)/(C_s - C_0)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "D": 1.6e-11,
+    "t": 25400,
+    "C_s": 1200,
+    "C_x": 800,
+    "C_0": 250
+   },
+   "value": 0.0005,
+   "tolerance": 0.002,
+   "source": "Callister and Rethwisch, Materials Science and Engineering: An Introduction, Example Problem 5.2 (steel with 0.25 wt% C, surface held at 1.20 wt% C, 0.80 wt% C reached at 0.5 mm after 25,400 s = 7.1 h with D = 1.6e-11 m^2/s at 950 C; concentrations here are scaled by 1000, which leaves the ratio unchanged; the example number and edition are to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "error-function concentration profile",
+   "expression": "C_0 + (C_s - C_0)*erfc(x/(2*sqrt(D*t)))",
+   "source": "Crank, The Mathematics of Diffusion, 2nd ed. (Oxford, 1975), Ch. 2 (semi-infinite medium, constant surface concentration)"
+  },
+  {
+   "name": "diffusion-length rule of thumb",
+   "expression": "sqrt(D*t)",
+   "source": "standard order-of-magnitude rule; it is exact for the level where erfc(u) = erfc(1/2), i.e. (C_x - C_0)/(C_s - C_0) = 0.4795"
+  },
+  {
+   "name": "fixed-level rule: depth grows as the square root of time",
+   "expression": "K*sqrt(t)",
+   "source": "Harris, Metal Progress (1943), case depth = 0.025*sqrt(t) inches with t in hours at 1700 F (to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "law",
+   "what": "Fick's second law of diffusion",
+   "source": "A. Fick, Ann. Phys. 170, 59 (1855)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "the erfc solution for a semi-infinite solid with constant surface value, first worked out for heat conduction",
+   "source": "Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed. (Oxford, 1959), Section 2.4"
+  },
+  {
+   "stage": "applied to carburizing",
+   "what": "case depth proportional to sqrt(t) at a fixed temperature",
+   "source": "F. E. Harris, Metal Progress 44 (1943) (to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "stokes-first-problem",
+   "type": "same structure",
+   "note": "the same erfc similarity solution of the diffusion equation, for momentum"
+  },
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "limit of",
+   "note": "with an infinite surface transfer coefficient the convective boundary becomes a fixed surface value, which gives this profile"
+  },
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "same structure",
+   "note": "at short times a finite slab behaves like a semi-infinite solid"
+  },
+  {
+   "to": "deal-grove-oxide-growth",
+   "type": "same structure",
+   "note": "a diffusion-controlled layer that grows as sqrt(t) in the parabolic regime"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "connects D to mobility"
+  }
+ ],
+ "sources": [
+  "J. Crank, The Mathematics of Diffusion, 2nd ed., Oxford University Press (1975)",
+  "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959)",
+  "W. D. Callister Jr. and D. G. Rethwisch, Materials Science and Engineering: An Introduction, Wiley, Chapter 5 (edition to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "fick-erfc-carburization-depth",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: shallow level (C_x close to C_s): the profile is linear near the surface",
+     "passed": true,
+     "note": "form vs exact 2.67e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Callister and Rethwisch, Materials Science and Engineering: An Introduction, Example Problem 5.2 (steel with 0.25 wt% C, surface held at 1.20 wt% C, 0.80 wt% C reached at 0.5 mm after 25,400 s = 7.1 h with D = 1.6e-11 m^2/s at 950 C; concentrations here are scaled by 1000, which leaves the ratio unchanged; the example number and edition are to trace))",
+     "passed": true,
+     "note": "exact 0.0005002931172 vs published 0.0005 (5.9e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "J. Crank, The Mathematics of Diffusion, 2nd ed., Oxford University Press (1975), Ch. 2; W. D. Callister Jr. and D. G. Rethwisch, Materials Science and Engineering: An Introduction, Wiley, Ch. 5"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The concentrations use the unit mol/m**3, but the Callister example is in wt% C. Multiplying by 1000 leaves the ratio (C_x - C_0)/(C_s - C_0) unchanged, so the depth is right, but '1200 mol/m**3' is not the molar concentration that 1.20 wt% C in steel corresponds to (that is roughly 7.9e3 mol/m**3). Either say these are scaled mass-fraction units or convert them properly. This is a labelling problem and does not change any computed value.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known-value source is still marked 'to trace'. In the 7th to 10th editions of Callister this is Example Problem 5.2 (0.25 → 1.20 wt% C, 0.80 wt% C at 0.5 mm, D = 1.6e-11 m^2/s at 950 C, t = 25,400 s = 7.1 h), so the citation can be closed. Check: erf(z) = 0.4210 gives z = 0.3924, and x = 2*sqrt(1.6e-11*25400)*0.3924 = 5.00e-4 m, which agrees within the tolerance.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'uses' link to einstein-relation is weak. Carbon in austenite diffuses as an interstitial, and D is normally given by an Arrhenius law (D0*exp(-Q/RT)), not obtained from a mobility. A link to an Arrhenius diffusivity spec would fit better.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Fick's paper appeared in Poggendorff's Annalen der Physik und Chemie 94, 59 (1855). Volume 170 is the later renumbering of the same volume, so cite it as 'Ann. Phys. (Poggendorff) 94, 59 (1855) [= Ann. Phys. 170, 59]' so that either number can be traced. The Harris (1943) Metal Progress rule, 0.025*sqrt(t) in at 1700 F, is the standard rule, but the volume and page still need tracing.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The exact definition is correct. With the error-function solution of Fick's second law for a semi-infinite solid with a fixed surface concentration, (C_x - C_0)/(C_s - C_0) = erfc(x/(2*sqrt(D t))), so x_c = 2*sqrt(D t)*erfc^{-1}((C_x - C_0)/(C_s - C_0)) (Crank 1975, Eq. 3.13; Carslaw and Jaeger 1959, Section 2.4). The limit is also correct. Using erfc(u) ≈ 1 - 2u/sqrt(pi) for small u gives x_c → sqrt(pi D t)*(C_s - C_x)/(C_s - C_0). The next term is a relative correction of order u^2/3 ≈ 3e-7 at the stated point, which is well inside the 1e-4 tolerance, and this linear law really is a different one from the exact form. The published value is right: Callister and Rethwisch, Example Problem 5.2, gives t = 25,400 s for x = 0.5 mm, and the inverse gives 5.00e-4 m. The in_use check that sqrt(Dt) is exact where erfc(1/2) = 0.4795 is also correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

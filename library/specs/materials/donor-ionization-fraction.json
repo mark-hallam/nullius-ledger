@@ -1,0 +1,284 @@
+{
+ "id": "donor-ionization-fraction",
+ "title": "Incomplete donor ionization in a semiconductor",
+ "computes": "the fraction of donor atoms that are ionized in an n-type semiconductor, by solving charge neutrality with Fermi-Dirac statistics for the conduction band and the donor level, instead of assuming full ionization",
+ "fields": [
+  "materials",
+  "quantum",
+  "thermodynamics"
+ ],
+ "plain": "At low temperature, or with shallow doping that is not quite shallow enough, not every donor atom gives up its electron. This finds the share that does, from the balance between the free electrons and the charged donors.",
+ "target": {
+  "name": "f",
+  "unit": "1",
+  "meaning": "ionized donor fraction N_D+/N_D"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    20,
+    600
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "E_d",
+   "unit": "kg*m**2/s**2",
+   "meaning": "donor ionization energy E_c - E_D",
+   "range": [
+    1e-21,
+    3.2e-20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "g",
+   "unit": "1",
+   "meaning": "donor level degeneracy factor (2 for a simple spin-degenerate donor)",
+   "range": [
+    1,
+    4
+   ]
+  },
+  {
+   "name": "N_D",
+   "unit": "1/m**3",
+   "meaning": "donor concentration",
+   "range": [
+    1e+20,
+    1e+25
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "N_c",
+   "unit": "1/m**3",
+   "meaning": "effective density of states of the conduction band at temperature T, 2*(2*pi*m_eff*k_B*T/h**2)**(3/2) for a parabolic band",
+   "range": [
+    1e+23,
+    1e+26
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "1/(1 + g*exp(root(log(2/sqrt(pi)*fermi(1/2, x)*N_c/N_D) + log(1 + g*exp(x + E_d/(k_B*T))), x, log(2*N_D/N_c/(1 + sqrt(1 + 4*g*N_D/N_c*exp(E_d/(k_B*T)))))) + E_d/(k_B*T)))"
+ },
+ "limits": [
+  {
+   "name": "nondegenerate conduction band (Boltzmann statistics, n << N_c)",
+   "at": {
+    "T": 50,
+    "E_d": 8e-21,
+    "g": 2,
+    "N_D": 1e+20,
+    "N_c": 1e+24
+   },
+   "form": "2/(1 + sqrt(1 + 4*g*N_D/N_c*exp(E_d/(k_B*T))))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "freeze-out (low temperature, deep donor)",
+   "at": {
+    "T": 30,
+    "E_d": 1.6e-20,
+    "g": 2,
+    "N_D": 1e+22,
+    "N_c": 1e+24
+   },
+   "form": "sqrt(N_c/(g*N_D))*exp(-E_d/(2*k_B*T))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "saturation (nearly full ionization, high temperature, light doping)",
+   "at": {
+    "T": 600,
+    "E_d": 1e-21,
+    "g": 2,
+    "N_D": 1e+20,
+    "N_c": 1e+26
+   },
+   "form": "1 - g*N_D/N_c*exp(E_d/(k_B*T))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 100,
+    "E_d": 1.380649e-21,
+    "g": 2,
+    "N_D": 4.9249175e+24,
+    "N_c": 1e+24
+   },
+   "value": 0.1553624033,
+   "tolerance": 1e-06,
+   "source": "Point chosen so the Fermi level sits exactly at the band edge (eta = 0, E_d = k_B*T): N_D/N_c = F_1/2(0)*(1 + 2e), where F_1/2(0) = (1 - 2^(-1/2))*zeta(3/2) = 0.7651470 (normalized Fermi-Dirac integral, tabulated in J. S. Blakemore, Solid-State Electronics 25, 1067 (1982)). Then f = 1/(1 + 2e) = 0.1553624. Built from the tabulated integral value, not from a numerical solution of this definition."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "full ionization (the usual assumption)",
+   "expression": "1",
+   "source": "S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed., Wiley (2007), ch. 1"
+  },
+  {
+   "name": "ionized donor occupancy with degeneracy factor",
+   "expression": "1/(1 + g*exp((E_F - E_D)/(k_B*T)))",
+   "source": "S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed., Wiley (2007), ch. 1"
+  },
+  {
+   "name": "Boltzmann charge-neutrality solution (quadratic in n)",
+   "expression": "2/(1 + sqrt(1 + 4*g*N_D/N_c*exp(E_d/(k_B*T))))",
+   "source": "J. S. Blakemore, Semiconductor Statistics, Pergamon (1962)"
+  },
+  {
+   "name": "freeze-out carrier density",
+   "expression": "sqrt(N_c*N_D/g)*exp(-E_d/(2*k_B*T))",
+   "source": "S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed., Wiley (2007), ch. 1"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "statistics of localized impurity levels",
+   "what": "occupancy of a donor level with spin degeneracy, which gives the factor g in place of the plain Fermi function",
+   "source": "W. Shockley, Electrons and Holes in Semiconductors, Van Nostrand (1950); original derivation of the degeneracy factor: to trace"
+  },
+  {
+   "stage": "exact charge neutrality",
+   "what": "n = N_c*F_1/2(eta) = N_D+ with the complete Fermi-Dirac integral of order 1/2, solved for the reduced Fermi level eta",
+   "source": "J. S. Blakemore, Semiconductor Statistics, Pergamon (1962)"
+  },
+  {
+   "stage": "Fermi-Dirac integral tabulation and approximations",
+   "what": "values and approximations of F_1/2(eta) used to solve the neutrality equation",
+   "source": "J. S. Blakemore, Solid-State Electronics 25, 1067 (1982)"
+  }
+ ],
+ "links": [
+  {
+   "to": "semiconductor-fermi-dirac-carrier-density",
+   "type": "uses",
+   "note": "the free-electron density n = N_c*(2/sqrt(pi))*fermi(1/2, eta) is the left side of the neutrality equation"
+  },
+  {
+   "to": "saha-ionization-fraction",
+   "type": "same structure",
+   "note": "in the Boltzmann limit both reduce to a quadratic ionization balance, with fraction 2/(1 + sqrt(1 + 4X))"
+  },
+  {
+   "to": "mott-schottky-depletion-capacitance",
+   "type": "feeds",
+   "note": "the ionized donor density N_D+ = f*N_D is the charge that sets the depletion width"
+  }
+ ],
+ "sources": [
+  "S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed., Wiley (2007), ch. 1",
+  "J. S. Blakemore, Semiconductor Statistics, Pergamon (1962)",
+  "J. S. Blakemore, Solid-State Electronics 25, 1067 (1982)",
+  "W. Shockley, Electrons and Holes in Semiconductors, Van Nostrand (1950)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "donor-ionization-fraction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: nondegenerate conduction band (Boltzmann statistics, n << N_c)",
+     "passed": true,
+     "note": "form vs exact 3.05e-06 (allowed 0.001)"
+    },
+    {
+     "check": "limit: freeze-out (low temperature, deep donor)",
+     "passed": true,
+     "note": "form vs exact 1.45e-08 (allowed 0.001)"
+    },
+    {
+     "check": "limit: saturation (nearly full ionization, high temperature, light doping)",
+     "passed": true,
+     "note": "form vs exact 9.39e-12 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Point chosen so the Fermi level sits exactly at the band edge (eta = 0, E_d = k_B*T): N_D/N_c = F_1/2(0)*(1 + 2e), where F_1/2(0) = (1 - 2^(-1/2))*zeta(3/2) = 0.7651470 (normalized Fermi-Dirac integral, tabulated in J. S. Blakemore, Solid-State Electronics 25, 1067 (1982)). Then f = 1/(1 + 2e) = 0.1553624. Built from the tabulated integral value, not from a numerical solution of this definition.)",
+     "passed": true,
+     "note": "exact 0.155362404 vs published 0.1553624033 (4.5e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "J. S. Blakemore, Semiconductor Statistics, Pergamon (1962); S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed., Wiley (2007), ch. 1"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The in_use entry 'freeze-out carrier density' gives sqrt(N_c*N_D/g)*exp(-E_d/(2*k_B*T)). That is the electron density n, in 1/m^3, not the target f, which has unit 1. For the ionized fraction it should be divided by N_D, giving sqrt(N_c/(g*N_D))*exp(-E_d/(2*k_B*T)), the same as the freeze-out limit form. The physics is right (Sze's n ≈ sqrt(N_c*N_D/2)*exp(-(E_c-E_D)/2kT) with g = 2), but the entry does not compute the target quantity.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use entry 'ionized donor occupancy with degeneracy factor' is written in E_F and E_D, which are not inputs of the spec. It cannot be evaluated against the spec's inputs unless it is rewritten with eta, for example 1/(1+g*exp(eta + E_d/(k_B*T))), and it is noted that eta comes from neutrality.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input ranges allow N_D up to 1e25 m^-3 with N_c as low as 1e23 m^-3. Such points are well beyond the Mott transition for shallow donors, where an impurity band forms and the isolated-level model with a fixed E_d and g no longer describes real material. The definition itself is still the standard one. A note on the valid regime, or a narrower N_D/N_c range, would help.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage for the degeneracy factor says 'original derivation: to trace'. The g-factor occupancy of impurity levels is standard (Shockley 1950; also Landsberg's work on impurity-level degeneracy). The citation should be completed or the placeholder removed.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value is built at a chosen point (eta = 0, E_d = k_B*T) from the tabulated value F_1/2(0) = (1 - 2^-1/2)*zeta(3/2) = 0.765147, so the expected value 1/(1+2e) = 0.1553624 is independent of the spec's root solve. I checked it: N_D/N_c = 0.765147*(1+2e) = 4.924917. It is a legitimate independent check, but it is a constructed point rather than a value published in the literature. A published case would make it stronger, for example Si:P freeze-out data, or Sze's figure of n against T for N_D = 1e15 cm^-3.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Charge neutrality with no acceptors and negligible holes: n = N_c*F_1/2(eta), where F_1/2 is the normalized Fermi-Dirac integral (2/sqrt(pi))*∫ t^1/2/(1+e^(t-eta)) dt. This equals N_D+ = N_D/(1 + g*exp((E_F - E_D)/k_B*T)), with (E_F - E_D)/k_B*T = eta + E_d/(k_B*T), so f = 1/(1 + g*exp(eta + E_d/(k_B*T))). In the Boltzmann limit this gives a*f^2 + f - 1 = 0 with a = g*(N_D/N_c)*exp(E_d/(k_B*T)), so f = 2/(1 + sqrt(1+4a)). As a → ∞ (freeze-out), f → a^(-1/2); as a → 0 (saturation), f → 1 - a. Sources: Sze & Ng, Physics of Semiconductor Devices, 3rd ed. (2007), sec. 1.4; Blakemore, Semiconductor Statistics (1962); Blakemore, Solid-State Electronics 25, 1067 (1982). The spec's root equation, its three limits (each sits in its intended regime: Boltzmann n/N_c ≈ 2e-5 with a ≈ 22; freeze-out a ≈ 1e15; saturation a ≈ 2e-6) and its known value all check out. All four sources are real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

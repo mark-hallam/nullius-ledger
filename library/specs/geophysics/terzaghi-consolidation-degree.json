@@ -1,0 +1,222 @@
+{
+ "id": "terzaghi-consolidation-degree",
+ "title": "Terzaghi average degree of consolidation",
+ "computes": "the average degree of one-dimensional consolidation U of a saturated clay layer against the time factor Tv = c_v*t/H_dr^2. Initial excess pore pressure is uniform, drainage is free at the drainage boundary, and H_dr is the drainage path length",
+ "fields": [
+  "geophysics",
+  "mechanics"
+ ],
+ "plain": "How much of a clay layer's final settlement has happened after a given time, as water slowly squeezes out of it.",
+ "target": {
+  "name": "U",
+  "unit": "1",
+  "meaning": "average degree of consolidation: settlement so far as a fraction of the final settlement"
+ },
+ "inputs": [
+  {
+   "name": "Tv",
+   "unit": "1",
+   "meaning": "time factor c_v*t/H_dr**2",
+   "range": [
+    0.005,
+    3
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1 - nsum(2/(pi*(2*n+1)/2)**2*exp(-(pi*(2*n+1)/2)**2*Tv), n, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "early time (small Tv)",
+   "at": {
+    "Tv": 0.002
+   },
+   "form": "sqrt(4*Tv/pi)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "late time (large Tv, first term of the series)",
+   "at": {
+    "Tv": 2
+   },
+   "form": "1 - (8/pi**2)*exp(-pi**2*Tv/4)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Tv": 0.197
+   },
+   "value": 0.5,
+   "tolerance": 0.003,
+   "source": "Tv = 0.197 at U = 50%: D. W. Taylor, Fundamentals of Soil Mechanics (Wiley, 1948), the Tv-U table; the same value is in standard textbooks such as R. F. Craig, Soil Mechanics, and B. M. Das, Principles of Geotechnical Engineering"
+  },
+  {
+   "at": {
+    "Tv": 0.848
+   },
+   "value": 0.9,
+   "tolerance": 0.001,
+   "source": "Tv = 0.848 at U = 90%: D. W. Taylor, Fundamentals of Soil Mechanics (Wiley, 1948), the Tv-U table; the same value is used in Taylor's square-root-of-time method"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "early-time square-root law (used for U < 0.6)",
+   "expression": "sqrt(4*Tv/pi)",
+   "source": "Terzaghi theory, standard textbook form (Taylor 1948; Das, Principles of Geotechnical Engineering)"
+  },
+  {
+   "name": "late-time log fit (used for U > 0.6), Tv = 1.781 - 0.933*log10(100*(1 - U)) solved for U",
+   "expression": "1 - 10**((1.781 - Tv)/0.933)/100",
+   "source": "to trace (quoted in B. M. Das, Principles of Geotechnical Engineering; original attribution to trace)"
+  },
+  {
+   "name": "single-expression fit over the whole range",
+   "expression": "(Tv**3/(Tv**3 + 0.5))**(1/6)",
+   "source": "to trace (attributed to Sivakugan and co-authors in textbooks)"
+  },
+  {
+   "name": "first term of the series (late time)",
+   "expression": "1 - (8/pi**2)*exp(-pi**2*Tv/4)",
+   "source": "Terzaghi theory, first term of the Fourier series"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "one-dimensional consolidation equation du/dt = c_v*d2u/dz2, solved by Fourier series for a uniform initial excess pore pressure; averaging over the depth gives U = 1 - sum 2/M**2*exp(-M**2*Tv) with M = pi*(2m+1)/2",
+   "source": "K. Terzaghi, Erdbaumechanik auf bodenphysikalischer Grundlage (Deuticke, Vienna, 1925)"
+  },
+  {
+   "stage": "textbook tabulation",
+   "what": "Tv-U table and curve-fitting methods (square root of time) for practice",
+   "source": "D. W. Taylor, Fundamentals of Soil Mechanics (Wiley, 1948)"
+  },
+  {
+   "stage": "mathematical equivalent",
+   "what": "the same series is the mean temperature of a plane wall cooled by a fixed surface temperature, with the small-time sqrt law from the error-function solution",
+   "source": "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed. (Oxford, 1959)"
+  }
+ ],
+ "links": [
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "same structure",
+   "note": "the same Fourier series for diffusion in a slab; with infinite Biot number it is the plane-wall mean temperature"
+  },
+  {
+   "to": "crank-cylinder-diffusion-uptake",
+   "type": "same structure",
+   "note": "fractional uptake by diffusion in a different shape; the slab version is this series"
+  },
+  {
+   "to": "half-space-cooling-seafloor-depth",
+   "type": "limit of",
+   "note": "the early-time sqrt(4*Tv/pi) law is diffusion into a half-space"
+  },
+  {
+   "to": "theis-well-drawdown",
+   "type": "same structure",
+   "note": "transient groundwater diffusion, here in a radial geometry"
+  }
+ ],
+ "sources": [
+  "K. Terzaghi, Erdbaumechanik auf bodenphysikalischer Grundlage, Deuticke, Vienna (1925)",
+  "D. W. Taylor, Fundamentals of Soil Mechanics, Wiley, New York (1948)",
+  "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford (1959)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "terzaghi-consolidation-degree",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "1 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: early time (small Tv)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: late time (large Tv, first term of the series)",
+     "passed": true,
+     "note": "form vs exact 4.66e-21 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Tv = 0.197 at U = 50%: D. W. Taylor, Fundamentals of Soil Mechanics (Wiley, 1948), the Tv-U table; the same value is in standard textbooks such as R. F. Craig, Soil Mechanics, and B. M. Das, Principles of Geotechnical Engineering)",
+     "passed": true,
+     "note": "exact 0.5003381228 vs published 0.5 (6.8e-04, allowed 0.003)"
+    },
+    {
+     "check": "published value (Tv = 0.848 at U = 90%: D. W. Taylor, Fundamentals of Soil Mechanics (Wiley, 1948), the Tv-U table; the same value is used in Taylor's square-root-of-time method)",
+     "passed": true,
+     "note": "exact 0.8999789242 vs published 0.9 (2.3e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "K. Terzaghi, Erdbaumechanik auf bodenphysikalischer Grundlage (Deuticke, Vienna, 1925); D. W. Taylor, Fundamentals of Soil Mechanics (Wiley, New York, 1948); H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed. (Oxford University Press, 1959)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The lineage and sources credit Terzaghi's 1925 book, Erdbaumechanik, with the consolidation derivation. The theory was first published two years earlier: K. Terzaghi, 'Die Berechnung der Durchlässigkeitsziffer des Tones aus dem Verlauf der hydrodynamischen Spannungserscheinungen', Sitzungsberichte der Akademie der Wissenschaften in Wien, Abt. IIa, 132 (1923) 125-138. The book is a real and valid source. It is just not the first publication.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The single-expression fit U = (Tv^3/(Tv^3+0.5))^(1/6) can be traced. Sivakugan and Das give it in Geotechnical Engineering: A Practical Problem Solving Approach (J. Ross, 2010). Do not confuse it with Fox's 1948 fit, Tv = (pi/4)U^2/(1-U^5.6)^0.357. I checked it: at Tv = 0.197 it gives U ≈ 0.497. At small Tv it tends to 2^(1/6)*sqrt(Tv) ≈ 1.122*sqrt(Tv), against the exact 1.128*sqrt(Tv). That is fine for a fit.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The late-time log fit Tv = 1.781 - 0.933*log10(100 - U%) is quoted in Das. The spec writes 100*(1-U) for 100 - U%, which is the same thing. Solving for U gives 1 - U = 10^((1.781-Tv)/0.933)/100, which matches the spec's expression. Only its original attribution is still to trace.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Checked against Terzaghi's one-dimensional consolidation with uniform initial excess pore pressure, as in Taylor (1948) and Das, Principles of Geotechnical Engineering. The exact law is U = 1 - sum_{m>=0} (2/M^2) exp(-M^2 Tv), with M = pi(2m+1)/2. The spec's expression has exactly this form. At small Tv the exact result is U = 2*sqrt(Tv/pi) = sqrt(4Tv/pi), and the corrections are exponentially small: at Tv = 0.002 they are far below 1e-6. At large Tv the first term, 1 - (8/pi^2) exp(-pi^2 Tv/4), applies. At Tv = 2 the next term is about 0.09*exp(-44), so the 1e-9 tolerance is met. These are two genuinely different laws. Taylor's table gives Tv = 0.197 at U = 50% (the series gives 0.1967) and Tv = 0.848 at U = 90% (the series gives 0.8481). Both are outside published values, not computed from the spec's own definition, and both sit within the stated tolerances. Carslaw and Jaeger's plane-wall result is the same mathematics.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

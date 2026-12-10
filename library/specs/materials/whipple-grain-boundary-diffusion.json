@@ -1,0 +1,259 @@
+{
+ "id": "whipple-grain-boundary-diffusion",
+ "title": "Solute profile near a grain boundary (Whipple's exact solution)",
+ "computes": "the normalised solute concentration c/c0 at a point near a single grain boundary during diffusion from a constant surface source, from Whipple's exact integral; Fisher's approximation simplifies this solution",
+ "fields": [
+  "materials",
+  "transport"
+ ],
+ "plain": "How far a dissolved element creeps into a metal along a grain boundary, which carries atoms much faster than the crystal around it, and how it leaks sideways into the crystal from there.",
+ "target": {
+  "name": "c",
+  "unit": "1",
+  "meaning": "concentration divided by the constant surface concentration, c/c0"
+ },
+ "inputs": [
+  {
+   "name": "eta",
+   "unit": "1",
+   "meaning": "depth below the surface measured along the boundary, y/sqrt(D*t)",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "xi",
+   "unit": "1",
+   "meaning": "distance from the boundary edge into the grain, (x - delta/2)/sqrt(D*t)",
+   "range": [
+    0,
+    3
+   ]
+  },
+  {
+   "name": "Delta",
+   "unit": "1",
+   "meaning": "ratio of boundary to lattice diffusivity, D_b/D",
+   "range": [
+    10,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "w",
+   "unit": "1",
+   "meaning": "boundary half-width scaled by the lattice diffusion length, delta/(2*sqrt(D*t)); Whipple's beta = (Delta - 1)*w",
+   "range": [
+    0.0001,
+    0.01
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "erfc(eta/2) + eta/(2*sqrt(pi))*integral(2*(Delta-1)*u*(Delta-(Delta-1)*u^2)^(-3/2)*exp(-eta^2/(4*(Delta-(Delta-1)*u^2)))*erfc((xi + (1-u^2)/w)/(2*u)), u, 0, 1)"
+ },
+ "limits": [
+  {
+   "name": "boundary no faster than the lattice (Delta -> 1)",
+   "at": {
+    "eta": 1,
+    "xi": 0.5,
+    "Delta": 1.0001,
+    "w": 0.001
+   },
+   "form": "erfc(eta/2)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "far from the boundary (xi -> oo)",
+   "at": {
+    "eta": 1,
+    "xi": 40,
+    "Delta": 1000,
+    "w": 0.001
+   },
+   "form": "erfc(eta/2)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "eta": 1,
+    "xi": 40,
+    "Delta": 100,
+    "w": 0.001
+   },
+   "value": 0.4795001222,
+   "tolerance": 1e-08,
+   "source": "far from the boundary Whipple's solution is erfc(eta/2); erf(0.5) = 0.5204998778 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.1"
+  },
+  {
+   "at": {
+    "eta": 2,
+    "xi": 40,
+    "Delta": 100,
+    "w": 0.001
+   },
+   "value": 0.1572992071,
+   "tolerance": 1e-08,
+   "source": "far from the boundary Whipple's solution is erfc(eta/2); erf(1) = 0.8427007929 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.1"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Fisher approximation (quasi-steady boundary, regime B)",
+   "expression": "exp(-sqrt(2)*eta/(pi**(1/4)*sqrt(2*w*Delta)))*erfc(xi/2)",
+   "source": "J. C. Fisher, J. Appl. Phys. 22, 74 (1951)"
+  },
+  {
+   "name": "Le Claire relation for the triple product from the slope of the sectioned profile",
+   "expression": "delta*D_b = 1.322*sqrt(D/t)*(-dlnc_dy65)**(-5/3)  # dlnc_dy65 = d ln(c_mean)/d y**(6/5), valid for beta > 10",
+   "source": "A. D. Le Claire, Br. J. Appl. Phys. 14, 351 (1963)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "approximate model",
+   "what": "a slab boundary in a semi-infinite crystal; the boundary concentration is treated as quasi-steady, which gives exponential decay along the boundary times erfc leakage into the grain",
+   "source": "J. C. Fisher, J. Appl. Phys. 22, 74 (1951)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "an exact Fourier-Laplace solution of the same boundary-value problem, written as a single integral over sigma from 1 to Delta (here sigma = Delta - (Delta-1)*u**2, which removes the endpoint singularity)",
+   "source": "R. T. P. Whipple, Phil. Mag. 45, 1225 (1954)"
+  },
+  {
+   "stage": "extension",
+   "what": "the equivalent exact solution for an instantaneous (thin-film) source",
+   "source": "T. Suzuoka, Trans. Jpn. Inst. Met. 2, 25 (1961)"
+  },
+  {
+   "stage": "analysis in use",
+   "what": "the asymptotic slope of the averaged profile, giving delta*D_b",
+   "source": "A. D. Le Claire, Br. J. Appl. Phys. 14, 351 (1963)"
+  }
+ ],
+ "links": [
+  {
+   "to": "fick-erfc-carburization-depth",
+   "type": "limit of",
+   "note": "when Delta -> 1 or xi -> oo, the profile reduces to the lattice erfc profile"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "D and D_b are tracer diffusivities"
+  },
+  {
+   "to": "deal-grove-oxide-growth",
+   "type": "same structure",
+   "note": "both are diffusion-limited materials kinetics from a surface source"
+  }
+ ],
+ "sources": [
+  "R. T. P. Whipple, Phil. Mag. 45, 1225 (1954)",
+  "J. C. Fisher, J. Appl. Phys. 22, 74 (1951)",
+  "A. D. Le Claire, Br. J. Appl. Phys. 14, 351 (1963)",
+  "T. Suzuoka, Trans. Jpn. Inst. Met. 2, 25 (1961)",
+  "I. Kaur, Y. Mishin and W. Gust, Fundamentals of Grain and Interphase Boundary Diffusion, 3rd ed., Wiley (1995)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), Table 7.1"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "whipple-grain-boundary-diffusion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: boundary no faster than the lattice (Delta -> 1)",
+     "passed": true,
+     "note": "form vs exact 3.20e-08 (allowed 0.001)"
+    },
+    {
+     "check": "limit: far from the boundary (xi -> oo)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (far from the boundary Whipple's solution is erfc(eta/2); erf(0.5) = 0.5204998778 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.1)",
+     "passed": true,
+     "note": "exact 0.4795001222 vs published 0.4795001222 (2.7e-11, allowed 1e-08)"
+    },
+    {
+     "check": "published value (far from the boundary Whipple's solution is erfc(eta/2); erf(1) = 0.8427007929 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.1)",
+     "passed": true,
+     "note": "exact 0.1572992071 vs published 0.1572992071 (3.2e-10, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "R. T. P. Whipple, Phil. Mag. 45, 1225 (1954): constant-source isolated boundary, c/c0 = erfc(η/2) + (η/(2√π)) ∫_1^Δ σ^{-3/2} exp(-η²/(4σ)) erfc[(1/2)√((Δ-1)/(Δ-σ))(ξ+(σ-1)/β)] dσ with η=y/√(Dt), ξ=(x-δ/2)/√(Dt), Δ=D_b/D, β=(Δ-1)δ/(2√(Dt)); the u-map σ=Δ-(Δ-1)u² is equivalent. Fisher, J. Appl. Phys. 22, 74 (1951), is exp(-η/(π^{1/4}√(Δ w))) erfc(ξ/2). Le Claire, Br. J. Appl. Phys. 14, 351 (1963): δ D_b = 1.322 √(D/t) (-∂ln c̄/∂y^{6/5})^{-5/3} for β>10. Far-field values match Abramowitz & Stegun Table 7.1."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both published values sit at xi = 40, where the grain-boundary integral is negligible. They therefore check only the erfc(eta/2) lattice term, which the xi -> oo limit already checks. No published value tests the Whipple integral itself. A non-trivial check would help: a tabulated Whipple value, for example from Whipple (1954) or the tables in Kaur, Mishin and Gust, or a check against the Fisher form deep in regime B. The definition itself is correct. I substituted sigma = Delta - (Delta-1)*u^2 into Whipple's integral, int_1^Delta sigma^(-3/2) exp(-eta^2/(4 sigma)) erfc[(1/2) sqrt((Delta-1)/(Delta-sigma)) (xi + (sigma-1)/beta)] d sigma with beta = (Delta-1)*w. This gives exactly the integrand, the Jacobian 2*(Delta-1)*u and the erfc argument (xi + (1-u^2)/w)/(2u) that the spec uses.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Fisher's approximation is listed under in_use but is never tested as a limit. A limit such as large Delta*w at small xi and moderate eta, where Whipple approaches the Fisher form only approximately, would document the regime-B link. Fisher is not an exact asymptote, though, so a loose tolerance would be needed. I checked Fisher's expression in the spec: exp(-sqrt(2)*eta/(pi^(1/4)*sqrt(2*w*Delta))) matches exp(-sqrt(2) y /((pi D t)^(1/4) sqrt(delta D_b/D))). Le Claire's 1.322 (D/t)^(1/2) (-d ln c/d y^(6/5))^(-5/3) is the standard form.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Le Claire's relation strictly gives s*delta*D_b, where s is the segregation factor; it equals delta*D_b only for self-diffusion. In practice it is usually used in the range 10 < beta < ~10^4. This is a wording point only.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "R. T. P. Whipple, Phil. Mag. 45, 1225 (1954); in standard form c = erfc(eta/2) + eta/(2 sqrt(pi)) int_1^Delta sigma^(-3/2) exp(-eta^2/(4 sigma)) erfc[(1/2) sqrt((Delta-1)/(Delta-sigma)) (xi + (sigma-1)/beta)] d sigma, beta = (Delta-1) delta/(2 sqrt(D t)), as given in I. Kaur, Y. Mishin and W. Gust, Fundamentals of Grain and Interphase Boundary Diffusion (Wiley, 1995). erfc(0.5) = 0.4795001222 and erfc(1) = 0.1572992071 agree with Abramowitz and Stegun, Table 7.1. All cited references (Fisher 1951, Whipple 1954, Suzuoka 1961, Le Claire 1963, Kaur-Mishin-Gust 1995) are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

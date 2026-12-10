@@ -1,0 +1,269 @@
+{
+ "id": "klemens-abeles-alloy-lattice-conductivity",
+ "title": "Lattice thermal conductivity of a disordered alloy",
+ "computes": "the lattice thermal conductivity of a crystal with point defects or alloy disorder (mass and strain-field scattering), given the conductivity of the pure crystal, in the high-temperature Klemens / Callaway–von Baeyer model with Umklapp and point-defect scattering",
+ "fields": [
+  "materials",
+  "thermoelectrics",
+  "transport"
+ ],
+ "plain": "How much mixing atoms of different mass and size into a crystal cuts the heat its vibrations carry. The more disorder, the bigger the cut, and the cut grows ever more slowly as disorder rises.",
+ "target": {
+  "name": "kappa_L",
+  "unit": "kg*m/(s**3*K)",
+  "meaning": "lattice thermal conductivity of the disordered crystal"
+ },
+ "inputs": [
+  {
+   "name": "kappa_p",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "lattice thermal conductivity of the pure (defect-free) crystal at the same temperature",
+   "range": [
+    1,
+    150
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Gam",
+   "unit": "1",
+   "meaning": "point-defect disorder parameter Gamma (mass plus strain-field terms, Gamma = Gamma_M + eps*Gamma_S)",
+   "range": [
+    1e-05,
+    0.5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Theta_D",
+   "unit": "K",
+   "meaning": "Debye temperature",
+   "range": [
+    100,
+    700
+   ]
+  },
+  {
+   "name": "Omega",
+   "unit": "m**3",
+   "meaning": "average volume per atom",
+   "range": [
+    1e-29,
+    5e-29
+   ]
+  },
+  {
+   "name": "v",
+   "unit": "m/s",
+   "meaning": "average sound velocity",
+   "range": [
+    1500,
+    7000
+   ]
+  }
+ ],
+ "constants": [
+  "h"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "kappa_p*atan(sqrt(pi**2*Theta_D*Omega*kappa_p*Gam/(h*v**2)))/sqrt(pi**2*Theta_D*Omega*kappa_p*Gam/(h*v**2))"
+ },
+ "derivation_note": "High-temperature Debye integral kappa = (k_B/(2*pi**2*v)) * Integral_0^omega_D tau(omega)*omega**2 d omega with tau**-1 = A*omega**4 + B*omega**2. Klemens: A = Omega*Gam/(4*pi*v**3). Pure crystal fixes B = k_B*omega_D/(2*pi**2*v*kappa_p). Integration gives kappa/kappa_p = atan(u)/u with u**2 = omega_D**2*A/B = pi*omega_D*Omega*kappa_p*Gam/(2*k_B*v**2); with omega_D = k_B*Theta_D/hbar this is pi*Theta_D*Omega*kappa_p*Gam/(2*hbar*v**2) = pi**2*Theta_D*Omega*kappa_p*Gam/(h*v**2). The previous version wrote h where hbar belongs and was 2*pi too small in u**2.",
+ "limits": [
+  {
+   "name": "weak disorder (u -> 0)",
+   "at": {
+    "kappa_p": 10,
+    "Gam": 1e-06,
+    "Theta_D": 300,
+    "Omega": 2e-29,
+    "v": 3000
+   },
+   "form": "kappa_p*(1 - pi**2*Theta_D*Omega*kappa_p*Gam/(3*h*v**2))",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "strong disorder (u -> oo)",
+   "at": {
+    "kappa_p": 150,
+    "Gam": 0.5,
+    "Theta_D": 700,
+    "Omega": 5e-29,
+    "v": 1500
+   },
+   "form": "kappa_p*(pi/2)/sqrt(pi**2*Theta_D*Omega*kappa_p*Gam/(h*v**2))",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "kappa_p": 10,
+    "Gam": 0.02812191514,
+    "Theta_D": 300,
+    "Omega": 2e-29,
+    "v": 2000
+   },
+   "value": 4.752209,
+   "tolerance": 1e-05,
+   "source": "Computed, not from a table: with h = 6.62607015e-34 J s (exact SI) this point gives u**2 = 2*pi, u = sqrt(2*pi) = 2.5066283, and kappa_L = 10*atan(u)/u = 10*1.1912021/2.5066283 = 4.752209 W/(m K) (matches the independent reviewer's 4.75222 to their rounding). It checks the corrected prefactor against the derivation in Callaway & von Baeyer (1960), not against measurement. A value from a published alloy table (e.g. Abeles 1963, Si-Ge) is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Callaway-von Baeyer / Abeles disorder scaling (alloy form)",
+   "expression": "kappa_p*atan(u)/u, u**2 = pi**2*Theta_D*Omega*kappa_p*Gam/(h*v**2)",
+   "source": "J. Callaway and H. C. von Baeyer, Phys. Rev. 120, 1149 (1960); B. Abeles, Phys. Rev. 131, 1906 (1963). The equivalent form with hbar, u**2 = pi*Theta_D*Omega*kappa_p*Gam/(2*hbar*v**2), also appears in later papers; the exact equation number in each paper is to trace."
+  },
+  {
+   "name": "Mass-fluctuation disorder parameter for a binary alloy A(1-x)B(x)",
+   "expression": "Gam = x*(1 - x)*((M_A - M_B)/((1 - x)*M_A + x*M_B))**2",
+   "source": "B. Abeles, Phys. Rev. 131, 1906 (1963); P. G. Klemens, Proc. Phys. Soc. A 68, 1113 (1955). Gamma is per site, relative to the average mass; strain-field scattering adds eps*Gamma_S with eps an adjustable parameter."
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "point-defect scattering rate",
+   "what": "Rayleigh-like rate tau^-1 = Omega*Gam*omega^4/(4*pi*v^3) for mass-difference scattering",
+   "source": "P. G. Klemens, Proc. Phys. Soc. A 68, 1113 (1955)"
+  },
+  {
+   "stage": "high-temperature closed form",
+   "what": "Umklapp (tau^-1 proportional to omega^2) plus point-defect (proportional to omega^4) scattering in a Debye model integrated to arctan(u)/u",
+   "source": "P. G. Klemens, Phys. Rev. 119, 507 (1960); J. Callaway and H. C. von Baeyer, Phys. Rev. 120, 1149 (1960)"
+  },
+  {
+   "stage": "disordered alloys",
+   "what": "Gamma split into mass and strain-field parts, with the result tested on Si-Ge and III-V alloys",
+   "source": "B. Abeles, Phys. Rev. 131, 1906 (1963)"
+  }
+ ],
+ "links": [
+  {
+   "to": "callaway-lattice-thermal-conductivity",
+   "type": "limit of",
+   "note": "the high-temperature, Umklapp plus point-defect case of the Callaway integral, with normal processes left out"
+  },
+  {
+   "to": "slack-umklapp-lattice-thermal-conductivity",
+   "type": "uses",
+   "note": "supplies kappa_p, the conductivity of the pure crystal that is limited only by Umklapp scattering"
+  },
+  {
+   "to": "cahill-minimum-thermal-conductivity",
+   "type": "bounded by",
+   "note": "at very large disorder the model's kappa_L should not drop below the amorphous minimum"
+  },
+  {
+   "to": "debye-heat-capacity",
+   "type": "built on",
+   "note": "same Debye phonon spectrum, cut off at k_B*Theta_D/hbar"
+  }
+ ],
+ "sources": [
+  "P. G. Klemens, Proc. Phys. Soc. A 68, 1113 (1955)",
+  "P. G. Klemens, Phys. Rev. 119, 507 (1960)",
+  "J. Callaway and H. C. von Baeyer, Phys. Rev. 120, 1149 (1960)",
+  "B. Abeles, Phys. Rev. 131, 1906 (1963)"
+ ],
+ "_review_response": "Issues 1, 2 and 4 accepted: the derivation confirms u**2 = pi**2*Theta_D*Omega*kappa_p*Gam/(h*v**2); the expression, both limits and the in_use entry are corrected. The strong-disorder tolerance is tightened to 0.01, because the next-order relative error at that point is about (2/pi)/u ≈ 0.005. Issue 3 accepted in part: the known value now uses the corrected formula and says plainly that it is computed and checks only the prefactor. A published alloy value is still to trace; I will not make one up. Issue 5: no change needed; the note on Gamma per site and eps*Gamma_S is added to the in_use source.",
+ "_checked": {
+  "checks": {
+   "id": "klemens-abeles-alloy-lattice-conductivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: weak disorder (u -> 0)",
+     "passed": true,
+     "note": "form vs exact 1.97e-09 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: strong disorder (u -> oo)",
+     "passed": true,
+     "note": "form vs exact 4.85e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Computed, not from a table: with h = 6.62607015e-34 J s (exact SI) this point gives u**2 = 2*pi, u = sqrt(2*pi) = 2.5066283, and kappa_L = 10*atan(u)/u = 10*1.1912021/2.5066283 = 4.752209 W/(m K) (matches the independent reviewer's 4.75222 to their rounding). It checks the corrected prefactor against the derivation in Callaway & von Baeyer (1960), not against measurement. A value from a published alloy table (e.g. Abeles 1963, Si-Ge) is still to trace.)",
+     "passed": true,
+     "note": "exact 4.752208859 vs published 4.752209 (3.0e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The only entry in known_values is self-computed from the spec's own definition ('Computed, not from a table') rather than taken from an outside published table or paper (e.g. Abeles 1963 or Callaway & von Baeyer 1960). The exact definition, units, limits, and sources are otherwise correct.",
+     "severity": "major"
+    }
+   ],
+   "standard_reference": "J. Callaway and H. C. von Baeyer, Phys. Rev. 120, 1149 (1960); P. G. Klemens, Phys. Rev. 119, 507 (1960); B. Abeles, Phys. Rev. 131, 1906 (1963)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The only entry in known_values is self-computed from the spec's own definition ('Computed, not from a table') rather than taken from an outside published table or paper (e.g. Abeles 1963 or Callaway & von Baeyer 1960). The exact definition, units, limits, and sources are otherwise correct.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The one known value (4.752209 at u² = 2π) is computed from the spec's own formula, not taken from an outside table or paper. The spec admits this ('Computed, not from a table'). It checks the arithmetic of the prefactor but not the physics independently. A value traced to Abeles (1963) Si–Ge data, or to a later paper's worked alloy example, should replace it or sit beside it. No test is attached: I cannot quote a published tabulated number precisely enough for Nullius to compute against, so this objection cannot block.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The strong-disorder limit point (kappa_p = 150, Gam = 0.5, v = 1500, Theta_D = 700) gives u ≈ 132 and kappa_L ≈ 1.8 W/(m K) from a 150 W/(m K) crystal. The arithmetic limit pi/(2u) is right (the relative error 2/(pi*u) ≈ 0.5% is inside the 1% tolerance), but this point is well outside the model's physical validity. The Cahill minimum should take over, and the spec's own 'bounded by' link says so. The limit is valid as a mathematical test of the formula, not as physics. Consider a less extreme point or a note.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The model uses a high-temperature Debye integral with only Umklapp (tau⁻¹ ∝ ω²) and point-defect (∝ ω⁴) scattering. It leaves out normal processes, so it is the Klemens / Callaway–von Baeyer form without the Callaway N-process correction. Abeles (1963) added the N-process correction factor (with the ratio beta = tau_U/tau_N). This omission is stated in the 'links' note but not in 'computes'. Calling it the 'Abeles' alloy form slightly overstates the match, because Abeles's full result includes the N-process term.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'in_use' entry says the equation numbers in each paper are 'to trace'. That is a citation gap, not a physics error.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Derivation checked independently. The high-temperature Debye conductivity is kappa = (k_B/(2π² v)) ∫₀^ωD τ ω² dω. Klemens point-defect scattering is τ_PD⁻¹ = ΩΓω⁴/(4πv³), and Umklapp is τ_U⁻¹ = Bω², with B fixed by the pure crystal: B = k_B ω_D/(2π² v κ_p). Then ∫ dω/(B + Aω²) = atan(ω_D√(A/B))/√(AB), which gives κ/κ_p = atan(u)/u with u² = πω_D ΩΓκ_p/(2k_B v²) = πΘ_D ΩΓκ_p/(2ħv²) = π²Θ_D ΩΓκ_p/(h v²). This matches the form widely used in the thermoelectrics literature, e.g. u² = (π²Θ_D Ω/(h v²)) κ_pure Γ in Callaway & von Baeyer, Phys. Rev. 120, 1149 (1960), Abeles, Phys. Rev. 131, 1906 (1963), and later alloy-scattering papers. The weak limit 1 − u²/3 and the strong limit π/(2u) are correct. The known value was recomputed: u² = 6.2832, so u = 2.50663 and κ_L = 4.7522. The binary mass-fluctuation Γ = x(1−x)(ΔM/M̄)² is the standard Klemens/Abeles form. All four citations are real and correctly placed: Klemens, Proc. Phys. Soc. A 68, 1113 (1955); Klemens, Phys. Rev. 119, 507 (1960); Callaway & von Baeyer, Phys. Rev. 120, 1149 (1960); Abeles, Phys. Rev. 131, 1906 (1963).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

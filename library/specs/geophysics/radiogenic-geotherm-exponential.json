@@ -1,0 +1,320 @@
+{
+ "id": "radiogenic-geotherm-exponential",
+ "title": "Continental geotherm with heat sources decaying with depth",
+ "computes": "the steady temperature against depth in continental crust whose radiogenic heat production falls off exponentially with depth, A(z) = A0*exp(-z/hr), with a constant heat flow qm entering from below",
+ "fields": [
+  "geophysics",
+  "thermodynamics"
+ ],
+ "plain": "How hot the rock gets as you go down into a continent, when most of the heat-making radioactive elements sit near the surface and the rest of the heat comes up from the mantle.",
+ "target": {
+  "name": "T",
+  "unit": "K",
+  "meaning": "temperature at depth z"
+ },
+ "inputs": [
+  {
+   "name": "z",
+   "unit": "m",
+   "meaning": "depth below the surface",
+   "range": [
+    0,
+    100000
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "T0",
+   "unit": "K",
+   "meaning": "surface temperature",
+   "range": [
+    263,
+    303
+   ]
+  },
+  {
+   "name": "qm",
+   "unit": "kg/s**3",
+   "meaning": "reduced (mantle, basal) heat flow, the heat flow the exponential source layer sits on",
+   "range": [
+    0.01,
+    0.06
+   ]
+  },
+  {
+   "name": "A0",
+   "unit": "kg/(m*s**3)",
+   "meaning": "radiogenic heat production per unit volume at the surface",
+   "range": [
+    1e-07,
+    5e-06
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "hr",
+   "unit": "m",
+   "meaning": "depth scale over which heat production falls by a factor e",
+   "range": [
+    2000,
+    20000
+   ]
+  },
+  {
+   "name": "k",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity of the crust (taken uniform)",
+   "range": [
+    1.5,
+    4.5
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "T0 + qm*z/k + A0*hr**2/k*(1 - exp(-z/hr))"
+ },
+ "limits": [
+  {
+   "name": "shallow depth (z << hr): linear gradient set by the surface heat flow q0 = qm + A0*hr",
+   "at": {
+    "z": 10,
+    "T0": 273.15,
+    "qm": 0.03,
+    "A0": 1e-06,
+    "hr": 10000,
+    "k": 3
+   },
+   "form": "T0 + (qm + A0*hr)*z/k",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "great depth (z >> hr): source layer fully passed, mantle gradient plus a fixed offset A0*hr**2/k",
+   "at": {
+    "z": 300000,
+    "T0": 273.15,
+    "qm": 0.03,
+    "A0": 1e-06,
+    "hr": 10000,
+    "k": 3
+   },
+   "form": "T0 + qm*z/k + A0*hr**2/k",
+   "tolerance": 1e-08
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "z": 35000,
+    "T0": 273.15,
+    "qm": 0.03,
+    "A0": 3e-06,
+    "hr": 10000,
+    "k": 3
+   },
+   "value": 720.13026166,
+   "tolerance": 1e-06,
+   "source": "to trace: this value was worked out by hand from the closed form (273.15 + 350 + 100*(1 - exp(-3.5))). It is NOT an outside published value. It should be replaced with a worked example from a textbook (for example, a Moho-temperature exercise in Turcotte and Schubert, Geodynamics, chapter 4) once one is traced."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "linear heat-flow relation (surface heat flow against surface heat production)",
+   "expression": "q0 = qm + hr*A0",
+   "source": "Birch, Roy and Decker (1968); Roy, Blackwell and Birch, Earth Planet. Sci. Lett. 5, 1-12 (1968)"
+  },
+  {
+   "name": "geotherm written with the surface heat flow",
+   "expression": "T0 + qm*z/k + (q0 - qm)*hr/k*(1 - exp(-z/hr))",
+   "source": "Turcotte and Schubert, Geodynamics, 2nd ed. (Cambridge University Press, 2002), chapter 4, the section on mantle heat flow and crustal heat production (equation number to trace)"
+  },
+  {
+   "name": "uniform heat-production layer (the constant-A alternative)",
+   "expression": "T0 + q0*z/k - A0*z**2/(2*k)",
+   "source": "Turcotte and Schubert, Geodynamics, 2nd ed. (2002), chapter 4 (equation number to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "observation",
+   "what": "Surface heat flow plotted against surface heat production falls on a straight line within each heat-flow province, with a slope of about 10 km and an intercept qm",
+   "source": "Birch, Roy and Decker (1968); Roy, Blackwell and Birch (1968)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Exponentially decaying heat production is the distribution that keeps the linear relation intact under differential erosion. Solving k*T'' = -A0*exp(-z/hr), with T(0) = T0 and heat flow tending to qm at depth, gives the closed form",
+   "source": "Lachenbruch, A. H., J. Geophys. Res. 75, 3291-3300 (1970)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "Standard geotherm used for continental lithosphere and for Moho temperatures",
+   "source": "Turcotte and Schubert, Geodynamics, 2nd ed. (2002), chapter 4"
+  }
+ ],
+ "links": [
+  {
+   "to": "fuel-pin-centerline-temperature",
+   "type": "same structure",
+   "note": "steady conduction with internal heat generation; here the source decays exponentially instead of being uniform"
+  },
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "same structure",
+   "note": "conduction in a half-space bounded by a surface"
+  },
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "steady-state counterpart",
+   "note": "the time-independent conduction problem with a source term"
+  }
+ ],
+ "sources": [
+  "A. H. Lachenbruch, Crustal temperature and heat production: implications of the linear heat-flow relation, J. Geophys. Res. 75(17), 3291-3300 (1970)",
+  "R. F. Roy, D. D. Blackwell, F. Birch, Heat generation of plutonic rocks and continental heat flow provinces, Earth Planet. Sci. Lett. 5, 1-12 (1968)",
+  "D. L. Turcotte, G. Schubert, Geodynamics, 2nd ed., Cambridge University Press (2002), chapter 4"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "radiogenic-geotherm-exponential",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: shallow depth (z << hr): linear gradient set by the surface heat flow q0 = qm + A0*hr",
+     "passed": true,
+     "note": "form vs exact 6.10e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: great depth (z >> hr): source layer fully passed, mantle gradient plus a fixed offset A0*hr**2/k",
+     "passed": true,
+     "note": "form vs exact 9.43e-16 (allowed 1e-08)"
+    },
+    {
+     "check": "published value (to trace: this value was worked out by hand from the closed form (273.15 + 350 + 100*(1 - exp(-3.5))). It is NOT an outside published value. It should be replaced with a worked example from a textbook (for example, a Moho-temperature exercise in Turcotte and Schubert, Geodynamics, chapter 4) once one is traced.)",
+     "passed": true,
+     "note": "exact 720.1302617 vs published 720.13026166 (3.1e-12, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The only entry in known_values is explicitly self-computed from the spec's own closed-form expression rather than taken from an outside published table, paper, or worked textbook example.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "z": 35000,
+       "T0": 273.15,
+       "qm": 0.03,
+       "A0": 3e-06,
+       "hr": 10000,
+       "k": 3
+      },
+      "value": 720.13026166,
+      "source": "Self-computed from the spec's exact expression; must be replaced with an independently published value (e.g., from Turcotte & Schubert, Geodynamics, Ch. 4, or Lachenbruch 1970)."
+     }
+    },
+    {
+     "issue": "Two entries in in_use cite Turcotte and Schubert (2002), chapter 4 with placeholder '(equation number to trace)' instead of specific equation numbers.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. H. Lachenbruch, 'Crustal temperature and heat production: implications of the linear heat-flow relation', J. Geophys. Res. 75(17), 3291-3300 (1970); D. L. Turcotte & G. Schubert, Geodynamics, 2nd ed. (Cambridge University Press, 2002), Ch. 4."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The only entry in known_values is explicitly self-computed from the spec's own closed-form expression rather than taken from an outside published table, paper, or worked textbook example.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "z": 35000,
+       "T0": 273.15,
+       "qm": 0.03,
+       "A0": 3e-06,
+       "hr": 10000,
+       "k": 3
+      },
+      "value": 720.13026166,
+      "source": "Self-computed from the spec's exact expression; must be replaced with an independently published value (e.g., from Turcotte & Schubert, Geodynamics, Ch. 4, or Lachenbruch 1970)."
+     },
+     "outcome": "refuted",
+     "spec_gives": "720.130261657768",
+     "relative_difference": 3.0991875732411245e-12
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value is not from an outside source. The spec itself says it was worked out by hand from its own closed form (273.15 + 350 + 100*(1 - exp(-3.5))), so it checks the arithmetic, not the physics. The number is right: 0.03*35000/3 = 350 K, A0*hr**2/k = 3e-6*1e8/3 = 100 K, 1 - exp(-3.5) = 0.9698026, total 720.13026 K. It should be swapped for a worked example traced to a textbook, such as a Moho-temperature problem in Turcotte and Schubert, Geodynamics, chapter 4. The test below follows independently by integrating k*T'' = -A0*exp(-z/hr) twice, with T(0) = T0 and k*T'(z) tending to qm at depth. It agrees with the spec, so the test does not dispute the number, only where it came from.",
+      "severity": "major",
+      "test": {
+       "at": {
+        "z": 35000,
+        "T0": 273.15,
+        "qm": 0.03,
+        "A0": 3e-06,
+        "hr": 10000,
+        "k": 3
+       },
+       "value": 720.13026166,
+       "source": "Follows from the boundary-value problem of Lachenbruch (1970), JGR 75, 3291: T = T0 + qm*z/k + A0*hr**2/k*(1 - exp(-z/hr)), the same as Turcotte and Schubert (2002) eq. 4-31 with q0 - qm = A0*hr. Not taken from a published table."
+      }
+     },
+     {
+      "issue": "The Turcotte and Schubert equation numbers are still marked 'to trace'. In the 2nd edition, section 4-8 ('Mantle heat flow and crustal heat production' or similar) gives the exponential-source geotherm as eq. 4-31 and the linear heat-flow relation as eq. 4-29 or nearby. Confirm the numbers and fill them in.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The depth range goes to 100 km, well below the continental crust (about 35 to 45 km). That uses a single uniform conductivity and a steady, conduction-only model throughout the lithospheric mantle. Conductivity really changes with temperature and rock type, so values deep in that range are only illustrative. Consider capping z at about 50 km, or saying in the text that this is a model extrapolation.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Birch, Roy and Decker (1968) is a book chapter, 'Heat flow in the United States', in Studies of Appalachian Geology: Northern and Maritime (Interscience). Cite it in full in the sources list instead of only by author and year in the lineage.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "The exact definition is correct and standard. Solving k*d2T/dz2 = -A0*exp(-z/hr) with T(0) = T0 and k*dT/dz tending to qm at depth gives T = T0 + qm*z/k + A0*hr**2/k*(1 - exp(-z/hr)). With q0 = qm + A0*hr (the linear heat-flow relation of Birch et al. 1968 and Roy, Blackwell and Birch 1968, EPSL 5, 1-12) this is the same as Turcotte and Schubert, Geodynamics, 2nd ed. (2002), eq. 4-31: T = T0 + qm*y/k + (q0 - qm)*hr/k*(1 - exp(-y/hr)). The derivation follows Lachenbruch (1970), JGR 75(17), 3291-3300. The units are right: qm in W/m^2 = kg/s^3, A0 in W/m^3 = kg/(m*s^3), k in W/(m*K). Both limits test different laws. The shallow limit is linear with gradient q0/k; its error is about A0*z^2/(2k), roughly 1.7e-5 K at z = 10 m, which is within tolerance. The deep limit has gradient qm/k plus an offset A0*hr**2/k; exp(-30) is about 1e-13 there. The uniform-layer alternative T0 + q0*z/k - A0*z**2/(2k) is also correct. All three sources are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

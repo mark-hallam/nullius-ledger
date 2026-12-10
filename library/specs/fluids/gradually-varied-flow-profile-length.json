@@ -1,0 +1,257 @@
+{
+ "id": "gradually-varied-flow-profile-length",
+ "title": "Length of a backwater curve in an open channel",
+ "computes": "the distance along a wide rectangular channel on a mild slope between two depths on a gradually varied flow profile, found by integrating dy/dx = (S0 - Sf)/(1 - Fr^2) exactly, with friction slope Sf = S0*(yn/y)^N and Froude number squared Fr^2 = (yc/y)^3",
+ "fields": [
+  "fluids",
+  "geophysics"
+ ],
+ "plain": "How far upstream a river or canal stays deepened behind a dam or weir before it settles back to its normal depth.",
+ "target": {
+  "name": "L",
+  "unit": "m",
+  "meaning": "distance along the channel from the section with depth r2*yn (upstream) to the section with depth r1*yn (downstream)"
+ },
+ "inputs": [
+  {
+   "name": "yn",
+   "unit": "m",
+   "meaning": "normal (uniform-flow) depth",
+   "range": [
+    0.5,
+    5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "yc",
+   "unit": "m",
+   "meaning": "critical depth, (q^2/g)^(1/3) for unit discharge q; kept below yn so the slope is mild",
+   "range": [
+    0.1,
+    0.45
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "S0",
+   "unit": "1",
+   "meaning": "bed slope",
+   "range": [
+    1e-05,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "N",
+   "unit": "1",
+   "meaning": "hydraulic exponent of the friction law for a wide channel (N = 3 for Chezy, N = 10/3 for Manning)",
+   "range": [
+    3,
+    3.4
+   ]
+  },
+  {
+   "name": "r1",
+   "unit": "1",
+   "meaning": "downstream depth divided by normal depth (for example at the dam)",
+   "range": [
+    1.6,
+    5
+   ]
+  },
+  {
+   "name": "r2",
+   "unit": "1",
+   "meaning": "upstream depth divided by normal depth (the end of the reach)",
+   "range": [
+    1.01,
+    1.5
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "yn/S0*integral((1 - (yc/(yn*t))**3)/(1 - t**(-N)), t, r2, r1)"
+ },
+ "limits": [
+  {
+   "name": "deep pool (friction and Froude number negligible: a level water surface)",
+   "at": {
+    "yn": 2,
+    "yc": 0.3,
+    "S0": 0.001,
+    "N": 3.3333333333,
+    "r1": 200,
+    "r2": 100
+   },
+   "form": "yn*(r1 - r2)/S0",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "yn": 2,
+    "yc": 1,
+    "S0": 0.001,
+    "N": 3,
+    "r1": 2,
+    "r2": 1.2
+   },
+   "value": 2208.996046,
+   "tolerance": 1e-06,
+   "source": "Bresse's closed-form solution for a wide rectangular channel with Chezy friction (N = 3): L = (yn/S0)*[(r1 - r2) + (1 - (yc/yn)^3)*(phi(r2) - phi(r1))], with the Bresse function phi(u) = (1/6)ln((u^2+u+1)/(u-1)^2) - (1/sqrt(3))atan(sqrt(3)/(2u+1)) (Bresse 1860; tabulated in Chow 1959, ch. 10). Here phi(1.2) = 0.4797852731 and phi(2) = 0.1317875324. This value is worked out by hand from that published closed form, not read from a printed table; a printed table entry is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "direct step method, one step (midpoint depth)",
+   "expression": "yn*(r1 - r2)*(1 - (2*yc/(yn*(r1 + r2)))**3)/(S0*(1 - (2/(r1 + r2))**N))",
+   "source": "V. T. Chow, Open-Channel Hydraulics, McGraw-Hill, 1959, ch. 10 (direct step method); used summed over many short steps in practice"
+  },
+  {
+   "name": "Bresse solution (Chezy friction, N = 3 only)",
+   "expression": "yn/S0*((r1 - r2) - (1 - (yc/yn)**3)*((log((r1**2 + r1 + 1)/(r1 - 1)**2)/6 - atan(sqrt(3)/(2*r1 + 1))/sqrt(3)) - (log((r2**2 + r2 + 1)/(r2 - 1)**2)/6 - atan(sqrt(3)/(2*r2 + 1))/sqrt(3))))",
+   "source": "J. A. C. Bresse, Cours de mecanique appliquee, 1860; given in Chow 1959, ch. 10"
+  },
+  {
+   "name": "Bakhmeteff-Chow varied-flow function method",
+   "expression": "(tabulated varied-flow function F(u, N) = integral of du/(1 - u^N), read from tables; L = (yn/S0)*[(r1 - r2) - (F(r1, N) - F(r2, N)) + (yc/yn)**3*(J/N)*(F(v1, J) - F(v2, J))] with J = N/(N - M + 1), M = 3, v = u^(N/J))",
+   "source": "B. A. Bakhmeteff, Hydraulics of Open Channels, McGraw-Hill, 1932; V. T. Chow, Proc. ASCE 81 (1955), paper number to trace; Chow 1959, ch. 10"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "governing equation",
+   "what": "the gradually varied flow equation dy/dx = (S0 - Sf)/(1 - Fr^2), from energy conservation with the friction slope taken from a uniform-flow law",
+   "source": "Chow 1959, ch. 9; F. M. Henderson, Open Channel Flow, Macmillan, 1966, ch. 4"
+  },
+  {
+   "stage": "first closed form",
+   "what": "Bresse integrated the equation exactly for a wide rectangular channel with Chezy friction (the Bresse function)",
+   "source": "Bresse, 1860"
+  },
+  {
+   "stage": "general exponent",
+   "what": "Bakhmeteff introduced the hydraulic exponent N and the tabulated varied-flow function; Chow extended it to a general critical-flow exponent M",
+   "source": "Bakhmeteff, 1932; Chow, 1955 and 1959"
+  },
+  {
+   "stage": "this definition",
+   "what": "the exact integral for a wide rectangular channel (M = 3, hydraulic radius equal to depth, power-law friction with exponent N), worked out to any precision in place of the step estimates and table lookups",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "circular-pipe-normal-depth-manning",
+   "type": "uses",
+   "note": "the normal depth yn comes from a uniform-flow (Manning or Chezy) law"
+  },
+  {
+   "to": "fanno-flow-choking-length",
+   "type": "same structure",
+   "note": "a length found by integrating a friction-driven one-dimensional flow equation between two states"
+  },
+  {
+   "to": "water-wave-dispersion",
+   "type": "related",
+   "note": "the long-wave speed sqrt(g*y) sets the Froude number in the denominator"
+  }
+ ],
+ "sources": [
+  "V. T. Chow, Open-Channel Hydraulics, McGraw-Hill, New York, 1959, chapters 9 and 10",
+  "B. A. Bakhmeteff, Hydraulics of Open Channels, McGraw-Hill, New York, 1932",
+  "J. A. C. Bresse, Cours de mecanique appliquee, 2e partie: Hydraulique, Paris, 1860",
+  "F. M. Henderson, Open Channel Flow, Macmillan, New York, 1966"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "gradually-varied-flow-profile-length",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: deep pool (friction and Froude number negligible: a level water surface)",
+     "passed": true,
+     "note": "form vs exact 7.27e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Bresse's closed-form solution for a wide rectangular channel with Chezy friction (N = 3): L = (yn/S0)*[(r1 - r2) + (1 - (yc/yn)^3)*(phi(r2) - phi(r1))], with the Bresse function phi(u) = (1/6)ln((u^2+u+1)/(u-1)^2) - (1/sqrt(3))atan(sqrt(3)/(2u+1)) (Bresse 1860; tabulated in Chow 1959, ch. 10). Here phi(1.2) = 0.4797852731 and phi(2) = 0.1317875324. This value is worked out by hand from that published closed form, not read from a printed table; a printed table entry is still to trace.)",
+     "passed": true,
+     "note": "exact 2208.996047 vs published 2208.996046 (3.7e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Chow, Open-Channel Hydraulics (McGraw-Hill, 1959), ch. 9–10: along a mild wide rectangle, dy/dx = (S0 − Sf)/(1 − Fr²) with Sf = S0 (yn/y)^N (N = 3 Chézy, N = 10/3 Manning) and Fr² = (yc/y)^3, yc = (q²/g)^(1/3). Thus L = (yn/S0) ∫_{r2}^{r1} [1 − (yc/(yn t))^3] / [1 − t^{−N}] dt from the shallower upstream section to the deeper downstream section. For N = 3 this is Bresse (1860): L = (yn/S0)[(r1 − r2) − (1 − (yc/yn)^3)(φ(r1) − φ(r2))], φ(u) = (1/6)ln((u²+u+1)/(u−1)²) − (1/√3)arctan(√3/(2u+1)), which is 2208.996046 m at yn=2, yc=1, S0=0.001, r1=2, r2=1.2 (φ(1.2)=0.4797852734, φ(2)=0.1317875323). Deep water (Sf and Fr² negligible) gives the level-surface length yn(r1−r2)/S0. Same integral in Chow’s varied-flow functions F(u,N)=∫ du/(1−u^N), J=N/(N−2)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value is not a number taken from a printed table or worked example. It is computed from Bresse's closed form, which is the same integral as the spec's definition for N = 3. I checked it independently: phi(1.2) = 0.479785 and phi(2) = 0.131788 give L = 2000*(0.8 + 0.875*0.347998) = 2208.996 m, so it is right. Because it is an independent published closed form and not the spec's own integral, I am treating this as minor. A printed value should still be traced, for example a worked M1 example in Chow 1959, ch. 10, or Chow 1955.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value uses yc = 1, which is outside the spec's own yc input range [0.1, 0.45]. The physics is still valid there because yc < yn = 2, so the slope is mild. Either widen the range or move the check point inside it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use entry labelled 'direct step method, one step' is really a one-step midpoint rule on dy/dx. Chow's direct step method computes dx = (E1 - E2)/(S0 - mean Sf), with specific energy E = y + yc^3/(2y^2) for a wide rectangular channel, and averages the friction slope over the step. The label or the expression should be corrected.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage stage 'this definition' and the Chow 1955 paper number are still 'to trace'. The Chow paper is 'Integrating the equation of gradually varied flow', Proc. ASCE 81, Paper 838 (1955).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The scope assumptions are not stated: energy coefficient alpha = 1, a small bed slope (so cos theta is about 1), a prismatic wide channel, and depths r1, r2 > 1 on the M1 branch. Stating them would make the regime clear.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Chow, Open-Channel Hydraulics (1959), ch. 9–10: dy/dx = S0(1 - (yn/y)^N)/(1 - (yc/y)^M), with M = 3 for a wide rectangular channel. Substituting y = yn*t gives L = (yn/S0)*integral from r2 to r1 of (1 - (yc/yn)^3 t^-3)/(1 - t^-N) dt, which matches the spec. For N = 3 this reduces exactly to Bresse: L = (yn/S0)[(r1 - r2) + (1 - (yc/yn)^3)(phi(r2) - phi(r1))], with phi(u) = integral from u to infinity of dt/(t^3 - 1). That is the spec's phi, and I checked the algebra. The Bakhmeteff–Chow form with J = N/(N - M + 1), v = u^(N/J) and the term (J/N)F(v, J) also checks. The deep-pool limit L -> yn(r1 - r2)/S0 is a level water surface, which is a genuinely different law and is correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

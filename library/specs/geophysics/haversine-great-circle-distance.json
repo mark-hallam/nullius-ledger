@@ -1,0 +1,232 @@
+{
+ "id": "haversine-great-circle-distance",
+ "title": "Great-circle distance on a sphere",
+ "computes": "the shortest distance over the surface of a sphere between two points given by latitude and longitude, using the exact haversine form, compared with the flat equirectangular approximation",
+ "fields": [
+  "geophysics",
+  "mathematics"
+ ],
+ "plain": "How far apart two places on a round planet really are, measured along the surface, compared with treating the map as flat.",
+ "target": {
+  "name": "d",
+  "unit": "m",
+  "meaning": "great-circle (surface) distance between the two points"
+ },
+ "inputs": [
+  {
+   "name": "Rs",
+   "unit": "m",
+   "meaning": "radius of the sphere",
+   "range": [
+    100000.0,
+    100000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "phi1",
+   "unit": "1",
+   "meaning": "latitude of the first point, in radians",
+   "range": [
+    -1.2,
+    1.2
+   ]
+  },
+  {
+   "name": "phi2",
+   "unit": "1",
+   "meaning": "latitude of the second point, in radians",
+   "range": [
+    -1.2,
+    1.2
+   ]
+  },
+  {
+   "name": "dlam",
+   "unit": "1",
+   "meaning": "difference in longitude between the two points, in radians (kept away from 0 and from pi, so the points never coincide and are never antipodal)",
+   "range": [
+    0.001,
+    2.5
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*Rs*asin(sqrt(sin((phi2 - phi1)/2)**2 + cos(phi1)*cos(phi2)*sin(dlam/2)**2))"
+ },
+ "limits": [
+  {
+   "name": "short separation (equirectangular, mean-latitude flat map)",
+   "at": {
+    "Rs": 6371000,
+    "phi1": 0.7,
+    "phi2": 0.701,
+    "dlam": 0.001
+   },
+   "form": "Rs*sqrt((phi2 - phi1)**2 + (cos((phi1 + phi2)/2)*dlam)**2)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "same meridian (longitude difference to zero)",
+   "at": {
+    "Rs": 6371000,
+    "phi1": -0.5,
+    "phi2": 0.8,
+    "dlam": 1e-08
+   },
+   "form": "Rs*(phi2 - phi1)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Rs": 6372800,
+    "phi1": 0.6304129258203518,
+    "phi2": 0.5923647481268755,
+    "dlam": 0.5537929716578008
+   },
+   "value": 2887259.9506071107,
+   "tolerance": 1e-06,
+   "source": "Rosetta Code, task 'Haversine formula': Nashville BNA (36.12 N, 86.67 W) to Los Angeles LAX (33.94 N, 118.40 W) with R = 6372.8 km gives 2887.2599506071106 km"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "equirectangular (flat-map) approximation",
+   "expression": "Rs*sqrt((phi2 - phi1)**2 + (cos((phi1 + phi2)/2)*dlam)**2)",
+   "source": "C. Veness, 'Calculate distance, bearing and more between latitude/longitude points', Movable Type Scripts (equirectangular approximation section)"
+  },
+  {
+   "name": "spherical law of cosines (exact on the sphere, but loses precision at short distances in floating point)",
+   "expression": "Rs*acos(sin(phi1)*sin(phi2) + cos(phi1)*cos(phi2)*cos(dlam))",
+   "source": "R. W. Sinnott, 'Virtues of the Haversine', Sky and Telescope 68(2), 159 (1984)"
+  },
+  {
+   "name": "haversine formula in atan2 form",
+   "expression": "2*Rs*atan2(sqrt(sin((phi2 - phi1)/2)**2 + cos(phi1)*cos(phi2)*sin(dlam/2)**2), sqrt(1 - sin((phi2 - phi1)/2)**2 - cos(phi1)*cos(phi2)*sin(dlam/2)**2))",
+   "source": "C. Veness, Movable Type Scripts (haversine section)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "spherical trigonometry",
+   "what": "the spherical law of cosines for the side of a spherical triangle, which gives the central angle between two points",
+   "source": "classical spherical trigonometry; exact first attribution to trace"
+  },
+  {
+   "stage": "haversine tables for navigation",
+   "what": "the half-versed-sine form of the law of cosines, tabulated for computing distances at sea; the word 'haversine' was coined by James Inman",
+   "source": "J. Inman, Navigation and Nautical Astronomy for the Use of British Seamen (1835); earlier use of haversine tables by J. de Mendoza y Rios to trace"
+  },
+  {
+   "stage": "computer form",
+   "what": "argument that the haversine form stays well conditioned at short distances where the law-of-cosines form loses digits",
+   "source": "R. W. Sinnott, Sky and Telescope 68(2), 159 (1984)"
+  }
+ ],
+ "links": [
+  {
+   "to": "vincenty-ellipsoid-geodesic-distance",
+   "type": "limit of",
+   "note": "the ellipsoidal geodesic distance reduces to the great-circle distance as the flattening goes to zero"
+  },
+  {
+   "to": "spherical-earth-ballistic-range",
+   "type": "same structure",
+   "note": "both measure range as radius times a central angle on a spherical Earth"
+  }
+ ],
+ "sources": [
+  "R. W. Sinnott, 'Virtues of the Haversine', Sky and Telescope 68(2), 159 (1984)",
+  "J. Inman, Navigation and Nautical Astronomy for the Use of British Seamen (1835)",
+  "Rosetta Code, 'Haversine formula' task",
+  "C. Veness, 'Calculate distance, bearing and more between latitude/longitude points', Movable Type Scripts"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "haversine-great-circle-distance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: short separation (equirectangular, mean-latitude flat map)",
+     "passed": true,
+     "note": "form vs exact 5.45e-08 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: same meridian (longitude difference to zero)",
+     "passed": true,
+     "note": "form vs exact 2.44e-17 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Rosetta Code, task 'Haversine formula': Nashville BNA (36.12 N, 86.67 W) to Los Angeles LAX (33.94 N, 118.40 W) with R = 6372.8 km gives 2887.2599506071106 km)",
+     "passed": true,
+     "note": "exact 2887259.951 vs published 2887259.9506071107 (0.0e+00, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Great-circle distance on a sphere: d = 2 R arcsin(sqrt(sin²((φ2−φ1)/2) + cos φ1 cos φ2 sin²(Δλ/2))), with φ, Δλ in radians (R. W. Sinnott, Sky & Telescope 68(2), 159, 1984; equivalent to the spherical law of cosines). Short-range limit is the equirectangular form R sqrt(Δφ² + (cos φm Δλ)²), φm = (φ1+φ2)/2; on a meridian, d = R|φ2−φ1|. Worked value: R = 6372.8 km, 36.12°N 86.67°W to 33.94°N 118.40°W gives 2887.2599506071106 km (Rosetta Code, Haversine formula)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The lineage names J. de Mendoza y Ríos only as 'to trace'. His haversine tables are usually dated to 1801 (Memoria sobre algunos métodos nuevos de calcular la longitud por las distancias lunares, Madrid 1795, with tables extended in 1801). The 'haversine' entry could cite this directly. Inman's 1835 citation is right as the source of the word: it is the third edition of Navigation and Nautical Astronomy.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The field label 'geophysics' would be more precise as 'geodesy'. Wording only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'computes' text calls the haversine form 'exact', which is true on a perfect sphere. It could also say that the asin form loses precision near antipodal points. The dlam range stops at 2.5, below pi, so that case never arises here.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The central angle from the haversine formula is c = 2 asin( sqrt( sin²(Δφ/2) + cos φ1 cos φ2 sin²(Δλ/2) ) ), and the distance is d = R·c (R. W. Sinnott, 'Virtues of the Haversine', Sky and Telescope 68(2), 159, 1984). This is algebraically identical to the spherical law of cosines, R·acos(sin φ1 sin φ2 + cos φ1 cos φ2 cos Δλ), because 1 − cos c = 2 sin²(c/2). The spec's expression matches. Both limits test different laws, and both are correct to their tolerances. The first is the equirectangular form using the cosine of the mean latitude, valid at short separation; the second is the meridian arc R(φ2 − φ1) as Δλ goes to 0 with φ2 > φ1. The known value, 2887.2599506071106 km for Nashville BNA (36.12°N, 86.67°W) to Los Angeles LAX (33.94°N, 118.40°W) with R = 6372.8 km, is the published Rosetta Code 'Haversine formula' result. The radian inputs are correct conversions of those coordinates (Δλ = 31.73°).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

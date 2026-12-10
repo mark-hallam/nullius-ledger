@@ -1,0 +1,299 @@
+{
+ "id": "water-hammer-wave-speed",
+ "title": "Water hammer: wave speed and Joukowsky surge",
+ "computes": "the pressure surge Δp = ρcΔv when the flow in a liquid-filled elastic pipe is stopped suddenly, where c is the Korteweg wave speed set by the bulk modulus of the liquid and the hoop stiffness of the pipe wall",
+ "fields": [
+  "fluids",
+  "acoustics",
+  "mechanics"
+ ],
+ "plain": "How hard a pipe gets hit when a valve slams shut. The shock travels along the pipe more slowly than sound travels in open water, because the pipe wall bulges as the shock passes.",
+ "target": {
+  "name": "dp",
+  "unit": "kg/(m*s**2)",
+  "meaning": "Joukowsky pressure surge for an instantaneous velocity change dv (Δp = ρcΔv)"
+ },
+ "inputs": [
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "liquid density",
+   "range": [
+    700,
+    1100
+   ]
+  },
+  {
+   "name": "K",
+   "unit": "kg/(m*s**2)",
+   "meaning": "isentropic (adiabatic) bulk modulus of the liquid, the modulus that sets the speed of sound",
+   "range": [
+    1000000000.0,
+    2500000000.0
+   ]
+  },
+  {
+   "name": "E_p",
+   "unit": "kg/(m*s**2)",
+   "meaning": "Young's modulus of the pipe wall",
+   "range": [
+    1000000000.0,
+    210000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m",
+   "meaning": "internal pipe diameter",
+   "range": [
+    0.05,
+    2.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "e",
+   "unit": "m",
+   "meaning": "pipe wall thickness (thin wall, e much smaller than D)",
+   "range": [
+    0.002,
+    0.05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "dv",
+   "unit": "m/s",
+   "meaning": "sudden change in mean flow velocity",
+   "range": [
+    0.1,
+    5.0
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "rho*dv*sqrt((K/rho)/(1 + K*D/(E_p*e)))"
+ },
+ "exact_scope": "Exact within the Korteweg model: thin linear-elastic wall, quasi-static hoop response, no axial wall stress (the 'expansion joints throughout' restraint case, psi = 1), no coupling between wall inertia and fluid inertia, no friction, and closure faster than the wave round-trip time 2L/c. The Joukowsky relation dp = rho*c*dv is the exact jump condition across a plane acoustic front.",
+ "limits": [
+  {
+   "name": "rigid pipe (wall far stiffer than the liquid): c tends to the sound speed sqrt(K/rho)",
+   "at": {
+    "rho": 1000,
+    "K": 2200000000.0,
+    "E_p": 1e+20,
+    "D": 0.1,
+    "e": 0.01,
+    "dv": 1.0
+   },
+   "form": "rho*dv*sqrt(K/rho)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "very flexible wall (K*D/(E_p*e) >> 1): Moens-Korteweg pulse-wave speed sqrt(E_p*e/(rho*D)), the incompressible-liquid law for arteries",
+   "at": {
+    "rho": 1000,
+    "K": 2200000000.0,
+    "E_p": 1000000.0,
+    "D": 0.1,
+    "e": 0.001,
+    "dv": 1.0
+   },
+   "form": "rho*dv*sqrt(E_p*e/(rho*D))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "rho": 998.2,
+    "K": 2190000000.0,
+    "E_p": 1e+20,
+    "D": 0.1,
+    "e": 0.01,
+    "dv": 1.0
+   },
+   "value": 1479700.0,
+   "tolerance": 0.002,
+   "source": "Rigid-pipe check against measurement: rho*c, where c = 1482.34 m/s is the measured speed of sound in pure water at 20 °C (V. A. Del Grosso and C. W. Mader, J. Acoust. Soc. Am. 52, 1442 (1972)) and rho = 998.2 kg/m^3. K = 2.19 GPa is the commonly tabulated bulk modulus of water near 20 °C (which handbook table: to trace). The formula gives about 1.4785e6, 0.08% below the measured rho*c. That gap comes from rounding K: rho*c^2 = 2.1934 GPa, against the 2.19 GPa used here. It does not come from the isothermal/isentropic difference, which is about 0.7% for water at 20 °C. A published worked example for an elastic pipe (for example steel or PVC from Wylie and Streeter, ch. 2) would test the wall term against an outside number: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Korteweg wave speed with an axial restraint factor (Wylie and Streeter)",
+   "expression": "sqrt((K/rho)/(1 + psi*K*D/(E_p*e)))  # thin wall: psi = 1 - nu/2 (anchored at the upstream end only), 1 - nu**2 (anchored against axial movement throughout), 1 (expansion joints throughout)",
+   "source": "E. B. Wylie and V. L. Streeter, Fluid Transients in Systems, Prentice Hall (1993), ch. 2"
+  },
+  {
+   "name": "Thick-wall wave speed, expansion-joint case (Lamé hoop strain)",
+   "expression": "sqrt((K/rho)/(1 + psi*K/E_p))  # psi = 2*((R_o**2 + R_i**2)/(R_o**2 - R_i**2) + nu); tends to D/e for a thin wall",
+   "source": "Derived from the Lamé inner-wall hoop strain with no axial stress; thick-wall factors for each restraint case are in A. R. Halliwell, J. Hydraulics Div. ASCE 89(HY4), 1-21 (1963) and in Wylie and Streeter (1993). The exact printed form of each case: to trace"
+  },
+  {
+   "name": "Joukowsky surge for a sudden valve closure",
+   "expression": "rho*c*dv",
+   "source": "N. Joukowsky (1898 experiments, Moscow); English translation by O. Simin, Proc. Am. Water Works Assoc. 24, 341-424 (1904)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first estimate",
+   "what": "pulse-wave speed in elastic tubes (arteries)",
+   "source": "T. Young, Phil. Trans. R. Soc. 98, 164 (1808)"
+  },
+  {
+   "stage": "exact thin-wall derivation",
+   "what": "sound speed in a liquid-filled elastic tube, combining the compressibility of the liquid with the hoop compliance of the wall",
+   "source": "D. J. Korteweg, 'Ueber die Fortpflanzungsgeschwindigkeit des Schalles in elastischen Röhren', Ann. Phys. Chem. 241(12), 525-542 (1878)"
+  },
+  {
+   "stage": "incompressible-fluid case",
+   "what": "Moens-Korteweg pulse-wave speed sqrt(E*e/(rho*D))",
+   "source": "A. I. Moens, Die Pulscurve, Leiden (1878)"
+  },
+  {
+   "stage": "water hammer",
+   "what": "surge Δp = ρcΔv, confirmed by experiments on Moscow water mains",
+   "source": "N. Joukowsky, Mém. Acad. Imp. Sci. St.-Pétersbourg (1900); Simin translation (1904)"
+  },
+  {
+   "stage": "transient theory",
+   "what": "method of characteristics, wall restraint factors, column separation",
+   "source": "L. Allievi (1902, 1913); Wylie and Streeter (1993)"
+  }
+ ],
+ "links": [
+  {
+   "to": "womersley-pulsatile-flow",
+   "type": "same structure",
+   "note": "the Moens-Korteweg limit is the arterial pulse-wave speed that goes with Womersley flow"
+  },
+  {
+   "to": "lame-thick-walled-cylinder",
+   "type": "built on",
+   "note": "thick-wall restraint factors come from the Lamé hoop strain under internal pressure"
+  },
+  {
+   "to": "colebrook-friction-factor",
+   "type": "used with",
+   "note": "friction damps the surge in method-of-characteristics transient analysis"
+  },
+  {
+   "to": "tank-draining-time-torricelli",
+   "type": "used with",
+   "note": "steady pipe-flow velocities set dv"
+  }
+ ],
+ "sources": [
+  "D. J. Korteweg, Ann. Phys. Chem. 241(12), 525-542 (1878)",
+  "N. Joukowsky, transl. O. Simin, Proc. Am. Water Works Assoc. 24, 341-424 (1904)",
+  "E. B. Wylie and V. L. Streeter, Fluid Transients in Systems, Prentice Hall (1993)",
+  "A. R. Halliwell, J. Hydraulics Div. ASCE 89(HY4), 1-21 (1963)",
+  "V. A. Del Grosso and C. W. Mader, J. Acoust. Soc. Am. 52, 1442 (1972)"
+ ],
+ "_rebuttal": "The reviewer raised no actual finding. Its review failed with a usage-limit error. The error text only quoted the review criteria: a published value computed from the spec's own definition, or a limit that does not test a different law. I checked the spec against those criteria myself and made these fixes. (1) The known-value note blamed the 0.08% gap on the isothermal/isentropic difference. That was wrong: the gap comes from rounding K to 2.19 GPa (rho*c^2 = 2.1934 GPa), and the isothermal/isentropic difference for water is about 0.7%. I corrected the note, defined K as the isentropic modulus and widened the tolerance to 0.2%. (2) The known value tests only the rigid-pipe end. It still compares against a measured sound speed, not one computed from the spec, so I kept it and marked an elastic-pipe worked example as 'to trace'. (3) The Halliwell thick-wall factor was wrong: 2*(1+nu)*(...) tends to (1+nu)*D/e for a thin wall, not D/e. I replaced it with the Lamé-derived 2*((R_o^2+R_i^2)/(R_o^2-R_i^2) + nu) and marked the exact printed forms 'to trace'. Both limits test laws distinct from the full formula: the acoustic sound speed, and the Moens-Korteweg law for an incompressible liquid. I kept them.",
+ "_checked": {
+  "checks": {
+   "id": "water-hammer-wave-speed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: rigid pipe (wall far stiffer than the liquid): c tends to the sound speed sqrt(K/rho)",
+     "passed": true,
+     "note": "form vs exact 1.10e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: very flexible wall (K*D/(E_p*e) >> 1): Moens-Korteweg pulse-wave speed sqrt(E_p*e/(rho*D)), the incompressible-liquid law for arteries",
+     "passed": true,
+     "note": "form vs exact 2.27e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Rigid-pipe check against measurement: rho*c, where c = 1482.34 m/s is the measured speed of sound in pure water at 20 °C (V. A. Del Grosso and C. W. Mader, J. Acoust. Soc. Am. 52, 1442 (1972)) and rho = 998.2 kg/m^3. K = 2.19 GPa is the commonly tabulated bulk modulus of water near 20 °C (which handbook table: to trace). The formula gives about 1.4785e6, 0.08% below the measured rho*c. That gap comes from rounding K: rho*c^2 = 2.1934 GPa, against the 2.19 GPa used here. It does not come from the isothermal/isentropic difference, which is about 0.7% for water at 20 °C. A published worked example for an elastic pipe (for example steel or PVC from Wylie and Streeter, ch. 2) would test the wall term against an outside number: to trace.)",
+     "passed": true,
+     "note": "exact 1478532.38 vs published 1479700.0 (7.9e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Wylie and Streeter, Fluid Transients in Systems (Prentice Hall, 1993), ch. 2: c = sqrt((K/ρ)/(1 + ψ K D/(E e))) with ψ = 1 for zero axial stress (expansion joints throughout), and the Joukowsky jump Δp = ρ c Δv. This is the thin-wall, quasi-static Korteweg speed (Ann. Phys. Chem. 241, 525–542, 1878); the incompressible limit is the Moens–Korteweg speed sqrt(E e/(ρ D))."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   },
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact definition is the standard one: the Korteweg / Wylie-Streeter wave speed for a thin wall with expansion joints throughout (psi = 1), c = sqrt((K/rho)/(1 + K*D/(E_p*e))), multiplied into Joukowsky's dp = rho*c*dv. Both limits test genuinely different laws. The rigid limit is the free-liquid sound speed. The flexible limit at K*D/(E_p*e) = 2.2e8 is Moens-Korteweg, sqrt(E*e/(rho*D)) with D a diameter, which is correct. The single published value is outside data (Del Grosso and Mader, 1482.34 m/s at 20 °C). It is not computed from the spec. Its 0.08% gap is fully explained by rounding K to 2.19 GPa. However, its E_p = 1e20 removes the wall term, so no outside number tests the wall correction, which is the main physics of the spec. Add a published elastic-pipe worked example, for example a steel or PVC example from Wylie and Streeter (1993) ch. 2 or Chaudhry, Applied Hydraulic Transients, with its printed c or dp. Without one, the 'to trace' note leaves the elastic regime checked only by the internal limits.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input ranges break the thin-wall assumption that exact_scope states. With e up to 0.05 m and D down to 0.05 m, e/D can reach 1, where the thin-wall term D/e is well off the Lamé result. Wylie and Streeter's expansion-joint factor, 2(e/D)(1+nu) + D/(D+e), differs from 1 by more than 10% once e/D exceeds about 0.05. Either limit e/D to about 0.05 or less (for example, make e's range depend on D, or narrow it), or flag that corner as outside the exact scope.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The note '0.7% isothermal/isentropic difference' should say what it applies to. For water at 20 °C, gamma = Cp/Cv is about 1.007, so K_s/K_T differs by about 0.7%, but c differs by only about 0.35%. Also, a tabulated 2.19-2.2 GPa figure is often closer to the isothermal value (about 2.18 GPa) than to rho*c^2 = 2.193 GPa. The handbook source and whether the figure is isentropic are still 'to trace'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The scope wording is slightly loose. dp = rho*c*dv is the jump condition of linearised acoustics. The full jump across a moving front has rho*(c ± V0) and density-change corrections of order V0/c, which is negligible here (below 0.5%) but not zero. A clearer wording would be 'closure time at most 2L/c' (full Joukowsky surge at the valve) rather than 'faster than'. The thick-wall factor 2((Ro^2+Ri^2)/(Ro^2-Ri^2) + nu) checks out algebraically: it is identical to Wylie and Streeter's 2(e/D)(1+nu) + D/(D+e) times D/e. That printed form can replace the 'to trace' note.",
+      "severity": "minor"
+     },
+     {
+      "issue": "I found no problems with the sources: Korteweg, Ann. Phys. 241, 525-542 (1878); Moens, Die Pulscurve (1878); Young, Phil. Trans. 98, 164 (1808); Joukowsky, Mém. Acad. St.-Pétersbourg (1900), with Simin's translation in Proc. AWWA 24, 341-424 (1904); Halliwell, J. Hydraul. Div. ASCE 89(HY4), 1-21 (1963); Del Grosso and Mader, JASA 52, 1442 (1972). The Wylie-Streeter restraint factors 1 - nu/2, 1 - nu^2 and 1 are correctly assigned to the three restraint cases.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Wylie, E. B. and Streeter, V. L., Fluid Transients in Systems (Prentice Hall, 1993), ch. 2, eqs. for a = sqrt((K/rho)/(1 + (K/E)(D/e)c1)) with c1 = 1 for expansion joints throughout, and Joukowsky dp = rho*a*dV; Korteweg (1878).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

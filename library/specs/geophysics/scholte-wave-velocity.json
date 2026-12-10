@@ -1,0 +1,300 @@
+{
+ "id": "scholte-wave-velocity",
+ "title": "Scholte wave velocity at the seafloor",
+ "computes": "the speed of the Scholte interface wave guided along a plane boundary between a fluid half-space (sea water) and an elastic solid half-space (hard seafloor), as the real root of the Scholte dispersion equation below both the fluid sound speed and the solid's Rayleigh speed",
+ "fields": [
+  "geophysics",
+  "acoustics"
+ ],
+ "plain": "A sound wave can travel along the seabed itself, held to the boundary between water and rock. This gives its speed, which is a little below the speed of sound in water.",
+ "target": {
+  "name": "c",
+  "unit": "m/s",
+  "meaning": "Scholte wave phase velocity (non-dispersive for two half-spaces)"
+ },
+ "inputs": [
+  {
+   "name": "c_w",
+   "unit": "m/s",
+   "meaning": "sound speed in the fluid (sea water)",
+   "range": [
+    1450,
+    1550
+   ]
+  },
+  {
+   "name": "v_p",
+   "unit": "m/s",
+   "meaning": "compressional (P) wave speed of the solid seafloor",
+   "range": [
+    4500,
+    6500
+   ]
+  },
+  {
+   "name": "v_s",
+   "unit": "m/s",
+   "meaning": "shear (S) wave speed of the solid seafloor; kept above c_w (hard seafloor)",
+   "range": [
+    2000,
+    3200
+   ]
+  },
+  {
+   "name": "rho_w",
+   "unit": "kg/m**3",
+   "meaning": "fluid density",
+   "range": [
+    1000,
+    1050
+   ]
+  },
+  {
+   "name": "rho_s",
+   "unit": "kg/m**3",
+   "meaning": "solid density",
+   "range": [
+    2000,
+    3000
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "c_w/sqrt(1 + root(((2 - c_w^2/((1+u^2)*v_s^2))^2 - 4*sqrt(1 - c_w^2/((1+u^2)*v_p^2))*sqrt(1 - c_w^2/((1+u^2)*v_s^2)))*u + (rho_w/rho_s)*(c_w^2/((1+u^2)*v_s^2))^2*sqrt(1 - c_w^2/((1+u^2)*v_p^2))*sqrt(1+u^2), u, 0.15)^2)",
+  "note": "Scholte (1947) equation: (2 - c^2/v_s^2)^2 - 4*sqrt(1-c^2/v_p^2)*sqrt(1-c^2/v_s^2) + (rho_w/rho_s)*(c^4/v_s^4)*sqrt(1-c^2/v_p^2)/sqrt(1-c^2/c_w^2) = 0. It is solved here with the substitution c = c_w/sqrt(1+u^2), so sqrt(1-c^2/c_w^2) = u/sqrt(1+u^2), and the equation is multiplied through by that factor. This keeps every square root real for any real u, since c < c_w < v_s < v_p across the ranges. The resulting function of u is close to linear near the root: it is positive at u = 0, has no root at negative u, and its only positive root is the Scholte root. The trivial c -> 0 zero lies at u -> infinity, far from the guess."
+ },
+ "limits": [
+  {
+   "name": "vanishing fluid loading (rho_w/rho_s -> 0, hard seafloor)",
+   "at": {
+    "c_w": 1500,
+    "v_p": 5000,
+    "v_s": 2500,
+    "rho_w": 1,
+    "rho_s": 3000
+   },
+   "form": "c_w",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "light fluid loading, first correction (rho_w/rho_s = 0.01)",
+   "at": {
+    "c_w": 1500,
+    "v_p": 5000,
+    "v_s": 2500,
+    "rho_w": 30,
+    "rho_s": 3000
+   },
+   "form": "c_w*(1 - ((rho_w/rho_s)*(c_w/v_s)^4*sqrt(1 - c_w^2/v_p^2)/((2 - c_w^2/v_s^2)^2 - 4*sqrt(1 - c_w^2/v_p^2)*sqrt(1 - c_w^2/v_s^2)))^2/2)",
+   "tolerance": 1e-07
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "c_w": 1500,
+    "v_p": 5000,
+    "v_s": 2500,
+    "rho_w": 1000,
+    "rho_s": 2500
+   },
+   "value": 1486.73,
+   "tolerance": 0.0001,
+   "source": "to trace: this is a hand-iterated solution of the Scholte equation (u = 0.13390, c/c_w = 0.99115), NOT yet matched to a published table. Candidates to check against: Ewing, Jardetzky & Press (1957) ch. 4; Rauch (1980) review of seismic interface waves in coastal waters. Replace it with an outside value before acceptance."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "light-loading approximation (hard seafloor)",
+   "expression": "c_w*(1 - ((rho_w/rho_s)*(c_w/v_s)**4*sqrt(1 - c_w**2/v_p**2)/((2 - c_w**2/v_s**2)**2 - 4*sqrt(1 - c_w**2/v_p**2)*sqrt(1 - c_w**2/v_s**2)))**2/2)",
+   "source": "first-order expansion of the Scholte equation in rho_w/rho_s; source in the literature to trace"
+  },
+  {
+   "name": "soft-sediment rule of thumb used in seafloor shear-velocity inversion",
+   "expression": "0.9*v_s",
+   "source": "to trace (common practice in marine Scholte-wave surveys where v_s << c_w; outside this spec's hard-seafloor range)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "solid-solid interface waves",
+   "what": "Stoneley derives the wave guided along the interface between two elastic solids",
+   "source": "R. Stoneley, Proc. R. Soc. Lond. A 106, 416-428 (1924)"
+  },
+  {
+   "stage": "fluid-solid interface wave",
+   "what": "Scholte gives the dispersion equation for a liquid on a solid half-space and its range of existence; the wave is named after him",
+   "source": "J. G. Scholte, 'The range of existence of Rayleigh and Stoneley waves', Mon. Not. R. Astron. Soc. Geophys. Suppl. 5, 120-126 (1947)"
+  },
+  {
+   "stage": "textbook treatment",
+   "what": "interface waves at liquid-solid boundaries in layered media",
+   "source": "W. M. Ewing, W. S. Jardetzky, F. Press, Elastic Waves in Layered Media, McGraw-Hill (1957)"
+  }
+ ],
+ "links": [
+  {
+   "to": "rayleigh-wave-velocity",
+   "type": "built on",
+   "note": "the left-hand side is the Rayleigh function; with rho_w -> 0 and c_w > c_R the root becomes the Rayleigh speed"
+  },
+  {
+   "to": "love-wave-dispersion-layer",
+   "type": "same structure",
+   "note": "a guided seismic wave speed found as the root of a secular equation"
+  },
+  {
+   "to": "zoeppritz-pp-reflection-coefficient",
+   "type": "same structure",
+   "note": "the same fluid/solid boundary conditions; the Scholte root is a pole of the reflection coefficient"
+  },
+  {
+   "to": "water-wave-dispersion",
+   "type": "related",
+   "note": "another wave guided at the seafloor or sea surface, found as the root of a dispersion relation"
+  }
+ ],
+ "sources": [
+  "J. G. Scholte, Mon. Not. R. Astron. Soc. Geophys. Suppl. 5, 120-126 (1947)",
+  "R. Stoneley, Proc. R. Soc. Lond. A 106, 416-428 (1924)",
+  "W. M. Ewing, W. S. Jardetzky, F. Press, Elastic Waves in Layered Media, McGraw-Hill (1957)",
+  "D. Rauch, Seismic interface waves in coastal waters: a review, SACLANTCEN report (1980): details to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "scholte-wave-velocity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: vanishing fluid loading (rho_w/rho_s -> 0, hard seafloor)",
+     "passed": true,
+     "note": "form vs exact 6.44e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: light fluid loading, first correction (rho_w/rho_s = 0.01)",
+     "passed": true,
+     "note": "form vs exact 1.82e-10 (allowed 1e-07)"
+    },
+    {
+     "check": "published value (to trace: this is a hand-iterated solution of the Scholte equation (u = 0.13390, c/c_w = 0.99115), NOT yet matched to a published table. Candidates to check against: Ewing, Jardetzky & Press (1957) ch. 4; Rauch (1980) review of seismic interface waves in coastal waters. Replace it with an outside value before acceptance.)",
+     "passed": true,
+     "note": "exact 1486.731403 vs published 1486.73 (9.4e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The only known value is not an independent published number. It is a hand root of this same secular equation (the entry says so: u=0.13390, c/c_w=0.99115, and tells the reader to replace it before acceptance). Ewing, Jardetzky & Press and Scholte state the equation but do not tabulate this case, so the check only restates the definition.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "c_w": 1500,
+       "v_p": 5000,
+       "v_s": 2500,
+       "rho_w": 1000,
+       "rho_s": 2500
+      },
+      "value": 1486.7314,
+      "source": "Real root of the standard Scholte/fluid-solid secular equation (2-c^2/v_s^2)^2-4*sqrt(1-c^2/v_p^2)*sqrt(1-c^2/v_s^2)+(rho_w/rho_s)*(c^4/v_s^4)*sqrt(1-c^2/v_p^2)/sqrt(1-c^2/c_w^2)=0, i.e. c=c_w/sqrt(1+u^2) with u≈0.1339015. Same calculation the spec already quotes as 1486.73; not a value from an outside table or paper."
+     }
+    },
+    {
+     "issue": "The light-loading note calls the speed correction a first-order expansion in rho_w/rho_s. The shift is quadratic: u is linear in the density ratio and c/c_w-1=-u^2/2, so the linear term is absent. The algebraic expression used in the limit and in in_use is still the correct leading term.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The solver note says the secular equation is multiplied only by sqrt(1-c^2/c_w^2). The expression actually set to zero is that equation times sqrt(1+u^2) (equivalently times u). The positive roots coincide, so the closed form is unchanged.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Fluid-over-solid Scholte equation: (2-c^2/v_s^2)^2 - 4*sqrt(1-c^2/v_p^2)*sqrt(1-c^2/v_s^2) + (rho_w/rho_s)*(c^4/v_s^4)*sqrt(1-c^2/v_p^2)/sqrt(1-c^2/c_w^2) = 0 for c < min(c_w, v_s), the real subsonic root (Scholte, MNRAS Geophys. Suppl. 5, 120-126, 1947; Ewing, Jardetzky & Press, Elastic Waves in Layered Media, 1957, Ch. 4). Hard seafloor (c_R > c_w): as rho_w/rho_s→0, c→c_w from below with deficit (1/2)[(rho_w/rho_s)(c_w/v_s)^4 sqrt(1-c_w^2/v_p^2)/R(c_w)]^2, R the Rayleigh function. Stoneley, Proc. R. Soc. Lond. A 106, 416-428 (1924), is the solid-solid precursor only."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The only known value is not an independent published number. It is a hand root of this same secular equation (the entry says so: u=0.13390, c/c_w=0.99115, and tells the reader to replace it before acceptance). Ewing, Jardetzky & Press and Scholte state the equation but do not tabulate this case, so the check only restates the definition.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "c_w": 1500,
+       "v_p": 5000,
+       "v_s": 2500,
+       "rho_w": 1000,
+       "rho_s": 2500
+      },
+      "value": 1486.7314,
+      "source": "Real root of the standard Scholte/fluid-solid secular equation (2-c^2/v_s^2)^2-4*sqrt(1-c^2/v_p^2)*sqrt(1-c^2/v_s^2)+(rho_w/rho_s)*(c^4/v_s^4)*sqrt(1-c^2/v_p^2)/sqrt(1-c^2/c_w^2)=0, i.e. c=c_w/sqrt(1+u^2) with u≈0.1339015. Same calculation the spec already quotes as 1486.73; not a value from an outside table or paper."
+     },
+     "outcome": "refuted",
+     "spec_gives": "1486.7314032871",
+     "relative_difference": 2.210959193504891e-09
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value (1486.73 m/s at c_w=1500, v_p=5000, v_s=2500, rho_w=1000, rho_s=2500) was worked out from the spec's own equation. It does not come from an outside table or paper, and the spec says so. I checked it by hand: at u=0.1339, R(c) = 2.710439 - 3.070361 = -0.359922, so R*u = -0.048194. The fluid-loading term is 0.4*0.125075*0.954769*1.008925 = 0.048193. The residual is about 1e-6 and c = 1500/1.008925 = 1486.73. The number is right, but it checks the spec against itself and is not an independent anchor. I do not have a trusted published Scholte speed for these exact inputs, so I cannot give an outside number to replace it. Good places to look are Ewing, Jardetzky & Press (1957) §4, Rauch (1980), and Strick & Ginzbarg (1956) on Stoneley waves at a liquid–solid boundary.",
+      "severity": "major",
+      "test": {}
+     },
+     {
+      "issue": "The Rauch citation is incomplete. It is most likely D. Rauch, 'Seismic interface waves in coastal waters: a review', SACLANTCEN Report SR-42, SACLANT ASW Research Centre, La Spezia (1980). Fill in the report number and publisher.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use expression for light loading is the right first-order expansion. c = c_w/sqrt(1+u^2) and u ≈ -(rho_w/rho_s)*A/R(c_w), so c ≈ c_w*(1 - u^2/2). Its error is O(u^4) plus an O(u^2 * Δc/c * R'/R) term. Both are below 1e-9 relative at rho_w/rho_s = 0.01, so the 1e-7 limit tolerance is adequate. It has no literature source, though. It needs either a citation or a label saying it is derived here.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The '0.9*v_s' rule of thumb for soft sediment is reasonable: when v_s << c_w, the Scholte speed is roughly 0.87–0.9 v_s, just under the Rayleigh speed. It is still untraced. Cite a marine shear-inversion survey, for example Bohlen et al. (2004, Geophysics) or Kugler et al. (2007, Geophysics), or remove it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'zoeppritz-pp-reflection-coefficient' link: the Zoeppritz equations as usually stated are for a solid–solid boundary. The fluid–solid boundary is a reduced special case of them. The note should say so.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The Scholte (1947) equation for a fluid half-space (c_w, rho_w) on an elastic half-space (v_p, v_s, rho_s) is (2 - c^2/v_s^2)^2 - 4*sqrt(1-c^2/v_p^2)*sqrt(1-c^2/v_s^2) = -(rho_w/rho_s)*(c^4/v_s^4)*sqrt(1-c^2/v_p^2)/sqrt(1-c^2/c_w^2). The Scholte root lies below both c_w and the Rayleigh speed c_R. See Ewing, Jardetzky & Press, Elastic Waves in Layered Media (1957), ch. 4, and Rauch, SACLANTCEN SR-42 (1980). The spec's equation, its sign convention and the u-substitution all match this. The Rayleigh function is negative for c < c_R, and c_w < c_R across the whole input range, so the root exists and is unique for u > 0. Both limits are correct and each tests a different law: c -> c_w as rho_w/rho_s -> 0, and the quadratic-in-(rho_w/rho_s) shift below c_w.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

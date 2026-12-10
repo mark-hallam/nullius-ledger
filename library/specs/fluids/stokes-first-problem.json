@@ -1,0 +1,276 @@
+{
+ "id": "stokes-first-problem",
+ "title": "Impulsively started plate (Stokes' first problem)",
+ "computes": "the velocity of a viscous fluid at height y above an infinite flat plate, a time t after the plate is set suddenly into steady motion at speed U, starting from rest",
+ "fields": [
+  "fluids",
+  "mechanics"
+ ],
+ "plain": "When a flat plate suddenly starts sliding under still fluid, the fluid nearest the plate is dragged along first. The moving layer then spreads outward, and its thickness grows with the square root of time.",
+ "target": {
+  "name": "u",
+  "unit": "m/s",
+  "meaning": "fluid velocity parallel to the plate at height y and time t"
+ },
+ "inputs": [
+  {
+   "name": "U",
+   "unit": "m/s",
+   "meaning": "plate speed after the impulsive start",
+   "range": [
+    0.01,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "y",
+   "unit": "m",
+   "meaning": "distance from the plate, measured normal to it",
+   "range": [
+    0.0001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the plate started",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "nu",
+   "unit": "m**2/s",
+   "meaning": "kinematic viscosity of the fluid",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "U*erfc(y/(2*sqrt(nu*t)))"
+ },
+ "limits": [
+  {
+   "name": "near the wall (y much smaller than sqrt(nu*t))",
+   "at": {
+    "U": 1,
+    "y": 1e-06,
+    "t": 1,
+    "nu": 1e-06
+   },
+   "form": "U*(1 - y/sqrt(pi*nu*t))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "far from the wall (y much larger than sqrt(nu*t)), leading asymptotic term of erfc",
+   "at": {
+    "U": 1,
+    "y": 0.02,
+    "t": 1,
+    "nu": 1e-06
+   },
+   "form": "U*2*sqrt(nu*t)/(y*sqrt(pi))*exp(-y**2/(4*nu*t))",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "U": 1,
+    "y": 0.002,
+    "t": 1,
+    "nu": 1e-06
+   },
+   "value": 0.1572992071,
+   "tolerance": 1e-08,
+   "source": "erf(1) = 0.8427007929, so erfc(1) = 0.1572992071; Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.1"
+  },
+  {
+   "at": {
+    "U": 1,
+    "y": 0.001,
+    "t": 1,
+    "nu": 1e-06
+   },
+   "value": 0.4795001222,
+   "tolerance": 1e-08,
+   "source": "erf(0.5) = 0.5204998778, so erfc(0.5) = 0.4795001222; Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.1"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "wall shear stress (mu = rho*nu is the dynamic viscosity)",
+   "expression": "mu*U/sqrt(pi*nu*t)",
+   "source": "F. M. White, Viscous Fluid Flow (McGraw-Hill), section on Stokes' first problem (edition and section number to trace)"
+  },
+  {
+   "name": "99 percent shear-layer thickness, where u = 0.01*U",
+   "expression": "3.64*sqrt(nu*t)",
+   "source": "F. M. White, Viscous Fluid Flow (McGraw-Hill); H. Schlichting, Boundary-Layer Theory (Springer) (exact page to trace)"
+  },
+  {
+   "name": "displacement thickness",
+   "expression": "2*sqrt(nu*t/pi)",
+   "source": "follows from integrating erfc over y from 0 to oo; G. K. Batchelor, An Introduction to Fluid Dynamics (Cambridge, 1967), section 4.3 (exact page to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "the impulsively started plane, treated as part of Stokes' study of fluid friction around pendulums; the diffusion equation u_t = nu*u_yy gives the similarity solution erfc(y/(2*sqrt(nu*t)))",
+   "source": "G. G. Stokes, Trans. Cambridge Philos. Soc. 9, part II, 8 (1851)"
+  },
+  {
+   "stage": "restatement",
+   "what": "the same problem treated again as the 'Rayleigh problem', with the impulsively started plate as the classic example of vorticity diffusing away from a wall",
+   "source": "Lord Rayleigh, Phil. Mag. 21, 697 (1911)"
+  },
+  {
+   "stage": "textbook standard",
+   "what": "the classic example of an unsteady exact solution of the Navier-Stokes equations",
+   "source": "H. Schlichting, Boundary-Layer Theory; G. K. Batchelor, An Introduction to Fluid Dynamics (1967)"
+  }
+ ],
+ "links": [
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "same structure",
+   "note": "the same one-dimensional diffusion problem in a half-space. With a fixed surface temperature, the heat-conduction answer is exactly erfc(x/(2*sqrt(alpha*t)))"
+  },
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "limit of",
+   "note": "at short times, diffusion into a slab of finite thickness follows the erfc half-space solution"
+  },
+  {
+   "to": "womersley-pulsatile-flow",
+   "type": "same structure",
+   "note": "flow driven by oscillation; its wall layer is the Stokes layer of the second problem (an oscillating plate), the periodic counterpart of this impulsive start"
+  },
+  {
+   "to": "blasius-boundary-layer-friction",
+   "type": "same structure",
+   "note": "with t = x/U, Rayleigh's analogy maps the sqrt(nu*t) layer growth onto the sqrt(nu*x/U) growth of a steady boundary layer"
+  }
+ ],
+ "sources": [
+  "G. G. Stokes, On the effect of the internal friction of fluids on the motion of pendulums, Trans. Cambridge Philos. Soc. 9, part II, 8 (1851)",
+  "Lord Rayleigh, On the motion of solid bodies through viscous liquid, Phil. Mag. 21, 697 (1911)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS Applied Mathematics Series 55 (1964), Table 7.1",
+  "G. K. Batchelor, An Introduction to Fluid Dynamics, Cambridge University Press (1967), section 4.3",
+  "F. M. White, Viscous Fluid Flow, McGraw-Hill (edition and section to trace)"
+ ],
+ "_rebuttal": "The review did not run. The codex CLI (command-line tool) stopped with a usage-limit error, and the quoted text is a cut-off piece of its instructions, not a finding about this spec. So the spec is unchanged. I checked the two points that text names myself. (1) Known values: both come from an outside table, not from the spec's own formula. Abramowitz and Stegun Table 7.1 lists erf(x) at x = 0.5 and x = 1.0, and erfc = 1 - erf. They agree with the formula at y/(2*sqrt(nu*t)) = 1 and 0.5. (2) Limits: each tests a separate known expansion of erfc, not the exact expression again. Near the wall, erfc(x) is about 1 - 2x/sqrt(pi); the next term is about 4e-11 here, well inside 1e-6. Far from the wall, the leading term of the large-x expansion is exp(-x^2)/(x*sqrt(pi)); at x = 10 its relative error is about 1/(2x^2) = 0.5 percent, inside the 1 percent tolerance. The spec should go to the second reviewer again once its usage limit resets.",
+ "_checked": {
+  "checks": {
+   "id": "stokes-first-problem",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: near the wall (y much smaller than sqrt(nu*t))",
+     "passed": true,
+     "note": "form vs exact 4.70e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: far from the wall (y much larger than sqrt(nu*t)), leading asymptotic term of erfc",
+     "passed": true,
+     "note": "form vs exact 4.95e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (erf(1) = 0.8427007929, so erfc(1) = 0.1572992071; Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.1)",
+     "passed": true,
+     "note": "exact 0.1572992071 vs published 0.1572992071 (3.2e-10, allowed 1e-08)"
+    },
+    {
+     "check": "published value (erf(0.5) = 0.5204998778, so erfc(0.5) = 0.4795001222; Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.1)",
+     "passed": true,
+     "note": "exact 0.4795001222 vs published 0.4795001222 (2.7e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Exact solution of u_t = ν u_yy for y>0, with u(0,t)=U, u(∞,t)=0 and u(y,0)=0: u = U erfc(y/(2√(νt))). G. K. Batchelor, An Introduction to Fluid Dynamics (Cambridge, 1967), §4.3; Lord Rayleigh, Phil. Mag. (6) 21, 697 (1911). Wall shear magnitude μU/√(πνt); ∫_0^∞ (u/U) dy = 2√(νt/π); u/U=0.01 at y≈3.64√(νt). Checks: Abramowitz & Stegun (1964), Table 7.1, erf(0.5)=0.5204998778 and erf(1)=0.8427007929."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   },
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The link to 'semi-infinite-solid-surface-convection' is labelled 'same structure', but that entry uses a convective (Robin) surface condition. It only reduces to the pure erfc solution when h*sqrt(alpha*t)/k goes to infinity. The label should be 'limit of' (fixed-temperature limit), or the link should point to a fixed-surface-temperature half-space entry.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Two in_use sources are still marked 'to trace': White's Viscous Fluid Flow (edition and section) and Schlichting (page). Stokes' first problem appears in section 3-5 of White's Viscous Fluid Flow (2nd and 3rd editions), and the 3.64*sqrt(nu*t) thickness is given there. Neither citation is yet a precise reference.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The far-field limit is the leading term of an asymptotic series. At y = 0.02 (x = 10) its relative error is about 1/(2x^2) = 0.5%, which passes only because the tolerance is 1%. This is acceptable, but noting that the next correction is a factor of (1 - 1/(2x^2)) would make the test's margin explicit.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The spec does not state the regime: incompressible Newtonian fluid, an infinite plate, a semi-infinite fluid at rest at t = 0, and no-slip at the wall. The formula is the exact Navier-Stokes solution only under these conditions.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Exact solution u = U*erfc(y/(2*sqrt(nu*t))) of u_t = nu*u_yy with u(0,t) = U, u(oo,t) = 0 and u(y,0) = 0 (Stokes 1851; Rayleigh 1911; Batchelor 1967 section 4.3; White, Viscous Fluid Flow section 3-5; Schlichting, Boundary-Layer Theory). The definition, both limits and both erfc values are correct: near-wall 1 - 2x/sqrt(pi) and far-field exp(-x^2)/(x*sqrt(pi)), each with x = y/(2*sqrt(nu*t)); erfc(1) = 0.15729920705 and erfc(0.5) = 0.47950012219 (A&S Table 7.1). The derived quantities also check: wall shear mu*U/sqrt(pi*nu*t); the 99% thickness from erfc(eta) = 0.01 gives eta = 1.821, so delta = 3.64*sqrt(nu*t); and the displacement thickness is 2*sqrt(nu*t/pi).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

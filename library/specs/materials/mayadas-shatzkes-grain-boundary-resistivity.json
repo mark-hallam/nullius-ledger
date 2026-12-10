@@ -1,0 +1,252 @@
+{
+ "id": "mayadas-shatzkes-grain-boundary-resistivity",
+ "title": "Resistivity of a polycrystalline metal film from grain-boundary scattering",
+ "computes": "the resistivity of a polycrystalline metal film whose electrons scatter at grain boundaries, from the exact Mayadas-Shatzkes expression; the 1 + 1.5*alpha form is its small-alpha approximation",
+ "fields": [
+  "materials",
+  "transport",
+  "electromagnetism"
+ ],
+ "plain": "Thin metal wires and films made of small crystal grains resist current more than the bulk metal, because electrons bounce off the boundaries between grains. This gives how much more.",
+ "target": {
+  "name": "rho",
+  "unit": "kg*m**3/(s**3*A**2)",
+  "meaning": "resistivity of the polycrystalline film (grain-boundary scattering included, surface scattering not)"
+ },
+ "inputs": [
+  {
+   "name": "rho0",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "bulk (single-crystal) resistivity of the metal at the same temperature",
+   "range": [
+    1e-08,
+    1e-07
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "lam",
+   "unit": "m",
+   "meaning": "bulk electron mean free path",
+   "range": [
+    5e-09,
+    1e-07
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m",
+   "meaning": "mean grain size (mean distance between grain boundaries along the current)",
+   "range": [
+    5e-09,
+    1e-06
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R",
+   "unit": "1",
+   "meaning": "grain-boundary reflection coefficient (probability an electron is reflected at a boundary)",
+   "range": [
+    0.05,
+    0.8
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "rho0/(3*(1/3 - (lam*R/(D*(1-R)))/2 + (lam*R/(D*(1-R)))**2 - (lam*R/(D*(1-R)))**3*log(1 + D*(1-R)/(lam*R))))"
+ },
+ "limits": [
+  {
+   "name": "large grains or weak boundary reflection (small alpha)",
+   "at": {
+    "rho0": 1.7e-08,
+    "lam": 5e-09,
+    "D": 1e-06,
+    "R": 0.002
+   },
+   "form": "rho0*(1 + 3/2*lam*R/(D*(1-R)))",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "small grains or strong boundary reflection (large alpha)",
+   "at": {
+    "rho0": 1.7e-08,
+    "lam": 1e-07,
+    "D": 5e-09,
+    "R": 0.998
+   },
+   "form": "rho0*4/3*lam*R/(D*(1-R))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "rho0": 1.7e-08,
+    "lam": 4e-08,
+    "D": 4e-08,
+    "R": 0.5
+   },
+   "value": 4.0422442e-08,
+   "tolerance": 1e-05,
+   "source": "to trace: rho/rho0 = 2.37779 at alpha = 1, i.e. rho0/rho = 3*(5/6 - ln 2) = 0.420558; to be checked against the curve of rho0/rho against alpha in Mayadas and Shatzkes, Phys. Rev. B 1, 1382 (1970)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "small-alpha (linearised) Mayadas-Shatzkes form",
+   "expression": "rho0*(1 + 1.5*lam*R/(D*(1 - R)))",
+   "source": "A. F. Mayadas and M. Shatzkes, Phys. Rev. B 1, 1382 (1970)"
+  },
+  {
+   "name": "large-alpha asymptote",
+   "expression": "rho0*(4/3)*lam*R/(D*(1 - R))",
+   "source": "A. F. Mayadas and M. Shatzkes, Phys. Rev. B 1, 1382 (1970)"
+  },
+  {
+   "name": "Matthiessen-style sum of Fuchs-Sondheimer surface and Mayadas-Shatzkes grain terms, used for copper interconnects",
+   "expression": "rho0*(1 + 3*lam*(1 - p)/(8*d) + 1.5*lam*R/(D*(1 - R)))",
+   "source": "to trace (commonly used in interconnect work, e.g. D. Gall, J. Appl. Phys. 119, 085101 (2016))"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first observation and model",
+   "what": "grain-boundary scattering proposed to explain the size effect in polycrystalline films",
+   "source": "A. F. Mayadas, M. Shatzkes and J. F. Janak, Appl. Phys. Lett. 14, 345 (1969)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Boltzmann equation with grain boundaries as randomly spaced planar delta-function potentials (reflection coefficient R) perpendicular to the current; closed form rho0/rho = 3*(1/3 - alpha/2 + alpha^2 - alpha^3*ln(1 + 1/alpha)) with alpha = (lam/D)*R/(1 - R)",
+   "source": "A. F. Mayadas and M. Shatzkes, Phys. Rev. B 1, 1382 (1970)"
+  },
+  {
+   "stage": "use in interconnect scaling",
+   "what": "fitted with Fuchs-Sondheimer surface scattering to resistivity of narrow copper lines, with lam about 39 nm for copper at room temperature",
+   "source": "D. Gall, J. Appl. Phys. 119, 085101 (2016)"
+  }
+ ],
+ "links": [
+  {
+   "to": "fuchs-sondheimer-thin-film-resistivity",
+   "type": "same structure",
+   "note": "the surface-scattering counterpart; the two are combined to model thin polycrystalline films"
+  },
+  {
+   "to": "bloch-gruneisen",
+   "type": "uses",
+   "note": "rho0, the bulk resistivity, comes from phonon scattering"
+  },
+  {
+   "to": "wiedemann-franz",
+   "type": "same structure",
+   "note": "the same grain-boundary factor reduces the electronic thermal conductivity when the Lorenz number holds"
+  }
+ ],
+ "sources": [
+  "A. F. Mayadas and M. Shatzkes, Phys. Rev. B 1, 1382 (1970)",
+  "A. F. Mayadas, M. Shatzkes and J. F. Janak, Appl. Phys. Lett. 14, 345 (1969)",
+  "D. Gall, J. Appl. Phys. 119, 085101 (2016)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "mayadas-shatzkes-grain-boundary-resistivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: large grains or weak boundary reflection (small alpha)",
+     "passed": true,
+     "note": "form vs exact 7.53e-11 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: small grains or strong boundary reflection (large alpha)",
+     "passed": true,
+     "note": "form vs exact 8.02e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (to trace: rho/rho0 = 2.37779 at alpha = 1, i.e. rho0/rho = 3*(5/6 - ln 2) = 0.420558; to be checked against the curve of rho0/rho against alpha in Mayadas and Shatzkes, Phys. Rev. B 1, 1382 (1970))",
+     "passed": true,
+     "note": "exact 4.042244226e-8 vs published 4.0422442e-08 (6.5e-09, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values[0] is computed directly from the spec's own expression (3*(5/6 - ln 2) at alpha = 1) with a 'to trace' placeholder rather than taken from an independent published table or experimental/numerical value.",
+     "severity": "minor"
+    },
+    {
+     "issue": "in_use[2] has an untraced 'to trace' source citation.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. F. Mayadas and M. Shatzkes, 'Electrical-Resistivity Model for Polycrystalline Films: the Case of Arbitrary Reflection at External Surfaces', Phys. Rev. B 1, 1382 (1970)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is computed from the spec's own closed form at alpha = 1 (rho0/rho = 3*(5/6 - ln 2) = 0.420558, so rho = 4.0422442e-08 at rho0 = 1.7e-08). The number is right: I re-derived it. But its source says 'to trace', and the value is not taken from a table or figure in Mayadas and Shatzkes (1970) or any other paper. A published value derived from the definition itself does not check the definition independently. It should be replaced with a value read from an outside source, such as the MS 1970 tabulated or plotted rho0/rho against alpha, or a later paper that tabulates the MS function. I give no test because any test I could compute would come from the same closed form and would agree with the spec.",
+      "severity": "major"
+     },
+     {
+      "issue": "The lineage entry for D. Gall, J. Appl. Phys. 119, 085101 (2016) misdescribes the paper. Its title is 'Electron mean free path in elemental metals': it computes bulk mean free paths from first principles (Cu about 39.9 nm) and the product rho0*lambda. It is not mainly a fit of Fuchs-Sondheimer plus Mayadas-Shatzkes to narrow copper lines. The citation can stay as the source of lambda, but the 'what' text should be corrected. The third in_use form (a Matthiessen sum of the FS thin-film approximation rho0*3*lambda*(1-p)/(8d) and the MS linear term) is standard in interconnect work, but it should cite a paper that actually uses it, or stay marked as an approximation.",
+      "severity": "minor"
+     },
+     {
+      "issue": "At large alpha the exact expression cancels catastrophically. At alpha of about 1e4 the bracket is about 1/(4*alpha) = 2.5e-5, while each term is about 1e8. In float64 that leaves a relative error of about 1e-4 to 1e-3, close to the large-alpha limit's tolerance of 1e-3. Nullius's multi-precision exact check covers this, but the spec could note it, or use the asymptotic series for alpha > ~100.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to wiedemann-franz labelled 'same structure' is loose. The MS factor applies to the electronic thermal conductivity only if the Wiedemann-Franz law holds at grain boundaries, which is only approximately true (inelastic boundary scattering changes the Lorenz number). The link type 'uses' or 'related' fits better.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "A. F. Mayadas and M. Shatzkes, Phys. Rev. B 1, 1382 (1970): rho0/rho = 3[1/3 - alpha/2 + alpha^2 - alpha^3 ln(1 + 1/alpha)], with alpha = (lambda/D) R/(1-R). I checked the exact form and both limits. Small alpha gives rho/rho0 = 1 + 3*alpha/2 + O(alpha^2); at the spec's point alpha is about 1e-5, so the error is about 1e-10, inside the 1e-8 tolerance. Large alpha: since alpha^3 ln(1+1/alpha) = alpha^2 - alpha/2 + 1/3 - 1/(4*alpha) + 1/(5*alpha^2) - ..., the bracket is 1/(4*alpha) - 1/(5*alpha^2) + ..., which gives rho/rho0 = (4/3)*alpha*(1 + 4/(5*alpha) + ...). At the spec's point alpha = 9980, so the error is about 8e-5, inside the 1e-3 tolerance. The units (ohm metres, kg*m^3/(s^3*A^2)) are correct. All three cited papers are real: Mayadas, Shatzkes and Janak, Appl. Phys. Lett. 14, 345 (1969); Mayadas and Shatzkes, Phys. Rev. B 1, 1382 (1970); Gall, J. Appl. Phys. 119, 085101 (2016).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

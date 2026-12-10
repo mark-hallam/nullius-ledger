@@ -1,0 +1,424 @@
+{
+ "id": "hypsometric-layer-thickness",
+ "exact_definition": {
+  "format": "nullius-formula/1",
+  "kind": "exact definition",
+  "symbols": {
+   "p1": {
+    "unit": "kg/(m*s**2)",
+    "meaning": "pressure at the bottom of the layer",
+    "range": [
+     50000,
+     105000
+    ]
+   },
+   "p2": {
+    "unit": "kg/(m*s**2)",
+    "meaning": "pressure at the top of the layer (below p1)",
+    "range": [
+     10000,
+     45000
+    ]
+   },
+   "T1": {
+    "unit": "K",
+    "meaning": "virtual temperature at the bottom of the layer",
+    "range": [
+     200,
+     320
+    ]
+   },
+   "Gam": {
+    "unit": "K/m",
+    "meaning": "lapse rate of virtual temperature with geopotential height, -dTv/dZ (zero gives an isothermal layer)",
+    "range": [
+     -0.005,
+     0.0098
+    ]
+   },
+   "M_d": {
+    "unit": "kg/mol",
+    "meaning": "molar mass of dry air (R/M_d is the dry-air gas constant R_d)",
+    "range": [
+     0.0288,
+     0.0291
+    ]
+   }
+  },
+  "constants": [
+   "R",
+   "g_n"
+  ],
+  "functions": {
+   "exp": "exp",
+   "integral": "integral(f, t, a, b): the integral of f over t from a to b",
+   "log": "log(x): the natural logarithm"
+  },
+  "definition": {
+   "op": "*",
+   "args": [
+    {
+     "sym": "R"
+    },
+    {
+     "op": "^",
+     "args": [
+      {
+       "sym": "M_d"
+      },
+      {
+       "num": "-1"
+      }
+     ]
+    },
+    {
+     "op": "^",
+     "args": [
+      {
+       "sym": "g_n"
+      },
+      {
+       "num": "-1"
+      }
+     ]
+    },
+    {
+     "fn": "integral",
+     "var": "_b1",
+     "args": [
+      {
+       "op": "*",
+       "args": [
+        {
+         "sym": "T1"
+        },
+        {
+         "fn": "exp",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": "-1"
+            },
+            {
+             "sym": "Gam"
+            },
+            {
+             "sym": "R"
+            },
+            {
+             "sym": "_b1"
+            },
+            {
+             "op": "^",
+             "args": [
+              {
+               "sym": "M_d"
+              },
+              {
+               "num": "-1"
+              }
+             ]
+            },
+            {
+             "op": "^",
+             "args": [
+              {
+               "sym": "g_n"
+              },
+              {
+               "num": "-1"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "num": "0"
+      },
+      {
+       "fn": "log",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "sym": "p1"
+          },
+          {
+           "op": "^",
+           "args": [
+            {
+             "sym": "p2"
+            },
+            {
+             "num": "-1"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "fingerprint": "nff1:6f8d61a0d3b880ed9a935b399a057c3954cd009a6fd89e1e1778f1d30f1a74db",
+  "text": {
+   "target": "R*integral(T1*exp(-Gam*R*_b1/(M_d*g_n)), _b1, 0, log(p1/p2))/(M_d*g_n)"
+  },
+  "latex": {
+   "target": "\\frac{R \\int_{0}^{\\ln\\left(\\frac{\\mathrm{p1}}{\\mathrm{p2}}\\right)} \\mathrm{T1} \\mathrm{e}^{-\\frac{\\mathrm{Gam} R u_{1}}{M_{d} g_{n}}} \\, du_{1}}{M_{d} g_{n}}"
+  },
+  "mathml": {
+   "target": "<math display=\"block\"><mrow><mi>dZ</mi><mo>=</mo><mfrac><mrow><mi>R</mi><mo>&#x2062;</mo><mrow><msubsup><mo>&#x222B;</mo><mn>0</mn><mrow><mi mathvariant=\"normal\">ln</mi><mrow><mo>(</mo><mrow><mfrac><mrow><mi>p1</mi></mrow><mrow><mi>p2</mi></mrow></mfrac></mrow><mo>)</mo></mrow></mrow></msubsup><mrow><mi>T1</mi><mo>&#x2062;</mo><msup><mi mathvariant=\"normal\">e</mi><mrow><mo>&#x2212;</mo><mfrac><mrow><mi>Gam</mi><mo>&#x2062;</mo><mi>R</mi><mo>&#x2062;</mo><msub><mi>u</mi><mn>1</mn></msub></mrow><mrow><msub><mi>M</mi><mi>d</mi></msub><mo>&#x2062;</mo><msub><mi>g</mi><mi>n</mi></msub></mrow></mfrac></mrow></msup></mrow><mo>d</mo><msub><mi>u</mi><mn>1</mn></msub></mrow></mrow><mrow><msub><mi>M</mi><mi>d</mi></msub><mo>&#x2062;</mo><msub><mi>g</mi><mi>n</mi></msub></mrow></mfrac></mrow></math>"
+  },
+  "python": {
+   "target": "def f(Gam, M_d, R, T1, g_n, p1, p2):\n    return (R * mp.power(M_d, mp.mpf(-1)) * mp.power(g_n, mp.mpf(-1)) * mp.quad(lambda _b1: (T1 * mp.exp((mp.mpf(-1) * Gam * R * _b1 * mp.power(M_d, mp.mpf(-1)) * mp.power(g_n, mp.mpf(-1))))), [mp.mpf(0), mp.log((p1 * mp.power(p2, mp.mpf(-1))))]))\n"
+  },
+  "test_values": [
+   {
+    "at": {
+     "p1": "50000.0",
+     "p2": "10000.0",
+     "T1": "200.0",
+     "Gam": "-0.005",
+     "M_d": "0.0288"
+    },
+    "value": "10692.5805321726937229644097969"
+   },
+   {
+    "at": {
+     "p1": "52894.73684210527",
+     "p2": "16509.63624447314",
+     "T1": "240.0",
+     "Gam": "-6.666666666666626e-05",
+     "M_d": "0.0289"
+    },
+    "value": "8207.45737669947397219647704218"
+   },
+   {
+    "at": {
+     "p1": "55789.47368421053",
+     "p2": "27256.808892482106",
+     "T1": "280.0",
+     "Gam": "0.004866666666666668",
+     "M_d": "0.029"
+    },
+    "value": "5574.61935864920284165019604781"
+   },
+   {
+    "at": {
+     "p1": "58684.21052631579",
+     "p2": "45000.0",
+     "T1": "320.0",
+     "Gam": "0.0098",
+     "M_d": "0.0291"
+    },
+    "value": "2383.91406075019787038310668367"
+   },
+   {
+    "at": {
+     "p1": "61578.94736842105",
+     "p2": "10000.0",
+     "T1": "200.0",
+     "Gam": "-0.005",
+     "M_d": "0.0288"
+    },
+    "value": "12270.8941594601393444609600669"
+   },
+   {
+    "at": {
+     "p1": "64473.68421052632",
+     "p2": "16509.63624447314",
+     "T1": "240.0",
+     "Gam": "-6.666666666666626e-05",
+     "M_d": "0.0289"
+    },
+    "value": "9604.67074354371915856906132225"
+   },
+   {
+    "at": {
+     "p1": "67368.42105263157",
+     "p2": "27256.808892482106",
+     "T1": "280.0",
+     "Gam": "0.004866666666666668",
+     "M_d": "0.029"
+    },
+    "value": "6950.31012037296288589070696166"
+   },
+   {
+    "at": {
+     "p1": "70263.15789473684",
+     "p2": "45000.0",
+     "T1": "320.0",
+     "Gam": "0.0098",
+     "M_d": "0.0291"
+    },
+    "value": "3900.92107602007483537079134292"
+   },
+   {
+    "at": {
+     "p1": "73157.8947368421",
+     "p2": "10000.0",
+     "T1": "200.0",
+     "Gam": "-0.005",
+     "M_d": "0.0288"
+    },
+    "value": "13613.5201959644604292750567979"
+   },
+   {
+    "at": {
+     "p1": "76052.63157894737",
+     "p2": "16509.63624447314",
+     "T1": "240.0",
+     "Gam": "-6.666666666666626e-05",
+     "M_d": "0.0289"
+    },
+    "value": "10770.8930976198462396237434565"
+   },
+   {
+    "at": {
+     "p1": "78947.36842105264",
+     "p2": "27256.808892482106",
+     "T1": "280.0",
+     "Gam": "0.004866666666666668",
+     "M_d": "0.029"
+    },
+    "value": "8079.0286538836024809559488545"
+   },
+   {
+    "at": {
+     "p1": "81842.1052631579",
+     "p2": "45000.0",
+     "T1": "320.0",
+     "Gam": "0.0098",
+     "M_d": "0.0291"
+    },
+    "value": "5126.35248991350478406226191013"
+   },
+   {
+    "at": {
+     "p1": "84736.84210526316",
+     "p2": "10000.0",
+     "T1": "200.0",
+     "Gam": "-0.005",
+     "M_d": "0.0288"
+    },
+    "value": "14785.6666611988269814049270484"
+   },
+   {
+    "at": {
+     "p1": "87631.57894736843",
+     "p2": "16509.63624447314",
+     "T1": "240.0",
+     "Gam": "-6.666666666666626e-05",
+     "M_d": "0.0289"
+    },
+    "value": "11771.8210244831477094856970227"
+   },
+   {
+    "at": {
+     "p1": "90526.31578947368",
+     "p2": "27256.808892482106",
+     "T1": "280.0",
+     "Gam": "0.004866666666666668",
+     "M_d": "0.029"
+    },
+    "value": "9032.72834704644725580638119456"
+   },
+   {
+    "at": {
+     "p1": "93421.05263157895",
+     "p2": "45000.0",
+     "T1": "320.0",
+     "Gam": "0.0098",
+     "M_d": "0.0291"
+    },
+    "value": "6146.97207570851762211951162119"
+   },
+   {
+    "at": {
+     "p1": "96315.78947368421",
+     "p2": "10000.0",
+     "T1": "200.0",
+     "Gam": "-0.005",
+     "M_d": "0.0288"
+    },
+    "value": "15828.3337060879882409081831114"
+   },
+   {
+    "at": {
+     "p1": "99210.52631578948",
+     "p2": "16509.63624447314",
+     "T1": "240.0",
+     "Gam": "-6.666666666666626e-05",
+     "M_d": "0.0289"
+    },
+    "value": "12648.576812007126632315607112"
+   },
+   {
+    "at": {
+     "p1": "102105.26315789475",
+     "p2": "27256.808892482106",
+     "T1": "280.0",
+     "Gam": "0.004866666666666668",
+     "M_d": "0.029"
+    },
+    "value": "9856.26791352037578767908887821"
+   },
+   {
+    "at": {
+     "p1": "105000.0",
+     "p2": "45000.0",
+     "T1": "320.0",
+     "Gam": "0.0098",
+     "M_d": "0.0291"
+    },
+    "value": "7016.67907164830732746261325651"
+   }
+  ],
+  "checks": [
+   {
+    "check": "text form parses back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "LaTeX form reads back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "MathML form reads back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "canonical vs as written: agree at every test point to 1e-40",
+    "passed": true,
+    "largest_difference": 0.0
+   },
+   {
+    "check": "python vs tree: agree at every test point to 1e-40",
+    "passed": true,
+    "largest_difference": 4.5593001758635666e-51
+   }
+  ],
+  "target": {
+   "name": "dZ",
+   "unit": "m",
+   "meaning": "geopotential thickness of the layer between pressure p1 (bottom) and p2 (top), geopotential divided by standard gravity g_n",
+   "role": "target"
+  },
+  "constant_values": {
+   "R": "N_A*k_B",
+   "g_n": "9.80665"
+  }
+ },
+ "formulas_on_record": [],
+ "all_checks_passed": true
+}

@@ -1,0 +1,289 @@
+{
+ "id": "startup-pipe-poiseuille-flow",
+ "title": "Start-up of pipe Poiseuille flow (Szymanski)",
+ "computes": "the axial velocity at radius r and time t in a long circular pipe of fluid at rest after a constant pressure gradient is switched on at t = 0",
+ "fields": [
+  "fluids",
+  "mathematics"
+ ],
+ "plain": "The flow in a pipe does not reach the steady Poiseuille profile at once. When the pressure is switched on, the fluid starts moving as a flat plug and viscosity then spreads the no-slip wall's drag inward, so the profile becomes parabolic over a time of about a^2/nu. This spec gives the exact velocity at every moment. The quasi-steady parabola is only its long-time limit.",
+ "target": {
+  "name": "u",
+  "unit": "m/s",
+  "meaning": "axial velocity at radius r and time t"
+ },
+ "inputs": [
+  {
+   "name": "G",
+   "unit": "kg/(m**2*s**2)",
+   "meaning": "applied pressure gradient -dp/dx (constant, switched on at t = 0)",
+   "range": [
+    10,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu",
+   "unit": "kg/(m*s)",
+   "meaning": "dynamic viscosity",
+   "range": [
+    0.01,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "fluid density",
+   "range": [
+    900,
+    1100
+   ]
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "pipe radius",
+   "range": [
+    0.005,
+    0.01
+   ]
+  },
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "radial position (kept below the smallest pipe radius)",
+   "range": [
+    0,
+    0.004
+   ]
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the pressure gradient was switched on",
+   "range": [
+    0.5,
+    100
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "G*(a**2 - r**2)/(4*mu) - 2*G*a**2/mu*nsum(besselj(0, root(besselj(0, x), x, (n - 0.25)*pi)*r/a)/(root(besselj(0, x), x, (n - 0.25)*pi)**3*besselj(1, root(besselj(0, x), x, (n - 0.25)*pi)))*exp(-root(besselj(0, x), x, (n - 0.25)*pi)**2*mu*t/(rho*a**2)), n, 1, oo)"
+ },
+ "limits": [
+  {
+   "name": "long time: steady Hagen-Poiseuille profile",
+   "at": {
+    "G": 1000,
+    "mu": 0.1,
+    "rho": 1000,
+    "a": 0.005,
+    "r": 0.002,
+    "t": 100
+   },
+   "form": "G*(a**2 - r**2)/(4*mu)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "short time on the axis: inviscid plug acceleration (wall layer has not reached the centre)",
+   "at": {
+    "G": 1000,
+    "mu": 0.01,
+    "rho": 1000,
+    "a": 0.01,
+    "r": 0,
+    "t": 0.5
+   },
+   "form": "G*t/rho",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "G": 1000,
+    "mu": 0.1,
+    "rho": 1000,
+    "a": 0.01,
+    "r": 0,
+    "t": 100
+   },
+   "value": 0.25,
+   "tolerance": 1e-09,
+   "source": "Hagen-Poiseuille centreline velocity G*a^2/(4*mu) (Hagen 1839; Poiseuille 1840). At nu*t/a^2 = 100 the transient terms are below 1e-250 of it"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "quasi-steady Poiseuille profile (the usual approximation)",
+   "expression": "G*(a**2 - r**2)/(4*mu)",
+   "source": "Hagen 1839; Poiseuille 1840; standard in every fluids text"
+  },
+  {
+   "name": "quasi-steady volume flow rate (Hagen-Poiseuille law)",
+   "expression": "pi*G*a**4/(8*mu)",
+   "source": "Hagen 1839; Poiseuille 1840"
+  },
+  {
+   "name": "exact transient flow rate (cross-section integral of the series)",
+   "expression": "pi*G*a**4/(8*mu)*(1 - 32*Sum(exp(-j_n**2*mu*t/(rho*a**2))/j_n**4, (n, 1, oo)))",
+   "source": "Szymanski 1932; uses sum 1/j_{0,n}^4 = 1/32 (Rayleigh sum, Watson, Treatise on the Theory of Bessel Functions, sec. 15.51)"
+  },
+  {
+   "name": "one-term (slowest-mode) approach to steady flow",
+   "expression": "G*(a**2 - r**2)/(4*mu) - 2*G*a**2/mu*besselj(0, 2.404825557695773*r/a)/(2.404825557695773**3*besselj(1, 2.404825557695773))*exp(-2.404825557695773**2*mu*t/(rho*a**2))",
+   "source": "to trace (standard truncation; j_{0,1} from Abramowitz and Stegun Table 9.5)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "steady law",
+   "what": "parabolic profile and Q proportional to a^4 for steady laminar pipe flow",
+   "source": "G. Hagen, Ann. Phys. Chem. 46, 423 (1839); J. L. M. Poiseuille, C. R. Acad. Sci. 11 (1840)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Fourier-Bessel series solution of the unsteady axial momentum equation, starting from rest with a sudden constant pressure gradient",
+   "source": "P. Szymanski, J. Math. Pures Appl. (9) 11, 67-107 (1932)"
+  },
+  {
+   "stage": "textbook treatment",
+   "what": "start-up flow in a pipe given as a standard exact unsteady Navier-Stokes solution",
+   "source": "to trace (Batchelor, An Introduction to Fluid Dynamics, 1967, and White, Viscous Fluid Flow: section numbers to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "womersley-pulsatile-flow",
+   "type": "same structure",
+   "note": "the same unsteady pipe-flow equation, driven by an oscillating gradient instead of a step"
+  },
+  {
+   "to": "stokes-first-problem",
+   "type": "limit of",
+   "note": "at early times the wall layer is thin and behaves like a suddenly started plane wall (erfc profile)"
+  },
+  {
+   "to": "infinite-cylinder-transient-conduction",
+   "type": "same structure",
+   "note": "the same J0 eigenfunction series in nu*t/a^2 that cylinder heat conduction uses in Fourier number"
+  },
+  {
+   "to": "bessel-function-zeros",
+   "type": "uses",
+   "note": "the decay rates are the zeros j_{0,n} of J0"
+  },
+  {
+   "to": "annular-poiseuille-flow",
+   "type": "built on",
+   "note": "steady pipe and annulus Poiseuille flows"
+  },
+  {
+   "to": "rectangular-duct-poiseuille-flow",
+   "type": "built on",
+   "note": "steady Poiseuille flow in another cross-section"
+  },
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "same structure",
+   "note": "an eigenfunction series relaxing to a steady profile"
+  }
+ ],
+ "sources": [
+  "P. Szymanski, Quelques solutions exactes des equations de l'hydrodynamique du fluide visqueux dans le cas d'un tube cylindrique, J. Math. Pures Appl. (9) 11, 67-107 (1932)",
+  "G. N. Watson, A Treatise on the Theory of Bessel Functions, 2nd ed., Cambridge (1944), sec. 15.51 (Rayleigh sums of zeros)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, Table 9.5 (zeros of J0)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "startup-pipe-poiseuille-flow",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: long time: steady Hagen-Poiseuille profile",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: short time on the axis: inviscid plug acceleration (wall layer has not reached the centre)",
+     "passed": true,
+     "note": "form vs exact 1.92e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Hagen-Poiseuille centreline velocity G*a^2/(4*mu) (Hagen 1839; Poiseuille 1840). At nu*t/a^2 = 100 the transient terms are below 1e-250 of it)",
+     "passed": true,
+     "note": "exact 0.25 vs published 0.25 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "P. Szymanski, J. Math. Pures Appl. (9) 11, 67-107 (1932): u(r,t)=G(a^2-r^2)/(4μ)-(2Ga^2/μ)Σ_{n≥1} J_0(j_{0,n} r/a) exp(-j_{0,n}^2 ν t/a^2)/(j_{0,n}^3 J_1(j_{0,n})), ν=μ/ρ, J_0(j_{0,n})=0. Equivalent cross-section flux Q=π G a^4/(8μ)[1-32 Σ_n exp(-j_{0,n}^2 ν t/a^2)/j_{0,n}^4], with Σ j_{0,n}^{-4}=1/32 (Watson, Treatise on the Theory of Bessel Functions, 2nd ed., §15.51). Steady limit is Hagen-Poiseuille, u→G(a^2-r^2)/(4μ); on the axis for νt/a^2→0 the core is the inviscid plug u→G t/ρ. First zero j_{0,1}=2.404825557695773 (Abramowitz & Stegun, Table 9.5)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (0.25 m/s on the axis at nu*t/a^2 = 100) is the steady Hagen-Poiseuille centreline speed. It adds nothing beyond the long-time limit and never checks the transient series against a published number. A tabulated mid-transient value would test the spec's actual content. Examples: the centreline u/u_max at nu*t/a^2 = 0.1 or 0.2, from Szymanski 1932, Batchelor sec. 4.3, White's Viscous Fluid Flow sec. 3-4, or Bird, Stewart and Lightfoot Example 4.1-? (their figure of the starting tube flow).",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Some lineage and in-use citations are still marked 'to trace': the Batchelor and White section numbers, and the one-term truncation. Poiseuille's Comptes Rendus citation also has no page numbers (C. R. Acad. Sci. 11, 961 and 1041, 1840).",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The link type 'limit of' for stokes-first-problem is loose. The erfc wall layer is the short-time asymptote near the wall, not a parameter limit of the whole solution. This is a labelling point only.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "The exact definition is the standard Szymanski (1932) result: u = (G a^2/(4 mu)) [1 - r^2/a^2 - 8 sum_n J0(j_n r/a)/(j_n^3 J1(j_n)) exp(-j_n^2 nu t/a^2)], with j_n the zeros of J0. 8*G*a^2/(4*mu) = 2*G*a^2/mu, which matches the spec's factor. The Fourier-Bessel coefficient of 1 - x^2 is 8/(j^3 J1(j)), so u = 0 at t = 0. The McMahon starting guess (n - 1/4)*pi finds the right root. The flow-rate series checks out: integrating over the cross-section gives 32*sum exp(...)/j_n^4, and the Rayleigh sum sigma_2 = 1/(2^4 (nu+1)^2 (nu+2)) = 1/32 for nu = 0 (Watson sec. 15.51). Long-time limit: nu*t/a^2 = 400 at the chosen point, so the series is negligible. Short-time axis limit: nu*t/a^2 = 0.05 and the diffusion length sqrt(nu*t) = 2.2 mm, against a = 10 mm. The wall-layer correction on the axis is about erfc(2.24), roughly 2e-3, well inside the 1% tolerance, and G*t/rho is a different law. The value G*a^2/(4*mu) = 1000*1e-4/0.4 = 0.25 m/s is correct. Sources: Szymanski, J. Math. Pures Appl. (9) 11, 67-107 (1932); Batchelor (1967) sec. 4.3; White, Viscous Fluid Flow, sec. 3-4.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

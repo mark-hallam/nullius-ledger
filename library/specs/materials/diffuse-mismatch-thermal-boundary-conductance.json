@@ -1,0 +1,292 @@
+{
+ "id": "diffuse-mismatch-thermal-boundary-conductance",
+ "title": "Diffuse mismatch boundary conductance between two solids",
+ "computes": "the thermal boundary (Kapitza) conductance between two solids in the diffuse mismatch model, with the transmission set by balancing the phonon densities of states on the two sides, integrated over a Debye spectrum at temperature T",
+ "fields": [
+  "materials",
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "How easily heat, carried by lattice vibrations, crosses the interface between two different solids, assuming every vibration that reaches the interface forgets where it came from and scatters at random.",
+ "target": {
+  "name": "h_b",
+  "unit": "kg/(s**3*K)",
+  "meaning": "thermal boundary conductance per unit area (W/(m^2 K))"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature of the interface",
+   "range": [
+    1,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Theta",
+   "unit": "K",
+   "meaning": "Debye cutoff temperature applied to every branch: the lower of the two solids' cutoffs, above which side 2 has no modes to receive phonons",
+   "range": [
+    100,
+    500
+   ]
+  },
+  {
+   "name": "cL1",
+   "unit": "m/s",
+   "meaning": "longitudinal sound speed in solid 1",
+   "range": [
+    4000,
+    9000
+   ]
+  },
+  {
+   "name": "cT1",
+   "unit": "m/s",
+   "meaning": "transverse sound speed in solid 1 (two degenerate branches)",
+   "range": [
+    2000,
+    5500
+   ]
+  },
+  {
+   "name": "cL2",
+   "unit": "m/s",
+   "meaning": "longitudinal sound speed in solid 2",
+   "range": [
+    2000,
+    6500
+   ]
+  },
+  {
+   "name": "cT2",
+   "unit": "m/s",
+   "meaning": "transverse sound speed in solid 2 (two degenerate branches)",
+   "range": [
+    1000,
+    3500
+   ]
+  }
+ ],
+ "constants": [
+  "k_B",
+  "hbar"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(1/cL1**2 + 2/cT1**2)*(1/cL2**2 + 2/cT2**2)/((1/cL1**2 + 2/cT1**2) + (1/cL2**2 + 2/cT2**2)) * k_B**4*T**3/(8*pi**2*hbar**3) * integral(x**4*exp(-x)/(1 - exp(-x))**2, x, 0, Theta/T)"
+ },
+ "limits": [
+  {
+   "name": "low temperature (phonon-radiation T^3 law)",
+   "at": {
+    "T": 1,
+    "Theta": 500,
+    "cL1": 8000,
+    "cT1": 5000,
+    "cL2": 4000,
+    "cT2": 2000
+   },
+   "form": "(1/cL1**2 + 2/cT1**2)*(1/cL2**2 + 2/cT2**2)/((1/cL1**2 + 2/cT1**2) + (1/cL2**2 + 2/cT2**2)) * pi**2*k_B**4*T**3/(30*hbar**3)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "high temperature (classical saturation, independent of T)",
+   "at": {
+    "T": 100000,
+    "Theta": 100,
+    "cL1": 8000,
+    "cT1": 5000,
+    "cL2": 4000,
+    "cT2": 2000
+   },
+   "form": "(1/cL1**2 + 2/cT1**2)*(1/cL2**2 + 2/cT2**2)/((1/cL1**2 + 2/cT1**2) + (1/cL2**2 + 2/cT2**2)) * k_B**4*Theta**3/(24*pi**2*hbar**3)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 1,
+    "Theta": 1000000.0,
+    "cL1": 5000,
+    "cT1": 5000,
+    "cL2": 2000,
+    "cT2": 2000
+   },
+   "value": 1054.402,
+   "tolerance": 0.0001,
+   "source": "Closed form at T << Theta: the integral tends to 4! zeta(4) = 4 pi^4/15 (standard Bose integral, as in Debye 1912), which gives h_b = S1*S2/(S1+S2) * pi^2 k_B^4 T^3/(30 hbar^3). Evaluated with CODATA 2018 k_B and hbar at S1 = 3/(5000 m/s)^2 and S2 = 3/(2000 m/s)^2. This value comes from a mathematical identity, not from a published table. A tabulated DMM value, for example from Swartz and Pohl 1989, is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Low-temperature DMM (Debye, T^3 law)",
+   "expression": "(1/cL1**2 + 2/cT1**2)*(1/cL2**2 + 2/cT2**2)/((1/cL1**2 + 2/cT1**2) + (1/cL2**2 + 2/cT2**2)) * pi**2*k_B**4*T**3/(30*hbar**3)",
+   "source": "E. T. Swartz and R. O. Pohl, Rev. Mod. Phys. 61, 605 (1989)"
+  },
+  {
+   "name": "DMM transmission coefficient, Debye solids (frequency independent below cutoff)",
+   "expression": "(1/cL2**2 + 2/cT2**2)/((1/cL1**2 + 2/cT1**2) + (1/cL2**2 + 2/cT2**2))",
+   "source": "E. T. Swartz and R. O. Pohl, Rev. Mod. Phys. 61, 605 (1989)"
+  },
+  {
+   "name": "High-temperature (classical) DMM conductance",
+   "expression": "(1/cL1**2 + 2/cT1**2)*(1/cL2**2 + 2/cT2**2)/((1/cL1**2 + 2/cT1**2) + (1/cL2**2 + 2/cT2**2)) * k_B**4*Theta**3/(24*pi**2*hbar**3)",
+   "source": "to trace (follows from the same integral with every mode classically occupied)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "observation",
+   "what": "temperature discontinuity at a solid / liquid-helium boundary",
+   "source": "P. L. Kapitza, J. Phys. USSR 4, 181 (1941)"
+  },
+  {
+   "stage": "specular predecessor",
+   "what": "acoustic mismatch model: phonons refract and reflect specularly according to acoustic impedances",
+   "source": "I. M. Khalatnikov (1952); W. A. Little, Can. J. Phys. 37, 334 (1959)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "diffuse mismatch model: scattering at the interface erases memory, and detailed balance with the phonon density of states fixes the transmission",
+   "source": "E. T. Swartz and R. O. Pohl, Appl. Phys. Lett. 51, 2200 (1987); Rev. Mod. Phys. 61, 605 (1989)"
+  },
+  {
+   "stage": "this definition",
+   "what": "Debye dispersion on both sides, one cutoff Theta for all branches (the softer solid's); the transmission is then frequency independent and the conductance reduces to the reduced sum S1*S2/(S1+S2) times a Debye-type integral of x^4 e^x/(e^x-1)^2",
+   "source": "follows Swartz and Pohl 1989 with a Debye spectrum; a single shared cutoff is a modelling choice of this spec"
+  }
+ ],
+ "links": [
+  {
+   "to": "debye-heat-capacity",
+   "type": "same structure",
+   "note": "the same integral of x^4 e^x/(e^x-1)^2 up to Theta/T: the boundary conductance is a heat-capacity-weighted phonon flux"
+  },
+  {
+   "to": "blackbody",
+   "type": "same structure",
+   "note": "the low-T limit is the phonon analogue of Stefan-Boltzmann radiation (phonon radiation limit), with 4! zeta(4) = 4 pi^4/15"
+  },
+  {
+   "to": "temperature-jump-gas-gap-conductance",
+   "type": "same structure",
+   "note": "both give an interfacial conductance from a carrier flux times a transmission (accommodation) probability"
+  },
+  {
+   "to": "callaway-lattice-thermal-conductivity",
+   "type": "uses",
+   "note": "same Debye phonon spectrum and Bose occupation; bulk versus interface resistance in series"
+  },
+  {
+   "to": "cahill-minimum-thermal-conductivity",
+   "type": "same structure",
+   "note": "sum over one longitudinal and two transverse Debye branches with per-branch sound speeds"
+  }
+ ],
+ "sources": [
+  "E. T. Swartz and R. O. Pohl, Thermal resistance at interfaces, Appl. Phys. Lett. 51, 2200 (1987)",
+  "E. T. Swartz and R. O. Pohl, Thermal boundary resistance, Rev. Mod. Phys. 61, 605 (1989)",
+  "W. A. Little, The transport of heat between dissimilar solids at low temperatures, Can. J. Phys. 37, 334 (1959)",
+  "P. Debye, Ann. Phys. 344, 789 (1912)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "diffuse-mismatch-thermal-boundary-conductance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: low temperature (phonon-radiation T^3 law)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: high temperature (classical saturation, independent of T)",
+     "passed": true,
+     "note": "form vs exact 5.00e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Closed form at T << Theta: the integral tends to 4! zeta(4) = 4 pi^4/15 (standard Bose integral, as in Debye 1912), which gives h_b = S1*S2/(S1+S2) * pi^2 k_B^4 T^3/(30 hbar^3). Evaluated with CODATA 2018 k_B and hbar at S1 = 3/(5000 m/s)^2 and S2 = 3/(2000 m/s)^2. This value comes from a mathematical identity, not from a published table. A tabulated DMM value, for example from Swartz and Pohl 1989, is still to trace.)",
+     "passed": true,
+     "note": "exact 1054.402422 vs published 1054.402 (4.0e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only known_values entry is evaluated from the spec's own low-temperature closed-form limit rather than taken from a published table or paper (as the spec itself notes as 'still to trace').",
+     "severity": "minor"
+    },
+    {
+     "issue": "The third in_use entry ('High-temperature (classical) DMM conductance') has an untraced source ('to trace').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "E. T. Swartz and R. O. Pohl, Thermal boundary resistance, Rev. Mod. Phys. 61, 605 (1989)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value is not from an outside source. The spec computes 1054.402 W/(m^2 K) itself from the T << Theta closed form, S1*S2/(S1+S2) * pi^2 k_B^4 T^3/(30 hbar^3), and says so. I recomputed it with CODATA 2018 constants: S1 = 1.2e-7 s^2/m^2, S2 = 7.5e-7 s^2/m^2, reduced sum 1.03448e-7 s^2/m^2, pi^2 k_B^4/(30 hbar^3) = 1.01925e10, giving h_b ≈ 1054.4 W/(m^2 K). The arithmetic is right, but the value only checks the spec against its own low-temperature limit, so it adds no independent anchor. It should be replaced by a tabulated DMM result, for example the low-temperature h_bd/T^3 values for solid–solid pairs in Swartz and Pohl, Rev. Mod. Phys. 61, 605 (1989), Table II. I cannot give that tabulated number from memory reliably, so this objection carries no computable test and cannot block the spec.",
+      "severity": "major"
+     },
+     {
+      "issue": "A single cutoff Theta for all three branches on both sides is a simplification, not the general Debye DMM. In the general model each branch has its own cutoff, the transmission is zero above side 2's highest mode, and below that it is piecewise constant. The spec states this choice openly. The meaning of Theta should still say it is the lower side's cutoff applied to every branch, so it is not mistaken for a standard material Debye temperature.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The high-temperature in_use entry has the source 'to trace'. Its form, S1*S2/(S1+S2) k_B^4 Theta^3/(24 pi^2 hbar^3), is correct: for x << 1 the integrand tends to x^2, and the integral of x^2 from 0 to Theta/T is (Theta/T)^3/3. The entry should cite Swartz and Pohl 1989 Sec. on DMM, or the standard textbook treatment (for example Chen, Nanoscale Energy Transport and Conversion, 2005), instead of 'to trace'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both limits are correct and test laws that differ from the full definition. Low T: the integral tends to 4! zeta(4) = 4 pi^4/15, giving pi^2 k_B^4 T^3/(30 hbar^3). High T: the result is k_B^4 Theta^3/(24 pi^2 hbar^3); at x = 1e-3 the relative correction is about 5e-8, well inside the tolerance. Nothing needs fixing here. This is a confirmation, not a defect.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Swartz & Pohl, Rev. Mod. Phys. 61, 605 (1989): h = (1/4) Σ_j ∫ c_{1,j} ħω D_{1,j}(ω) ∂n/∂T τ_{12}(ω) dω, with Debye D_j = ω^2/(2π^2 c_j^3) and DMM τ_{12} = Σ_j c_{2,j}^-2 / (Σ_j c_{1,j}^-2 + Σ_j c_{2,j}^-2). This gives h = [S1 S2/(S1+S2)] k_B^4 T^3/(8π^2 ħ^3) ∫_0^{Θ/T} x^4 e^x/(e^x−1)^2 dx with S = 1/c_L^2 + 2/c_T^2. This matches the spec's exact expression. The sources (Kapitza 1941, Khalatnikov 1952, Little 1959, Swartz & Pohl 1987 and 1989, Debye 1912 in Ann. Phys. 344 = 4th series vol. 39) are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

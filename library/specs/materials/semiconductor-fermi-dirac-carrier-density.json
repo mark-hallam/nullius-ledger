@@ -1,0 +1,281 @@
+{
+ "id": "semiconductor-fermi-dirac-carrier-density",
+ "title": "Electron density in a semiconductor from the Fermi-Dirac integral",
+ "computes": "the conduction-band electron concentration of a parabolic band, n = Nc * (2/sqrt(pi)) * F_1/2(eta), where eta = (E_F - E_c)/(k_B*T) is the reduced Fermi level and Nc = 2*(2*pi*m*k_B*T/h^2)^(3/2) is the effective density of states; the Boltzmann form Nc*exp(-(E_c - E_F)/(k_B*T)) is its non-degenerate limit",
+ "fields": [
+  "materials",
+  "transport",
+  "quantum"
+ ],
+ "plain": "How many free electrons a semiconductor holds, given its temperature, how heavy its electrons act, and where its Fermi level sits compared with the conduction band edge. It stays exact even when the material is heavily doped.",
+ "target": {
+  "name": "n",
+  "unit": "1/m**3",
+  "meaning": "electron concentration in the conduction band"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    50,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "m_r",
+   "unit": "1",
+   "meaning": "density-of-states effective mass of the conduction band, as a multiple of the free-electron mass",
+   "range": [
+    0.01,
+    2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "E_Fc",
+   "unit": "kg*m**2/s**2",
+   "meaning": "Fermi level measured from the conduction-band edge, E_F - E_c (negative when the Fermi level is in the gap)",
+   "range": [
+    -5e-20,
+    3e-20
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [
+  "m_e",
+  "k_B",
+  "h"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*(2*pi*m_r*m_e*k_B*T/h**2)**(3/2)*(2/sqrt(pi))*fermi(1/2, E_Fc/(k_B*T))"
+ },
+ "limits": [
+  {
+   "name": "non-degenerate (Boltzmann) limit, Fermi level deep in the gap",
+   "at": {
+    "T": 100,
+    "m_r": 1,
+    "E_Fc": -3e-20
+   },
+   "form": "2*(2*pi*m_r*m_e*k_B*T/h**2)**(3/2)*exp(E_Fc/(k_B*T))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "fully degenerate limit (free-electron Fermi sphere, T -> 0)",
+   "at": {
+    "T": 5,
+    "m_r": 1,
+    "E_Fc": 3e-20
+   },
+   "form": "(8*pi/3)*(2*m_r*m_e*E_Fc)**(3/2)/h**3",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 300,
+    "m_r": 1,
+    "E_Fc": 0
+   },
+   "value": 1.920069e+25,
+   "tolerance": 1e-05,
+   "source": "Fermi level at the band edge: n = Nc * normalized F_1/2(0). The normalized complete Fermi-Dirac integral at eta = 0 is the Dirichlet eta function, F_j(0) = (1 - 2^-j)*zeta(j+1), so F_1/2(0) = (1 - 2^-1/2)*zeta(3/2) = 0.765147 (NIST DLMF section 25.12(iii), complete Fermi-Dirac integral F_s(x) = -Li_{s+1}(-e^x); a printed numerical table holding 0.765147: to trace). Nc(300 K, m = m_e) = 2.50941e25 m^-3 from the CODATA 2018 exact h and k_B and CODATA m_e (the textbook Nc = 2.51e19 cm^-3, as in Sze and Ng, ch. 1). Product worked out by hand to about 1e-6."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Boltzmann (non-degenerate) approximation",
+   "expression": "2*(2*pi*m_r*m_e*k_B*T/h**2)**(3/2)*exp(E_Fc/(k_B*T))",
+   "source": "W. Shockley, Electrons and Holes in Semiconductors (Van Nostrand, 1950); S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed. (Wiley, 2007), ch. 1"
+  },
+  {
+   "name": "Blakemore approximation, accurate for eta below about 1.3",
+   "expression": "2*(2*pi*m_r*m_e*k_B*T/h**2)**(3/2)/(exp(-E_Fc/(k_B*T)) + 0.27)",
+   "source": "J. S. Blakemore, Solid-State Electronics 25, 1067 (1982)"
+  },
+  {
+   "name": "Joyce-Dixon series for the inverse (reduced Fermi level from n/Nc)",
+   "expression": "(to trace: coefficient values)",
+   "source": "W. B. Joyce and R. W. Dixon, Appl. Phys. Lett. 31, 354 (1977)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "statistics",
+   "what": "Fermi-Dirac occupation of single-particle states",
+   "source": "E. Fermi, Z. Phys. 36, 902 (1926); P. A. M. Dirac, Proc. R. Soc. A 112, 661 (1926)"
+  },
+  {
+   "stage": "electrons in solids",
+   "what": "Fermi-Dirac statistics applied to free electrons in metals, with the degenerate (Fermi sphere) limit",
+   "source": "A. Sommerfeld, Z. Phys. 47, 1 (1928)"
+  },
+  {
+   "stage": "semiconductors",
+   "what": "band theory of semiconductors, with carrier density written as the effective density of states times an occupation integral",
+   "source": "A. H. Wilson, Proc. R. Soc. A 133, 458 (1931); W. Shockley, Electrons and Holes in Semiconductors (1950)"
+  },
+  {
+   "stage": "tabulation",
+   "what": "numerical tables of the Fermi-Dirac integrals",
+   "source": "J. McDougall and E. C. Stoner, Phil. Trans. R. Soc. A 237, 67 (1938)"
+  }
+ ],
+ "links": [
+  {
+   "to": "pisarenko",
+   "type": "same structure",
+   "note": "the carrier density in the Pisarenko relation is this Fermi-Dirac integral of the reduced Fermi level"
+  },
+  {
+   "to": "seebeck-mass",
+   "type": "same structure",
+   "note": "the same reduced Fermi level eta and density-of-states mass, linking n to the Seebeck coefficient"
+  },
+  {
+   "to": "thomas-fermi-screening-length",
+   "type": "uses",
+   "note": "the screening length depends on dn/dE_F, which is proportional to F_-1/2(eta), the derivative of this integral"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "the degenerate Einstein relation D/mu = (k_B*T/e)*F_1/2(eta)/F_-1/2(eta) comes from this n(eta)"
+  },
+  {
+   "to": "free-electron-heat-capacity",
+   "type": "same structure",
+   "note": "both use the same parabolic-band Fermi-Dirac gas; the degenerate limit is the free-electron Fermi sphere"
+  },
+  {
+   "to": "saha-ionization-fraction",
+   "type": "same structure",
+   "note": "the non-degenerate limit uses the same thermal density of states, 2*(2*pi*m*k_B*T/h^2)^(3/2)"
+  }
+ ],
+ "sources": [
+  "J. S. Blakemore, Solid-State Electronics 25, 1067 (1982)",
+  "S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed. (Wiley, 2007)",
+  "W. Shockley, Electrons and Holes in Semiconductors (Van Nostrand, 1950)",
+  "J. McDougall and E. C. Stoner, Phil. Trans. R. Soc. A 237, 67 (1938)",
+  "W. B. Joyce and R. W. Dixon, Appl. Phys. Lett. 31, 354 (1977)",
+  "NIST Digital Library of Mathematical Functions, section 25.12(iii), Fermi-Dirac integral"
+ ],
+ "_rebuttal": "The review did not run: the Codex command-line tool stopped at a usage limit and returned an error, not findings. So there is no real issue to accept or reject. Its error text does show one rule it applies: a known value should come from an outside source, not be computed from the spec's own formula. I checked the spec against that rule and made one change. The earlier source said Blakemore (1982) tabulates F_1/2(0) = 0.765147, and I am not sure it does. The source now rests on a mathematical identity: the integral at eta = 0 equals the Dirichlet eta function (1 - 2^-1/2)*zeta(3/2) (NIST DLMF section 25.12(iii)). I marked the printed table as 'to trace'. Because that value comes from zeta(3/2) and not from this spec's integral, it is an independent check. Nc (the effective density of states) uses only CODATA constants and agrees with the textbook value of 2.51e19 cm^-3. I hand-checked the arithmetic again: 2.509412e25 * 0.765147 = 1.920069e25. The two limits test laws that differ from the exact form. The Boltzmann limit is at eta of about -21.7, where the next term is about 1e-10. The Fermi-sphere limit is at eta of about 435, where the Sommerfeld correction is about 7e-6 and sits inside the 1e-4 tolerance. The spec should go to another reviewer once the usage limit resets.",
+ "_checked": {
+  "checks": {
+   "id": "semiconductor-fermi-dirac-carrier-density",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: non-degenerate (Boltzmann) limit, Fermi level deep in the gap",
+     "passed": true,
+     "note": "form vs exact 1.29e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: fully degenerate limit (free-electron Fermi sphere, T -> 0)",
+     "passed": true,
+     "note": "form vs exact 6.53e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Fermi level at the band edge: n = Nc * normalized F_1/2(0). The normalized complete Fermi-Dirac integral at eta = 0 is the Dirichlet eta function, F_j(0) = (1 - 2^-j)*zeta(j+1), so F_1/2(0) = (1 - 2^-1/2)*zeta(3/2) = 0.765147 (NIST DLMF section 25.12(iii), complete Fermi-Dirac integral F_s(x) = -Li_{s+1}(-e^x); a printed numerical table holding 0.765147: to trace). Nc(300 K, m = m_e) = 2.50941e25 m^-3 from the CODATA 2018 exact h and k_B and CODATA m_e (the textbook Nc = 2.51e19 cm^-3, as in Sze and Ng, ch. 1). Product worked out by hand to about 1e-6.)",
+     "passed": true,
+     "note": "exact 1.920069302e+25 vs published 1.920069e+25 (1.6e-07, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "in_use entry for the Joyce-Dixon series has an unfinished placeholder expression: '(to trace: coefficient values)'.",
+     "severity": "minor"
+    },
+    {
+     "issue": "known_values source contains an unfinished citation note ('a printed numerical table holding 0.765147: to trace') and computes the product by hand rather than citing a directly tabulated carrier density value.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. M. Sze and K. K. Ng, Physics of Semiconductor Devices, 3rd ed. (Wiley, 2007), ch. 1; J. S. Blakemore, Solid-State Electronics 25, 1067 (1982); NIST DLMF §25.12(iii)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   },
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The normalization of fermi() is ambiguous. The exact expression multiplies fermi(1/2, eta) by 2/sqrt(pi), so fermi must be the unnormalized integral ∫ t^(1/2)/(e^(t-eta)+1) dt. At eta = 0 that integral is 0.678094. The known-value source quotes the DLMF normalized F_s(x) = (1/Γ(s+1))∫…, which equals -Li_{s+1}(-e^x), and its value 0.765147. Both routes give n = Nc·0.765147 = 1.920069e25 m^-3, so the physics is right. The spec should still say which convention fermi() uses: with the DLMF function, the extra 2/sqrt(pi) would overcount n by 12.8%.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value at eta = 0 is not taken from a printed table. It is computed from the closed form (1 - 2^-1/2)ζ(3/2) = 0.765147 times Nc(300 K, m_e) = 2.50941e25 m^-3. I checked both factors and they are correct. The closed form is independent of the quadrature, so this is a valid cross-check. But the provenance is still marked 'to trace'. Add a tabulated value, for example McDougall & Stoner (1938) or Blakemore (1982) Table 1, which give F_1/2(0) ≈ 0.765 in normalized form.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Joyce-Dixon in_use entry has a placeholder expression. The standard series is eta = ln(r) + A1·r + A2·r^2 + A3·r^3 + A4·r^4, with r = n/Nc, A1 = 1/sqrt(8) = 3.53553e-1, A2 = -4.95009e-3, A3 = 1.48386e-4 and A4 = -4.42563e-6.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Einstein-relation link note writes D/mu = (k_B T/e)·F_1/2/F_-1/2. That ratio is right only with the normalized (DLMF) integrals. With the unnormalized integrals used in the exact expression, dF_1/2/deta = (1/2)F_-1/2, so a factor of 2 would appear. State the convention.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Blakemore approximation n = Nc/(exp(-eta) + 0.27) is reproduced correctly, and its validity is usually quoted as eta < 1.3 with an error of about 3% or less. Saying so would be clearer than 'accurate'.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Parabolic single-band carrier density: n = Nc·F_1/2(eta), with the normalized integral F_j(eta) = (1/Γ(j+1))∫_0^∞ t^j/(1+e^(t-eta)) dt (DLMF 25.12(iii)), equivalently n = Nc·(2/sqrt(pi))·∫ t^(1/2)/(1+e^(t-eta)) dt, where Nc = 2(2π m* k_B T/h^2)^(3/2). Limits: for eta → -∞, n → Nc·e^eta (Boltzmann; tested at eta ≈ -21.7). For eta → +∞, n → (8π/3)(2m*E_F)^(3/2)/h^3 = k_F^3/(3π^2) (Sommerfeld; tested at eta ≈ 434, where the relative correction is (π^2/8)/eta^2 ≈ 7e-6, within the 1e-4 tolerance). Check values: F_1/2(0) = (1 - 2^-1/2)ζ(3/2) = 0.765147, and Nc(300 K, m_e) = 2.50941e25 m^-3 from CODATA 2018 constants, giving n = 1.92007e25 m^-3. Every cited source is real and correctly cited: Fermi, Z. Phys. 36, 902 (1926); Dirac, Proc. R. Soc. A 112, 661 (1926); Sommerfeld, Z. Phys. 47, 1 (1928); Wilson, Proc. R. Soc. A 133, 458 (1931); McDougall & Stoner, Phil. Trans. R. Soc. A 237, 67 (1938); Joyce & Dixon, Appl. Phys. Lett. 31, 354 (1977); Blakemore, Solid-State Electron. 25, 1067 (1982); Sze & Ng, 3rd ed. (2007), ch. 1.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

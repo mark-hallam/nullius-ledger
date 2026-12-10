@@ -1,0 +1,264 @@
+{
+ "id": "pauli-paramagnetic-susceptibility-temperature",
+ "title": "Pauli spin susceptibility of a free electron gas at any temperature",
+ "computes": "the dimensionless SI volume spin susceptibility of an ideal three-dimensional free electron gas of fixed density n at temperature T. It is chi = mu0*mu_B^2*(dn/dmu)_T with g = 2, and the chemical potential is fixed by the density through the Fermi-Dirac integral F_{1/2}. This is the spin (Pauli) part only. Landau orbital diamagnetism, exchange enhancement and the anomalous part of g are not included.",
+ "fields": [
+  "materials",
+  "quantum",
+  "electromagnetism"
+ ],
+ "plain": "How strongly the spins of free electrons line up with a magnetic field. It stays nearly constant in a cold metal and falls off as 1/T once the gas is hot or dilute.",
+ "target": {
+  "name": "chi",
+  "unit": "1",
+  "meaning": "spin (Pauli) volume magnetic susceptibility, SI, dimensionless"
+ },
+ "inputs": [
+  {
+   "name": "n",
+   "unit": "1/m**3",
+   "meaning": "electron number density",
+   "range": [
+    1e+24,
+    1e+29
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature (set by the reduced chemical potential eta at the given density)",
+   "range": [
+    0.5,
+    300000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "mu0",
+  "e",
+  "hbar",
+  "m_e",
+  "k_B"
+ ],
+ "exact": {
+  "form": "parametric",
+  "parameter": "eta",
+  "range": [
+   -12,
+   50
+  ],
+  "scale": "linear",
+  "inputs": {
+   "T": "hbar^2*(3*pi^2*n)^(2/3)/(2*m_e*k_B)*(3/2*fermi(1/2, eta))^(-2/3)"
+  },
+  "target": "mu0*(e*hbar/(2*m_e))^2*3*n*m_e/(2*hbar^2*(3*pi^2*n)^(2/3))*(3/2*fermi(1/2, eta))^(-1/3)*fermi(-1/2, eta)"
+ },
+ "limits": [
+  {
+   "name": "degenerate (T << T_F): Pauli value mu0*mu_B^2*g(E_F) = 3*n*mu0*mu_B^2/(2*E_F)",
+   "at": {
+    "eta": 100,
+    "n": 1e+28
+   },
+   "form": "mu0*(e*hbar/(2*m_e))^2*3*n*m_e/(hbar^2*(3*pi^2*n)^(2/3))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "non-degenerate (T >> T_F): Curie law",
+   "at": {
+    "eta": -15,
+    "n": 1e+28
+   },
+   "form": "mu0*n*(e*hbar/(2*m_e))^2/(k_B*T)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "eta": 0,
+    "n": 1e+28
+   },
+   "value": 3.18628e-06,
+   "tolerance": 0.0003,
+   "source": "Built by hand from published values, not from this definition: F_{-1/2}(0) = sqrt(pi)*(1-sqrt(2))*zeta(1/2) = 1.0721549 and F_{1/2}(0) = (sqrt(pi)/2)*(1-2^(-1/2))*zeta(3/2) = 0.6780939, using the standard identity F_j(0) = Gamma(j+1)*(1-2^(-j))*zeta(j+1) with zeta(1/2) = -1.4603545 and zeta(3/2) = 2.6123753 (Abramowitz & Stegun Table 23.3; DLMF 25.2), and CODATA 2018 constants. These F values also appear in the tables of McDougall & Stoner, Phil. Trans. R. Soc. A 237, 67 (1938)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Pauli susceptibility (T = 0)",
+   "expression": "mu0*(e*hbar/(2*m_e))**2*3*n*m_e/(hbar**2*(3*pi**2*n)**Rational(2,3))",
+   "source": "W. Pauli, Z. Phys. 41, 81 (1927); Ashcroft & Mermin, Solid State Physics (1976), ch. 31; Kittel, Introduction to Solid State Physics, chapter on diamagnetism and paramagnetism"
+  },
+  {
+   "name": "Sommerfeld low-temperature correction chi_P*(1 - (pi^2/12)*(k_B*T/E_F)^2)",
+   "expression": "mu0*(e*hbar/(2*m_e))**2*3*n*m_e/(hbar**2*(3*pi**2*n)**Rational(2,3))*(1 - pi**2/12*(2*m_e*k_B*T/(hbar**2*(3*pi**2*n)**Rational(2,3)))**2)",
+   "source": "Sommerfeld expansion of chi = mu0*mu_B^2*integral g(E)(-df/dE) dE at fixed n; textbook source with page to trace"
+  },
+  {
+   "name": "Curie law for a non-degenerate spin-1/2 gas",
+   "expression": "mu0*n*(e*hbar/(2*m_e))**2/(k_B*T)",
+   "source": "P. Curie, Ann. Chim. Phys. 5, 289 (1895) (empirical law); the g = 2, J = 1/2 limit of the Brillouin function"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "Curie law",
+   "what": "paramagnetic susceptibility proportional to 1/T, which the classical (non-degenerate) gas gives",
+   "source": "P. Curie, 1895"
+  },
+  {
+   "stage": "exact derivation at T = 0",
+   "what": "Fermi-Dirac statistics turn the free-electron spin susceptibility into a nearly temperature-independent mu0*mu_B^2*g(E_F)",
+   "source": "W. Pauli, Z. Phys. 41, 81 (1927)"
+  },
+  {
+   "stage": "finite temperature",
+   "what": "chi = mu0*mu_B^2*(dn/dmu)_T written as Fermi-Dirac integrals F_{-1/2}/F_{1/2}, with mu fixed by the density, interpolating between Pauli and Curie",
+   "source": "Sommerfeld, Z. Phys. 47, 1 (1928) for the method; the first explicit finite-T susceptibility tabulation is to trace (likely E. C. Stoner, 1930s)"
+  }
+ ],
+ "links": [
+  {
+   "to": "sommerfeld-chemical-potential-temperature",
+   "type": "uses",
+   "note": "the same fixed-density condition F_{1/2}(eta) = (2/3)(E_F/k_BT)^(3/2) sets eta(T)"
+  },
+  {
+   "to": "semiconductor-fermi-dirac-carrier-density",
+   "type": "same structure",
+   "note": "density as (k_BT)^(3/2)*F_{1/2}(eta); chi is mu0*mu_B^2 times its eta-derivative"
+  },
+  {
+   "to": "thomas-fermi-screening-length",
+   "type": "same structure",
+   "note": "both are set by the compressibility dn/dmu, which is proportional to F_{-1/2}(eta)"
+  },
+  {
+   "to": "free-electron-heat-capacity",
+   "type": "same structure",
+   "note": "the same free-electron gas at fixed density, written with Fermi-Dirac integrals"
+  },
+  {
+   "to": "brillouin-magnetization",
+   "type": "limit of",
+   "note": "non-degenerate low-field limit gives the J = 1/2, g = 2 Curie law"
+  },
+  {
+   "to": "langevin-paramagnetic-magnetization",
+   "type": "same structure",
+   "note": "classical paramagnetic 1/T susceptibility"
+  },
+  {
+   "to": "yosida-function-spin-susceptibility",
+   "type": "same structure",
+   "note": "superconducting analogue: chi_s(T) = chi_P * Yosida function"
+  },
+  {
+   "to": "two-dimensional-fermi-gas-chemical-potential",
+   "type": "same structure",
+   "note": "in 2D, dn/dmu has a closed form, so chi is mu0*mu_B^2*g_2D*(1 - exp(-E_F/k_BT))"
+  }
+ ],
+ "sources": [
+  "W. Pauli, Z. Phys. 41, 81 (1927)",
+  "A. Sommerfeld, Z. Phys. 47, 1 (1928)",
+  "N. W. Ashcroft and N. D. Mermin, Solid State Physics (1976), ch. 31",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), ch. 23 (zeta values)",
+  "J. McDougall and E. C. Stoner, Phil. Trans. R. Soc. A 237, 67 (1938) (Fermi-Dirac integral tables)",
+  "CODATA 2018 recommended values"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "pauli-paramagnetic-susceptibility-temperature",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: degenerate (T << T_F): Pauli value mu0*mu_B^2*g(E_F) = 3*n*mu0*mu_B^2/(2*E_F)",
+     "passed": true,
+     "note": "form vs exact 8.23e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: non-degenerate (T >> T_F): Curie law",
+     "passed": true,
+     "note": "form vs exact 1.08e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Built by hand from published values, not from this definition: F_{-1/2}(0) = sqrt(pi)*(1-sqrt(2))*zeta(1/2) = 1.0721549 and F_{1/2}(0) = (sqrt(pi)/2)*(1-2^(-1/2))*zeta(3/2) = 0.6780939, using the standard identity F_j(0) = Gamma(j+1)*(1-2^(-j))*zeta(j+1) with zeta(1/2) = -1.4603545 and zeta(3/2) = 2.6123753 (Abramowitz & Stegun Table 23.3; DLMF 25.2), and CODATA 2018 constants. These F values also appear in the tables of McDougall & Stoner, Phil. Trans. R. Soc. A 237, 67 (1938).)",
+     "passed": true,
+     "note": "exact 3.186809515e-6 vs published 3.18628e-06 (1.7e-04, allowed 0.0003)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "W. Pauli, Z. Phys. 41, 81 (1927); N. W. Ashcroft and N. D. Mermin, Solid State Physics (1976), ch. 31; J. McDougall and E. C. Stoner, Phil. Trans. R. Soc. A 237, 67 (1938)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The two limit points (eta = 100 and eta = -15) lie outside the spec's own parameter range [-12, 50]. They test the right laws, but the range and the limit points should agree: either widen the range or note that the limits are checked by extrapolating outside it.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Two source fields still hold placeholders. The Sommerfeld-correction entry says 'textbook source with page to trace', and the lineage says the first finite-T tabulation is 'to trace (likely E. C. Stoner, 1930s)'. The (1 - (pi^2/12)(k_B T/E_F)^2) result is standard. Cite a specific text and page instead, for example Ashcroft & Mermin ch. 31 together with the Sommerfeld expansion in ch. 2, or Stoner, Proc. R. Soc. A (1935–1939) on collective-electron paramagnetism.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The spec should say outright that fermi(j, eta) is the un-normalised complete Fermi-Dirac integral, the integral of x^j/(e^(x-eta)+1) from 0 to infinity, which has dF_{1/2}/deta = (1/2)F_{-1/2}. Both the exact form and the known value depend on this convention: F_{-1/2}(0) = 1.0721549 and F_{1/2}(0) = 0.6780939 are un-normalised values. The Gamma-normalised convention would change the 1/2 prefactor and the (3/2)F_{1/2} relation.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The T input range of 0.5 to 3e8 K does not in fact constrain anything, because T is generated from eta and n. The two ranges together cover only part of the (n, T) rectangle. This is a wording point only.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "Checked: chi = mu0*mu_B^2*(dn/dmu)_T with n = (1/2pi^2)(2m k_B T/hbar^2)^(3/2) F_{1/2}(eta). That gives (E_F/k_BT)^(3/2) = (3/2)F_{1/2}(eta), which matches the spec's T(eta), and dn/dmu = g(E_F)*(1/2)*((3/2)F_{1/2})^(-1/3)*F_{-1/2}(eta) with g(E_F) = 3n/(2E_F) = 3n m_e/(hbar^2(3 pi^2 n)^(2/3)), which matches the target. Degenerate limit: mu0*mu_B^2*g(E_F) (Pauli 1927; Ashcroft & Mermin ch. 31). Non-degenerate limit: F_{-1/2} -> 2F_{1/2} -> sqrt(pi)e^eta, which gives the Curie law mu0*n*mu_B^2/(k_B T). Sommerfeld expansion: dn/dmu = g(mu) + (pi^2/6)(k_BT)^2 g''(mu) with mu = E_F[1 - (pi^2/12)(k_BT/E_F)^2], giving chi_P[1 - (pi^2/12)(k_BT/E_F)^2], which is correct. Independent hand check at n = 1e28 m^-3, eta = 0: E_F = 2.7121e-19 J, chi_P = 5.9776e-6, factor = 0.5*(1.017141)^(-1/3)*1.0721549 = 0.53305, so chi = 3.1864e-6, which agrees with the spec's 3.18628e-6 within its tolerance. The F_j(0) = Gamma(j+1)(1-2^(-j))zeta(j+1) values are right. The 2D link formula g_2D*(1 - exp(-E_F/k_BT)) is also right. The sources are real: Pauli, Z. Phys. 41, 81 (1927); Sommerfeld, Z. Phys. 47, 1 (1928); McDougall & Stoner, Phil. Trans. R. Soc. A 237, 67 (1938); Curie, Ann. Chim. Phys. (7) 5, 289 (1895).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

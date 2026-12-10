@@ -1,0 +1,267 @@
+{
+ "id": "cosmogenic-exposure-age-with-erosion",
+ "title": "Cosmogenic nuclide exposure age with steady erosion",
+ "computes": "the surface exposure age of a steadily eroding rock surface from its measured concentration of a radioactive cosmogenic nuclide, by inverting N = P/(lam + rho*eps/Lam)*(1 - exp(-(lam + rho*eps/Lam)*t))",
+ "fields": [
+  "geophysics",
+  "nuclear"
+ ],
+ "plain": "How long a rock surface has been open to cosmic rays, read from the atoms that cosmic rays have built up in it. The answer allows for the atoms decaying and for the surface slowly wearing away.",
+ "target": {
+  "name": "t",
+  "unit": "s",
+  "meaning": "exposure age (time since the surface was first exposed, with zero inherited nuclide)"
+ },
+ "inputs": [
+  {
+   "name": "N",
+   "unit": "1/kg",
+   "meaning": "measured nuclide concentration (atoms per kilogram of target mineral)",
+   "range": [
+    100000.0,
+    50000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "P",
+   "unit": "1/(kg*s)",
+   "meaning": "surface production rate (atoms per kilogram per second), spallation only",
+   "range": [
+    5e-05,
+    0.0005
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "lam",
+   "unit": "1/s",
+   "meaning": "decay constant of the nuclide (ln 2 / half-life)",
+   "range": [
+    1e-15,
+    1e-13
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "rock density",
+   "range": [
+    2000,
+    3000
+   ]
+  },
+  {
+   "name": "eps",
+   "unit": "m/s",
+   "meaning": "steady surface erosion rate",
+   "range": [
+    1e-16,
+    1e-13
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Lam",
+   "unit": "kg/m**2",
+   "meaning": "effective attenuation length (mass depth) of the production-producing nucleons",
+   "range": [
+    1500,
+    1800
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "-log(1 - N*(lam + rho*eps/Lam)/P)/(lam + rho*eps/Lam)"
+ },
+ "limits": [
+  {
+   "name": "no decay, no erosion (simple exposure age)",
+   "at": {
+    "N": 1000000.0,
+    "P": 0.0001,
+    "lam": 1e-20,
+    "rho": 2650,
+    "eps": 1e-22,
+    "Lam": 1600
+   },
+   "form": "N/P",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "no erosion (decay only)",
+   "at": {
+    "N": 1000000000.0,
+    "P": 0.0001,
+    "lam": 5e-14,
+    "rho": 2650,
+    "eps": 1e-25,
+    "Lam": 1600
+   },
+   "form": "-log(1 - N*lam/P)/lam",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "N": 3157363000.0,
+    "P": 0.0001,
+    "lam": 1.5836e-14,
+    "rho": 2650,
+    "eps": 1e-30,
+    "Lam": 1600
+   },
+   "value": 43770400000000.0,
+   "tolerance": 0.0001,
+   "source": "With no erosion, a surface reaches half its saturation concentration (N = P/(2*lam)) after exactly one half-life. For 10Be the half-life is 1.387 Myr = 4.37704e13 s (Chmeleff et al., Nucl. Instrum. Methods B 268, 192 (2010); Korschinek et al., Nucl. Instrum. Methods B 268, 187 (2010)). lam = ln2/4.37704e13 s."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "simple exposure age (no decay, no erosion)",
+   "expression": "N/P",
+   "source": "Lal, Earth Planet. Sci. Lett. 104, 424 (1991); Gosse and Phillips, Quat. Sci. Rev. 20, 1475 (2001)"
+  },
+  {
+   "name": "exposure age with decay only (zero erosion)",
+   "expression": "-log(1 - N*lam/P)/lam",
+   "source": "Lal, Earth Planet. Sci. Lett. 104, 424 (1991)"
+  },
+  {
+   "name": "steady-state (saturated) erosion rate",
+   "expression": "(P/N - lam)*Lam/rho",
+   "source": "Lal, Earth Planet. Sci. Lett. 104, 424 (1991)"
+  },
+  {
+   "name": "CRONUS-Earth online exposure age calculator (adds muon production and scaling schemes)",
+   "expression": "(numerical solution with several production pathways)",
+   "source": "Balco, Stone, Lifton and Dunai, Quat. Geochronol. 3, 174 (2008)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "production of nuclides by cosmic rays at the surface",
+   "what": "in-situ production of cosmogenic nuclides and its exponential fall-off with depth",
+   "source": "Lal and Peters, Handbuch der Physik 46/2, 551 (1967)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "build-up equation dN/dt = P - (lam + rho*eps/Lam)*N for a steadily eroding surface, solved for N(t) and inverted for t",
+   "source": "Lal, Earth Planet. Sci. Lett. 104, 424 (1991)"
+  },
+  {
+   "stage": "review and standard practice",
+   "what": "exposure dating methods, assumptions (no inheritance, constant P, eps and shielding) and the N/P limit",
+   "source": "Gosse and Phillips, Quat. Sci. Rev. 20, 1475 (2001); Dunai, Cosmogenic Nuclides, Cambridge University Press (2010)"
+  }
+ ],
+ "links": [
+  {
+   "to": "neutron-activation-saturation",
+   "type": "same structure",
+   "note": "production at a constant rate against first-order loss builds up to saturation as 1 - exp(-mu*t); here the loss rate is decay plus erosion"
+  },
+  {
+   "to": "bateman-decay-chain",
+   "type": "same structure",
+   "note": "first-order decay of a nuclide that is being produced; the eps = 0 case is a source feeding one decaying member"
+  },
+  {
+   "to": "rule-of-72-doubling-time",
+   "type": "same structure",
+   "note": "the inverse of an exponential approach, t = -ln(1 - x)/mu"
+  }
+ ],
+ "sources": [
+  "D. Lal, Earth Planet. Sci. Lett. 104, 424 (1991)",
+  "J. C. Gosse and F. M. Phillips, Quat. Sci. Rev. 20, 1475 (2001)",
+  "G. Balco, J. O. Stone, N. A. Lifton and T. J. Dunai, Quat. Geochronol. 3, 174 (2008)",
+  "J. Chmeleff, F. von Blanckenburg, K. Kossert and D. Jakob, Nucl. Instrum. Methods B 268, 192 (2010)",
+  "G. Korschinek et al., Nucl. Instrum. Methods B 268, 187 (2010)",
+  "D. Lal and B. Peters, Handbuch der Physik 46/2, 551 (1967)",
+  "T. J. Dunai, Cosmogenic Nuclides: Principles, Concepts and Applications in the Earth Surface Sciences, Cambridge University Press (2010)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "cosmogenic-exposure-age-with-erosion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: no decay, no erosion (simple exposure age)",
+     "passed": true,
+     "note": "form vs exact 5.08e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: no erosion (decay only)",
+     "passed": true,
+     "note": "form vs exact 1.47e-12 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (With no erosion, a surface reaches half its saturation concentration (N = P/(2*lam)) after exactly one half-life. For 10Be the half-life is 1.387 Myr = 4.37704e13 s (Chmeleff et al., Nucl. Instrum. Methods B 268, 192 (2010); Korschinek et al., Nucl. Instrum. Methods B 268, 187 (2010)). lam = ln2/4.37704e13 s.)",
+     "passed": true,
+     "note": "exact 4.377034541e+13 vs published 43770400000000.0 (1.2e-06, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Lal, Earth Planet. Sci. Lett. 104, 424 (1991): N = P/(λ+ρ ε/Λ) (1−exp(−(λ+ρ ε/Λ) t)) for spallation on a surface with zero inheritance, constant P and steady erosion, inverted as t = −ln(1−N(λ+ρ ε/Λ)/P)/(λ+ρ ε/Λ); Λ is mass-attenuation length (~160 g cm−2 = 1600 kg m−2). ε→0 and λ→0 limits are t = −ln(1−N λ/P)/λ and t = N/P. Half-saturation at zero erosion is one half-life; 10Be t1/2 = 1.387 Myr (Korschinek et al., Nucl. Instrum. Methods B 268, 187 (2010); Chmeleff et al., Nucl. Instrum. Methods B 268, 192 (2010)) = 4.37704×10^13 s."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The known value checks the half-life relation t1/2 = ln2/lam at N = P/(2*lam). It is a real outside number (the 10Be half-life of 1.387 Myr from Chmeleff 2010 and Korschinek 2010), but it does not test the erosion term. A value from a published worked example with nonzero erosion, or from CRONUS output with muons switched off, would test the whole definition.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The spec takes P as the spallation-only production rate. It does not mention topographic or snow shielding, or the muon share (a few percent at the surface), which add to the error of real ages. This is a scope statement, not an error in the formula.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Lal (1991), Earth Planet. Sci. Lett. 104, 424, eq. for an eroding surface: N(t) = P/(lam + rho*eps/Lam) * (1 - exp(-(lam + rho*eps/Lam)*t)). Inverted, this gives t = -ln(1 - N*(lam + mu*eps)/P)/(lam + mu*eps) with mu = rho/Lam, matching the spec. The units check: rho*eps/Lam is in 1/s. Both limits are right and each tests a different law: N/P when there is no decay and no erosion, and -ln(1 - N*lam/P)/lam when there is decay but no erosion. The known value is right: 1.387 Myr = 4.37704e13 s, lam = ln2/4.37704e13 = 1.5836e-14 /s, and N = P/(2*lam) = 3.15736e9 /kg. The input ranges are realistic: a 10Be sea-level high-latitude production rate of about 4 atoms/g/yr is 1.3e-4 /kg/s, and Lam of 150 to 180 g/cm2 is 1500 to 1800 kg/m2. Across the whole input box N*(lam + mu*eps)/P stays at or below 0.3, so the logarithm is always defined. All the citations are real and correct: Lal EPSL 104:424; Gosse & Phillips QSR 20:1475; Balco et al. Quat. Geochronol. 3:174; Chmeleff et al. NIMB 268:192; Korschinek et al. NIMB 268:187; Lal & Peters Handbuch der Physik 46/2:551; Dunai CUP 2010.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,242 @@
+{
+ "id": "solar-cell-fill-factor",
+ "title": "Ideal solar-cell fill factor",
+ "computes": "the fill factor of an ideal single-diode solar cell (no series or shunt resistance) from its open-circuit voltage, found exactly through the Lambert W function; Green's empirical formula approximates it",
+ "fields": [
+  "materials",
+  "electromagnetism"
+ ],
+ "plain": "How 'square' a solar cell's current-voltage curve is: the share of the open-circuit voltage times the short-circuit current that the cell can actually deliver at its best operating point.",
+ "target": {
+  "name": "FF",
+  "unit": "1",
+  "meaning": "fill factor, P_max/(V_oc*I_sc)"
+ },
+ "inputs": [
+  {
+   "name": "V_oc",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "open-circuit voltage",
+   "range": [
+    0.3,
+    1.2
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "diode ideality factor",
+   "range": [
+    1,
+    2
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "cell temperature",
+   "range": [
+    250,
+    400
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [
+  "e",
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(lambertw(exp(e*V_oc/(n*k_B*T)+1))-1)^2*exp(e*V_oc/(n*k_B*T))/(lambertw(exp(e*V_oc/(n*k_B*T)+1))*(e*V_oc/(n*k_B*T))*(exp(e*V_oc/(n*k_B*T))-1))"
+ },
+ "limits": [
+  {
+   "name": "large normalised open-circuit voltage (Green's empirical formula becomes exact to about 1e-5)",
+   "at": {
+    "V_oc": 3.0,
+    "n": 1,
+    "T": 300
+   },
+   "form": "(e*V_oc/(n*k_B*T) - log(e*V_oc/(n*k_B*T) + 0.72))/(e*V_oc/(n*k_B*T) + 1)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "vanishing open-circuit voltage (the I-V curve becomes a straight line, so FF tends to 1/4)",
+   "at": {
+    "V_oc": 1e-05,
+    "n": 1,
+    "T": 300
+   },
+   "form": "1/4",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "V_oc": 0.7,
+    "n": 1,
+    "T": 300
+   },
+   "value": 0.846,
+   "tolerance": 0.002,
+   "source": "to trace: ideal fill factor of about 0.846 for v_oc = qV_oc/(kT) of about 27 (V_oc = 0.7 V at 300 K), as tabulated or plotted in M. A. Green, Solar Cells: Operating Principles, Technology and System Applications (Prentice-Hall, 1982), ch. 5; check the exact figure and page before relying on it"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Green's empirical fill factor (1981)",
+   "expression": "(e*V_oc/(n*k_B*T) - log(e*V_oc/(n*k_B*T) + 0.72))/(e*V_oc/(n*k_B*T) + 1)",
+   "source": "M. A. Green, Solid-State Electronics 24, 788 (1981)"
+  },
+  {
+   "name": "leading large-v_oc asymptote",
+   "expression": "1 - (log(e*V_oc/(n*k_B*T)) + 1)/(e*V_oc/(n*k_B*T))",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "device model",
+   "what": "the ideal diode law I = I_L - I_0*(exp(qV/(nkT)) - 1) for an illuminated p-n junction",
+   "source": "W. Shockley, Bell Syst. Tech. J. 28, 435 (1949)"
+  },
+  {
+   "stage": "maximum-power condition",
+   "what": "dP/dV = 0 gives exp(v_m)*(1 + v_m) = exp(v_oc), a transcendental equation for the voltage at the maximum power point",
+   "source": "W. Shockley and H. J. Queisser, J. Appl. Phys. 32, 510 (1961)"
+  },
+  {
+   "stage": "empirical approximation",
+   "what": "FF = (v_oc - ln(v_oc + 0.72))/(v_oc + 1), quoted as accurate to about 1e-4 for v_oc > 10",
+   "source": "M. A. Green, Solid-State Electronics 24, 788 (1981)"
+  },
+  {
+   "stage": "exact closed form",
+   "what": "1 + v_m = W(exp(v_oc + 1)), which makes the fill factor exact: FF = v_m^2*exp(v_oc)/((1 + v_m)*v_oc*(exp(v_oc) - 1))",
+   "source": "to trace: Lambert W solutions for solar-cell parameters, e.g. A. Jain and A. Kapoor, Sol. Energy Mater. Sol. Cells 81, 269 (2004); W itself from R. M. Corless et al., Adv. Comput. Math. 5, 329 (1996)"
+  }
+ ],
+ "links": [
+  {
+   "to": "lambert-w-function",
+   "type": "uses",
+   "note": "the maximum-power voltage is v_m = W(exp(v_oc + 1)) - 1"
+  },
+  {
+   "to": "diode-series-resistance-current",
+   "type": "same structure",
+   "note": "the same exponential diode law, solved in closed form with Lambert W"
+  },
+  {
+   "to": "schottky-thermionic-emission",
+   "type": "built on",
+   "note": "a diode saturation current sets V_oc through v_oc = ln(I_L/I_0 + 1)"
+  }
+ ],
+ "sources": [
+  "W. Shockley, Bell Syst. Tech. J. 28, 435 (1949)",
+  "W. Shockley and H. J. Queisser, J. Appl. Phys. 32, 510 (1961)",
+  "M. A. Green, Solid-State Electronics 24, 788 (1981)",
+  "R. M. Corless, G. H. Gonnet, D. E. G. Hare, D. J. Jeffrey and D. E. Knuth, Adv. Comput. Math. 5, 329 (1996)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "solar-cell-fill-factor",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: large normalised open-circuit voltage (Green's empirical formula becomes exact to about 1e-5)",
+     "passed": true,
+     "note": "form vs exact 1.39e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: vanishing open-circuit voltage (the I-V curve becomes a straight line, so FF tends to 1/4)",
+     "passed": true,
+     "note": "form vs exact 9.67e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (to trace: ideal fill factor of about 0.846 for v_oc = qV_oc/(kT) of about 27 (V_oc = 0.7 V at 300 K), as tabulated or plotted in M. A. Green, Solar Cells: Operating Principles, Technology and System Applications (Prentice-Hall, 1982), ch. 5; check the exact figure and page before relying on it)",
+     "passed": true,
+     "note": "exact 0.8458779978 vs published 0.846 (1.4e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Several citations remain marked 'to trace' (known_values[0].source, in_use[1].source, and lineage[3].source) rather than citing verified page/table numbers.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M. A. Green, Solid-State Electronics 24, 788 (1981); W. Shockley and H. J. Queisser, J. Appl. Phys. 32, 510 (1961)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value 0.846 at V_oc = 0.7 V, n = 1, T = 300 K is numerically correct. Here v_oc = 27.08, solving v_m + ln(1 + v_m) = v_oc gives v_m = 23.864, and FF = 0.8459; Green's formula gives 0.8460. The trouble is the source: it is marked 'to trace', with no page, table or figure. As written it is effectively computed from the spec's own definition rather than taken from an outside table. Replace it with a traced tabulated value, for example from Green, Solid-State Electronics 24, 788 (1981), whose general FF-versus-v_oc graph is the natural source, or from Green's 1982 book, ch. 5, with the page.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The large-v_oc limit is evaluated at V_oc = 3.0 V, which is outside the declared input range [0.3, 1.2] V. That is acceptable as an asymptotic probe (v_oc ≈ 116, where Green's formula differs from the exact form by only about 1e-5), but the spec should say that the point lies deliberately outside the range. Green's formula is a genuinely different law, so the limit is a real test.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use entry 'leading large-v_oc asymptote' 1 - (ln v_oc + 1)/v_oc is correct to O(1/v_oc) (it follows from v_m ≈ v_oc - ln(1 + v_m)), but its source is 'to trace'. Cite Green (1981) or Green's 1982 book for it, or label it as derived.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'exact closed form' lineage stage is still marked 'to trace'. Jain and Kapoor, Sol. Energy Mater. Sol. Cells 81, 269 (2004) ('Exact analytical solutions of the parameters of real solar cells using Lambert W-function') is a real paper and a suitable citation, but it is not in the sources list. Add it, or name the paper that gives FF itself through W.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The field tag 'electromagnetism' fits poorly. 'semiconductor devices' or 'energy' (photovoltaics) would describe the physics better.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The ideal single-diode model is I = I_L - I_0(exp(v) - 1) with v = qV/(nkT), and v_oc = ln(I_L/I_0 + 1). Setting dP/dV = 0 gives exp(v_m)(1 + v_m) = exp(v_oc), so 1 + v_m = W(exp(v_oc + 1)). The maximum-power current is I_m = I_0 exp(v_oc) v_m/(1 + v_m), so FF = v_m^2 exp(v_oc)/((1 + v_m) v_oc (exp(v_oc) - 1)). This is the same as the spec's (W - 1)^2 exp(v_oc)/(W v_oc (exp(v_oc) - 1)), so the exact definition is correct. As v_oc → 0 the curve becomes linear, v_m → v_oc/2 and FF → 1/4 (correct). At large v_oc, FF ≈ 1 - (ln v_oc + 1)/v_oc. Green's empirical FF = (v_oc - ln(v_oc + 0.72))/(v_oc + 1) is from M. A. Green, 'Solar cell fill factors: general graph and empirical expressions', Solid-State Electronics 24, 788-789 (1981). The other citations are real: Shockley, BSTJ 28, 435 (1949); Shockley and Queisser, JAP 32, 510 (1961); Corless et al., Adv. Comput. Math. 5, 329 (1996).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

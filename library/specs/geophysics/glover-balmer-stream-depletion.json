@@ -1,0 +1,255 @@
+{
+ "id": "glover-balmer-stream-depletion",
+ "title": "Stream depletion by a pumping well",
+ "computes": "the fraction of a well's pumping rate that is supplied by depletion of a nearby, fully penetrating stream, against time since pumping began (Glover-Balmer solution)",
+ "fields": [
+  "geophysics",
+  "fluids"
+ ],
+ "plain": "How much of the water a well pumps is, after a given time, really coming out of a nearby river.",
+ "target": {
+  "name": "q_ratio",
+  "unit": "1",
+  "meaning": "stream depletion rate divided by well pumping rate, Q_s/Q_w"
+ },
+ "inputs": [
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "perpendicular distance from the well to the stream",
+   "range": [
+    10,
+    500
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "S",
+   "unit": "1",
+   "meaning": "aquifer storativity (specific yield for an unconfined aquifer)",
+   "range": [
+    0.0001,
+    0.2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "m**2/s",
+   "meaning": "aquifer transmissivity",
+   "range": [
+    0.001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since pumping began",
+   "range": [
+    86400,
+    315000000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "erfc(sqrt(S*d**2/(4*T*t)))"
+ },
+ "limits": [
+  {
+   "name": "long time (depletion rate approaches the pumping rate)",
+   "at": {
+    "d": 10,
+    "S": 0.0001,
+    "T": 0.01,
+    "t": 10000000
+   },
+   "form": "1 - 2*sqrt(S*d**2/(4*T*t))/sqrt(pi)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "short time (asymptotic erfc tail)",
+   "at": {
+    "d": 1000,
+    "S": 0.2,
+    "T": 0.001,
+    "t": 500000
+   },
+   "form": "exp(-S*d**2/(4*T*t))/(sqrt(pi)*sqrt(S*d**2/(4*T*t)))",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "d": 100,
+    "S": 0.1,
+    "T": 0.001,
+    "t": 250000
+   },
+   "value": 0.1572992071,
+   "tolerance": 1e-08,
+   "source": "argument 1: erfc(1) = 1 - erf(1), erf(1) = 0.8427007929 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 7.1)"
+  },
+  {
+   "at": {
+    "d": 100,
+    "S": 0.1,
+    "T": 0.001,
+    "t": 1000000
+   },
+   "value": 0.4795001222,
+   "tolerance": 1e-08,
+   "source": "argument 0.5: erfc(0.5) = 1 - erf(0.5), erf(0.5) = 0.5204998778 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 7.1)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Jenkins stream depletion factor form",
+   "expression": "erfc(sqrt((d**2*S/T)/(4*t)))",
+   "source": "C.T. Jenkins, Techniques for computing rate and volume of stream depletion by wells, Ground Water 6(2), 37-46 (1968)"
+  },
+  {
+   "name": "USGS STRMDEPL08 Glover option",
+   "expression": "erfc(sqrt(S*d**2/(4*T*t)))",
+   "source": "H.W. Reeves, STRMDEPL08, U.S. Geological Survey Open-File Report 2008-1166 (2008)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "image-well solution of the transient flow equation for a well beside a straight, fully penetrating stream in a homogeneous, infinite, confined-equivalent aquifer; stream inflow integrated along the bank gives erfc",
+   "source": "R.E. Glover and G.G. Balmer, River depletion resulting from pumping a well near a river, Trans. Am. Geophys. Union 35(3), 468-470 (1954)"
+  },
+  {
+   "stage": "practical form",
+   "what": "the stream depletion factor sdf = d^2 S/T, with tables and curves of depletion rate and volume",
+   "source": "Jenkins, Ground Water 6(2), 37-46 (1968)"
+  },
+  {
+   "stage": "extension",
+   "what": "a semipervious streambed adds a leakance term (Hantush 1965; Hunt 1999); Glover-Balmer is the limit of zero streambed resistance",
+   "source": "M.S. Hantush, J. Geophys. Res. 70(12), 2829-2838 (1965); B. Hunt, Ground Water 37(1), 98-102 (1999)"
+  }
+ ],
+ "links": [
+  {
+   "to": "theis-well-drawdown",
+   "type": "built on",
+   "note": "same aquifer assumptions; the stream boundary is modelled by an image well of the Theis solution"
+  },
+  {
+   "to": "hantush-leaky-aquifer-drawdown",
+   "type": "same structure",
+   "note": "Hantush well-hydraulics family; Hantush's streambed-leakance version reduces to this one"
+  },
+  {
+   "to": "fick-erfc-carburization-depth",
+   "type": "same structure",
+   "note": "erfc of distance over 2*sqrt(diffusivity*time), here with hydraulic diffusivity T/S"
+  },
+  {
+   "to": "ogata-banks-advection-dispersion",
+   "type": "same structure",
+   "note": "erfc solution of a 1D diffusion-type equation"
+  }
+ ],
+ "sources": [
+  "R.E. Glover and G.G. Balmer, Trans. Am. Geophys. Union 35(3), 468-470 (1954)",
+  "C.T. Jenkins, Ground Water 6(2), 37-46 (1968)",
+  "M. Abramowitz and I.A. Stegun, Handbook of Mathematical Functions, NBS AMS 55 (1964), Table 7.1",
+  "H.W. Reeves, U.S. Geological Survey Open-File Report 2008-1166 (2008)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "glover-balmer-stream-depletion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: long time (depletion rate approaches the pumping rate)",
+     "passed": true,
+     "note": "form vs exact 1.49e-12 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: short time (asymptotic erfc tail)",
+     "passed": true,
+     "note": "form vs exact 4.95e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (argument 1: erfc(1) = 1 - erf(1), erf(1) = 0.8427007929 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 7.1))",
+     "passed": true,
+     "note": "exact 0.1572992071 vs published 0.1572992071 (3.2e-10, allowed 1e-08)"
+    },
+    {
+     "check": "published value (argument 0.5: erfc(0.5) = 1 - erf(0.5), erf(0.5) = 0.5204998778 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 7.1))",
+     "passed": true,
+     "note": "exact 0.4795001222 vs published 0.4795001222 (2.7e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "R.E. Glover and G.G. Balmer, Trans. Am. Geophys. Union 35(3), 468-470 (1954): Q_s/Q_w = erfc(sqrt(d^2 S/(4 T t))) for a fully penetrating, perfect-connection stream (Jenkins, Ground Water 6(2), 1968, same rate with sdf = d^2 S/T). Small-z limit 1 - 2z/sqrt(pi); large-z leading tail exp(-z^2)/(z sqrt(pi)); erfc(1) = 0.1572992071 and erfc(0.5) = 0.4795001222 from Abramowitz and Stegun Table 7.1."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The short-time limit is evaluated at d = 1000 m, which is outside the declared input range for d of [10, 500] m. The limit itself is right: with x = sqrt(S d^2/(4 T t)) = 10, erfc(x) ≈ exp(-x^2)/(x sqrt(pi)) times (1 - 1/(2x^2)), so the relative error is about 0.5%, inside the 1% tolerance. A point inside the range would show the same thing, for example d = 500, S = 0.2, T = 0.001, t = 125000. That gives x = 10 again, although t then falls below the declared lower bound of 86400 s only if pushed further. Alternatively, widen the stated range.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The derivation says 'confined-equivalent aquifer'. For an unconfined aquifer the Glover-Balmer result holds only when drawdown is small compared with saturated thickness, so that T is constant. The S input's wording (specific yield for unconfined) should carry that condition. The 'fully penetrating' stream also assumes no streambed resistance, which the lineage already notes.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'in_use' entry 'Jenkins stream depletion factor form' is algebraically identical to the exact expression. It is a rewriting, not an approximation in everyday use, so it adds no test of a different formula.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Glover and Balmer (1954), Trans. AGU 35(3), 468-470: Q_s/Q_w = erfc( sqrt( S d^2 / (4 T t) ) ). Jenkins (1968), Ground Water 6(2), 37-46, writes the same thing as erfc( sqrt( sdf/(4t) ) ) with sdf = d^2 S/T. Checks: at x = 1, erfc(1) = 0.1572992071; at x = 0.5, erfc(0.5) = 0.4795001222. Both match Abramowitz and Stegun Table 7.1 (erf 1 = 0.8427007929, erf 0.5 = 0.5204998778), and the spec's inputs do give x = 1 and x = 0.5. The long-time form 1 - 2x/sqrt(pi) is the correct leading small-x expansion; the next term, 2x^3/(3 sqrt(pi)), is about 3e-12 at the test point. The short-time form is the correct leading asymptotic erfc tail. All cited sources are real and correctly cited: Glover-Balmer 1954, Jenkins 1968, Hantush 1965 JGR 70(12) 2829-2838, Hunt 1999 Ground Water 37(1) 98-102, Reeves USGS OFR 2008-1166.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,279 @@
+{
+ "id": "stokes-second-problem",
+ "title": "Flow above a plate oscillating in its own plane (Stokes' second problem)",
+ "computes": "the exact periodic velocity profile of a viscous fluid above an infinite flat plate oscillating in its own plane, which sets the viscous penetration depth sqrt(2*nu/omega) and the wall shear stress",
+ "fields": [
+  "fluids",
+  "mechanics"
+ ],
+ "plain": "When a flat plate slides back and forth under a still fluid, only a thin layer next to it is dragged along. The motion fades and lags with distance from the plate, and the thickness of that layer is sqrt(2*nu/omega).",
+ "target": {
+  "name": "u",
+  "unit": "m/s",
+  "meaning": "fluid velocity parallel to the plate at height y and time t, after start-up transients have died away"
+ },
+ "inputs": [
+  {
+   "name": "y",
+   "unit": "m",
+   "meaning": "distance above the plate",
+   "range": [
+    0,
+    0.005
+   ]
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time (the plate velocity is U0*cos(omega*t))",
+   "range": [
+    0,
+    10
+   ]
+  },
+  {
+   "name": "omega",
+   "unit": "1/s",
+   "meaning": "angular frequency of the plate oscillation",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "nu",
+   "unit": "m**2/s",
+   "meaning": "kinematic viscosity of the fluid",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "U0",
+   "unit": "m/s",
+   "meaning": "velocity amplitude of the plate",
+   "range": [
+    0.01,
+    1
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "U0*exp(-y*sqrt(omega/(2*nu)))*cos(omega*t - y*sqrt(omega/(2*nu)))"
+ },
+ "limits": [
+  {
+   "name": "at the wall (no-slip: the fluid moves with the plate)",
+   "at": {
+    "y": 1e-09,
+    "t": 0.3,
+    "omega": 10,
+    "nu": 1e-06,
+    "U0": 1
+   },
+   "form": "U0*cos(omega*t)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "low frequency (penetration depth far larger than y: quasi-steady, whole layer moves with the plate)",
+   "at": {
+    "y": 0.001,
+    "t": 1,
+    "omega": 1e-06,
+    "nu": 0.0001,
+    "U0": 1
+   },
+   "form": "U0*cos(omega*t)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "y": 0.001,
+    "t": 0.5,
+    "omega": 2,
+    "nu": 1e-06,
+    "U0": 1
+   },
+   "value": 0.3678794412,
+   "tolerance": 1e-08,
+   "source": "Landau & Lifshitz, Fluid Mechanics, 2nd ed. (1987), section 24: the velocity amplitude falls by a factor e at the penetration depth delta = sqrt(2*nu/omega) (here delta = 1 mm), with phase lag y/delta (here 1 rad = omega*t, so u = U0/e). This anchors the textbook definition of delta; a tabulated numerical value from a handbook is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "viscous penetration depth (Stokes-layer thickness)",
+   "expression": "sqrt(2*nu/omega)",
+   "source": "Landau & Lifshitz, Fluid Mechanics, section 24"
+  },
+  {
+   "name": "wall shear stress on the fluid side (mu = dynamic viscosity)",
+   "expression": "-mu*U0*sqrt(omega/nu)*cos(omega*t + pi/4)",
+   "source": "follows from differentiating the profile at y = 0; it leads the plate velocity by 45 degrees (Landau & Lifshitz, Fluid Mechanics, section 24, gives the friction force; exact equation number to trace)"
+  },
+  {
+   "name": "time-averaged dissipation per unit plate area",
+   "expression": "(mu*U0**2/2)*sqrt(omega/(2*nu))",
+   "source": "to trace (stated in Landau & Lifshitz section 24 as the mean energy dissipation; equation number to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact solution",
+   "what": "periodic solution of the unsteady diffusion equation du/dt = nu*d2u/dy2 with an oscillating no-slip wall, found in the theory of pendulums moving in air",
+   "source": "G. G. Stokes, 'On the effect of the internal friction of fluids on the motion of pendulums', Trans. Cambridge Phil. Soc. 9 (1851)"
+  },
+  {
+   "stage": "textbook statement",
+   "what": "the penetration depth sqrt(2*nu/omega), the wall friction and the dissipation",
+   "source": "L. D. Landau and E. M. Lifshitz, Fluid Mechanics, section 24 (Oscillatory motion in a viscous fluid)"
+  },
+  {
+   "stage": "boundary-layer use",
+   "what": "the Stokes layer as the model unsteady boundary layer, and the start-up transient that relaxes to this periodic state",
+   "source": "H. Schlichting and K. Gersten, Boundary-Layer Theory (chapter on unsteady boundary layers; edition and section to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "stokes-first-problem",
+   "type": "same structure",
+   "note": "the same diffusion equation with a suddenly started plate instead of an oscillating one; erfc profile with depth sqrt(nu*t)"
+  },
+  {
+   "to": "womersley-pulsatile-flow",
+   "type": "limit of",
+   "note": "at large Womersley number the near-wall flow in an oscillating pipe flow reduces to a Stokes layer of thickness sqrt(2*nu/omega)"
+  },
+  {
+   "to": "round-wire-ac-resistance",
+   "type": "same structure",
+   "note": "electromagnetic skin effect: the same damped wave exp(-y/delta)*cos(omega*t - y/delta) with delta = sqrt(2/(mu0*sigma*omega))"
+  },
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "same structure",
+   "note": "periodic surface heating gives the identical thermal penetration depth sqrt(2*alpha/omega)"
+  }
+ ],
+ "sources": [
+  "G. G. Stokes, Trans. Cambridge Phil. Soc. 9, part II, 8-106 (1851)",
+  "L. D. Landau and E. M. Lifshitz, Fluid Mechanics, 2nd ed., Pergamon (1987), section 24",
+  "H. Schlichting and K. Gersten, Boundary-Layer Theory, Springer (edition to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "stokes-second-problem",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: at the wall (no-slip: the fluid moves with the plate)",
+     "passed": true,
+     "note": "form vs exact 2.55e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: low frequency (penetration depth far larger than y: quasi-steady, whole layer moves with the plate)",
+     "passed": true,
+     "note": "form vs exact 7.07e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Landau & Lifshitz, Fluid Mechanics, 2nd ed. (1987), section 24: the velocity amplitude falls by a factor e at the penetration depth delta = sqrt(2*nu/omega) (here delta = 1 mm), with phase lag y/delta (here 1 rad = omega*t, so u = U0/e). This anchors the textbook definition of delta; a tabulated numerical value from a handbook is to trace.)",
+     "passed": true,
+     "note": "exact 0.3678794412 vs published 0.3678794412 (7.8e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known value 0.3678794412 is U0/e from the definition itself: at y=sqrt(2*nu/omega)=1 mm and omega*t=y/delta the cosine is 1, so the entry only restates the e-folding that defines delta. Landau & Lifshitz state that amplitude factor; the decimal is not an independent table or measurement, which the spec already flags as still to trace.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The wall limit is the no-slip boundary condition. With y set to 1e-9 the profile is already within about 3e-6 of U0*cos(omega*t), so the check restates u(0,t)=U0*cos(omega*t) rather than a separate asymptotic law. The low-frequency limit is a real extra law: for delta=sqrt(2*nu/omega)>>y the layer moves with the plate.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Stokes, Trans. Camb. Phil. Soc. 9, part II, 8-106 (1851) and Landau & Lifshitz, Fluid Mechanics, 2nd ed. (1987), section 24, are the right sources. Schlichting & Gersten, Boundary-Layer Theory, is a real book, but the edition and section are left untraced.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "L. D. Landau and E. M. Lifshitz, Fluid Mechanics, 2nd ed., Pergamon (1987), section 24: for wall speed U0*cos(omega*t), u=U0*exp(-y/delta)*cos(omega*t-y/delta) with delta=sqrt(2*nu/omega); wall stress on the plate mu*(du/dy)_0=-mu*U0*sqrt(omega/nu)*cos(omega*t+pi/4); time-averaged dissipation per unit area (mu*U0**2/2)*sqrt(omega/(2*nu)). Same periodic solution in G. G. Stokes, Trans. Cambridge Phil. Soc. 9 (1851)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value (0.3678794412 = 1/e at y = delta, omega*t = 1 rad) is worked out from the spec's own formula, not read from a table. It is still the right number: Landau & Lifshitz §24 defines the penetration depth by the factor e fall in amplitude and the y/delta phase lag, and with k = sqrt(omega/(2*nu)) = 1000 m^-1 and k*y = 1 we get u = U0*e^-1*cos(0) = 0.36788. I checked it independently and it agrees, so no test can refute it. A handbook or paper value with a full citation would make it stronger.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The wall shear stress label is unclear about sign and direction. -mu*U0*sqrt(omega/nu)*cos(omega*t + pi/4) is mu*du/dy at y = 0. That is the force per unit area the fluid exerts on the plate (Landau & Lifshitz §24 give the friction force in this form). The force the plate exerts on the fluid has the opposite sign. The claim that it 'leads the plate velocity by 45 degrees' applies to the resisting stress magnitude, cos(omega*t + pi/4), and not to the signed expression as written. The algebra is right: mu*U0*k*(sin(omega*t) - cos(omega*t)) = -mu*U0*sqrt(2)*k*cos(omega*t + pi/4), and sqrt(2)*k = sqrt(omega/nu).",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The dissipation expression is correct. Landau & Lifshitz give mean dissipation = U0^2*sqrt(eta*rho*omega/8) = (mu*U0^2/2)*sqrt(omega/(2*nu)). Its equation number in §24 can be traced and cited directly instead of being marked 'to trace'.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Two links are inexact. 'round-wire-ac-resistance' matches the planar damped wave exp(-y/delta)*cos(omega*t - y/delta) only in the high-frequency limit, where delta is much smaller than the wire radius; in general a round wire gives Kelvin/Bessel functions. So the link should be 'limit of', not 'same structure'. 'plane-wall-transient-conduction' is not the same problem: the identical thermal penetration depth sqrt(2*alpha/omega) comes from periodic heating of a semi-infinite solid, not from transient conduction in a finite plane wall.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "In the low-frequency limit, omega = 1e-6 is far below the input range [1, 100]. That is acceptable for a limit. However, both limits reduce to the same form, U0*cos(omega*t), and the wall limit only restates the no-slip boundary condition. The deep-penetration limit (k*y much smaller than 1) is more informative and should be stated as k*y -> 0. The Schlichting & Gersten edition and section are still untraced: the 9th edition (2017) covers this in its chapter on unsteady boundary layers.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "G. G. Stokes, Trans. Camb. Phil. Soc. 9 (II), 8-106 (1851); L. D. Landau & E. M. Lifshitz, Fluid Mechanics, 2nd ed., Pergamon (1987), §24, which gives v = u0*exp(-k*y)*cos(k*y - omega*t), k = sqrt(omega/(2*nu)), delta = sqrt(2*nu/omega), friction sigma = -sqrt(eta*rho*omega)*u0*cos(omega*t + pi/4), and mean dissipation u0^2*sqrt(eta*rho*omega/8); H. Schlichting & K. Gersten, Boundary-Layer Theory, 9th ed., Springer (2017), unsteady boundary layers. The spec's exact expression, both limits, the known value and the three in-use formulas are all correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

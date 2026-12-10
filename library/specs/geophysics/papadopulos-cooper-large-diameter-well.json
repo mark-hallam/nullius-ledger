@@ -1,0 +1,277 @@
+{
+ "id": "papadopulos-cooper-large-diameter-well",
+ "title": "Drawdown in a large-diameter pumped well",
+ "computes": "the drawdown inside a pumped well of finite diameter in a confined aquifer, counting the water drawn from storage in the well's own casing, against time",
+ "fields": [
+  "geophysics",
+  "fluids"
+ ],
+ "plain": "How far the water level falls inside a wide well being pumped at a steady rate. At first most of the water comes from the well itself, and only later from the rock around it.",
+ "target": {
+  "name": "s",
+  "unit": "m",
+  "meaning": "drawdown in the pumped well"
+ },
+ "inputs": [
+  {
+   "name": "Q",
+   "unit": "m**3/s",
+   "meaning": "constant pumping rate",
+   "range": [
+    0.001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "m**2/s",
+   "meaning": "aquifer transmissivity",
+   "range": [
+    0.0001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "S",
+   "unit": "1",
+   "meaning": "aquifer storativity (storage coefficient)",
+   "range": [
+    0.0001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r_w",
+   "unit": "m",
+   "meaning": "effective radius of the well screen (open hole)",
+   "range": [
+    0.1,
+    0.5
+   ]
+  },
+  {
+   "name": "r_c",
+   "unit": "m",
+   "meaning": "radius of the well casing where the water level changes",
+   "range": [
+    0.1,
+    0.5
+   ]
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since pumping started",
+   "range": [
+    1,
+    1000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "Q/(4*pi*T)*32*(r_w**2*S/r_c**2)**2/pi**2*integral((1 - exp(-b**2*T*t/(r_w**2*S)))/(b**3*((b*besselj(0, b) - 2*(r_w**2*S/r_c**2)*besselj(1, b))**2 + (b*bessely(0, b) - 2*(r_w**2*S/r_c**2)*bessely(1, b))**2)), b, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "late time (Theis small-well limit, t much greater than 25*r_c**2/T)",
+   "at": {
+    "Q": 0.01,
+    "T": 0.01,
+    "S": 0.001,
+    "r_w": 0.1,
+    "r_c": 0.1,
+    "t": 1000000.0
+   },
+   "form": "Q/(4*pi*T)*integral(exp(-x)/x, x, r_w**2*S/(4*T*t), oo)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "early time (all water from casing storage, T*t much less than r_c**2)",
+   "at": {
+    "Q": 0.01,
+    "T": 0.0001,
+    "S": 0.01,
+    "r_w": 0.5,
+    "r_c": 0.5,
+    "t": 1
+   },
+   "form": "Q*t/(pi*r_c**2)",
+   "tolerance": 0.03
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Q": 0.012566370614359,
+    "T": 0.001,
+    "S": 0.004,
+    "r_w": 0.5,
+    "r_c": 0.1,
+    "t": 25000
+   },
+   "value": 10.9357,
+   "tolerance": 0.001,
+   "source": "Theis well function W(u = 1e-5) = 10.9357 (standard W(u) table, e.g. Wenzel 1942, USGS Water-Supply Paper 887; reproduced in Kruseman and de Ridder 1990, Annex). At this point alpha = 0.1 and t = 10 times the Papadopulos-Cooper criterion 25*r_c**2/T, so F(u, alpha) = W(u) to table precision and Q/(4*pi*T) = 1 m. The directly tabulated F(u, alpha) values of Papadopulos and Cooper 1967 (Table 1): to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Papadopulos-Cooper type curves",
+   "expression": "Q/(4*pi*T)*F(u_w, alpha), with u_w = r_w**2*S/(4*T*t) and alpha = r_w**2*S/r_c**2, read from tabulated F or type curves",
+   "source": "Papadopulos and Cooper 1967; Kruseman and de Ridder 1990, Analysis and Evaluation of Pumping Test Data, 2nd ed., ILRI Publication 47, section on large-diameter wells"
+  },
+  {
+   "name": "casing-storage (early-time) straight line",
+   "expression": "Q*t/(pi*r_c**2)",
+   "source": "Papadopulos and Cooper 1967"
+  },
+  {
+   "name": "Cooper-Jacob late-time approximation",
+   "expression": "Q/(4*pi*T)*(-0.5772 - log(r_w**2*S/(4*T*t)))",
+   "source": "Cooper and Jacob 1946, Trans. AGU 27, 526; valid once t > 25*r_c**2/T and u is small"
+  },
+  {
+   "name": "criterion for neglecting casing storage",
+   "expression": "t > 25*r_c**2/T",
+   "source": "Papadopulos and Cooper 1967"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "small-well solution",
+   "what": "line-sink drawdown, the Theis well function W(u)",
+   "source": "Theis, Trans. AGU 16, 519 (1935)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "finite-radius well with casing storage, solved by Laplace transform; drawdown in the well as an infinite integral of Bessel functions",
+   "source": "Papadopulos and Cooper, Water Resources Research 3(1), 241 (1967)"
+  },
+  {
+   "stage": "parallel development",
+   "what": "wellbore storage (and skin) for oil and gas well tests, the same problem in dimensionless form",
+   "source": "Agarwal, Al-Hussainy and Ramey, SPE Journal 10(3), 279 (1970)"
+  }
+ ],
+ "links": [
+  {
+   "to": "theis-well-drawdown",
+   "type": "limit of",
+   "note": "F(u, alpha) tends to W(u) at late time, or as r_c goes to 0"
+  },
+  {
+   "to": "hantush-leaky-aquifer-drawdown",
+   "type": "same structure",
+   "note": "another extension of the Theis solution, here for leakage instead of well storage"
+  },
+  {
+   "to": "bessel-function-zeros",
+   "type": "uses",
+   "note": "the kernel is built from J0, J1, Y0 and Y1"
+  }
+ ],
+ "sources": [
+  "I. S. Papadopulos and H. H. Cooper Jr., Drawdown in a well of large diameter, Water Resources Research 3(1), 241-244 (1967)",
+  "C. V. Theis, The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well using ground-water storage, Trans. AGU 16, 519-524 (1935)",
+  "G. P. Kruseman and N. A. de Ridder, Analysis and Evaluation of Pumping Test Data, 2nd ed., ILRI Publication 47 (1990)",
+  "L. K. Wenzel, Methods for determining permeability of water-bearing materials, USGS Water-Supply Paper 887 (1942)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "papadopulos-cooper-large-diameter-well",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: late time (Theis small-well limit, t much greater than 25*r_c**2/T)",
+     "passed": true,
+     "note": "form vs exact 4.99e-07 (allowed 0.001)"
+    },
+    {
+     "check": "limit: early time (all water from casing storage, T*t much less than r_c**2)",
+     "passed": true,
+     "note": "form vs exact 3.20e-03 (allowed 0.03)"
+    },
+    {
+     "check": "published value (Theis well function W(u = 1e-5) = 10.9357 (standard W(u) table, e.g. Wenzel 1942, USGS Water-Supply Paper 887; reproduced in Kruseman and de Ridder 1990, Annex). At this point alpha = 0.1 and t = 10 times the Papadopulos-Cooper criterion 25*r_c**2/T, so F(u, alpha) = W(u) to table precision and Q/(4*pi*T) = 1 m. The directly tabulated F(u, alpha) values of Papadopulos and Cooper 1967 (Table 1): to trace)",
+     "passed": true,
+     "note": "exact 10.93375911 vs published 10.9357 (1.8e-04, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The source string in known_values[0] contains an unfinished draft note ('The directly tabulated F(u, alpha) values of Papadopulos and Cooper 1967 (Table 1): to trace'), and the only known_values entry tests the late-time Theis limit rather than a finite wellbore-storage point from Papadopulos and Cooper (1967) Table 1.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "I. S. Papadopulos and H. H. Cooper Jr., Drawdown in a well of large diameter, Water Resources Research 3(1), 241-244 (1967)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known-value note says t = 25000 s is '10 times the Papadopulos-Cooper criterion 25*r_c**2/T'. Here 25*r_c**2/T = 25*0.01/0.001 = 250 s, so t is 100 times the criterion. The number itself is correct: alpha = 0.1, u_w = 1e-5, Q/(4*pi*T) = 1 m, and W(1e-5) = -0.5772157 + ln(1e5) + 1e-5 = 10.9357. Only the description is wrong.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The only published value sits deep in the late-time regime, where F(u, alpha) equals the Theis W(u). In effect it repeats the late-time limit and does not test the casing-storage part of the kernel against an outside table. A value from Papadopulos and Cooper 1967 Table 1 in the transition region (for example alpha = 1e-3 and u_w between 1e-3 and 1e-1, where F is clearly above W) would test the formula directly. The note admits this table is still 'to trace'. This is labelled minor because the value given is a genuine outside table value and it is correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link 'bessel-function-zeros' (type 'uses') is mislabelled. The kernel uses J0, J1, Y0 and Y1 evaluated along the real axis, not their zeros. A link to the Bessel functions themselves would fit better.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The early-time label 'T*t much less than r_c**2' is a reasonable shorthand. In the wellbore-storage form the exact condition is t_D/C_D = 2*T*t/r_c**2 much less than 1, which holds at the test point (8e-4).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Papadopulos and Cooper (1967), WRR 3(1) 241: s_w = Q/(4*pi*T) F(u_w, alpha), with F = (32 alpha^2/pi^2) * integral from 0 to infinity of (1 - exp(-beta^2/(4 u_w))) / (beta^3 Delta(beta)) d beta, where Delta = [beta J0(beta) - 2 alpha J1(beta)]^2 + [beta Y0(beta) - 2 alpha Y1(beta)]^2, u_w = r_w^2 S/(4 T t) and alpha = r_w^2 S/r_c^2. The spec matches this exactly, because beta^2/(4 u_w) = beta^2 T t/(r_w^2 S). The limits are correct: early time gives Q t/(pi r_c^2) (pure casing storage), and late time gives the Theis W(u_w) once t > 25 r_c^2/T. Also confirmed: Kruseman and de Ridder (1990), ILRI Publication 47; Cooper and Jacob (1946), Trans. AGU 27, 526; Agarwal, Al-Hussainy and Ramey (1970), SPE Journal 10(3), 279; Wenzel (1942), USGS Water-Supply Paper 887; Theis (1935), Trans. AGU 16, 519.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

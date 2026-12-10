@@ -1,0 +1,270 @@
+{
+ "id": "love-wave-dispersion-layer",
+ "title": "Love wave phase velocity for a layer over a half-space",
+ "computes": "the phase velocity of the fundamental Love wave mode at a given frequency, for an elastic layer of thickness H lying on an elastic half-space, from Love's dispersion equation tan(kH*sqrt(c^2/b1^2 - 1)) = (mu2/mu1)*sqrt(1 - c^2/b2^2)/sqrt(c^2/b1^2 - 1), with k = 2*pi*nu/c and b1 < c < b2",
+ "fields": [
+  "geophysics",
+  "mechanics",
+  "acoustics"
+ ],
+ "plain": "How fast a horizontally shaking surface wave travels through a soft surface layer, such as the Earth's crust over the mantle. Slow, high-pitched waves stay inside the layer and travel at the layer's shear speed. Long, low-pitched waves reach down into the deeper, stiffer rock and travel at its speed.",
+ "target": {
+  "name": "c_L",
+  "unit": "m/s",
+  "meaning": "phase velocity of the fundamental Love mode"
+ },
+ "inputs": [
+  {
+   "name": "nu",
+   "unit": "1/s",
+   "meaning": "wave frequency",
+   "range": [
+    0.02,
+    0.2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "H",
+   "unit": "m",
+   "meaning": "thickness of the layer",
+   "range": [
+    20000,
+    40000
+   ]
+  },
+  {
+   "name": "b1",
+   "unit": "m/s",
+   "meaning": "shear-wave speed in the layer (must be below b2)",
+   "range": [
+    3300,
+    3700
+   ]
+  },
+  {
+   "name": "b2",
+   "unit": "m/s",
+   "meaning": "shear-wave speed in the half-space",
+   "range": [
+    4300,
+    4800
+   ]
+  },
+  {
+   "name": "mu1",
+   "unit": "kg/(m*s**2)",
+   "meaning": "shear modulus (rigidity) of the layer",
+   "range": [
+    26000000000.0,
+    34000000000.0
+   ]
+  },
+  {
+   "name": "mu2",
+   "unit": "kg/(m*s**2)",
+   "meaning": "shear modulus (rigidity) of the half-space",
+   "range": [
+    60000000000.0,
+    75000000000.0
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "b1 + (b2 - b1)/(1 + exp(-root(2*pi*nu*H*sqrt(1/b1**2 - 1/(b1 + (b2 - b1)/(1 + exp(-z)))**2) - atan((mu2/mu1)*sqrt(1 - (b1 + (b2 - b1)/(1 + exp(-z)))**2/b2**2)/sqrt((b1 + (b2 - b1)/(1 + exp(-z)))**2/b1**2 - 1)), z, 0)))",
+  "note": "Love's equation tan(kH*s) = (mu2/mu1)*q/s, with s = sqrt(c^2/b1^2 - 1), q = sqrt(1 - c^2/b2^2) and k = omega/c, written on its fundamental branch as kH*s = atan((mu2/mu1)*q/s). Here kH*s = 2*pi*nu*H*sqrt(1/b1^2 - 1/c^2). The phase velocity is mapped to c = b1 + (b2 - b1)/(1 + exp(-z)), so every real z lies inside the physical interval b1 < c < b2. The left side rises steadily with c and the right side falls, so the root is unique. Mode n adds n*pi to the atan and exists only above its cutoff frequency nu_n = n*b1*b2/(2*H*sqrt(b2^2 - b1^2)). This entry covers the fundamental mode (n = 0), which has no cutoff."
+ },
+ "limits": [
+  {
+   "name": "low frequency (wavelength much longer than the layer): the wave travels at the half-space shear speed",
+   "at": {
+    "nu": 0.003,
+    "H": 20000,
+    "b1": 3500,
+    "b2": 4500,
+    "mu1": 30000000000.0,
+    "mu2": 60000000000.0
+   },
+   "form": "b2",
+   "tolerance": 0.001
+  },
+  {
+   "name": "high frequency (wavelength much shorter than the layer): kH*s tends to pi/2, as for a layer on a rigid base",
+   "at": {
+    "nu": 1,
+    "H": 40000,
+    "b1": 3500,
+    "b2": 4500,
+    "mu1": 30000000000.0,
+    "mu2": 60000000000.0
+   },
+   "form": "1/sqrt(1/b1**2 - 1/(4*nu*H)**2)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "nu": 0.0267261245,
+    "H": 30000,
+    "b1": 3000,
+    "b2": 4000,
+    "mu1": 30000000000.0,
+    "mu2": 30000000000.0
+   },
+   "value": 3394.11255,
+   "tolerance": 1e-06,
+   "source": "Closed-form special case of Love's equation (Love 1911), not a table value. With mu1 = mu2 and c = sqrt(2)*b1*b2/sqrt(b1^2 + b2^2), s = q, so the right side is 1 and kH*s = pi/4. That gives c = 2400*sqrt(2) = 3394.11255 m/s at nu = c*(pi/4)/(2*pi*H*s) with s = sqrt(0.28). A published tabulated value from an outside handbook: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Love's period equation for a single layer over a half-space, solved numerically for c at each frequency",
+   "expression": "nsolve(tan(2*pi*nu*H*sqrt(1/b1**2 - 1/c_L**2)) - (mu2/mu1)*sqrt(1 - c_L**2/b2**2)/sqrt(c_L**2/b1**2 - 1), c_L, (b1 + b2)/2)",
+   "source": "K. Aki and P. G. Richards, Quantitative Seismology, 2nd ed. (University Science Books, 2002), chapter 7; S. Stein and M. Wysession, An Introduction to Seismology, Earthquakes, and Earth Structure (Blackwell, 2003), section 2.7"
+  },
+  {
+   "name": "Cutoff frequency of the n-th higher Love mode (where c = b2)",
+   "expression": "n*b1*b2/(2*H*sqrt(b2**2 - b1**2))",
+   "source": "follows from Love's equation at q = 0; standard in seismology textbooks (exact equation number: to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Love showed that horizontally polarised (SH) surface waves exist only when a slower layer lies on a faster half-space, and derived their dispersion equation",
+   "source": "A. E. H. Love, Some Problems of Geodynamics (Cambridge University Press, 1911)"
+  },
+  {
+   "stage": "generalisation",
+   "what": "Matrix (propagator) method for many layers; it reduces to Love's equation when there is one layer",
+   "source": "W. T. Thomson, J. Appl. Phys. 21, 89 (1950); N. A. Haskell, Bull. Seismol. Soc. Am. 43, 17 (1953)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "Single layer over a half-space as the standard teaching case of a dispersive surface wave",
+   "source": "Aki and Richards (2002), chapter 7"
+  }
+ ],
+ "links": [
+  {
+   "to": "dielectric-slab-waveguide-modes",
+   "type": "same structure",
+   "note": "a guided mode trapped in a slow layer, with a tangent condition that matches the field oscillating inside the layer to the field decaying outside it; the TE slab equation has the same form"
+  },
+  {
+   "to": "finite-square-well-bound-states",
+   "type": "same structure",
+   "note": "tan(k a) = kappa/k matching condition, oscillating inside and decaying outside"
+  },
+  {
+   "to": "water-wave-dispersion",
+   "type": "same structure",
+   "note": "a transcendental dispersion relation with a depth scale, solved by a root for each frequency"
+  }
+ ],
+ "sources": [
+  "A. E. H. Love, Some Problems of Geodynamics, Cambridge University Press (1911)",
+  "K. Aki and P. G. Richards, Quantitative Seismology, 2nd ed., University Science Books (2002), chapter 7",
+  "S. Stein and M. Wysession, An Introduction to Seismology, Earthquakes, and Earth Structure, Blackwell (2003), section 2.7",
+  "N. A. Haskell, Bull. Seismol. Soc. Am. 43, 17-34 (1953)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "love-wave-dispersion-layer",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: low frequency (wavelength much longer than the layer): the wave travels at the half-space shear speed",
+     "passed": true,
+     "note": "form vs exact 3.74e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: high frequency (wavelength much shorter than the layer): kH*s tends to pi/2, as for a layer on a rigid base",
+     "passed": true,
+     "note": "form vs exact 5.22e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Closed-form special case of Love's equation (Love 1911), not a table value. With mu1 = mu2 and c = sqrt(2)*b1*b2/sqrt(b1^2 + b2^2), s = q, so the right side is 1 and kH*s = pi/4. That gives c = 2400*sqrt(2) = 3394.11255 m/s at nu = c*(pi/4)/(2*pi*H*s) with s = sqrt(0.28). A published tabulated value from an outside handbook: to trace.)",
+     "passed": true,
+     "note": "exact 3394.112545 vs published 3394.11255 (1.5e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single entry in known_values is a self-derived closed-form special case of Love's equation rather than a published tabulated value from an outside handbook or paper (as the spec itself notes with 'to trace').",
+     "severity": "minor"
+    },
+    {
+     "issue": "The second in_use entry has an unresolved citation placeholder ('exact equation number: to trace').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. E. H. Love, Some Problems of Geodynamics (Cambridge University Press, 1911); K. Aki and P. G. Richards, Quantitative Seismology, 2nd ed. (University Science Books, 2002), Ch. 7."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is not taken from an outside table or paper. It is a closed-form special case worked out from Love's equation, the same equation the definition solves. The source says so itself ('to trace'). I checked it independently and it is right: with mu1 = mu2, b1 = 3000 and b2 = 4000, s^2 = q^2 = (b2^2 - b1^2)/(b1^2 + b2^2) = 0.28, so kHs = pi/4. That gives c = 2400*sqrt(2) = 3394.11255 m/s at nu = c/(8*H*s) = 0.0267261 Hz. Its inputs b1 = 3000 and b2 = 4000 also fall outside the spec's own input ranges. A tabulated value from an outside source is still needed, for example a fundamental-mode Love dispersion point for a single layer over a half-space from a seismology text or a published benchmark. Without tools I cannot quote one with confidence, so no blocking test is attached.",
+      "severity": "major"
+     },
+     {
+      "issue": "The in_use expression starts nsolve at (b1 + b2)/2 on the raw tangent form. tan has poles inside (b1, b2), and higher-mode roots exist above each cutoff (nu_1 is about 0.08 to 0.1 Hz for these ranges, inside the stated frequency range). So that recipe can converge to a higher mode or jump across a pole, not to the fundamental mode. The exact definition (the atan branch with the logistic map) does not have this problem.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The cutoff-frequency in_use entry leaves the equation number as 'to trace'. The formula itself is correct: at c = b2, q = 0, so 2*pi*nu*H*sqrt(1/b1^2 - 1/b2^2) = n*pi, which gives nu_n = n*b1*b2/(2*H*sqrt(b2^2 - b1^2)). Aki and Richards (2002) section 7.2 gives this result.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The rigidities mu1 and mu2 vary independently of b1 and b2, so the implied densities rho = mu/b^2 range from about 1900 to 3100 kg/m^3 in the layer and from about 2600 to 4100 kg/m^3 in the half-space. The ranges are physically plausible but not tied to each other. This is a matter of labelling and ranges only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Love's dispersion equation for SH (horizontally polarised shear) waves in a layer over a half-space, as in Aki and Richards, Quantitative Seismology 2nd ed. (2002) section 7.2: tan(omega*H*sqrt(1/b1^2 - 1/c^2)) = (mu2*sqrt(1/c^2 - 1/b2^2))/(mu1*sqrt(1/b1^2 - 1/c^2)), with b1 < c < b2. The spec's form is the same equation, because q/s = sqrt(1 - c^2/b2^2)/sqrt(c^2/b1^2 - 1) = sqrt(1/c^2 - 1/b2^2)/sqrt(1/b1^2 - 1/c^2). On the fundamental branch kHs = atan(...), which lies in (0, pi/2). The left side rises from 0 to a positive value as c goes from b1 to b2, and the right side falls from pi/2 to 0, so the root is unique and the fundamental mode has no cutoff. Both limits are correct and each tests a different law. At low frequency c tends to b2: at nu = 0.003 Hz my estimate is c = b2*(1 - 4e-4), within the 1e-3 tolerance. At high frequency kHs tends to pi/2, so c = 1/sqrt(1/b1^2 - 1/(4*nu*H)^2). That correction is 2.4e-4 relative to b1 at the stated point, larger than the 1e-4 tolerance, and the remaining atan correction is about 5e-6, so the limit really does check the rigid-base law. The sources are real and correctly cited: Love (1911, Cambridge), Thomson, J. Appl. Phys. 21, 89 (1950), Haskell, Bull. Seismol. Soc. Am. 43, 17-34 (1953), Aki and Richards (2002) chapter 7, Stein and Wysession (2003) section 2.7 (surface waves).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

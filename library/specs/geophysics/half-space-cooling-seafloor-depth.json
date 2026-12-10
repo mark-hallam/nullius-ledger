@@ -1,0 +1,321 @@
+{
+ "id": "half-space-cooling-seafloor-depth",
+ "title": "Ocean depth against seafloor age (half-space cooling)",
+ "computes": "the depth of the ocean floor against its age: the depth at the ridge crest plus the isostatic subsidence of a cooling half-space lithosphere, found by integrating its erf temperature profile",
+ "fields": [
+  "geophysics",
+  "thermodynamics"
+ ],
+ "plain": "New seafloor is born hot at a mid-ocean ridge. As it moves away it cools, shrinks and sinks, so the ocean gets deeper with the square root of the seafloor's age.",
+ "target": {
+  "name": "d",
+  "unit": "m",
+  "meaning": "ocean depth below sea level"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "age of the seafloor (time since it formed at the ridge)",
+   "range": [
+    31557600000000.0,
+    3155760000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d_r",
+   "unit": "m",
+   "meaning": "ocean depth at the ridge crest (age zero)",
+   "range": [
+    2000,
+    3000
+   ]
+  },
+  {
+   "name": "rho_m",
+   "unit": "kg/m**3",
+   "meaning": "mantle density",
+   "range": [
+    3200,
+    3400
+   ]
+  },
+  {
+   "name": "rho_w",
+   "unit": "kg/m**3",
+   "meaning": "seawater density",
+   "range": [
+    1000,
+    1050
+   ]
+  },
+  {
+   "name": "alpha",
+   "unit": "1/K",
+   "meaning": "volumetric thermal expansion coefficient of the mantle",
+   "range": [
+    2e-05,
+    4e-05
+   ]
+  },
+  {
+   "name": "DT",
+   "unit": "K",
+   "meaning": "mantle temperature minus seafloor temperature (T_m - T_0)",
+   "range": [
+    1100,
+    1500
+   ]
+  },
+  {
+   "name": "kappa",
+   "unit": "m**2/s",
+   "meaning": "thermal diffusivity of the lithosphere",
+   "range": [
+    5e-07,
+    1.5e-06
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "d_r + rho_m*alpha*DT/(rho_m - rho_w)*2*sqrt(kappa*t)*integral(erfc(u), u, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "young seafloor (age of days): depth is the ridge depth",
+   "at": {
+    "t": 1000000.0,
+    "d_r": 2500,
+    "rho_m": 3300,
+    "rho_w": 1000,
+    "alpha": 3e-05,
+    "DT": 1300,
+    "kappa": 1e-06
+   },
+   "form": "d_r",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "subsidence much larger than the ridge depth: the closed-form square-root law",
+   "at": {
+    "t": 3155760000000000.0,
+    "d_r": 1,
+    "rho_m": 3300,
+    "rho_w": 1000,
+    "alpha": 3e-05,
+    "DT": 1300,
+    "kappa": 1e-06
+   },
+   "form": "2*rho_m*alpha*DT/(rho_m - rho_w)*sqrt(kappa*t/pi)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 284018400000000.0,
+    "d_r": 2500,
+    "rho_m": 3300,
+    "rho_w": 1000,
+    "alpha": 3e-05,
+    "DT": 1300,
+    "kappa": 1e-06
+   },
+   "value": 3550,
+   "tolerance": 0.02,
+   "source": "Parsons and Sclater, J. Geophys. Res. 82, 803 (1977): observed depth d = 2500 + 350*sqrt(t) m (t in Myr, 0 to 70 Myr), here at 9 Myr. This is an empirical fit to measured depths, so the tolerance is loose; the textbook parameter set (rho_m 3300, rho_w 1000, alpha 3e-5, DT 1300 K, kappa 1e-6) is a standard choice, not the authors' own (their parameters: to trace)."
+  },
+  {
+   "at": {
+    "t": 2019686400000000.0,
+    "d_r": 2500,
+    "rho_m": 3300,
+    "rho_w": 1000,
+    "alpha": 3e-05,
+    "DT": 1300,
+    "kappa": 1e-06
+   },
+   "value": 5300,
+   "tolerance": 0.02,
+   "source": "Parsons and Sclater, J. Geophys. Res. 82, 803 (1977): observed depth d = 2500 + 350*sqrt(t) m, here at 64 Myr (inside their 0 to 70 Myr fit range); empirical, loose tolerance as above."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Parsons and Sclater 1977 depth-age fit",
+   "expression": "2500 + 350*sqrt(t/3.15576e13)",
+   "source": "B. Parsons and J. G. Sclater, J. Geophys. Res. 82, 803 (1977); valid for ages under about 70 Myr"
+  },
+  {
+   "name": "Stein and Stein GDH1, young seafloor",
+   "expression": "2600 + 365*sqrt(t/3.15576e13)",
+   "source": "C. A. Stein and S. Stein, Nature 359, 123 (1992); the GDH1 plate model, square-root branch for ages under about 20 Myr"
+  },
+  {
+   "name": "half-space subsidence, closed form",
+   "expression": "d_r + 2*rho_m*alpha*DT/(rho_m - rho_w)*sqrt(kappa*t/pi)",
+   "source": "D. L. Turcotte and G. Schubert, Geodynamics (Cambridge University Press), chapter 4, ocean floor topography (equation number: to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "erf solution for a cooling half-space",
+   "what": "temperature of a suddenly cooled half-space, T = T_0 + (T_m - T_0)*erf(z/(2*sqrt(kappa*t))), used to estimate the age of the Earth",
+   "source": "W. Thomson (Lord Kelvin), Trans. R. Soc. Edinburgh 23, 157 (1862)"
+  },
+  {
+   "stage": "cooling boundary layer of the oceanic lithosphere",
+   "what": "the moving lithosphere as a thermal boundary layer growing as sqrt(kappa*t)",
+   "source": "D. L. Turcotte and E. R. Oxburgh, J. Fluid Mech. 28, 29 (1967)"
+  },
+  {
+   "stage": "depth proportional to the square root of age",
+   "what": "isostatic subsidence from integrating the thermal contraction of the cooling half-space",
+   "source": "E. E. Davis and C. R. B. Lister, Earth Planet. Sci. Lett. 21, 405 (1974); R. L. Parker and D. W. Oldenburg, Nature Phys. Sci. 242, 137 (1973)"
+  },
+  {
+   "stage": "empirical fit and departure at old ages",
+   "what": "d = 2500 + 350*sqrt(t) up to about 70 Myr, flattening after (plate model)",
+   "source": "B. Parsons and J. G. Sclater, J. Geophys. Res. 82, 803 (1977)"
+  },
+  {
+   "stage": "global refit",
+   "what": "GDH1 plate model of depth and heat flow",
+   "source": "C. A. Stein and S. Stein, Nature 359, 123 (1992)"
+  }
+ ],
+ "links": [
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "limit of",
+   "note": "with an infinite surface heat-transfer coefficient, the convective semi-infinite solid gives the same erf profile"
+  },
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "limit of",
+   "note": "a slab of thickness L cooling for short times (kappa*t << L^2) behaves as a half-space; the plate model of the lithosphere is this slab"
+  },
+  {
+   "to": "stokes-first-problem",
+   "type": "same structure",
+   "note": "the same erfc similarity solution in z/(2*sqrt(nu*t)) for momentum"
+  },
+  {
+   "to": "fick-erfc-carburization-depth",
+   "type": "same structure",
+   "note": "the same erfc profile for diffusion into a half-space"
+  },
+  {
+   "to": "higbie-penetration-mass-transfer",
+   "type": "same structure",
+   "note": "the same integrated half-space transient, giving a sqrt(t) law"
+  }
+ ],
+ "sources": [
+  "W. Thomson, Trans. R. Soc. Edinburgh 23, 157 (1862)",
+  "D. L. Turcotte and E. R. Oxburgh, J. Fluid Mech. 28, 29 (1967)",
+  "R. L. Parker and D. W. Oldenburg, Nature Phys. Sci. 242, 137 (1973)",
+  "E. E. Davis and C. R. B. Lister, Earth Planet. Sci. Lett. 21, 405 (1974)",
+  "B. Parsons and J. G. Sclater, J. Geophys. Res. 82, 803 (1977)",
+  "C. A. Stein and S. Stein, Nature 359, 123 (1992)",
+  "D. L. Turcotte and G. Schubert, Geodynamics, Cambridge University Press (chapter 4)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "half-space-cooling-seafloor-depth",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: young seafloor (age of days): depth is the ridge depth",
+     "passed": true,
+     "note": "form vs exact 2.53e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: subsidence much larger than the ridge depth: the closed-form square-root law",
+     "passed": true,
+     "note": "form vs exact 2.82e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Parsons and Sclater, J. Geophys. Res. 82, 803 (1977): observed depth d = 2500 + 350*sqrt(t) m (t in Myr, 0 to 70 Myr), here at 9 Myr. This is an empirical fit to measured depths, so the tolerance is loose; the textbook parameter set (rho_m 3300, rho_w 1000, alpha 3e-5, DT 1300 K, kappa 1e-6) is a standard choice, not the authors' own (their parameters: to trace).)",
+     "passed": true,
+     "note": "exact 3564.091584 vs published 3550 (4.0e-03, allowed 0.02)"
+    },
+    {
+     "check": "published value (Parsons and Sclater, J. Geophys. Res. 82, 803 (1977): observed depth d = 2500 + 350*sqrt(t) m, here at 64 Myr (inside their 0 to 70 Myr fit range); empirical, loose tolerance as above.)",
+     "passed": true,
+     "note": "exact 5337.577558 vs published 5300 (7.1e-03, allowed 0.02)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "D. L. Turcotte and G. Schubert, Geodynamics, 2nd/3rd ed., Cambridge University Press, Chapter 4 (Ocean Floor Topography); B. Parsons and J. G. Sclater, J. Geophys. Res. 82, 803 (1977)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The age range goes up to 100 Myr (3.15576e15 s), and the second limit is set at 100 Myr. Observed depths stop following the half-space square-root law at about 70–80 Myr (Parsons and Sclater 1977; Stein and Stein 1992 use the square-root branch only below about 20 Myr). The formula is still the correct half-space model at these ages. But the spec should say that half-space cooling over-predicts depth on old seafloor, where the plate model takes over. It could also cap the range at about 70–80 Myr.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second limit is the exact expression with the integral done in closed form (the integral of erfc(u) from 0 to infinity is 1/sqrt(pi)), plus a negligible d_r. So it tests d_r becoming negligible, not a separate physical law. The first limit (t of about 1e6 s, so d → d_r) is equally trivial. Neither limit is wrong, but both are weak. A more useful check would compare the spec's own lineage link, surface heat flow q = k*DT/sqrt(pi*kappa*t), against Parsons and Sclater's 473/sqrt(t) mW/m^2 (11.3 HFU per sqrt(Myr)).",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several items are marked 'to trace' and should be filled in: the Turcotte and Schubert equation number (in the 2nd and 3rd editions it is in section 4.23, 'Ocean floor topography', around eq. 4-209/4-211); Parsons and Sclater's own parameters (alpha 3.2e-5 /K, T_m 1333 °C, plate thickness 125 km, kappa about 8e-7 m^2/s, rho_m 3330 kg/m^3); and the heat-flow coefficient, which is 473 mW/m^2/sqrt(Myr), i.e. 11.3 µcal/cm^2/s (11.3 HFU).",
+      "severity": "minor"
+     },
+     {
+      "issue": "Check of the stated values with the textbook parameters: the coefficient is 2*3300*3e-5*1300/2300 * sqrt(1e-6*3.15576e13/pi) ≈ 354.7 m per sqrt(Myr). That gives 3564 m at 9 Myr (0.4% from 3550) and 5338 m at 64 Myr (0.7% from 5300). Both are inside the 2% tolerance and consistent with the empirical 350 m per sqrt(Myr). No error found, but the source note should say the match depends on this parameter choice.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Turcotte and Schubert, Geodynamics (2nd/3rd ed.), section 4.23: w = 2*rho_m*alpha_v*(T_m - T_0)/(rho_m - rho_w)*sqrt(kappa*t/pi), with d = d_r + w. Parsons and Sclater, J. Geophys. Res. 82, 803 (1977): d = 2500 + 350*sqrt(t) m (t in Myr, t < 70 Myr). Stein and Stein, Nature 359, 123 (1992), GDH1: d = 2600 + 365*sqrt(t) for t < 20 Myr. The exact expression is right: the integral of erfc(u) from 0 to infinity is 1/sqrt(pi), the volumetric expansion coefficient is correct, and the factor rho_m/(rho_m - rho_w) is the water-loaded isostatic factor.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "surface heat flow against age (the gradient of the same profile at z = 0 gives q = k*DT/sqrt(pi*kappa*t); Parsons and Sclater's fit is about 473/sqrt(t) mW/m**2 (t in Myr; exact coefficient: to trace))"
+ ]
+}

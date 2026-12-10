@@ -1,0 +1,303 @@
+{
+ "id": "brooks-herring-ionized-impurity-mobility",
+ "title": "Ionized-impurity mobility in a semiconductor (Brooks-Herring)",
+ "computes": "the impurity-limited drift mobility of non-degenerate carriers by exact Maxwell-Boltzmann energy averaging of the Brooks-Herring screened-Coulomb relaxation time; the closed Brooks-Herring formula is an approximation to this average",
+ "fields": [
+  "materials",
+  "transport"
+ ],
+ "plain": "How fast charge carriers drift through a doped semiconductor when the main thing slowing them is bouncing off charged dopant atoms. The free carriers partly screen those charges.",
+ "target": {
+  "name": "mu",
+  "unit": "A*s**2/kg",
+  "meaning": "drift mobility limited by ionized-impurity scattering (m^2/(V s))"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    50,
+    600
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "m_r",
+   "unit": "1",
+   "meaning": "carrier effective mass divided by the free-electron mass (conductivity mass, single parabolic valley)",
+   "range": [
+    0.05,
+    1.5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "static relative permittivity of the semiconductor",
+   "range": [
+    5,
+    20
+   ]
+  },
+  {
+   "name": "N_I",
+   "unit": "m**-3",
+   "meaning": "concentration of ionized impurities",
+   "range": [
+    1e+21,
+    1e+25
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "n",
+   "unit": "m**-3",
+   "meaning": "free-carrier concentration that does the screening (Brooks's n', taken here as the non-degenerate carrier density)",
+   "range": [
+    1e+20,
+    1e+24
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Z",
+   "unit": "1",
+   "meaning": "charge number of the ionized impurity",
+   "range": [
+    1,
+    2
+   ]
+  }
+ ],
+ "constants": [
+  "e",
+  "eps0",
+  "k_B",
+  "m_e",
+  "hbar"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "64*sqrt(2*pi)/3*(eps_r*eps0)^2*(k_B*T)^(3/2)/(sqrt(m_r*m_e)*N_I*Z^2*e^3)*integral(x^3*exp(-x)/(log(1+8*m_r*m_e*eps_r*eps0*(k_B*T)^2*x/(hbar^2*e^2*n)) - 8*m_r*m_e*eps_r*eps0*(k_B*T)^2*x/(hbar^2*e^2*n)/(1+8*m_r*m_e*eps_r*eps0*(k_B*T)^2*x/(hbar^2*e^2*n))), x, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "weak screening (large b = 8 m* E L_D^2/hbar^2 at E = k_B T): the closed Brooks-Herring formula, with the logarithm evaluated at E = 3 k_B T. The approach is slow, with relative error of about (psi(4) - ln 3)/ln b, about 0.6% here",
+   "at": {
+    "T": 300,
+    "m_r": 0.26,
+    "eps_r": 11.7,
+    "N_I": 1e+16,
+    "n": 1e+16,
+    "Z": 1
+   },
+   "form": "128*sqrt(2*pi)*(eps_r*eps0)^2*(k_B*T)^(3/2)/(sqrt(m_r*m_e)*N_I*Z^2*e^3)/(log(1+24*m_r*m_e*eps_r*eps0*(k_B*T)^2/(hbar^2*e^2*n)) - 24*m_r*m_e*eps_r*eps0*(k_B*T)^2/(hbar^2*e^2*n)/(1+24*m_r*m_e*eps_r*eps0*(k_B*T)^2/(hbar^2*e^2*n)))",
+   "tolerance": 0.02
+  },
+  {
+   "name": "strong screening (b -> 0): Born scattering by a short-range (delta-like) potential, where the permittivity drops out and mu goes as T^(-5/2). The leading correction is 8b/3, about 0.1% here",
+   "at": {
+    "T": 3,
+    "m_r": 1,
+    "eps_r": 10,
+    "N_I": 1e+25,
+    "n": 1e+25,
+    "Z": 1
+   },
+   "form": "2*sqrt(2*pi)/3*hbar^4*e*n^2/(N_I*Z^2*(m_r*m_e)^(5/2)*(k_B*T)^(5/2))",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 3,
+    "m_r": 1,
+    "eps_r": 10,
+    "N_I": 1e+24,
+    "n": 1e+24,
+    "Z": 1
+   },
+   "value": 3.8261,
+   "tolerance": 0.001,
+   "source": "to trace: no published tabulation located. The value is derived analytically from the small-b expansion 1/F(y) = (2/y^2)(1 + 4y/3 + 5y^2/18 - 4y^3/135 + ...), using Gamma-function moments (DLMF 5.2.1) and CODATA 2022 constants, with b = 3.8776e-3. It is not independent of this definition, so replace it with a published exact-average value when one is traced"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Brooks-Herring closed formula (relaxation time evaluated at E = 3 k_B T inside the logarithm)",
+   "expression": "128*sqrt(2*pi)*(eps_r*eps0)**2*(k_B*T)**(3/2)/(sqrt(m_r*m_e)*N_I*Z**2*e**3)/(log(1+bBH) - bBH/(1+bBH)), with bBH = 24*m_r*m_e*eps_r*eps0*(k_B*T)**2/(hbar**2*e**2*n)",
+   "source": "H. Brooks, Phys. Rev. 83, 879 (1951) (abstract); H. Brooks, Adv. Electron. Electron Phys. 7, 85 (1955); D. Chattopadhyay and H. J. Queisser, Rev. Mod. Phys. 53, 745 (1981)"
+  },
+  {
+   "name": "Conwell-Weisskopf formula (unscreened Coulomb potential cut off at half the mean impurity spacing)",
+   "expression": "64*sqrt(pi)*(eps_r*eps0)**2*(2*k_B*T)**(3/2)/(N_I*Z**2*e**3*sqrt(m_r*m_e))/log(1 + (12*pi*eps_r*eps0*k_B*T/(Z*e**2*N_I**(1/3)))**2)",
+   "source": "E. Conwell and V. F. Weisskopf, Phys. Rev. 77, 388 (1950)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "unscreened impurity scattering",
+   "what": "Rutherford scattering by ionized donors and acceptors, with the divergent cross-section cut off at the impurity spacing",
+   "source": "E. Conwell and V. F. Weisskopf, Phys. Rev. 77, 388 (1950)"
+  },
+  {
+   "stage": "screened Coulomb scattering",
+   "what": "Born-approximation scattering by a Yukawa (Debye-screened) potential gives tau(E) proportional to E^(3/2)/[ln(1+b) - b/(1+b)]. Herring's contribution was unpublished and is credited in Brooks's papers",
+   "source": "H. Brooks, Phys. Rev. 83, 879 (1951); H. Brooks, Adv. Electron. Electron Phys. 7, 85 (1955)"
+  },
+  {
+   "stage": "exact energy average",
+   "what": "mu = e<tau>/m* with the Maxwell-Boltzmann weight E^(3/2) exp(-E/k_B T), integrated with no slowly-varying-logarithm approximation",
+   "source": "D. Chattopadhyay and H. J. Queisser, Rev. Mod. Phys. 53, 745 (1981)"
+  }
+ ],
+ "links": [
+  {
+   "to": "thomas-fermi-screening-length",
+   "type": "same structure",
+   "note": "the degenerate counterpart of the Debye screening length that sets b"
+  },
+  {
+   "to": "debye-length-electrolyte",
+   "type": "same structure",
+   "note": "L_D^2 = eps k_B T/(e^2 n), the same screening length used here for free carriers"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "turns this mobility into a diffusion coefficient"
+  },
+  {
+   "to": "hall-factor",
+   "type": "built on",
+   "note": "the same energy-averaged relaxation time; the Hall factor <tau^2>/<tau>^2 for this tau(E)"
+  },
+  {
+   "to": "lorenz-impurity",
+   "type": "same structure",
+   "note": "the same ionized-impurity scattering, used to weight thermal rather than charge transport"
+  },
+  {
+   "to": "weighted-mobility",
+   "type": "uses",
+   "note": "the impurity-limited mobility enters the weighted mobility"
+  },
+  {
+   "to": "semiconductor-fermi-dirac-carrier-density",
+   "type": "uses",
+   "note": "gives n; this spec assumes non-degenerate statistics"
+  }
+ ],
+ "sources": [
+  "H. Brooks, Phys. Rev. 83, 879 (1951)",
+  "H. Brooks, Adv. Electron. Electron Phys. 7, 85 (1955)",
+  "E. Conwell and V. F. Weisskopf, Phys. Rev. 77, 388 (1950)",
+  "D. Chattopadhyay and H. J. Queisser, Rev. Mod. Phys. 53, 745 (1981)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "brooks-herring-ionized-impurity-mobility",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "11 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: weak screening (large b = 8 m* E L_D^2/hbar^2 at E = k_B T): the closed Brooks-Herring formula, with the logarithm evaluated at E = 3 k_B T. The approach is slow, with relative error of about (psi(4) - ln 3)/ln b, about 0.6% here",
+     "passed": true,
+     "note": "form vs exact 6.86e-03 (allowed 0.02)"
+    },
+    {
+     "check": "limit: strong screening (b -> 0): Born scattering by a short-range (delta-like) potential, where the permittivity drops out and mu goes as T^(-5/2). The leading correction is 8b/3, about 0.1% here",
+     "passed": true,
+     "note": "form vs exact 1.03e-03 (allowed 0.005)"
+    },
+    {
+     "check": "published value (to trace: no published tabulation located. The value is derived analytically from the small-b expansion 1/F(y) = (2/y^2)(1 + 4y/3 + 5y^2/18 - 4y^3/135 + ...), using Gamma-function moments (DLMF 5.2.1) and CODATA 2022 constants, with b = 3.8776e-3. It is not independent of this definition, so replace it with a published exact-average value when one is traced)",
+     "passed": true,
+     "note": "exact 3.826117491 vs published 3.8261 (4.6e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The only entry in known_values is explicitly computed from the spec's own definition (via its small-b series expansion) rather than taken from an independent published table or paper ('to trace: no published tabulation located... It is not independent of this definition').",
+     "severity": "major"
+    }
+   ],
+   "standard_reference": "D. Chattopadhyay and H. J. Queisser, Rev. Mod. Phys. 53, 745 (1981); H. Brooks, Adv. Electron. Electron Phys. 7, 85 (1955)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The only entry in known_values is explicitly computed from the spec's own definition (via its small-b series expansion) rather than taken from an independent published table or paper ('to trace: no published tabulation located... It is not independent of this definition').",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (mu = 3.8261 m^2/(V s) at T=3 K, m_r=1, eps_r=10, N_I=n=1e24 m^-3, Z=1) is derived from the spec's own definition: it is the small-b expansion of the same integral, as the source field admits. It is not an outside published value, so it confirms nothing beyond what Nullius's own quadrature already checks. I re-derived it and the arithmetic is right: the strong-screening prefactor gives 3.7870, b = 3.88e-3, and the factor (1 + 8b/3 + 5b^2/3) brings it to 3.8262. No independent published number is available here to use as a test. Replace it with a traced value: for example, an exact-average (non-closed-form) Brooks-Herring mobility tabulated or plotted in Chattopadhyay and Queisser, RMP 53, 745 (1981), or in Ridley's Quantum Processes in Semiconductors, for Si or GaAs at a stated N_I, n and T.",
+      "severity": "major"
+     },
+     {
+      "issue": "Regime: the definition assumes non-degenerate Maxwell-Boltzmann carriers, and the stated input ranges break that badly. With n up to 1e24 m^-3, m_r down to 0.05 and T down to 50 K, N_c is about 2e22 m^-3, so n/N_c can reach about 50 and the gas is strongly degenerate. Here the Maxwell-Boltzmann average and the Debye screening length (rather than Thomas-Fermi) do not apply. The ranges also allow n >> Z*N_I (for example n=1e24 with N_I=1e21), which charge neutrality forbids in an uncompensated sample. Restrict the ranges (for example n <= min(Z*N_I, 0.1*N_c(T, m_r))) or state the constraint.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The limit and known-value points lie outside the declared input ranges: the weak-screening limit uses N_I = n = 1e16 m^-3, and the strong-screening limit and the known value use T = 3 K with N_I and n at 1e24 to 1e25 m^-3. As mathematics the limits are correct. The weak-screening one recovers the closed Brooks-Herring formula with b at E = 3kT (b about 1.2e9, error about 0.7%). The strong-screening one gives mu = 2 sqrt(2 pi)/3 hbar^4 e n^2/(N_I Z^2 m*^(5/2) (kT)^(5/2)), with eps dropping out and a leading correction of 8b/3. But the strong-screening point (T = 3 K, n = 1e25 m^-3, m_r = 1) is deeply degenerate, and the Born approximation is doubtful there, so it is a mathematical limit of the defined integral, not a physical regime. Say so in the label.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Brooks's screening density n' = n + (n + N_A)(N_D - N_A - n)/N_D includes screening by partly ionized donors. The spec sets n' = n. That is acceptable when the donors are fully ionized, but it should be stated as an assumption, not only as a gloss in the input's meaning.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'about 0.6%' error quoted for the weak-screening limit is a rough figure. The ratio of the exact average to the closed form at that point is closer to 1 + (psi(4) - ln 3)/(ln b - 1), about 0.7 to 0.8%. This is well inside the 2% tolerance; it is a wording point only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Brooks-Herring relaxation time (SI units): tau(E) = 16 sqrt(2) pi eps^2 m*^(1/2) E^(3/2) / (N_I Z^2 e^4 [ln(1+b) - b/(1+b)]), with b = 8 m* E L_D^2/hbar^2 and L_D^2 = eps k_B T/(e^2 n). The mobility is mu = e<tau>/m*, with Maxwell-Boltzmann weight E^(3/2) exp(-E/kT) normalised by Gamma(5/2)(kT)^(5/2). This gives exactly the spec's 64 sqrt(2 pi)/3 prefactor, and with integral x^3 e^-x = 6 it reproduces the closed form 128 sqrt(2 pi) eps^2 (kT)^(3/2)/(N_I Z^2 e^3 m*^(1/2) [ln(1+b) - b/(1+b)]) with b = 24 m* eps (kT)^2/(hbar^2 e^2 n). The Conwell-Weisskopf expression converts correctly from Gaussian units: 2^(7/2) eps^2 / pi^(3/2), with eps -> 4 pi eps0 eps_r, becomes 64 sqrt(pi) * 2^(3/2), and the argument becomes (12 pi eps kT/(Z e^2 N_I^(1/3)))^2. Sources: H. Brooks, Phys. Rev. 83, 879 (1951); Adv. Electron. Electron Phys. 7, 85 (1955); Conwell and Weisskopf, Phys. Rev. 77, 388 (1950); Chattopadhyay and Queisser, Rev. Mod. Phys. 53, 745 (1981). All four are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

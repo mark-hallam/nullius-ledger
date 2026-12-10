@@ -1,0 +1,265 @@
+{
+ "id": "nagy-rectangular-prism-gravity",
+ "title": "Vertical gravity of a buried rectangular block",
+ "computes": "the exact vertical gravity anomaly measured at a point directly above the centre of a buried uniform right rectangular prism (a box-shaped body with horizontal top and bottom and vertical sides), caused by its density contrast",
+ "fields": [
+  "geophysics",
+  "mechanics"
+ ],
+ "plain": "How much extra downward pull a buried box of denser rock adds at the ground spot right above its middle.",
+ "target": {
+  "name": "g_z",
+  "unit": "m/s**2",
+  "meaning": "vertical gravity anomaly at the observation point (positive downward, toward the body when drho > 0)"
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "half-length of the prism along x (the observation point is above the centre)",
+   "range": [
+    1,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "half-width of the prism along y",
+   "range": [
+    1,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "z1",
+   "unit": "m",
+   "meaning": "depth from the observation point down to the top face of the prism (must be > 0)",
+   "range": [
+    1,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "m",
+   "meaning": "vertical thickness of the prism (depth to bottom face is z1 + t)",
+   "range": [
+    1,
+    5000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "drho",
+   "unit": "kg/m**3",
+   "meaning": "density contrast of the prism against the surrounding rock",
+   "range": [
+    10,
+    3000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "G"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "4*G*drho*( (z1+t)*atan(a*b/((z1+t)*sqrt(a^2+b^2+(z1+t)^2))) - a*log((b+sqrt(a^2+b^2+(z1+t)^2))/sqrt(a^2+(z1+t)^2)) - b*log((a+sqrt(a^2+b^2+(z1+t)^2))/sqrt(b^2+(z1+t)^2)) - z1*atan(a*b/(z1*sqrt(a^2+b^2+z1^2))) + a*log((b+sqrt(a^2+b^2+z1^2))/sqrt(a^2+z1^2)) + b*log((a+sqrt(a^2+b^2+z1^2))/sqrt(b^2+z1^2)) )"
+ },
+ "derivation_note": "g_z = G*drho * triple integral of z/r^3 over x in [-a,a], y in [-b,b], z in [z1, z1+t], with z positive downward and r = sqrt(x^2+y^2+z^2). Because the integrand is even in x and y, this is 4 times the integral over [0,a] x [0,b]. One antiderivative H = z*atan(xy/(zr)) - x*ln(y+r) - y*ln(x+r) has d3H/dxdydz = z/r^3; this was checked by differentiating in x, then y, then z. Evaluating H between the limits, with the x = 0 and y = 0 corner terms folded in, gives K(z) = z*atan(ab/(zR)) - a*ln((b+R)/sqrt(a^2+z^2)) - b*ln((a+R)/sqrt(b^2+z^2)), where R = sqrt(a^2+b^2+z^2). Then g_z = 4*G*drho*(K(z1+t) - K(z1)). This is Nagy's corner-sum formula specialised to an observation point above the centre. Every logarithm argument is dimensionless.",
+ "limits": [
+  {
+   "name": "infinite horizontal slab (Bouguer plate)",
+   "at": {
+    "a": 10000000.0,
+    "b": 10000000.0,
+    "z1": 10,
+    "t": 100,
+    "drho": 1000
+   },
+   "form": "2*pi*G*drho*t",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "small, deep prism (point mass)",
+   "at": {
+    "a": 1,
+    "b": 1,
+    "z1": 1000,
+    "t": 2,
+    "drho": 1000
+   },
+   "form": "G*drho*4*a*b*t/(z1+t/2)^2",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a": 1000000.0,
+    "b": 1000000.0,
+    "z1": 1,
+    "t": 1,
+    "drho": 1000
+   },
+   "value": 4.193e-07,
+   "tolerance": 0.001,
+   "source": "Bouguer slab constant 2*pi*G = 0.04193 mGal per metre of thickness per g/cm^3 of density contrast (1 mGal = 1e-5 m/s^2), as tabulated in standard gravity texts, e.g. Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., Cambridge University Press (1990), ch. 2. A 1000 km wide prism stands in for the infinite plate; its edge effect is below 1e-5 relative."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Bouguer slab (infinite plate) correction",
+   "expression": "2*pi*G*drho*t",
+   "source": "Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed. (1990), ch. 2"
+  },
+  {
+   "name": "point-mass (sphere-equivalent) estimate",
+   "expression": "G*(drho*4*a*b*t)/(z1 + t/2)**2",
+   "source": "Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed. (1990), ch. 2 (sphere / point-mass anomaly)"
+  },
+  {
+   "name": "Nagy corner-sum formula (general observation point, 8 corners)",
+   "expression": "G*drho*sum over corners of s_i*s_j*s_k*(z*atan(x*y/(z*r)) - x*log(y+r) - y*log(x+r))",
+   "source": "D. Nagy, Geophysics 31, 362-371 (1966); Banerjee and Das Gupta, Geophysics 42, 1053-1055 (1977)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "earlier closed forms for the prism",
+   "what": "closed-form attraction of a rectangular parallelepiped, as cited by later prism papers (Haáz, 1953)",
+   "source": "to trace"
+  },
+  {
+   "stage": "exact derivation in use in geophysics",
+   "what": "closed-form vertical attraction of a right rectangular prism as a signed sum over its eight corners, used for terrain corrections and 3-D gravity modelling",
+   "source": "D. Nagy, 'The gravitational attraction of a right rectangular prism', Geophysics 31, 362-371 (1966)"
+  },
+  {
+   "stage": "compact form",
+   "what": "compact corner-sum expression for the attraction of a rectangular parallelepiped",
+   "source": "B. Banerjee and S. P. Das Gupta, Geophysics 42, 1053-1055 (1977)"
+  },
+  {
+   "stage": "potential and all derivatives",
+   "what": "potential, attraction and gradient tensor of the prism, with handling of the singular points",
+   "source": "D. Nagy, G. Papp and J. Benedek, 'The gravitational potential and its derivatives for the prism', J. Geodesy 74, 552-560 (2000)"
+  }
+ ],
+ "links": [
+  {
+   "to": "vertical-cylinder-gravity-on-axis",
+   "type": "same structure",
+   "note": "the same on-axis vertical attraction for a buried body, for a cylinder instead of a box; both reduce to the Bouguer slab and to a point mass"
+  },
+  {
+   "to": "rectangular-magnet-field",
+   "type": "same structure",
+   "note": "the field of a uniformly magnetised block is the same atan/log sum over the block's corners"
+  },
+  {
+   "to": "gravity-with-altitude",
+   "type": "limit of",
+   "note": "far from the prism the anomaly becomes the inverse-square point-mass field G*M/r^2"
+  },
+  {
+   "to": "somigliana-normal-gravity",
+   "type": "used with",
+   "note": "the anomaly is measured relative to normal gravity on the reference ellipsoid"
+  }
+ ],
+ "sources": [
+  "D. Nagy, 'The gravitational attraction of a right rectangular prism', Geophysics 31, 362-371 (1966)",
+  "B. Banerjee and S. P. Das Gupta, 'Gravitational attraction of a rectangular parallelepiped', Geophysics 42, 1053-1055 (1977)",
+  "D. Nagy, G. Papp and J. Benedek, 'The gravitational potential and its derivatives for the prism', Journal of Geodesy 74, 552-560 (2000)",
+  "W. M. Telford, L. P. Geldart and R. E. Sheriff, Applied Geophysics, 2nd ed., Cambridge University Press (1990)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "nagy-rectangular-prism-gravity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: infinite horizontal slab (Bouguer plate)",
+     "passed": true,
+     "note": "form vs exact 5.40e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: small, deep prism (point mass)",
+     "passed": true,
+     "note": "form vs exact 1.16e-12 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Bouguer slab constant 2*pi*G = 0.04193 mGal per metre of thickness per g/cm^3 of density contrast (1 mGal = 1e-5 m/s^2), as tabulated in standard gravity texts, e.g. Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., Cambridge University Press (1990), ch. 2. A 1000 km wide prism stands in for the infinite plate; its edge effect is below 1e-5 relative.)",
+     "passed": true,
+     "note": "exact 4.193580706e-7 vs published 4.193e-07 (1.4e-04, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "D. Nagy, 'The gravitational attraction of a right rectangular prism', Geophysics 31, 362-371 (1966); D. Nagy, G. Papp and J. Benedek, 'The gravitational potential and its derivatives for the prism', Journal of Geodesy 74, 552-560 (2000); W. M. Telford, L. P. Geldart and R. E. Sheriff, Applied Geophysics, 2nd ed., Cambridge University Press (1990), ch. 2"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The one known value is just the infinite-slab (Bouguer plate) constant 2*pi*G*drho*t, which is the same law as the first limit. It is correctly sourced to an outside table, Telford et al.: 0.04193 mGal per metre per g/cm^3, so 2*pi*G = 4.193e-10 SI and 4.193e-7 m/s^2 at drho = 1000 and t = 1. But it adds no independent check of the finite-prism corner-sum. A tabulated finite-prism value would be a stronger check, for example from Nagy (1966) or from a terrain-correction prism table (Hammer/Kane-style).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage entry for Haáz (1953) has the source marked 'to trace'. The usual citation is I. B. Haáz, 'Relations between the potential of the attraction of the mass contained in a finite rectangular prism and its first and second derivatives', Geofizikai Közlemények II(7), 1953 (in Hungarian). Either cite it like that or drop the entry.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use 'point-mass (sphere-equivalent)' entry puts the mass at the depth of the centroid, z1 + t/2. That is right for the far-field limit. Note that it is a point-mass approximation of the prism, not the sphere formula Telford tabulates. This is a wording issue only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Checked: the exact form is right. K(z) = z*atan(ab/(zR)) - a*ln((b+R)/sqrt(a^2+z^2)) - b*ln((a+R)/sqrt(b^2+z^2)), with R = sqrt(a^2+b^2+z^2). Its z-derivative is atan(ab/(zR)), which is the integral of z/r^3 over the quarter rectangle. The x = 0 and y = 0 corner terms reduce to the sqrt(a^2+z^2) and sqrt(b^2+z^2) denominators, so g_z = 4*G*drho*(K(z1+t) - K(z1)) is Nagy's eight-corner sum taken above the centre. Both limits test different laws and are correct: as a, b go to infinity the atan term gives (pi/2)*t and the log differences vanish like O(z^2/a), giving 2*pi*G*drho*t; a small deep prism gives G*M/d^2 with d at the centroid depth. Units are consistent and every log argument is dimensionless. The sources are real and the citations are correct: Nagy, Geophysics 31(2), 362-371 (1966); Banerjee & Das Gupta, Geophysics 42(5), 1053-1055 (1977); Nagy, Papp & Benedek, J. Geodesy 74, 552-560 (2000); Telford, Geldart & Sheriff, Applied Geophysics, 2nd ed., CUP (1990), ch. 2 (Bouguer constant 0.04193 mGal per metre per g/cm^3).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

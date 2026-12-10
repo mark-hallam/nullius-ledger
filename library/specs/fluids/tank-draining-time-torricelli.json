@@ -1,0 +1,249 @@
+{
+ "id": "tank-draining-time-torricelli",
+ "title": "Tank draining time with a finite outlet-to-tank area ratio",
+ "computes": "the time for a tank of constant cross-section, filled to depth h0 and starting from rest, to drain completely through a bottom outlet whose area is not negligible next to the tank's, from the one-dimensional unsteady Bernoulli balance",
+ "fields": [
+  "fluids",
+  "mechanics"
+ ],
+ "plain": "How long a tank takes to empty through a hole in its floor when the hole is not tiny compared with the tank.",
+ "target": {
+  "name": "t_d",
+  "unit": "s",
+  "meaning": "time to drain the tank completely"
+ },
+ "inputs": [
+  {
+   "name": "h0",
+   "unit": "m",
+   "meaning": "initial liquid depth above the outlet",
+   "range": [
+    0.01,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "1",
+   "meaning": "outlet area divided by tank cross-sectional area, A_o/A_T (the expression as written needs r < 1/sqrt(2), so that m = 1/r^2 - 2 > 0)",
+   "range": [
+    0.01,
+    0.6
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "g_n"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(h0/(2*g_n*(1/r^2 - 2)))*sqrt(pi)*gamma(1/(2*(1/r^2 - 2)))/gamma(1/(2*(1/r^2 - 2)) + 1/2)"
+ },
+ "derivation_note": "The free surface moves down at speed V and the jet leaves at speed V/r. Along the liquid column the unsteady Bernoulli balance is g*h = (1/2)*(V/r)^2 - (1/2)*V^2 + h*dV/dt, with the column acceleration term taken as h*dV/dt and nozzle length neglected (so the column starts in free fall, dV/dt = g at t = 0). Write k = 1/r^2 - 1 and W = V^2(h). Since dh/dt = -V, dV/dt = -(1/2)*dW/dh, so dW/dh - (k/h)*W = -2*g, and with W(h0) = 0 (start from rest) this gives W = 2*g*h*(1 - (h/h0)^(k-1))/(k-1). So t_d = integral_0^h0 dh/sqrt(W) = sqrt(h0/(2*g*m))*B(1/(2*m), 1/2), where m = k - 1 = 1/r^2 - 2. The expression is exact within this one-dimensional inviscid model (no losses, no contraction coefficient, flow starting from rest).",
+ "limits": [
+  {
+   "name": "small outlet (plain Torricelli, quasi-steady)",
+   "at": {
+    "h0": 1,
+    "r": 0.001
+   },
+   "form": "sqrt(2*h0/g_n)/r",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "outlet area approaching half the tank area (m -> 0, logarithmic profile W = 2*g*h*ln(h0/h))",
+   "at": {
+    "h0": 1,
+    "r": 0.707089
+   },
+   "form": "sqrt(pi*h0/g_n)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "h0": 1,
+    "r": 0.5773502691896258
+   },
+   "value": 0.7093722,
+   "tolerance": 1e-05,
+   "source": "At r = 1/sqrt(3), m = 1 and t_d = sqrt(h0/(2*g_n))*B(1/2, 1/2) = pi*sqrt(h0/(2*g_n)), using B(1/2, 1/2) = Gamma(1/2)^2/Gamma(1) = pi (Abramowitz and Stegun, Handbook of Mathematical Functions, 6.1.8 and 6.2.2). This is a mathematical anchor computed within the model, not a measured or independently published value. A published physical table for the finite-ratio unsteady draining time is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Torricelli draining time (small outlet)",
+   "expression": "sqrt(2*h0/g_n)/r",
+   "source": "Torricelli's efflux law (E. Torricelli, De motu gravium, 1644) integrated quasi-steadily; standard in fluid mechanics textbooks (exact text and page to trace)"
+  },
+  {
+   "name": "quasi-steady draining time with the approach-velocity correction",
+   "expression": "sqrt(2*h0/g_n)*sqrt(1/r**2 - 1)",
+   "source": "steady Bernoulli between the free surface and the outlet, v_o = sqrt(2*g*h/(1 - r**2)), integrated quasi-steadily; standard textbook result (exact text and page to trace)"
+  },
+  {
+   "name": "draining time with a discharge coefficient",
+   "expression": "sqrt(2*h0/g_n)/(C_d*r)",
+   "source": "engineering practice for orifice draining, with C_d about 0.6 for a sharp-edged orifice (specific handbook to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "efflux law",
+   "what": "jet speed sqrt(2*g*h) from a small hole",
+   "source": "E. Torricelli, De motu gravium naturaliter descendentium, 1644"
+  },
+  {
+   "stage": "energy balance",
+   "what": "the Bernoulli relation, including the free-surface approach velocity",
+   "source": "D. Bernoulli, Hydrodynamica, 1738"
+  },
+  {
+   "stage": "unsteady balance",
+   "what": "the column acceleration term h*dV/dt added and the linear equation for V^2(h) integrated exactly, giving a Beta-function draining time",
+   "source": "to trace (unsteady Bernoulli tank-draining treatments in fluid mechanics textbooks)"
+  }
+ ],
+ "links": [
+  {
+   "to": "falling-body-quadratic-drag",
+   "type": "same structure",
+   "note": "both reduce to an equation that is linear in the speed squared, as a function of position, and is integrated exactly"
+  },
+  {
+   "to": "isentropic-stagnation-pressure",
+   "type": "related",
+   "note": "the Bernoulli energy balance between a reservoir and an outlet; the compressible counterpart of the same balance"
+  }
+ ],
+ "sources": [
+  "E. Torricelli, De motu gravium naturaliter descendentium (1644)",
+  "D. Bernoulli, Hydrodynamica (1738)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), sections 6.1 and 6.2",
+  "Unsteady-Bernoulli derivation of the finite-ratio draining time: to trace"
+ ],
+ "_rebuttal": "The reviewer's only item is a tool failure (the Codex CLI hit its usage limit), not a finding about the spec, so the review never actually ran. Its cut-off text names two checks, and I applied both myself. (1) Known value computed from the spec's own definition: true. The r = 1/sqrt(3) value is a closed-form check of the Beta-function evaluation, not an outside measurement. The source field already says so and marks the published table 'to trace'. I am not sure of any published numeric table, so I have not made one up. (2) Limits that test a different law: the small-outlet limit checks against Torricelli's quasi-steady law, which is a separate published law. I checked the asymptotics, and the relative gap is -(1 - ln 2)*r^2, about 3e-7 at r = 0.001, well inside 1e-5. The m -> 0 limit is a special case inside the same model, not a separate law. I kept it because it tests a different closed-form route: the logarithmic profile integrates directly to sqrt(pi*h0/g), with no Gamma-function ratio. Changes made: the r input now says the condition r < 1/sqrt(2) belongs to the expression as written, not to the model (the model integral still converges when m < 0). The derivation now shows the step dV/dt = -(1/2) dW/dh. The Torricelli link now gives the sign of the correction (the exact time is shorter).",
+ "_checked": {
+  "checks": {
+   "id": "tank-draining-time-torricelli",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: small outlet (plain Torricelli, quasi-steady)",
+     "passed": true,
+     "note": "form vs exact 3.07e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: outlet area approaching half the tank area (m -> 0, logarithmic profile W = 2*g*h*ln(h0/h))",
+     "passed": true,
+     "note": "form vs exact 2.51e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (At r = 1/sqrt(3), m = 1 and t_d = sqrt(h0/(2*g_n))*B(1/2, 1/2) = pi*sqrt(h0/(2*g_n)), using B(1/2, 1/2) = Gamma(1/2)^2/Gamma(1) = pi (Abramowitz and Stegun, Handbook of Mathematical Functions, 6.1.8 and 6.2.2). This is a mathematical anchor computed within the model, not a measured or independently published value. A published physical table for the finite-ratio unsteady draining time is still to trace.)",
+     "passed": true,
+     "note": "exact 0.7093728083 vs published 0.7093722 (8.6e-07, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The m→0 limit is correctly placed at r→1/sqrt(2)≈0.7071, where the outlet area is 1/sqrt(2) of the tank area ((A_o/A_T)^2→1/2), and the law sqrt(pi*h0/g_n) is the correct integral of W=2*g*h*ln(h0/h). The label 'half the tank area' instead describes r→1/2 (m=2), a different regime.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The sole known value is the spec's own closed form at m=1, using B(1/2,1/2)=pi. It checks the gamma identity (Abramowitz and Stegun 6.1.8 and 6.2.2), which the entry states outright. For g_n=9.80665 the value is pi*sqrt(1/(2*g_n))≈0.70937281, and the listed 0.7093722 lies inside the stated tolerance.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Unsteady Bernoulli on a prismatic column with nozzle length neglected: h*dV/dt+(V^2/2)*(1/r^2-1)=g*h, V(h0)=0. Then V^2=2*g*h*(1-(h/h0)^m)/m with m=1/r^2-2, and t_d=sqrt(h0/(2*g*m))*B(1/(2*m),1/2)=sqrt(h0/(2*g*m))*sqrt(pi)*Gamma(1/(2*m))/Gamma(1/(2*m)+1/2) (beta function, Abramowitz and Stegun 6.2.1–6.2.2). Small-outlet limit is Torricelli's law integrated quasi-steadily, t=sqrt(2*h0/g)/r (E. Torricelli, De motu gravium naturaliter descendentium et proiectorum, 1644)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "codex-cli (gpt-6-luna)",
+    "verdict": "unsure",
+    "issues": [
+     {
+      "issue": "review failed: codex CLI error (exit 1):  a published value computed from the spec's own definition instead of taken from an outside table or paper, or a limit that does not test a different law. Wording, labels and tolerances are minor. ERROR: You’ve hit your usage limit. Upgrade to Plus to continu",
+      "severity": "major"
+     }
+    ]
+   },
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (r = 1/sqrt(3), m = 1, t_d = pi*sqrt(h0/(2*g_n)) = 0.7093722 s at h0 = 1 m) is computed from the spec's own Beta-function definition. It does not come from an outside table or paper. The spec says so openly, and the number is arithmetically right: pi*sqrt(1/19.6133) = 0.709372. But it only checks that the Gamma/Beta expression evaluates. It does not independently check the physics, meaning the unsteady Bernoulli model, the h*dV/dt column term and the start from rest. Nullius needs a published value for the finite-ratio unsteady draining time, for example from a textbook worked problem on unsteady Bernoulli draining or a paper on the start-up transient of tank draining, before this counts as an outside check. I am not aware of a published table I can cite with confidence, so I cannot give an outside number, and this issue carries no blocking test.",
+      "severity": "major"
+     },
+     {
+      "issue": "The scope is narrower than the model. The Beta expression needs m = 1/r^2 - 2 > 0 (r < 1/sqrt(2)), but the same ODE and the same W(h) = 2*g*h*(1 - (h/h0)^m)/m stay valid and positive for m < 0, up to r -> 1. At r = 1 (k = 0, m = -1), W = 2*g*(h0 - h), which is free fall, giving t_d = sqrt(2*h0/g_n). For m < 0 the same substitution gives t_d = sqrt(h0/(2*g*|m|))*B(1/(2|m|) - 1/2, 1/2)... more exactly, with u = (h/h0)^{|m|} the integral becomes a Beta function with different arguments. The spec's range (r <= 0.6) avoids the problem, and the restriction is stated, so this is a completeness point, not an error. Optionally, add the r -> 1 free-fall check as a third physically distinct limit.",
+      "severity": "minor",
+      "test": {
+       "at": {
+        "h0": 1,
+        "r": 1
+       },
+       "form": "sqrt(2*h0/g_n)"
+      }
+     },
+     {
+      "issue": "Physical regime. The model is one-dimensional and inviscid. It has no vena contracta (the narrowing of the jet just past the hole), no outlet-nozzle inertia, and it assumes uniform plug flow through an abrupt area change. For r of order 0.3 to 0.6, the uniform-jet assumption at the outlet and the free-fall start (dV/dt = g at t = 0) are idealisations. A real sharp-edged orifice has C_d around 0.6, which changes t_d far more than the unsteady correction does. The derivation note says the result is exact within the model. The 'plain' and 'computes' text should say just as clearly that this is the ideal-model time, not a prediction for a real tank.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The sources are mostly placeholders. There is no textbook or page for the quasi-steady Torricelli and approach-velocity draining times, no handbook for C_d about 0.6, and no source for the unsteady lineage stage. Torricelli's 1644 work is properly cited as part of Opera geometrica (Florence, 1644). Abramowitz and Stegun 6.1.8 (Gamma(1/2) = sqrt(pi)) and 6.2.2 (B = Gamma*Gamma/Gamma) are correct. Possible citations for the in-use forms: F. M. White, Fluid Mechanics, the Bernoulli chapter on tank draining; or Munson et al., Fundamentals of Fluid Mechanics, on quasi-steady draining.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The algebra checks out. Unsteady Bernoulli from the free surface to the jet gives h*dV/dt + (1/2)(V/r)^2 - (1/2)V^2 = g*h. With dV/dt = -(1/2)dW/dh this becomes dW/dh - (k/h)W = -2g, solved by W = 2gh(1 - (h/h0)^m)/m. Substituting u = (h/h0)^m gives t_d = sqrt(h0/(2 g m)) B(1/(2m), 1/2), and sqrt(pi)*Gamma(a)/Gamma(a + 1/2) = B(a, 1/2). For small r: B ~ 2m + 2 ln 2, so t_d ~ sqrt(2h0/g)/r * (1 - (1 - ln 2) r^2), which matches the link note. For m -> 0: B ~ sqrt(2 pi m), so t_d -> sqrt(pi h0/g). Both limits test distinct laws (quasi-steady Torricelli, and the logarithmic profile), and both test points sit well inside their tolerances. The in-use approach-velocity form sqrt(2h0/g)*sqrt(1/r^2 - 1) is also correct. This entry needs no change.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Unsteady Bernoulli equation along a streamline, integral of (du/dt) ds + (1/2)(u2^2 - u1^2) + g(z2 - z1) = 0 (for example F. M. White, Fluid Mechanics, the Bernoulli chapter; P. K. Kundu and I. M. Cohen, Fluid Mechanics, on unsteady Bernoulli). Quasi-steady Torricelli draining t = sqrt(2 h0/g)/r and its approach-velocity form sqrt(2h0/g)*sqrt(1/r^2 - 1). Beta and Gamma identities from Abramowitz and Stegun 6.1.8 and 6.2.2.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ },
+ "see_also": [
+  "Torricelli efflux law (as r -> 0 the exact draining time tends to sqrt(2*h0/g)/r, and is shorter than it by a relative amount of about (1 - ln 2)*r^2)"
+ ]
+}

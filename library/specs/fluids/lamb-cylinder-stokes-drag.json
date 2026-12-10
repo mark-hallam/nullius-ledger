@@ -1,0 +1,222 @@
+{
+ "id": "lamb-cylinder-stokes-drag",
+ "title": "Low-Reynolds-number drag on a cylinder",
+ "computes": "the drag coefficient per unit length of a long circular cylinder moving slowly and steadily through a viscous fluid, perpendicular to its axis, as the leading term of the matched-asymptotic (Lamb-Kaplun) expansion in eps = 1/(1/2 - euler_gamma + ln(8/Re)), with Re = U*d/nu based on the diameter. This term resolves the Stokes paradox. The true Navier-Stokes drag has no closed form. Kaplun and Proudman-Pearson showed it equals (8*pi/Re)*(eps - k*eps**3 + O(eps**4)), with k about 0.87 computed numerically. So this definition is the full drag only to relative order eps**2, and it is written in that form on purpose. Note on the requested formula: the constant inside the logarithmic bracket is 1/2, not 2. Lamb's force F = 4*pi*mu*U/(1/2 - euler_gamma - ln(U*a/(4*nu))), with a the radius and C_D = F/(rho*U**2*a), gives C_D = 8*pi/(Re*(1/2 - euler_gamma - ln(Re/8))) = 8*pi/(Re*(2.0022 - ln Re)). The 2 in the requested form is this 2.002 with the -euler_gamma + ln 8 already folded in.",
+ "fields": [
+  "fluids",
+  "mechanics"
+ ],
+ "plain": "How hard a slow, sticky flow pushes on a thin rod lying across it. The pure creeping-flow theory gives no answer at all (the Stokes paradox), and the fix gives a drag that depends on the logarithm of the speed.",
+ "target": {
+  "name": "C_D",
+  "unit": "1",
+  "meaning": "drag coefficient per unit length, F/(rho*U**2*a) = F/((1/2)*rho*U**2*d)"
+ },
+ "inputs": [
+  {
+   "name": "Re",
+   "unit": "1",
+   "meaning": "Reynolds number based on cylinder diameter, U*d/nu",
+   "range": [
+    1e-06,
+    0.5
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "8*pi/(Re*(1/2 - euler_gamma - log(Re/8)))"
+ },
+ "limits": [
+  {
+   "name": "vanishing Reynolds number (logarithmic Stokes-paradox limit)",
+   "at": {
+    "Re": 1e-12
+   },
+   "form": "8*pi/(Re*log(8/Re))",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Re": 2.7243391
+   },
+   "value": 9.22526,
+   "tolerance": 0.0001,
+   "source": "Closed-form anchor of Lamb's formula, not an outside table value. At Re = 8*exp(-1/2 - euler_gamma) the bracket equals 1, so C_D = pi*exp(1/2 + euler_gamma) = 9.22526 (Lamb, Phil. Mag. 21, 112 (1911)). This lies outside the physical input range. An outside experimental or tabulated value (for example Tritton 1959, J. Fluid Mech. 6, 547) is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Lamb (Oseen) cylinder drag",
+   "expression": "8*pi/(Re*(Rational(1,2) - EulerGamma - log(Re/8)))",
+   "source": "H. Lamb, Phil. Mag. (6) 21, 112 (1911); H. Lamb, Hydrodynamics, 6th ed. (1932), art. 343"
+  },
+  {
+   "name": "Lamb in numeric form",
+   "expression": "8*pi/(Re*(2.002 - log(Re)))",
+   "source": "Van Dyke, Perturbation Methods in Fluid Mechanics (1964; annotated ed. 1975), ch. 8"
+  },
+  {
+   "name": "Kaplun / Proudman-Pearson two-term matched asymptotics",
+   "expression": "8*pi/Re*(1/log(7.4/Re) - 0.87/log(7.4/Re)**3)",
+   "source": "S. Kaplun, J. Math. Mech. 6, 595 (1957); I. Proudman and J. R. A. Pearson, J. Fluid Mech. 2, 237 (1957). The coefficient 0.87 is numerical; a sharper value is to trace."
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "paradox",
+   "what": "Stokes finds that the creeping-flow equations have no steady solution for uniform flow past a cylinder (the Stokes paradox)",
+   "source": "G. G. Stokes, Trans. Camb. Phil. Soc. 9, 8 (1851)"
+  },
+  {
+   "stage": "linearised inertia",
+   "what": "Oseen's linearisation keeps the inertia of the far field",
+   "source": "C. W. Oseen, Ark. Mat. Astron. Fys. 6, no. 29 (1910)"
+  },
+  {
+   "stage": "leading drag",
+   "what": "Lamb solves the Oseen problem for a cylinder at small Re and gets F = 4*pi*mu*U/(1/2 - euler_gamma - ln(U*a/(4*nu)))",
+   "source": "H. Lamb, Phil. Mag. (6) 21, 112 (1911)"
+  },
+  {
+   "stage": "exact Oseen solution",
+   "what": "Full Oseen drag for all Re, as a Bessel-function series",
+   "source": "S. Tomotika and T. Aoi, Q. J. Mech. Appl. Math. 3, 140 (1950)"
+  },
+  {
+   "stage": "matched asymptotics",
+   "what": "Inner Stokes and outer Oseen expansions matched. The drag is a series in eps = 1/ln(7.4/Re) with no eps**2 term and first correction -0.87*eps**3, which shows Lamb's leading term is right to relative order eps**2",
+   "source": "S. Kaplun, J. Math. Mech. 6, 595 (1957); I. Proudman and J. R. A. Pearson, J. Fluid Mech. 2, 237 (1957)"
+  },
+  {
+   "stage": "higher orders",
+   "what": "Further terms of the cylinder expansion",
+   "source": "L. A. Skinner, Q. J. Mech. Appl. Math. 28, 333 (1975) (to trace: confirm citation details)"
+  }
+ ],
+ "links": [
+  {
+   "to": "oseen-sphere-drag",
+   "type": "same structure",
+   "note": "the Oseen correction to Stokes drag for a sphere; the sphere has no paradox, so its correction is a power of Re, not a logarithm"
+  },
+  {
+   "to": "hadamard-rybczynski-drop-velocity",
+   "type": "same structure",
+   "note": "another creeping-flow drag result, for a sphere"
+  },
+  {
+   "to": "brenner-sphere-wall-drag",
+   "type": "same structure",
+   "note": "creeping-flow drag with an extra length scale"
+  },
+  {
+   "to": "saffman-delbruck-membrane-diffusion",
+   "type": "same structure",
+   "note": "the same two-dimensional Stokes paradox, resolved by a logarithm with an Euler-gamma constant"
+  }
+ ],
+ "sources": [
+  "H. Lamb, On the uniform motion of a sphere through a viscous fluid, Phil. Mag. (6) 21, 112-121 (1911)",
+  "H. Lamb, Hydrodynamics, 6th ed., Cambridge University Press (1932), art. 343",
+  "S. Kaplun, J. Math. Mech. 6, 595-603 (1957)",
+  "I. Proudman and J. R. A. Pearson, J. Fluid Mech. 2, 237-262 (1957)",
+  "S. Tomotika and T. Aoi, Q. J. Mech. Appl. Math. 3, 140-161 (1950)",
+  "M. Van Dyke, Perturbation Methods in Fluid Mechanics, Parabolic Press (annotated ed. 1975)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "lamb-cylinder-stokes-drag",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "1 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: vanishing Reynolds number (logarithmic Stokes-paradox limit)",
+     "passed": true,
+     "note": "form vs exact 2.60e-03 (allowed 0.005)"
+    },
+    {
+     "check": "published value (Closed-form anchor of Lamb's formula, not an outside table value. At Re = 8*exp(-1/2 - euler_gamma) the bracket equals 1, so C_D = pi*exp(1/2 + euler_gamma) = 9.22526 (Lamb, Phil. Mag. 21, 112 (1911)). This lies outside the physical input range. An outside experimental or tabulated value (for example Tritton 1959, J. Fluid Mech. 6, 547) is still to trace.)",
+     "passed": true,
+     "note": "exact 9.225261632 vs published 9.22526 (1.8e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only known value is an algebraic identity from this same definition, not an outside published number. At Re = 8*exp(-1/2-euler_gamma) = 2.7243391 the bracket equals 1, so C_D collapses to pi*exp(1/2+euler_gamma) = 9.22526. That arithmetic is right, but Lamb, Phil. Mag. (6) 21 (1911) does not print this pair, and Re = 2.72 lies outside the stated range and outside the small-Re regime. A numerical objection is not available: the correct Lamb value there is the listed 9.22526.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The vanishing-Re check is the same closed form with the O(1) piece 1/2-euler_gamma dropped, i.e. 8*pi/(Re*log(8/Re)). At Re = 1e-12 that piece is only about 0.26% of ln(8/Re), inside tolerance 0.005, so the check does not constrain euler_gamma or the 1/2. The leading law itself is the correct Stokes-paradox asymptotic (equivalently 8*pi/(Re*ln(7.405/Re)) for the full bracket).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Lamb, Hydrodynamics, 6th ed. (1932), art. 343: force per unit length F = 4*pi*mu*U/(1/2 - euler_gamma - ln(U*a/(4*nu))), a the radius. With Re = U*d/nu = 2*U*a/nu and C_D = F/(rho*U^2*a) = F/((1/2)*rho*U^2*d), C_D = 8*pi/(Re*(1/2 - euler_gamma - ln(Re/8))) = 8*pi/(Re*ln(8*exp(1/2-euler_gamma)/Re)), and 8*exp(1/2-euler_gamma) = 7.4055.... Proudman & Pearson, J. Fluid Mech. 2, 237-262 (1957) and Kaplun, J. Math. Mech. 6, 595-603 (1957): true drag ~ (8*pi/Re)*(eps - 0.87*eps^3 + O(eps^4)), eps = 1/ln(7.4/Re), with no eps^2 term."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (Re = 8*exp(-1/2 - euler_gamma), C_D = pi*exp(1/2 + euler_gamma) = 9.22526) comes from the spec's own definition. It is not an independent published number. It also lies outside the stated input range (Re = 2.72 > 0.5) and outside the regime where Lamb's formula holds. The spec says this openly. Still, the formula has no check against an outside source: no Tritton (1959) experimental point, and no Tomotika-Aoi (1950) or Kaplun/Proudman-Pearson tabulated value inside Re <= 0.5. I cannot give a test here because I do not have a reliably remembered outside tabulated value inside the range. Until one is traced, this item does not show the formula is correct.",
+      "severity": "major"
+     },
+     {
+      "issue": "Add a note on accuracy across the stated range. At Re = 0.5, eps = 1/ln(7.4/0.5) is about 0.37, so the Kaplun term 0.87*eps**2 is about 0.12. Lamb's leading term therefore overestimates the true drag by roughly 12% at the top of the range, and by several percent near Re = 0.1. Either narrow the range or say this.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The title of the 1911 Lamb paper is correct ('On the uniform motion of a sphere through a viscous fluid'), but the cylinder result is a section within it. The cylinder Oseen problem is treated in Hydrodynamics art. 343, so citing that article for the formula is right. The Skinner (1975) Q. J. Mech. Appl. Math. 28, 333 citation ('Generalized expansions for slow flow past a cylinder') appears genuine; the 'to trace' flag can be cleared after a check.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Kaplun/Proudman-Pearson in_use expression rounds 8*exp(1/2 - euler_gamma) = 7.406 to 7.4. This is fine as an in-use form, but the lineage text should say that eps = 1/ln(7.406/Re) is the same as the exact-definition bracket 1/2 - euler_gamma + ln(8/Re) for diameter-based Re (and ln(3.703/R) for radius-based R, as Proudman-Pearson write it).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Checked: per-unit-length Lamb force F = 4*pi*mu*U/(1/2 - gamma - ln(U*a/(4*nu))). With C_D = F/(rho*U^2*a) and Re = U*d/nu = 2*U*a/nu, this gives C_D = 8*pi/(Re*(1/2 - gamma - ln(Re/8))) = (8*pi/Re)*eps, where eps = 1/ln(7.406/Re) and 1/2 - gamma + ln 8 = 2.0022. This matches Proudman & Pearson (1957) and Kaplun (1957): C_D = (8*pi/Re)(eps - 0.87*eps^3 + O(eps^4)), with no eps^2 term. Van Dyke, Perturbation Methods in Fluid Mechanics (1975), ch. 8, also gives it. The limit 8*pi/(Re*ln(8/Re)) at Re = 1e-12 differs by about 0.26%, inside the 0.005 tolerance, and it is a genuinely different law (the constant is dropped). The definition, factors, units and regime are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

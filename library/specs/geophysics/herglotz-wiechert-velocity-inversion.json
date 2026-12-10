@@ -1,0 +1,248 @@
+{
+ "id": "herglotz-wiechert-velocity-inversion",
+ "title": "Depth of a seismic ray's turning point from travel-time slopes (Herglotz-Wiechert)",
+ "computes": "the depth below the surface of the deepest point of a seismic ray that emerges at epicentral distance Delta, recovered by the Herglotz-Wiechert integral ln(r0/r1) = (1/pi)*integral_0^Delta acosh(p(D)/p(Delta)) dD from the ray parameter curve p(D) = dT/dD. The spherical Earth here has a power-law velocity v(r) = v0*(r/r0)**(1-n), with n > 1 meaning velocity grows with depth. Its exact ray parameter is p(D) = (r0/v0)*cos(n*D/2). Only the ratio p(D)/p(Delta) enters the integral, so v0 cancels.",
+ "fields": [
+  "geophysics",
+  "mathematics"
+ ],
+ "plain": "Shows how deep an earthquake wave travelled inside the Earth, worked out only from how its arrival time changes with distance at the surface.",
+ "target": {
+  "name": "z",
+  "unit": "m",
+  "meaning": "depth of the ray's turning point below the surface, r0 - r1"
+ },
+ "inputs": [
+  {
+   "name": "Delta",
+   "unit": "1",
+   "meaning": "epicentral distance of the ray's emergence point, in radians",
+   "range": [
+    0.02,
+    1.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r0",
+   "unit": "m",
+   "meaning": "radius of the planet (surface radius)",
+   "range": [
+    100000.0,
+    10000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "exponent of the model: eta = r/v grows as r**n, and the velocity is v0*(r/r0)**(1-n). n = 1 is a uniform sphere; n > 1 means velocity increases with depth",
+   "range": [
+    1,
+    2.5
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "r0*(1 - exp(-integral(acosh(cos(n*D/2)/cos(n*Delta/2)), D, 0, Delta)/pi))"
+ },
+ "limits": [
+  {
+   "name": "shallow ray (small epicentral distance)",
+   "at": {
+    "Delta": 0.002,
+    "r0": 1000000.0,
+    "n": 2
+   },
+   "form": "r0*n*Delta**2/8",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "uniform-velocity sphere: rays are straight chords",
+   "at": {
+    "Delta": 0.8,
+    "r0": 1000000.0,
+    "n": 1
+   },
+   "form": "r0*(1 - cos(Delta/2))",
+   "tolerance": 1e-08
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Delta": 1.0471975511965976,
+    "r0": 1000000.0,
+    "n": 1
+   },
+   "value": 133974.5962,
+   "tolerance": 1e-08,
+   "source": "Uniform sphere, 60 degree chord: the depth of the chord's midpoint is r0*(1 - cos 30 deg) = r0*(1 - sqrt(3)/2) (elementary chord geometry, any trigonometric table)"
+  },
+  {
+   "at": {
+    "Delta": 1.0471975511965976,
+    "r0": 1000000.0,
+    "n": 2
+   },
+   "value": 292893.2188,
+   "tolerance": 1e-08,
+   "source": "Closed-form ray path in a sphere with v proportional to r**(1-n): (r1/r)**n = cos(n*theta), so r1 = r0*cos(n*Delta/2)**(1/n) = r0*sqrt(1/2) for n = 2 and Delta = 60 deg. This is the classical power-law ray solution; its textbook citation is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Herglotz-Wiechert formula, spherical Earth (turning radius from the p(Delta) curve)",
+   "expression": "r0*exp(-Integral(acosh(p/p1), (Delta, 0, Delta1))/pi)",
+   "source": "P. M. Shearer, Introduction to Seismology (Cambridge University Press), chapter on inverting travel-time data"
+  },
+  {
+   "name": "Herglotz-Wiechert formula, flat Earth (depth from slowness p(X) = dT/dX)",
+   "expression": "Integral(acosh(p/p1), (X, 0, X1))/pi",
+   "source": "P. M. Shearer, Introduction to Seismology (Cambridge University Press), chapter on inverting travel-time data"
+  },
+  {
+   "name": "Velocity at the turning point",
+   "expression": "r1/p1",
+   "source": "follows from eta(r1) = r1/v(r1) = p1 (Benndorf's relation p = dT/dDelta = r*sin(i)/v)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "mathematical root",
+   "what": "Abel's integral equation and its inversion (the tautochrone problem); the Herglotz-Wiechert formula is an Abel inversion",
+   "source": "N. H. Abel, J. reine angew. Math. 1, 153 (1826)"
+  },
+  {
+   "stage": "problem posed",
+   "what": "Benndorf showed that the slope of the travel-time curve, dT/dDelta, equals the ray parameter r*sin(i)/v, which is constant along a ray",
+   "source": "H. Benndorf, 1905-1906 (exact reference to trace)"
+  },
+  {
+   "stage": "exact inversion",
+   "what": "Herglotz solved for velocity against radius from the travel-time curve",
+   "source": "G. Herglotz, Phys. Z. 8, 145 (1907)"
+  },
+  {
+   "stage": "practical method",
+   "what": "Wiechert and Geiger turned the inversion into a working method and applied it to earthquake data",
+   "source": "E. Wiechert and L. Geiger, Phys. Z. 11, 294 (1910)"
+  }
+ ],
+ "links": [
+  {
+   "to": "linear-gradient-ray-traveltime",
+   "type": "inverse of",
+   "note": "the forward problem gives T(X) from a velocity profile; Herglotz-Wiechert recovers the profile from T(X)"
+  },
+  {
+   "to": "layered-nmo-traveltime",
+   "type": "same structure",
+   "note": "ray-parameter (Snell's law) bookkeeping through a stratified Earth"
+  },
+  {
+   "to": "refraction-crossover-distance",
+   "type": "related",
+   "note": "refraction seismology from first-arrival travel times"
+  }
+ ],
+ "sources": [
+  "G. Herglotz, Phys. Z. 8, 145 (1907)",
+  "E. Wiechert and L. Geiger, Phys. Z. 11, 294 (1910)",
+  "N. H. Abel, J. reine angew. Math. 1, 153 (1826)",
+  "P. M. Shearer, Introduction to Seismology, Cambridge University Press"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "herglotz-wiechert-velocity-inversion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: shallow ray (small epicentral distance)",
+     "passed": true,
+     "note": "form vs exact 1.67e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: uniform-velocity sphere: rays are straight chords",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-08)"
+    },
+    {
+     "check": "published value (Uniform sphere, 60 degree chord: the depth of the chord's midpoint is r0*(1 - cos 30 deg) = r0*(1 - sqrt(3)/2) (elementary chord geometry, any trigonometric table))",
+     "passed": true,
+     "note": "exact 133974.5962 vs published 133974.5962 (1.2e-10, allowed 1e-08)"
+    },
+    {
+     "check": "published value (Closed-form ray path in a sphere with v proportional to r**(1-n): (r1/r)**n = cos(n*theta), so r1 = r0*cos(n*Delta/2)**(1/n) = r0*sqrt(1/2) for n = 2 and Delta = 60 deg. This is the classical power-law ray solution; its textbook citation is to trace.)",
+     "passed": true,
+     "note": "exact 292893.2188 vs published 292893.2188 (4.6e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Herglotz–Wiechert (spherical): ln(r0/r1)=(1/π)∫_0^Δ arcosh(p(D)/p(Δ)) dΔ, with p=dT/dΔ in rad and r1 the turning radius (Shearer, Introduction to Seismology, inversion of travel times; Herglotz, Phys. Z. 8, 145, 1907). For v=v0(r/r0)^{1-n}, η=r/v∝r^n, the forward ray is (r1/r0)^n=cos(nΔ/2), hence p(Δ)=(r0/v0)cos(nΔ/2) and z=r0(1-[cos(nΔ/2)]^{1/n}); the spec's integral equals that closed form. Small Δ: z∼r0 n Δ^2/8. n=1: straight chord, z=r0(1-cos(Δ/2)). Flat Earth: z=(1/π)∫_0^{X1} arcosh(p/p1) dX. Abel, J. reine angew. Math. 1, 153 (1826); Wiechert & Geiger, Phys. Z. 11, 294 (1910)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The second published value (n = 2, Delta = 60 deg, z = 292893.2188 m) is checked against the closed-form ray path (r1/r)**n = cos(n*theta) for eta = r/v proportional to r**n. That path is a standard result and correct: r1 = r0*cos(n*Delta/2)**(1/n) = r0/sqrt(2), so z = 292893.2188 m. It is also independent of the spec's integral, so the check is valid. The source line, however, says the textbook citation is still 'to trace'. It should be traced, for example to Bullen & Bolt, An Introduction to the Theory of Seismology (4th ed., Cambridge University Press 1985), the section on rays in a sphere where v is proportional to r**(1-n), or to the matching treatment in Aki & Richards.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Benndorf reference in the lineage is untraced. It is H. Benndorf, 'Über die Art der Fortpflanzung der Erdbebenwellen im Erdinnern', Mitteilungen der Erdbeben-Kommission der Kaiserlichen Akademie der Wissenschaften in Wien, Neue Folge 29 (1905) and 31 (1906).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Shearer citation names no chapter or edition. In the 2nd and 3rd editions the Herglotz-Wiechert inversion is in Chapter 5, 'Inversion of travel time data' (section 5.4 in the 2nd edition). Also, the spherical in_use entry returns the turning radius r1, not the depth; it would help to label it that way so it is not read as the target z.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Herglotz-Wiechert, spherical Earth: ln(r0/r1) = (1/pi) * integral_0^Delta1 acosh(p(Delta)/p1) dDelta, where p1 = eta(r1) = r1/v(r1) (Shearer, Introduction to Seismology, ch. 5; Bullen & Bolt, ch. 7). Power-law sphere eta = (r0/v0)*(r/r0)**n: p(Delta) = (r0/v0)*cos(n*Delta/2), r1 = r0*cos(n*Delta/2)**(1/n), so z = r0*(1 - cos(n*Delta/2)**(1/n)). Checks: small-Delta limit r0*n*Delta**2/8 is correct (next relative correction about 1e-6 at Delta = 0.002); n = 1 gives straight chords, r0*(1 - cos(Delta/2)); values 133974.5962 m and 292893.2188 m are both correct. Over the stated ranges n*Delta/2 <= 1.375 < pi/2, so p stays positive and eta grows monotonically with r, which the inversion needs. Herglotz, Phys. Z. 8, 145 (1907); Wiechert & Geiger, Phys. Z. 11, 294 (1910); Abel, J. reine angew. Math. 1, 153 (1826): all real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "abel-integral-inversion (the formula is the inversion of an Abel integral equation)"
+ ]
+}

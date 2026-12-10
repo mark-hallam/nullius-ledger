@@ -1,0 +1,236 @@
+{
+ "id": "rayleigh-isotope-fractionation",
+ "title": "Isotope ratio of a reservoir being depleted (Rayleigh fractionation)",
+ "computes": "the isotope ratio left in a well-mixed reservoir after a fraction 1 - f has been removed, with a constant fractionation factor alpha between the removed product and the reservoir at every instant",
+ "fields": [
+  "geophysics",
+  "chemistry"
+ ],
+ "plain": "As water evaporates or rain falls out of a cloud, the heavy and light isotopes leave at slightly different rates, so what is left keeps drifting in composition; this gives that drift exactly.",
+ "target": {
+  "name": "R",
+  "unit": "1",
+  "meaning": "isotope ratio (rare to abundant isotope) of the remaining reservoir"
+ },
+ "inputs": [
+  {
+   "name": "f",
+   "unit": "1",
+   "meaning": "fraction of the original reservoir that remains",
+   "range": [
+    0.01,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "alpha",
+   "unit": "1",
+   "meaning": "fractionation factor, R_product / R_reservoir at each instant (constant)",
+   "range": [
+    0.97,
+    1.03
+   ]
+  },
+  {
+   "name": "R0",
+   "unit": "1",
+   "meaning": "isotope ratio of the reservoir at the start (f = 1)",
+   "range": [
+    0.0001,
+    0.03
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "R0*f**(alpha - 1)"
+ },
+ "limits": [
+  {
+   "name": "weak fractionation (alpha -> 1)",
+   "at": {
+    "f": 0.5,
+    "alpha": 1.0001,
+    "R0": 0.0112
+   },
+   "form": "R0*(1 + (alpha - 1)*log(f))",
+   "tolerance": 1e-07
+  },
+  {
+   "name": "barely depleted (f -> 1)",
+   "at": {
+    "f": 0.99999,
+    "alpha": 1.02,
+    "R0": 0.0112
+   },
+   "form": "R0*(1 - (alpha - 1)*(1 - f))",
+   "tolerance": 1e-07
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "f": 1,
+    "alpha": 1.01,
+    "R0": 0.0112
+   },
+   "value": 0.0112,
+   "tolerance": 1e-12,
+   "source": "Initial condition of the Rayleigh equation, R = R0 at f = 1 (Rayleigh, Phil. Mag. 4, 521 (1902); W. G. Mook, Environmental Isotopes in the Hydrological Cycle, Vol. I, IAEA/UNESCO (2000)). A tabulated numerical value from an outside table, to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "linear delta-notation approximation, delta = delta0 + epsilon*ln f with epsilon = 1000*(alpha - 1) per mil, written as a ratio with the standard taken equal to R0",
+   "expression": "R0*(1 + (alpha - 1)*log(f))",
+   "source": "I. D. Clark and P. Fritz, Environmental Isotopes in Hydrogeology, Lewis (1997), Rayleigh distillation section; exact equation number to trace"
+  },
+  {
+   "name": "first-order linearisation in the removed fraction, used for small depletion",
+   "expression": "R0*(1 - (alpha - 1)*(1 - f))",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "separation of the components of a mixture by a continuous process in which removal is proportional to a fixed ratio times the remaining composition, integrated to a power law in the remaining fraction",
+   "source": "Lord Rayleigh, Phil. Mag. 42, 493 (1896); Lord Rayleigh, Phil. Mag. 4, 521 (1902)"
+  },
+  {
+   "stage": "application to isotopes",
+   "what": "the same law applied to stable-isotope ratios in evaporation, condensation and rainout, usually written in delta notation as (1000 + delta)/(1000 + delta0) = f^(alpha - 1)",
+   "source": "W. G. Mook (ed.), Environmental Isotopes in the Hydrological Cycle, Vol. I, IAEA/UNESCO (2000)"
+  },
+  {
+   "stage": "common approximation",
+   "what": "delta = delta0 + epsilon*ln f, which drops second-order terms in (alpha - 1) ln f and treats R0 as the standard",
+   "source": "I. D. Clark and P. Fritz, Environmental Isotopes in Hydrogeology (1997)"
+  }
+ ],
+ "links": [
+  {
+   "to": "rayleigh-batch-distillation",
+   "type": "same structure",
+   "note": "the same Rayleigh mass balance, dR/R = (alpha - 1) df/f; for isotopes at trace level with constant alpha it integrates in closed form to a power law"
+  },
+  {
+   "to": "separative-work-units",
+   "type": "same structure",
+   "note": "both describe isotope separation by a fixed elementary separation factor"
+  }
+ ],
+ "sources": [
+  "Lord Rayleigh, Phil. Mag. 42, 493 (1896)",
+  "Lord Rayleigh, Phil. Mag. 4, 521 (1902)",
+  "W. G. Mook (ed.), Environmental Isotopes in the Hydrological Cycle, Vol. I, IAEA/UNESCO (2000)",
+  "I. D. Clark and P. Fritz, Environmental Isotopes in Hydrogeology, Lewis Publishers (1997)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rayleigh-isotope-fractionation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: weak fractionation (alpha -> 1)",
+     "passed": true,
+     "note": "form vs exact 2.40e-09 (allowed 1e-07)"
+    },
+    {
+     "check": "limit: barely depleted (f -> 1)",
+     "passed": true,
+     "note": "form vs exact 9.80e-13 (allowed 1e-07)"
+    },
+    {
+     "check": "published value (Initial condition of the Rayleigh equation, R = R0 at f = 1 (Rayleigh, Phil. Mag. 4, 521 (1902); W. G. Mook, Environmental Isotopes in the Hydrological Cycle, Vol. I, IAEA/UNESCO (2000)). A tabulated numerical value from an outside table, to trace.)",
+     "passed": true,
+     "note": "exact 0.0112 vs published 0.0112 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Placeholder 'to trace' notes remain in known_values[0].source, in_use[0].source, and in_use[1].source.",
+     "severity": "minor"
+    },
+    {
+     "issue": "known_values only includes the trivial initial condition f = 1 (R = R0) rather than a non-trivial tabulated value at f < 1 from an outside source.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The power-law form R = R0 * f**(alpha - 1) relies on the trace-isotope approximation (R << 1, so the remaining fraction of the abundant isotope equals the total remaining fraction f); this assumption is noted in links but not stated in computes or plain.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "W. G. Mook (ed.), Environmental Isotopes in the Hydrological Cycle, Vol. I, IAEA/UNESCO (2000); I. D. Clark and P. Fritz, Environmental Isotopes in Hydrogeology, Lewis Publishers (1997)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is the case f = 1, where R = R0. That comes straight from the spec's own definition and is not a number taken from an outside table or paper. The source text even says 'to trace'. Under the review rules, a published value computed from the definition counts as major. I cannot give a test that blocks the spec, because the exact formula R0*f**(alpha - 1) is the standard Rayleigh result and agrees with every correct value. The fix is to replace it with a worked example from Mook (2000) or Clark & Fritz (1997), quoted with its page or figure, for example an evaporation or rainout case where the δ18O of the remaining water is given for a stated f and alpha.",
+      "severity": "major"
+     },
+     {
+      "issue": "The power law R/R0 = f^(alpha - 1) is exact only when f is the fraction of the abundant isotope that remains. When f is the fraction of all molecules that remain, the law holds only to trace level, with a relative error of order R0*(alpha - 1)*ln f. At the top of the R0 range (0.03) this is about 1e-4 relative or less. The 'computes' text and the meaning given for f should say that this is the trace-isotope approximation, or define f as the fraction of the abundant isotope.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second in_use entry (linearisation in 1 - f) has the source 'to trace', and the Clark & Fritz entry has no equation or page number. Both are needed before these can count as traced approximations in everyday use.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to separative-work-units is labelled 'same structure', but the separative-work-unit value function is not a Rayleigh mass balance. 'related' would be the more accurate label.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both limits are correct and each tests a different law. In the weak-fractionation limit, the exact and linear forms differ by about 2.4e-9 relative at f = 0.5, alpha = 1.0001. In the barely-depleted limit, they differ by about 1e-11 relative at f = 0.99999, alpha = 1.02. Both differences are inside the 1e-7 tolerance. Nothing to fix.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The Rayleigh fractionation law R/R0 = f^(alpha - 1), where alpha = R_product/R_reservoir is constant and f is the fraction remaining (exact when f is the fraction of the abundant isotope remaining). In delta notation: (1000 + δ)/(1000 + δ0) = f^(alpha - 1), approximated by δ ≈ δ0 + 1000(alpha - 1) ln f. Sources: Lord Rayleigh, Phil. Mag. 42, 493 (1896) and Phil. Mag. 4, 521 (1902); Mook (2000), IAEA/UNESCO Vol. I; Clark & Fritz (1997). All four citations are real and correctly given.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,241 @@
+{
+ "id": "schlumberger-two-layer-apparent-resistivity",
+ "title": "Schlumberger apparent resistivity over two layers",
+ "computes": "the apparent resistivity measured by an ideal Schlumberger array (potential electrodes closing to zero spacing) on a layer of resistivity rho1 and thickness h over a half-space of resistivity rho2. It is the sum of the image series in powers of the reflection coefficient k = (rho2 - rho1)/(rho2 + rho1).",
+ "fields": [
+  "geophysics",
+  "electromagnetism"
+ ],
+ "plain": "How the resistivity you read off a ground survey changes as you spread the current electrodes wider: close together it shows the top layer, far apart it shows the rock beneath.",
+ "target": {
+  "name": "rho_a",
+  "unit": "kg*m**3/(s**3*A**2)",
+  "meaning": "apparent resistivity of the ideal Schlumberger array"
+ },
+ "inputs": [
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "half the current-electrode spacing, AB/2",
+   "range": [
+    1,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h",
+   "unit": "m",
+   "meaning": "thickness of the top layer",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho1",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "resistivity of the top layer",
+   "range": [
+    10,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho2",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "resistivity of the lower half-space",
+   "range": [
+    3,
+    300
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "rho1*(1 + 2*nsum(((rho2 - rho1)/(rho2 + rho1))**n*L**3/(L**2 + 4*n**2*h**2)**(3/2), n, 1, oo))"
+ },
+ "limits": [
+  {
+   "name": "electrodes close together compared with the layer (L << h): you see only the top layer",
+   "at": {
+    "L": 0.01,
+    "h": 10,
+    "rho1": 50,
+    "rho2": 200
+   },
+   "form": "rho1",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "electrodes far apart compared with the layer (L >> h): you see the lower half-space, since rho1*(1+k)/(1-k) = rho2",
+   "at": {
+    "L": 10000,
+    "h": 1,
+    "rho1": 10,
+    "rho2": 30
+   },
+   "form": "rho2",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "L": 100000,
+    "h": 1,
+    "rho1": 100,
+    "rho2": 10
+   },
+   "value": 10,
+   "tolerance": 0.001,
+   "source": "Published asymptote: at large spacing the two-layer Schlumberger curve tends to the lower-layer resistivity rho2 (Koefoed, Geosounding Principles 1, Elsevier 1979; Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., Cambridge 1990, section on two-layer sounding curves). A tabulated master-curve entry at intermediate spacing (Orellana and Mooney, 1966) is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "truncated image series (hand and spreadsheet use)",
+   "expression": "rho1*(1 + 2*Sum(((rho2 - rho1)/(rho2 + rho1))**n*L**3/(L**2 + 4*n**2*h**2)**Rational(3, 2), (n, 1, N)))",
+   "source": "Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., Cambridge University Press 1990 (image method for two layers)"
+  },
+  {
+   "name": "linear digital filter on the resistivity transform (Ghosh)",
+   "expression": "Sum(f_j*T(exp(x0 + j*dx)/L), (j, j1, j2)), where T(lam) = rho1*(1 + k*exp(-2*lam*h))/(1 - k*exp(-2*lam*h)) and f_j are published filter coefficients",
+   "source": "D. P. Ghosh, Geophysical Prospecting 19, 192 (1971)"
+  },
+  {
+   "name": "two-layer master curves (curve matching)",
+   "expression": "rho_a/rho1 tabulated against L/h for a set of values of rho2/rho1",
+   "source": "E. Orellana and H. M. Mooney, Master Tables and Curves for Vertical Electrical Sounding over Layered Structures, Interciencia, Madrid 1966"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "integral (Hankel transform) solution for the potential over horizontal layers",
+   "what": "the potential of a surface point current over a layered earth, written as an integral of a kernel times a Bessel function J0",
+   "source": "S. Stefanescu, C. Schlumberger and M. Schlumberger, J. Phys. Radium 1, 132 (1930)"
+  },
+  {
+   "stage": "image series for two layers",
+   "what": "expanding the kernel in powers of k gives an infinite series of image sources at depths 2nh with strengths k^n. Differentiating at r = L and adding both current electrodes gives the Schlumberger series above.",
+   "source": "J. N. Hummel, Trans. AIME 97, 392 (1932); exact volume and page to trace"
+  },
+  {
+   "stage": "textbook statement and sounding interpretation",
+   "what": "the two-layer image series and the apparent-resistivity curves for Wenner and Schlumberger arrays",
+   "source": "O. Koefoed, Geosounding Principles 1, Elsevier 1979; Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., 1990"
+  }
+ ],
+ "links": [
+  {
+   "to": "grounded-sphere-image-force",
+   "type": "same method",
+   "note": "both are solved with electrostatic images; here a reflection coefficient k sets up an infinite ladder of images at depths 2nh"
+  },
+  {
+   "to": "fabry-perot-airy-transmission",
+   "type": "same structure",
+   "note": "a geometric series of multiple reflections between two interfaces, with k^n playing the role of the round-trip reflectance"
+  }
+ ],
+ "sources": [
+  "S. Stefanescu, C. Schlumberger and M. Schlumberger, J. Phys. Radium 1, 132 (1930)",
+  "J. N. Hummel, Trans. AIME 97, 392 (1932) (to trace: exact citation)",
+  "O. Koefoed, Geosounding Principles 1: Resistivity Sounding Measurements, Elsevier, Amsterdam 1979",
+  "W. M. Telford, L. P. Geldart and R. E. Sheriff, Applied Geophysics, 2nd ed., Cambridge University Press 1990",
+  "D. P. Ghosh, Geophysical Prospecting 19, 192 (1971)",
+  "E. Orellana and H. M. Mooney, Master Tables and Curves for Vertical Electrical Sounding over Layered Structures, Interciencia, Madrid 1966"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "schlumberger-two-layer-apparent-resistivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: electrodes close together compared with the layer (L << h): you see only the top layer",
+     "passed": true,
+     "note": "form vs exact 1.64e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: electrodes far apart compared with the layer (L >> h): you see the lower half-space, since rho1*(1+k)/(1-k) = rho2",
+     "passed": true,
+     "note": "form vs exact 2.40e-07 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Published asymptote: at large spacing the two-layer Schlumberger curve tends to the lower-layer resistivity rho2 (Koefoed, Geosounding Principles 1, Elsevier 1979; Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., Cambridge 1990, section on two-layer sounding curves). A tabulated master-curve entry at intermediate spacing (Orellana and Mooney, 1966) is to trace.)",
+     "passed": true,
+     "note": "exact 10.0 vs published 10 (3.0e-10, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values only includes the large-spacing asymptote (rho_a -> rho2), which duplicates the second limit rather than checking an intermediate-spacing value from published master tables (noted as 'to trace' in the spec).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "O. Koefoed, Geosounding Principles 1: Resistivity Sounding Measurements (Elsevier, 1979); W. M. Telford, L. P. Geldart, and R. E. Sheriff, Applied Geophysics, 2nd ed. (Cambridge University Press, 1990)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only 'published value' (L=1e5 m, h=1 m, rho1=100, rho2=10, value 10) is the large-spacing limit rho_a → rho2 again. The second limit already tests the same law, only with k>0 where this one has k<0. It adds coverage of the descending (conductive-basement) branch, but it is not an independent number from an outside table. The spec itself says an intermediate-spacing master-curve entry (Orellana and Mooney 1966) is still to be traced. Adding a tabulated rho_a/rho1 at L/h ≈ 1 to 3 for a stated rho2/rho1 would test the series where it actually matters. The value given is correct, though, so this does not block.",
+      "severity": "minor"
+     },
+     {
+      "issue": "In the Ghosh entry under in_use, the filter is written as summing T at lam = exp(x0 + j*dx)/L. Ghosh's Schlumberger filter is a convolution on a logarithmic abscissa with a fixed sample spacing (ln10/3) and a set shift, so the sampling convention should be stated exactly or cited with its coefficient table. This is a description, not the exact definition.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Hummel 1932 still carries 'to trace'. The citation is J. N. Hummel, 'A theoretical study of apparent resistivity in surface potential methods', Trans. AIME 97 (Geophysical Prospecting 1932), 392–422. Stefanescu, Schlumberger and Schlumberger, J. Phys. Radium 1, 132–140 (1930), and Ghosh, Geophys. Prosp. 19, 192–217 (1971), are correct as given.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Two-layer potential of a surface point source: V(r) = (rho1 I / 2π)[1/r + 2 Σ_{n≥1} k^n / sqrt(r² + (2nh)²)], k = (rho2 − rho1)/(rho2 + rho1) (Hummel 1932; Telford, Geldart and Sheriff 1990, §8.3). For the ideal Schlumberger array, rho_a = (π L² / I)·E(L), where E(L) = −2 dV/dr at r = L (both current electrodes). This gives rho_a = rho1[1 + 2 Σ k^n L³/(L² + 4n²h²)^{3/2}], the spec's expression exactly. Checks: when L << h, rho_a → rho1. When L >> h, rho_a → rho1(1 + k)/(1 − k) = rho2. Over the stated input ranges |k| ≤ 0.94, so the series converges.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

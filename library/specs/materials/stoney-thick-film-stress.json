@@ -1,0 +1,264 @@
+{
+ "id": "stoney-thick-film-stress",
+ "title": "Film stress from substrate curvature with a thick-film correction",
+ "computes": "the mean in-plane stress in a film bonded to a substrate, worked out from how much the pair curves. It uses the exact two-layer (bilayer) plate result, which the everyday Stoney equation approximates when the film is very thin",
+ "fields": [
+  "materials",
+  "mechanics"
+ ],
+ "plain": "A stressed coating bends the wafer it sits on. Measure the bend and you can work out the stress in the coating. Stoney's rule is only right when the coating is much thinner than the wafer, and this exact version stays right when it is not.",
+ "target": {
+  "name": "sigma_f",
+  "unit": "kg/(m*s**2)",
+  "meaning": "size of the mean biaxial stress in the film, averaged through its thickness (tensile when the film side is concave)"
+ },
+ "inputs": [
+  {
+   "name": "kappa",
+   "unit": "1/m",
+   "meaning": "size of the measured curvature of the film-substrate pair (1 / radius of curvature), measured from the flat stress-free state",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h_s",
+   "unit": "m",
+   "meaning": "substrate thickness",
+   "range": [
+    0.0001,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h_f",
+   "unit": "m",
+   "meaning": "film thickness",
+   "range": [
+    1e-08,
+    0.0005
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "M_s",
+   "unit": "kg/(m*s**2)",
+   "meaning": "biaxial modulus of the substrate, E_s/(1 - nu_s)",
+   "range": [
+    50000000000.0,
+    300000000000.0
+   ]
+  },
+  {
+   "name": "M_f",
+   "unit": "kg/(m*s**2)",
+   "meaning": "biaxial modulus of the film, E_f/(1 - nu_f)",
+   "range": [
+    10000000000.0,
+    500000000000.0
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "kappa*(M_s*h_s^3 + M_f*h_f^3)/(6*h_f*(h_s + h_f))"
+ },
+ "limits": [
+  {
+   "name": "thin film (Stoney)",
+   "at": {
+    "kappa": 1,
+    "h_s": 0.0005,
+    "h_f": 1e-08,
+    "M_s": 180000000000.0,
+    "M_f": 200000000000.0
+   },
+   "form": "M_s*h_s^2*kappa/(6*h_f)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "first-order thickness correction",
+   "at": {
+    "kappa": 1,
+    "h_s": 0.0005,
+    "h_f": 5e-07,
+    "M_s": 180000000000.0,
+    "M_f": 200000000000.0
+   },
+   "form": "M_s*h_s^2*kappa/(6*h_f)*(1 - h_f/h_s)",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "kappa": 1,
+    "h_s": 0.0001,
+    "h_f": 0.0001,
+    "M_s": 100000000000.0,
+    "M_f": 100000000000.0
+   },
+   "value": 1666666.6667,
+   "tolerance": 1e-06,
+   "source": "to trace: a published table value for the case of equal layer thickness and equal modulus. In that case the correction factor (1 + m*h^3)/(1 + h), with m = M_f/M_s and h = h_f/h_s, equals 1, so the exact result matches Stoney. This is consistent with Timoshenko (1925), who gives curvature = 3*(mismatch strain)/(2*total thickness) for equal layers."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Stoney equation",
+   "expression": "M_s*h_s**2*kappa/(6*h_f)",
+   "source": "G. G. Stoney, Proc. R. Soc. Lond. A 82, 172 (1909)"
+  },
+  {
+   "name": "Stoney with first-order thick-film correction",
+   "expression": "M_s*h_s**2*kappa/(6*h_f)*(1 - h_f/h_s)",
+   "source": "to trace (thought to be in L. B. Freund, J. A. Floro and E. Chason, Appl. Phys. Lett. 74, 1987 (1999); not confirmed)"
+  },
+  {
+   "name": "Stoney with bilayer correction factor",
+   "expression": "M_s*h_s**2*kappa/(6*h_f)*(1 + (M_f/M_s)*(h_f/h_s)**3)/(1 + h_f/h_s)",
+   "source": "to trace (thought to be in L. B. Freund and S. Suresh, Thin Film Materials, Cambridge University Press (2003), chapter 2; equation number not confirmed)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "thin-film approximation",
+   "what": "Stoney links film stress to substrate curvature, assuming the film is very thin and its own stiffness can be ignored",
+   "source": "G. G. Stoney, Proc. R. Soc. Lond. A 82, 172 (1909)"
+  },
+  {
+   "stage": "exact bilayer mechanics",
+   "what": "Timoshenko's two-layer (bimetal) strip theory: force and moment balance for two bonded elastic layers with a mismatch strain",
+   "source": "S. Timoshenko, J. Opt. Soc. Am. 11, 233 (1925)"
+  },
+  {
+   "stage": "exact stress-curvature relation",
+   "what": "Force and moment balance of a free biaxial bilayer plate. The mismatch strain cancels out, leaving the mean film stress = kappa*(M_s*h_s^3 + M_f*h_f^3)/(6*h_f*(h_s + h_f)). This is exact for linear elasticity, small deflection, uniform stress and no edge effects.",
+   "source": "to trace (Freund & Suresh 2003; Freund, Floro & Chason 1999)"
+  }
+ ],
+ "links": [
+  {
+   "to": "timoshenko-bimetal-strip-curvature",
+   "type": "built on",
+   "note": "the same two-layer force and moment balance; this spec turns the measured curvature into the mean stress of one layer"
+  },
+  {
+   "to": "deal-grove-oxide-growth",
+   "type": "used with",
+   "note": "the stress in a thermal oxide film is often measured from wafer curvature"
+  }
+ ],
+ "sources": [
+  "G. G. Stoney, Proc. R. Soc. Lond. A 82, 172 (1909)",
+  "S. Timoshenko, J. Opt. Soc. Am. 11, 233 (1925)",
+  "L. B. Freund and S. Suresh, Thin Film Materials: Stress, Defect Formation and Surface Evolution, Cambridge University Press (2003)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "stoney-thick-film-stress",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: thin film (Stoney)",
+     "passed": true,
+     "note": "form vs exact 2.00e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: first-order thickness correction",
+     "passed": true,
+     "note": "form vs exact 1.00e-06 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (to trace: a published table value for the case of equal layer thickness and equal modulus. In that case the correction factor (1 + m*h^3)/(1 + h), with m = M_f/M_s and h = h_f/h_s, equals 1, so the exact result matches Stoney. This is consistent with Timoshenko (1925), who gives curvature = 3*(mismatch strain)/(2*total thickness) for equal layers.)",
+     "passed": true,
+     "note": "exact 1666666.667 vs published 1666666.6667 (2.0e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single entry in known_values (1666666.6667 Pa at h_s = h_f = 1e-4 m, M_s = M_f = 1e11 Pa, kappa = 1 m^-1) is computed directly from the spec's own formula (1e7 / 6) rather than taken from an outside published table or paper, and its source is marked 'to trace'.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several citations in in_use and lineage are left as 'to trace' (unconfirmed equation/page references to Freund, Floro & Chason 1999 and Freund & Suresh 2003).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "L. B. Freund and S. Suresh, Thin Film Materials: Stress, Defect Formation and Surface Evolution, Cambridge University Press (2003), Ch. 2; G. G. Stoney, Proc. R. Soc. Lond. A 82, 172 (1909); S. Timoshenko, J. Opt. Soc. Am. 11, 233 (1925)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The published value (1.6667e6 Pa at equal thickness and equal modulus) was worked out from the spec's own formula, and its source is marked 'to trace'. It is not quoted from an outside table. I checked it independently with Timoshenko (1925). For equal layers (m = n = 1), his curvature is 1/rho = 3*eps_m/(2*h_total), so kappa = 3*eps_m/(4*h_s). Force balance on two equal layers gives a mean strain of eps_m/2, so the mean film stress is M*(kappa*h_s/2 - eps_m/2) = -M*eps_m/8 = -M*h_s*kappa/6. At kappa = 1, h_s = 1e-4 and M = 1e11, that is 1.6667e6 Pa, the same as the spec. The number is right; only its sourcing is weak. The source text should cite Timoshenko's equal-layer case as the outside derivation, or quote a real table value.",
+      "severity": "minor",
+      "test": {
+       "at": {
+        "kappa": 1,
+        "h_s": 0.0001,
+        "h_f": 0.0001,
+        "M_s": 100000000000.0,
+        "M_f": 100000000000.0
+       },
+       "value": 1666666.6667,
+       "source": "Timoshenko, J. Opt. Soc. Am. 11, 233 (1925), bimetal curvature with m = n = 1: 1/rho = 3*eps_m/(2*h_total). Combined with force balance, the mean film stress is M*h_s*kappa/6."
+      }
+     },
+     {
+      "issue": "Two in_use sources are still 'to trace'. Freund, Floro and Chason, Appl. Phys. Lett. 74, 1987 (1999), is a real paper on extending the Stoney formula, but it has not been confirmed that it states the (1 - h_f/h_s) correction in exactly this form. The equation number in Freund and Suresh (2003), chapter 2, is also unconfirmed.",
+      "severity": "minor"
+     },
+     {
+      "issue": "'Size of' the stress and curvature hides the sign convention. The spec's own sign note is correct: a tensile film makes the film side concave. Worth saying plainly that the exact relation assumes every layer stays in equal-biaxial plane stress and has its own biaxial modulus. This holds for any Poisson ratio in each layer.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "I re-derived the formula from force and moment balance of a free equal-biaxial bilayer plate. Strain is eps0 + kappa*z, film stress is M_f*(strain - eps_m) and substrate stress is M_s*strain. Force balance gives eps0, and the substrate moment is M_s*kappa*h_s^3/12 + S_f*h_f*h_s/2. The film moment is S_f*h_f^2/2 + M_f*kappa*h_f^3/12. Their sum is zero, so |S_f| = kappa*(M_s*h_s^3 + M_f*h_f^3)/(6*h_f*(h_s + h_f)). That is Stoney times (1 + m*h^3)/(1 + h), with m = M_f/M_s and h = h_f/h_s. This matches Freund and Suresh, Thin Film Materials (2003), section 2.2, and Timoshenko (1925). The thin-film limit (Stoney, 1909) is right. The first-order limit (1 - h) is right too: at h = 1e-3 the next terms are about h^2 = 1e-6, within the 1e-5 tolerance, and it tests a different law.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,293 @@
+{
+ "id": "hantush-leaky-aquifer-drawdown",
+ "title": "Drawdown around a pumped well in a leaky aquifer",
+ "computes": "the Hantush-Jacob drawdown s = Q/(4 pi T) W(u, r/B) around a well pumped at a constant rate from a confined aquifer that is fed by leakage through a confining layer, with u = r^2 S/(4 T t)",
+ "fields": [
+  "geophysics",
+  "fluids"
+ ],
+ "plain": "How far the water level drops around a pumped well when the aquifer slowly takes in water through the clay layer above it, so that the drop levels off rather than growing forever.",
+ "target": {
+  "name": "s",
+  "unit": "m",
+  "meaning": "drawdown of the hydraulic head at distance r and time t"
+ },
+ "inputs": [
+  {
+   "name": "Q",
+   "unit": "m**3/s",
+   "meaning": "constant pumping rate",
+   "range": [
+    0.001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "m**2/s",
+   "meaning": "aquifer transmissivity",
+   "range": [
+    0.001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "S",
+   "unit": "1",
+   "meaning": "aquifer storativity (storage coefficient)",
+   "range": [
+    0.0001,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "radial distance from the pumped well",
+   "range": [
+    10,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since pumping began",
+   "range": [
+    3600,
+    86400
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "B",
+   "unit": "m",
+   "meaning": "leakage factor B = sqrt(T b'/K'), with b' and K' the thickness and vertical hydraulic conductivity of the confining layer",
+   "range": [
+    300,
+    3000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "Q/(4*pi*T)*integral(exp(-r**2*S/(4*T*t*x) - x*T*t/(S*B**2))/x, x, 0, 1)"
+ },
+ "limits": [
+  {
+   "name": "no leakage, late time (Theis then Cooper-Jacob: B -> oo, u -> 0)",
+   "at": {
+    "Q": 0.01,
+    "T": 0.01,
+    "S": 0.0001,
+    "r": 10,
+    "t": 86400,
+    "B": 1000000.0
+   },
+   "form": "Q/(4*pi*T)*(-euler_gamma - log(r**2*S/(4*T*t)))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "steady state (t -> oo): De Glee / Jacob, W(0, r/B) = 2 K0(r/B)",
+   "at": {
+    "Q": 0.01,
+    "T": 0.01,
+    "S": 0.0001,
+    "r": 100,
+    "t": 500000,
+    "B": 1000
+   },
+   "form": "Q/(2*pi*T)*besselk(0, r/B)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Q": 0.12566370614359174,
+    "T": 0.01,
+    "S": 0.001,
+    "r": 100,
+    "t": 250,
+    "B": 100000000.0
+   },
+   "value": 0.2193839344,
+   "tolerance": 1e-06,
+   "source": "prefactor Q/(4 pi T) = 1, u = 1, r/B = 1e-6, so W -> W(1, 0) = E1(1) = 0.2193839344 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 5.1)"
+  },
+  {
+   "at": {
+    "Q": 0.12566370614359174,
+    "T": 0.01,
+    "S": 0.0001,
+    "r": 1000,
+    "t": 500000,
+    "B": 1000
+   },
+   "value": 0.8420488765,
+   "tolerance": 1e-06,
+   "source": "prefactor = 1, r/B = 1, u = 0.005 so W(u, 1) = 2 K0(1) - W(50, 1) = 2 x 0.4210244382 (K0(1) from Abramowitz and Stegun, 1964, Table 9.8); W(50, 1) < 1e-22"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Hantush-Jacob leaky-well solution (as used in pumping-test analysis)",
+   "expression": "Q/(4*pi*T)*W_hantush(r**2*S/(4*T*t), r/B)",
+   "source": "Hantush and Jacob, Trans. Am. Geophys. Union 36, 95 (1955); tabulated in Hantush, Trans. Am. Geophys. Union 37, 702 (1956)"
+  },
+  {
+   "name": "steady-state leaky drawdown (De Glee / Jacob)",
+   "expression": "Q/(2*pi*T)*besselk(0, r/B)",
+   "source": "De Glee (1930); Jacob, Trans. Am. Geophys. Union 27, 198 (1946)"
+  },
+  {
+   "name": "Cooper-Jacob late-time straight line (no leakage)",
+   "expression": "Q/(4*pi*T)*(-0.5772 - log(r**2*S/(4*T*t)))",
+   "source": "Cooper and Jacob, Trans. Am. Geophys. Union 27, 526 (1946)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "non-leaky transient solution",
+   "what": "the Theis well function W(u) = E1(u) for a fully confined aquifer",
+   "source": "C. V. Theis, Trans. Am. Geophys. Union 16, 519 (1935)"
+  },
+  {
+   "stage": "steady leaky solution",
+   "what": "drawdown Q/(2 pi T) K0(r/B) with leakage through a confining bed",
+   "source": "De Glee (1930); Jacob (1946)"
+  },
+  {
+   "stage": "exact transient leaky solution",
+   "what": "the leaky-well function W(u, r/B) = integral_u^oo exp(-y - (r/B)^2/(4y))/y dy; written here with y = u/x so the range is the finite interval (0, 1]",
+   "source": "M. S. Hantush and C. E. Jacob, Trans. Am. Geophys. Union 36, 95 (1955)"
+  },
+  {
+   "stage": "tables and approximations",
+   "what": "tables of W(u, r/B) and practical approximations for well-test analysis",
+   "source": "M. S. Hantush, Trans. Am. Geophys. Union 37, 702 (1956); Hantush, Adv. Hydrosci. 1, 281 (1964)"
+  }
+ ],
+ "links": [
+  {
+   "to": "theis-well-drawdown",
+   "type": "limit of",
+   "note": "B -> oo gives W(u, 0) = E1(u), the Theis well function"
+  },
+  {
+   "to": "terzaghi-consolidation-degree",
+   "type": "same structure",
+   "note": "both are diffusion of hydraulic head through porous media"
+  }
+ ],
+ "sources": [
+  "M. S. Hantush and C. E. Jacob, Non-steady radial flow in an infinite leaky aquifer, Trans. Am. Geophys. Union 36, 95-100 (1955)",
+  "M. S. Hantush, Analysis of data from pumping tests in leaky aquifers, Trans. Am. Geophys. Union 37, 702-714 (1956)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), Tables 5.1 and 9.8"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "hantush-leaky-aquifer-drawdown",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: no leakage, late time (Theis then Cooper-Jacob: B -> oo, u -> 0)",
+     "passed": true,
+     "note": "form vs exact 4.72e-07 (allowed 0.001)"
+    },
+    {
+     "check": "limit: steady state (t -> oo): De Glee / Jacob, W(0, r/B) = 2 K0(r/B)",
+     "passed": true,
+     "note": "form vs exact 7.79e-25 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (prefactor Q/(4 pi T) = 1, u = 1, r/B = 1e-6, so W -> W(1, 0) = E1(1) = 0.2193839344 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 5.1))",
+     "passed": true,
+     "note": "exact 0.2193839344 vs published 0.2193839344 (2.1e-11, allowed 1e-06)"
+    },
+    {
+     "check": "published value (prefactor = 1, r/B = 1, u = 0.005 so W(u, 1) = 2 K0(1) - W(50, 1) = 2 x 0.4210244382 (K0(1) from Abramowitz and Stegun, 1964, Table 9.8); W(50, 1) < 1e-22)",
+     "passed": true,
+     "note": "exact 0.8420488765 vs published 0.8420488765 (2.2e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Hantush & Jacob, Trans. AGU 36, 95–100 (1955): s = Q/(4πT) W(u, r/B), u = r²S/(4Tt), B = sqrt(T b'/K'), W(u, β) = ∫_u^∞ exp(−y − β²/(4y))/y dy with β = r/B; the y = u/x map is that integral on (0, 1]. Steady state W(0, β) = 2 K0(β) so s = Q/(2πT) K0(r/B) (De Glee 1930; Jacob, Trans. AGU 27, 198, 1946). B → ∞ gives Theis E1(u) (Theis, Trans. AGU 16, 519, 1935); u → 0 is Cooper–Jacob, s = Q/(4πT)(−γ − ln u) (Cooper & Jacob, Trans. AGU 27, 526, 1946). Anchors: E1(1) = 0.2193839344 and K0(1) = 0.4210244382 so 2 K0(1) = 0.8420488765 (Abramowitz & Stegun 1964, Tables 5.1 and 9.8)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The 'besselk' link is typed 'limit of'. The steady state is a limit of this law, but K0 is a special function, not a law. A link type such as 'uses' or 'steady-state form' would be more accurate.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Calling the Terzaghi consolidation link 'same structure' is loose. Terzaghi's problem is 1D diffusion with a Fourier-series solution. This one is radial diffusion with a leakage sink term. They are related physics, not the same mathematical structure.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The regime assumptions are not stated. The Hantush-Jacob solution assumes no storage in the confining layer, vertical flow only in the aquitard, an unpumped source aquifer whose head stays constant, a fully penetrating well of very small radius, and a homogeneous, isotropic aquifer of infinite extent. The 'computes' text or the plain text could say that this is the 1955 no-aquitard-storage case, as distinct from Hantush's 1960 modified solution.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Known value 2 comes from the identity W(u,b) = 2K0(b) - W(b^2/(4u), b) together with the tabulated K0(1), not from a direct entry in Hantush's W(u, r/B) table. The identity is exact and the neglected term is about 1e-23, so the number is correct (2 x 0.42102443824 = 0.84204887648). Citing Hantush's 1956 table entry for W(0.005, 1.0) as a cross-check would make it stronger.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "Hantush & Jacob (1955), Trans. AGU 36(1), 95-100: s = Q/(4 pi T) W(u, r/B), with W(u, b) = integral_u^inf exp(-y - b^2/(4y))/y dy, u = r^2 S/(4 T t) and B = sqrt(T b'/K'). Substituting y = u/x gives integral_0^1 exp(-u/x - x b^2/(4u))/x dx, and b^2/(4u) = T t/(S B^2), so the spec's integrand is exactly this. Limits: B -> inf gives the Theis E1(u), which tends to -gamma - ln u as u -> 0 (Cooper & Jacob 1946, Trans. AGU 27(4), 526-534). t -> inf gives W(0, b) = 2 K0(b) (De Glee 1930; Jacob 1946, Trans. AGU 27(2), 198-205). Published values: E1(1) = 0.2193839344 (Abramowitz & Stegun Table 5.1) and K0(1) = 0.4210244382 (Abramowitz & Stegun Table 9.8). Checks at the stated points: limit 1 has u = 2.9e-6 and b^2/(4u) = 8.6e-6, so the error is far inside 1e-3. Limit 2 has u = 5e-5, b = 0.1 and b^2/(4u) = 50, so W(50, 0.1) ~ 4e-24. All the cited sources exist, and their volume and page numbers are correct (Theis 1935, Trans. AGU 16, 519; Hantush 1956, Trans. AGU 37, 702-714; Hantush 1964, Adv. Hydrosci. 1, 281).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "besselk (steady state W(0, r/B) = 2 K0(r/B))"
+ ]
+}

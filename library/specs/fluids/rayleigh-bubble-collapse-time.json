@@ -1,0 +1,261 @@
+{
+ "id": "rayleigh-bubble-collapse-time",
+ "title": "Collapse time of an empty spherical cavity",
+ "computes": "the time for an empty spherical cavity in an incompressible, inviscid liquid to shrink from radius R0 to radius x*R0 under a constant pressure difference dp; x -> 0 gives the Rayleigh collapse time 0.91468*R0*sqrt(rho/dp)",
+ "fields": [
+  "fluids",
+  "acoustics"
+ ],
+ "plain": "How long it takes the liquid around an empty bubble to crush it shut, from the bubble's starting size, the liquid's density and the pressure pushing in.",
+ "target": {
+  "name": "t",
+  "unit": "s",
+  "meaning": "time from rest at radius R0 until the cavity radius reaches x*R0"
+ },
+ "inputs": [
+  {
+   "name": "R0",
+   "unit": "m",
+   "meaning": "initial cavity radius (liquid at rest)",
+   "range": [
+    1e-05,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "liquid density",
+   "range": [
+    500,
+    2000
+   ]
+  },
+  {
+   "name": "dp",
+   "unit": "kg/(m*s**2)",
+   "meaning": "constant pressure difference, far-field liquid pressure minus pressure inside the cavity (zero for an empty cavity)",
+   "range": [
+    1000.0,
+    10000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "x",
+   "unit": "1",
+   "meaning": "fraction of the initial radius reached, R/R0",
+   "range": [
+    0.01,
+    0.95
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "R0*sqrt(3*rho/(2*dp))*(2/3)*integral(sin(th)**(2/3), th, asin(x**(3/2)), pi/2)"
+ },
+ "limits": [
+  {
+   "name": "complete collapse (x -> 0): Rayleigh time",
+   "at": {
+    "R0": 0.001,
+    "rho": 1000,
+    "dp": 100000.0,
+    "x": 0.0001
+   },
+   "form": "R0*sqrt(rho/(6*dp))*gamma(5/6)*sqrt(pi)/gamma(4/3)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "start of collapse (x -> 1): constant inward acceleration dp/(rho*R0)",
+   "at": {
+    "R0": 0.001,
+    "rho": 1000,
+    "dp": 100000.0,
+    "x": 0.999999
+   },
+   "form": "R0*sqrt(2*rho*(1 - x)/dp)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "R0": 1,
+    "rho": 1,
+    "dp": 1,
+    "x": 0.01
+   },
+   "value": 0.91468,
+   "tolerance": 0.0001,
+   "source": "Lord Rayleigh, Phil. Mag. 34, 94 (1917): collapse time of an empty cavity = 0.91468 R0 sqrt(rho/P) (the x = 0.01 point differs from complete collapse by about 5e-6 relative)"
+  },
+  {
+   "at": {
+    "R0": 1,
+    "rho": 1,
+    "dp": 1,
+    "x": 0.01
+   },
+   "value": 0.915,
+   "tolerance": 0.001,
+   "source": "C. E. Brennen, Cavitation and Bubble Dynamics (Oxford University Press, 1995), section 2.x on the Rayleigh collapse time t_TC = 0.915 R0 (rho/(p_inf - p_B))^(1/2) (section and equation number to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Rayleigh collapse time (complete collapse, three significant figures)",
+   "expression": "0.915*R0*sqrt(rho/dp)",
+   "source": "Brennen, Cavitation and Bubble Dynamics (1995); Franc and Michel, Fundamentals of Cavitation (2004) (equation numbers to trace)"
+  },
+  {
+   "name": "closed form for complete collapse",
+   "expression": "R0*sqrt(rho/(6*dp))*gamma(sympy.Rational(5,6))*sqrt(pi)/gamma(sympy.Rational(4,3))",
+   "source": "Lord Rayleigh, Phil. Mag. 34, 94 (1917)"
+  },
+  {
+   "name": "partial collapse as an incomplete beta function",
+   "expression": "R0*sqrt(rho/(6*dp))*(beta(sympy.Rational(5,6), sympy.Rational(1,2)) - betainc(x**3, 5/6, 1/2 unregularized))",
+   "source": "follows from Rayleigh's energy integral with u = (R/R0)**3; exact source of this written form to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "problem posed",
+   "what": "time for an empty spherical cavity in an infinite incompressible liquid to fill up under a constant pressure",
+   "source": "W. H. Besant, A Treatise on Hydrostatics and Hydrodynamics (Deighton, Bell, Cambridge, 1859)"
+  },
+  {
+   "stage": "exact solution",
+   "what": "energy equation (3/2)*rho*R**3*Rdot**2 = dp*(R0**3 - R**3); the collapse time integral reduced to Gamma functions, giving 0.91468*R0*sqrt(rho/P); also the pressure field near the collapsing cavity",
+   "source": "Lord Rayleigh, 'On the pressure developed in a liquid during the collapse of a spherical cavity', Phil. Mag. 34, 94-98 (1917)"
+  },
+  {
+   "stage": "generalisation",
+   "what": "Rayleigh-Plesset equation, adding a time-varying driving pressure, surface tension and viscosity; Rayleigh's case is its empty, inviscid, constant-pressure limit",
+   "source": "M. S. Plesset, J. Appl. Mech. 16, 277 (1949)"
+  }
+ ],
+ "links": [
+  {
+   "to": "top-hat-spherical-collapse",
+   "type": "same structure",
+   "note": "both are an energy integral of a 1/r-type potential for a radius released from rest, giving a collapse time as a complete or incomplete beta function"
+  },
+  {
+   "to": "plateau-rayleigh-jet-breakup",
+   "type": "same structure",
+   "note": "both are capillary-scale, inertia-dominated liquid problems treated by Rayleigh; time scale R*sqrt(rho/pressure)"
+  },
+  {
+   "to": "tank-draining-time-torricelli",
+   "type": "same structure",
+   "note": "both are an inviscid energy balance integrated once to give a time"
+  }
+ ],
+ "sources": [
+  "Lord Rayleigh, Phil. Mag. 34, 94-98 (1917)",
+  "W. H. Besant, A Treatise on Hydrostatics and Hydrodynamics (1859)",
+  "M. S. Plesset, J. Appl. Mech. 16, 277 (1949)",
+  "C. E. Brennen, Cavitation and Bubble Dynamics (Oxford University Press, 1995)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rayleigh-bubble-collapse-time",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: complete collapse (x -> 0): Rayleigh time",
+     "passed": true,
+     "note": "form vs exact 5.36e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: start of collapse (x -> 1): constant inward acceleration dp/(rho*R0)",
+     "passed": true,
+     "note": "form vs exact 3.33e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Lord Rayleigh, Phil. Mag. 34, 94 (1917): collapse time of an empty cavity = 0.91468 R0 sqrt(rho/P) (the x = 0.01 point differs from complete collapse by about 5e-6 relative))",
+     "passed": true,
+     "note": "exact 0.9146764575 vs published 0.91468 (3.9e-06, allowed 0.0001)"
+    },
+    {
+     "check": "published value (C. E. Brennen, Cavitation and Bubble Dynamics (Oxford University Press, 1995), section 2.x on the Rayleigh collapse time t_TC = 0.915 R0 (rho/(p_inf - p_B))^(1/2) (section and equation number to trace))",
+     "passed": true,
+     "note": "exact 0.9146764575 vs published 0.915 (3.5e-04, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Lord Rayleigh, Phil. Mag. ser. 6, 34, 94–98 (1917): empty cavity, liquid initially at rest, (dR/dt)^2 = (2 dp)/(3 rho) ((R0/R)^3 - 1); time from R0 to R = x R0 is R0 sqrt(3 rho/(2 dp)) (2/3) ∫_{arcsin(x^{3/2})}^{π/2} sin(θ)^{2/3} dθ, equivalently R0 sqrt(rho/(6 dp)) [B(5/6,1/2) - B(x^3; 5/6, 1/2)]. Complete collapse is R0 sqrt(rho/(6 dp)) Γ(5/6) √π / Γ(4/3) = 0.91468 R0 sqrt(rho/dp). Initial acceleration is dp/(rho R0), so t ~ R0 sqrt(2 rho (1-x)/dp) as x→1. Same constant in Brennen, Cavitation and Bubble Dynamics (1995), as 0.915."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact definition is correct. Starting from Rayleigh's energy equation (3/2)·rho·R^3·Rdot^2 = dp·(R0^3 − R^3), the time is t = R0·sqrt(3rho/(2dp))·∫_x^1 r^{3/2}/sqrt(1−r^3) dr. Substituting r^{3/2} = sin(th) gives (2/3)·sin(th)^{2/3} d(th) on [asin(x^{3/2}), pi/2], which matches the spec. For complete collapse the integral is (1/2)·B(5/6, 1/2), so t = R0·sqrt(rho/(6dp))·sqrt(pi)·Gamma(5/6)/Gamma(4/3) = 0.91468·R0·sqrt(rho/dp). Near x = 1, 1 − r^3 ≈ 3(1 − r), so t ≈ R0·sqrt(2rho(1−x)/dp), the constant-acceleration start. The gap between x = 0.01 and full collapse is ≈ sqrt(3/2)·(2/5)·0.01^{5/2} ≈ 4.9e-6, as the spec states. No error found.",
+      "severity": "minor"
+     },
+     {
+      "issue": "In the third in_use entry, 'betainc(x**3, 5/6, 1/2 unregularized)' is not valid SymPy. It should be written as the lower incomplete beta B(x^3; 5/6, 1/2) or as sympy.betainc(5/6, 1/2, 0, x**3), with Rational arguments. The source for this form is still marked 'to trace'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Brennen citation has no section or equation number. Brennen gives t_TC ≈ 0.915·R0·(rho_L/(p_inf − p_V))^{1/2} in chapter 2, under cavitation bubble collapse. Brennen writes the inside pressure as the vapour pressure p_V, not zero, so the spec's 'zero for an empty cavity' wording should allow a constant inside pressure such as the vapour pressure. The Franc and Michel equation number is also untraced.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to plateau-rayleigh-jet-breakup is weak. Rayleigh collapse is driven by pressure, not capillarity, and the length range runs up to 0.1 m, so 'capillary-scale' does not describe it. Plateau–Rayleigh breakup is a linear-stability growth rate, not an energy integral. The only real shared feature is the time scale R·sqrt(rho/pressure).",
+      "severity": "minor"
+     },
+     {
+      "issue": "Small source details: the Rayleigh paper is Phil. Mag. (Series 6) 34, 94–98 (1917), and the Plesset paper is 'The dynamics of cavitation bubbles', J. Appl. Mech. 16, 277–282 (1949). Both citations are correct apart from these.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Lord Rayleigh, 'On the pressure developed in a liquid during the collapse of a spherical cavity', Phil. Mag. (6) 34, 94–98 (1917): t_c = sqrt(rho/(6 dp))·R0·Gamma(5/6)·sqrt(pi)/Gamma(4/3) ≈ 0.91468·R0·sqrt(rho/dp); C. E. Brennen, Cavitation and Bubble Dynamics (OUP, 1995), ch. 2: t_TC ≈ 0.915·R0·sqrt(rho_L/(p_inf − p_V)).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,283 @@
+{
+ "id": "plate-cooling-model-heat-flow",
+ "title": "Seafloor heat flow from a cooling plate of finite thickness",
+ "computes": "the conductive surface heat flow through oceanic lithosphere of age t, modelled as a plate of thickness L that starts at the basal temperature everywhere, has its top held at the seafloor temperature, and has its base held at the mantle temperature; the result is the Fourier series sum",
+ "fields": [
+  "geophysics",
+  "thermodynamics"
+ ],
+ "plain": "How much heat leaks out of the ocean floor as it ages. Young seafloor loses heat quickly, like a cooling half-space. Old seafloor levels off at a steady value, because the hot mantle keeps supplying heat to the base of the plate.",
+ "target": {
+  "name": "q",
+  "unit": "kg/s**3",
+  "meaning": "surface heat flow (W/m**2)"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "age of the seafloor (time since the plate formed at the ridge)",
+   "range": [
+    31560000000000.0,
+    6312000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "plate (lithosphere) thickness",
+   "range": [
+    90000,
+    130000
+   ]
+  },
+  {
+   "name": "k",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity (W/(m*K))",
+   "range": [
+    2.5,
+    3.5
+   ]
+  },
+  {
+   "name": "kappa",
+   "unit": "m**2/s",
+   "meaning": "thermal diffusivity",
+   "range": [
+    6e-07,
+    1.2e-06
+   ]
+  },
+  {
+   "name": "dT",
+   "unit": "K",
+   "meaning": "basal (mantle) temperature minus seafloor temperature, T1 - T0",
+   "range": [
+    1200,
+    1500
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "k*dT/L*(1 + 2*nsum(exp(-kappa*n**2*pi**2*t/L**2), n, 1, oo))"
+ },
+ "limits": [
+  {
+   "name": "old seafloor (steady-state plate)",
+   "at": {
+    "t": 6e+16,
+    "L": 100000,
+    "k": 3.138,
+    "kappa": 1e-06,
+    "dT": 1450
+   },
+   "form": "k*dT/L",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "young seafloor (half-space cooling)",
+   "at": {
+    "t": 315600000000.0,
+    "L": 100000,
+    "k": 3.138,
+    "kappa": 1e-06,
+    "dT": 1450
+   },
+   "form": "k*dT/sqrt(pi*kappa*t)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 788900000000000.0,
+    "L": 95000,
+    "k": 3.138,
+    "kappa": 8.05e-07,
+    "dT": 1450
+   },
+   "value": 0.102,
+   "tolerance": 0.01,
+   "source": "Stein and Stein 1992 (GDH1 plate: L = 95 km, T1 = 1450 C, k = 3.138 W/(m K), rho = 3330 kg/m3, cp = 1.171 kJ/(kg K), so kappa = k/(rho*cp) = 8.05e-7 m2/s): q = 510 t^-1/2 mW/m2 for t <= 55 Ma, which gives 102 mW/m2 at 25 Ma. This is the published fit to the series, so the tolerance is 1%"
+  },
+  {
+   "at": {
+    "t": 6312000000000000.0,
+    "L": 95000,
+    "k": 3.138,
+    "kappa": 8.05e-07,
+    "dT": 1450
+   },
+   "value": 0.04837,
+   "tolerance": 0.01,
+   "source": "Stein and Stein 1992, GDH1: q = 48 + 96 exp(-0.0278 t) mW/m2 for t > 55 Ma, evaluated at t = 200 Ma (fit to the series, tolerance 1%)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "GDH1 young-age fit (Stein and Stein 1992)",
+   "expression": "0.510e-3*(t/3.156e13)**(-1/2)*1e3*1e-3",
+   "source": "C. A. Stein and S. Stein, Nature 359, 123-129 (1992): q = 510 t^-1/2 mW/m2, t in Myr, t <= 55 Ma"
+  },
+  {
+   "name": "GDH1 old-age fit (Stein and Stein 1992)",
+   "expression": "1e-3*(48 + 96*exp(-0.0278*t/3.156e13))",
+   "source": "C. A. Stein and S. Stein, Nature 359, 123-129 (1992): q = 48 + 96 exp(-0.0278 t) mW/m2, t in Myr, t > 55 Ma"
+  },
+  {
+   "name": "Half-space cooling heat flow",
+   "expression": "k*dT/sqrt(pi*kappa*t)",
+   "source": "D. L. Turcotte and G. Schubert, Geodynamics (Cambridge University Press), half-space cooling section (equation number to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "separation-of-variables solution for a slab with fixed top and base temperatures, starting at the basal temperature everywhere; its gradient at the surface gives the series",
+   "source": "D. McKenzie, J. Geophys. Res. 72, 6261-6273 (1967); H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids (Oxford, 1959), slab solutions"
+  },
+  {
+   "stage": "fit to ocean depth and heat flow",
+   "what": "plate model fitted to the depth and heat flow of the ocean floor against its age (PSM model: L = 125 km, T1 = 1350 C)",
+   "source": "B. Parsons and J. G. Sclater, J. Geophys. Res. 82, 803-827 (1977)"
+  },
+  {
+   "stage": "refit",
+   "what": "GDH1 plate model, a thinner and hotter plate fitted jointly to depth and heat flow",
+   "source": "C. A. Stein and S. Stein, Nature 359, 123-129 (1992)"
+  },
+  {
+   "stage": "textbook",
+   "what": "the plate-model heat flow series and its half-space limit for young ages",
+   "source": "D. L. Turcotte and G. Schubert, Geodynamics, plate model section (edition and equation number to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "same structure",
+   "note": "the same slab Fourier series with exp(-n**2*pi**2*Fo) terms, here with fixed-temperature (Dirichlet) faces"
+  },
+  {
+   "to": "stokes-first-problem",
+   "type": "same structure",
+   "note": "erfc diffusion into a half-space, which gives the young-age limit"
+  },
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "same structure",
+   "note": "conduction into a semi-infinite solid"
+  }
+ ],
+ "sources": [
+  "D. McKenzie, Some remarks on heat flow and gravity anomalies, J. Geophys. Res. 72, 6261-6273 (1967)",
+  "B. Parsons and J. G. Sclater, An analysis of the variation of ocean floor bathymetry and heat flow with age, J. Geophys. Res. 82, 803-827 (1977)",
+  "C. A. Stein and S. Stein, A model for the global variation in oceanic depth and heat flow with lithospheric age, Nature 359, 123-129 (1992)",
+  "D. L. Turcotte and G. Schubert, Geodynamics, Cambridge University Press (plate model section; edition and equation number to trace)",
+  "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford (1959)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "plate-cooling-model-heat-flow",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: old seafloor (steady-state plate)",
+     "passed": true,
+     "note": "form vs exact 3.83e-26 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: young seafloor (half-space cooling)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Stein and Stein 1992 (GDH1 plate: L = 95 km, T1 = 1450 C, k = 3.138 W/(m K), rho = 3330 kg/m3, cp = 1.171 kJ/(kg K), so kappa = k/(rho*cp) = 8.05e-7 m2/s): q = 510 t^-1/2 mW/m2 for t <= 55 Ma, which gives 102 mW/m2 at 25 Ma. This is the published fit to the series, so the tolerance is 1%)",
+     "passed": true,
+     "note": "exact 0.1018679747 vs published 0.102 (1.3e-03, allowed 0.01)"
+    },
+    {
+     "check": "published value (Stein and Stein 1992, GDH1: q = 48 + 96 exp(-0.0278 t) mW/m2 for t > 55 Ma, evaluated at t = 200 Ma (fit to the series, tolerance 1%))",
+     "passed": true,
+     "note": "exact 0.04826569583 vs published 0.04837 (2.2e-03, allowed 0.01)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In `in_use`, the GDH1 young-age fit expression `0.510e-3*(t/3.156e13)**(-1/2)*1e3*1e-3` evaluates to `0.510e-3*(t/3.156e13)**(-1/2)`, which is off by a factor of 1000 (giving mW/m^2 times 10^-3 instead of W/m^2); 510 mW/m^2 is `0.510` W/m^2, so it should be `0.510*(t/3.156e13)**(-1/2)`.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several references to Turcotte and Schubert's *Geodynamics* still contain unfinished placeholders (`equation number to trace` / `edition and equation number to trace`).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "D. McKenzie, J. Geophys. Res. 72, 6261-6273 (1967); B. Parsons and J. G. Sclater, J. Geophys. Res. 82, 803-827 (1977); C. A. Stein and S. Stein, Nature 359, 123-129 (1992); D. L. Turcotte and G. Schubert, Geodynamics (Cambridge University Press)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The in_use expression for the GDH1 young-age fit is too small by a factor of 1000. 510 mW/m2 is 0.510 W/m2, so with t in Myr the fit in SI units is 0.510*(t/3.156e13)**(-1/2) W/m2. The expression written, 0.510e-3*(t/3.156e13)**(-1/2)*1e3*1e-3, reduces to 0.510e-3*(t/3.156e13)**(-1/2). At 25 Ma it gives 1.02e-4 W/m2 instead of 0.102 W/m2. The fix is 0.510*(t/3.156e13)**(-1/2), or 510e-3*(...). The exact definition, the limits and the known values are not affected.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Turcotte and Schubert references still say 'edition and equation number to trace'. In Geodynamics (2nd ed. 2002, and 3rd ed. 2014) the plate model is section 4.23, and its surface heat flow is the equation q = k(T1-T0)/yL0 [1 + 2 sum exp(-kappa n^2 pi^2 t / yL0^2)]. That is eq. 4.130 in the 2nd edition (check the number against the edition you cite). Half-space cooling heat flow is section 4.16, q = k(T1-T0)/sqrt(pi kappa t), eq. 4.124 in the 2nd edition.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second known value (48.37 mW/m2 from the GDH1 empirical fit at 200 Ma) and the series at the GDH1 parameters (about 48.27 mW/m2) differ by about 0.2%. That is inside the 1% tolerance and consistent with a fit to the series. It would help to say that GDH1 takes T0 = 0 C, so dT = 1450 K.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The plate model (McKenzie 1967; Parsons and Sclater 1977; Turcotte and Schubert, Geodynamics, section 4.23). Initial condition T = T1 throughout, boundary conditions T(0,t) = T0 and T(L,t) = T1. The temperature is T = T0 + dT[z/L + (2/pi) sum (1/n) sin(n pi z/L) exp(-n^2 pi^2 kappa t/L^2)], so q = k dT/L [1 + 2 sum_{n>=1} exp(-n^2 pi^2 kappa t/L^2)]. This matches the spec exactly. Jacobi theta inversion gives the young-age limit k dT/sqrt(pi kappa t), and the old-age limit k dT/L is the steady conduction through the slab; both limits are right and each tests a different law. Checks at the GDH1 parameters (L = 95 km, k = 3.138, kappa = 8.05e-7, dT = 1450): the series gives 101.9 mW/m2 at 25 Ma, against 510/sqrt(25) = 102 from Stein and Stein (1992), and 48.27 mW/m2 at 200 Ma, against 48 + 96 exp(-5.56) = 48.37. All the citations are real and correct: McKenzie, JGR 72, 6261 (1967); Parsons and Sclater, JGR 82, 803 (1977), whose PSM model uses L = 125 km and T1 = 1350 C; Stein and Stein, Nature 359, 123 (1992); Carslaw and Jaeger (1959).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "half-space cooling (Jacobi theta identity: for kappa*t << L**2 the series equals k*dT/sqrt(pi*kappa*t) up to terms of order exp(-L**2/(kappa*t)))"
+ ]
+}

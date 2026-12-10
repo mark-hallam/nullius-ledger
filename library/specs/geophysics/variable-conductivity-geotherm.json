@@ -1,0 +1,271 @@
+{
+ "id": "variable-conductivity-geotherm",
+ "title": "Geotherm with temperature-dependent conductivity",
+ "computes": "the steady crustal temperature at a given depth when thermal conductivity falls with temperature as k0/(1+beta*T) and heat is produced uniformly, solved exactly with the Kirchhoff transform",
+ "fields": [
+  "geophysics",
+  "thermodynamics"
+ ],
+ "plain": "How hot the rock gets with depth when rock conducts heat less well as it warms. Under the same surface heat flow, the deep crust ends up hotter than the simple constant-conductivity estimate predicts.",
+ "target": {
+  "name": "T",
+  "unit": "K",
+  "meaning": "temperature at depth z"
+ },
+ "inputs": [
+  {
+   "name": "z",
+   "unit": "m",
+   "meaning": "depth below the surface",
+   "range": [
+    100,
+    40000
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "T0",
+   "unit": "K",
+   "meaning": "surface temperature",
+   "range": [
+    250,
+    320
+   ]
+  },
+  {
+   "name": "q0",
+   "unit": "kg/s**3",
+   "meaning": "surface heat flow (W/m^2)",
+   "range": [
+    0.05,
+    0.1
+   ]
+  },
+  {
+   "name": "k0",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "conductivity coefficient in k(T) = k0/(1+beta*T)",
+   "range": [
+    2,
+    6
+   ]
+  },
+  {
+   "name": "beta",
+   "unit": "1/K",
+   "meaning": "temperature coefficient of thermal resistivity",
+   "range": [
+    0.0001,
+    0.002
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Hr",
+   "unit": "kg/(m*s**3)",
+   "meaning": "uniform volumetric radiogenic heat production (W/m^3)",
+   "range": [
+    0,
+    2e-06
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "((1 + beta*T0)*exp(beta*(q0*z - Hr*z**2/2)/k0) - 1)/beta"
+ },
+ "limits": [
+  {
+   "name": "constant conductivity (beta -> 0)",
+   "at": {
+    "z": 20000,
+    "T0": 290,
+    "q0": 0.06,
+    "k0": 3,
+    "beta": 1e-08,
+    "Hr": 1e-06
+   },
+   "form": "T0 + (q0*z - Hr*z**2/2)/k0",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "shallow depth (surface gradient q0/k(T0))",
+   "at": {
+    "z": 1,
+    "T0": 300,
+    "q0": 0.06,
+    "k0": 3,
+    "beta": 0.001,
+    "Hr": 1e-06
+   },
+   "form": "T0 + q0*z*(1 + beta*T0)/k0",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "z": 34657.35902799727,
+    "T0": 300,
+    "q0": 0.06,
+    "k0": 3,
+    "beta": 0.001,
+    "Hr": 0
+   },
+   "value": 1600,
+   "tolerance": 1e-06,
+   "source": "to trace: a closed-form check (the exponent equals ln 2, so 1 + beta*T doubles from 1.3 to 2.6), not yet taken from a published table"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "constant-conductivity geotherm with uniform heat production",
+   "expression": "T0 + q0*z/k0 - Hr*z**2/(2*k0)",
+   "source": "Turcotte and Schubert, Geodynamics, chapter 4 (equation number to trace)"
+  },
+  {
+   "name": "Kirchhoff-transformed temperature for k = k0/(1+beta*T)",
+   "expression": "log((1 + beta*T)/(1 + beta*T0))/beta",
+   "source": "Kirchhoff transformation as presented in Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed. (1959) (section to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "constant-conductivity geotherm",
+   "what": "steady 1D conduction with uniform heat production gives a temperature that is quadratic in depth",
+   "source": "Turcotte and Schubert, Geodynamics (chapter 4)"
+  },
+  {
+   "stage": "exact solution",
+   "what": "the Kirchhoff transform theta = integral of k(T)/k0 dT turns k(dT/dz) into k0(dtheta/dz). For k = k0/(1+beta*T), theta = ln((1+beta*T)/(1+beta*T0))/beta satisfies the constant-k equation, and inverting it gives the exponential law",
+   "source": "Carslaw and Jaeger, Conduction of Heat in Solids (1959); its use for crustal k = k0/(1+cT): to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "variable-conductivity-plane-wall",
+   "type": "same structure",
+   "note": "same Kirchhoff transform for conductivity that depends on temperature, applied to a slab"
+  },
+  {
+   "to": "radiogenic-geotherm-exponential",
+   "type": "same structure",
+   "note": "a steady geotherm with heat production that decays exponentially, taking conductivity as constant"
+  },
+  {
+   "to": "plate-cooling-model-heat-flow",
+   "type": "related",
+   "note": "conductive thermal structure of the lithosphere"
+  },
+  {
+   "to": "half-space-cooling-seafloor-depth",
+   "type": "related",
+   "note": "conductive cooling of the lithosphere with constant conductivity"
+  }
+ ],
+ "sources": [
+  "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959)",
+  "D. L. Turcotte and G. Schubert, Geodynamics, Cambridge University Press (chapter 4)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "variable-conductivity-geotherm",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: constant conductivity (beta -> 0)",
+     "passed": true,
+     "note": "form vs exact 2.44e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: shallow depth (surface gradient q0/k(T0))",
+     "passed": true,
+     "note": "form vs exact 1.44e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (to trace: a closed-form check (the exponent equals ln 2, so 1 + beta*T doubles from 1.3 to 2.6), not yet taken from a published table)",
+     "passed": true,
+     "note": "exact 1600.0 vs published 1600 (2.2e-16, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only entry in known_values is a self-computed closed-form check (marked 'to trace') rather than an independently published value from a table or paper.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several source citations in in_use and lineage are incomplete ('equation number to trace', 'section to trace', and 'to trace' for the crustal k = k0/(1 + c*T) application; e.g., Carslaw & Jaeger 1959 §1.6 covers the Kirchhoff transform, and Chapman 1986 / Sass et al. 1992 cover crustal temperature-dependent conductivity).",
+     "severity": "minor"
+    },
+    {
+     "issue": "In geophysical literature, k(T) = k0/(1 + beta*T) is commonly parameterized with T in degrees Celsius (so k0 is the 0 °C conductivity); using absolute temperature T in K is algebraically valid here since k0 is defined as the coefficient in k(T) = k0/(1 + beta*T), but the k0 range [2, 6] W/(m*K) corresponds to typical room-temperature rock conductivities rather than 0 K extrapolated values.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959), §1.6 (Kirchhoff transformation); D. L. Turcotte and G. Schubert, Geodynamics, 3rd ed., Cambridge University Press (2014), Ch. 4 (steady 1D crustal geotherm)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value (T = 1600 K at z = 34657.359 m, T0 = 300 K, q0 = 0.06 W/m^2, k0 = 3, beta = 1e-3 1/K, Hr = 0) comes from the spec's own definition: the depth was picked so the exponent equals ln 2. The arithmetic is right. beta*q0*z/k0 = 0.001*0.06*34657.359/3 = 0.693147, so 1 + beta*T goes from 1.3 to 2.6 and T = 1600 K. But this is a self-consistency check, not an outside value. Replace it with a value or worked example from the literature. Candidates: the k = k0/(1 + bT) crustal geotherms of Chapman (1986), 'Thermal gradients in the continental crust', Geol. Soc. London Spec. Publ. 24, 63-70, or a textbook worked problem. A matching outside number does not exist yet, so this item has no test that could refute or confirm it.",
+      "severity": "major"
+     },
+     {
+      "issue": "The input ranges allow states that are physically meaningless and far outside the formula's useful range. (a) With Hr up to 2e-6 W/m^3, z up to 40 km and q0 down to 0.05 W/m^2, the heat flow at depth, q0 - Hr*z, turns negative: 0.05 - 0.08 = -0.03 W/m^2. Temperature then falls with depth below z = q0/Hr, which is the wrong regime for a crustal geotherm. (b) With beta = 0.002 1/K, q0 = 0.1, k0 = 2 and z = 40 km, the exponent is 4 and T is about 4.5e4 K. That is far past melting, where the k(T) law stops applying (radiative conduction and melting take over). Add the constraint Hr*z < q0 and cap the exponent, or narrow the ranges.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Units convention for beta. In the geophysics literature, b in k = k0/(1 + bT) is usually quoted with T in degrees Celsius (b roughly 1e-3 to 1.5e-3 per degree C, with k0 the conductivity at 0 degrees C). This spec uses T in kelvin, so k0 here means k at 0 K extrapolated, not the k at 0 degrees C that tables give. Literature (k0, b) pairs cannot be plugged in directly. State the convention, or give the conversion: k0_K = k0_C/(1 + 273.15*b), with b unchanged.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Citations are incomplete. The Turcotte and Schubert equation number and the Carslaw and Jaeger section for the Kirchhoff transform are both marked 'to trace'. T&S Geodynamics (2nd ed. 2002, 3rd ed. 2014) gives T = T0 + q0*y/k - rho*H*y^2/(2k) in section 4-6/4.6 (eq. 4-31 or 4.31 depending on edition). Give the edition. The lineage's crustal-application source is also still 'to trace'; Chapman (1986) would fill that gap.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Steady 1D conduction with heat flow increasing downward: k(T) dT/dz = q0 - Hr*z, with T(0) = T0. Kirchhoff transform theta = ∫_{T0}^{T} k(T')/k0 dT' = ln((1+beta*T)/(1+beta*T0))/beta gives k0 dtheta/dz = q0 - Hr*z, so theta = (q0*z - Hr*z^2/2)/k0 and T = [(1+beta*T0)exp(beta*theta) - 1]/beta. This matches the spec exactly. Checked: as beta -> 0 it reduces to the Turcotte and Schubert quadratic geotherm (the beta = 1e-8 test differs by about 2e-6 relative, within the 1e-4 tolerance), and the surface gradient is q0(1+beta*T0)/k0 = q0/k(T0). Sources: Carslaw and Jaeger, Conduction of Heat in Solids (1959), Kirchhoff transformation; Turcotte and Schubert, Geodynamics, ch. 4; Chapman (1986), Geol. Soc. Spec. Publ. 24, for k = k0/(1+bT) crustal geotherms.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

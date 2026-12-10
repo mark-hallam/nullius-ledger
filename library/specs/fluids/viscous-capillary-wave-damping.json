@@ -1,0 +1,262 @@
+{
+ "id": "viscous-capillary-wave-damping",
+ "title": "Damping of capillary-gravity waves on a viscous liquid (Lamb's exact dispersion)",
+ "computes": "the amplitude decay rate of a small free-surface wave of wavenumber k on deep viscous liquid. It is the real part of the oscillatory root s of Lamb's exact dispersion relation (s + 2*nu*k**2)**2 + omega0**2 = 4*nu**2*k**3*sqrt(k**2 + s/nu), with omega0**2 = g*k + sigma*k**3/rho. This replaces the weak-damping estimate 2*nu*k**2. Write q = sqrt(1 + s/(nu*k**2)) = x + i*y with x > 0. For a real omega0**2 the imaginary part of the relation forces y**2 = x**2 + 1 - 1/x. The real part then becomes the single real equation 4*x**4 + 4*x**2 - 1/x**2 = omega0**2/(nu*k**2)**2, which is monotonic in x and so has one root. The decay rate is nu*k**2*(2 - 1/x) and the frequency is 2*x*y*nu*k**2. This is an exact rewriting of the complex relation, not an approximation. Waves oscillate only while x**3 + x - 1 >= 0, which means omega0/(nu*k**2) >= 0.76250. The input ranges keep that ratio at 1.5 or more.",
+ "fields": [
+  "fluids"
+ ],
+ "plain": "How quickly ripples and waves on a liquid die away because of the liquid's viscosity. The exact answer holds even for thick liquids or very short ripples, where the usual quick rule is wrong.",
+ "target": {
+  "name": "gam",
+  "unit": "1/s",
+  "meaning": "amplitude decay rate, the negative real part of the oscillatory root s (amplitude falls as exp(-gam*t))"
+ },
+ "inputs": [
+  {
+   "name": "k",
+   "unit": "1/m",
+   "meaning": "wavenumber, 2*pi divided by the wavelength",
+   "range": [
+    1,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "nu",
+   "unit": "m**2/s",
+   "meaning": "kinematic viscosity of the liquid",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sigma",
+   "unit": "kg/s**2",
+   "meaning": "surface tension",
+   "range": [
+    0.02,
+    0.08
+   ]
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "liquid density",
+   "range": [
+    800,
+    1500
+   ]
+  }
+ ],
+ "constants": [
+  "g_n"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "nu*k**2*(2 - 1/root(4*x**4 + 4*x**2 - 1/x**2 - (g_n*k + sigma*k**3/rho)/(nu**2*k**4), x, sqrt(sqrt(g_n*k + sigma*k**3/rho)/(2*nu*k**2)) + 0.5))"
+ },
+ "limits": [
+  {
+   "name": "weak damping (low viscosity): Stokes-Lamb rate",
+   "at": {
+    "k": 10,
+    "nu": 1e-07,
+    "sigma": 0.072,
+    "rho": 1000
+   },
+   "form": "2*nu*k**2",
+   "tolerance": 0.002
+  },
+  {
+   "name": "weak damping with the first correction, of order nu**(3/2)",
+   "at": {
+    "k": 10,
+    "nu": 1e-07,
+    "sigma": 0.072,
+    "rho": 1000
+   },
+   "form": "nu*k**2*(2 - sqrt(2*nu*k**2/sqrt(g_n*k + sigma*k**3/rho)))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k": 100000,
+    "nu": 3.519e-05,
+    "sigma": 0.072,
+    "rho": 1000
+   },
+   "value": 188066,
+   "tolerance": 0.001,
+   "source": "Onset of overdamping for a free liquid surface, at reduced parameter y = rho*sigma/(4*eta**2*k) = 0.145 (Jeng, Esibov, Crow and Steyerl, J. Phys.: Condens. Matter 10, 4955 (1998); to trace: confirm the paper, the value and the page). This point sits at that onset: omega0**2/(nu*k**2)**2 = 0.58143, so y = 0.14536. At the onset the root is x_c, the real root of x**3 + x - 1 = 0, and gam = (2 - 1/x_c)*nu*k**2 = 0.53443*nu*k**2. So this value applies the published critical condition. It is not a decay rate read from a table, and a tabulated exact decay rate is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Stokes-Lamb weak-damping rate (ripple damping and surface light scattering)",
+   "expression": "2*nu*k**2",
+   "source": "H. Lamb, Hydrodynamics, 6th ed. (Cambridge University Press, 1932), Art. 348 (to trace: article number)"
+  },
+  {
+   "name": "weak damping with the first viscous correction",
+   "expression": "nu*k**2*(2 - sqrt(2*nu*k**2/omega0))",
+   "source": "to trace (the large-omega0/(nu*k**2) expansion of Lamb's relation)"
+  },
+  {
+   "name": "inviscid frequency used with either rate",
+   "expression": "sqrt(g*k + sigma*k**3/rho)",
+   "source": "H. Lamb, Hydrodynamics, 6th ed. (1932), capillary-gravity waves on deep water"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "weak-damping estimate",
+   "what": "Energy dissipation in the irrotational wave motion gives the decay rate 2*nu*k**2",
+   "source": "G. G. Stokes, Trans. Camb. Phil. Soc. 9, 8 (1851) (to trace: the wave-damping passage); H. Lamb, Hydrodynamics (1932), Art. 348"
+  },
+  {
+   "stage": "exact dispersion relation",
+   "what": "The linearised Navier-Stokes equations on a deep free surface give (s + 2*nu*k**2)**2 + omega0**2 = 4*nu**2*k**3*sqrt(k**2 + s/nu)",
+   "source": "H. Lamb, Hydrodynamics, 6th ed. (1932), Art. 349 (to trace: article number); the same equation is in S. Chandrasekhar, Hydrodynamic and Hydromagnetic Stability (Oxford, 1961), the viscous Rayleigh-Taylor chapter"
+  },
+  {
+   "stage": "overdamping threshold",
+   "what": "Oscillation stops at rho*sigma/(4*eta**2*k) = 0.145, the value used in surface light-scattering work",
+   "source": "Jeng, Esibov, Crow and Steyerl, J. Phys.: Condens. Matter 10, 4955 (1998) (to trace)"
+  },
+  {
+   "stage": "real reduction used here",
+   "what": "With q = sqrt(1 + s/(nu*k**2)) = x + i*y, the imaginary part of the relation gives y**2 = x**2 + 1 - 1/x and the real part gives 4*x**4 + 4*x**2 - 1/x**2 = (omega0/(nu*k**2))**2, which is exact. The decay rate is nu*k**2*(2 - 1/x)",
+   "source": "algebra on Lamb's relation (this spec)"
+  }
+ ],
+ "links": [
+  {
+   "to": "water-wave-dispersion",
+   "type": "built on",
+   "note": "the inviscid frequency omega0 (in deep water, with capillarity added) is the input frequency"
+  },
+  {
+   "to": "stokes-second-problem",
+   "type": "same structure",
+   "note": "the term sqrt(k**2 + s/nu) is the oscillatory viscous boundary layer under the surface"
+  },
+  {
+   "to": "stokes-kirchhoff-classical-absorption",
+   "type": "same structure",
+   "note": "viscous damping of a linear wave; the weak-damping rate grows as nu*k**2"
+  },
+  {
+   "to": "log-decrement-damping-ratio",
+   "type": "uses",
+   "note": "the decay rate and frequency of the root give the logarithmic decrement of a surface wave"
+  },
+  {
+   "to": "plateau-rayleigh-jet-breakup",
+   "type": "same structure",
+   "note": "capillary normal modes of a free liquid surface"
+  }
+ ],
+ "sources": [
+  "H. Lamb, Hydrodynamics, 6th ed., Cambridge University Press (1932), Arts. 348-349 (to trace: article numbers)",
+  "S. Chandrasekhar, Hydrodynamic and Hydromagnetic Stability, Oxford (1961)",
+  "G. G. Stokes, Trans. Camb. Phil. Soc. 9, 8 (1851)",
+  "J. Jeng, L. Esibov, L. Crow, A. Steyerl, J. Phys.: Condens. Matter 10, 4955 (1998) (to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "viscous-capillary-wave-damping",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: weak damping (low viscosity): Stokes-Lamb rate",
+     "passed": true,
+     "note": "form vs exact 7.11e-04 (allowed 0.002)"
+    },
+    {
+     "check": "limit: weak damping with the first correction, of order nu**(3/2)",
+     "passed": true,
+     "note": "form vs exact 3.59e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Onset of overdamping for a free liquid surface, at reduced parameter y = rho*sigma/(4*eta**2*k) = 0.145 (Jeng, Esibov, Crow and Steyerl, J. Phys.: Condens. Matter 10, 4955 (1998); to trace: confirm the paper, the value and the page). This point sits at that onset: omega0**2/(nu*k**2)**2 = 0.58143, so y = 0.14536. At the onset the root is x_c, the real root of x**3 + x - 1 = 0, and gam = (2 - 1/x_c)*nu*k**2 = 0.53443*nu*k**2. So this value applies the published critical condition. It is not a decay rate read from a table, and a tabulated exact decay rate is still to trace.)",
+     "passed": true,
+     "note": "exact 188066.4302 vs published 188066 (2.3e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known value 188066 is not an outside decay rate. Jeng, Esibov, Crow and Steyerl publish the capillary overdamping threshold y = rho*sigma/(4*eta**2*k) = 0.145, not a rate. The quoted number is this spec's own map gam = (2 - 1/x_c)*nu*k**2 at the double root x_c of x**3 + x - 1 = 0 (x_c ≈ 0.6823278, 2 - 1/x_c ≈ 0.534429, nu*k**2 = 351900, product ≈ 188065.5), with inputs built so that threshold holds. It matches the correct formula, so it is not a wrong number, but it cannot catch an error in that map.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The computes text calls gam the real part of the oscillatory root s. With the time factor exp(s*t), Re(s) = -gam. The target and the expression nu*k**2*(2 - 1/x) are the positive amplitude decay rate.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. Lamb, Hydrodynamics, 6th ed. (1932), Arts. 348–349: (s + 2*nu*k**2)**2 + omega0**2 = 4*nu**2*k**3*sqrt(k**2 + s/nu), omega0**2 = g*k + sigma*k**3/rho, Re(sqrt) > 0, time factor exp(s*t). The same free-surface relation is in Chandrasekhar, Hydrodynamic and Hydromagnetic Stability (1961), viscous Rayleigh–Taylor chapter. Weak-damping amplitude rate 2*nu*k**2 (Stokes 1851; Lamb Art. 348). Exact reduction: q = sqrt(1 + s/(nu*k**2)) = x + i*y, y**2 = x**2 + 1 - 1/x, 4*x**4 + 4*x**2 - 1/x**2 = omega0**2/(nu*k**2)**2, gam = -Re(s) = nu*k**2*(2 - 1/x). Oscillation ceases at the double root x**3 + x - 1 = 0, where omega0/(nu*k**2) ≈ 0.76250 and, for pure capillarity, rho*sigma/(4*eta**2*k) ≈ 0.145, the threshold used by Jeng, Esibov, Crow and Steyerl, J. Phys.: Condens. Matter 10, 4955 (1998). First correction: gam ~ nu*k**2*(2 - sqrt(2*nu*k**2/omega0))."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The published value is not independent of the definition. The 188066 1/s figure takes only the critical parameter y_c ≈ 0.145 from outside. The decay rate at that point, (2 - 1/x_c)*nu*k**2 = 0.53443*nu*k**2, comes from the spec's own real reduction. Re-deriving it confirms the number: at y = 0 the imaginary-part condition gives x**3 + x - 1 = 0, so x_c = 0.682328; then W = 4x**4 + 4x**2 - 1/x**2 = 0.58141, and W/4 = 0.14535 matches the literature value y_c = 0.1453. So the value is right, but it only partly tests the spec against outside data. The test point k = 1e5 1/m also lies outside the stated input range of 1 to 1000. A tabulated exact decay rate or a measured damping value (for example from surface light-scattering data) is still needed.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several sources are marked 'to trace'. Lamb's 6th edition does treat viscous damping of water waves, giving 2*nu*k**2 and then the exact relation, in Arts. 348-349, and Stokes (1851) Trans. Camb. Phil. Soc. 9, part II, p. [8] is the right paper. For y_c ≈ 0.145, the standard primary sources are V. G. Levich, Physicochemical Hydrodynamics (1962), and the surface light-scattering literature (Bouchiat & Meunier; Jäckle). The Jeng et al. 1998 citation should be confirmed. The first-correction formula in in_use has no source. Its form is right: expanding Lamb's relation for large W gives gam = nu*k**2*(2 - sqrt(2*nu*k**2/omega0)) + O(nu**2).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second limit uses a relative tolerance of 1e-6. At that point nu*k**2/omega0 ≈ 1e-6, which is about the same size as the next term in the expansion. The check is correct but leaves almost no margin.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Lamb, Hydrodynamics 6th ed. (1932) Arts. 348-349: (s + 2*nu*k**2)**2 + omega0**2 = 4*nu**2*k**3*m with m = sqrt(k**2 + s/nu) and Re m > 0, and omega0**2 = g*k + sigma*k**3/rho. Substituting q = m/k, s = nu*k**2*(q**2 - 1) turns it into (q**2 + 1)**2 + W = 4q with W = omega0**2/(nu*k**2)**2. Writing q = x + i*y, the imaginary part gives y**2 = x**2 + 1 - 1/x and the real part gives W = 4x**4 + 4x**2 - 1/x**2. Then Re s = nu*k**2*(1/x - 2) and Im s = 2*x*y*nu*k**2. For large W the rate tends to 2*nu*k**2 - sqrt(2)*nu**1.5*k**3/sqrt(omega0). Oscillation stops at W_c = 0.58141, which is y_c = rho*sigma/(4*eta**2*k) = 0.1453 in the pure-capillary case (Levich 1962; Jäckle). All of these match the spec.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

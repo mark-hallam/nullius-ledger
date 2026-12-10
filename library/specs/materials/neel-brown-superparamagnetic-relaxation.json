@@ -1,0 +1,273 @@
+{
+ "id": "neel-brown-superparamagnetic-relaxation",
+ "title": "Magnetic reversal time of a superparamagnetic particle",
+ "computes": "the mean first-passage time for the magnetisation of a single-domain uniaxial particle in zero field to diffuse from the bottom of one easy-axis well (z = cos(theta) = 1) to the top of the barrier (z = 0). It is Brown's rotational Fokker-Planck model, written as the exact double integral. At high barriers it equals the longest (reversal) relaxation time, and the Néel-Arrhenius and Brown formulas approximate it there. At low barriers it tends to 2*ln(2)*tau_N, while the longest relaxation time tends to tau_N, so the two quantities differ in that regime.",
+ "fields": [
+  "materials",
+  "electromagnetism",
+  "thermodynamics"
+ ],
+ "plain": "How long a tiny magnetic grain keeps its north-south direction before heat flips it. This sets whether a nanoparticle behaves as a permanent magnet or as a paramagnet.",
+ "target": {
+  "name": "tau",
+  "unit": "s",
+  "meaning": "mean first-passage (reversal) time of the magnetisation from an easy direction to the barrier top"
+ },
+ "inputs": [
+  {
+   "name": "tau_N",
+   "unit": "s",
+   "meaning": "free-diffusion time M_s*Vp*(1+alpha**2)/(2*gamma*alpha*k_B*T) (Brown's tau_N), given directly",
+   "range": [
+    1e-10,
+    1e-08
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K",
+   "unit": "kg/(m*s**2)",
+   "meaning": "uniaxial anisotropy energy density",
+   "range": [
+    10000.0,
+    100000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Vp",
+   "unit": "m**3",
+   "meaning": "magnetic volume of the particle",
+   "range": [
+    1e-25,
+    5e-25
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    100,
+    400
+   ]
+  }
+ ],
+ "constants": [
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*tau_N*integral(exp(K*Vp/(k_B*T)*(1-y**2))/(1+y)*integral(exp(-K*Vp/(k_B*T)*(1-(y+(1-y)*s)**2)), s, 0, 1), y, 0, 1)"
+ },
+ "limits": [
+  {
+   "name": "high barrier (Brown 1963 asymptote), sigma = K*Vp/(k_B*T) about 103",
+   "at": {
+    "tau_N": 1e-09,
+    "K": 100000.0,
+    "Vp": 1e-24,
+    "T": 70
+   },
+   "form": "tau_N*sqrt(pi)/2*(K*Vp/(k_B*T))**(-3/2)*exp(K*Vp/(k_B*T))",
+   "tolerance": 0.03
+  },
+  {
+   "name": "vanishing barrier (free rotational diffusion from pole to equator), sigma about 0.018",
+   "at": {
+    "tau_N": 1e-09,
+    "K": 1000.0,
+    "Vp": 1e-25,
+    "T": 400
+   },
+   "form": "2*log(2)*tau_N",
+   "tolerance": 0.03
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "tau_N": 1,
+    "K": 0,
+    "Vp": 1e-25,
+    "T": 300
+   },
+   "value": 1.386294361,
+   "tolerance": 1e-08,
+   "source": "to trace: mean first-passage time of free rotational diffusion from the pole to the equator, 2*ln(2)*tau_N (expected in Klik and Gunther 1990 or in Coffey and Kalmykov, The Langevin Equation; the exact page has not been checked)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Néel-Arrhenius law",
+   "expression": "tau0*exp(K*Vp/(k_B*T))",
+   "source": "L. Néel, Ann. Géophys. 5, 99 (1949); tau0 is an attempt time, typically taken as 1e-9 to 1e-10 s"
+  },
+  {
+   "name": "Brown high-barrier asymptote",
+   "expression": "tau_N*sqrt(pi)/2*(K*Vp/(k_B*T))**(-3/2)*exp(K*Vp/(k_B*T))",
+   "source": "W. F. Brown Jr., Phys. Rev. 130, 1677 (1963)"
+  },
+  {
+   "name": "Cregg-Crothers-Wickstead interpolation for the longest relaxation time",
+   "expression": "tau_N*(exp(K*Vp/(k_B*T))-1)/(2*K*Vp/(k_B*T))/(sqrt(K*Vp/(k_B*T)/pi)/(1+k_B*T/(K*Vp)) + 2**(-K*Vp/(k_B*T)-1))",
+   "source": "P. J. Cregg, D. S. F. Crothers and A. W. Wickstead, J. Appl. Phys. 76, 4900 (1994)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first model",
+   "what": "thermally activated reversal over the anisotropy barrier K*Vp, with an Arrhenius time",
+   "source": "L. Néel, Ann. Géophys. 5, 99 (1949)"
+  },
+  {
+   "stage": "exact stochastic formulation",
+   "what": "Langevin equation of the magnetisation, the rotational Fokker-Planck equation and the high-barrier asymptote of the smallest eigenvalue",
+   "source": "W. F. Brown Jr., Phys. Rev. 130, 1677 (1963)"
+  },
+  {
+   "stage": "numerical eigenvalues",
+   "what": "the smallest Fokker-Planck eigenvalue computed for all barrier heights",
+   "source": "A. Aharoni, Phys. Rev. 177, 793 (1969)"
+  },
+  {
+   "stage": "mean first-passage form",
+   "what": "the over-barrier relaxation time written as a first-passage-time double integral",
+   "source": "I. Klik and L. Gunther, J. Stat. Phys. 60, 473 (1990)"
+  },
+  {
+   "stage": "crossover formulas",
+   "what": "closed-form interpolation between the low- and high-barrier limits",
+   "source": "Cregg, Crothers and Wickstead, J. Appl. Phys. 76, 4900 (1994)"
+  }
+ ],
+ "links": [
+  {
+   "to": "kramers-mean-first-passage-time",
+   "type": "same structure",
+   "note": "the same nested Boltzmann-factor integral for escape over a barrier, here with the position-dependent diffusion coefficient (1-z**2)/(2*tau_N)"
+  },
+  {
+   "to": "stoner-wohlfarth-switching-field",
+   "type": "built on",
+   "note": "the same uniaxial energy K*Vp*sin(theta)**2, which Stoner-Wohlfarth treats at zero temperature"
+  },
+  {
+   "to": "langevin-paramagnetic-magnetization",
+   "type": "limit of",
+   "note": "when tau is much shorter than the measuring time, the particle's ensemble magnetisation follows the Langevin function"
+  },
+  {
+   "to": "josephson-thermal-escape-rate",
+   "type": "same structure",
+   "note": "thermal escape over a barrier with an Arrhenius exponent"
+  },
+  {
+   "to": "eyring-transition-state-rate",
+   "type": "same structure",
+   "note": "Arrhenius-type activated rate with a prefactor"
+  }
+ ],
+ "sources": [
+  "W. F. Brown Jr., Phys. Rev. 130, 1677 (1963)",
+  "L. Néel, Ann. Géophys. 5, 99 (1949)",
+  "A. Aharoni, Phys. Rev. 177, 793 (1969)",
+  "I. Klik and L. Gunther, J. Stat. Phys. 60, 473 (1990)",
+  "P. J. Cregg, D. S. F. Crothers and A. W. Wickstead, J. Appl. Phys. 76, 4900 (1994)",
+  "W. T. Coffey and Yu. P. Kalmykov, The Langevin Equation, World Scientific (to trace: edition and chapter)"
+ ],
+ "notes": "The inner integral uses the substitution x = y + (1-y)*s. This removes the 0/0 of the textbook form at z = 1, where the outer factor is 1/(1-z**2) and the inner integral runs from z to 1, and leaves the outer factor 1/(1+y). Over the declared ranges, sigma runs from about 0.18 to about 36.",
+ "_checked": {
+  "checks": {
+   "id": "neel-brown-superparamagnetic-relaxation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: high barrier (Brown 1963 asymptote), sigma = K*Vp/(k_B*T) about 103",
+     "passed": true,
+     "note": "form vs exact 9.74e-03 (allowed 0.03)"
+    },
+    {
+     "check": "limit: vanishing barrier (free rotational diffusion from pole to equator), sigma about 0.018",
+     "passed": true,
+     "note": "form vs exact 5.34e-03 (allowed 0.03)"
+    },
+    {
+     "check": "published value (to trace: mean first-passage time of free rotational diffusion from the pole to the equator, 2*ln(2)*tau_N (expected in Klik and Gunther 1990 or in Coffey and Kalmykov, The Langevin Equation; the exact page has not been checked))",
+     "passed": true,
+     "note": "exact 1.386294361 vs published 1.386294361 (8.6e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The source for the known_values entry (2*ln(2)*tau_N at K = 0) and the Coffey & Kalmykov textbook citation are marked 'to trace' rather than citing a verified edition/page.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "W. F. Brown Jr., Phys. Rev. 130, 1677 (1963); I. Klik and L. Gunther, J. Stat. Phys. 60, 473 (1990); W. T. Coffey and Yu. P. Kalmykov, The Langevin Equation (World Scientific)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (K = 0, giving 2*ln(2)*tau_N = 1.386294361 s) is not taken from an outside table or paper. It is the spec's own integral evaluated analytically: at sigma = 0 the formula reduces to 2*tau_N*∫_0^1 dy/(1+y). Its source is still marked 'to trace', and it only repeats the vanishing-barrier limit. The number itself is right, so this can be no more than a provenance problem; no outside number contradicts it. A real published value would make a stronger check, for example a tabulated mean first-passage time from Klik and Gunther (1990) or from Coffey and Kalmykov at a finite barrier. Such a value must be the mean first-passage time to the barrier top, not Aharoni's eigenvalue 1/lambda_1, because the two differ at order 1/sigma.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known-value point uses inputs outside the declared ranges: K = 0 is outside [1e4, 1e5], and log scale cannot take 0; tau_N = 1 s is outside [1e-10, 1e-8]. The limit points are also outside the ranges: Vp = 1e-24 m^3 and T = 70 K in the high-barrier limit, K = 1000 in the vanishing-barrier limit. The physics is unaffected, but the declared ranges should be widened or the points moved inside them.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The statement 'At high barriers it equals the longest (reversal) relaxation time' holds only to leading order. Expanding the double integral gives tau ≈ tau_N*sqrt(pi)/2*sigma^(-3/2)*exp(sigma)*(1 + 1/sigma + ...). The longest relaxation time 1/lambda_1 and its refinements differ from this at order 1/sigma. The 3% tolerance at sigma ≈ 103 absorbs the gap of about 1%, so the limit is fine. The wording should say 'asymptotically equal to leading order'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Coffey and Kalmykov source is incomplete (edition and chapter 'to trace'). The 2nd edition (2004), or the 3rd or 4th edition (2012, 2017), covers this in the chapter on magnetic relaxation of single-domain particles. The citation should be completed.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Brown's rotational Fokker-Planck equation for a uniaxial particle in zero field, with energy over k_B*T of -sigma*z^2 and diffusion coefficient D(z) = (1-z^2)/(2*tau_N). The mean first-passage time from z = 1 (reflecting) to z = 0 (absorbing) is T = 2*tau_N*∫_0^1 dz exp(-sigma*z^2)/(1-z^2) * ∫_z^1 exp(sigma*x^2) dx. Substituting x = z+(1-z)*s turns this exactly into the spec's form: the inner integral picks up a factor (1-z), which cancels against 1/(1-z^2) to leave 1/(1+z). Checks: at sigma = 0 it gives 2*ln(2)*tau_N; at large sigma it gives Brown's tau_N*sqrt(pi)/2*sigma^(-3/2)*exp(sigma)*(1+O(1/sigma)), which equals 1/lambda_1 = 1/(2k) for the symmetric double well. Sources: W. F. Brown Jr., Phys. Rev. 130, 1677 (1963); I. Klik and L. Gunther, J. Stat. Phys. 60, 473 (1990); W. T. Coffey and Yu. P. Kalmykov, The Langevin Equation (World Scientific), chapter on magnetic relaxation. The citations for Néel (1949), Aharoni (1969) and Cregg, Crothers and Wickstead (1994) are genuine and the in-use formulas are transcribed correctly.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,272 @@
+{
+ "id": "classical-nucleation-barrier",
+ "title": "Barrier to forming a solid nucleus in an undercooled liquid",
+ "computes": "the homogeneous classical nucleation barrier dG* = 16*pi*gam^3/(3*dGv^2), where dGv is the exact Gibbs energy of solidification per unit volume. dGv includes a constant heat-capacity difference dCp between liquid and solid. Turnbull's L*dT/Tm is the dCp = 0 form of dGv. The critical radius is r* = 2*gam/dGv.",
+ "fields": [
+  "materials",
+  "thermodynamics"
+ ],
+ "plain": "How much energy a small crystal must gain before it can grow in a liquid cooled below its melting point. The calculation includes the fact that the liquid and the solid hold heat differently.",
+ "target": {
+  "name": "dG_star",
+  "unit": "kg*m**2/s**2",
+  "meaning": "free-energy barrier to forming a critical spherical nucleus"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature of the undercooled liquid",
+   "range": [
+    700,
+    950
+   ]
+  },
+  {
+   "name": "Tm",
+   "unit": "K",
+   "meaning": "equilibrium melting temperature",
+   "range": [
+    1000,
+    1400
+   ]
+  },
+  {
+   "name": "L",
+   "unit": "kg/(m*s**2)",
+   "meaning": "latent heat of fusion per unit volume of solid at Tm",
+   "range": [
+    500000000.0,
+    3000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "dCp",
+   "unit": "kg/(m*s**2*K)",
+   "meaning": "heat capacity of liquid minus solid per unit volume, taken as constant",
+   "range": [
+    10000.0,
+    500000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "gam",
+   "unit": "kg/s**2",
+   "meaning": "solid-liquid interfacial free energy",
+   "range": [
+    0.05,
+    0.5
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "16*pi*gam**3/(3*(L*(Tm - T)/Tm - dCp*((Tm - T) - T*log(Tm/T)))**2)"
+ },
+ "limits": [
+  {
+   "name": "small undercooling (Turnbull)",
+   "at": {
+    "T": 999.99,
+    "Tm": 1000,
+    "L": 1000000000.0,
+    "dCp": 100000.0,
+    "gam": 0.1
+   },
+   "form": "16*pi*gam**3*Tm**2/(3*L**2*(Tm - T)**2)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "vanishing heat-capacity difference at large undercooling",
+   "at": {
+    "T": 700,
+    "Tm": 1400,
+    "L": 500000000.0,
+    "dCp": 0.001,
+    "gam": 0.2
+   },
+   "form": "16*pi*gam**3*Tm**2/(3*L**2*(Tm - T)**2)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 1,
+    "Tm": 2,
+    "L": 2,
+    "dCp": 0,
+    "gam": 1
+   },
+   "value": 16.755160819,
+   "tolerance": 1e-08,
+   "source": "Unit driving force and unit interfacial energy give the spherical-nucleus barrier 16*pi/3. This is the geometric factor of Volmer and Weber (1926) and Becker and Doring (1935), as quoted in Christian, The Theory of Transformations in Metals and Alloys (2002), section on homogeneous nucleation"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Turnbull linear driving force",
+   "expression": "16*pi*gam**3*Tm**2/(3*L**2*(Tm - T)**2)",
+   "source": "D. Turnbull, J. Appl. Phys. 21, 1022 (1950)"
+  },
+  {
+   "name": "Hoffman driving force",
+   "expression": "16*pi*gam**3/(3*(L*(Tm - T)*T/Tm**2)**2)",
+   "source": "J. D. Hoffman, J. Chem. Phys. 29, 1192 (1958)"
+  },
+  {
+   "name": "Thompson-Spaepen driving force",
+   "expression": "16*pi*gam**3/(3*(2*L*(Tm - T)*T/(Tm*(Tm + T)))**2)",
+   "source": "C. V. Thompson and F. Spaepen, Acta Metall. 27, 1855 (1979)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "capillarity and the critical nucleus",
+   "what": "the work to form a nucleus is one third of its surface energy",
+   "source": "J. W. Gibbs, Trans. Conn. Acad. 3 (1876-1878)"
+  },
+  {
+   "stage": "kinetic nucleation theory",
+   "what": "dG* = 16*pi*gam^3/(3*dGv^2) as the barrier in the nucleation rate",
+   "source": "M. Volmer and A. Weber, Z. Phys. Chem. 119, 277 (1926); R. Becker and W. Doring, Ann. Phys. 24, 719 (1935)"
+  },
+  {
+   "stage": "solidification",
+   "what": "dGv approximated by L*dT/Tm for undercooled metal droplets",
+   "source": "D. Turnbull, J. Appl. Phys. 21, 1022 (1950)"
+  },
+  {
+   "stage": "heat-capacity correction",
+   "what": "the exact dGv with constant dCp is L*dT/Tm - dCp*(dT - T*ln(Tm/T)); Hoffman and Thompson-Spaepen are approximations to it",
+   "source": "J. D. Hoffman (1958); C. V. Thompson and F. Spaepen (1979)"
+  }
+ ],
+ "links": [
+  {
+   "to": "kirchhoff-reaction-enthalpy",
+   "type": "uses",
+   "note": "dH(T) = L - dCp*(Tm - T) is Kirchhoff's law with constant dCp"
+  },
+  {
+   "to": "jmak-avrami-transformed-fraction",
+   "type": "built on",
+   "note": "the nucleation rate exp(-dG*/(k_B*T)) feeds the JMAK kinetics"
+  },
+  {
+   "to": "kelvin-droplet-vapour-pressure",
+   "type": "same structure",
+   "note": "the same capillarity balance for a droplet in vapour"
+  },
+  {
+   "to": "freezing-point-depression",
+   "type": "same structure",
+   "note": "the same Gibbs-energy expansion about the melting point"
+  }
+ ],
+ "sources": [
+  "D. Turnbull, J. Appl. Phys. 21, 1022 (1950)",
+  "J. D. Hoffman, J. Chem. Phys. 29, 1192 (1958)",
+  "C. V. Thompson and F. Spaepen, Acta Metall. 27, 1855 (1979)",
+  "M. Volmer and A. Weber, Z. Phys. Chem. 119, 277 (1926)",
+  "R. Becker and W. Doring, Ann. Phys. 24, 719 (1935)",
+  "J. W. Christian, The Theory of Transformations in Metals and Alloys, Pergamon (2002): exact page to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "classical-nucleation-barrier",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: small undercooling (Turnbull)",
+     "passed": true,
+     "note": "form vs exact 1.00e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: vanishing heat-capacity difference at large undercooling",
+     "passed": true,
+     "note": "form vs exact 1.72e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Unit driving force and unit interfacial energy give the spherical-nucleus barrier 16*pi/3. This is the geometric factor of Volmer and Weber (1926) and Becker and Doring (1935), as quoted in Christian, The Theory of Transformations in Metals and Alloys (2002), section on homogeneous nucleation)",
+     "passed": true,
+     "note": "exact 16.75516082 vs published 16.755160819 (8.7e-12, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The last entry in 'sources' contains an unfinished editorial placeholder: 'exact page to trace'.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. W. Christian, The Theory of Transformations in Metals and Alloys (Pergamon, 2002); C. V. Thompson and F. Spaepen, Acta Metall. 27, 1855 (1979)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value sits at dCp = 0, with T=1, Tm=2 and L=2 chosen so that dGv = 1. It therefore checks only the geometric prefactor 16*pi/3, which is the published Volmer–Weber/Becker–Döring factor. It does not test the heat-capacity term, which is the part that is new here. The inputs also fall far outside the declared ranges. A tabulated case with dCp ≠ 0 would make the spec stronger, for example one from Thompson & Spaepen (1979), who compare the approximations with measured dG(T) for real metals, or from Christian. I checked the definition independently. With constant dCp, dH(T) = L - dCp*(Tm - T) and dS(T) = L/Tm - dCp*ln(Tm/T). So dGv = L*(Tm-T)/Tm - dCp*((Tm-T) - T*ln(Tm/T)), which matches the spec. I do not dispute the value.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The Christian citation gives no page or section ('exact page to trace'). In the 3rd edition (Pergamon, 2002), homogeneous nucleation is treated in Part I, chapter 10 (theory of thermally activated nucleation). That location should be pinned down. The Gibbs citation is usually dated Trans. Conn. Acad. 3, 108–248 (1876) and 343–524 (1878). The range is fine, but page numbers would help.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The text says 'Turnbull's L*dT/Tm is the dCp = 0 form of dGv'. That is right. Strictly, though, the first limit (dT = 0.01 K) shows that Turnbull's form is the leading term as dT → 0 for any dCp, since the dCp correction is about dCp*dT^2/(2T). The limit is set up correctly, with a relative correction of about 5e-7, so only the label could say this more exactly.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "Classical homogeneous nucleation: dG* = 16*pi*gam^3/(3*dGv^2) and r* = 2*gam/dGv (Volmer & Weber, Z. Phys. Chem. 119, 277 (1926); Becker & Döring, Ann. Phys. 24, 719 (1935)). The driving force with constant dCp is dGv = dH - T*dS = L*dT/Tm - dCp*(dT - T*ln(Tm/T)). Its approximations are Turnbull, J. Appl. Phys. 21, 1022 (1950), L*dT/Tm; Hoffman, J. Chem. Phys. 29, 1192 (1958), L*dT*T/Tm^2; and Thompson & Spaepen, Acta Metall. 27, 1855 (1979), 2*L*dT*T/(Tm*(Tm+T)). See also J. W. Christian, The Theory of Transformations in Metals and Alloys, 3rd ed., Pergamon (2002), ch. 10. I checked all cited journal references (volume, page, year) and they are correct. Across the declared input ranges dGv stays positive, at about 2.5e7 J/m^3 or more in the worst case (T=700, Tm=1000, L=5e8, dCp=5e5).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "gibbs-thomson-melting-point-depression (the critical radius r* = 2*gam/dGv is the Gibbs-Thomson radius of a particle in equilibrium at T)"
+ ]
+}

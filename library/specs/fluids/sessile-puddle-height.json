@@ -1,0 +1,256 @@
+{
+ "id": "sessile-puddle-height",
+ "title": "Height of a sessile drop, from spherical cap to gravity puddle",
+ "computes": "the apex height of a two-dimensional (long, ridge-shaped) sessile drop of given base half-width, contact angle and capillary length, from the exact first integral of the Young–Laplace equation; it runs from the circular-cap limit h = a*tan(theta/2) to the puddle limit h = 2*l_c*sin(theta/2)",
+ "fields": [
+  "fluids",
+  "mechanics"
+ ],
+ "plain": "How tall a drop or puddle of liquid stands on a flat surface. Small drops are round caps, and large ones flatten into puddles whose height no longer grows with size.",
+ "target": {
+  "name": "h",
+  "unit": "m",
+  "meaning": "height of the drop apex above the solid"
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "half-width of the wetted base (contact line to symmetry plane), for a drop that is uniform along its length",
+   "range": [
+    0.0002,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "l_c",
+   "unit": "m",
+   "meaning": "capillary length sqrt(gamma/(rho*g)), for example about 2.7e-3 m for water at room temperature",
+   "range": [
+    0.0015,
+    0.003
+   ]
+  },
+  {
+   "name": "theta",
+   "unit": "1",
+   "meaning": "equilibrium contact angle in radians, measured through the liquid",
+   "range": [
+    0.3,
+    2.8
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "l_c*(sqrt(exp(2*root(l_c*integral(cos(p)/sqrt(exp(2*s) + 2*(1 - cos(p))), p, 0, theta) - a, s, 0)) + 4*sin(theta/2)**2) - exp(root(l_c*integral(cos(p)/sqrt(exp(2*s) + 2*(1 - cos(p))), p, 0, theta) - a, s, 0)))"
+ },
+ "derivation_note": "Two-dimensional Young–Laplace equation with z measured down from the apex: the curvature is kappa = q + z/l_c**2, where q is the apex curvature. With phi the tangent angle, sin(phi)*dphi = kappa*dz integrates exactly to 1 - cos(phi) = q*z + z**2/(2*l_c**2), so kappa(phi) = sqrt(q**2 + 2*(1 - cos(phi))/l_c**2). At the contact line (phi = theta, z = h) this gives h = l_c**2*(kappa(theta) - q). The base half-width is a = integral_0^theta cos(phi)/kappa(phi) dphi. In the expression u = q*l_c = exp(s); s is found by root so that q stays positive, and the width condition is close to linear in s for large puddles. For an axisymmetric drop there is no first integral of this kind. Its puddle height tends to the same value 2*l_c*sin(theta/2), with a correction of relative order l_c/R.",
+ "limits": [
+  {
+   "name": "large puddle (a >> l_c)",
+   "at": {
+    "a": 0.05,
+    "l_c": 0.0027,
+    "theta": 1.2
+   },
+   "form": "2*l_c*sin(theta/2)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "small drop, circular cap (a << l_c)",
+   "at": {
+    "a": 1e-05,
+    "l_c": 0.0027,
+    "theta": 1.0
+   },
+   "form": "a*tan(theta/2)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a": 0.05,
+    "l_c": 0.0027,
+    "theta": 1.5707963267948966
+   },
+   "value": 0.0038183766,
+   "tolerance": 0.0001,
+   "source": "Gravity-puddle thickness e = 2*kappa^-1*sin(theta_E/2) (de Gennes, Brochard-Wyart & Quere, Capillarity and Wetting Phenomena, Springer 2004, ch. 2, gravity-flattened drops), here at theta_E = 90 degrees and kappa^-1 = 2.7 mm: e = sqrt(2)*2.7 mm"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "puddle thickness",
+   "expression": "2*l_c*sin(theta/2)",
+   "source": "de Gennes, Brochard-Wyart & Quere, Capillarity and Wetting Phenomena (Springer, 2004), ch. 2"
+  },
+  {
+   "name": "capillary length",
+   "expression": "sqrt(gamma_s/(rho*g_n))",
+   "source": "de Gennes, Brochard-Wyart & Quere (2004), ch. 2"
+  },
+  {
+   "name": "circular-cap height of a two-dimensional drop",
+   "expression": "a*tan(theta/2)",
+   "source": "elementary geometry of a circular arc meeting a plane at angle theta (to trace: a specific textbook citation)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "pressure jump across a curved surface",
+   "what": "Young–Laplace equation",
+   "source": "T. Young, Phil. Trans. R. Soc. 95, 65 (1805); P.-S. Laplace, Traite de mecanique celeste, supplement to Book 10 (1806)"
+  },
+  {
+   "stage": "exact first integral of the two-dimensional meniscus and the puddle height",
+   "what": "1 - cos(phi) = q*z + z**2/(2*l_c**2), whose large-drop limit is h = 2*l_c*sin(theta/2)",
+   "source": "to trace (first publication); textbook form in de Gennes, Brochard-Wyart & Quere (2004), ch. 2"
+  },
+  {
+   "stage": "axisymmetric drops (no closed form, numerical tables)",
+   "what": "integration of the axisymmetric Young–Laplace equation",
+   "source": "F. Bashforth & J. C. Adams, An Attempt to Test the Theories of Capillary Action (Cambridge, 1883)"
+  }
+ ],
+ "links": [
+  {
+   "to": "washburn-capillary-rise-gravity",
+   "type": "same physics",
+   "note": "both set capillarity against gravity over the capillary length l_c = sqrt(gamma/(rho*g))"
+  },
+  {
+   "to": "kelvin-droplet-vapour-pressure",
+   "type": "uses",
+   "note": "both rest on the Young–Laplace pressure jump"
+  },
+  {
+   "to": "euler-elastica-postbuckling",
+   "type": "same structure",
+   "note": "the two-dimensional capillary meniscus obeys the same equation as Euler's elastica, with curvature linear in height"
+  },
+  {
+   "to": "plateau-rayleigh-jet-breakup",
+   "type": "related",
+   "note": "surface tension shaping a free liquid surface"
+  }
+ ],
+ "sources": [
+  "P.-G. de Gennes, F. Brochard-Wyart, D. Quere, Capillarity and Wetting Phenomena: Drops, Bubbles, Pearls, Waves (Springer, 2004), ch. 2",
+  "T. Young, Phil. Trans. R. Soc. Lond. 95, 65 (1805)",
+  "P.-S. Laplace, Traite de mecanique celeste, supplement au dixieme livre (1806)",
+  "F. Bashforth and J. C. Adams, An Attempt to Test the Theories of Capillary Action (Cambridge University Press, 1883)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "sessile-puddle-height",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: large puddle (a >> l_c)",
+     "passed": true,
+     "note": "form vs exact 1.40e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: small drop, circular cap (a << l_c)",
+     "passed": true,
+     "note": "form vs exact 1.82e-06 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Gravity-puddle thickness e = 2*kappa^-1*sin(theta_E/2) (de Gennes, Brochard-Wyart & Quere, Capillarity and Wetting Phenomena, Springer 2004, ch. 2, gravity-flattened drops), here at theta_E = 90 degrees and kappa^-1 = 2.7 mm: e = sqrt(2)*2.7 mm)",
+     "passed": true,
+     "note": "exact 0.003818376573 vs published 0.0038183766 (7.0e-09, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The title calls the small-drop shape a spherical cap. The exact expression is the two-dimensional ridge from the cylindrical Young–Laplace first integral (a circular arc only when a << l_c). An axisymmetric drop shares both stated limits but has no such first integral; the computes field and derivation note already specify the ridge.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "a": 1e-05,
+       "l_c": 0.0027,
+       "theta": 1.0
+      },
+      "form": "a*tan(theta/2)"
+     }
+    },
+    {
+     "issue": "The small-drop limit tolerance 0.001 m is about 180 times the cap height, so the check does not pin the factor tan(theta/2). The law named there is the right one.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "a": 1e-05,
+       "l_c": 0.0027,
+       "theta": 1.0
+      },
+      "value": 5.463024898e-06,
+      "source": "Circular arc: a = R*sin(theta), h = R*(1-cos(theta)), so h = a*tan(theta/2) = 1e-5*tan(0.5)."
+     }
+    }
+   ],
+   "standard_reference": "Cylindrical Young–Laplace with z downward from the apex, κ = q + z/l_c^2, l_c = sqrt(γ/(ρ g)), integrates to 1 - cos(φ) = q z + z^2/(2 l_c^2); then h = l_c^2 (κ(θ) - q) and a = ∫_0^θ cos(φ)/κ(φ) dφ. Large-a limit h = 2 l_c sin(θ/2) = l_c sqrt(2(1-cos θ)), as in de Gennes, Brochard-Wyart & Quéré, Capillarity and Wetting Phenomena (Springer, 2004), ch. 2, with κ^{-1} = sqrt(γ/(ρ g)). Small-a limit h = a tan(θ/2) is circular-arc geometry. At θ = π/2 and l_c = 2.7 mm the puddle thickness is l_c sqrt(2) = 0.0038183766 m."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "Two sources are still marked 'to trace': the first publication of the exact first integral of the two-dimensional meniscus, and a textbook citation for the circular-cap height a*tan(theta/2). Both results are classical. The first integral of the two-dimensional capillary curve goes back to Laplace (1806), and Bashforth & Adams also discuss the plane case. The cap height is elementary geometry. The citations should still be completed.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The published value at a = 0.05 m is the asymptotic puddle formula 2*l_c*sin(theta/2) (de Gennes et al.), not a tabulated value of the finite-width drop. In two dimensions the finite-width correction is exponentially small, of order exp(-a/l_c) with a/l_c ≈ 18.5, so the number is right within tolerance. It does, however, overlap with the large-puddle limit rather than testing an intermediate regime. An outside value at a ~ l_c (for example from Bashforth–Adams-style plane-meniscus tables) would test more.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The derivation note says the axisymmetric puddle-height correction is 'of relative order l_c/R'. This is true at leading order, but the sign and prefactor depend on theta. As written it is wording only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Two-dimensional Young–Laplace equation, gamma*kappa = rho*g*z + gamma*q, with z measured down from the apex. Using dz = sin(phi) ds and dphi = kappa ds gives sin(phi) dphi = kappa dz, so 1 - cos(phi) = q*z + z^2/(2 l_c^2) and h = l_c^2*(kappa(theta) - q) = l_c*(sqrt(u^2 + 4 sin^2(theta/2)) - u) with u = q*l_c. The half-width is a = l_c * ∫_0^theta cos(p)/sqrt(u^2 + 2(1 - cos p)) dp. This matches the spec's expression exactly. Limits: when u → ∞, a ≈ l_c*sin(theta)/u and h ≈ 2*l_c*sin^2(theta/2)/u, so h/a = tan(theta/2), the circular cap. When u → 0, h → 2*l_c*sin(theta/2), the gravity puddle of de Gennes, Brochard-Wyart & Quéré, Capillarity and Wetting Phenomena (Springer, 2004), ch. 2, e = 2*kappa^-1*sin(theta_E/2). The published value sqrt(2)*2.7 mm = 3.81838 mm is correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,276 @@
+{
+ "id": "hypsometric-layer-thickness",
+ "title": "Hypsometric equation: thickness of an atmospheric layer",
+ "computes": "the geopotential thickness between two pressure levels, Z2 - Z1 = (R/(M_d*g_n)) * integral of Tv d(ln p) from p2 to p1, for a virtual-temperature profile with a constant lapse rate in geopotential height",
+ "fields": [
+  "geophysics",
+  "thermodynamics"
+ ],
+ "plain": "How far apart in height two pressure levels sit in the air: warmer air between them makes the layer thicker.",
+ "target": {
+  "name": "dZ",
+  "unit": "m",
+  "meaning": "geopotential thickness of the layer between pressure p1 (bottom) and p2 (top), geopotential divided by standard gravity g_n"
+ },
+ "inputs": [
+  {
+   "name": "p1",
+   "unit": "kg/(m*s**2)",
+   "meaning": "pressure at the bottom of the layer",
+   "range": [
+    50000,
+    105000
+   ]
+  },
+  {
+   "name": "p2",
+   "unit": "kg/(m*s**2)",
+   "meaning": "pressure at the top of the layer (below p1)",
+   "range": [
+    10000,
+    45000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T1",
+   "unit": "K",
+   "meaning": "virtual temperature at the bottom of the layer",
+   "range": [
+    200,
+    320
+   ]
+  },
+  {
+   "name": "Gam",
+   "unit": "K/m",
+   "meaning": "lapse rate of virtual temperature with geopotential height, -dTv/dZ (zero gives an isothermal layer)",
+   "range": [
+    -0.005,
+    0.0098
+   ]
+  },
+  {
+   "name": "M_d",
+   "unit": "kg/mol",
+   "meaning": "molar mass of dry air (R/M_d is the dry-air gas constant R_d)",
+   "range": [
+    0.0288,
+    0.0291
+   ]
+  }
+ ],
+ "constants": [
+  "R",
+  "g_n"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "R/(M_d*g_n)*integral(T1*exp(-R*Gam*x/(M_d*g_n)), x, 0, log(p1/p2))"
+ },
+ "limits": [
+  {
+   "name": "isothermal layer (zero lapse rate)",
+   "at": {
+    "p1": 100000,
+    "p2": 30000,
+    "T1": 260,
+    "Gam": 1e-09,
+    "M_d": 0.0289644
+   },
+   "form": "R*T1/(M_d*g_n)*log(p1/p2)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "thin layer",
+   "at": {
+    "p1": 100000,
+    "p2": 99990,
+    "T1": 288.15,
+    "Gam": 0.0065,
+    "M_d": 0.0289644
+   },
+   "form": "R*T1/(M_d*g_n)*(p1-p2)/p1",
+   "tolerance": 0.0002
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "p1": 101325,
+    "p2": 22632.06,
+    "T1": 288.15,
+    "Gam": 0.0065,
+    "M_d": 0.0289644
+   },
+   "value": 11000,
+   "tolerance": 0.0001,
+   "source": "U.S. Standard Atmosphere, 1976 (NOAA/NASA/USAF): the troposphere layer from sea level (101325 Pa, 288.15 K, lapse rate 6.5 K/km) to its 11 km geopotential base of the tropopause layer, where the tabulated base pressure is 22632.06 Pa. The standard uses R* = 8.31432 J/(mol K), not today's CODATA value. That changes the result by about 2e-5 relative, which is inside the tolerance."
+  },
+  {
+   "at": {
+    "p1": 22632.06,
+    "p2": 5474.889,
+    "T1": 216.65,
+    "Gam": 1e-12,
+    "M_d": 0.0289644
+   },
+   "value": 9000,
+   "tolerance": 0.0001,
+   "source": "U.S. Standard Atmosphere, 1976: the isothermal layer at 216.65 K from 11 km (22632.06 Pa) to 20 km geopotential (tabulated base pressure 5474.889 Pa). The standard uses R* = 8.31432 J/(mol K); the difference from CODATA R is about 2e-5 relative."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "hypsometric equation with the layer-mean virtual temperature (isothermal form, written at T1)",
+   "expression": "R*T1/(M_d*g_n)*log(p1/p2)",
+   "source": "J. M. Wallace and P. V. Hobbs, Atmospheric Science: An Introductory Survey, 2nd ed., Academic Press (2006), section 3.2 (the hypsometric equation with layer-mean Tv); exact equation number to trace"
+  },
+  {
+   "name": "meteorologists' rule with R_d/g0 = 29.3 m/K",
+   "expression": "29.3*T1*log(p1/p2)",
+   "source": "Wallace and Hobbs (2006), section 3.2; the exact page and equation are to trace"
+  },
+  {
+   "name": "constant-lapse-rate closed form (standard-atmosphere layer formula)",
+   "expression": "T1/Gam*(1-(p2/p1)**(R*Gam/(M_d*g_n)))",
+   "source": "U.S. Standard Atmosphere, 1976, the pressure equation for layers with a non-zero lapse rate, inverted for height. It is undefined at Gam = 0, where the isothermal form applies instead."
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "barometric levelling",
+   "what": "the logarithmic relation between pressure ratio and height difference, used to measure heights with a barometer",
+   "source": "P.-S. Laplace, Traité de mécanique céleste, vol. 4 (1805); exact location to trace"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "hydrostatic balance plus the ideal-gas law, integrated in ln p, with virtual temperature standing in for moisture and geopotential height absorbing the change of gravity with height",
+   "source": "standard textbook derivation, e.g. Wallace and Hobbs (2006), section 3.2"
+  },
+  {
+   "stage": "standard atmosphere",
+   "what": "the closed form for layers of constant lapse rate, used to tabulate pressure against geopotential height",
+   "source": "U.S. Standard Atmosphere, 1976 (NOAA-S/T 76-1562)"
+  }
+ ],
+ "links": [
+  {
+   "to": "barometric-pressure-lapse-rate",
+   "type": "same structure",
+   "note": "the inverse relation: pressure from height for the same constant-lapse-rate profile"
+  },
+  {
+   "to": "moist-adiabatic-lapse-rate",
+   "type": "uses",
+   "note": "gives the lapse rate Gam in saturated layers"
+  },
+  {
+   "to": "gravity-with-altitude",
+   "type": "built on",
+   "note": "geopotential height absorbs the drop of g with altitude; geometric thickness needs that conversion"
+  },
+  {
+   "to": "normal-gravity-height-correction",
+   "type": "built on",
+   "note": "converting geopotential height to geometric height at a given latitude"
+  }
+ ],
+ "sources": [
+  "U.S. Standard Atmosphere, 1976, NOAA/NASA/USAF, Washington DC (NOAA-S/T 76-1562)",
+  "J. M. Wallace and P. V. Hobbs, Atmospheric Science: An Introductory Survey, 2nd ed., Academic Press (2006), chapter 3",
+  "P.-S. Laplace, Traité de mécanique céleste, vol. 4 (1805), to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "hypsometric-layer-thickness",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: isothermal layer (zero lapse rate)",
+     "passed": true,
+     "note": "form vs exact 1.76e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: thin layer",
+     "passed": true,
+     "note": "form vs exact 4.05e-05 (allowed 0.0002)"
+    },
+    {
+     "check": "published value (U.S. Standard Atmosphere, 1976 (NOAA/NASA/USAF): the troposphere layer from sea level (101325 Pa, 288.15 K, lapse rate 6.5 K/km) to its 11 km geopotential base of the tropopause layer, where the tabulated base pressure is 22632.06 Pa. The standard uses R* = 8.31432 J/(mol K), not today's CODATA value. That changes the result by about 2e-5 relative, which is inside the tolerance.)",
+     "passed": true,
+     "note": "exact 11000.16417 vs published 11000 (1.5e-05, allowed 0.0001)"
+    },
+    {
+     "check": "published value (U.S. Standard Atmosphere, 1976: the isothermal layer at 216.65 K from 11 km (22632.06 Pa) to 20 km geopotential (tabulated base pressure 5474.889 Pa). The standard uses R* = 8.31432 J/(mol K); the difference from CODATA R is about 2e-5 relative.)",
+     "passed": true,
+     "note": "exact 9000.152884 vs published 9000 (1.7e-05, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "U.S. Standard Atmosphere, 1976 (NOAA-S/T 76-1562); J. M. Wallace and P. V. Hobbs, Atmospheric Science: An Introductory Survey, 2nd ed., Academic Press (2006), section 3.2"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "Wallace and Hobbs citations are incomplete. The hypsometric equation is their Eq. (3.29), in section 3.2.2, and the layer-mean form with R_d/g0 ≈ 29.3 m/K follows it. The spec should name the exact equation and page rather than say 'to trace'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Laplace source says 'exact location to trace'. The barometric levelling formula is in Traité de mécanique céleste, tome IV, livre X (1805). Give the chapter or section.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The '29.3 m/K' rule rounds R_d/g_n = 287.05/9.80665 ≈ 29.27 m/K. The note should say that it is rounded (about 1e-3 relative) and that it applies to the layer-mean Tv, not to T1. The same applies to the first in_use entry, which writes the layer-mean form at T1.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The U.S. Standard Atmosphere 1976 uses molecular-scale temperature for a dry, well-mixed atmosphere. That matches virtual temperature here only because the standard atmosphere is dry. The source note could say this.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Hydrostatic balance dZ = -(R Tv/(M_d g_n)) d ln p. With Tv = T1 - Gam (Z - Z1), write x = ln(p1/p). Then dZ/dx = k (T1 - Gam Z), where k = R/(M_d g_n). This gives Tv(x) = T1 exp(-k Gam x) and ΔZ = k ∫0^ln(p1/p2) T1 exp(-k Gam x) dx = (T1/Gam)[1 - (p2/p1)^(k Gam)]. This matches the spec's integral and its U.S. Standard Atmosphere 1976 closed form, and it reduces to k T1 ln(p1/p2) as Gam → 0. Check of the published values (USSA 1976 base pressures 22632.06 Pa at 11 km and 5474.889 Pa at 20 km geopotential, with g0 = 9.80665 and M0 = 0.0289644): the troposphere layer gives 11000 m, and the isothermal layer gives k·216.65·ln(4.13379) ≈ 29.2716 × 216.65 × 1.41918 ≈ 9000 m. The difference between CODATA R and R* = 8.31432 is about 1.7e-5 relative, within the 1e-4 tolerance. Both limits test a different law: the isothermal log form, and the linear thin-layer form, whose O(Δp/p) correction is about 5e-5, inside the 2e-4 tolerance.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

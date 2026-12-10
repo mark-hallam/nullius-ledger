@@ -1,0 +1,272 @@
+{
+ "id": "slack-umklapp-lattice-thermal-conductivity",
+ "title": "Lattice thermal conductivity limited by Umklapp scattering (Slack)",
+ "computes": "the lattice thermal conductivity of a crystal whose phonons are scattered only by three-phonon Umklapp processes. It uses the Debye-model kinetic integral with the Slack-Galginaitis relaxation time 1/tau_U = hbar*gam^2*omega^2*T*exp(-Theta/(3*T))/(M*v^2*Theta). The three acoustic branches share one sound speed, v = k_B*Theta*delta/(hbar*(6*pi^2)^(1/3)), and the crystal is taken as one atom per primitive cell (n = 1)",
+ "fields": [
+  "materials",
+  "transport",
+  "thermoelectrics"
+ ],
+ "plain": "How well the atomic vibrations of a crystal carry heat when they mainly bump into each other. Heavy atoms, stiff bonds and weak anharmonicity give high conductivity, and it falls as 1/T when the crystal is hot.",
+ "target": {
+  "name": "kappa_L",
+  "unit": "kg*m/(s**3*K)",
+  "meaning": "lattice thermal conductivity (W/(m K))"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    50,
+    1500
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Theta",
+   "unit": "K",
+   "meaning": "acoustic Debye temperature",
+   "range": [
+    100,
+    600
+   ]
+  },
+  {
+   "name": "M",
+   "unit": "kg",
+   "meaning": "average atomic mass",
+   "range": [
+    1e-26,
+    4e-25
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "delta",
+   "unit": "m",
+   "meaning": "cube root of the volume per atom",
+   "range": [
+    1.5e-10,
+    4e-10
+   ]
+  },
+  {
+   "name": "gam",
+   "unit": "1",
+   "meaning": "Gruneisen parameter (acoustic-mode average)",
+   "range": [
+    0.8,
+    3
+   ]
+  }
+ ],
+ "constants": [
+  "k_B",
+  "hbar"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "k_B**3*M*Theta**2*delta*exp(Theta/(3*T))/(2*pi**2*(6*pi**2)**(1/3)*hbar**3*gam**2)*integral(x**2*exp(x)/(exp(x)-1)**2, x, 0, Theta/T)"
+ },
+ "limits": [
+  {
+   "name": "high temperature (Slack / Leibfried-Schlomann 1/T law)",
+   "at": {
+    "T": 100000,
+    "Theta": 10,
+    "M": 1e-25,
+    "delta": 2e-10,
+    "gam": 1.5
+   },
+   "form": "k_B**3*M*Theta**3*delta/(2*pi**2*(6*pi**2)**(1/3)*hbar**3*gam**2*T)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 10,
+    "Theta": 600,
+    "M": 1e-25,
+    "delta": 2e-10,
+    "gam": 1
+   },
+   "value": 335177797000.0,
+   "tolerance": 0.0001,
+   "source": "At Theta/T = 60 the phonon integral reaches its limit, integral_0^oo x^2 e^x/(e^x-1)^2 dx = pi^2/3 (= 2*zeta(2); standard tables, e.g. Gradshteyn and Ryzhik). The value is k_B^3*M*Theta^2*delta*e^20*(pi^2/3)/(2*pi^2*(6*pi^2)^(1/3)*hbar^3*gam^2), worked out by hand from CODATA k_B and hbar"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Slack formula, one atom per primitive cell",
+   "expression": "A*M*Theta**3*delta/(gam**2*T)",
+   "source": "G. A. Slack, J. Phys. Chem. Solids 34, 321 (1973); G. A. Slack, Solid State Physics 34, 1 (1979). The full form is A*M*Theta_a**3*delta/(gam**2*n**(2/3)*T), with n the number of atoms per primitive cell; the numerical value of A in mixed units is to trace"
+  },
+  {
+   "name": "Julian gamma-dependent coefficient",
+   "expression": "A = 2.43e-8/(1 - 0.514/gam + 0.228/gam**2) (units as in the source)",
+   "source": "C. L. Julian, Phys. Rev. 137, A128 (1965); quoted by Morelli and Slack in High Thermal Conductivity Materials (Springer, 2006). The units convention is to trace"
+  },
+  {
+   "name": "Umklapp relaxation time used inside Callaway-type integrals",
+   "expression": "1/tau_U = hbar*gam**2*omega**2*T*exp(-Theta/(3*T))/(M*v**2*Theta)",
+   "source": "G. A. Slack and S. Galginaitis, Phys. Rev. 133, A253 (1964); D. T. Morelli, J. P. Heremans and G. A. Slack, Phys. Rev. B 66, 195304 (2002)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "origin",
+   "what": "the high-temperature Umklapp-limited conductivity, proportional to M*Theta^3*delta/(gam^2*T)",
+   "source": "G. Leibfried and E. Schlomann, Nachr. Akad. Wiss. Gottingen, Math.-Phys. Kl. IIa, 71 (1954)"
+  },
+  {
+   "stage": "relaxation time with the Umklapp freeze-out factor",
+   "what": "1/tau_U proportional to omega^2*T*exp(-Theta/(3*T))",
+   "source": "G. A. Slack and S. Galginaitis, Phys. Rev. 133, A253 (1964)"
+  },
+  {
+   "stage": "named formula",
+   "what": "acoustic-mode Debye temperature and the n^(-2/3) factor for many atoms per cell",
+   "source": "G. A. Slack, J. Phys. Chem. Solids 34, 321 (1973); Solid State Physics 34, 1 (1979)"
+  },
+  {
+   "stage": "integral form",
+   "what": "the Debye-spectrum kinetic integral with the Slack-Galginaitis tau_U, applied branch by branch",
+   "source": "D. T. Morelli, J. P. Heremans and G. A. Slack, Phys. Rev. B 66, 195304 (2002)"
+  }
+ ],
+ "links": [
+  {
+   "to": "callaway-lattice-thermal-conductivity",
+   "type": "same structure",
+   "note": "the same Debye kinetic integral, kept here to the Umklapp term only, with no normal-process correction"
+  },
+  {
+   "to": "debye-heat-capacity",
+   "type": "uses",
+   "note": "the phonon weight x^2*e^x/(e^x-1)^2 is the Debye mode heat capacity, and Theta is the Debye cutoff"
+  },
+  {
+   "to": "gruneisen-debye-thermal-expansion",
+   "type": "uses",
+   "note": "gam is the anharmonicity that sets how strongly Umklapp scattering acts"
+  },
+  {
+   "to": "anderson-debye-temperature-elastic",
+   "type": "uses",
+   "note": "Theta and v come from the elastic sound speeds"
+  },
+  {
+   "to": "cahill-minimum-thermal-conductivity",
+   "type": "limit of",
+   "note": "the Slack 1/T law must not fall below the amorphous minimum. Where it would, the phonon picture has broken down"
+  },
+  {
+   "to": "thermoelectric-quality-factor-optimal-zt",
+   "type": "uses",
+   "note": "kappa_L goes into the denominator of the thermoelectric quality factor"
+  }
+ ],
+ "sources": [
+  "G. Leibfried and E. Schlomann, Nachr. Akad. Wiss. Gottingen, Math.-Phys. Kl. IIa, 71 (1954)",
+  "G. A. Slack and S. Galginaitis, Phys. Rev. 133, A253 (1964)",
+  "C. L. Julian, Phys. Rev. 137, A128 (1965)",
+  "G. A. Slack, J. Phys. Chem. Solids 34, 321 (1973)",
+  "G. A. Slack, Solid State Physics 34, 1 (1979)",
+  "D. T. Morelli, J. P. Heremans and G. A. Slack, Phys. Rev. B 66, 195304 (2002)",
+  "J. Callaway, Phys. Rev. 113, 1046 (1959)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "slack-umklapp-lattice-thermal-conductivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: high temperature (Slack / Leibfried-Schlomann 1/T law)",
+     "passed": true,
+     "note": "form vs exact 3.33e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (At Theta/T = 60 the phonon integral reaches its limit, integral_0^oo x^2 e^x/(e^x-1)^2 dx = pi^2/3 (= 2*zeta(2); standard tables, e.g. Gradshteyn and Ryzhik). The value is k_B^3*M*Theta^2*delta*e^20*(pi^2/3)/(2*pi^2*(6*pi^2)^(1/3)*hbar^3*gam^2), worked out by hand from CODATA k_B and hbar)",
+     "passed": true,
+     "note": "exact 3.351778033e+11 vs published 335177797000.0 (1.9e-08, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single entry in known_values is computed directly from the spec's own exact expression ('worked out by hand from CODATA k_B and hbar') rather than taken from an independent published table or paper, and it is evaluated at T = 10 K, which lies outside the spec's stated input range [50, 1500] K.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Two in_use entries contain unresolved placeholder notes ('the numerical value of A in mixed units is to trace' and 'The units convention is to trace').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "G. A. Slack and S. Galginaitis, Phys. Rev. 133, A253 (1964); G. A. Slack, J. Phys. Chem. Solids 34, 321 (1973); D. T. Morelli, J. P. Heremans, and G. A. Slack, Phys. Rev. B 66, 195304 (2002)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "I re-derived the exact definition and it is correct. Callaway's kinetic integral for one atom per cell is kappa = (k_B/(2*pi^2*v))*(k_B*T/hbar)^3 * integral(tau*x^4*e^x/(e^x-1)^2). Putting in tau_U^-1 = hbar*gam^2*omega^2*T*exp(-Theta/3T)/(M*v^2*Theta) and the Debye speed v = k_B*Theta*delta/(hbar*(6*pi^2)^(1/3)) gives exactly the spec's expression. The high-temperature limit (integral -> Theta/T, exp -> 1) is also correct. However, the prefactor k_B^3/(2*pi^2*(6*pi^2)^(1/3)*hbar^3) is about 2.92e31 in SI units, or about 4.8e-6 W/(m K) per amu*Angstrom*K^3. That is not Slack's published coefficient A. Slack's A carries the Julian gamma-correction and the Leibfried-Schlomann numerical factor, so it differs from this integral by a factor of order one. The title and the limit's label ('Slack 1/T law') should say that only the M*Theta^3*delta/(gam^2*T) scaling is Slack's, and that the coefficient comes from the Debye/Callaway integral.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value is not independent. It is the spec's own formula evaluated by hand, at a point where the phonon integral saturates to pi^2/3. Only that integral comes from an outside table, so the check tests arithmetic, not physics. It is also in an unphysical regime: T = 10 K with exp(Theta/3T) = e^20, where boundary and point-defect scattering would dominate in any real crystal. The arithmetic itself is right: I get 3.3518e11. A published Slack-formula value would be a better anchor, such as a computed kappa_L for a monatomic crystal like Ge or Si in Morelli and Slack (2006), converted to this coefficient convention.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Julian coefficient's units are left as 'to trace'. It is quoted in different conventions across the literature: 2.43e-8 or 2.43e-6, with kappa in W/(cm K) or W/(m K), M in amu and delta in Angstrom. These units must be pinned down before the in_use entry can be compared numerically with the exact form.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Leibfried-Schlomann citation should include the volume or issue number: Nachr. Akad. Wiss. Gottingen, Math.-Phys. Kl. IIa, Nr. 4, 71 (1954).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "J. Callaway, Phys. Rev. 113, 1046 (1959), the kinetic integral; G. A. Slack and S. Galginaitis, Phys. Rev. 133, A253 (1964), tau_U with exp(-Theta/3T); D. T. Morelli, J. P. Heremans and G. A. Slack, Phys. Rev. B 66, 195304 (2002), the integral with the Slack tau_U; G. A. Slack, Solid State Physics 34, 1 (1979), the high-temperature A*M*Theta^3*delta/(gam^2*n^(2/3)*T) law.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

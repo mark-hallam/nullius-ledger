@@ -1,0 +1,250 @@
+{
+ "id": "wenner-two-layer-apparent-resistivity",
+ "title": "Wenner array apparent resistivity over a two-layer earth",
+ "computes": "the apparent resistivity measured by a Wenner four-electrode array of spacing a over a layer of resistivity rho1 and thickness h on a half-space of resistivity rho2, as the exact infinite image series in the reflection coefficient k = (rho2 - rho1)/(rho2 + rho1)",
+ "fields": [
+  "geophysics",
+  "electromagnetism"
+ ],
+ "plain": "What a ground-resistivity survey with four equally spaced electrodes reads when the ground is one layer of soil over a different rock: close spacings see the top layer, wide spacings see the rock below.",
+ "target": {
+  "name": "rho_a",
+  "unit": "kg*m**3/(s**3*A**2)",
+  "meaning": "Wenner apparent resistivity"
+ },
+ "inputs": [
+  {
+   "name": "rho1",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "resistivity of the top layer",
+   "range": [
+    50,
+    100
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "rho2",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "resistivity of the underlying half-space (kept above rho1, so 0.2 <= k <= 0.72 and the series converges geometrically)",
+   "range": [
+    150,
+    300
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "h",
+   "unit": "m",
+   "meaning": "thickness of the top layer",
+   "range": [
+    0.5,
+    20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "Wenner electrode spacing",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "rho1*(1 + 4*nsum(((rho2 - rho1)/(rho2 + rho1))**n*(1/sqrt(1 + (2*n*h/a)**2) - 1/sqrt(4 + (2*n*h/a)**2)), n, 1, oo))"
+ },
+ "limits": [
+  {
+   "name": "small spacing (a much less than h): reads the top layer",
+   "at": {
+    "rho1": 50,
+    "rho2": 300,
+    "h": 20,
+    "a": 1
+   },
+   "form": "rho1",
+   "tolerance": 0.001
+  },
+  {
+   "name": "large spacing (a much greater than h): reads the substratum",
+   "at": {
+    "rho1": 50,
+    "rho2": 300,
+    "h": 0.5,
+    "a": 100
+   },
+   "form": "rho2",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "rho1": 50,
+    "rho2": 150,
+    "h": 0.5,
+    "a": 100
+   },
+   "value": 150,
+   "tolerance": 0.001,
+   "source": "For a >> h the Wenner two-layer image series sums to rho1*(1+k)/(1-k) = rho2 (Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., Cambridge University Press 1990, ch. 8, two-layer resistivity sounding); a tabulated numerical master-curve value is to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Wenner homogeneous-earth apparent resistivity",
+   "expression": "2*pi*a*V/I",
+   "source": "F. Wenner, Bull. Bureau of Standards 12, 469 (1916)"
+  },
+  {
+   "name": "Truncated image series (first N images) used in hand and spreadsheet interpretation",
+   "expression": "rho1*(1 + 4*Sum(k**n*(1/sqrt(1 + (2*n*h/a)**2) - 1/sqrt(4 + (2*n*h/a)**2)), (n, 1, N)))",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "array",
+   "what": "four equally spaced electrodes; apparent resistivity 2*pi*a*V/I",
+   "source": "F. Wenner, Bull. Bureau of Standards 12, 469 (1916)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "method of images for a point current source over a two-layer earth, giving the infinite series in k^n; Wenner geometry gives the 1/sqrt(1+(2nh/a)^2) - 1/sqrt(4+(2nh/a)^2) kernel",
+   "source": "G. F. Tagg, Trans. AIME 110, 135 (1934); textbook form in Telford, Geldart and Sheriff, Applied Geophysics (1990)"
+  },
+  {
+   "stage": "interpretation",
+   "what": "two-layer master curves of rho_a/rho1 against a/h for families of k",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "schlumberger-two-layer-apparent-resistivity",
+   "type": "same structure",
+   "note": "same two-layer image series in k^n, with the Schlumberger electrode geometry instead of Wenner"
+  },
+  {
+   "to": "magnetotelluric-two-layer-apparent-resistivity",
+   "type": "same structure",
+   "note": "two-layer apparent resistivity that runs from rho1 to rho2 as the probing depth grows"
+  }
+ ],
+ "sources": [
+  "F. Wenner, A method of measuring earth resistivity, Bull. Bureau of Standards 12, 469 (1916)",
+  "G. F. Tagg, Interpretation of resistivity measurements, Trans. AIME 110, 135 (1934)",
+  "W. M. Telford, L. P. Geldart, R. E. Sheriff, Applied Geophysics, 2nd ed., Cambridge University Press (1990)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "wenner-two-layer-apparent-resistivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: small spacing (a much less than h): reads the top layer",
+     "passed": true,
+     "note": "form vs exact 7.47e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: large spacing (a much greater than h): reads the substratum",
+     "passed": true,
+     "note": "form vs exact 1.52e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (For a >> h the Wenner two-layer image series sums to rho1*(1+k)/(1-k) = rho2 (Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., Cambridge University Press 1990, ch. 8, two-layer resistivity sounding); a tabulated numerical master-curve value is to trace)",
+     "passed": true,
+     "note": "exact 149.9476084 vs published 150 (3.5e-04, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole known value is not an outside master-curve ordinate. It is the spec's own a>>h sum, rho1*(1+k)/(1-k)=rho2, and the citation says a tabulated value is still 'to trace'. The number 150 is the correct asymptote (the series at a/h=200 sits inside the stated tolerance), so the published figure is not a wrong value; it just does not independently check the kernel.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "rho1": 50,
+       "rho2": 150,
+       "h": 0.5,
+       "a": 100
+      },
+      "form": "rho2"
+     }
+    },
+    {
+     "issue": "The truncated image series and the two-layer master-curve lineage are still sourced only as 'to trace'. The three fully named sources are real: Wenner, Bull. Bureau of Standards 12, 469 (1916); Tagg, Trans. AIME 110, 135 (1934); Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., Cambridge (1990).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Wenner two-layer DC apparent resistivity (surface point electrodes, equal spacing a): rho_a = rho1*(1 + 4*Sum_{n=1}^{inf} k^n*[1/sqrt(1+(2*n*h/a)^2) - 1/sqrt(4+(2*n*h/a)^2)]), k=(rho2-rho1)/(rho2+rho1), from the Stefanescu image expansion of the two-layer kernel; a/h->0 gives rho1 and a/h->inf gives rho1*(1+k)/(1-k)=rho2. Standard form in Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed. (1990), resistivity methods; same series used for the master curves of Tagg, Trans. AIME 110, 135 (1934). Homogeneous reduction rho_a=2*pi*a*V/I is Wenner, Bull. Bureau of Standards 12, 469 (1916)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (rho1=50, rho2=150, h=0.5, a=100 → 150) is not an independent published number. It is the analytic a >> h asymptote, rho1*(1+k)/(1-k) = rho2. That is the same law the 'large spacing' limit already tests, so it adds no outside check. The exact definition is correct, so no computed test could refute it here. What is missing is an independent anchor: a tabulated two-layer Wenner master-curve point at intermediate a/h, where the series is not at either asymptote. One example is Mooney and Wetzel, The Potentials About a Point Electrode and Apparent Resistivity Curves for a Two-, Three- and Four-Layer Earth (Univ. of Minnesota Press, 1956); another is Orellana and Mooney's tables. For reference, the series gives rho_a/rho1 ≈ 1.2103 at k = 0.5, a/h = 1 (for example rho1=50, rho2=150, h=10, a=10 → ≈60.52), but that point must be taken from a table, not from this formula.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value's source wording ('a tabulated numerical master-curve value is to trace') admits there is no published tabulated value. The in_use 'Truncated image series' source and the lineage 'interpretation' (master curves) source are also left 'to trace'. Candidates: Mooney and Wetzel (1956); Orellana and Mooney, Master Tables and Curves for Vertical Electrical Sounding over Layered Structures (Interciencia, Madrid, 1966); Keller and Frischknecht, Electrical Methods in Geophysical Prospecting (Pergamon, 1966).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input ranges only cover k > 0 (a resistive basement). The formula is equally valid for k < 0 (a conductive basement, where rho_a falls from rho1 to rho2). The spec should say that the limits and range test only the k > 0 branch.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Tolerance on the large-spacing limit: at k ≈ 0.714, h=0.5, a=100, the leading correction is about -(7/4)(h/a)^2 Σ k^n n^2 ≈ 0.15% relative, so the 0.01 tolerance is comfortable. The 0.001 tolerance on the known value (k=0.5) passes with about 3.5e-4 relative error. Both are fine, but the known-value margin is narrow.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Two-layer Wenner apparent resistivity by the method of images: rho_a = rho1[1 + 4 Σ_{n≥1} k^n (1/sqrt(1+(2nh/a)^2) − 1/sqrt(4+(2nh/a)^2))], with k = (rho2−rho1)/(rho2+rho1). See Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed. (Cambridge, 1990), ch. 8 (resistivity methods, two-layer case), and Tagg, Trans. AIME 110, 135 (1934). Limits: a/h→0 gives rho1 (kernel ~ (3/2)(a/2nh)^3); a/h→∞ gives the kernel → 1/2, so rho_a → rho1(1+k)/(1−k) = rho2. The spec's expression, limits and citations (Wenner, Bull. Bur. Stand. 12, 469 (1916); Tagg 1934; Telford et al. 1990) are correct and real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

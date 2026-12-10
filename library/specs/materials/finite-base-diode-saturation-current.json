@@ -1,0 +1,307 @@
+{
+ "id": "finite-base-diode-saturation-current",
+ "title": "Diode saturation current with a base of finite width",
+ "computes": "the saturation current density that one quasi-neutral side (the base) of an ideal p-n diode contributes, for a base of finite width W whose far contact has surface recombination velocity S, from the exact solution of the minority-carrier diffusion equation",
+ "fields": [
+  "materials",
+  "transport"
+ ],
+ "plain": "How much leakage current a diode's base region lets through. It depends on how thick the base is compared with how far charge carriers travel before they recombine, and on how strongly the back contact removes carriers. The long-base and short-base textbook formulas are the two extreme cases of this one formula.",
+ "target": {
+  "name": "J0",
+  "unit": "A/m**2",
+  "meaning": "saturation current density contributed by the base"
+ },
+ "inputs": [
+  {
+   "name": "n_i",
+   "unit": "1/m**3",
+   "meaning": "intrinsic carrier density",
+   "range": [
+    1000000000000000.0,
+    1e+17
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Nb",
+   "unit": "1/m**3",
+   "meaning": "base doping density (majority carriers)",
+   "range": [
+    1e+21,
+    1e+24
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "minority-carrier diffusion coefficient in the base",
+   "range": [
+    0.0001,
+    0.004
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "minority-carrier diffusion length, sqrt(D*tau)",
+   "range": [
+    1e-06,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "W",
+   "unit": "m",
+   "meaning": "width of the quasi-neutral base",
+   "range": [
+    1e-06,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "S",
+   "unit": "m/s",
+   "meaning": "surface recombination velocity at the back contact",
+   "range": [
+    0.01,
+    1000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "e"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "e*n_i**2/Nb*(D/L)*(S*L/D + tanh(W/L))/(1 + (S*L/D)*tanh(W/L))"
+ },
+ "limits": [
+  {
+   "name": "long base (W >> L): the Shockley ideal-diode term",
+   "at": {
+    "n_i": 1e+16,
+    "Nb": 1e+22,
+    "D": 0.001,
+    "L": 1e-05,
+    "W": 0.001,
+    "S": 100
+   },
+   "form": "e*n_i**2*D/(Nb*L)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "short base with ohmic back contact (W << L, S*W/D >> 1)",
+   "at": {
+    "n_i": 1e+16,
+    "Nb": 1e+22,
+    "D": 0.0001,
+    "L": 0.001,
+    "W": 1e-06,
+    "S": 1000000.0
+   },
+   "form": "e*n_i**2*D/(Nb*W)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "n_i": 1e+16,
+    "Nb": 1e+22,
+    "D": 0.001,
+    "L": 0.0001,
+    "W": 3e-05,
+    "S": 10
+   },
+   "value": 1.602176634e-08,
+   "tolerance": 1e-09,
+   "source": "Published result that the finite-base geometry factor equals exactly 1 when S = D/L, so J0 = e*n_i^2*D/(Nb*L) for any W (here S = D/L = 10 m/s, giving e*1e10*10 A/m^2). The result is discussed in the treatment of finite-width bases in M. A. Green, Solar Cells (Prentice-Hall, 1982); exact section and page: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Long-base (Shockley) saturation current",
+   "expression": "e*n_i**2*D/(Nb*L)",
+   "source": "W. Shockley, Bell Syst. Tech. J. 28, 435 (1949)"
+  },
+  {
+   "name": "Short-base saturation current, ohmic contact",
+   "expression": "e*n_i**2*D/(Nb*W)",
+   "source": "S. M. Sze, Physics of Semiconductor Devices (Wiley), short-diode case; edition and page: to trace"
+  },
+  {
+   "name": "Geometry-factor (tanh) form used in solar-cell modelling",
+   "expression": "e*n_i**2*D/(Nb*L)*(S*L/D + tanh(W/L))/(1 + (S*L/D)*tanh(W/L))",
+   "source": "H. J. Hovel, Solar Cells, Semiconductors and Semimetals vol. 11 (Academic Press, 1975); page: to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "long-base ideal diode",
+   "what": "the diffusion-limited saturation current of a p-n junction with semi-infinite neutral regions",
+   "source": "W. Shockley, Bell Syst. Tech. J. 28, 435 (1949)"
+  },
+  {
+   "stage": "finite base with back-surface recombination",
+   "what": "the diffusion equation solved on a base of width W with a recombination-velocity boundary condition, giving the cosh/sinh (tanh) geometry factor; applied to back-surface-field solar cells",
+   "source": "M. P. Godlewski, C. R. Baraona, H. W. Brandhorst, Proc. 10th IEEE Photovoltaic Specialists Conf. (1973); H. J. Hovel, Solar Cells (1975); exact pages: to trace"
+  },
+  {
+   "stage": "limits",
+   "what": "W >> L gives the long-base form; W << L with an ohmic contact gives the short-base form e*n_i^2*D/(Nb*W); S = D/L makes the factor exactly 1",
+   "source": "M. A. Green, Solar Cells (1982); section: to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "diode-series-resistance-current",
+   "type": "used by",
+   "note": "J0 (times area) is the saturation current in the diode equation"
+  },
+  {
+   "to": "solar-cell-fill-factor",
+   "type": "used by",
+   "note": "J0 sets the open-circuit voltage, which the fill factor depends on"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "D follows from the minority-carrier mobility"
+  },
+  {
+   "to": "semiconductor-fermi-dirac-carrier-density",
+   "type": "uses",
+   "note": "n_i^2 = Nc*Nv*exp(-Eg/(k_B*T)) in the nondegenerate limit"
+  }
+ ],
+ "sources": [
+  "W. Shockley, Bell Syst. Tech. J. 28, 435 (1949)",
+  "H. J. Hovel, Solar Cells, Semiconductors and Semimetals vol. 11 (Academic Press, 1975)",
+  "M. A. Green, Solar Cells: Operating Principles, Technology and System Applications (Prentice-Hall, 1982)",
+  "M. P. Godlewski, C. R. Baraona, H. W. Brandhorst, Proc. 10th IEEE Photovoltaic Specialists Conf. (1973): to trace (exact pages)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "finite-base-diode-saturation-current",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: long base (W >> L): the Shockley ideal-diode term",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: short base with ohmic back contact (W << L, S*W/D >> 1)",
+     "passed": true,
+     "note": "form vs exact 9.97e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Published result that the finite-base geometry factor equals exactly 1 when S = D/L, so J0 = e*n_i^2*D/(Nb*L) for any W (here S = D/L = 10 m/s, giving e*1e10*10 A/m^2). The result is discussed in the treatment of finite-width bases in M. A. Green, Solar Cells (Prentice-Hall, 1982); exact section and page: to trace.)",
+     "passed": true,
+     "note": "exact 1.602176634e-8 vs published 1.602176634e-08 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single known_values entry is a synthetic round-number evaluation of the S = D/L algebraic identity rather than an independently published numerical value from a table or paper.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several citations in known_values, in_use, lineage, and sources contain 'to trace' placeholders instead of exact page or section numbers.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. J. Hovel, Solar Cells, Semiconductors and Semimetals vol. 11 (Academic Press, 1975); M. A. Green, Solar Cells: Operating Principles, Technology and System Applications (Prentice-Hall, 1982)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value sits at S = D/L, where the geometry factor is exactly 1. That makes it a weak check. A formula with the factor upside down, (1 + (S*L/D)*tanh(W/L))/(S*L/D + tanh(W/L)), also gives 1 there, so this value cannot tell the correct formula from the inverted one. The two limits do tell them apart. The value itself is right (e*1e32/1e22*0.001/1e-4 = e*1e11 = 1.602176634e-8 A/m^2), and the S = D/L identity is a published result, so this is not a value copied from the spec's own definition. Add a value that tells the two apart, such as a reflecting back contact (S → 0, factor = tanh(W/L)).",
+      "severity": "minor",
+      "test": {
+       "at": {
+        "n_i": 1e+16,
+        "Nb": 1e+22,
+        "D": 0.001,
+        "L": 0.0001,
+        "W": 3e-05,
+        "S": 0.01
+       },
+       "form": "e*n_i**2*D/(Nb*L)*tanh(W/L)"
+      }
+     },
+     {
+      "issue": "One regime is missing: a short base with a passivated or back-surface-field contact (S*W/D << 1, W << L). In that case J0 → e*n_i^2*W/(Nb*tau) = e*n_i^2*D*W/(Nb*L^2), the recombination-limited form. Back-surface-field cells are the main use of the tanh form, so this deserves to be a stated limit.",
+      "severity": "minor",
+      "test": {
+       "at": {
+        "n_i": 1e+16,
+        "Nb": 1e+22,
+        "D": 0.001,
+        "L": 0.001,
+        "W": 1e-06,
+        "S": 0.01
+       },
+       "form": "e*n_i**2*D*W/(Nb*L**2)"
+      }
+     },
+     {
+      "issue": "Several sources still say 'to trace' (pages in Green 1982, Hovel 1975 and Sze; the Godlewski–Baraona–Brandhorst paper, 'Low-high junction theory applied to solar cells', 10th IEEE PVSC, 1973). The citations are real, but the locations need to be filled in.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Sze citation names no edition. Sze treats this as the 'narrow-base' or short-diode case; that label would make the reference easier to find.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "J0,base = q*n_i^2*D/(N*L) * [ (S*L/D)*cosh(W/L) + sinh(W/L) ] / [ (S*L/D)*sinh(W/L) + cosh(W/L) ]. This is the minority-carrier diffusion equation solved on a base of width W, with a surface-recombination boundary condition at the back contact. Dividing top and bottom by cosh(W/L) gives the spec's tanh form exactly. See Hovel, Solar Cells (Semiconductors and Semimetals 11, 1975); Green, Solar Cells (1982); Godlewski et al., 10th IEEE PVSC (1973). Limits: W >> L gives Shockley's q*n_i^2*D/(N*L) (BSTJ 28, 435, 1949). W << L with S → ∞ gives q*n_i^2*D/(N*W). W << L with S → 0 gives q*n_i^2*W/(N*tau). S = D/L gives a factor of exactly 1. The spec's two limit checks are correct: in the short-base case the factor is 1e7/(1e4+1), which matches D/W to within 1e-4.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

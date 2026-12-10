@@ -1,0 +1,298 @@
+{
+ "id": "gas-tank-choked-blowdown-time",
+ "title": "Blowdown time of a gas tank through a choked orifice",
+ "computes": "the time for the pressure in a rigid tank of ideal gas, discharging through a choked orifice while the gas left in the tank expands isentropically, to fall from p0 to p_f",
+ "fields": [
+  "fluids",
+  "thermodynamics"
+ ],
+ "plain": "How long a compressed-gas tank takes to empty down to a set pressure through a small hole, while the gas inside cools as it expands.",
+ "target": {
+  "name": "t",
+  "unit": "s",
+  "meaning": "time for the tank pressure to fall from p0 to p_f (the flow stays choked throughout, so p_f must be at least ((gam+1)/2)**(gam/(gam-1)) times the outside pressure)"
+ },
+ "inputs": [
+  {
+   "name": "V",
+   "unit": "m**3",
+   "meaning": "tank volume",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "p0",
+   "unit": "kg/(m*s**2)",
+   "meaning": "initial tank pressure",
+   "range": [
+    1000000,
+    30000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "p_f",
+   "unit": "kg/(m*s**2)",
+   "meaning": "final tank pressure",
+   "range": [
+    200000,
+    900000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T0",
+   "unit": "K",
+   "meaning": "initial gas temperature in the tank",
+   "range": [
+    200,
+    600
+   ]
+  },
+  {
+   "name": "gam",
+   "unit": "1",
+   "meaning": "ratio of specific heats (constant)",
+   "range": [
+    1.1,
+    1.67
+   ]
+  },
+  {
+   "name": "M",
+   "unit": "kg/mol",
+   "meaning": "molar mass of the gas",
+   "range": [
+    0.002,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "A",
+   "unit": "m**2",
+   "meaning": "orifice throat area",
+   "range": [
+    1e-06,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Cd",
+   "unit": "1",
+   "meaning": "discharge coefficient of the orifice",
+   "range": [
+    0.6,
+    1
+   ]
+  }
+ ],
+ "constants": [
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(2/(gam-1))*V/(Cd*A*sqrt(gam*R*T0/M)*(2/(gam+1))**((gam+1)/(2*(gam-1))))*((p0/p_f)**((gam-1)/(2*gam)) - 1)"
+ },
+ "limits": [
+  {
+   "name": "small pressure drop",
+   "at": {
+    "V": 1,
+    "p0": 1000000,
+    "p_f": 999000,
+    "T0": 300,
+    "gam": 1.4,
+    "M": 0.029,
+    "A": 0.0001,
+    "Cd": 1
+   },
+   "form": "V/(Cd*A*sqrt(gam*R*T0/M)*(2/(gam+1))**((gam+1)/(2*(gam-1))))*log(p0/p_f)/gam",
+   "tolerance": 0.001
+  },
+  {
+   "name": "isothermal gas (gam -> 1)",
+   "at": {
+    "V": 1,
+    "p0": 1000000,
+    "p_f": 100000,
+    "T0": 300,
+    "gam": 1.0001,
+    "M": 0.029,
+    "A": 0.0001,
+    "Cd": 1
+   },
+   "form": "V/(Cd*A*sqrt(R*T0/M)*exp(-1/2))*log(p0/p_f)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "V": 1,
+    "p0": 358318.08,
+    "p_f": 100000,
+    "T0": 300,
+    "gam": 1.4,
+    "M": 2494.338785445972,
+    "A": 1,
+    "Cd": 1
+   },
+   "value": 1.4605,
+   "tolerance": 0.0002,
+   "source": "At p0/p_f = 1.2**7 and R*T0/M = 1 m**2/s**2 the time equals 1/C*, where C* = 0.6847 is the tabulated ideal-gas critical flow function for gamma = 1.4 (ISO 9300, critical-flow venturi nozzles; exact edition and table to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "closed-form isentropic blowdown time",
+   "expression": "2/(gam-1)*V/(Cd*A*sqrt(gam*R*T0/M)*(2/(gam+1))**((gam+1)/(2*(gam-1))))*((p0/p_f)**((gam-1)/(2*gam)) - 1)",
+   "source": "to trace (standard compressible-flow textbook treatment of tank discharge)"
+  },
+  {
+   "name": "isothermal blowdown approximation",
+   "expression": "V/(Cd*A*sqrt(gam*R*T0/M)*(2/(gam+1))**((gam+1)/(2*(gam-1))))*log(p0/p_f)",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "orifice flow of a gas",
+   "what": "outflow velocity of a gas through an orifice and the limiting (critical) pressure ratio",
+   "source": "A. J. C. B. de Saint-Venant and P. L. Wantzel, J. Ecole Polytechnique 16, 85 (1839)"
+  },
+  {
+   "stage": "choked mass flow",
+   "what": "mdot = Cd*A*p*sqrt(gam/(R_s*T))*(2/(gam+1))**((gam+1)/(2*(gam-1))) at the sonic throat",
+   "source": "to trace (standard result; e.g. Shapiro, The Dynamics and Thermodynamics of Compressible Fluid Flow, 1953, chapter to trace)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "V*d(rho)/dt = -mdot with p/rho**gam constant in the tank; integrating dp gives t = 2*tau/(gam-1)*((p0/p)**((gam-1)/(2*gam)) - 1), tau = V/(Cd*A*a0*Gamma*)",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "area-mach-relation",
+   "type": "uses",
+   "note": "the sonic-throat mass flux (2/(gam+1))**((gam+1)/(2*(gam-1))) is its M = 1 value"
+  },
+  {
+   "to": "isentropic-stagnation-pressure",
+   "type": "uses",
+   "note": "the tank holds stagnation conditions, and the gas left in it follows the isentropic relations"
+  },
+  {
+   "to": "ideal-gas-sound-speed",
+   "type": "uses",
+   "note": "a0 = sqrt(gam*R*T0/M) sets the time scale"
+  },
+  {
+   "to": "rigid-tank-filling-temperature",
+   "type": "same structure",
+   "note": "the reverse process: a rigid tank being charged from a supply line"
+  },
+  {
+   "to": "tank-draining-time-torricelli",
+   "type": "same structure",
+   "note": "the liquid counterpart: outflow set by the tank state, integrated to get the draining time"
+  }
+ ],
+ "sources": [
+  "A. J. C. B. de Saint-Venant and P. L. Wantzel, J. Ecole Polytechnique 16, 85 (1839)",
+  "A. H. Shapiro, The Dynamics and Thermodynamics of Compressible Fluid Flow, Vol. 1, Ronald Press (1953)",
+  "ISO 9300, Measurement of gas flow by means of critical flow Venturi nozzles (edition to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "gas-tank-choked-blowdown-time",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "9 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: small pressure drop",
+     "passed": true,
+     "note": "form vs exact 7.15e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: isothermal gas (gam -> 1)",
+     "passed": true,
+     "note": "form vs exact 7.99e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (At p0/p_f = 1.2**7 and R*T0/M = 1 m**2/s**2 the time equals 1/C*, where C* = 0.6847 is the tabulated ideal-gas critical flow function for gamma = 1.4 (ISO 9300, critical-flow venturi nozzles; exact edition and table to trace))",
+     "passed": true,
+     "note": "exact 1.460426552 vs published 1.4605 (5.0e-05, allowed 0.0002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Quasi-steady choked discharge of an ideal gas from a rigid volume, gas remaining in the tank isentropic: t = [2/(γ-1)] * V / (Cd * A * a0 * Γ) * [(p0/p_f)^((γ-1)/(2γ)) - 1], with a0 = sqrt(γ*R*T0/M) and Γ = (2/(γ+1))^((γ+1)/(2(γ-1))). Equivalent: p/p0 = [1 + ((γ-1)/2)*(t/τ)]^(-2γ/(γ-1)), τ = V/(Cd*A*a0*Γ). Choked only while p_tank/p_back ≥ ((γ+1)/2)^(γ/(γ-1)). Mass flux is the Saint-Venant–Wantzel / Shapiro sonic throat, mdot = Cd*A*p*sqrt(γ*M/(R*T))*Γ; ideal C* = sqrt(γ)*Γ = 0.6847 for γ = 1.4 (ISO 9300 theoretical critical-flow function). Small-drop limit τ*ln(p0/p_f)/γ and γ→1 limit V*ln(p0/p_f)/(Cd*A*sqrt(R*T0/M)*e^(-1/2)) both follow; at p0/p_f = 1.2^7, Rs*T0 = 1, V = Cd = A = 1, t = 1/C* ≈ 1.4605."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact expression is right. With rho/rho0 = x, the isentropic tank (a = a0*x**((gam-1)/2)) and choked mass flow mdot = Cd*A*rho*a*Gamma* (where Gamma* = (2/(gam+1))**((gam+1)/(2*(gam-1)))) give dx/dt = -(x**((gam+1)/2))/tau. Integrating gives x**(-(gam-1)/2) - 1 = (gam-1)*t/(2*tau), and x**(-(gam-1)/2) = (p0/p)**((gam-1)/(2*gam)). That is the spec's form. Both limits also check out: the small-drop limit gives (2/(gam-1))*((gam-1)/(2*gam))*ln = ln/gam, and as gam -> 1, Gamma* -> exp(-1/2). The known value reduces to 5*(1.2-1)/(sqrt(1.4)*0.5787) = 1/0.6847 = 1.4605, which matches ISO 9300's ideal-gas C* for gamma = 1.4. The 'small pressure drop' limit is only the first-order expansion of the same expression, so it is a weak test of a different law. The isothermal limit and the in-use isothermal formula are the independent checks.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The stated choking requirement (p_f >= ((gam+1)/2)**(gam/(gam-1)) times the outside pressure) is correct. But the input ranges break it against a 1 atm outside pressure: at gam = 1.67 the critical ratio is about 2.05, which needs p_f >= ~208 kPa, while the p_f range starts at 200 kPa. Either raise the lower bound of p_f to about 210 kPa, or state the outside pressure as an assumption.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The model assumes an adiabatic tank (no heat transfer through the walls) and a quasi-steady orifice. Real blowdowns sit between the isentropic and isothermal results. That is fine, but 'computes' should state the adiabatic assumption explicitly.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several sources are still 'to trace'. The Saint-Venant & Wantzel citation (J. Ecole Polytechnique 16 (cahier 27), 85, 1839) and Shapiro (Ronald Press, 1953, Vol. 1; the tank-discharge treatment is in the chapter on unsteady/quasi-steady flow) are real. ISO 9300 should be pinned to an edition, for example ISO 9300:2005 or 2022, where C* = 0.6847 for gamma = 1.4 is given.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Adiabatic (isentropic) blowdown of a rigid tank through a choked orifice: t = (2/(gam-1)) * V/(Cd*A*a0*Gamma*) * [(p0/p)**((gam-1)/(2*gam)) - 1], with a0 = sqrt(gam*R*T0/M) and Gamma* = (2/(gam+1))**((gam+1)/(2*(gam-1))). See Shapiro, The Dynamics and Thermodynamics of Compressible Fluid Flow (1953), and standard texts on discharging a pressure vessel. The critical flow function C* = sqrt(gam)*Gamma* = 0.6847 for gamma = 1.4 is in ISO 9300.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

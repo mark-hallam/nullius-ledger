@@ -1,0 +1,283 @@
+{
+ "id": "layered-nmo-traveltime",
+ "title": "Exact reflection traveltime through flat layers",
+ "computes": "the two-way traveltime of a P-wave reflection from the base of a stack of two horizontal, isotropic, constant-velocity layers, as a function of source-receiver offset, written exactly in parametric form through the ray parameter p (Snell's invariant). Offset x(p) = 2*sum h_i*v_i*p/sqrt(1 - v_i^2*p^2) and time t(p) = 2*sum h_i/(v_i*sqrt(1 - v_i^2*p^2)). The parameter is the dimensionless q = p*v2, where v2 is the faster lower layer, so every square root stays real for 0 <= q < 1",
+ "fields": [
+  "geophysics",
+  "acoustics"
+ ],
+ "plain": "How long a sound pulse takes to go down through flat rock layers, bounce off a deep boundary and come back up to a receiver some distance from the source. The industry's everyday hyperbola is only the near-offset approximation of this.",
+ "target": {
+  "name": "t",
+  "unit": "s",
+  "meaning": "two-way reflection traveltime from the base of layer 2"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "m",
+   "meaning": "source-receiver offset (given by the parametric relation)",
+   "range": [
+    0,
+    14000
+   ]
+  },
+  {
+   "name": "h1",
+   "unit": "m",
+   "meaning": "thickness of the upper layer",
+   "range": [
+    200,
+    2000
+   ]
+  },
+  {
+   "name": "v1",
+   "unit": "m/s",
+   "meaning": "P-wave velocity of the upper layer",
+   "range": [
+    1500,
+    2500
+   ]
+  },
+  {
+   "name": "h2",
+   "unit": "m",
+   "meaning": "thickness of the lower layer (down to the reflector)",
+   "range": [
+    200,
+    2000
+   ]
+  },
+  {
+   "name": "v2",
+   "unit": "m/s",
+   "meaning": "P-wave velocity of the lower layer (the faster layer; its range does not overlap v1's)",
+   "range": [
+    2800,
+    5000
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "parametric",
+  "parameter": "q",
+  "range": [
+   0,
+   0.9
+  ],
+  "scale": "linear",
+  "inputs": {
+   "x": "2*(h1*(v1*q/v2)/sqrt(1 - (v1*q/v2)**2) + h2*q/sqrt(1 - q**2))"
+  },
+  "target": "2*(h1/(v1*sqrt(1 - (v1*q/v2)**2)) + h2/(v2*sqrt(1 - q**2)))"
+ },
+ "limits": [
+  {
+   "name": "small offset (hyperbolic moveout with the Dix RMS velocity)",
+   "at": {
+    "q": 0.05,
+    "h1": 1000,
+    "v1": 2000,
+    "h2": 1000,
+    "v2": 4000
+   },
+   "form": "sqrt((2*(h1/v1 + h2/v2))**2 + x**2*(h1/v1 + h2/v2)/(h1*v1 + h2*v2))",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "grazing ray in the fast layer (q -> 1, very large offset): linear moveout at the lower-layer speed plus the upper layer's intercept",
+   "at": {
+    "q": 0.999999,
+    "h1": 1000,
+    "v1": 2000,
+    "h2": 1000,
+    "v2": 4000
+   },
+   "form": "x/v2 + 2*h1*sqrt(1/v1**2 - 1/v2**2)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "q": 0.6,
+    "h1": 500,
+    "v1": 2000,
+    "h2": 500,
+    "v2": 2000
+   },
+   "value": 1.25,
+   "tolerance": 1e-09,
+   "source": "Single-layer reflection hyperbola t^2 = t0^2 + x^2/v^2 (textbook result, e.g. R. E. Sheriff and L. P. Geldart, Exploration Seismology, 2nd ed., Cambridge University Press 1995, ch. 4; section/page to trace). With v1 = v2 = 2000 m/s and a total depth of 1000 m: t0 = 1 s, x = 1500 m, t = sqrt(1 + 0.5625) = 1.25 s"
+  },
+  {
+   "at": {
+    "q": 0.8,
+    "h1": 1000,
+    "v1": 3000,
+    "h2": 500,
+    "v2": 3000
+   },
+   "value": 1.6666666667,
+   "tolerance": 1e-09,
+   "source": "Single-layer reflection hyperbola t^2 = t0^2 + x^2/v^2 (same textbook source as above; section/page to trace). With v = 3000 m/s and a total depth of 1500 m: t0 = 1 s, x = 4000 m, t = sqrt(1 + 16/9) = 5/3 s"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Hyperbolic normal moveout with the Dix RMS velocity",
+   "expression": "sqrt((2*(h1/v1 + h2/v2))**2 + x**2*(h1/v1 + h2/v2)/(h1*v1 + h2*v2))",
+   "source": "C. H. Dix, 'Seismic velocities from surface measurements', Geophysics 20, 68-86 (1955)"
+  },
+  {
+   "name": "Taner-Koehler fourth-order moveout series t^2 = t0^2 + x^2/Vrms^2 + (1 - S)*x^4/(4*t0^2*Vrms^4), where S = mu4/mu2^2 and mu_k is the traveltime-weighted moment of v^k",
+   "expression": "sqrt((2*(h1/v1 + h2/v2))**2 + x**2*(h1/v1 + h2/v2)/(h1*v1 + h2*v2) + (1 - (h1*v1**3 + h2*v2**3)*(h1/v1 + h2/v2)/(h1*v1 + h2*v2)**2)*x**4/(4*(2*(h1/v1 + h2/v2))**2*((h1*v1 + h2*v2)/(h1/v1 + h2/v2))**2))",
+   "source": "M. T. Taner and F. Koehler, 'Velocity spectra - digital computer derivation and applications of velocity functions', Geophysics 34, 859-881 (1969)"
+  },
+  {
+   "name": "Shifted hyperbola, t = t0*(1 - 1/S) + sqrt(t0^2/S^2 + x^2/(S*Vrms^2))",
+   "expression": "2*(h1/v1 + h2/v2)*(1 - 1/((h1*v1**3 + h2*v2**3)*(h1/v1 + h2/v2)/(h1*v1 + h2*v2)**2)) + sqrt((2*(h1/v1 + h2/v2))**2/((h1*v1**3 + h2*v2**3)*(h1/v1 + h2/v2)/(h1*v1 + h2*v2)**2)**2 + x**2*(h1/v1 + h2/v2)/((h1*v1**3 + h2*v2**3)*(h1/v1 + h2/v2)/(h1*v1 + h2*v2)**2*(h1*v1 + h2*v2)))",
+   "source": "R. J. Castle, 'A theory of normal moveout', Geophysics 59, 983-999 (1994); earlier forms by Malovichko (1978) and de Bazelaire (1988), exact references to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "single-layer hyperbola and the T^2-X^2 velocity method",
+   "what": "the reflection traveltime from a flat reflector under a uniform layer is a hyperbola in x; plotting t^2 against x^2 gives the velocity",
+   "source": "C. H. Green, 'Velocity determinations by means of reflection profiles', Geophysics 3 (1938); page numbers to trace"
+  },
+  {
+   "stage": "exact layered traveltime",
+   "what": "Snell's law keeps p = sin(theta_i)/v_i the same in every flat layer, so offset and time become sums over layers, parametric in p",
+   "source": "classical ray theory in stratified media; first seismic statement to trace"
+  },
+  {
+   "stage": "RMS-velocity approximation",
+   "what": "expanding t^2(x^2) to first order gives the hyperbola with Vrms^2 = sum(v_i^2*dt_i)/sum(dt_i), and the Dix formula recovers the interval velocities",
+   "source": "C. H. Dix, Geophysics 20, 68-86 (1955)"
+  },
+  {
+   "stage": "higher-order and non-hyperbolic moveout",
+   "what": "the x^4 series term and the shifted hyperbola built on the heterogeneity factor S = mu4/mu2^2",
+   "source": "Taner and Koehler, Geophysics 34, 859 (1969); Castle, Geophysics 59, 983 (1994)"
+  }
+ ],
+ "links": [
+  {
+   "to": "astronomical-refraction",
+   "type": "same structure",
+   "note": "a ray through a stratified medium keeps a Snell invariant (here p = sin(theta)/v), and path length and time become integrals or sums over the layers"
+  },
+  {
+   "to": "total-internal-reflection-phase-shift",
+   "type": "same structure",
+   "note": "as q = p*v2 -> 1 the ray grazes the fast layer, the critical-angle condition that also governs head waves"
+  },
+  {
+   "to": "water-wave-dispersion",
+   "type": "same field family",
+   "note": "another exact geophysical wave relation whose everyday version is a small-parameter limit"
+  }
+ ],
+ "sources": [
+  "C. H. Dix, 'Seismic velocities from surface measurements', Geophysics 20, 68-86 (1955)",
+  "M. T. Taner and F. Koehler, 'Velocity spectra - digital computer derivation and applications of velocity functions', Geophysics 34, 859-881 (1969)",
+  "R. J. Castle, 'A theory of normal moveout', Geophysics 59, 983-999 (1994)",
+  "R. E. Sheriff and L. P. Geldart, Exploration Seismology, 2nd ed., Cambridge University Press (1995), ch. 4 (section to trace)",
+  "C. H. Green, 'Velocity determinations by means of reflection profiles', Geophysics 3 (1938), pages to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "layered-nmo-traveltime",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: small offset (hyperbolic moveout with the Dix RMS velocity)",
+     "passed": true,
+     "note": "form vs exact 9.79e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: grazing ray in the fast layer (q -> 1, very large offset): linear moveout at the lower-layer speed plus the upper layer's intercept",
+     "passed": true,
+     "note": "form vs exact 9.97e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Single-layer reflection hyperbola t^2 = t0^2 + x^2/v^2 (textbook result, e.g. R. E. Sheriff and L. P. Geldart, Exploration Seismology, 2nd ed., Cambridge University Press 1995, ch. 4; section/page to trace). With v1 = v2 = 2000 m/s and a total depth of 1000 m: t0 = 1 s, x = 1500 m, t = sqrt(1 + 0.5625) = 1.25 s)",
+     "passed": true,
+     "note": "exact 1.25 vs published 1.25 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Single-layer reflection hyperbola t^2 = t0^2 + x^2/v^2 (same textbook source as above; section/page to trace). With v = 3000 m/s and a total depth of 1500 m: t0 = 1 s, x = 4000 m, t = sqrt(1 + 16/9) = 5/3 s)",
+     "passed": true,
+     "note": "exact 1.666666667 vs published 1.6666666667 (2.0e-11, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "R. E. Sheriff and L. P. Geldart, Exploration Seismology, 2nd ed., Cambridge University Press (1995), ch. 4; C. H. Dix, Geophysics 20, 68-86 (1955); M. T. Taner and F. Koehler, Geophysics 34, 859-881 (1969); R. J. Castle, Geophysics 59, 983-999 (1994)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The grazing-ray limit is checked at q = 0.999999, which lies outside the spec's own parameter range [0, 0.9]. At that point x is about 1.4e6 m, far beyond the input range of 0 to 14000 m. The asymptote itself is right: t - x/v2 -> 2*h1*cos(theta1)/v1 = 2*h1*sqrt(1/v1^2 - 1/v2^2), and the lower-layer residual 2*h2*sqrt((1-q)/(1+q))/v2 -> 0. The problem is that it is only reached outside the stated domain. Either say the limit is an extrapolation or widen the parameter range.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both published values use the degenerate case v1 = v2, which reduces to the single-layer hyperbola. The second one also sets v1 = 3000 m/s, outside v1's stated range of 1500 to 2500 m/s. Both values come from a separate textbook law, so they are legitimate checks. However, no published value tests a genuine two-layer case with Snell bending at the interface. Add a value from a tabulated two-layer ray-tracing example, for example a textbook worked problem, if one can be traced.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several citations still lack locations: the Sheriff & Geldart section and page, the Green (1938) pages (believed to be Geophysics 3, 295-305), the Malovichko (1978) and de Bazelaire (1988) references, and the first seismic statement of the parametric layered traveltime. These should be traced.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The small-offset limit uses the second-order Dix/RMS hyperbola at q = 0.05 with a tolerance of 1e-4. This is correct: expanding t^2 to order p^2 gives t0^2 + 4p^2*(sum h_i*v_i)*(sum h_i/v_i), which equals x^2/Vrms^2 with Vrms^2 = sum(h_i*v_i)/sum(h_i/v_i). The only note is that the fourth-order (1 - S) term, which is about 1e-5 in relative size there, sets how tight the tolerance can be.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Exact parametric reflection traveltime for flat layers: x(p) = 2*sum h_i*v_i*p/sqrt(1 - v_i^2*p^2) and t(p) = 2*sum h_i/(v_i*sqrt(1 - v_i^2*p^2)). See Sheriff & Geldart, Exploration Seismology (2nd ed., 1995), ch. 4; Yilmaz, Seismic Data Analysis (SEG 2001), section 3.1. The RMS hyperbola is from Dix, Geophysics 20, 68-86 (1955). The fourth-order term (1 - S)*x^4/(4*t0^2*Vrms^4) with S = mu4/mu2^2 is from Taner & Koehler, Geophysics 34, 859-881 (1969). The shifted hyperbola is from Castle, Geophysics 59, 983-999 (1994). I checked the spec's expressions for x(q) and t(q), the RMS-velocity limit, the head-wave intercept 2*h1*sqrt(1/v1^2 - 1/v2^2), the Taner-Koehler and shifted-hyperbola formulas, and both known values (1.25 s and 5/3 s). All are algebraically correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

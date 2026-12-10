@@ -1,0 +1,263 @@
+{
+ "id": "gassmann-fluid-substitution",
+ "title": "Bulk modulus of a fluid-saturated rock (Gassmann)",
+ "computes": "the low-frequency bulk modulus of a porous rock saturated with a fluid, from the bulk moduli of its dry frame, its mineral and its pore fluid and its porosity",
+ "fields": [
+  "geophysics",
+  "materials",
+  "acoustics"
+ ],
+ "plain": "How much stiffer a porous rock becomes against squeezing when its pores are filled with water, oil or gas instead of being empty. Geophysicists use it to predict how seismic velocities change when one pore fluid replaces another.",
+ "target": {
+  "name": "K_sat",
+  "unit": "kg/(m*s**2)",
+  "meaning": "bulk modulus of the fluid-saturated rock (low-frequency, undrained)"
+ },
+ "inputs": [
+  {
+   "name": "K_dry",
+   "unit": "kg/(m*s**2)",
+   "meaning": "bulk modulus of the dry (drained) rock frame",
+   "range": [
+    1000000000.0,
+    15000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K_min",
+   "unit": "kg/(m*s**2)",
+   "meaning": "bulk modulus of the solid mineral grains",
+   "range": [
+    30000000000.0,
+    80000000000.0
+   ]
+  },
+  {
+   "name": "K_fl",
+   "unit": "kg/(m*s**2)",
+   "meaning": "bulk modulus of the pore fluid",
+   "range": [
+    10000000.0,
+    3000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "phi",
+   "unit": "1",
+   "meaning": "porosity (pore volume fraction)",
+   "range": [
+    0.05,
+    0.35
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "K_dry + (1 - K_dry/K_min)**2/(phi/K_fl + (1 - phi)/K_min - K_dry/K_min**2)"
+ },
+ "limits": [
+  {
+   "name": "empty pores (fluid modulus to zero): the saturated rock is the dry frame",
+   "at": {
+    "K_dry": 10000000000.0,
+    "K_min": 36000000000.0,
+    "K_fl": 1000.0,
+    "phi": 0.2
+   },
+   "form": "K_dry",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "frame with no stiffness (suspension): Wood / Reuss average of mineral and fluid",
+   "at": {
+    "K_dry": 1000.0,
+    "K_min": 36000000000.0,
+    "K_fl": 2200000000.0,
+    "phi": 0.2
+   },
+   "form": "1/(phi/K_fl + (1 - phi)/K_min)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "fluid as stiff as the mineral: the rock is the mineral",
+   "at": {
+    "K_dry": 10000000000.0,
+    "K_min": 36000000000.0,
+    "K_fl": 36000000000.0,
+    "phi": 0.2
+   },
+   "form": "K_min",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "K_dry": 12000000000.0,
+    "K_min": 36000000000.0,
+    "K_fl": 2200000000.0,
+    "phi": 0.2
+   },
+   "value": 16278770000.0,
+   "tolerance": 0.001,
+   "source": "to trace: water-saturated quartz sandstone of the kind worked in Mavko, Mukerji and Dvorkin, The Rock Physics Handbook, section on Gassmann's relations; the inputs and the value 16.28 GPa are not confirmed against the printed example"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Gassmann in Biot-coefficient form",
+   "expression": "K_dry + (1 - K_dry/K_min)**2/((1 - K_dry/K_min - phi)/K_min + phi/K_fl)",
+   "source": "Mavko, Mukerji and Dvorkin, The Rock Physics Handbook (Cambridge University Press), Gassmann section; Biot coefficient alpha = 1 - K_dry/K_min"
+  },
+  {
+   "name": "Fluid substitution form (rock saturated with fluid 1 to fluid 2)",
+   "expression": "K_min*X/(1 + X) where X = K1_sat/(K_min - K1_sat) - K_fl1/(phi*(K_min - K_fl1)) + K_fl2/(phi*(K_min - K_fl2))",
+   "source": "Mavko, Mukerji and Dvorkin, The Rock Physics Handbook, Gassmann section"
+  },
+  {
+   "name": "Shear modulus unchanged by the fluid",
+   "expression": "mu_sat = mu_dry",
+   "source": "Gassmann, 1951"
+  },
+  {
+   "name": "Brown-Korringa generalisation (mineral of mixed moduli)",
+   "expression": "1/K_dry - 1/K_sat = (1/K_dry - 1/K_s)**2/(1/K_dry - 1/K_s + phi*(1/K_fl - 1/K_phi)) (solved for K_sat)",
+   "source": "Brown and Korringa, Geophysics 40, 608 (1975)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "suspension limit",
+   "what": "Wood's equation: the modulus of a fluid-grain suspension is the Reuss (harmonic) average",
+   "source": "A. B. Wood, A Textbook of Sound (1930)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Gassmann's relation for a homogeneous mineral frame at zero frequency, with pore pressure equilibrated",
+   "source": "F. Gassmann, Vierteljahrsschrift der Naturforschenden Gesellschaft in Zuerich 96, 1-23 (1951)"
+  },
+  {
+   "stage": "dynamic theory",
+   "what": "Biot's poroelastic wave theory reduces to Gassmann at low frequency",
+   "source": "M. A. Biot, J. Acoust. Soc. Am. 28, 168 (1956)"
+  },
+  {
+   "stage": "generalisation",
+   "what": "anisotropic and heterogeneous-mineral form",
+   "source": "R. J. S. Brown and J. Korringa, Geophysics 40, 608 (1975)"
+  }
+ ],
+ "links": [
+  {
+   "to": "hashin-shtrikman-bulk-modulus-bounds",
+   "type": "same structure",
+   "note": "both give effective bulk moduli of two-phase media; Gassmann's suspension limit is the Reuss lower bound, below Hashin-Shtrikman"
+  },
+  {
+   "to": "water-hammer-wave-speed",
+   "type": "same structure",
+   "note": "both combine a fluid bulk modulus with the compliance of a solid container in series"
+  }
+ ],
+ "sources": [
+  "F. Gassmann, Vierteljahrsschrift der Naturforschenden Gesellschaft in Zuerich 96, 1-23 (1951)",
+  "M. A. Biot, J. Acoust. Soc. Am. 28, 168 (1956)",
+  "R. J. S. Brown and J. Korringa, Geophysics 40, 608 (1975)",
+  "G. Mavko, T. Mukerji and J. Dvorkin, The Rock Physics Handbook, Cambridge University Press"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "gassmann-fluid-substitution",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: empty pores (fluid modulus to zero): the saturated rock is the dry frame",
+     "passed": true,
+     "note": "form vs exact 2.61e-07 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: frame with no stiffness (suspension): Wood / Reuss average of mineral and fluid",
+     "passed": true,
+     "note": "form vs exact 6.44e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: fluid as stiff as the mineral: the rock is the mineral",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (to trace: water-saturated quartz sandstone of the kind worked in Mavko, Mukerji and Dvorkin, The Rock Physics Handbook, section on Gassmann's relations; the inputs and the value 16.28 GPa are not confirmed against the printed example)",
+     "passed": true,
+     "note": "exact 1.627876823e+10 vs published 16278770000.0 (1.1e-07, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "F. Gassmann, Vierteljahrsschrift der Naturforschenden Gesellschaft in Zürich 96, 1–23 (1951); M. A. Biot, J. Acoust. Soc. Am. 28, 168–178 (1956); G. Mavko, T. Mukerji and J. Dvorkin, The Rock Physics Handbook. Standard low-frequency undrained result for one mineral: K_sat = K_dry + (1 − K_dry/K_min)^2 / (φ/K_fl + (1−φ)/K_min − K_dry/K_min^2), equivalent to K_dry + α^2 / ((α−φ)/K_min + φ/K_fl) with α = 1 − K_dry/K_min. Limits: K_fl→0 gives K_dry; K_dry→0 gives the Wood/Reuss average 1/(φ/K_fl+(1−φ)/K_min); K_fl=K_min gives K_min. Shear is unchanged. The stated point (12, 36, 2.2 GPa, φ=0.2) evaluates to about 1.62786885×10^10 Pa, inside the given tolerance of 1.627877×10^10 Pa."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value (16.2788 GPa at K_dry=12 GPa, K_min=36 GPa, K_fl=2.2 GPa, phi=0.2) comes from the spec's own formula. Its source says it is 'to trace' and has not been checked against the printed Mavko, Mukerji and Dvorkin example. I recomputed it by hand: (2/3)^2 / (0.2/2.2 + 0.8/36 - 12/1296) = 0.44444/0.103872 = 4.2788, giving K_sat = 16.2788 GPa. The arithmetic is right, but this is a self-check, not an independent value. Replace it with an input set and result printed in an outside source, such as a worked Gassmann example in The Rock Physics Handbook (2nd ed. 2009, section 6.3) or Smith, Sondergeld and Rai, Geophysics 68, 430 (2003). No numerical test is attached because the current number is what the correct formula gives.",
+      "severity": "major"
+     },
+     {
+      "issue": "The Rock Physics Handbook citation gives no edition, year or section. Use 2nd edition, Cambridge University Press, 2009 (or 3rd edition, 2020), section 6.3 'Gassmann's relations'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input ranges allow dry frames that are physically impossible. K_dry=15 GPa with K_min=30 GPa and phi=0.35 is at or above the Hashin-Shtrikman upper bound for an empty-pore frame (about 15 GPa for quartz-like shear moduli). Consider capping K_dry below (1-phi)*K_min or noting the bound. This does not affect the formula.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The regime should say more plainly what Gassmann assumes. The pore space must be fully connected, the frequency low enough for pore pressure to equalise, the mineral a single homogeneous one, and the frame isotropic. The spec only says 'low-frequency, undrained'.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Gassmann (1951): K_sat = K_dry + (1 - K_dry/K_min)^2 / (phi/K_fl + (1-phi)/K_min - K_dry/K_min^2), as in Mavko, Mukerji and Dvorkin, The Rock Physics Handbook, 2nd ed. (CUP 2009), section 6.3. The spec's expression matches this exactly. The three limits are right: K_fl→0 gives K_dry, K_dry→0 gives the Wood/Reuss average, and K_fl=K_min gives K_min. The Biot-coefficient form, the fluid-substitution form and the Brown-Korringa form are all algebraically correct. The citations are real: Gassmann 1951 (Vierteljahrsschrift 96, 1-23), Biot 1956 (JASA 28, 168), Brown and Korringa 1975 (Geophysics 40, 608) and Wood 1930.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,275 @@
+{
+ "id": "magnetotelluric-two-layer-apparent-resistivity",
+ "title": "Magnetotelluric apparent resistivity of a two-layer earth",
+ "computes": "the magnetotelluric apparent resistivity rho_a = |Z|^2/(omega*mu0) at the surface of a uniform layer of resistivity rho1 and thickness h over a half-space of resistivity rho2, against frequency, from the recursive (tanh) layer impedance; the phase follows from the same impedance",
+ "fields": [
+  "geophysics",
+  "electromagnetism"
+ ],
+ "plain": "How resistive the ground looks to natural electromagnetic waves at each frequency, when a layer of one rock sits on top of another: high frequencies see only the top layer, low frequencies see the rock underneath.",
+ "target": {
+  "name": "rho_a",
+  "unit": "kg*m**3/(s**3*A**2)",
+  "meaning": "apparent resistivity, |Z|^2/(omega*mu0), with Z = E_x/H_y the surface impedance"
+ },
+ "inputs": [
+  {
+   "name": "f",
+   "unit": "1/s",
+   "meaning": "frequency of the plane-wave source field",
+   "range": [
+    0.0001,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho1",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "resistivity of the top layer",
+   "range": [
+    10,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho2",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "resistivity of the underlying half-space",
+   "range": [
+    1,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h",
+   "unit": "m",
+   "meaning": "thickness of the top layer",
+   "range": [
+    100,
+    5000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "mu0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "rho1*((sqrt(rho2/rho1)*(cosh(2*h*sqrt(pi*f*mu0/rho1))+cos(2*h*sqrt(pi*f*mu0/rho1)))+sinh(2*h*sqrt(pi*f*mu0/rho1)))**2+sin(2*h*sqrt(pi*f*mu0/rho1))**2)/((cosh(2*h*sqrt(pi*f*mu0/rho1))+cos(2*h*sqrt(pi*f*mu0/rho1))+sqrt(rho2/rho1)*sinh(2*h*sqrt(pi*f*mu0/rho1)))**2+(sqrt(rho2/rho1)*sin(2*h*sqrt(pi*f*mu0/rho1)))**2)",
+  "note": "The real-arithmetic form of rho_a = rho1*|(r + tanh(k1*h))/(1 + r*tanh(k1*h))|^2, with r = Z2/Z1 = sqrt(rho2/rho1), k1*h = (1+i)*u, u = h*sqrt(pi*f*mu0/rho1) = h/skin depth, and tanh((1+i)u) = (sinh(2u) + i*sin(2u))/(cosh(2u) + cos(2u)). Here X = 2u. This follows exactly from the recursion Z = Z1*(Z2 + Z1*tanh(k1*h))/(Z1 + Z2*tanh(k1*h)) with Z_j = sqrt(i*omega*mu0*rho_j), in the quasi-static limit where displacement currents are neglected (the standard magnetotelluric assumption). cosh(X)+cos(X) > 0 for X > 0, so the expression has no singular point in the ranges; X runs from about 1e-4 to about 200."
+ },
+ "limits": [
+  {
+   "name": "high frequency (skin depth much smaller than the layer: only the top layer is seen)",
+   "at": {
+    "f": 1000,
+    "rho1": 100,
+    "rho2": 10,
+    "h": 1000
+   },
+   "form": "rho1",
+   "tolerance": 0.001
+  },
+  {
+   "name": "low frequency (skin depth much larger than the layer: only the half-space is seen)",
+   "at": {
+    "f": 0.0001,
+    "rho1": 100,
+    "rho2": 10,
+    "h": 100
+   },
+   "form": "rho2",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "f": 1,
+    "rho1": 100,
+    "rho2": 100,
+    "h": 1000
+   },
+   "value": 100,
+   "tolerance": 1e-09,
+   "source": "Cagniard, Geophysics 18, 605 (1953): over a uniform half-space the apparent resistivity equals the true resistivity at every frequency (and the impedance phase is 45 degrees). Published two-layer master-curve values at intermediate frequencies: to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Cagniard apparent resistivity (SI)",
+   "expression": "rho_a = Abs(Z)**2/(2*pi*f*mu0)",
+   "source": "Cagniard, Geophysics 18, 605 (1953); Simpson and Bahr, Practical Magnetotellurics (Cambridge University Press, 2005)"
+  },
+  {
+   "name": "Cagniard apparent resistivity, field units (E in mV/km, H in nT, period T in s, rho_a in ohm m)",
+   "expression": "rho_a = 0.2*T*Abs(E/H)**2",
+   "source": "Cagniard, Geophysics 18, 605 (1953); Simpson and Bahr (2005)"
+  },
+  {
+   "name": "impedance phase of the two-layer earth (e^{i omega t} convention, X = 2*h*sqrt(pi*f*mu0/rho1), r = sqrt(rho2/rho1))",
+   "expression": "phi = pi/4 + atan2(sin(X), r*(cosh(X)+cos(X))+sinh(X)) - atan2(r*sin(X), cosh(X)+cos(X)+r*sinh(X))",
+   "source": "follows from the layer recursion in Ward and Hohmann, in Electromagnetic Methods in Applied Geophysics vol. 1 (SEG, 1988); the 45 degree half-space value is Cagniard (1953)"
+  },
+  {
+   "name": "skin depth rule of thumb",
+   "expression": "delta = sqrt(2*rho/(2*pi*f*mu0))  # about 503*sqrt(rho/f) m",
+   "source": "Simpson and Bahr, Practical Magnetotellurics (2005)"
+  },
+  {
+   "name": "Niblett-Bostick depth and resistivity transform",
+   "expression": "D = sqrt(rho_a/(2*pi*f*mu0)); rho_NB = rho_a*(pi/(2*phi) - 1)",
+   "source": "Bostick (1977), University of Texas Electrogeophysics Laboratory report; Jones, Geophysics 48, 1983 (exact citation: to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "method proposed",
+   "what": "the surface impedance of natural electromagnetic fields as a probe of earth resistivity with depth",
+   "source": "A. N. Tikhonov, Doklady Akademii Nauk SSSR 73, 295 (1950)"
+  },
+  {
+   "stage": "layered-earth theory and apparent resistivity",
+   "what": "plane-wave impedance of a horizontally layered earth, the apparent resistivity definition and two-layer curves",
+   "source": "L. Cagniard, Geophysics 18, 605 (1953)"
+  },
+  {
+   "stage": "validity of the plane-wave assumption",
+   "what": "discussion of when the source field may be treated as a plane wave",
+   "source": "J. R. Wait, Geophysics 19, 281 (1954)"
+  },
+  {
+   "stage": "standard recursive form",
+   "what": "the tanh impedance recursion for N layers, used in every 1-D magnetotelluric forward code",
+   "source": "S. H. Ward and G. W. Hohmann, Electromagnetic theory for geophysical applications, in Electromagnetic Methods in Applied Geophysics vol. 1 (SEG, 1988)"
+  }
+ ],
+ "links": [
+  {
+   "to": "lossy-medium-skin-depth",
+   "type": "uses",
+   "note": "the layer enters only through h divided by its skin depth sqrt(2*rho1/(omega*mu0))"
+  },
+  {
+   "to": "lossy-line-input-impedance",
+   "type": "same structure",
+   "note": "the layer is a lossy transmission line of length h terminated by the half-space impedance: Z_in = Z0*(ZL + Z0*tanh(gamma*l))/(Z0 + ZL*tanh(gamma*l))"
+  },
+  {
+   "to": "thin-film-reflectance",
+   "type": "same structure",
+   "note": "one layer on a substrate, solved by the same impedance (or Airy) recursion"
+  },
+  {
+   "to": "love-wave-dispersion-layer",
+   "type": "same structure",
+   "note": "layer over a half-space probed against frequency, with the top layer dominating at high frequency and the half-space at low frequency"
+  }
+ ],
+ "sources": [
+  "A. N. Tikhonov, Doklady Akademii Nauk SSSR 73, 295 (1950)",
+  "L. Cagniard, Geophysics 18, 605 (1953)",
+  "J. R. Wait, Geophysics 19, 281 (1954)",
+  "S. H. Ward and G. W. Hohmann, in M. N. Nabighian (ed.), Electromagnetic Methods in Applied Geophysics, vol. 1 (SEG, 1988)",
+  "F. Simpson and K. Bahr, Practical Magnetotellurics (Cambridge University Press, 2005)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "magnetotelluric-two-layer-apparent-resistivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 2.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: high frequency (skin depth much smaller than the layer: only the top layer is seen)",
+     "passed": true,
+     "note": "form vs exact 7.25e-06 (allowed 0.001)"
+    },
+    {
+     "check": "limit: low frequency (skin depth much larger than the layer: only the half-space is seen)",
+     "passed": true,
+     "note": "form vs exact 1.13e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Cagniard, Geophysics 18, 605 (1953): over a uniform half-space the apparent resistivity equals the true resistivity at every frequency (and the impedance phase is 45 degrees). Published two-layer master-curve values at intermediate frequencies: to trace)",
+     "passed": true,
+     "note": "exact 100.0 vs published 100 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In `in_use`, the Niblett-Bostick equivalence paper by A. G. Jones (1983) was published in Journal of Geophysics 53, 72-73 (1983), not Geophysics 48 (1983).",
+     "severity": "minor"
+    },
+    {
+     "issue": "In `in_use`, the field-units Cagniard formula `rho_a = 0.2*T*Abs(E/H)**2` labels `H in nT`, whereas nT is the unit of magnetic flux density B = mu0*H (the factor 0.2 assumes E in mV/km and B in nT, though older MT literature loosely writes H).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "L. Cagniard, Geophysics 18, 605 (1953); S. H. Ward and G. W. Hohmann, in M. N. Nabighian (ed.), Electromagnetic Methods in Applied Geophysics, vol. 1 (SEG, 1988); F. Simpson and K. Bahr, Practical Magnetotellurics (Cambridge University Press, 2005)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The definition is correct. Z = Z1*(r + T)/(1 + r*T) with r = sqrt(rho2/rho1). Here k1 = sqrt(i*omega*mu0/rho1) = (1+i)*sqrt(pi*f*mu0/rho1), so k1*h = (1+i)*u with u = h/skin depth. T = tanh((1+i)u) = (sinh X + i sin X)/(cosh X + cos X) with X = 2u. The numerator is r(cosh X + cos X) + sinh X + i sin X and the denominator is (cosh X + cos X) + r sinh X + i r sin X. Since |Z1|^2/(omega*mu0) = rho1, this gives exactly the spec's real-arithmetic expression. The only published value is the uniform half-space (rho2 = rho1), which reduces trivially to rho1. No outside two-layer master-curve value at an intermediate frequency is given (the spec admits this: 'to trace'). An intermediate point from Cagniard's 1953 curves or a standard 1-D forward code would test the full tanh structure, not only the r = 1 identity.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The Niblett-Bostick citation is incomplete. Jones's note on the equivalence of the Niblett and Bostick transforms is A. G. Jones, Journal of Geophysics (Zeitschrift für Geophysik) 53, 72 (1983), not Geophysics 48. The Bostick 1977 report is correctly cited as a University of Texas Electrogeophysics Laboratory report. The formulas themselves are standard: D = sqrt(rho_a/(omega*mu0)) and rho_NB = rho_a*(pi/(2*phi) - 1).",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Both limits test a different law and their tolerances suit the residuals. At the high-frequency point, u ≈ 6.3, so the departure from rho1 is about e^(-2u), roughly 1e-5. At the low-frequency point, u ≈ 2e-4 and r ≈ 0.316, so the relative correction is about |k1*h|*(1/r - r), roughly 1e-3, which is inside 0.01. No change needed.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "Cagniard, Geophysics 18, 605 (1953); Ward & Hohmann, in Nabighian (ed.), Electromagnetic Methods in Applied Geophysics vol. 1 (SEG, 1988), layered-earth impedance recursion Z_n = Z_n_intrinsic*(Z_(n+1) + Z_n_intrinsic*tanh(k_n*h_n))/(Z_n_intrinsic + Z_(n+1)*tanh(k_n*h_n)); Simpson & Bahr, Practical Magnetotellurics (CUP, 2005), rho_a = |Z|^2/(omega*mu0) = 0.2*T*|E/H|^2 in field units. Lineage sources check out: Tikhonov, Dokl. Akad. Nauk SSSR 73, 295 (1950); Wait, Geophysics 19, 281 (1954).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

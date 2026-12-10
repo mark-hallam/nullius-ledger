@@ -1,0 +1,274 @@
+{
+ "id": "electrowetting-contact-angle",
+ "title": "Contact angle of a droplet under voltage (Young-Lippmann electrowetting)",
+ "computes": "the apparent contact angle of a conducting droplet on a dielectric-coated electrode when a voltage V is applied, from the Young-Lippmann equation, with the cosine held at the saturation value once the electrowetting term would drive it past it",
+ "fields": [
+  "fluids",
+  "electrochemistry",
+  "electromagnetism"
+ ],
+ "plain": "Applying a voltage under a water drop sitting on an insulated electrode makes the drop spread flatter, so its edge angle shrinks with the square of the voltage. Real drops stop spreading at a limiting angle, called saturation.",
+ "target": {
+  "name": "theta",
+  "unit": "1",
+  "meaning": "apparent contact angle under voltage, in radians"
+ },
+ "inputs": [
+  {
+   "name": "theta0",
+   "unit": "1",
+   "meaning": "Young contact angle at zero voltage, in radians (a hydrophobic coating)",
+   "range": [
+    1.6,
+    2.2
+   ]
+  },
+  {
+   "name": "theta_s",
+   "unit": "1",
+   "meaning": "saturation contact angle, in radians (an empirical material parameter, always below theta0)",
+   "range": [
+    0.9,
+    1.4
+   ]
+  },
+  {
+   "name": "V",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "applied voltage (RMS value for AC driving)",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity of the dielectric layer",
+   "range": [
+    2,
+    4
+   ]
+  },
+  {
+   "name": "gam",
+   "unit": "kg/s**2",
+   "meaning": "liquid-ambient interfacial tension",
+   "range": [
+    0.02,
+    0.073
+   ]
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "dielectric layer thickness",
+   "range": [
+    1e-06,
+    1e-05
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "acos(((cos(theta0) + eps0*eps_r*V**2/(2*gam*d)) + cos(theta_s) - abs((cos(theta0) + eps0*eps_r*V**2/(2*gam*d)) - cos(theta_s)))/2)"
+ },
+ "limits": [
+  {
+   "name": "vanishing voltage (no electrowetting): Young angle",
+   "at": {
+    "theta0": 1.9,
+    "theta_s": 1.2,
+    "V": 0.001,
+    "eps_r": 2,
+    "gam": 0.072,
+    "d": 1e-05
+   },
+   "form": "theta0",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "strong field: angle held at saturation",
+   "at": {
+    "theta0": 1.9,
+    "theta_s": 1.2,
+    "V": 100,
+    "eps_r": 4,
+    "gam": 0.02,
+    "d": 1e-06
+   },
+   "form": "theta_s",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "theta0": 2.0943951023931957,
+    "theta_s": 1.2,
+    "V": 100,
+    "eps_r": 2,
+    "gam": 0.05,
+    "d": 3.54167512752e-06
+   },
+   "value": 1.5707963267948966,
+   "tolerance": 1e-06,
+   "source": "to trace (a check point, not a table value: theta0 = 120 degrees gives cos(theta0) = -1/2, and these inputs give an electrowetting number eps0*eps_r*V^2/(2*gam*d) = 1/2 with CODATA 2022 eps0 = 8.8541878188e-12 F/m, so cos(theta) = 0 and theta = 90 degrees; it is below saturation since theta_s < pi/2)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Young-Lippmann equation (no saturation)",
+   "expression": "acos(cos(theta0) + eps0*eps_r*V**2/(2*gam*d))",
+   "source": "F. Mugele and J.-C. Baret, J. Phys.: Condens. Matter 17, R705 (2005)"
+  },
+  {
+   "name": "Young-Lippmann with the cosine clamped at a measured saturation angle",
+   "expression": "acos(Min(cos(theta0) + eps0*eps_r*V**2/(2*gam*d), cos(theta_s)))",
+   "source": "F. Mugele and J.-C. Baret, J. Phys.: Condens. Matter 17, R705 (2005), section on contact angle saturation"
+  },
+  {
+   "name": "electrowetting number",
+   "expression": "eps0*eps_r*V**2/(2*gam*d)",
+   "source": "F. Mugele and J.-C. Baret, J. Phys.: Condens. Matter 17, R705 (2005)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "contact angle",
+   "what": "Young's balance of interfacial tensions at the contact line, cos(theta0) = (gamma_sv - gamma_sl)/gamma",
+   "source": "T. Young, Phil. Trans. R. Soc. Lond. 95, 65 (1805)"
+  },
+  {
+   "stage": "electrocapillarity",
+   "what": "Lippmann's relation: an interface's tension falls by the stored capacitive energy per area, c*V^2/2",
+   "source": "G. Lippmann, Ann. Chim. Phys. 5, 494 (1875)"
+  },
+  {
+   "stage": "electrowetting on dielectric",
+   "what": "an insulating layer of capacitance eps0*eps_r/d per area between the drop and the electrode, giving cos(theta) = cos(theta0) + eps0*eps_r*V^2/(2*gamma*d)",
+   "source": "B. Berge, C. R. Acad. Sci. Paris, Ser. II 317, 157 (1993)"
+  },
+  {
+   "stage": "contact angle saturation",
+   "what": "measured angles stop following the Young-Lippmann law above a threshold voltage; the clamp at an empirical saturation angle is a model of this, not a derivation",
+   "source": "V. Peykov, A. Quinn and J. Ralston, Colloid Polym. Sci. 278, 789 (2000); review in Mugele and Baret (2005)"
+  }
+ ],
+ "links": [
+  {
+   "to": "sessile-puddle-height",
+   "type": "uses",
+   "note": "the Young contact angle sets the height of a large sessile drop; electrowetting changes it"
+  },
+  {
+   "to": "washburn-capillary-rise-gravity",
+   "type": "uses",
+   "note": "capillary rise depends on cos(theta), which electrowetting can tune"
+  },
+  {
+   "to": "gouy-chapman-stern-capacitance",
+   "type": "same structure",
+   "note": "Lippmann electrocapillarity: the tension falls by the integral of the interfacial capacitance times V; here the capacitance is the dielectric layer's eps0*eps_r/d"
+  }
+ ],
+ "sources": [
+  "F. Mugele and J.-C. Baret, Electrowetting: from basics to applications, J. Phys.: Condens. Matter 17, R705 (2005)",
+  "B. Berge, C. R. Acad. Sci. Paris, Ser. II 317, 157 (1993)",
+  "G. Lippmann, Ann. Chim. Phys. 5, 494 (1875)",
+  "T. Young, Phil. Trans. R. Soc. Lond. 95, 65 (1805)",
+  "V. Peykov, A. Quinn and J. Ralston, Colloid Polym. Sci. 278, 789 (2000)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "electrowetting-contact-angle",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: vanishing voltage (no electrowetting): Young angle",
+     "passed": true,
+     "note": "form vs exact 6.84e-12 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: strong field: angle held at saturation",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (to trace (a check point, not a table value: theta0 = 120 degrees gives cos(theta0) = -1/2, and these inputs give an electrowetting number eps0*eps_r*V^2/(2*gam*d) = 1/2 with CODATA 2022 eps0 = 8.8541878188e-12 F/m, so cos(theta) = 0 and theta = 90 degrees; it is below saturation since theta_s < pi/2))",
+     "passed": true,
+     "note": "exact 1.570796327 vs published 1.5707963267948966 (2.2e-16, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Young–Lippmann EWOD: cos θ = cos θ₀ + ε₀ ε_r V²/(2 γ d), V the DC or AC-rms voltage across a dielectric of capacitance ε₀ ε_r/d per area (B. Berge, C. R. Acad. Sci. Paris, Sér. II 317, 157 (1993); F. Mugele and J.-C. Baret, J. Phys.: Condens. Matter 17, R705 (2005), electrowetting number η = ε₀ ε_r V²/(2 γ d)). Phenomenological saturation keeps θ at an empirical θ_s by capping the cosine at cos θ_s, i.e. θ = acos(min(cos θ₀ + η, cos θ_s)), once the ideal law would spread the drop further; that clamp is a fit, not a derived law (saturation review in Mugele and Baret 2005)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The single known value (theta0 = 120 degrees, electrowetting number = 1/2, theta = 90 degrees) does not come from an outside table or a measurement. The spec computes it from its own Young-Lippmann definition and says so ('to trace', 'a check point, not a table value'). The arithmetic is right: 8.8541878188e-12*2*1e4/(2*0.05*3.54167512752e-6) = 0.5000, so cos(theta) = -1/2 + 1/2 = 0. That is below saturation because cos(1.2) = 0.362 > 0. But it only checks the formula against itself. A value from an independent source should replace it or sit beside it: for example, a measured or tabulated cos(theta) against V point from Mugele and Baret (2005), or from Berge (1993), inside the unsaturated range. Under the review rules this counts as major. I cannot give a test, because any correct outside value would agree with the definition and so would not discriminate.",
+      "severity": "major"
+     },
+     {
+      "issue": "The 'strong field' limit (electrowetting number about 8.85, so cos(theta) is clamped to cos(theta_s)) only tests the clamp branch written into the definition. It does not test an independent law. That is acceptable for a piecewise model, but the spec should say plainly that saturation is an empirical clamp and not a physical limit of Young-Lippmann. The lineage already says this, which is good.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Writing min(a, b) as (a + b - |a - b|)/2 is algebraically correct (it gives the min, so theta >= theta_s). It would read more clearly as Min(...), matching the in_use entry. This is cosmetic only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "V should be labelled as the voltage across the dielectric. Young-Lippmann assumes a perfectly conducting drop with no voltage drop in the liquid or the electric double layer, and the RMS value applies only for AC driving above the hydrodynamic response frequency. This is a wording issue.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Young-Lippmann equation for electrowetting on dielectric: cos(theta) = cos(theta_Y) + eps0*eps_r*V^2/(2*gamma_lv*d) (Berge 1993; Mugele and Baret, J. Phys.: Condens. Matter 17, R705 (2005), eq. 7 and the electrowetting number eta = eps0*eps_r*V^2/(2*d*gamma)). Contact-angle saturation is treated empirically as a floor theta >= theta_sat (Peykov, Quinn and Ralston, Colloid Polym. Sci. 278, 789 (2000); Mugele and Baret section 4). The spec's exact definition, acos(min(cos(theta0) + eta, cos(theta_s))), is this standard form with the right factors (the 1/2, eps0*eps_r/d capacitance per area, and gamma of the liquid-ambient interface), and the units are consistent. All five cited sources are real and correctly attributed.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

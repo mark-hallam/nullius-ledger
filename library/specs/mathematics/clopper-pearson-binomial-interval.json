@@ -1,0 +1,269 @@
+{
+ "id": "clopper-pearson-binomial-interval",
+ "title": "Exact binomial confidence interval (Clopper-Pearson upper limit)",
+ "computes": "the Clopper-Pearson exact upper confidence limit for a binomial proportion: the p at which the chance of seeing x or fewer successes in n trials falls to alpha/2. This is the (1 - alpha/2) quantile of the Beta(x+1, n-x) distribution, and it is set against the Wald interval x/n + z*sqrt(p(1-p)/n)",
+ "fields": [
+  "mathematics"
+ ],
+ "plain": "If you saw x successes in n tries, this is the highest true success rate that is still believable at the chosen confidence level. It is found exactly, with no bell-curve shortcut.",
+ "target": {
+  "name": "p_U",
+  "unit": "1",
+  "meaning": "Clopper-Pearson upper confidence limit of the success probability (two-sided level 1 - alpha)"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "1",
+   "meaning": "number of successes observed (the beta-quantile form also holds for non-integer x)",
+   "range": [
+    0,
+    15
+   ]
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "number of trials",
+   "range": [
+    20,
+    200
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "alpha",
+   "unit": "1",
+   "meaning": "two-sided miss probability (0.05 gives a 95% interval)",
+   "range": [
+    0.001,
+    0.2
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1/(1+exp(-root(log(integral(t^x*(1-t)^(n-x-1), t, 1/(1+exp(-u)), 1)) + loggamma(n+1) - loggamma(x+1) - loggamma(n-x) - log(alpha/2), u, log((x+1)/(n-x)) + 2)))"
+ },
+ "limits": [
+  {
+   "name": "zero successes (closed form of the Beta(1, n) quantile)",
+   "at": {
+    "x": 0,
+    "n": 100,
+    "alpha": 0.05
+   },
+   "form": "1 - (alpha/2)**(1/n)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "rare events, many trials (Poisson limit, x = 2, alpha = 0.05: e^-m (1 + m + m^2/2) = 0.025 gives m = 7.224687)",
+   "at": {
+    "x": 2,
+    "n": 10000,
+    "alpha": 0.05
+   },
+   "form": "7.224687/n",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 1,
+    "n": 29,
+    "alpha": 0.05
+   },
+   "value": 0.1776,
+   "tolerance": 0.002,
+   "source": "R. G. Newcombe, Statistics in Medicine 17, 857-872 (1998), worked example 1/29: exact (Clopper-Pearson) 95% interval 0.0009 to 0.1776 (table number to trace)"
+  },
+  {
+   "at": {
+    "x": 15,
+    "n": 148,
+    "alpha": 0.05
+   },
+   "value": 0.1617,
+   "tolerance": 0.002,
+   "source": "R. G. Newcombe, Statistics in Medicine 17, 857-872 (1998), worked example 15/148: exact (Clopper-Pearson) 95% interval 0.0580 to 0.1617 (table number to trace)"
+  },
+  {
+   "at": {
+    "x": 0,
+    "n": 20,
+    "alpha": 0.05
+   },
+   "value": 0.1684,
+   "tolerance": 0.002,
+   "source": "R. G. Newcombe, Statistics in Medicine 17, 857-872 (1998), worked example 0/20: exact (Clopper-Pearson) 95% interval 0 to 0.1684 (table number to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Wald (normal-approximation) upper limit, 95%",
+   "expression": "x/n + 1.959963984540054*sqrt((x/n)*(1 - x/n)/n)",
+   "source": "P.-S. Laplace, Theorie analytique des probabilites (1812); its coverage is assessed in L. D. Brown, T. T. Cai, A. DasGupta, Statistical Science 16, 101-133 (2001)"
+  },
+  {
+   "name": "Wilson score upper limit, 95%",
+   "expression": "(x/n + 1.959963984540054**2/(2*n) + 1.959963984540054*sqrt((x/n)*(1 - x/n)/n + 1.959963984540054**2/(4*n**2)))/(1 + 1.959963984540054**2/n)",
+   "source": "E. B. Wilson, Journal of the American Statistical Association 22, 209-212 (1927)"
+  },
+  {
+   "name": "Agresti-Coull upper limit, 95%",
+   "expression": "(x + 1.959963984540054**2/2)/(n + 1.959963984540054**2) + 1.959963984540054*sqrt(((x + 1.959963984540054**2/2)/(n + 1.959963984540054**2))*(1 - (x + 1.959963984540054**2/2)/(n + 1.959963984540054**2))/(n + 1.959963984540054**2))",
+   "source": "A. Agresti and B. A. Coull, The American Statistician 52, 119-126 (1998)"
+  },
+  {
+   "name": "rule of three (x = 0, 95%)",
+   "expression": "3/n",
+   "source": "J. A. Hanley and A. Lippman-Hand, JAMA 249, 1743-1745 (1983)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "normal approximation",
+   "what": "the Wald interval p_hat +/- z*sqrt(p_hat(1-p_hat)/n). It collapses to a single point at x = 0, and its coverage falls well below the stated level when n*p is small",
+   "source": "Laplace (1812); Brown, Cai and DasGupta, Statistical Science 16, 101-133 (2001)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "inverting two one-sided binomial tests gives limits at which the binomial tail equals alpha/2. Through the identity sum_{k<=x} C(n,k) p^k (1-p)^(n-k) = 1 - I_p(x+1, n-x), these limits are beta quantiles",
+   "source": "C. J. Clopper and E. S. Pearson, Biometrika 26, 404-413 (1934)"
+  },
+  {
+   "stage": "comparison of methods",
+   "what": "seven interval methods are compared on worked examples. The exact method is conservative, and the Wald method is the worst",
+   "source": "R. G. Newcombe, Statistics in Medicine 17, 857-872 (1998)"
+  }
+ ],
+ "links": [
+  {
+   "to": "normal-tail-probability",
+   "type": "uses",
+   "note": "the z of the Wald, Wilson and Agresti-Coull intervals is a normal tail quantile"
+  },
+  {
+   "to": "student-t-critical-value",
+   "type": "same structure",
+   "note": "a distribution quantile found as the root of an exact tail integral"
+  },
+  {
+   "to": "stirling-factorial",
+   "type": "uses",
+   "note": "the beta normalisation 1/B(x+1, n-x) is written with log-gamma"
+  }
+ ],
+ "sources": [
+  "C. J. Clopper and E. S. Pearson, Biometrika 26, 404-413 (1934)",
+  "R. G. Newcombe, Statistics in Medicine 17, 857-872 (1998)",
+  "L. D. Brown, T. T. Cai and A. DasGupta, Statistical Science 16, 101-133 (2001)",
+  "E. B. Wilson, Journal of the American Statistical Association 22, 209-212 (1927)",
+  "A. Agresti and B. A. Coull, The American Statistician 52, 119-126 (1998)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "clopper-pearson-binomial-interval",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: zero successes (closed form of the Beta(1, n) quantile)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: rare events, many trials (Poisson limit, x = 2, alpha = 0.05: e^-m (1 + m + m^2/2) = 0.025 gives m = 7.224687)",
+     "passed": true,
+     "note": "form vs exact 2.61e-04 (allowed 0.01)"
+    },
+    {
+     "check": "published value (R. G. Newcombe, Statistics in Medicine 17, 857-872 (1998), worked example 1/29: exact (Clopper-Pearson) 95% interval 0.0009 to 0.1776 (table number to trace))",
+     "passed": true,
+     "note": "exact 0.1776442955 vs published 0.1776 (2.5e-04, allowed 0.002)"
+    },
+    {
+     "check": "published value (R. G. Newcombe, Statistics in Medicine 17, 857-872 (1998), worked example 15/148: exact (Clopper-Pearson) 95% interval 0.0580 to 0.1617 (table number to trace))",
+     "passed": true,
+     "note": "exact 0.1616504903 vs published 0.1617 (3.1e-04, allowed 0.002)"
+    },
+    {
+     "check": "published value (R. G. Newcombe, Statistics in Medicine 17, 857-872 (1998), worked example 0/20: exact (Clopper-Pearson) 95% interval 0 to 0.1684 (table number to trace))",
+     "passed": true,
+     "note": "exact 0.168433471 vs published 0.1684 (2.0e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "All three known_values source strings contain the unresolved placeholder '(table number to trace)' (in Newcombe 1998, these worked examples are in Table II).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The in_use expressions (Wald, Wilson, Agresti-Coull, rule of three) hardcode the 95% critical value (z = 1.959963984540054, alpha = 0.05) rather than varying with the alpha input, though their names do note '95%'.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "C. J. Clopper and E. S. Pearson, 'The use of confidence or fiducial limits illustrated in the case of the binomial', Biometrika 26, 404-413 (1934); R. G. Newcombe, 'Two-sided confidence intervals for the single proportion: comparison of seven methods', Statistics in Medicine 17, 857-872 (1998)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known-value sources still say '(table number to trace)'. All three values are the exact (method 5) limits in Newcombe (1998), Table II, for the examples 0/20, 1/29 and 15/148. Cite Table II directly. The 0/20 value can also be checked by hand: 1 - 0.025^(1/20) = 0.16843.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to 'stirling-factorial' says the definition 'uses' it. The beta normalisation is written with the exact log-gamma function, not with Stirling's approximation. 'Related' would be the more accurate link type.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'computes' text and the lineage credit the Wald interval to Laplace (1812). That credit is conventional and acceptable. Brown, Cai and DasGupta (2001) is the right reference for its poor coverage. This is wording only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The Clopper-Pearson (1934) upper limit p_U solves P(X <= x | n, p_U) = alpha/2. By the identity sum_{k<=x} C(n,k) p^k (1-p)^(n-k) = 1 - I_p(x+1, n-x), p_U is the (1 - alpha/2) quantile of Beta(x+1, n-x). The spec's equation is that condition written in logs: integral from p to 1 of t^x (1-t)^(n-x-1) dt, divided by B(x+1, n-x) = Gamma(x+1) Gamma(n-x) / Gamma(n+1), set equal to alpha/2, with p = logistic(u). It is correct. For x = 0 the limit has the closed form 1 - (alpha/2)^(1/n). For large n it tends to the Garwood Poisson upper limit divided by n; for x = 2 at 95% that limit is m = 7.2247. Newcombe, Statistics in Medicine 17, 857-872 (1998), Table II, gives the exact intervals 0-0.1684 (0/20), 0.0009-0.1776 (1/29) and 0.0580-0.1617 (15/148). The other citations are correct: Wilson, JASA 22, 209-212 (1927); Agresti and Coull, American Statistician 52, 119-126 (1998); Brown, Cai and DasGupta, Statistical Science 16, 101-133 (2001); Hanley and Lippman-Hand, JAMA 249, 1743-1745 (1983).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

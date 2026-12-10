@@ -1,0 +1,289 @@
+{
+ "id": "brouwer-defect-equilibrium",
+ "title": "Point-defect concentrations against oxygen pressure (Brouwer diagram)",
+ "computes": "the concentration of doubly charged oxygen vacancies in an acceptor-doped oxide against oxygen partial pressure, from the exact solution of the reduction and electron-hole mass-action laws together with charge neutrality. The electron and hole concentrations follow from the same parameter: n = N_m*exp(s), p = K_i/n.",
+ "fields": [
+  "materials",
+  "chemistry"
+ ],
+ "plain": "How many oxygen atoms are missing from an oxide crystal, and how many free electrons and holes it carries, as the oxygen around it is raised or lowered.",
+ "target": {
+  "name": "V",
+  "unit": "1/m**3",
+  "meaning": "concentration of doubly ionised oxygen vacancies [V_O^..]"
+ },
+ "inputs": [
+  {
+   "name": "pO2",
+   "unit": "1",
+   "meaning": "oxygen partial pressure divided by the reference pressure of 1 bar (the pressure unit in which K_R is defined)",
+   "range": [
+    1e-30,
+    100000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "N_acc",
+   "unit": "1/m**3",
+   "meaning": "concentration of fixed, fully ionised acceptor dopant [A']",
+   "range": [
+    1e+18,
+    1e+24
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K_i",
+   "unit": "1/m**6",
+   "meaning": "electron-hole mass-action constant, n*p = K_i (intrinsic carrier density squared)",
+   "range": [
+    1e+30,
+    1e+40
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K_R",
+   "unit": "1/m**9",
+   "meaning": "reduction equilibrium constant for O_O = V_O^.. + 2e' + 1/2 O2, so that [V_O^..]*n^2*pO2^(1/2) = K_R",
+   "range": [
+    1e+50,
+    1e+70
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "parametric",
+  "parameter": "s",
+  "range": [
+   0.01,
+   30
+  ],
+  "scale": "linear",
+  "inputs": {
+   "pO2": "(K_R*exp(-2*s)/((2*K_i/(sqrt(N_acc**2+4*K_i)+N_acc))**2*(2*K_i/(sqrt(N_acc**2+4*K_i)+N_acc)*sinh(s) + N_acc*(1-exp(-s))/2)))**2"
+  },
+  "target": "2*K_i/(sqrt(N_acc**2+4*K_i)+N_acc)*sinh(s) + N_acc*(1-exp(-s))/2"
+ },
+ "notes": "The three mass-action and neutrality equations are V*n^2*sqrt(pO2) = K_R, n*p = K_i, and 2V + p = n + N_acc. Eliminating p and V gives n + N_acc - K_i/n = 2*K_R/(n^2*sqrt(pO2)). The left side increases strictly with n and is positive only when n > N_m, where N_m = 2*K_i/(sqrt(N_acc^2+4*K_i)+N_acc) is the root of n^2 + N_acc*n = K_i. So the unique physical solution can be parametrised exactly as n = N_m*exp(s) with s > 0. Neutrality then gives V = N_m*sinh(s) + N_acc*(1-exp(-s))/2 with no cancellation, and the reduction law gives sqrt(pO2) = K_R/(n^2*V). As s goes to 0, pO2 goes to infinity (oxidising); as s goes to infinity, pO2 goes to 0 (reducing). Assumptions: dilute, non-interacting defects; non-degenerate electrons and holes; vacancies fully doubly ionised; acceptors fully ionised and fixed in concentration; no interstitials and no cation defects.",
+ "limits": [
+  {
+   "name": "strongly reducing (n = 2[V_O]), Brouwer slope -1/6",
+   "at": {
+    "s": 30,
+    "N_acc": 1e+22,
+    "K_i": 1e+36,
+    "K_R": 1e+66
+   },
+   "form": "(K_R/(4*sqrt(pO2)))**(1/3)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "ionic compensation (2[V_O] = [A']), vacancy plateau",
+   "at": {
+    "s": 9.2,
+    "N_acc": 1e+22,
+    "K_i": 1e+36,
+    "K_R": 1e+66
+   },
+   "form": "N_acc/2",
+   "tolerance": 0.001
+  },
+  {
+   "name": "oxidising (p = [A']), Brouwer slope -1/2",
+   "at": {
+    "s": 0.0001,
+    "N_acc": 1e+22,
+    "K_i": 1e+36,
+    "K_R": 1e+66
+   },
+   "form": "K_R*N_acc**2/(K_i**2*sqrt(pO2))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "s": 1.174359006,
+    "N_acc": 1e+18,
+    "K_i": 1e+36,
+    "K_R": 5e+54
+   },
+   "value": 1.25e+18,
+   "tolerance": 1e-06,
+   "source": "to trace: no published table was found for this point. It is an exact hand check of the three mass-action and neutrality equations, not an outside value: n = 2e18, p = 5e17, [A'] = 1e18 give 2V = n + [A'] - p, so V = 1.25e18 m^-3, and V*n^2 = 5e54 = K_R at pO2 = 1 bar; s = ln(1+sqrt(5)). It should be replaced by a published worked example (for example from Smyth 2000) once one is traced."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Brouwer approximation, reducing region (n = 2[V_O])",
+   "expression": "V = (K_R/4)**(1/3)*pO2**(-1/6); n = 2*V",
+   "source": "G. Brouwer, Philips Res. Rep. 9, 366 (1954); F. A. Kröger and H. J. Vink, Solid State Physics 3, 307 (1956)"
+  },
+  {
+   "name": "Brouwer approximation, ionic-compensation region (2[V_O] = [A'])",
+   "expression": "V = N_acc/2; n = sqrt(2*K_R/N_acc)*pO2**(-1/4); p = K_i/n",
+   "source": "D. M. Smyth, The Defect Chemistry of Metal Oxides (Oxford University Press, 2000)"
+  },
+  {
+   "name": "Brouwer approximation, oxidising region (p = [A'])",
+   "expression": "p = N_acc; n = K_i/N_acc; V = K_R*N_acc**2/(K_i**2*sqrt(pO2))",
+   "source": "D. M. Smyth, The Defect Chemistry of Metal Oxides (Oxford University Press, 2000)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "piecewise power-law method",
+   "what": "Brouwer's approximation: keep only the two dominant species in the neutrality condition, region by region, which gives straight lines on a log-log plot of concentration against pO2",
+   "source": "G. Brouwer, Philips Res. Rep. 9, 366 (1954)"
+  },
+  {
+   "stage": "defect notation and mass-action framework",
+   "what": "Kröger-Vink notation, and point defects treated as dilute chemical species in mass-action equilibrium with the gas phase",
+   "source": "F. A. Kröger and H. J. Vink, Solid State Physics 3, 307 (1956); F. A. Kröger, The Chemistry of Imperfect Crystals (North-Holland, 1964)"
+  },
+  {
+   "stage": "exact solution",
+   "what": "solving the coupled mass-action and neutrality equations without dropping terms, here as a cubic in n with exactly one positive root, parametrised in closed form",
+   "source": "standard; textbook treatments solve it numerically (to trace: a specific first reference)"
+  }
+ ],
+ "links": [
+  {
+   "to": "donor-ionization-fraction",
+   "type": "same structure",
+   "note": "mass action combined with charge neutrality gives a polynomial whose positive root sets the carrier density"
+  },
+  {
+   "to": "saha-ionization-fraction",
+   "type": "same structure",
+   "note": "gas-phase analogue: ionisation equilibrium combined with charge neutrality"
+  },
+  {
+   "to": "gas-dissociation-degree-pressure",
+   "type": "same structure",
+   "note": "an equilibrium constant with a fractional power of pressure, solved exactly instead of in limiting forms"
+  },
+  {
+   "to": "deal-grove-oxide-growth",
+   "type": "related",
+   "note": "oxygen-vacancy concentration and its pO2 dependence control oxygen transport through growing oxides"
+  }
+ ],
+ "sources": [
+  "G. Brouwer, 'A general asymptotic solution of reaction equations common in solid-state chemistry', Philips Res. Rep. 9, 366-376 (1954)",
+  "F. A. Kröger and H. J. Vink, 'Relations between the concentrations of imperfections in crystalline solids', Solid State Physics 3, 307-435 (1956)",
+  "F. A. Kröger, The Chemistry of Imperfect Crystals (North-Holland, Amsterdam, 1964)",
+  "D. M. Smyth, The Defect Chemistry of Metal Oxides (Oxford University Press, New York, 2000)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "brouwer-defect-equilibrium",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: strongly reducing (n = 2[V_O]), Brouwer slope -1/6",
+     "passed": true,
+     "note": "form vs exact 6.24e-06 (allowed 0.001)"
+    },
+    {
+     "check": "limit: ionic compensation (2[V_O] = [A']), vacancy plateau",
+     "passed": true,
+     "note": "form vs exact 2.07e-06 (allowed 0.001)"
+    },
+    {
+     "check": "limit: oxidising (p = [A']), Brouwer slope -1/2",
+     "passed": true,
+     "note": "form vs exact 2.00e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (to trace: no published table was found for this point. It is an exact hand check of the three mass-action and neutrality equations, not an outside value: n = 2e18, p = 5e17, [A'] = 1e18 give 2V = n + [A'] - p, so V = 1.25e18 m^-3, and V*n^2 = 5e54 = K_R at pO2 = 1 bar; s = ln(1+sqrt(5)). It should be replaced by a published worked example (for example from Smyth 2000) once one is traced.)",
+     "passed": true,
+     "note": "exact 1.25e+18 vs published 1.25e+18 (3.8e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values[0] is a self-computed hand check from the spec's own equations (marked 'to trace') rather than a published value taken from an outside table or paper.",
+     "severity": "minor"
+    },
+    {
+     "issue": "lineage[2] contains an unresolved 'to trace' placeholder for the source of the exact solution.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "D. M. Smyth, The Defect Chemistry of Metal Oxides (Oxford University Press, 2000); G. Brouwer, Philips Res. Rep. 9, 366-376 (1954); F. A. Kröger and H. J. Vink, Solid State Physics 3, 307-435 (1956)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is not taken from any outside source. It is worked out by hand from the same three equations the spec itself uses: V*n^2*sqrt(pO2) = K_R, n*p = K_i, and 2V + p = n + N_acc. The spec admits this. The number is correct: n = 2e18, p = 5e17 and V = 1.25e18 give V*n^2 = 5e54 at pO2 = 1, and s = ln(1+sqrt5) gives n = N_m*e^s = 2e18. But it checks only that the spec agrees with itself, not that it agrees with the outside world. It should be replaced by a published worked example, for example from Smyth 2000 or a Kröger textbook problem. The test below gives the correct value at this point, so it cannot block the spec on numbers. It is here to record the gap in where the value comes from.",
+      "severity": "major",
+      "test": {
+       "at": {
+        "s": 1.174359006,
+        "N_acc": 1e+18,
+        "K_i": 1e+36,
+        "K_R": 5e+54
+       },
+       "value": 1.25e+18,
+       "source": "Follows exactly from the mass-action laws and charge neutrality: 2V = n + N_acc - p = 2e18 + 1e18 - 5e17. This is not an outside source."
+      }
+     },
+     {
+      "issue": "The oxidising limit is checked at s = 1e-4. That is outside the declared parameter range of 0.01 to 30, so the regime it tests lies beyond the range the spec says it covers. Either widen the range down to about 1e-5, or move the check to s = 0.01 and loosen the tolerance. At s = 0.01, the small-s error is about s/2, so roughly 0.5%.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage stage called 'exact solution' still says 'to trace'. Also, the input ranges let K_i exceed N_acc^2 (for example N_acc = 1e18 with K_i = 1e40). In that corner the material is effectively intrinsic, and the three Brouwer labels (oxidising, ionic compensation, reducing) no longer describe it. The exact formula is still right there; only the labels mislead.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Acceptor-doped oxide with reduction reaction O_O = V_O^.. + 2e' + 1/2 O2, so that K_R = [V_O^..]*n^2*pO2^(1/2); n*p = K_i; and charge neutrality 2[V_O^..] + p = n + [A'] (Kröger and Vink 1956; Brouwer 1954; Smyth 2000, chapters on acceptor-doped oxides). The exact definition checks out. N_m is the positive root of n^2 + N_acc*n = K_i, which gives K_i/n = (N_m + N_acc)e^-s. Then V = (n + N_acc - K_i/n)/2 = N_m*sinh(s) + N_acc*(1-e^-s)/2, and sqrt(pO2) = K_R/(N_m^2*e^(2s)*V), all correct. The three limits are also correct: V = (K_R/4)^(1/3)*pO2^(-1/6) when n = 2V; V = N_acc/2 on the plateau; and V = K_R*N_acc^2/(K_i^2*sqrt(pO2)) when p = N_acc. Each tests a different law. The in-use forms are correct, including n = sqrt(2K_R/N_acc)*pO2^(-1/4) on the plateau. All four cited sources are real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

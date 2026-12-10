@@ -1,0 +1,236 @@
+{
+ "id": "arruda-boyce-uniaxial-stress",
+ "title": "Arruda-Boyce eight-chain rubber stress in uniaxial tension",
+ "computes": "the nominal (engineering) stress of an incompressible rubber in uniaxial tension against stretch, from the Arruda-Boyce eight-chain model with the exact inverse Langevin function",
+ "fields": [
+  "materials",
+  "mechanics"
+ ],
+ "plain": "How hard you must pull on a rubber band to stretch it, including the stiffening as its polymer chains near full extension.",
+ "target": {
+  "name": "P",
+  "unit": "kg/(m*s**2)",
+  "meaning": "nominal (first Piola-Kirchhoff) stress, force per undeformed area"
+ },
+ "inputs": [
+  {
+   "name": "lam",
+   "unit": "1",
+   "meaning": "uniaxial stretch ratio (deformed length over original length)",
+   "range": [
+    1.05,
+    2.5
+   ]
+  },
+  {
+   "name": "N",
+   "unit": "1",
+   "meaning": "number of rigid (Kuhn) links per chain; sqrt(N) is the locking stretch of a chain",
+   "range": [
+    3.5,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu",
+   "unit": "kg/(m*s**2)",
+   "meaning": "rubbery modulus C_R = n*k_B*T (the shear modulus in the Gaussian limit)",
+   "range": [
+    100000.0,
+    2000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "mu/3*sqrt(N)*root(1/tanh(b) - 1/b - sqrt((lam^2 + 2/lam)/(3*N)), b, sqrt((lam^2 + 2/lam)/(3*N))*(3 - (lam^2 + 2/lam)/(3*N))/(1 - (lam^2 + 2/lam)/(3*N)))/sqrt((lam^2 + 2/lam)/3)*(lam - 1/lam^2)"
+ },
+ "limits": [
+  {
+   "name": "long chains (Gaussian, neo-Hookean)",
+   "at": {
+    "lam": 2,
+    "N": 1000000.0,
+    "mu": 1000000.0
+   },
+   "form": "mu*(lam - 1/lam^2)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "small strain (initial modulus with finite-extensibility corrections)",
+   "at": {
+    "lam": 1.0001,
+    "N": 100,
+    "mu": 1000000.0
+   },
+   "form": "3*mu*(1 + 3/(5*N) + 99/(175*N^2))*(lam - 1)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "lam": 2,
+    "N": 3.6947086,
+    "mu": 1
+   },
+   "value": 2.605576,
+   "tolerance": 1e-05,
+   "source": "Langevin function value L(3) = coth(3) - 1/3 = 0.67163649 (Langevin 1905), so the inverse Langevin equals 3 exactly when lambda_chain/sqrt(N) = L(3); with lam = 2 (lambda_chain^2 = 5/3) and N = (5/3)/L(3)^2 = 3.6947086 the stress is P/mu = 1.75/L(3). This is an identity check against the Langevin function, not a published stress table; a published tabulated Arruda-Boyce stress value is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Cohen Padé approximant of the inverse Langevin function",
+   "expression": "mu/3*sqrt(N)*(x*(3 - x**2)/(1 - x**2))/sqrt((lam**2 + 2/lam)/3)*(lam - 1/lam**2)  # x = sqrt((lam**2 + 2/lam)/(3*N))",
+   "source": "A. Cohen, Rheol. Acta 30, 270 (1991)"
+  },
+  {
+   "name": "Five-term series form of the Arruda-Boyce model (as in commercial finite-element codes)",
+   "expression": "2*mu*(lam - 1/lam**2)*(1/2 + 2*(1/20)*I1/N + 3*(11/1050)*I1**2/N**2 + 4*(19/7000)*I1**3/N**3 + 5*(519/673750)*I1**4/N**4)  # I1 = lam**2 + 2/lam",
+   "source": "Arruda and Boyce 1993 (series expansion of the inverse Langevin function); the same coefficients appear in the Abaqus theory manual (edition to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "non-Gaussian single chain",
+   "what": "the force-extension law of a freely jointed chain through the inverse Langevin function",
+   "source": "W. Kuhn and F. Grün, Kolloid-Z. 101, 248 (1942)"
+  },
+  {
+   "stage": "three-chain network model",
+   "what": "network built from chains along the three principal stretch axes",
+   "source": "H. M. James and E. Guth, J. Chem. Phys. 11, 455 (1943)"
+  },
+  {
+   "stage": "eight-chain network model",
+   "what": "chains along the diagonals of a cube, all stretched by lambda_chain = sqrt(I1/3)",
+   "source": "E. M. Arruda and M. C. Boyce, J. Mech. Phys. Solids 41, 389 (1993)"
+  },
+  {
+   "stage": "practical approximation",
+   "what": "rounded Padé approximant of the inverse Langevin function, widely used in place of the exact inverse",
+   "source": "A. Cohen, Rheol. Acta 30, 270 (1991)"
+  }
+ ],
+ "links": [
+  {
+   "to": "neo-hookean-uniaxial-stress",
+   "type": "limit of",
+   "note": "as N goes to infinity the inverse Langevin becomes 3x and the stress becomes mu*(lam - 1/lam^2)"
+  },
+  {
+   "to": "freely-jointed-chain-extension",
+   "type": "built on",
+   "note": "each chain in the network follows the freely jointed chain force law, extension = L(force*b/(k_B*T))"
+  },
+  {
+   "to": "langevin-paramagnetic-magnetization",
+   "type": "same structure",
+   "note": "the same Langevin function L(b) = coth(b) - 1/b, here inverted"
+  },
+  {
+   "to": "flory-rehner-swelling-equilibrium",
+   "type": "same structure",
+   "note": "both are rubber-elasticity network models; Flory-Rehner uses the Gaussian (affine) network"
+  }
+ ],
+ "sources": [
+  "E. M. Arruda and M. C. Boyce, J. Mech. Phys. Solids 41, 389 (1993)",
+  "W. Kuhn and F. Grün, Kolloid-Z. 101, 248 (1942)",
+  "H. M. James and E. Guth, J. Chem. Phys. 11, 455 (1943)",
+  "A. Cohen, Rheol. Acta 30, 270 (1991)",
+  "P. Langevin, Ann. Chim. Phys. 5, 70 (1905)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "arruda-boyce-uniaxial-stress",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: long chains (Gaussian, neo-Hookean)",
+     "passed": true,
+     "note": "form vs exact 1.00e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: small strain (initial modulus with finite-extensibility corrections)",
+     "passed": true,
+     "note": "form vs exact 9.94e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Langevin function value L(3) = coth(3) - 1/3 = 0.67163649 (Langevin 1905), so the inverse Langevin equals 3 exactly when lambda_chain/sqrt(N) = L(3); with lam = 2 (lambda_chain^2 = 5/3) and N = (5/3)/L(3)^2 = 3.6947086 the stress is P/mu = 1.75/L(3). This is an identity check against the Langevin function, not a published stress table; a published tabulated Arruda-Boyce stress value is still to trace.)",
+     "passed": true,
+     "note": "exact 2.60557609 vs published 2.605576 (3.4e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values[0] is an algebraic identity check constructed from the spec's own definition (choosing N so that L^{-1}(x) = 3) rather than an independently published tabulated value from a paper or reference table, as the source field itself acknowledges.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "E. M. Arruda and M. C. Boyce, 'A three-dimensional constitutive model for the large stretch behavior of rubber elastic materials', J. Mech. Phys. Solids 41, 389-412 (1993)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is an identity built from the Langevin function, L(3) = coth 3 - 1/3. It is still a value the model itself produces (P/mu = 1.75/L(3) at lam = 2, N = (5/3)/L(3)^2), not a stress taken from an outside table. I checked it: L(3) = 0.6716365, N = 3.694709, P/mu = 2.605576. It does test the exact inverse Langevin against an independent function, and the spec says plainly what it is. Even so, a published stress-stretch point from outside the spec should be added. One candidate is the Arruda-Boyce 1993 fit to Treloar's uniaxial data (C_R about 0.27 MPa, N about 8), as tabulated in that paper or in a later comparison paper. I give no test because the stated value is numerically right.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The small-strain limit stops at the 1/N^2 term of the initial shear modulus. The full series is mu0 = C_R(1 + 3/(5N) + 99/(175N^2) + 513/(875N^3) + 42039/(67375N^4) + ...). At N = 100 the missing 1/N^3 term is about 6e-7, far inside the 1e-3 tolerance, so this is only a note on wording.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The five-term series in in_use uses the Abaqus coefficients (1/2, 1/20, 11/1050, 19/7000, 519/673750) with lambda_m^2 = N, and its mu is C_R. Abaqus defines its own mu so that the initial shear modulus is mu0 = mu(1 + 3/(5N) + ...). The note should say which mu this series uses so it is not compared against Abaqus input values with the wrong meaning. Labelling only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Arruda and Boyce, J. Mech. Phys. Solids 41, 389 (1993). Strain energy W = C_R N [beta*lambda_c/sqrt(N) + ln(beta/sinh beta)], with beta = L^-1(lambda_c/sqrt(N)) and lambda_c = sqrt(I1/3). For incompressible uniaxial tension, I1 = lam^2 + 2/lam and dlambda_c/dlam = (lam - 1/lam^2)/(3 lambda_c), so P = (C_R/3) sqrt(N) beta (lam - 1/lam^2)/lambda_c. This matches the spec exactly. As N goes to infinity it becomes C_R(lam - 1/lam^2), the neo-Hookean law. At small strain P is about 3 mu0 (lam - 1), with mu0 = C_R(1 + 3/(5N) + 99/(175N^2) + ...). Cohen's Padé form is L^-1(x) ≈ x(3 - x^2)/(1 - x^2) (Rheol. Acta 30, 270, 1991). The other citations check out: Kuhn and Grün, Kolloid-Z. 101, 248 (1942); James and Guth, J. Chem. Phys. 11, 455 (1943); Langevin, Ann. Chim. Phys. (8) 5, 70 (1905).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

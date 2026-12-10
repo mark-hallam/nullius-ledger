@@ -1,0 +1,234 @@
+{
+ "id": "birthday-collision-probability",
+ "title": "Birthday collision probability",
+ "computes": "the probability that at least two of n items drawn uniformly and independently from N equally likely values share a value",
+ "fields": [
+  "mathematics"
+ ],
+ "plain": "How likely it is that two people in a room share a birthday, or that two random hashes or IDs come out the same.",
+ "target": {
+  "name": "P",
+  "unit": "1",
+  "meaning": "probability of at least one collision"
+ },
+ "inputs": [
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "number of items drawn (people, hashes, IDs), an integer",
+   "range": [
+    2,
+    150
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "N",
+   "unit": "1",
+   "meaning": "number of equally likely values (days in a year, size of the hash or ID space)",
+   "range": [
+    365,
+    1000000000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*sinh(nsum(atanh(k/(2*N - k)), k, 1, n - 1))*exp(-nsum(atanh(k/(2*N - k)), k, 1, n - 1))"
+ },
+ "notes": "Exactly 1 - prod_{k=1}^{n-1} (1 - k/N). It uses two identities: log(1 - k/N) = -2*atanh(k/(2N - k)), and 1 - exp(-2A) = 2*sinh(A)*exp(-A) with A = sum atanh(k/(2N - k)). Written this way, nothing cancels when the probability is tiny (large N), so the value is the same at any working precision. The ranges never overlap (n <= 150 < 365 <= N), so every factor 1 - k/N stays positive.",
+ "limits": [
+  {
+   "name": "sparse draws, first order (n^2 << N)",
+   "at": {
+    "n": 100,
+    "N": 1000000000000.0
+   },
+   "form": "n*(n - 1)/(2*N)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "large space, exponential (Poisson) approximation (n^3 << N^2)",
+   "at": {
+    "n": 150,
+    "N": 1000000.0
+   },
+   "form": "1 - exp(-n*(n - 1)/(2*N))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "n": 23,
+    "N": 365
+   },
+   "value": 0.507297,
+   "tolerance": 2e-06,
+   "source": "Classical birthday problem, p(23) = 0.507297 for a 365-day year (W. Feller, An Introduction to Probability Theory and Its Applications, Vol. 1, 3rd ed., Wiley 1968, ch. II.3, gives it to 3 digits; the 6-digit value is the standard tabulated one, exact table source to trace)"
+  },
+  {
+   "at": {
+    "n": 57,
+    "N": 365
+   },
+   "value": 0.990122,
+   "tolerance": 2e-06,
+   "source": "Classical birthday problem, p(57) = 0.990122 for a 365-day year (standard tabulated value; exact table source to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "square-law estimate for hash collisions",
+   "expression": "n**2/(2*N)",
+   "source": "A. J. Menezes, P. C. van Oorschot, S. A. Vanstone, Handbook of Applied Cryptography, CRC Press 1996, sec. 2.1.5 (birthday problems)"
+  },
+  {
+   "name": "exponential approximation",
+   "expression": "1 - exp(-n**2/(2*N))",
+   "source": "Common in practice for UUID, hash and random-ID collision estimates; canonical source to trace"
+  },
+  {
+   "name": "exponential approximation with pair count",
+   "expression": "1 - exp(-n*(n - 1)/(2*N))",
+   "source": "Poisson approximation to the number of colliding pairs, C(n,2)/N expected pairs; canonical source to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "the probability that all n draws differ is N!/((N - n)! N^n) = prod_{k=1}^{n-1} (1 - k/N), so P is 1 minus that",
+   "source": "R. von Mises, 1939 (usual attribution; Rev. Fac. Sci. Univ. Istanbul 4, 145-163)"
+  },
+  {
+   "stage": "textbook treatment",
+   "what": "the birthday problem with tabulated values for a 365-day year",
+   "source": "W. Feller, An Introduction to Probability Theory and Its Applications, Vol. 1, ch. II.3"
+  },
+  {
+   "stage": "cryptographic use",
+   "what": "the birthday bound: collisions become likely after about sqrt(N) draws, which sets hash output lengths",
+   "source": "Menezes, van Oorschot, Vanstone, Handbook of Applied Cryptography, 1996, sec. 2.1.5"
+  }
+ ],
+ "links": [
+  {
+   "to": "stirling-factorial",
+   "type": "same structure",
+   "note": "the no-collision product equals N!/((N - n)! N^n), and Stirling's formula gives the exponential approximation"
+  },
+  {
+   "to": "binomial-tail-probability",
+   "type": "same structure",
+   "note": "exact discrete probability set against its continuous approximation"
+  }
+ ],
+ "sources": [
+  "W. Feller, An Introduction to Probability Theory and Its Applications, Vol. 1, 3rd ed., Wiley (1968), ch. II.3",
+  "A. J. Menezes, P. C. van Oorschot, S. A. Vanstone, Handbook of Applied Cryptography, CRC Press (1996), sec. 2.1.5",
+  "R. von Mises, Rev. Fac. Sci. Univ. Istanbul 4, 145-163 (1939)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "birthday-collision-probability",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: sparse draws, first order (n^2 << N)",
+     "passed": true,
+     "note": "form vs exact 2.44e-09 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: large space, exponential (Poisson) approximation (n^3 << N^2)",
+     "passed": true,
+     "note": "form vs exact 4.96e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Classical birthday problem, p(23) = 0.507297 for a 365-day year (W. Feller, An Introduction to Probability Theory and Its Applications, Vol. 1, 3rd ed., Wiley 1968, ch. II.3, gives it to 3 digits; the 6-digit value is the standard tabulated one, exact table source to trace))",
+     "passed": true,
+     "note": "exact 0.5072972343 vs published 0.507297 (4.6e-07, allowed 2e-06)"
+    },
+    {
+     "check": "published value (Classical birthday problem, p(57) = 0.990122 for a 365-day year (standard tabulated value; exact table source to trace))",
+     "passed": true,
+     "note": "exact 0.9901224593 vs published 0.990122 (4.6e-07, allowed 2e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Placeholder source strings ('exact table source to trace', 'canonical source to trace') are left in known_values and in_use instead of citing specific published tables or references.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "W. Feller, An Introduction to Probability Theory and Its Applications, Vol. 1, 3rd ed., Wiley (1968), Ch. II.3; A. J. Menezes, P. C. van Oorschot, and S. A. Vanstone, Handbook of Applied Cryptography, CRC Press (1996), Sec. 2.1.5."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact form is correct. atanh(k/(2N-k)) = (1/2) ln(N/(N-k)) = -(1/2) ln(1-k/N), so the sum A satisfies prod_{k=1}^{n-1}(1-k/N) = exp(-2A), and 1 - exp(-2A) = 2 sinh(A) exp(-A). This is the standard no-collision product N!/((N-n)! N^n). No change is needed.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known values are the standard figures for a 365-day year: p(23) = 0.507297 and p(57) = 0.990122. Their sources are left as 'exact table source to trace'. Feller gives only about 3 digits. Cite a table that prints 6 digits, for example the birthday-problem table in standard references such as Mosteller, 'Understanding the Birthday Problem', Mathematics Teacher 55 (1962), or a published tabulation. Otherwise the 6-digit values look as if they were computed from the spec's own formula.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second limit (n=150, N=1e6, lambda ≈ 0.011175) separates the exponential law from the first-order law only by about lambda/2 ≈ 0.56% relative, against a tolerance of 1e-3. That passes, but the margin is narrow. A point with larger lambda and n^3 << N^2 still holding would test it more decisively, for example n=150 and N=2e4 (lambda ≈ 0.56, n^3/(6N^2) ≈ 1.4e-3 absolute in the exponent).",
+      "severity": "minor"
+     },
+     {
+      "issue": "n is an integer, but it is declared with a continuous linear range. A non-integer n makes the nsum upper limit ill-defined. State that n is sampled as an integer, or round it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'exponential approximation' and 'pair count' entries under in_use, and the stirling-factorial link, have no canonical source. Suitable sources: HAC Fact 2.27 for the approximation 1 - exp(-n(n-1)/(2N)), and Flajolet & Sedgewick, Analytic Combinatorics (2009), or Knuth TAOCP Vol. 3 sec. 6.4 for the asymptotics.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "P(n,N) = 1 - prod_{k=1}^{n-1}(1 - k/N) = 1 - N!/((N-n)! N^n). R. von Mises, 'Über Aufteilungs- und Besetzungswahrscheinlichkeiten', Rev. Fac. Sci. Univ. Istanbul 4, 145-163 (1939). W. Feller, An Introduction to Probability Theory and Its Applications, Vol. 1, 3rd ed. (1968), sec. II.3. Menezes, van Oorschot, Vanstone, Handbook of Applied Cryptography (1996), sec. 2.1.5, Fact 2.27: P ≈ 1 - exp(-n(n-1)/(2N)). Classical values: p(23) = 0.507297, p(57) = 0.990122.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

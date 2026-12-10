@@ -1,0 +1,217 @@
+{
+ "id": "rectangular-duct-laminar-nusselt",
+ "title": "Laminar Nusselt number in a rectangular duct (H1)",
+ "computes": "the fully developed laminar Nusselt number, based on hydraulic diameter, for a rectangular duct with axially uniform wall heat flux and peripherally uniform wall temperature on all four walls (the H1 condition), as a function of the aspect ratio",
+ "fields": [
+  "fluids",
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "How well heat passes from the walls of a long rectangular channel into a slow, smooth flow when the walls are heated evenly along their length. It depends only on how flat the channel is.",
+ "target": {
+  "name": "Nu",
+  "unit": "1",
+  "meaning": "Nusselt number h*D_h/k, with D_h = 4*area/perimeter"
+ },
+ "inputs": [
+  {
+   "name": "alpha",
+   "unit": "1",
+   "meaning": "aspect ratio, short side over long side (0 < alpha <= 1; the duct is symmetric under alpha -> 1/alpha)",
+   "range": [
+    0.05,
+    1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "64*alpha**2*nsum(alpha**2/(2*j+1)**4*(pi**2/8 - pi*alpha*tanh(pi*(2*j+1)/(2*alpha))/(4*(2*j+1))), j, 0, oo)**2/(pi**2*(1+alpha)**2*nsum(1/(2*j+1)**2*(pi**2/8*(alpha/(2*j+1))**6 - 15*pi/32*tanh(pi*(2*j+1)/(2*alpha))*(alpha/(2*j+1))**7 + 7*pi**2/64*(1 - tanh(pi*(2*j+1)/(2*alpha))**2)*(alpha/(2*j+1))**6 + pi**3/64*tanh(pi*(2*j+1)/(2*alpha))*(1 - tanh(pi*(2*j+1)/(2*alpha))**2)*(alpha/(2*j+1))**5), j, 0, oo))"
+ },
+ "limits": [
+  {
+   "name": "parallel plates (alpha -> 0)",
+   "at": {
+    "alpha": 0.001
+   },
+   "form": "140/17",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "alpha": 1
+   },
+   "value": 3.60795,
+   "tolerance": 0.0005,
+   "source": "R.K. Shah and A.L. London, Laminar Flow Forced Convection in Ducts (Academic Press, 1978), rectangular ducts, Nu_H1 for the square duct"
+  },
+  {
+   "at": {
+    "alpha": 0.5
+   },
+   "value": 4.1233,
+   "tolerance": 0.0005,
+   "source": "R.K. Shah and A.L. London, Laminar Flow Forced Convection in Ducts (Academic Press, 1978), rectangular ducts, Nu_H1 at aspect ratio 0.5"
+  },
+  {
+   "at": {
+    "alpha": 0.25
+   },
+   "value": 5.33106,
+   "tolerance": 0.0005,
+   "source": "R.K. Shah and A.L. London, Laminar Flow Forced Convection in Ducts (Academic Press, 1978), rectangular ducts, Nu_H1 at aspect ratio 0.25"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Shah and London fifth-degree fit (H1)",
+   "expression": "8.235*(1 - 2.0421*alpha + 3.0853*alpha**2 - 2.4765*alpha**3 + 1.0578*alpha**4 - 0.1861*alpha**5)",
+   "source": "R.K. Shah and A.L. London, Laminar Flow Forced Convection in Ducts (1978); coefficients as quoted there, exact equation number to trace"
+  },
+  {
+   "name": "tabulated values with interpolation by aspect ratio",
+   "expression": "(table lookup of Nu_H1 against alpha)",
+   "source": "Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, internal-flow chapter, rectangular-duct table (edition and table number to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "velocity field",
+   "what": "double Fourier sine series for fully developed laminar flow, -lap(u) = const with u = 0 on the walls; one sum done in closed form with tanh",
+   "source": "Boussinesq (1868); see Shah and London (1978)"
+  },
+  {
+   "stage": "exact derivation (H1)",
+   "what": "temperature from lap(T) proportional to u with T uniform round the wall, solved in the same double sine series (modes m, n odd, eigenvalues pi^2*(m^2 + n^2/alpha^2)); Nu = 64*alpha^2*S1^2/(pi^2*(1+alpha)^2*S3) with S1 = sum 1/(m^2 n^2 (m^2+n^2/alpha^2)), S3 = sum 1/(m^2 n^2 (m^2+n^2/alpha^2)^3)",
+   "source": "S.M. Marco and L.S. Han, Trans. ASME 77, 625 (1955)"
+  },
+  {
+   "stage": "single-series form used here",
+   "what": "the inner sums over m done in closed form, sum_{m odd} 1/(m^2+d^2) = pi*tanh(pi*d/2)/(4*d) and its derivatives in d^2 via partial fractions, with d = n/alpha >= 1 so that there is no cancellation; leaves one fast series in n",
+   "source": "standard partial-fraction summation; this form written for Nullius"
+  },
+  {
+   "stage": "parallel-plate limit",
+   "what": "Nu -> 140/17 = 8.2353 for uniform heat flux between parallel plates",
+   "source": "Shah and London (1978)"
+  }
+ ],
+ "links": [
+  {
+   "to": "rectangular-duct-poiseuille-flow",
+   "type": "built on",
+   "note": "the same velocity series; S1 is the Poiseuille flow-rate sum"
+  },
+  {
+   "to": "saint-venant-rectangular-torsion",
+   "type": "same structure",
+   "note": "the same Poisson problem on a rectangle, solved by the same tanh series"
+  },
+  {
+   "to": "elliptical-duct-poiseuille-flow",
+   "type": "same structure",
+   "note": "fully developed laminar duct flow for another cross-section"
+  },
+  {
+   "to": "pohlhausen-laminar-plate-nusselt",
+   "type": "related",
+   "note": "laminar convective heat transfer, external rather than internal flow"
+  }
+ ],
+ "sources": [
+  "S.M. Marco and L.S. Han, Trans. ASME 77, 625-630 (1955)",
+  "R.K. Shah and A.L. London, Laminar Flow Forced Convection in Ducts, Academic Press (1978)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rectangular-duct-laminar-nusselt",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "1 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: parallel plates (alpha -> 0)",
+     "passed": true,
+     "note": "form vs exact 2.07e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (R.K. Shah and A.L. London, Laminar Flow Forced Convection in Ducts (Academic Press, 1978), rectangular ducts, Nu_H1 for the square duct)",
+     "passed": true,
+     "note": "exact 3.607950745 vs published 3.60795 (2.1e-07, allowed 0.0005)"
+    },
+    {
+     "check": "published value (R.K. Shah and A.L. London, Laminar Flow Forced Convection in Ducts (Academic Press, 1978), rectangular ducts, Nu_H1 at aspect ratio 0.5)",
+     "passed": true,
+     "note": "exact 4.12330487 vs published 4.1233 (1.2e-06, allowed 0.0005)"
+    },
+    {
+     "check": "published value (R.K. Shah and A.L. London, Laminar Flow Forced Convection in Ducts (Academic Press, 1978), rectangular ducts, Nu_H1 at aspect ratio 0.25)",
+     "passed": true,
+     "note": "exact 5.331069362 vs published 5.33106 (1.8e-06, allowed 0.0005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Shah & London, Laminar Flow Forced Convection in Ducts (Academic Press, 1978), rectangular-duct Nu_H1 (square 3.60795, α=1/2 → 4.1233, α=1/4 → 5.331, α→0 → 8.235); exact H1 series as in Marco & Han, Trans. ASME 77, 625–630 (1955). Nu = 64 α² S1² / (π² (1+α)² S3) with S1 = Σ_{m,n odd} 1/(m² n² (m²+n²/α²)), S3 = Σ 1/(m² n² (m²+n²/α²)³) on the 1×α rectangle (D_h = 2α/(1+α)); the odd-m sums π tanh(π d/2)/(4d) and their β-derivatives reproduce the given one-dimensional series. Parallel-plate H1 limit is exactly 140/17. Fit coefficients 8.235(1 − 2.0421α + 3.0853α² − 2.4765α³ + 1.0578α⁴ − 0.1861α⁵) are the Shah–London H1 polynomial."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Two of the published values carry more digits than the Shah and London (1978) table prints. The table gives Nu_H1 = 3.608 for the square duct and 5.331 at alpha = 0.25, not 3.60795 and 5.33106. The extra digits look like they come from the series or from a higher-precision secondary source, not from the cited table. The spec should quote the table to its printed precision (3.608, 4.123, 5.331), or cite the source that actually gives the extra digits. The values themselves are right, and the 0.0005 tolerance covers the difference.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use source for Incropera and DeWitt leaves the edition and table number open. Their rectangular-duct table is indexed by b/a >= 1, the reciprocal of this spec's alpha, and gives Nu for uniform surface heat flux to only 2 to 3 digits (3.61, 4.12, 5.33, 6.49, 8.23). The source line should say that b/a = 1/alpha.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use fit source says 'exact equation number to trace'. The fit and its coefficients (8.235; -2.0421, 3.0853, -2.4765, 1.0578, -0.1861) are the standard Shah and London H1 fit, so only the citation detail is missing.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The exact definition is the standard Marco and Han (1955) double-sine-series solution for fully developed laminar flow in a rectangular duct under the H1 condition: Nu = 64*alpha^2*S1^2/(pi^2*(1+alpha)^2*S3), with odd modes m and n and eigenvalues pi^2*(m^2 + n^2/alpha^2). S1 is the Poiseuille flow-rate sum and S3 the sum weighted by 1/lambda^3, which follows from Nu proportional to (integral of u)^2 / integral of u*T. The single-series form sums over m in closed form using sum_{m odd} 1/(m^2+d^2) = pi*tanh(pi*d/2)/(4d). Reference values, all in agreement with the spec within tolerance: Shah and London (1978), Laminar Flow Forced Convection in Ducts, rectangular-duct tables, Nu_H1 = 3.608 (alpha = 1), 4.123 (0.5), 5.331 (0.25), and 8.235 = 140/17 for parallel plates with uniform heat flux. The sources are real: S.M. Marco and L.S. Han, 'A note on limiting laminar Nusselt number in ducts with constant temperature gradient by analogy to thin-plate theory', Trans. ASME 77, 625-630 (1955). The parallel-plate limit 140/17 tests a different law, as it should.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

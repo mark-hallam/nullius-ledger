@@ -1,0 +1,208 @@
+{
+ "id": "rayleigh-lamb-drop-oscillation",
+ "title": "Decay of a very viscous liquid drop's shape mode",
+ "computes": "the decay rate s of the fundamental (l = 2) shape mode of a free, viscous, incompressible liquid drop, from the exact Chandrasekhar-Reid characteristic equation. The rate is given in units of sigma/(mu*R) as a function of the Ohnesorge number Oh = mu/sqrt(rho*sigma*R). This spec covers only the aperiodic branch (Oh above the critical value of about 0.77), where the root is real. On the oscillating branch (Oh below the critical value), the same equation has a complex root s = -gamma ± i*omega. That root needs complex arithmetic, which the exact language does not provide, so the oscillation frequency itself is given here only through its limiting laws (in_use). The characteristic function is F(x) = (x^4 + 2l(l-1)x^2 + W)(x^2 + 2(l^2-1) - 2Q) - 2(l^2-1)(2l x^2 (l-1+Q) + W) = 0, where x^2 = sR^2/nu, Q = x I_{l+3/2}(x)/I_{l+1/2}(x) and W = l(l-1)(l+2) sigma R/(rho nu^2). For a real decay, x = iy. The equation is linear in W, so here it is solved exactly for W as a function of y.",
+ "fields": [
+  "fluids",
+  "mechanics"
+ ],
+ "plain": "How fast a squashed, very syrupy drop pulls itself back into a sphere without wobbling, as its stickiness compared with its surface tension changes.",
+ "target": {
+  "name": "S",
+  "unit": "1",
+  "meaning": "decay rate of the slowest l = 2 aperiodic mode, |s|*mu*R/sigma"
+ },
+ "inputs": [
+  {
+   "name": "Oh",
+   "unit": "1",
+   "meaning": "Ohnesorge number mu/sqrt(rho*sigma*R) of the drop (drop radius R, density rho, viscosity mu, surface tension sigma)",
+   "range": [
+    0.8,
+    50
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "parametric",
+  "parameter": "y",
+  "range": [
+   0.02,
+   1.6
+  ],
+  "scale": "linear",
+  "inputs": {
+   "Oh": "sqrt(8*(2*y*besselj(7/2, y)/besselj(5/2, y) - y^2)/((4*y^2 - y^4)*(6 - y^2 + 2*y*besselj(7/2, y)/besselj(5/2, y)) - 24*y^2*(1 - y*besselj(7/2, y)/besselj(5/2, y))))"
+  },
+  "target": "8*y^2*(2*y*besselj(7/2, y)/besselj(5/2, y) - y^2)/((4*y^2 - y^4)*(6 - y^2 + 2*y*besselj(7/2, y)/besselj(5/2, y)) - 24*y^2*(1 - y*besselj(7/2, y)/besselj(5/2, y)))"
+ },
+ "limits": [
+  {
+   "name": "highly viscous (Stokes) drop, Oh -> oo",
+   "at": {
+    "y": 0.02
+   },
+   "form": "20/19",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "y": 0.001
+   },
+   "value": 1.0526315789e0,
+   "tolerance": 0.0001,
+   "source": "Viscous-limit relaxation rate of the l = 2 shape mode of a free drop: |s| = (20/19) sigma/(mu R), i.e. the relaxation time 19 mu R/(20 sigma). This is the general result l(l+2)(2l+1)/(2(2l^2+4l+3)) sigma/(mu R) of Chandrasekhar, Proc. London Math. Soc. (3) 9, 141 (1959) at l = 2, and agrees with the lambda -> oo limit of Taylor's drop-relaxation time (19 lambda + 16)(2 lambda + 3)/(40(lambda + 1)) mu_out R/sigma. Exact equation and page numbers: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Rayleigh inviscid frequency, l = 2, in units of sigma/(mu R) (oscillating branch, not this spec's target)",
+   "expression": "sqrt(8)*Oh",
+   "source": "Lord Rayleigh, Proc. R. Soc. Lond. 29, 71 (1879): omega^2 = l(l-1)(l+2) sigma/(rho R^3)"
+  },
+  {
+   "name": "Lamb weak-viscosity decay rate, l = 2, in units of sigma/(mu R) (oscillating branch, Oh << 1)",
+   "expression": "5*Oh**2",
+   "source": "H. Lamb, Proc. London Math. Soc. 13, 51 (1881); Lamb, Hydrodynamics, 6th ed. (1932), section 355: decay rate (l-1)(2l+1) nu/R^2"
+  },
+  {
+   "name": "Highly viscous drop relaxation rate, l = 2",
+   "expression": "Rational(20, 19)",
+   "source": "S. Chandrasekhar, Proc. London Math. Soc. (3) 9, 141 (1959); Hydrodynamic and Hydromagnetic Stability (1961), chapter on the oscillations of a viscous globe (section to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "inviscid frequency",
+   "what": "Rayleigh's capillary oscillation frequency of a free inviscid drop, omega^2 = l(l-1)(l+2) sigma/(rho R^3)",
+   "source": "Lord Rayleigh, Proc. R. Soc. Lond. 29, 71 (1879)"
+  },
+  {
+   "stage": "weak viscosity",
+   "what": "Lamb's decay rate (l-1)(2l+1) nu/R^2 for small viscosity; also an inviscid drop inside a second fluid",
+   "source": "H. Lamb, Proc. London Math. Soc. 13, 51 (1881); Hydrodynamics (1932), sections 275 and 355"
+  },
+  {
+   "stage": "exact viscous characteristic equation",
+   "what": "Full normal-mode equation for a viscous drop, with modified spherical Bessel functions; shows the switch from oscillating to aperiodic decay at a critical Ohnesorge number",
+   "source": "S. Chandrasekhar, Proc. London Math. Soc. (3) 9, 141 (1959); W. H. Reid, Q. Appl. Math. 18, 86 (1960)"
+  },
+  {
+   "stage": "drop inside another liquid, initial-value problem",
+   "what": "Extension to a viscous drop in an immiscible viscous host, and to the full initial-value problem",
+   "source": "C. A. Miller and L. E. Scriven, J. Fluid Mech. 32, 417 (1968); A. Prosperetti, J. Mecanique 19, 149 (1980)"
+  }
+ ],
+ "links": [
+  {
+   "to": "plateau-rayleigh-jet-breakup",
+   "type": "same structure",
+   "note": "Rayleigh's capillary normal modes of a cylinder, against those of a sphere here"
+  },
+  {
+   "to": "minnaert-bubble-resonance",
+   "type": "same structure",
+   "note": "the l = 0 volume mode of a gas bubble, against the l >= 2 shape modes of a liquid drop"
+  },
+  {
+   "to": "hadamard-rybczynski-drop-velocity",
+   "type": "same structure",
+   "note": "the Stokes-flow drop problem that the highly viscous limit reduces to"
+  },
+  {
+   "to": "rayleigh-bubble-collapse-time",
+   "type": "same structure",
+   "note": "Rayleigh's other classical free-surface dynamics of a sphere"
+  }
+ ],
+ "sources": [
+  "Lord Rayleigh, On the capillary phenomena of jets, Proc. R. Soc. Lond. 29, 71-97 (1879)",
+  "H. Lamb, On the oscillations of a viscous spheroid, Proc. London Math. Soc. 13, 51-66 (1881)",
+  "H. Lamb, Hydrodynamics, 6th ed., Cambridge (1932), sections 275 and 355",
+  "S. Chandrasekhar, The oscillations of a viscous liquid globe, Proc. London Math. Soc. (3) 9, 141-149 (1959)",
+  "W. H. Reid, The oscillations of a viscous liquid drop, Q. Appl. Math. 18, 86-89 (1960)",
+  "A. Prosperetti, Normal-mode analysis for the oscillations of a viscous liquid drop in an immiscible liquid, J. Mecanique 19, 149-182 (1980)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rayleigh-lamb-drop-oscillation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: highly viscous (Stokes) drop, Oh -> oo",
+     "passed": true,
+     "note": "form vs exact 5.54e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Viscous-limit relaxation rate of the l = 2 shape mode of a free drop: |s| = (20/19) sigma/(mu R), i.e. the relaxation time 19 mu R/(20 sigma). This is the general result l(l+2)(2l+1)/(2(2l^2+4l+3)) sigma/(mu R) of Chandrasekhar, Proc. London Math. Soc. (3) 9, 141 (1959) at l = 2, and agrees with the lambda -> oo limit of Taylor's drop-relaxation time (19 lambda + 16)(2 lambda + 3)/(40(lambda + 1)) mu_out R/sigma. Exact equation and page numbers: to trace.)",
+     "passed": true,
+     "note": "exact 1.052631725 vs published 1.0526315789e0 (1.4e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Reid, Q. Appl. Math. 18, 86–89 (1960) and Chandrasekhar, Proc. London Math. Soc. (3) 9, 141–149 (1959): free incompressible viscous drop, time factor e^{st}, x^2 = s R^2/ν, Q = x I_{l+3/2}(x)/I_{l+1/2}(x), W = l(l-1)(l+2) σ R/(ρ ν^2), and (x^4 + 2l(l-1)x^2 + W)(x^2 + 2(l^2-1) - 2Q) - 2(l^2-1)(2l x^2 (l-1+Q) + W) = 0. For real decay x = iy this is the spec's l = 2 solution for |s| μ R/σ. Stokes limit |s| = (20/19) σ/(μ R); aperiodic for Oh ≳ 0.77. Rayleigh: ω^2 = l(l-1)(l+2) σ/(ρ R^3) = 8 σ/(ρ R^3). Lamb: decay (l-1)(2l+1) ν/R^2 = 5 ν/R^2."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value (y = 0.001, S = 20/19) is the same Stokes point as the stated limit (y = 0.02, form 20/19). So the published-value check tests nothing beyond the limit. No published value tests the non-trivial part of the curve. Good anchors would be the critical point (the minimum of Oh along the branch, about Oh_c ≈ 0.77 near y ≈ 1.9, where S ≈ 2.1) or a tabulated aperiodic decay rate at Oh of order 1. Either could come from Chandrasekhar (1961, §98), Reid (1960) or Prosperetti (1980). My own check of the definition gives Oh(y = 1.4) ≈ 0.859 and Oh(y = 1.6) ≈ 0.80, with a minimum Oh ≈ 0.769 near y ≈ 1.9–2.0. This agrees with the stated critical Ohnesorge number of about 0.77, so I am not raising it as a major issue.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The source for the known value says 'Exact equation and page numbers: to trace', and the Chandrasekhar 1961 section is also marked 'to trace'. The section is §98 of Hydrodynamic and Hydromagnetic Stability, 'The oscillations of a viscous globe'. The (19λ+16)(2λ+3)/(40(λ+1)) relaxation time comes from Taylor (1932) and Rallison (1984, Annu. Rev. Fluid Mech. 16, 45), and the citation should name them.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The parameter range ends at y = 1.6 (Oh ≈ 0.80), which matches the input range lower bound of 0.8. The range is safely on the slow branch, because the turning point is near y ≈ 1.9–2.0. The 'computes' text should say that y beyond the turning point gives the second, faster real root, so users do not extend the range past it.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Chandrasekhar, Proc. London Math. Soc. (3) 9, 141 (1959), and Hydrodynamic and Hydromagnetic Stability (1961) §98; Reid, Q. Appl. Math. 18, 86 (1960). Checks done by hand: (1) Putting x = iy and Q = -y J_{7/2}/J_{5/2} into the stated characteristic function and solving the linear equation for W = 8/Oh^2 gives the spec's Oh(y) exactly, with S = y^2 Oh^2. (2) Small-x expansion for general l gives s = -l(l+2)(2l+1)/(2(2l^2+4l+3)) σ/(μR), so 20/19 at l = 2. This agrees with Taylor and Rallison's λ→∞ drop relaxation rate 40(λ+1)/((2λ+3)(19λ+16)) → 20/19. (3) Large-x expansion (Q ≈ x - (l+1)) gives Rayleigh's s^2 = -l(l-1)(l+2)σ/(ρR^3) at leading order. At next order it gives Lamb's damping (l-1)(2l+1)ν/R^2. The equation therefore holds in both limits, and all six cited papers are real with correct volumes and pages.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

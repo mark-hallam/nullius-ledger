@@ -1,0 +1,254 @@
+{
+ "id": "vincenty-ellipsoid-geodesic-distance",
+ "title": "Geodesic distance on the reference ellipsoid",
+ "computes": "the shortest distance over the surface of an oblate ellipsoid (WGS84 by default) from a point on the equator to a point at reduced latitude beta and longitude difference L, written exactly on Bessel's auxiliary sphere",
+ "fields": [
+  "geophysics",
+  "mathematics"
+ ],
+ "plain": "The true shortest distance between two places on the slightly flattened Earth. The everyday version treats the Earth as a perfect sphere and uses the haversine formula.",
+ "target": {
+  "name": "s",
+  "unit": "m",
+  "meaning": "geodesic distance along the ellipsoid surface"
+ },
+ "inputs": [
+  {
+   "name": "beta",
+   "unit": "1",
+   "meaning": "reduced (parametric) latitude of the second point in radians, tan(beta) = (1-f)*tan(phi); the first point is on the equator",
+   "range": [
+    0.1,
+    0.8
+   ]
+  },
+  {
+   "name": "f",
+   "unit": "1",
+   "meaning": "flattening of the ellipsoid (WGS84: 1/298.257223563)",
+   "range": [
+    0.001,
+    0.02
+   ]
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "equatorial radius (WGS84: 6378137 m)",
+   "range": [
+    6300000,
+    6400000
+   ]
+  },
+  {
+   "name": "L",
+   "unit": "1",
+   "meaning": "longitude difference between the two points in radians (computed from the parameter)",
+   "range": [
+    0.3,
+    2.3
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "parametric",
+  "parameter": "sigma",
+  "range": [
+   0.85,
+   2.3
+  ],
+  "scale": "linear",
+  "inputs": {
+   "L": "acos(cos(sigma)/cos(beta)) - f*sqrt(1-(sin(beta)/sin(sigma))**2)*integral((2-f)/(1+(1-f)*sqrt(1+f*(2-f)*(sin(beta)*sin(t)/((1-f)*sin(sigma)))**2)), t, 0, sigma)"
+  },
+  "target": "a*(1-f)*integral(sqrt(1+f*(2-f)*(sin(beta)*sin(t)/((1-f)*sin(sigma)))**2), t, 0, sigma)"
+ },
+ "limits": [
+  {
+   "name": "sphere (zero flattening)",
+   "at": {
+    "sigma": 1.5,
+    "beta": 0.5,
+    "f": 1e-09,
+    "a": 6378137
+   },
+   "form": "a*sigma",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "second point near the equator",
+   "at": {
+    "sigma": 1.5,
+    "beta": 1e-08,
+    "f": 0.0033528106647474805,
+    "a": 6378137
+   },
+   "form": "a*(1-f)*sigma",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "sigma": 0.78371894459,
+    "beta": 0.78371894459,
+    "f": 0.0033528106647474805,
+    "a": 6378137
+   },
+   "value": 4984944.378,
+   "tolerance": 1e-06,
+   "source": "WGS84 meridian arc length from the equator to geodetic latitude 45 degrees, 4 984 944.378 m (standard meridian-arc tables for WGS84; exact table and edition to trace). At sigma = beta the geodesic is the meridian (alpha0 = 0)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Haversine great-circle distance (sphere of radius a, first point on the equator)",
+   "expression": "2*a*asin(sqrt(sin(beta/2)**2 + cos(beta)*sin(L/2)**2))",
+   "source": "R. W. Sinnott, 'Virtues of the Haversine', Sky and Telescope 68(2), 159 (1984)"
+  },
+  {
+   "name": "Vincenty inverse method (iterate lambda on the auxiliary sphere, then series in u**2 = cos(alpha0)**2*f*(2-f)/(1-f)**2 for s)",
+   "expression": "(iterative algorithm: series truncated at order u**8 in A and B, accurate to about 0.5 mm; fails to converge for nearly antipodal points)",
+   "source": "T. Vincenty, Survey Review 23(176), 88-93 (1975)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "auxiliary sphere",
+   "what": "Bessel maps the ellipsoidal geodesic onto a great circle on an auxiliary sphere, with the distance and the longitude as integrals over the spherical arc sigma",
+   "source": "F. W. Bessel, Astronomische Nachrichten 4(86), 241-254 (1825)"
+  },
+  {
+   "stage": "series solution",
+   "what": "series expansions of the Bessel integrals in the flattening",
+   "source": "F. R. Helmert, Die mathematischen und physikalischen Theorieen der hoeheren Geodaesie, vol. 1 (1880)"
+  },
+  {
+   "stage": "practical algorithm",
+   "what": "Vincenty's nested-series direct and inverse algorithm, iterating on the auxiliary-sphere longitude",
+   "source": "T. Vincenty, Survey Review 23(176), 88-93 (1975)"
+  },
+  {
+   "stage": "exact integrals and robust inverse",
+   "what": "the integral form used here, s/b = integral of sqrt(1+k**2*sin(sigma)**2) and lambda = omega - f*sin(alpha0)*I3(sigma), with a Newton solution that converges for every pair of points",
+   "source": "C. F. F. Karney, J. Geodesy 87, 43-55 (2013)"
+  }
+ ],
+ "links": [
+  {
+   "to": "spherical-earth-ballistic-range",
+   "type": "same structure",
+   "note": "great-circle geometry on a sphere; this spec is its ellipsoidal generalisation"
+  },
+  {
+   "to": "somigliana-normal-gravity",
+   "type": "uses",
+   "note": "same reference ellipsoid (a, f) of WGS84"
+  },
+  {
+   "to": "kepler-equation-orbit-position",
+   "type": "same structure",
+   "note": "an auxiliary circle or sphere turns an ellipse problem into a circular one"
+  }
+ ],
+ "sources": [
+  "F. W. Bessel, Astron. Nachr. 4(86), 241-254 (1825)",
+  "T. Vincenty, Survey Review 23(176), 88-93 (1975)",
+  "C. F. F. Karney, Algorithms for geodesics, J. Geodesy 87, 43-55 (2013)",
+  "R. W. Sinnott, Sky and Telescope 68(2), 159 (1984)",
+  "NIMA TR8350.2, World Geodetic System 1984, 3rd ed. (2000): a = 6378137 m, 1/f = 298.257223563"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "vincenty-ellipsoid-geodesic-distance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: sphere (zero flattening)",
+     "passed": true,
+     "note": "form vs exact 8.90e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: second point near the equator",
+     "passed": true,
+     "note": "form vs exact 1.61e-19 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (WGS84 meridian arc length from the equator to geodetic latitude 45 degrees, 4 984 944.378 m (standard meridian-arc tables for WGS84; exact table and edition to trace). At sigma = beta the geodesic is the meridian (alpha0 = 0).)",
+     "passed": true,
+     "note": "exact 4984944.378 vs published 4984944.378 (3.7e-12, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known_values entry has an incomplete source citation ('standard meridian-arc tables for WGS84; exact table and edition to trace') rather than citing a specific published source (such as Karney 2013 / GeographicLib GeodTest.dat or NIMA TR8350.2).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "C. F. F. Karney, 'Algorithms for geodesics', Journal of Geodesy 87(1), 43-55 (2013); F. W. Bessel, Astronomische Nachrichten 4(86), 241-254 (1825)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The published value is at sigma = beta = 0.78371894459. That gives L = 0, but L's stated range is [0.3, 2.3], and sigma = 0.7837 is also outside the parameter range [0.85, 2.3]. The meridian check itself is correct: tan(beta) = (1-f)*tan(45°) gives beta = 0.783718945, alpha0 = 0 and omega = 0. Only the declared ranges are inconsistent with it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The source for the published value says 'exact table and edition to trace'. 4 984 944.378 m is the standard WGS84 meridian distance from the equator to latitude 45°, but it should cite a specific source, for example the meridian-arc tables in NIMA TR8350.2 or Karney's GeographicLib geodesic test set.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The haversine entry uses the reduced latitude beta where the spherical model would use the geodetic or geocentric latitude. This is acceptable as an 'in use' comparison, but it should be labelled as such.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The '0.5 mm' accuracy figure for Vincenty is a characterisation from later literature (Karney 2013 compares accuracies). Vincenty's 1975 paper only states that its series are truncated. Better to word it as 'sub-millimetre for f of WGS84'.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Karney, J. Geodesy 87, 43-55 (2013), eqs. (7)-(8), with beta1 = 0: sin(beta2) = cos(alpha0)*sin(sigma), cos(sigma) = cos(beta2)*cos(omega), k^2 = e'^2*cos^2(alpha0) with e'^2 = f(2-f)/(1-f)^2. Then s/b = ∫0^sigma sqrt(1+k^2 sin^2 t) dt with b = a(1-f), and lambda = omega - f*sin(alpha0)*∫0^sigma (2-f)/(1+(1-f)sqrt(1+k^2 sin^2 t)) dt. The spec's exact form matches these. Both limits are correct and independent: f→0 gives a*sigma, and the equatorial geodesic gives s = a*lambda = a(1-f)*sigma. Bessel AN 4(86) 241 (1825), Vincenty Surv. Rev. 23(176) 88 (1975), Sinnott S&T 68(2) 159 (1984) and the WGS84 constants a = 6378137 m, 1/f = 298.257223563 are all correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

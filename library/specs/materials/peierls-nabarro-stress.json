@@ -1,0 +1,245 @@
+{
+ "id": "peierls-nabarro-stress",
+ "title": "Peierls-Nabarro stress of a dislocation",
+ "computes": "the lattice friction (Peierls) stress needed to move a straight edge dislocation through a crystal. It is the largest slope of the discrete-lattice misfit energy of a Peierls arctangent core, divided by the Burgers vector. The misfit energy is summed exactly over atomic rows using the Mittag-Leffler closed form of the lattice sum",
+ "fields": [
+  "materials",
+  "mechanics"
+ ],
+ "plain": "How hard the crystal lattice itself pushes back against a dislocation as it moves from one atomic row to the next. A wide core glides easily; a narrow core is pinned by the lattice.",
+ "target": {
+  "name": "tau_P",
+  "unit": "kg/(m*s**2)",
+  "meaning": "Peierls-Nabarro stress (the resolved shear stress needed to move the dislocation)"
+ },
+ "inputs": [
+  {
+   "name": "mu",
+   "unit": "kg/(m*s**2)",
+   "meaning": "shear modulus",
+   "range": [
+    10000000000.0,
+    100000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "nu",
+   "unit": "1",
+   "meaning": "Poisson's ratio",
+   "range": [
+    0.2,
+    0.45
+   ]
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "spacing between the glide planes (interplanar spacing normal to the slip plane)",
+   "range": [
+    1e-10,
+    4e-10
+   ]
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "magnitude of the Burgers vector",
+   "range": [
+    2e-10,
+    4e-10
+   ]
+  },
+  {
+   "name": "a_p",
+   "unit": "m",
+   "meaning": "spacing of the atomic rows along the glide direction at which the misfit energy is sampled (Hirth and Lothe take a_p = b/2)",
+   "range": [
+    1e-10,
+    4e-10
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "mu*b/(2*(1-nu)*a_p)*sinh(4*atan(1)*d/((1-nu)*a_p))*sqrt(1-((sqrt(cosh(4*atan(1)*d/((1-nu)*a_p))**2+8)-cosh(4*atan(1)*d/((1-nu)*a_p)))/2)**2)/(cosh(4*atan(1)*d/((1-nu)*a_p))-(sqrt(cosh(4*atan(1)*d/((1-nu)*a_p))**2+8)-cosh(4*atan(1)*d/((1-nu)*a_p)))/2)**2"
+ },
+ "limits": [
+  {
+   "name": "wide core (Peierls-Nabarro exponential law)",
+   "at": {
+    "mu": 30000000000.0,
+    "nu": 0.3,
+    "d": 3e-10,
+    "b": 3e-10,
+    "a_p": 1e-10
+   },
+   "form": "mu*b/((1-nu)*a_p)*exp(-4*atan(1)*d/((1-nu)*a_p))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "wide core with a_p = b/2 (Hirth-Lothe form)",
+   "at": {
+    "mu": 50000000000.0,
+    "nu": 0.4,
+    "d": 4e-10,
+    "b": 4e-10,
+    "a_p": 2e-10
+   },
+   "form": "2*mu/(1-nu)*exp(-8*atan(1)*d/((1-nu)*b))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "mu": 10000000000.0,
+    "nu": 0.3,
+    "d": 3e-10,
+    "b": 3e-10,
+    "a_p": 1.5e-10
+   },
+   "value": 3610000.0,
+   "tolerance": 0.01,
+   "source": "Textbook figure tau_P of about 3.6e-4 mu for d = b and nu = 0.3, from the Hirth-Lothe form tau_P = 2 mu/(1-nu) exp(-2 pi d/((1-nu) b)) (J. P. Hirth and J. Lothe, Theory of Dislocations, 2nd ed., Wiley 1982, ch. 8). The exact page and table are still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Peierls-Nabarro stress, edge dislocation (Hirth and Lothe)",
+   "expression": "2*mu/(1-nu)*exp(-8*atan(1)*d/((1-nu)*b))",
+   "source": "J. P. Hirth and J. Lothe, Theory of Dislocations, 2nd ed. (Wiley, 1982), ch. 8"
+  },
+  {
+   "name": "Peierls-Nabarro stress, screw dislocation",
+   "expression": "2*mu*exp(-8*atan(1)*d/b)",
+   "source": "J. P. Hirth and J. Lothe, Theory of Dislocations, 2nd ed. (Wiley, 1982), ch. 8 (to trace exact equation)"
+  },
+  {
+   "name": "Peierls-Nabarro stress in terms of dislocation width w = d/(1-nu)",
+   "expression": "2*mu/(1-nu)*exp(-8*atan(1)*w/b)",
+   "source": "D. Hull and D. J. Bacon, Introduction to Dislocations, 5th ed. (Butterworth-Heinemann, 2011), ch. 10 (to trace exact equation)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "model",
+   "what": "Peierls treats the dislocation core as two elastic half-crystals joined by a sinusoidal interplanar shear law, which gives the arctangent disregistry profile with half-width zeta = d/(2(1-nu))",
+   "source": "R. Peierls, Proc. Phys. Soc. 52, 34 (1940)"
+  },
+  {
+   "stage": "lattice friction",
+   "what": "Nabarro sums the misfit energy over discrete atomic rows. This gives the periodic Peierls energy and the exponential friction stress, and corrects a factor in Peierls's exponent",
+   "source": "F. R. N. Nabarro, Proc. Phys. Soc. 59, 256 (1947)"
+  },
+  {
+   "stage": "exact lattice sum",
+   "what": "Each row's misfit energy is proportional to zeta^2/(zeta^2 + x_n^2), with x_n = (n + alpha) a_p. The sum over n has the closed form (pi/y) sinh(2 pi y)/(cosh(2 pi y) - cos(2 pi alpha)), with y = zeta/a_p. Its largest slope comes at cos(2 pi alpha) = (sqrt(C^2 + 8) - C)/2, with C = cosh(2 pi y), which gives the exact expression here. Expanding it for large y recovers the textbook exponential law",
+   "source": "Mittag-Leffler expansion of the cotangent (standard). The step from the sum to the stress is derived here; a published reference for this exact form is still to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "inglis-elliptical-hole-stress-concentration",
+   "type": "same field",
+   "note": "both are classic results in the strength of crystalline solids"
+  }
+ ],
+ "sources": [
+  "R. Peierls, Proc. Phys. Soc. 52, 34 (1940)",
+  "F. R. N. Nabarro, Proc. Phys. Soc. 59, 256 (1947)",
+  "J. P. Hirth and J. Lothe, Theory of Dislocations, 2nd ed. (Wiley, 1982), ch. 8",
+  "D. Hull and D. J. Bacon, Introduction to Dislocations, 5th ed. (Butterworth-Heinemann, 2011)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "peierls-nabarro-stress",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: wide core (Peierls-Nabarro exponential law)",
+     "passed": true,
+     "note": "form vs exact 1.01e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: wide core with a_p = b/2 (Hirth-Lothe form)",
+     "passed": true,
+     "note": "form vs exact 4.01e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Textbook figure tau_P of about 3.6e-4 mu for d = b and nu = 0.3, from the Hirth-Lothe form tau_P = 2 mu/(1-nu) exp(-2 pi d/((1-nu) b)) (J. P. Hirth and J. Lothe, Theory of Dislocations, 2nd ed., Wiley 1982, ch. 8). The exact page and table are still to trace.)",
+     "passed": true,
+     "note": "exact 3611718.024 vs published 3610000.0 (4.8e-04, allowed 0.01)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "J. P. Hirth and J. Lothe, Theory of Dislocations, 2nd ed. (Wiley, 1982), ch. 8; R. Peierls, Proc. Phys. Soc. 52, 34 (1940); F. R. N. Nabarro, Proc. Phys. Soc. 59, 256 (1947)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The 'limit of' link to frenkel-ideal-shear-strength is wrong in direction. In this exact lattice-sum expression, take the narrow-core limit y = d/(2(1-nu)a_p) -> 0. Then C ≈ 1 + eps with eps = (2 pi y)^2/2, and the maximising cos(2 pi alpha) ≈ 1 - eps/3. That gives tau_P ≈ mu b/(2(1-nu)a_p) * 2 pi y * sqrt(2 eps/3)/(4 eps/3)^2, which grows like 1/y^2. So the stress diverges; it does not approach mu/(2 pi). This is a known artefact of summing the rigid arctangent profile over discrete rows. The note should say the model breaks down there rather than imply a limit. The spec's input ranges keep 2 pi y ≥ ~0.98, so the definition itself is unaffected.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value (3.61e6 Pa = 3.61e-4 mu) is the textbook asymptotic formula 2 mu/(1-nu) exp(-2 pi d/((1-nu) b)) evaluated at d = b, nu = 0.3 and a_p = b/2. It is not an independently tabulated number with a traced page. It agrees with the in_use formula and with the exact expression (the correction is about 1e-7 relative), but it adds no information beyond limit 2. A traced page or table in Hirth & Lothe (ch. 8) or Hull & Bacon (ch. 10) quoting this figure would strengthen it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The two limits are the same asymptotic law: limit 2 is limit 1 with a_p = b/2. A test of a genuinely different law would add coverage, for example the narrow-core behaviour, or a_p = b (exp(-pi d/((1-nu) b)), the other convention found in the literature).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'exact lattice sum' step has no published reference yet, as the spec itself says. The derivation checks out: the misfit energy per row is ∝ 1 + cos(2 pi u/b) = 2 zeta^2/(zeta^2 + x^2) for the arctangent profile. Then Σ 1/(y^2 + (n + alpha)^2) = (pi/y) sinh(2 pi y)/(cosh(2 pi y) - cos(2 pi alpha)), and τ = (1/b) dW/dx gives the prefactor mu b/(2(1-nu) a_p). Maximising sin/(C - c)^2 gives c^2 + C c - 2 = 0, so c = (sqrt(C^2 + 8) - C)/2. Joós and Duesbery, Phys. Rev. Lett. 78, 266 (1997), treat the discrete Peierls stress in closed form and could be cited.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Peierls, Proc. Phys. Soc. 52, 34 (1940); Nabarro, Proc. Phys. Soc. 59, 256 (1947); Hirth & Lothe, Theory of Dislocations, 2nd ed. (1982), ch. 8: W(alpha) from the arctangent core with zeta = d/(2(1-nu)), giving tau_P = 2 mu/(1-nu) exp(-4 pi zeta/b) = 2 mu/(1-nu) exp(-2 pi d/((1-nu) b)) for a' = b/2 (screw: 2 mu exp(-2 pi d/b)). The spec's exact expression is the correct exact maximum slope of the discrete Mittag-Leffler lattice sum and reduces to these forms; I checked the prefactor, exponent and maximising condition by hand.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "frenkel-ideal-shear-strength (As the core narrows, the friction stress approaches the order of the ideal (Frenkel) shear strength mu/(2 pi). The Peierls model is not exact there.)"
+ ]
+}

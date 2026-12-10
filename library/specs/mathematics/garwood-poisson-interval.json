@@ -1,0 +1,258 @@
+{
+ "id": "garwood-poisson-interval",
+ "title": "Exact upper confidence limit for a Poisson count",
+ "computes": "the Garwood (exact, central) upper confidence limit on the mean of a Poisson distribution from an observed count n at two-sided level 1 - alpha, defined by the regularized incomplete gamma function (equivalently half a chi-square quantile with 2(n+1) degrees of freedom), compared with the n + z*sqrt(n) normal approximation",
+ "fields": [
+  "mathematics",
+  "nuclear"
+ ],
+ "plain": "If you counted n events (decays, photons, cases), this gives the highest true average rate that is still consistent with what you saw, without the rough 'n plus two square roots of n' shortcut that fails for small counts.",
+ "target": {
+  "name": "mu_U",
+  "unit": "1",
+  "meaning": "upper confidence limit on the Poisson mean (expected count)"
+ },
+ "inputs": [
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "observed count (an integer in use; the definition extends smoothly to real n)",
+   "range": [
+    1,
+    200
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "alpha",
+   "unit": "1",
+   "meaning": "total two-sided miss probability (confidence level 1 - alpha; alpha/2 in each tail)",
+   "range": [
+    0.01,
+    0.32
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "root(integral(exp(n*log(t) - t - loggamma(n + 1)), t, 0, mu) - (1 - alpha/2), mu, n + 2*sqrt(n) + 2)"
+ },
+ "limits": [
+  {
+   "name": "large count, normal approximation (alpha = 0.05, z = 1.959963985)",
+   "at": {
+    "n": 400,
+    "alpha": 0.05
+   },
+   "form": "n + 1.959963985*sqrt(n)",
+   "tolerance": 0.01
+  },
+  {
+   "name": "large count, Wilson-Hilferty cube-root form (alpha = 0.05)",
+   "at": {
+    "n": 400,
+    "alpha": 0.05
+   },
+   "form": "(n + 1)*(1 - 1/(9*(n + 1)) + 1.959963985/(3*sqrt(n + 1)))**3",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "n": 1,
+    "alpha": 0.05
+   },
+   "value": 5.5715,
+   "tolerance": 0.0002,
+   "source": "chi-square upper 0.025 critical value for 4 degrees of freedom = 11.143, halved (NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.6.7.4, table of chi-square critical values)"
+  },
+  {
+   "at": {
+    "n": 5,
+    "alpha": 0.05
+   },
+   "value": 11.6685,
+   "tolerance": 0.0002,
+   "source": "chi-square upper 0.025 critical value for 12 degrees of freedom = 23.337, halved (NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.6.7.4)"
+  },
+  {
+   "at": {
+    "n": 10,
+    "alpha": 0.05
+   },
+   "value": 18.3905,
+   "tolerance": 0.0002,
+   "source": "chi-square upper 0.025 critical value for 22 degrees of freedom = 36.781, halved (NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.6.7.4)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "normal (Wald) approximation, 95%",
+   "expression": "n + 1.96*sqrt(n)",
+   "source": "standard textbook large-count approximation; fails badly for small n"
+  },
+  {
+   "name": "Gehrels 1986 upper-limit approximation, 95% two-sided (S = 1.96)",
+   "expression": "n + 1.96*sqrt(n + 1) + (1.96**2 + 2)/3",
+   "source": "N. Gehrels, Astrophys. J. 303, 336 (1986), eq. 9"
+  },
+  {
+   "name": "Byar / Wilson-Hilferty approximation, 95% two-sided",
+   "expression": "(n + 1)*(1 - 1/(9*(n + 1)) + 1.96/(3*sqrt(n + 1)))**3",
+   "source": "Wilson and Hilferty, PNAS 17, 684 (1931) for the cube-root form; its attribution to Byar via Rothman and Boice (1979): to trace"
+  },
+  {
+   "name": "exact limit as a chi-square quantile",
+   "expression": "scipy.stats.chi2.ppf(1 - alpha/2, 2*(n + 1))/2",
+   "source": "Garwood, Biometrika 28, 437 (1936); Ulm, Am. J. Epidemiol. 131, 373 (1990)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact definition",
+   "what": "central fiducial limits for the Poisson mean: the upper limit mu_U solves P(X <= n; mu_U) = alpha/2 (and the lower limit solves P(X >= n; mu_L) = alpha/2)",
+   "source": "F. Garwood, Biometrika 28, 437-442 (1936)"
+  },
+  {
+   "stage": "identity used here",
+   "what": "sum_{k=0}^{n} exp(-mu) mu^k/k! = Q(n+1, mu), so mu_U is the 1 - alpha/2 quantile of a Gamma(n+1) variable, i.e. half the chi-square quantile with 2(n+1) degrees of freedom",
+   "source": "standard Poisson-gamma identity; Ulm, Am. J. Epidemiol. 131, 373 (1990)"
+  },
+  {
+   "stage": "tables and approximations",
+   "what": "tables of single-sided Poisson limits and closed-form approximations for astronomy counts",
+   "source": "N. Gehrels, Astrophys. J. 303, 336 (1986)"
+  },
+  {
+   "stage": "large-count approximation",
+   "what": "cube-root normal approximation to chi-square quantiles",
+   "source": "E. B. Wilson and M. M. Hilferty, Proc. Natl. Acad. Sci. 17, 684 (1931)"
+  }
+ ],
+ "links": [
+  {
+   "to": "normal-tail-probability",
+   "type": "limit of",
+   "note": "for large n the gamma quantile tends to the normal quantile, giving n + z*sqrt(n) with z from the normal tail"
+  },
+  {
+   "to": "stirling-factorial",
+   "type": "uses",
+   "note": "loggamma(n + 1) normalises the gamma density; Stirling's form underlies the large-n limit"
+  },
+  {
+   "to": "paralyzable-dead-time-true-rate",
+   "type": "same structure",
+   "note": "both work from Poisson counting statistics in radiation detection"
+  }
+ ],
+ "sources": [
+  "F. Garwood, Fiducial limits for the Poisson distribution, Biometrika 28, 437-442 (1936)",
+  "N. Gehrels, Confidence limits for small numbers of events in astrophysical data, Astrophys. J. 303, 336-346 (1986)",
+  "K. Ulm, A simple method to calculate the confidence interval of a standardized mortality ratio, Am. J. Epidemiol. 131, 373-375 (1990)",
+  "E. B. Wilson and M. M. Hilferty, The distribution of chi-square, Proc. Natl. Acad. Sci. 17, 684-688 (1931)",
+  "NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.6.7.4, critical values of the chi-square distribution"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "garwood-poisson-interval",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: large count, normal approximation (alpha = 0.05, z = 1.959963985)",
+     "passed": true,
+     "note": "form vs exact 4.50e-03 (allowed 0.01)"
+    },
+    {
+     "check": "limit: large count, Wilson-Hilferty cube-root form (alpha = 0.05)",
+     "passed": true,
+     "note": "form vs exact 1.52e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (chi-square upper 0.025 critical value for 4 degrees of freedom = 11.143, halved (NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.6.7.4, table of chi-square critical values))",
+     "passed": true,
+     "note": "exact 5.571643391 vs published 5.5715 (2.6e-05, allowed 0.0002)"
+    },
+    {
+     "check": "published value (chi-square upper 0.025 critical value for 12 degrees of freedom = 23.337, halved (NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.6.7.4))",
+     "passed": true,
+     "note": "exact 11.66833208 vs published 11.6685 (1.4e-05, allowed 0.0002)"
+    },
+    {
+     "check": "published value (chi-square upper 0.025 critical value for 22 degrees of freedom = 36.781, halved (NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.6.7.4))",
+     "passed": true,
+     "note": "exact 18.39035604 vs published 18.3905 (7.8e-06, allowed 0.0002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "F. Garwood, Fiducial limits for the Poisson distribution, Biometrika 28, 437-442 (1936); K. Ulm, Am. J. Epidemiol. 131, 373-375 (1990); NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.6.7.4"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The exact definition checks out. The integral of t^n e^-t / n! from 0 to mu is the Gamma(n+1) distribution function, which equals 1 - P(X <= n; mu). Setting it to 1 - alpha/2 is therefore Garwood's condition P(X <= n; mu_U) = alpha/2, which is half the chi-square quantile chi2_{1-alpha/2}(2n+2). The published values agree with the NIST table: 11.143/2 = 5.5715 (true 5.57164), 23.337/2 = 11.6685 (true 11.66835) and 36.781/2 = 18.3905 (true 18.39036). These also match Garwood's own 95% upper limits of 5.57, 11.67 and 18.39. No change is needed.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The equation number for the Gehrels formula is uncertain. In Gehrels (1986), n + S*sqrt(n+1) + (S^2+2)/3 is the simple first approximation for the upper limit, which I believe is eq. 7. Eq. 9 is the corrected Wilson-Hilferty form with the beta(n+1)^gamma term. Check the number against the paper. Gehrels' S = 1.96 is a single-sided 0.975 limit, which is the same as the two-sided 95% upper limit used here, so that part is consistent.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The normal-approximation limit is a weak test. At n = 400 the exact value is about 441.2 and n + z*sqrt(n) is 439.2, so the two differ by about 0.45%. The 1% tolerance passes, but the shift of about +1 + (z^2+2)/3 is not small next to sqrt(n). The leading-order law is still correct. The Wilson-Hilferty limit at tolerance 1e-4 is the sharper check and is right.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The attribution of the cube-root formula to Byar through Rothman and Boice (1979) is marked 'to trace' but is standard: Rothman and Boice credit Byar in their epidemiology handbook. Once that source is confirmed, it can be listed in sources.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Garwood, Biometrika 28, 437 (1936): mu_U = chi2_{1-alpha/2}(2n+2)/2 and mu_L = chi2_{alpha/2}(2n)/2. Ulm, Am. J. Epidemiol. 131, 373 (1990). Gehrels, ApJ 303, 336 (1986), Tables 1 and 3. NIST/SEMATECH e-Handbook 1.3.6.7.4 chi-square critical values.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "garwood-poisson-interval (lower limit) (the lower limit is root(integral(exp((n-1)*log(t) - t - loggamma(n)), t, 0, mu) - alpha/2, mu, guess), half the chi-square alpha/2 quantile with 2n degrees of freedom; a separate spec if wanted)"
+ ]
+}

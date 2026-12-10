@@ -1,0 +1,248 @@
+{
+ "id": "rytova-keldysh-exciton-binding-energy",
+ "title": "Exciton binding energy in a 2D semiconductor (Rytova-Keldysh)",
+ "computes": "the 1s exciton binding energy in a two-dimensional semiconductor whose electron and hole attract through the screened Rytova-Keldysh potential V(q) = -e^2/(2*eps0*q*(kappa + r0*q)). HONEST SCOPE: the exact binding energy is the ground-state eigenvalue of the 2D Schrodinger equation with this potential, and that has no closed form. This language has no differential-equation eigensolver, so this spec gives the exact optimum of the standard one-exponential variational trial function psi ~ exp(-r/a). The optimum is written in closed parametric form with the trial-width ratio b: y = a/a0 = 1/M(b) and rho = r0/(kappa*a0) = b/(2*M(b)). It is a rigorous lower bound on the true binding energy (the variational principle bounds the energy from above). It is exact at r0 -> 0, where it gives 4Ry*, and lies a few percent below the true eigenvalue at intermediate screening. Replacing it with the true eigenvalue is still to do",
+ "fields": [
+  "materials",
+  "quantum",
+  "optics"
+ ],
+ "plain": "How strongly an electron and a hole stick together in a one-atom-thick semiconductor, where the surrounding material weakens their attraction at short distances.",
+ "target": {
+  "name": "E_b",
+  "unit": "kg*m**2/s**2",
+  "meaning": "exciton binding energy (positive), 1s state"
+ },
+ "inputs": [
+  {
+   "name": "mu",
+   "unit": "kg",
+   "meaning": "electron-hole reduced mass",
+   "range": [
+    9.1e-32,
+    9.1e-31
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "kappa",
+   "unit": "1",
+   "meaning": "average dielectric constant of the surroundings, (eps_above + eps_below)/2",
+   "range": [
+    1,
+    5
+   ]
+  },
+  {
+   "name": "r0",
+   "unit": "m",
+   "meaning": "Rytova-Keldysh screening length of the 2D sheet (2*pi*chi_2D in Gaussian form); fixed by the parameter b",
+   "range": [
+    1e-14,
+    0.0001
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "e",
+  "eps0",
+  "h",
+  "hbar"
+ ],
+ "exact": {
+  "form": "parametric",
+  "parameter": "b",
+  "range": [
+   0.01,
+   30
+  ],
+  "scale": "log",
+  "inputs": {
+   "r0": "b/(2*integral(1/((1+b*t)**2*(1+t**2)*sqrt(1+t**2)), t, 0, oo))*kappa**2*hbar*eps0*h/(mu*e**2)"
+  },
+  "target": "mu*e**4/(2*kappa**2*eps0**2*h**2)*(2*integral(1/((1+b*t)*(1+t**2)*sqrt(1+t**2)), t, 0, oo)*integral(1/((1+b*t)**2*(1+t**2)*sqrt(1+t**2)), t, 0, oo) - integral(1/((1+b*t)**2*(1+t**2)*sqrt(1+t**2)), t, 0, oo)**2)"
+ },
+ "limits": [
+  {
+   "name": "weak screening (r0 -> 0): the 2D hydrogen result 4Ry*",
+   "at": {
+    "b": 1e-07,
+    "mu": 9.1093837e-32,
+    "kappa": 4
+   },
+   "form": "mu*e**4/(2*kappa**2*eps0**2*h**2)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "strong screening (r0 >> kappa*a0): logarithmic regime of the variational optimum, rho ~ b**2/2",
+   "at": {
+    "b": 1000,
+    "mu": 9.1093837e-31,
+    "kappa": 1
+   },
+   "form": "mu*e**4/(2*kappa**2*eps0**2*h**2)*(2*log(2*b) - 3)/b**2",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "b": 1e-09,
+    "mu": 9.1093837139e-31,
+    "kappa": 1
+   },
+   "value": 8.7194894444e-18,
+   "tolerance": 1e-06,
+   "source": "2D hydrogen ground state E_b = 4 Ry (Shinada and Sugano, J. Phys. Soc. Jpn. 21, 1936 (1966); Yang et al., Phys. Rev. A 43, 1186 (1991)), with Ry = h*c*R_inf = 2.1798723611030e-18 J (CODATA 2022)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "2D hydrogen (unscreened) exciton binding energy, 4Ry* = 4*13.6 eV*(mu/m_e)/kappa**2",
+   "expression": "mu*e**4/(2*kappa**2*eps0**2*h**2)",
+   "source": "Shinada and Sugano, J. Phys. Soc. Jpn. 21, 1936 (1966)"
+  },
+  {
+   "name": "Rytova-Keldysh real-space potential solved numerically or variationally (the standard practice for transition-metal dichalcogenide monolayers)",
+   "expression": "-e**2/(8*eps0*r0)*(struveh0(kappa*r/r0) - bessely(0, kappa*r/r0))  # Struve H0 is not in exactlang; reference form only",
+   "source": "Berkelbach, Hybertsen and Reichman, Phys. Rev. B 88, 045318 (2013); Cudazzo, Tokatly and Rubio, Phys. Rev. B 84, 085406 (2011)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "2D hydrogen exciton",
+   "what": "exact Coulomb result in two dimensions: E_n = Ry*/(n - 1/2)**2, so the ground state is bound by 4Ry*",
+   "source": "Shinada and Sugano, J. Phys. Soc. Jpn. 21, 1936 (1966)"
+  },
+  {
+   "stage": "screened thin-film interaction",
+   "what": "the potential between charges in a thin dielectric film, which is logarithmic below r0 and Coulombic above it",
+   "source": "N. S. Rytova, Moscow Univ. Phys. Bull. 3, 30 (1967); L. V. Keldysh, JETP Lett. 29, 658 (1979)"
+  },
+  {
+   "stage": "2D crystals",
+   "what": "r0 = 2*pi*chi_2D from the sheet polarizability; strong-screening analysis and variational and numerical binding energies for MoS2-type monolayers",
+   "source": "Cudazzo, Tokatly and Rubio, Phys. Rev. B 84, 085406 (2011); Berkelbach, Hybertsen and Reichman, Phys. Rev. B 88, 045318 (2013)"
+  },
+  {
+   "stage": "this spec",
+   "what": "the one-exponential variational optimum done in momentum space: <V> = -(e**2/(4*pi*eps0))*(2/a)*integral(dt/((kappa + 2*r0*t/a)*(1+t**2)**(3/2))). Setting the derivative to zero gives the closed parametric form. The true eigenvalue is still to do",
+   "source": "derivation in this spec; the true eigenvalue is still to be traced to a published table"
+  }
+ ],
+ "links": [
+  {
+   "to": "hydrogen",
+   "type": "limit of",
+   "note": "at r0 -> 0 this is the 2D hydrogen problem, whose ground state is bound 4 times as strongly as in 3D"
+  },
+  {
+   "to": "thomas-fermi-screening-length",
+   "type": "same structure",
+   "note": "a screening length that changes the Coulomb attraction at short range"
+  },
+  {
+   "to": "sommerfeld-coulomb-enhancement-factor",
+   "type": "same structure",
+   "note": "the same electron-hole Coulomb attraction, in the continuum instead of the bound state"
+  },
+  {
+   "to": "two-dimensional-fermi-gas-chemical-potential",
+   "type": "same structure",
+   "note": "two-dimensional semiconductor physics"
+  }
+ ],
+ "sources": [
+  "M. Shinada and S. Sugano, J. Phys. Soc. Jpn. 21, 1936 (1966)",
+  "X. L. Yang, S. H. Guo, F. T. Chan, K. W. Wong and W. Y. Ching, Phys. Rev. A 43, 1186 (1991)",
+  "N. S. Rytova, Moscow Univ. Phys. Bull. 3, 30 (1967)",
+  "L. V. Keldysh, JETP Lett. 29, 658 (1979)",
+  "P. Cudazzo, I. V. Tokatly and A. Rubio, Phys. Rev. B 84, 085406 (2011)",
+  "T. C. Berkelbach, M. S. Hybertsen and D. R. Reichman, Phys. Rev. B 88, 045318 (2013)",
+  "CODATA 2022 (Rydberg energy h*c*R_inf)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rytova-keldysh-exciton-binding-energy",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: weak screening (r0 -> 0): the 2D hydrogen result 4Ry*",
+     "passed": true,
+     "note": "form vs exact 2.00e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: strong screening (r0 >> kappa*a0): logarithmic regime of the variational optimum, rho ~ b**2/2",
+     "passed": true,
+     "note": "form vs exact 1.50e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (2D hydrogen ground state E_b = 4 Ry (Shinada and Sugano, J. Phys. Soc. Jpn. 21, 1936 (1966); Yang et al., Phys. Rev. A 43, 1186 (1991)), with Ry = h*c*R_inf = 2.1798723611030e-18 J (CODATA 2022))",
+     "passed": true,
+     "note": "exact 8.719489427e-18 vs published 8.7194894444e-18 (2.0e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "T. C. Berkelbach, M. S. Hybertsen, and D. R. Reichman, Phys. Rev. B 88, 045318 (2013); P. Cudazzo, I. V. Tokatly, and A. Rubio, Phys. Rev. B 84, 085406 (2011); M. Shinada and S. Sugano, J. Phys. Soc. Jpn. 21, 1936 (1966)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The strong-screening limit's label says rho ~ b**2/2. From the spec's own parametrisation, rho = b/(2*M(b)) with M = 2*I2, where I2 = integral(1/((1+b*t)**2*(1+t**2)**(3/2)), t, 0, oo). For large b, I2 -> 1/b, so rho -> b**2/4, not b**2/2. The limit's form, 4Ry*(2*log(2*b) - 3)/b**2, is itself correct. Large-b asymptotics: I1 = (log(2*b) - 1)/b + ..., because integral of (1/(t*(1+t**2)**(3/2)) - [t<1]/t) = log(2) - 1; I2 = 1/b + O(1/b**2); so 2*I1*I2 - I2**2 -> (2*log(2*b) - 3)/b**2. In physical terms this is E_b ~ (e**2/(8*pi*eps0*r0))*(log(16*rho) - 3). Its leading logarithm, (e**2/(8*pi*eps0*r0))*log(rho), matches the true eigenvalue of the logarithmic potential; only the constant differs, as expected for a variational result.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The only published value is the trivial unscreened point (b -> 0, giving 4 Ry). No value at finite screening, such as intermediate b, is checked against an outside table, so the nontrivial part of the parametric curve is tested only by the derived asymptotic limit. For example, it could be compared with the variational binding energies for the Rytova-Keldysh potential in Berkelbach, Hybertsen and Reichman (2013), or with Cudazzo, Tokatly and Rubio (2011). This is not a definitional error, because the spec openly states that it is a variational lower bound.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Scope wording: the target is labelled the '1s exciton binding energy', but the definition is the one-exponential variational optimum. That optimum is a rigorous lower bound, exact only as r0 -> 0, and it differs from the true eigenvalue by a few percent at intermediate screening and by an O(1) constant inside the logarithm at strong screening. The 'computes' text says this honestly; the target's 'meaning' field should say it too.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Checked by derivation. For the trial function psi ~ exp(-r/a), the Fourier transform of the density is (1+(q*a/2)**2)**(-3/2). This gives <T> = hbar**2/(2*mu*a**2) and <V> = -(e**2/(4*pi*eps0))*(2/a)*I1(b), with b = 2*r0/(kappa*a). Using b*dI1/db = I2 - I1, setting dE/da = 0 gives a = a0*/(2*I2), where a0* = 4*pi*eps0*kappa*hbar**2/(mu*e**2). From this, r0 = b*kappa**2*eps0*hbar*h/(2*I2*mu*e**2) and E_b = 4Ry*(2*I1*I2 - I2**2), with 4Ry* = mu*e**4/(2*kappa**2*eps0**2*h**2). All of these match the spec. The 2D hydrogen result 4Ry* is from Shinada and Sugano (1966) and Yang et al. (1991); 4 x 2.1798723611e-18 J = 8.7194894444e-18 J (CODATA 2022). The real-space reference form -(e**2/(8*eps0*r0))*[H0 - Y0](kappa*r/r0) correctly tends to -e**2/(4*pi*eps0*kappa*r) at large r (Rytova 1967; Keldysh 1979; Cudazzo et al., PRB 84, 085406 (2011); Berkelbach et al., PRB 88, 045318 (2013)). All the cited sources are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

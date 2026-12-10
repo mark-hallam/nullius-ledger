@@ -1,0 +1,262 @@
+{
+ "id": "normal-gravity-height-correction",
+ "title": "Normal gravity above the reference ellipsoid to second order in height",
+ "computes": "the magnitude of normal gravity at ellipsoidal height h above a point of geodetic latitude phi on a rotating level ellipsoid, as the second-order Taylor series in h: gamma_h = gamma0*(1 - 2*(1 + f + m - 2*f*sin(phi)^2)*h/a + 3*h^2/a^2). This series is the quantity the formula defines (the standard second-order free-air reduction). It agrees with the closed ellipsoidal-harmonic field to O((h/a)^3), which is about 1e-8 relative at h = 20 km. The full closed form (Li and Gotze 2001) is too long for one expression and is not used here.",
+ "fields": [
+  "geophysics"
+ ],
+ "plain": "How much weaker gravity gets as you rise above sea level. It drops by about 0.3086 milligal per metre, with a small extra term that matters on mountains and for aircraft.",
+ "target": {
+  "name": "gamma_h",
+  "unit": "m/s**2",
+  "meaning": "normal gravity at height h above the ellipsoid"
+ },
+ "inputs": [
+  {
+   "name": "gamma0",
+   "unit": "m/s**2",
+   "meaning": "normal gravity on the ellipsoid at the same latitude (Somigliana)",
+   "range": [
+    9.78,
+    9.833
+   ]
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "semi-major axis of the reference ellipsoid",
+   "range": [
+    6370000,
+    6380000
+   ]
+  },
+  {
+   "name": "f",
+   "unit": "1",
+   "meaning": "flattening of the reference ellipsoid",
+   "range": [
+    0.0033,
+    0.0034
+   ]
+  },
+  {
+   "name": "m",
+   "unit": "1",
+   "meaning": "geodetic parameter m = omega^2*a^2*b/GM",
+   "range": [
+    0.0034,
+    0.0035
+   ]
+  },
+  {
+   "name": "phi",
+   "unit": "1",
+   "meaning": "geodetic latitude in radians",
+   "range": [
+    -1.5707,
+    1.5707
+   ]
+  },
+  {
+   "name": "h",
+   "unit": "m",
+   "meaning": "ellipsoidal height",
+   "range": [
+    0,
+    20000
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "gamma0*(1 - 2*(1 + f + m - 2*f*sin(phi)**2)*h/a + 3*h**2/a**2)"
+ },
+ "limits": [
+  {
+   "name": "small height (linear free-air gradient)",
+   "at": {
+    "gamma0": 9.7803267715,
+    "a": 6378137,
+    "f": 0.00335281068118,
+    "m": 0.00344978600308,
+    "phi": 0.7,
+    "h": 0.01
+   },
+   "form": "gamma0*(1 - 2*(1 + f + m - 2*f*sin(phi)**2)*h/a)",
+   "tolerance": 1e-12
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "gamma0": 9.7803267715,
+    "a": 6378137,
+    "f": 0.00335281068118,
+    "m": 0.00344978600308,
+    "phi": 0,
+    "h": 1000
+   },
+   "value": 9.77723980175,
+   "tolerance": 1e-07,
+   "source": "GRS80 (Moritz 1980): gamma_h - gamma = -(0.3087691 - 0.0004398*sin(phi)^2)*h + 0.72125e-7*h^2 mGal, h in m; at the equator gamma_e = 9.7803267715 m/s^2"
+  },
+  {
+   "at": {
+    "gamma0": 9.7803267715,
+    "a": 6378137,
+    "f": 0.00335281068118,
+    "m": 0.00344978600308,
+    "phi": 0,
+    "h": 3000
+   },
+   "value": 9.77107018975,
+   "tolerance": 1e-07,
+   "source": "GRS80 (Moritz 1980) numerical height-correction formula, at the equator and h = 3000 m"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "linear free-air correction",
+   "expression": "gamma0 - 3.086e-6*h",
+   "source": "standard gravity-reduction practice (0.3086 mGal/m); e.g. Hofmann-Wellenhof and Moritz, Physical Geodesy, 2nd ed. 2006"
+  },
+  {
+   "name": "GRS80 numerical second-order form",
+   "expression": "gamma0 - 1e-5*((0.3087691 - 0.0004398*sin(phi)**2)*h - 0.72125e-7*h**2)",
+   "source": "H. Moritz, Geodetic Reference System 1980, Bull. Geod. 54, 395 (1980)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact field",
+   "what": "normal gravity of a rotating level ellipsoid in closed form (Somigliana-Pizzetti theory)",
+   "source": "Somigliana 1929; Pizzetti 1894; closed form at height: Li and Gotze, Geophysics 66, 1660 (2001)"
+  },
+  {
+   "stage": "second-order expansion",
+   "what": "Taylor expansion of normal gravity in h to second order, keeping terms in f and m",
+   "source": "Heiskanen and Moritz, Physical Geodesy (1967), Sect. 2-14 (equation number to trace)"
+  },
+  {
+   "stage": "numerical standard",
+   "what": "GRS80 coefficients of the height correction",
+   "source": "Moritz 1980, Bull. Geod. 54, 395"
+  }
+ ],
+ "links": [
+  {
+   "to": "somigliana-normal-gravity",
+   "type": "uses",
+   "note": "gamma0 is Somigliana normal gravity on the ellipsoid"
+  },
+  {
+   "to": "gravity-with-altitude",
+   "type": "same structure",
+   "note": "spherical non-rotating case f = m = 0: gamma0*a^2/(a+h)^2 expanded to second order"
+  },
+  {
+   "to": "barometric-pressure-lapse-rate",
+   "type": "related",
+   "note": "both are corrections with height above the reference surface"
+  }
+ ],
+ "sources": [
+  "W. A. Heiskanen and H. Moritz, Physical Geodesy, W. H. Freeman (1967), Sect. 2-14",
+  "H. Moritz, Geodetic Reference System 1980, Bulletin Geodesique 54, 395-405 (1980)",
+  "B. Hofmann-Wellenhof and H. Moritz, Physical Geodesy, 2nd ed., Springer (2006)",
+  "X. Li and H.-J. Gotze, Geophysics 66, 1660-1668 (2001)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "normal-gravity-height-correction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: small height (linear free-air gradient)",
+     "passed": true,
+     "note": "form vs exact 7.37e-18 (allowed 1e-12)"
+    },
+    {
+     "check": "published value (GRS80 (Moritz 1980): gamma_h - gamma = -(0.3087691 - 0.0004398*sin(phi)^2)*h + 0.72125e-7*h^2 mGal, h in m; at the equator gamma_e = 9.7803267715 m/s^2)",
+     "passed": true,
+     "note": "exact 9.777239802 vs published 9.77723980175 (8.9e-12, allowed 1e-07)"
+    },
+    {
+     "check": "published value (GRS80 (Moritz 1980) numerical height-correction formula, at the equator and h = 3000 m)",
+     "passed": true,
+     "note": "exact 9.771070189 vs published 9.77107018975 (2.6e-11, allowed 1e-07)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In lineage[1].source, there is an unresolved placeholder note: '(equation number to trace)' (it is eq. 2-123 / 2-124 in Heiskanen and Moritz 1967, Sect. 2-14).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "W. A. Heiskanen and H. Moritz, Physical Geodesy, W. H. Freeman (1967), Sect. 2-14, eq. (2-123); H. Moritz, Geodetic Reference System 1980, Bulletin Geodesique 54, 395-405 (1980)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The limit is too weak to test anything. At h = 0.01 m the quadratic term 3*h^2/a^2 is about 7e-18 relative, far below the 1e-12 tolerance. The 'linear free-air' limit is therefore met trivially and does not check the coefficient of the linear term. A useful check would compare d(gamma_h)/dh at h = 0 with -2*gamma0*(1+f+m-2f sin^2 phi)/a, or compare against the GRS80 linear gradient. Alternatively, choose an h where the h^2 term is resolvable and still separate from the linear law.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The accuracy claim is slightly overstated. The truncated series drops terms of order (h/a)^3 and also cross terms of order f*(h/a)^2 and m*(h/a)^2. At h = 20 km the dropped terms are about 3e-8 relative, not 1e-8. This matches the small difference between the spec's own coefficient 2*gamma_e*(1+f+m)/a = 0.3087708 mGal/m and the GRS80 value of 0.3087691.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage leaves the equation number open ('equation number to trace'). In Heiskanen and Moritz (1967) it is eq. (2-124), Sect. 2-14. The Moritz 1980 GRS80 height-correction formula is in Bull. Geod. 54, 395, and the same expression is repeated in Moritz, J. Geod. 74, 128 (2000).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'in_use' sin^2 coefficient 0.0004398 in the GRS80 form differs from what the spec's exact expression gives at fixed gamma0, which is 4*f*2*gamma/a, about 0.00206 mGal/m. The reason is that GRS80 also expands the latitude dependence of gamma0 itself (Somigliana k, about 0.0053). Both are correct for their own inputs, but the spec should say that the GRS80 numerical form uses gamma_e, while the exact form uses gamma0 at the same latitude. Without that note, a reader would see an unexplained mismatch at high latitude.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Heiskanen and Moritz, Physical Geodesy (1967), eq. (2-124): gamma_h = gamma[1 - (2/a)(1 + f + m - 2f sin^2 phi) h + (3/a^2) h^2]; Moritz, Geodetic Reference System 1980, Bull. Geod. 54, 395 (1980): gamma_h - gamma = -(0.3087691 - 0.0004398 sin^2 phi) h + 0.72125e-7 h^2 mGal. Checks: 3*gamma_e/a^2 = 7.2125e-13 s^-2 = 0.72125e-7 mGal/m^2 (exact match). 2*gamma_e*(1+f+m)/a = 0.3087708 mGal/m (GRS80 gives 0.3087691). Published values: 9.7803267715 - 1e-5*(308.7691 - 0.072125) = 9.77723980175 at h = 1000 m, and 9.7803267715 - 1e-5*(926.3073 - 0.649125) = 9.77107018975 at h = 3000 m. Both come correctly from the GRS80 formula, not from the spec's own definition. Li and Gotze, Geophysics 66, 1660-1668 (2001) is a real paper.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

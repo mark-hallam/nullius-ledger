@@ -1,0 +1,223 @@
+{
+ "id": "taylor-maccoll-cone-shock-angle",
+ "title": "Taylor–Maccoll conical shock: flow just behind the shock (starting value)",
+ "computes": "the normal (polar) velocity component just behind a conical shock, divided by the maximum adiabatic velocity, |V_theta,s|/V_max. This is the exact starting value from which the Taylor–Maccoll equation is integrated inward toward the cone surface. The cone half-angle and the surface pressure are found where V_theta reaches zero. That step needs numerical integration of a nonlinear ODE (ordinary differential equation), which nullius.exactlang cannot express, so this spec defines only the exact closed-form shock-side value and leaves the cone angle to the in-use tables.",
+ "fields": [
+  "fluids"
+ ],
+ "plain": "Supersonic air hitting a sharp cone forms a cone-shaped shock. This gives the exact flow speed across the shock just behind it, which is where the calculation of the cone flow starts.",
+ "target": {
+  "name": "w_s",
+  "unit": "1",
+  "meaning": "magnitude of the polar velocity just behind the conical shock divided by the maximum adiabatic velocity, -V_theta/V_max"
+ },
+ "inputs": [
+  {
+   "name": "Mn",
+   "unit": "1",
+   "meaning": "upstream Mach number normal to the shock, M1*sin(beta)",
+   "range": [
+    1.05,
+    6
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "beta",
+   "unit": "1",
+   "meaning": "shock wave angle in radians, measured from the cone axis",
+   "range": [
+    0.2,
+    1.5707963267948966
+   ]
+  },
+  {
+   "name": "gam",
+   "unit": "1",
+   "meaning": "ratio of specific heats",
+   "range": [
+    1.1,
+    1.67
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sin(beta)*((gam-1)*Mn**2+2)/((gam+1)*Mn**2)*(1+2*sin(beta)**2/((gam-1)*Mn**2))**(-1/2)"
+ },
+ "limits": [
+  {
+   "name": "hypersonic (strong shock) limit, density ratio (gam+1)/(gam-1) and V1 -> V_max",
+   "at": {
+    "Mn": 10000,
+    "beta": 0.5,
+    "gam": 1.4
+   },
+   "form": "sin(beta)*(gam-1)/(gam+1)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Mn": 2,
+    "beta": 1.5707963267948966,
+    "gam": 1.4
+   },
+   "value": 0.25,
+   "tolerance": 0.0005,
+   "source": "NACA Report 1135 (Ames Research Staff, 1953), normal-shock table at M=2, gam=1.4: rho2/rho1 = 2.667, so -V_theta/V1 = 0.375; combined with V1/V_max = 2/3 from the isentropic relation"
+  },
+  {
+   "at": {
+    "Mn": 3,
+    "beta": 1.5707963267948966,
+    "gam": 1.4
+   },
+   "value": 0.20787,
+   "tolerance": 0.0005,
+   "source": "NACA Report 1135 (Ames Research Staff, 1953), normal-shock table at M=3, gam=1.4: rho2/rho1 = 3.857; combined with V1/V_max = (1+2/((gam-1)M^2))^(-1/2)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Taylor–Maccoll equation (residual, V' = V/V_max as a function of polar angle th; Vr, dVr, ddVr are V_r and its first and second derivatives)",
+   "expression": "(gam-1)/2*(1-Vr**2-dVr**2)*(2*Vr+dVr*cot(th)+ddVr) - dVr*(Vr*dVr+dVr*ddVr)",
+   "source": "G. I. Taylor and J. W. Maccoll, Proc. R. Soc. Lond. A 139, 278 (1933); J. D. Anderson, Modern Compressible Flow, ch. 10"
+  },
+  {
+   "name": "cone-flow tables (shock angle, surface pressure against cone angle and Mach number)",
+   "expression": "(tabulated, numerical integration of the Taylor–Maccoll equation)",
+   "source": "Z. Kopal, Tables of Supersonic Flow Around Cones, MIT Center of Analysis Tech. Rep. 1 (1947); J. L. Sims, NASA SP-3004 (1964)"
+  },
+  {
+   "name": "oblique-shock jump used as the initial condition",
+   "expression": "sin(beta)*((gam-1)*Mn**2+2)/((gam+1)*Mn**2)",
+   "source": "NACA Report 1135 (1953)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "conical self-similar flow: the Euler equations reduce to the Taylor–Maccoll ODE in the polar angle, started from the oblique-shock jump",
+   "source": "Taylor and Maccoll, 1933"
+  },
+  {
+   "stage": "tables",
+   "what": "numerical cone-flow tables used in design",
+   "source": "Kopal, 1947; Sims, NASA SP-3004, 1964"
+  }
+ ],
+ "links": [
+  {
+   "to": "oblique-shock-wave-angle",
+   "type": "uses",
+   "note": "the shock-side starting value is the oblique-shock jump at angle beta"
+  },
+  {
+   "to": "normal-shock-pressure-ratio",
+   "type": "limit of",
+   "note": "at beta = pi/2 the jump is the normal shock"
+  },
+  {
+   "to": "prandtl-meyer-expansion-angle",
+   "type": "same structure",
+   "note": "another exact supersonic-flow relation"
+  }
+ ],
+ "sources": [
+  "G. I. Taylor and J. W. Maccoll, Proc. R. Soc. Lond. A 139, 278 (1933)",
+  "Ames Research Staff, NACA Report 1135 (1953)",
+  "Z. Kopal, Tables of Supersonic Flow Around Cones, MIT (1947)",
+  "J. L. Sims, NASA SP-3004 (1964)"
+ ],
+ "note": "Scope: the cone half-angle and the surface pressure need numerical integration of the Taylor–Maccoll ODE, which exactlang cannot express. This spec's exact target is the closed-form value at the shock where that integration starts. Exact published cone-angle values from Sims (1964) are still to trace and should be added once the language supports ODE integration.",
+ "_checked": {
+  "checks": {
+   "id": "taylor-maccoll-cone-shock-angle",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: hypersonic (strong shock) limit, density ratio (gam+1)/(gam-1) and V1 -> V_max",
+     "passed": true,
+     "note": "form vs exact 4.43e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (NACA Report 1135 (Ames Research Staff, 1953), normal-shock table at M=2, gam=1.4: rho2/rho1 = 2.667, so -V_theta/V1 = 0.375; combined with V1/V_max = 2/3 from the isentropic relation)",
+     "passed": true,
+     "note": "exact 0.25 vs published 0.25 (1.1e-16, allowed 0.0005)"
+    },
+    {
+     "check": "published value (NACA Report 1135 (Ames Research Staff, 1953), normal-shock table at M=3, gam=1.4: rho2/rho1 = 3.857; combined with V1/V_max = (1+2/((gam-1)M^2))^(-1/2))",
+     "passed": true,
+     "note": "exact 0.2078698548 vs published 0.20787 (7.0e-07, allowed 0.0005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Taylor & Maccoll, Proc. R. Soc. Lond. A 139, 278 (1933); Anderson, Modern Compressible Flow, ch. 10: just behind the shock V_θ = -V1 sin(β) ρ1/ρ2 with ρ1/ρ2 = [(γ-1)Mn²+2]/[(γ+1)Mn²], Mn=M1 sin(β), and V1/V_max = [1+2/((γ-1)M1²)]^{-1/2} (NACA Report 1135). Strong-shock limit sin(β)(γ-1)/(γ+1). Normal-shock checks: M=2, γ=1.4 gives (3/8)*(2/3)=1/4; M=3 gives √14/18 ≈ 0.207870."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The id ('taylor-maccoll-cone-shock-angle') and the title suggest the spec computes the cone or shock angle. The target is actually the shock-side starting value -V_theta,s/V_max, with beta as an input. The id or title should be renamed, for example to '...-shock-side-polar-velocity', to say what is computed. The definition itself is correct. The tangential velocity is continuous across the shock and the normal velocity jumps by the density ratio, so V_theta,s = -V1 sin(beta) rho1/rho2, with rho1/rho2 = ((gam-1)Mn^2+2)/((gam+1)Mn^2). Also V1/V_max = (1+2/((gam-1)M1^2))^(-1/2) with M1 = Mn/sin(beta), which gives the spec's factor 2 sin^2(beta)/((gam-1)Mn^2).",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both published values use beta = pi/2, the normal-shock case. That case is degenerate for a conical flow. Neither value checks the sin(beta) factors where they matter. Only the M1 = Mn/sin(beta) substitution and the leading sin(beta) are tested, and only through the hypersonic limit. A value at an interior beta, built from the NACA 1135 oblique-shock chart and isentropic table entries, would be a stronger check. Both existing values are correct: M=2 gives 0.375 x 2/3 = 0.25, and M=3 gives (1/3.857) x 0.80178 = 0.20787.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Each published value combines a tabulated density ratio with V1/V_max worked out from the isentropic energy relation, not read from a table. NACA 1135 tabulates V/a*, not V/V_max, and V/V_max = (V/a*) * sqrt((gam-1)/(gam+1)). The source should cite the V/a* column (M=2: 1.6330; M=3: 1.9640) so that both factors trace to the outside table. The numbers agree either way.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'normal-shock-pressure-ratio' link is labelled 'limit of', but this spec reduces to the normal-shock density/velocity ratio, not the pressure ratio. The link label should be corrected.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Shock-side initial condition for the Taylor–Maccoll problem: V'_theta,s = -V'_1 sin(beta) (rho1/rho2), with rho1/rho2 = [(gam-1)M1^2 sin^2 beta + 2]/[(gam+1)M1^2 sin^2 beta] and V'_1 = V1/V_max = [1 + 2/((gam-1)M1^2)]^(-1/2) (J. D. Anderson, Modern Compressible Flow, 3rd ed., §10.4, Eqs. 10.16 and 10.20 with the oblique-shock relations of ch. 4; NACA Report 1135, 1953). The Taylor–Maccoll ODE in the in_use list matches Anderson Eq. 10.15. The sources are real: Taylor & Maccoll, Proc. R. Soc. Lond. A 139, 278–311 (1933); Kopal, MIT Center of Analysis Tech. Rep. 1 (1947); Sims, NASA SP-3004 (1964).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

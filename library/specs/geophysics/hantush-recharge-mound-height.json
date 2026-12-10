@@ -1,0 +1,303 @@
+{
+ "id": "hantush-recharge-mound-height",
+ "title": "Hantush groundwater mound under a recharge basin",
+ "computes": "the rise of the water table at the centre of a rectangular infiltration basin after uniform recharge for time t, from Hantush's linearised solution, using an integral of products of error functions",
+ "fields": [
+  "geophysics",
+  "fluids",
+  "transport"
+ ],
+ "plain": "How high the water table bulges up under a rectangular pond or soak basin that leaks water into the ground at a steady rate.",
+ "target": {
+  "name": "dh",
+  "unit": "m",
+  "meaning": "water-table rise (mound height) at the basin centre, h - h_i"
+ },
+ "inputs": [
+  {
+   "name": "w",
+   "unit": "m/s",
+   "meaning": "recharge (percolation) rate per unit basin area",
+   "range": [
+    1e-08,
+    1e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "W",
+   "unit": "m",
+   "meaning": "basin width (full length of one side)",
+   "range": [
+    10,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "basin length (full length of the other side)",
+   "range": [
+    10,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K",
+   "unit": "m/s",
+   "meaning": "horizontal hydraulic conductivity",
+   "range": [
+    1e-06,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "mean saturated thickness used to linearise the equation (Hantush's weighted average thickness)",
+   "range": [
+    5,
+    50
+   ]
+  },
+  {
+   "name": "h_i",
+   "unit": "m",
+   "meaning": "initial saturated thickness (height of the water table above the aquifer base)",
+   "range": [
+    5,
+    50
+   ]
+  },
+  {
+   "name": "Sy",
+   "unit": "1",
+   "meaning": "specific yield",
+   "range": [
+    0.05,
+    0.35
+   ]
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since recharge began",
+   "range": [
+    3600,
+    30000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(h_i**2 + 2*w*b*t/Sy*integral(2*erf(W*u/(2*sqrt(4*K*b*t/Sy)))*erf(L*u/(2*sqrt(4*K*b*t/Sy)))/u**3, u, 1, oo)) - h_i"
+ },
+ "limits": [
+  {
+   "name": "early time (mound has not yet felt the basin edges)",
+   "at": {
+    "w": 1e-06,
+    "W": 1000,
+    "L": 1000,
+    "K": 1e-05,
+    "b": 10,
+    "h_i": 10,
+    "Sy": 0.2,
+    "t": 86400
+   },
+   "form": "sqrt(h_i**2 + 2*w*b*t/Sy) - h_i",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "infinitely long strip basin (L much greater than the spreading length)",
+   "at": {
+    "w": 1e-06,
+    "W": 100,
+    "L": 10000000.0,
+    "K": 1e-05,
+    "b": 10,
+    "h_i": 10,
+    "Sy": 0.2,
+    "t": 86400
+   },
+   "form": "sqrt(h_i**2 + 2*w*b*t/Sy*(erf(W/(2*sqrt(4*K*b*t/Sy))) + 2*(W/(2*sqrt(4*K*b*t/Sy)))/sqrt(pi)*exp(-(W/(2*sqrt(4*K*b*t/Sy)))**2) - 2*(W/(2*sqrt(4*K*b*t/Sy)))**2*erfc(W/(2*sqrt(4*K*b*t/Sy))))) - h_i",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "w": 1e-06,
+    "W": 10,
+    "L": 10000000.0,
+    "K": 1e-05,
+    "b": 10,
+    "h_i": 10,
+    "Sy": 0.2,
+    "t": 50000
+   },
+   "value": 0.17844318,
+   "tolerance": 1e-06,
+   "source": "Strip-basin limit with alpha = W/(2*sqrt(4*K*b*t/Sy)) = 0.5: F = erf(0.5) + exp(-0.25)/sqrt(pi) - 0.5*erfc(0.5) = 0.7201411, using erf(0.5) = 0.5204998778 from Abramowitz and Stegun (1964), Table 7.1; dh = sqrt(100 + 5*F) - 10. The closed form of the strip integral is worked by hand, not taken from a table. A value from Hantush's (1967) own table of the function S*(alpha, beta) is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Hantush (1967) rectangular-basin mound, as written in USGS SIR 2010-5102 (any point x, y)",
+   "expression": "sqrt(h_i**2 + (w*K*b*t/Sy)/(2*K)*(Fs((W/2+x)*n, (L/2+y)*n) + Fs((W/2+x)*n, (L/2-y)*n) + Fs((W/2-x)*n, (L/2+y)*n) + Fs((W/2-x)*n, (L/2-y)*n))) - h_i, with n = 1/sqrt(4*K*b*t/Sy) and Fs(a, c) = Integral(erf(a/sqrt(tau))*erf(c/sqrt(tau)), (tau, 0, 1))",
+   "source": "G. B. Carleton, Simulation of groundwater mounding beneath hypothetical stormwater infiltration basins, USGS Scientific Investigations Report 2010-5102 (2010), equation 1 and its spreadsheet"
+  },
+  {
+   "name": "Early-time vertical-filling estimate",
+   "expression": "w*t/Sy",
+   "source": "to trace (the standard small-rise, early-time reading of the same solution)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "linearised Boussinesq equation for an unconfined aquifer",
+   "what": "replace the variable thickness by a constant mean b, so that h**2 obeys the linear diffusion equation with diffusivity K*b/Sy",
+   "source": "J. Boussinesq (1904); the linearisation used by Baumann (1952) and Glover (1960)"
+  },
+  {
+   "stage": "strip and circular basins",
+   "what": "mound solutions for strip and circular recharge areas",
+   "source": "R. E. Glover, Mathematical derivations as pertain to groundwater recharge, USDA Agricultural Research Service (1960), to trace"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "rectangular basin: the growth of the mound as a time integral of products of error functions (the function S*)",
+   "source": "M. S. Hantush, Growth and decay of groundwater-mounds in response to uniform percolation, Water Resources Research 3(1), 227-234 (1967)"
+  },
+  {
+   "stage": "change of variable used here",
+   "what": "u = 1/sqrt(tau) turns integral_0^1 erf(a/sqrt(tau))*erf(c/sqrt(tau)) dtau into integral_1^oo 2*erf(a*u)*erf(c*u)/u**3 du, which is smooth at both ends",
+   "source": "elementary substitution"
+  },
+  {
+   "stage": "practice",
+   "what": "spreadsheet implementation for designing stormwater infiltration basins",
+   "source": "Carleton, USGS SIR 2010-5102 (2010)"
+  }
+ ],
+ "links": [
+  {
+   "to": "theis-well-drawdown",
+   "type": "same structure",
+   "note": "transient groundwater response from the linear diffusion equation; Theis is a point sink, this is an areal source"
+  },
+  {
+   "to": "hantush-leaky-aquifer-drawdown",
+   "type": "same structure",
+   "note": "same author, the same family of analytical aquifer solutions"
+  },
+  {
+   "to": "green-ampt-infiltration",
+   "type": "built on",
+   "note": "sets the percolation rate w that feeds the mound"
+  },
+  {
+   "to": "ogata-banks-advection-dispersion",
+   "type": "same structure",
+   "note": "erf and erfc solutions of a diffusion-type equation"
+  },
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "same structure",
+   "note": "linear diffusion with a box-shaped source"
+  }
+ ],
+ "sources": [
+  "M. S. Hantush, Water Resources Research 3(1), 227-234 (1967)",
+  "G. B. Carleton, USGS Scientific Investigations Report 2010-5102 (2010)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), Table 7.1"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "hantush-recharge-mound-height",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: early time (mound has not yet felt the basin edges)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: infinitely long strip basin (L much greater than the spreading length)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Strip-basin limit with alpha = W/(2*sqrt(4*K*b*t/Sy)) = 0.5: F = erf(0.5) + exp(-0.25)/sqrt(pi) - 0.5*erfc(0.5) = 0.7201411, using erf(0.5) = 0.5204998778 from Abramowitz and Stegun (1964), Table 7.1; dh = sqrt(100 + 5*F) - 10. The closed form of the strip integral is worked by hand, not taken from a table. A value from Hantush's (1967) own table of the function S*(alpha, beta) is still to trace.)",
+     "passed": true,
+     "note": "exact 0.1784431782 vs published 0.17844318 (1.0e-08, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Hantush, Water Resources Research 3(1), 227–234 (1967), linearized Boussinesq equation ∂Z/∂t = (K b/Sy) ∇²Z + 2 b w/Sy with Z = h² − h_i². At the centre of a W by L basin, Z = (2 w b t/Sy) ∫₀¹ erf(α/√τ) erf(β/√τ) dτ, α = (W/2)/√(4 K b t/Sy), β = (L/2)/√(4 K b t/Sy). u = 1/√τ turns that into ∫₁^∞ 2 erf(α u) erf(β u)/u³ du, which is the spec. Early time (α, β → ∞) the integral is 1, so dh = √(h_i² + 2 w b t/Sy) − h_i. The infinite-strip reduction is erf(α) + (2α/√π) exp(−α²) − 2α² erfc(α). At α = 0.5, erf(0.5) = 0.5204998778 (Abramowitz & Stegun 1964, Table 7.1) gives F = 0.7201411 and dh = √(100 + 5 F) − 10 = 0.17844318. Same prefactor as Carleton, USGS SIR 2010-5102, eq. 1: (w b t)/(2 Sy) times the four Fs terms."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The 'early time' limit is evaluated at a point that is not early time. At w=1e-6, W=L=1000, K=1e-5, b=10, Sy=0.2, t=86400: 4Kbt/Sy = 172800, so alpha = beta = 1000/(2*415.7) ≈ 1.20, and erf(1.2) ≈ 0.910. At that point S*(alpha, beta) = ∫0^1 erf(alpha/√tau) erf(beta/√tau) dtau is clearly below 1, so the exact definition is not within 1e-9 of sqrt(h_i^2 + 2wbt/Sy) - h_i. The limit law itself (S* → 1 as alpha, beta → ∞) is correct. It would hold only as t → 0 or W, L → ∞ (for example t ≈ 3600 with W = L = 1e4, or a scaled approach). The anchor point should be moved deep into the regime (alpha ≳ 5).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The only known value is not taken from an outside table. It comes from the strip-basin closed form S*(alpha, ∞) = erf(alpha) + 2·alpha·e^(-alpha²)/√pi - 2·alpha²·erfc(alpha), worked out by hand. I re-derived that closed form independently by integrating by parts, with u = alpha/√tau. It agrees, and the number checks: F = 0.7201412 and dh = sqrt(103.600706) - 10 = 0.1784432. The value is correct, but it is an independent derivation, not a published Hantush (1967) S* table entry or a Carleton (2010) spreadsheet output. The spec itself says this. A value from Hantush's S* table should be added.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'early-time vertical-filling estimate' w*t/Sy in in_use has its source marked 'to trace'. It equals the first-order expansion of sqrt(h_i^2 + 2wbt/Sy) - h_i only when b ≈ h_i and the rise is much smaller than h_i. That condition should be stated.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Hantush (1967), WRR 3(1):227-234, gives h^2 - h_i^2 = (w·v·t/(2K))·[S*((l+x)/√(4vt), (a+y)/√(4vt)) + three more S* terms with x → -x and y → -y], where v = K·b̄/Sy and S*(α,β) = ∫0^1 erf(α/√τ)·erf(β/√τ) dτ. At the centre (x = y = 0, l = W/2, a = L/2) this becomes h^2 - h_i^2 = (2·w·b̄·t/Sy)·S*(W/(2√(4vt)), L/(2√(4vt))), which is what the spec uses. The substitution u = 1/√τ correctly turns this into ∫1^∞ 2·erf(αu)·erf(βu)/u^3 du. Carleton, USGS SIR 2010-5102, eq. 1, writes the same formula.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

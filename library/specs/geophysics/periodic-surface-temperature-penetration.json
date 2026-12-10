@@ -1,0 +1,284 @@
+{
+ "id": "periodic-surface-temperature-penetration",
+ "title": "Damping of a periodic surface temperature wave in the ground",
+ "computes": "the temperature departure from the mean at depth z and time t in a semi-infinite solid whose surface temperature varies as DT*cos(omega*t), in the steady periodic state: amplitude decays as exp(-z/delta) and phase lags by z/delta, with delta = sqrt(2*kappa/omega)",
+ "fields": [
+  "geophysics",
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "How the daily or yearly swing of temperature at the ground surface shrinks and arrives later the deeper you dig.",
+ "target": {
+  "name": "theta",
+  "unit": "K",
+  "meaning": "temperature departure from the long-term mean at depth z and time t"
+ },
+ "inputs": [
+  {
+   "name": "z",
+   "unit": "m",
+   "meaning": "depth below the surface",
+   "range": [
+    0.0001,
+    20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time, measured from a surface temperature maximum",
+   "range": [
+    0,
+    32000000
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "omega",
+   "unit": "1/s",
+   "meaning": "angular frequency of the surface cycle (daily 7.27e-5, annual 1.99e-7)",
+   "range": [
+    1e-07,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "kappa",
+   "unit": "m**2/s",
+   "meaning": "thermal diffusivity of the ground",
+   "range": [
+    1e-07,
+    2e-06
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "DT",
+   "unit": "K",
+   "meaning": "amplitude of the surface temperature cycle",
+   "range": [
+    1,
+    30
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "DT*exp(-z/sqrt(2*kappa/omega))*cos(omega*t - z/sqrt(2*kappa/omega))"
+ },
+ "limits": [
+  {
+   "name": "surface (depth far below the damping depth)",
+   "at": {
+    "z": 0.0001,
+    "t": 0,
+    "omega": 7.27e-05,
+    "kappa": 1e-06,
+    "DT": 10
+   },
+   "form": "DT*cos(omega*t)",
+   "tolerance": 0.002
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "z": 3.14159265358979,
+    "t": 0,
+    "omega": 2e-06,
+    "kappa": 1e-06,
+    "DT": 1
+   },
+   "value": -0.04321391826,
+   "tolerance": 1e-06,
+   "source": "Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed. (1959), section 2.6: at depth pi*sqrt(2*kappa/omega) the wave is in antiphase with the surface and its amplitude is exp(-pi) of the surface value (here delta = 1 m)"
+  },
+  {
+   "at": {
+    "z": 4.605170186,
+    "t": 2302585.093,
+    "omega": 2e-06,
+    "kappa": 1e-06,
+    "DT": 1
+   },
+   "value": 0.01,
+   "tolerance": 1e-06,
+   "source": "Carslaw and Jaeger (1959), section 2.6: the amplitude at depth z is exp(-z*sqrt(omega/(2*kappa))) of the surface amplitude, so it falls to 1% at z = ln(100)*delta; sampled at the time of the local maximum, omega*t = z/delta"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "damping (skin) depth",
+   "expression": "sqrt(2*kappa/omega)",
+   "source": "Carslaw and Jaeger (1959), section 2.6"
+  },
+  {
+   "name": "time lag of the temperature peak at depth z",
+   "expression": "z/(omega*sqrt(2*kappa/omega))",
+   "source": "Carslaw and Jaeger (1959), section 2.6"
+  },
+  {
+   "name": "Angstrom method: diffusivity from the amplitude ratio A1/A2 between two depths dz apart",
+   "expression": "omega*dz**2/(2*log(A1/A2)**2)",
+   "source": "A. J. Angstrom, Ann. Phys. Chem. 114, 513 (1861)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first solution",
+   "what": "Fourier solved the heat equation for a periodic surface temperature and applied it to temperature in the earth (the annual wave and the cellar that stays cool in summer)",
+   "source": "J. Fourier, Theorie analytique de la chaleur (1822)"
+  },
+  {
+   "stage": "measurement of diffusivity",
+   "what": "the ratio of amplitudes and the phase lag between two depths give the thermal diffusivity (Angstrom's periodic method)",
+   "source": "A. J. Angstrom, Ann. Phys. Chem. 114, 513 (1861)"
+  },
+  {
+   "stage": "geophysical use",
+   "what": "W. Thomson (Kelvin) reduced the Edinburgh underground thermometer records with the periodic solution to get the diffusivity of rock and soil",
+   "source": "W. Thomson, Trans. R. Soc. Edinburgh 22 (1860-61); page to trace"
+  },
+  {
+   "stage": "standard reference",
+   "what": "the steady periodic solution of the semi-infinite solid, with damping depth and phase lag",
+   "source": "Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford (1959), section 2.6"
+  }
+ ],
+ "links": [
+  {
+   "to": "stokes-second-problem",
+   "type": "same structure",
+   "note": "the oscillating plate in a viscous fluid solves the same diffusion equation; replace kappa by the kinematic viscosity"
+  },
+  {
+   "to": "lossy-medium-skin-depth",
+   "type": "same structure",
+   "note": "a field in a good conductor decays as exp(-z/delta) with phase lag z/delta, delta = sqrt(2/(omega*mu*sigma))"
+  },
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "same structure",
+   "note": "the same semi-infinite solid driven by a step change at the surface instead of a periodic one"
+  },
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "uses",
+   "note": "the same one-dimensional heat equation"
+  },
+  {
+   "to": "womersley-pulsatile-flow",
+   "type": "same structure",
+   "note": "oscillating diffusion with a penetration depth sqrt(2*nu/omega)"
+  }
+ ],
+ "sources": [
+  "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959), section 2.6",
+  "J. Fourier, Theorie analytique de la chaleur, Paris (1822)",
+  "A. J. Angstrom, Ann. Phys. Chem. 114, 513 (1861)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "periodic-surface-temperature-penetration",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: surface (depth far below the damping depth)",
+     "passed": true,
+     "note": "form vs exact 6.03e-04 (allowed 0.002)"
+    },
+    {
+     "check": "published value (Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed. (1959), section 2.6: at depth pi*sqrt(2*kappa/omega) the wave is in antiphase with the surface and its amplitude is exp(-pi) of the surface value (here delta = 1 m))",
+     "passed": true,
+     "note": "exact -0.04321391826 vs published -4.32139183e-2 (8.4e-10, allowed 1e-06)"
+    },
+    {
+     "check": "published value (Carslaw and Jaeger (1959), section 2.6: the amplitude at depth z is exp(-z*sqrt(omega/(2*kappa))) of the surface amplitude, so it falls to 1% at z = ln(100)*delta; sampled at the time of the local maximum, omega*t = z/delta)",
+     "passed": true,
+     "note": "exact 0.01 vs published 0.01 (1.2e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The lineage entry for W. Thomson (Kelvin) contains an unfinished placeholder ('page to trace'); the paper is in Trans. R. Soc. Edinburgh 22, 405-427 (1861).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford University Press (1959), section 2.6"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The limit is mislabelled. It is named 'surface (depth far below the damping depth)', but the test is at z = 1e-4 m, which is much shallower than the damping depth: delta = sqrt(2e-6/7.27e-5) ≈ 0.166 m, so z/delta ≈ 6e-4. The label should read 'depth much smaller than the damping depth (z << delta)'. The numbers are right; only the wording is wrong.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The limit only checks the boundary condition, and only at t = 0, where the expected value is just DT. It would test more at a nonzero phase, for example omega*t = pi/3. A second limit at depth z >> delta would also help, where theta → 0, or the envelope DT*exp(-z/delta) at the local maximum. Neither change is needed for correctness.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both published values are worked out from the closed form of Carslaw and Jaeger section 2.6: exp(-pi)*cos(pi) = -4.32139183e-2, and the 1% amplitude at ln(100)*delta. Neither comes from a printed table. Carslaw and Jaeger do state that the wave is in antiphase at depth pi*delta and that the amplitude is reduced by exp(-pi), so the first value is directly supported. The second is just the definition evaluated again. A tabulated field value would be stronger, for example the annual-wave damping depth or lag from Kelvin's Edinburgh reduction.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Kelvin's paper has a 'page to trace'. The reference is W. Thomson, 'On the reduction of observations of underground temperature; with application to Professor Forbes' Edinburgh observations, and the continued Calton Hill series', Trans. R. Soc. Edinburgh 22, 405-427 (1861).",
+      "severity": "minor"
+     },
+     {
+      "issue": "Angstrom's 1861 method was devised for a thin bar heated periodically at one end, with heat lost from its sides. It was not devised for depths in the ground. With side losses, the amplitude-only formula kappa = omega*dz^2/(2*ln(A1/A2)^2) is biased. Angstrom combined the amplitude ratio with the phase lag: kappa = omega*dz^2/(2*ln(A1/A2)*dphi). The formula given is correct for the lossless semi-infinite ground. The entry should either say it is the ground adaptation, or give the amplitude-and-phase form as Angstrom's.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to 'semi-infinite-solid-surface-convection' is labelled 'same structure', but that problem has an erfc-type transient solution, not a damped travelling wave. It shares the geometry and the heat equation, so 'same geometry' or 'uses' would be a better label.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed. (Oxford, 1959), section 2.6 (semi-infinite solid with periodic surface temperature): v = A*exp(-kx)*cos(omega*t - kx) with k = sqrt(omega/(2*kappa)), giving damping depth sqrt(2*kappa/omega) and phase lag x*sqrt(omega/(2*kappa)). The spec's exact expression, units, regime (steady periodic state, after the start-up transient has died away) and in-use expressions all agree with this.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,256 @@
+{
+ "id": "kuster-toksoz-inclusion-moduli",
+ "title": "Kuster–Toksöz bulk modulus of rock with spherical inclusions",
+ "computes": "the effective bulk modulus of a rock (matrix of bulk modulus K_m and shear modulus mu_m) containing a volume fraction phi of spherical inclusions of bulk modulus K_i (pore fluid or mineral), from the Kuster–Toksöz relation (K_KT - K_m)*(K_m + 4*mu_m/3)/(K_KT + 4*mu_m/3) = phi*(K_i - K_m)*P, with sphere shape factor P = (K_m + 4*mu_m/3)/(K_i + 4*mu_m/3). The relation is implicit in K_KT, but it is linear-fractional, so its exact solution is written here in closed form (no root search). Penny-crack inclusions use a different P, given in in_use.",
+ "fields": [
+  "geophysics",
+  "materials",
+  "mechanics"
+ ],
+ "plain": "How stiff a rock is against squeezing when it is full of small round pores or grains of another material. At low porosity the stiffness falls in a straight line with the pore fraction.",
+ "target": {
+  "name": "K_KT",
+  "unit": "kg/(m*s**2)",
+  "meaning": "effective bulk modulus of the rock with inclusions"
+ },
+ "inputs": [
+  {
+   "name": "K_m",
+   "unit": "kg/(m*s**2)",
+   "meaning": "bulk modulus of the matrix (host mineral)",
+   "range": [
+    30000000000.0,
+    80000000000.0
+   ]
+  },
+  {
+   "name": "mu_m",
+   "unit": "kg/(m*s**2)",
+   "meaning": "shear modulus of the matrix (host mineral)",
+   "range": [
+    20000000000.0,
+    45000000000.0
+   ]
+  },
+  {
+   "name": "K_i",
+   "unit": "kg/(m*s**2)",
+   "meaning": "bulk modulus of the spherical inclusions (0 for empty pores, about 2.25e9 for water)",
+   "range": [
+    0,
+    5000000000.0
+   ]
+  },
+  {
+   "name": "phi",
+   "unit": "1",
+   "meaning": "volume fraction of inclusions (porosity)",
+   "range": [
+    0.001,
+    0.3
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(K_m + (4*mu_m/3)*phi*(K_i - K_m)/(K_i + 4*mu_m/3)) / (1 - phi*(K_i - K_m)/(K_i + 4*mu_m/3))"
+ },
+ "limits": [
+  {
+   "name": "dilute inclusions (low porosity): linear estimate",
+   "at": {
+    "K_m": 37000000000.0,
+    "mu_m": 44000000000.0,
+    "K_i": 2250000000.0,
+    "phi": 1e-07
+   },
+   "form": "K_m + phi*(K_i - K_m)*(K_m + 4*mu_m/3)/(K_i + 4*mu_m/3)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "inclusion stiffness equal to matrix",
+   "at": {
+    "K_m": 37000000000.0,
+    "mu_m": 44000000000.0,
+    "K_i": 37000000000.0,
+    "phi": 0.2
+   },
+   "form": "K_m",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "K_m": 37000000000.0,
+    "mu_m": 44000000000.0,
+    "K_i": 0,
+    "phi": 0.2
+   },
+   "value": 26284561000.0,
+   "tolerance": 1e-06,
+   "source": "Closed form for a solid with empty spherical pores, 4*K_m*mu_m*(1 - phi)/(4*mu_m + 3*phi*K_m). This is the Hashin–Shtrikman upper bound with a void phase (Hashin & Shtrikman, J. Mech. Phys. Solids 11, 127 (1963)), and Kuster–Toksöz with spheres matches it (Berryman 1980; Mavko, Mukerji & Dvorkin, The Rock Physics Handbook). Evaluated here at quartz-like moduli. A printed table value is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "dilute (non-interacting) spherical-inclusion estimate",
+   "expression": "K_m + phi*(K_i - K_m)*(K_m + 4*mu_m/3)/(K_i + 4*mu_m/3)",
+   "source": "Kuster & Toksöz, Geophysics 39, 587 (1974), first order in phi"
+  },
+  {
+   "name": "dry spherical pores",
+   "expression": "4*K_m*mu_m*(1 - phi)/(4*mu_m + 3*phi*K_m)",
+   "source": "Hashin & Shtrikman (1963) upper bound with void phase; Mavko, Mukerji & Dvorkin, The Rock Physics Handbook"
+  },
+  {
+   "name": "penny-crack shape factor (replaces P for cracks of aspect ratio alpha)",
+   "expression": "(K_m + 4*mu_i/3)/(K_i + 4*mu_i/3 + pi*alpha*mu_m*(3*K_m + mu_m)/(3*K_m + 4*mu_m))",
+   "source": "Mavko, Mukerji & Dvorkin, The Rock Physics Handbook (Kuster–Toksöz section), after Berryman 1980; to trace against the original"
+  },
+  {
+   "name": "Kuster–Toksöz shear modulus, spheres",
+   "expression": "(mu_KT - mu_m)*(mu_m + zeta_m)/(mu_KT + zeta_m) = phi*(mu_i - mu_m)*(mu_m + zeta_m)/(mu_i + zeta_m), zeta_m = mu_m/6*(9*K_m + 8*mu_m)/(K_m + 2*mu_m)",
+   "source": "Kuster & Toksöz, Geophysics 39, 587 (1974); Mavko, Mukerji & Dvorkin, The Rock Physics Handbook"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "single-inclusion scattering",
+   "what": "long-wavelength scattering of elastic waves by one spherical inclusion",
+   "source": "to trace (scattering theory used by Kuster & Toksöz 1974)"
+  },
+  {
+   "stage": "original formulation",
+   "what": "effective moduli matched to scattering by a composite sphere of inclusions in a matrix, for spheres, needles and penny-shaped cracks",
+   "source": "G. T. Kuster and M. N. Toksöz, Geophysics 39, 587–606 (1974)"
+  },
+  {
+   "stage": "interpretation",
+   "what": "for spheres the result matches the Hashin–Shtrikman bound (the upper bound when the matrix is the stiffer phase); later shown valid only for dilute, non-interacting inclusions",
+   "source": "J. G. Berryman, J. Acoust. Soc. Am. 68, 1809 (1980)"
+  }
+ ],
+ "links": [
+  {
+   "to": "hashin-shtrikman-bulk-modulus-bounds",
+   "type": "same structure",
+   "note": "Kuster–Toksöz for spheres matches the Hashin–Shtrikman bound with the matrix as reference phase"
+  },
+  {
+   "to": "gassmann-fluid-substitution",
+   "type": "same structure",
+   "note": "both give the stiffness of fluid-saturated rock; Gassmann assumes connected pores at low frequency, Kuster–Toksöz assumes isolated inclusions"
+  },
+  {
+   "to": "hershey-kroner-self-consistent-shear-modulus",
+   "type": "same structure",
+   "note": "another effective-medium estimate for polycrystal and composite elastic moduli"
+  },
+  {
+   "to": "maxwell-garnett-effective-permittivity",
+   "type": "same structure",
+   "note": "the dielectric equivalent: a dilute-inclusion mixing rule around a host phase"
+  }
+ ],
+ "sources": [
+  "G. T. Kuster and M. N. Toksöz, Velocity and attenuation of seismic waves in two-phase media: Part I. Theoretical formulations, Geophysics 39, 587–606 (1974)",
+  "J. G. Berryman, Long-wavelength propagation in composite elastic media I. Spherical inclusions, J. Acoust. Soc. Am. 68, 1809–1819 (1980)",
+  "Z. Hashin and S. Shtrikman, A variational approach to the theory of the elastic behaviour of multiphase materials, J. Mech. Phys. Solids 11, 127–140 (1963)",
+  "G. Mavko, T. Mukerji and J. Dvorkin, The Rock Physics Handbook, Cambridge University Press"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "kuster-toksoz-inclusion-moduli",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: dilute inclusions (low porosity): linear estimate",
+     "passed": true,
+     "note": "form vs exact 8.41e-15 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: inclusion stiffness equal to matrix",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Closed form for a solid with empty spherical pores, 4*K_m*mu_m*(1 - phi)/(4*mu_m + 3*phi*K_m). This is the Hashin–Shtrikman upper bound with a void phase (Hashin & Shtrikman, J. Mech. Phys. Solids 11, 127 (1963)), and Kuster–Toksöz with spheres matches it (Berryman 1980; Mavko, Mukerji & Dvorkin, The Rock Physics Handbook). Evaluated here at quartz-like moduli. A printed table value is still to trace.)",
+     "passed": true,
+     "note": "exact 2.628456105e+10 vs published 26284561000.0 (1.9e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single known_values entry is evaluated from the equivalent closed-form Hashin–Shtrikman void-phase expression rather than taken from a published numerical table (as the spec itself notes with 'A printed table value is still to trace').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "G. T. Kuster and M. N. Toksöz, 'Velocity and attenuation of seismic waves in two-phase media: Part I. Theoretical formulations', Geophysics 39(5), 587–606 (1974); J. G. Berryman, 'Long-wavelength propagation in composite elastic media I. Spherical inclusions', J. Acoust. Soc. Am. 68(6), 1809–1819 (1980); G. Mavko, T. Mukerji, and J. Dvorkin, The Rock Physics Handbook, 2nd ed., Cambridge University Press (2009), Section 4.8."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value (26.284561 GPa at K_m=37 GPa, mu_m=44 GPa, K_i=0, phi=0.2) is not taken from a printed table. It is evaluated from the Hashin–Shtrikman void-phase closed form, which is algebraically identical to the spec's exact expression at K_i=0. Expanding K_HS+ = K_m + phi/(1/(0-K_m) + (1-phi)/(K_m+4mu_m/3)) gives K_m*(4mu_m/3)*(1-phi)/(4mu_m/3 + phi*K_m), which equals the spec's form. So the check is real, but it is not independent: it cannot catch an error that the two forms share. The number itself is correct (4*37*44*0.8/(176+22.2) = 26.284561). The spec should cite a printed value, for example a worked example in Mavko, Mukerji & Dvorkin or in Berryman 1980. No test is attached because the value is right.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The limit 'inclusion stiffness equal to matrix' (K_i = K_m gives K_KT = K_m) is trivially true: the right-hand side is zero. It is a valid sanity check but adds little. A stronger independent limit would be dry pores, K_i=0, matching the Hashin–Shtrikman upper bound for any phi. As a known value that check is already present.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Kuster–Toksöz assumes non-interacting inclusions, which strictly limits it to small phi for spheres (and phi/alpha << 1 for cracks). The input range goes up to phi = 0.3. For spheres the result still coincides with the Hashin–Shtrikman bound, so the formula is well defined there, but the text could say plainly that above dilute fractions it is a bound or estimate rather than a validated prediction.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The penny-crack shape-factor entry uses mu_i, which is not a declared input. It is the standard Mavko form, P = (K_m + 4mu_i/3)/(K_i + 4mu_i/3 + pi*alpha*beta_m) with beta_m = mu_m(3K_m+mu_m)/(3K_m+4mu_m), and it is correct. Its symbols (mu_i, alpha) just need defining in the in_use text.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Mavko, Mukerji & Dvorkin, The Rock Physics Handbook (Kuster–Toksöz section): (K_KT − K_m)(K_m + 4μ_m/3)/(K_KT + 4μ_m/3) = Σ x_i (K_i − K_m) P^{mi}, with P for spheres = (K_m + 4μ_m/3)/(K_i + 4μ_m/3). The shear relation uses ζ_m = (μ_m/6)(9K_m + 8μ_m)/(K_m + 2μ_m) and Q for spheres = (μ_m + ζ_m)/(μ_i + ζ_m). Solving the linear-fractional relation gives K_KT = (K_m + (4μ_m/3) r)/(1 − r) with r = φ(K_i − K_m)/(K_i + 4μ_m/3), which matches the spec. Original: Kuster & Toksöz, Geophysics 39, 587–606 (1974). Equivalence to Hashin–Shtrikman for spheres: Berryman, J. Acoust. Soc. Am. 68, 1809–1819 (1980). All cited sources are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

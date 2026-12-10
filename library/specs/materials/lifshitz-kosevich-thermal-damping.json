@@ -1,0 +1,266 @@
+{
+ "id": "lifshitz-kosevich-thermal-damping",
+ "title": "Thermal damping of de Haas-van Alphen oscillations",
+ "computes": "the oscillating part of a metal's magnetization against temperature and field. It is the Lifshitz-Kosevich sum over harmonics p, and each harmonic is damped by the thermal reduction factor pX/sinh(pX), where X = 2*pi^2*k_B*T*m*/(hbar*e*B). The result is normalized to the zero-temperature prefactor of the fundamental, with no Dingle (scattering) or spin-splitting damping.",
+ "fields": [
+  "materials",
+  "quantum"
+ ],
+ "plain": "In a strong magnetic field, a pure metal's magnetization oscillates as the field changes. Warming the metal smears out the electrons' energies and quickly washes the oscillations out. The rate at which they fade with temperature gives the electrons' effective mass.",
+ "target": {
+  "name": "M_osc",
+  "unit": "1",
+  "meaning": "oscillatory magnetization divided by the zero-temperature amplitude prefactor of the fundamental (Dingle and spin factors set to 1)"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    2,
+    20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "B",
+   "unit": "kg/(s**2*A)",
+   "meaning": "magnetic flux density",
+   "range": [
+    5,
+    30
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "m_r",
+   "unit": "1",
+   "meaning": "cyclotron effective mass in units of the free-electron mass",
+   "range": [
+    0.3,
+    2
+   ]
+  },
+  {
+   "name": "F_osc",
+   "unit": "kg/(s**2*A)",
+   "meaning": "dHvA frequency (Onsager: hbar*A_ext/(2*pi*e) for extremal Fermi-surface area A_ext)",
+   "range": [
+    100,
+    3000
+   ]
+  }
+ ],
+ "constants": [
+  "k_B",
+  "m_e",
+  "hbar",
+  "e"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "-nsum(p**(-3/2)*(p*2*pi**2*k_B*T*m_r*m_e/(hbar*e*B))/sinh(p*2*pi**2*k_B*T*m_r*m_e/(hbar*e*B))*sin(2*pi*p*(F_osc/B - 1/2) + pi/4), p, 1, oo)"
+ },
+ "limits": [
+  {
+   "name": "high temperature / low field: only the fundamental survives (X about 14.7, phase F_osc/B = 100.5 so every harmonic has sin = sqrt(2)/2)",
+   "at": {
+    "T": 10,
+    "B": 10,
+    "m_r": 1,
+    "F_osc": 1005
+   },
+   "form": "-(sqrt(2)/2)*(2*pi**2*k_B*T*m_r*m_e/(hbar*e*B))/sinh(2*pi**2*k_B*T*m_r*m_e/(hbar*e*B))",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "strong damping: the fundamental reduces to a pure exponential, R_T -> 2X*exp(-X)",
+   "at": {
+    "T": 20,
+    "B": 5,
+    "m_r": 2,
+    "F_osc": 502.5
+   },
+   "form": "-(sqrt(2)/2)*2*(2*pi**2*k_B*T*m_r*m_e/(hbar*e*B))*exp(-(2*pi**2*k_B*T*m_r*m_e/(hbar*e*B)))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 10,
+    "B": 10,
+    "m_r": 1,
+    "F_osc": 1005
+   },
+   "value": -8.639e-06,
+   "tolerance": 0.01,
+   "source": "Shoenberg, Magnetic Oscillations in Metals (Cambridge University Press, 1984), ch. 2: X = 2*pi^2*k_B*m*T/(e*hbar*B) = 14.69*(m*/m_e)*T/B with T in K and B in T, and R_T = X/sinh X. At X = 14.69 with phase sin = sqrt(2)/2 this gives -(sqrt(2)/2)*14.69/sinh(14.69). The value comes from the published coefficient and reduction factor, not from a published table of the sum (a tabulated value of the summed waveform: to trace)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Single-harmonic Lifshitz-Kosevich amplitude (the everyday form fitted to amplitude against T to extract m*)",
+   "expression": "A0*(2*pi**2*k_B*T*m_r*m_e/(hbar*e*B))/sinh(2*pi**2*k_B*T*m_r*m_e/(hbar*e*B))",
+   "source": "Shoenberg, Magnetic Oscillations in Metals (1984), ch. 2"
+  },
+  {
+   "name": "Numerical engineering form with the 14.69 T/K coefficient",
+   "expression": "A0*(14.69*m_r*T/B)/sinh(14.69*m_r*T/B)",
+   "source": "Shoenberg (1984); widely used in quantum-oscillation papers"
+  },
+  {
+   "name": "High-damping exponential (used for mass plots of log(A/T) against T)",
+   "expression": "A0*2*(14.69*m_r*T/B)*exp(-14.69*m_r*T/B)",
+   "source": "Shoenberg (1984), ch. 2"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "observation",
+   "what": "oscillations of the magnetic susceptibility of bismuth with 1/B",
+   "source": "W. J. de Haas and P. M. van Alphen, Proc. Netherlands Roy. Acad. Sci. 33, 1106 (1930)"
+  },
+  {
+   "stage": "semiclassical frequency",
+   "what": "Onsager relation: the oscillation frequency is proportional to an extremal Fermi-surface cross-section",
+   "source": "L. Onsager, Phil. Mag. 43, 1006 (1952)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Lifshitz-Kosevich harmonic sum. Each harmonic's convolution with -df/dE gives the factor pX/sinh(pX), with amplitudes p^(-3/2) for a 3D extremal orbit.",
+   "source": "I. M. Lifshitz and A. M. Kosevich, Zh. Eksp. Teor. Fiz. 29, 730 (1955); Sov. Phys. JETP 2, 636 (1956)"
+  },
+  {
+   "stage": "standard reference",
+   "what": "the full form with thermal, Dingle and spin reduction factors and the phase conventions",
+   "source": "D. Shoenberg, Magnetic Oscillations in Metals (Cambridge University Press, 1984)"
+  }
+ ],
+ "links": [
+  {
+   "to": "sommerfeld-chemical-potential-temperature",
+   "type": "same structure",
+   "note": "both come from convolving with the Fermi window -df/dE. Here the convolved function is a cosine in energy, which gives X/sinh X exactly."
+  },
+  {
+   "to": "free-electron-heat-capacity",
+   "type": "same structure",
+   "note": "the effective mass extracted from R_T is the same thermal mass that sets the Sommerfeld coefficient"
+  },
+  {
+   "to": "fock-darwin-quantum-dot-levels",
+   "type": "built on",
+   "note": "both rest on Landau quantization of orbits with cyclotron energy hbar*e*B/m*"
+  },
+  {
+   "to": "two-band-magnetoresistance",
+   "type": "same structure",
+   "note": "both are field-dependent probes of Fermi-surface carriers and their masses"
+  }
+ ],
+ "sources": [
+  "I. M. Lifshitz and A. M. Kosevich, Sov. Phys. JETP 2, 636 (1956)",
+  "D. Shoenberg, Magnetic Oscillations in Metals, Cambridge University Press (1984)",
+  "L. Onsager, Phil. Mag. 43, 1006 (1952)",
+  "W. J. de Haas and P. M. van Alphen, Proc. Netherlands Roy. Acad. Sci. 33, 1106 (1930)",
+  "Overall sign and the +pi/4 versus -pi/4 phase (minimum versus maximum extremal orbit) as written here: to trace against Shoenberg (1984), eq. 2.152"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "lifshitz-kosevich-thermal-damping",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: high temperature / low field: only the fundamental survives (X about 14.7, phase F_osc/B = 100.5 so every harmonic has sin = sqrt(2)/2)",
+     "passed": true,
+     "note": "form vs exact 2.94e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: strong damping: the fundamental reduces to a pure exponential, R_T -> 2X*exp(-X)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Shoenberg, Magnetic Oscillations in Metals (Cambridge University Press, 1984), ch. 2: X = 2*pi^2*k_B*m*T/(e*hbar*B) = 14.69*(m*/m_e)*T/B with T in K and B in T, and R_T = X/sinh X. At X = 14.69 with phase sin = sqrt(2)/2 this gives -(sqrt(2)/2)*14.69/sinh(14.69). The value comes from the published coefficient and reduction factor, not from a published table of the sum (a tabulated value of the summed waveform: to trace).)",
+     "passed": true,
+     "note": "exact -8.639099986e-6 vs published -8.639e-06 (1.2e-05, allowed 0.01)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole known_values entry (-8.639e-06 at T=10 K, B=10 T, m_r=1, F_osc=1005 T) is computed directly from the single-harmonic formula using Shoenberg's 14.69 T/K coefficient rather than taken from an independent published table of the summed Lifshitz-Kosevich waveform (as noted by the spec's own 'to trace' remark).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The exact expression fixes the 3D phase shift to +pi/4 (corresponding to a minimum extremal Fermi-surface cross-section, as opposed to -pi/4 for a maximum) and the Onsager phase offset to gamma = 1/2 (trivial Berry phase), which should be stated explicitly in 'computes' or 'target.meaning'.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "D. Shoenberg, Magnetic Oscillations in Metals (Cambridge University Press, 1984), Ch. 2 (eq. 2.152); I. M. Lifshitz and A. M. Kosevich, Zh. Eksp. Teor. Fiz. 29, 730 (1955) [Sov. Phys. JETP 2, 636 (1956)]."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is not taken from an outside table. The spec works it out from its own fundamental term, using the published coefficient 14.69 T/K and R_T = X/sinh X, and its source note admits this. The arithmetic is right: X = 2*pi^2*k_B*m_e/(e*hbar) * T/B = 14.694 at T = 10 K and B = 10 T, so R_T = 14.694/sinh(14.694) = 1.221e-5, and times -sqrt(2)/2 that is -8.63e-6. That lies within 1% of -8.639e-6. Still, it checks only the coefficient and not the summed waveform. A tabulated R_T(X) value, for example from Shoenberg's reduction-factor curves, or an experimental mass fit would make it an independent check. No test is attached because any correct value would equal the spec's own value.",
+      "severity": "major"
+     },
+     {
+      "issue": "The +pi/4 phase applies to a minimum extremal cross-section (Shoenberg's convention: + for a minimum, - for a maximum). The target's 'meaning' and 'computes' text should say the spec is written for a minimum orbit. Shoenberg eq. 2.152 has the form -Σ p^(-3/2) R_T R_D R_S sin[2πp(F/B - 1/2) ± π/4], which agrees with the spec once R_D = R_S = 1. The 'to trace' entry in sources can be closed.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Setting R_S = 1 is a modelling choice, not the free-electron case. With g = 2 and m* = m_e, R_S = cos(pπ) = (-1)^p, which flips the sign of the even harmonics. The spec says it drops spin-splitting, but the label should make clear the result is spinless and not the physical waveform for free electrons.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Over the input ranges X reaches 2*pi^2*k_B*20*2*m_e/(hbar*e*5) ≈ 117.6, where M_osc is about 1e-49. Such values are physically meaningless and leave every harmonic except the fundamental numerically irrelevant. A narrower range for T, or a wider one for B, would actually exercise the harmonic sum. The 'high temperature' limit also sits at X ≈ 14.7, where the second harmonic is already about 1e-12, so it tests only that the series is cut off at p = 1.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "D. Shoenberg, Magnetic Oscillations in Metals (CUP, 1984), eq. 2.152 and table 2.1: M̃ = -C Σ_p p^(-3/2) R_T R_D R_S sin[2πp(F/B - 1/2) ± π/4], with R_T = pX/sinh(pX), X = 2π² k_B T m*/(eħB) = 14.69 (m*/m_e) T/B. The derivation is I. M. Lifshitz and A. M. Kosevich, Zh. Eksp. Teor. Fiz. 29, 730 (1955) [Sov. Phys. JETP 2, 636 (1956)]. The lineage citations (de Haas–van Alphen 1930; Onsager, Phil. Mag. 43, 1006, 1952) are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,283 @@
+{
+ "id": "simandoux-shaly-sand-saturation",
+ "title": "Water saturation of a shaly sand (Simandoux)",
+ "computes": "the water saturation of a clay-bearing sandstone from its true resistivity, solving the Simandoux conductivity equation (saturation exponent n = 2) as a quadratic in Sw",
+ "fields": [
+  "geophysics"
+ ],
+ "plain": "How much of the pore space in a muddy sand holds water, read from how well the rock conducts electricity. The clay conducts too, so the everyday Archie formula would overstate the water.",
+ "target": {
+  "name": "Sw",
+  "unit": "1",
+  "meaning": "water saturation (fraction of pore volume filled with formation water)"
+ },
+ "inputs": [
+  {
+   "name": "Rt",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "true formation resistivity",
+   "range": [
+    2,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Rw",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "formation water resistivity",
+   "range": [
+    0.02,
+    0.5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "phi",
+   "unit": "1",
+   "meaning": "effective porosity",
+   "range": [
+    0.08,
+    0.35
+   ]
+  },
+  {
+   "name": "Vsh",
+   "unit": "1",
+   "meaning": "shale (clay) volume fraction",
+   "range": [
+    0.01,
+    0.5
+   ]
+  },
+  {
+   "name": "Rsh",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "resistivity of the adjacent shale",
+   "range": [
+    0.5,
+    20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "1",
+   "meaning": "Archie tortuosity factor",
+   "range": [
+    0.6,
+    1.2
+   ]
+  },
+  {
+   "name": "m",
+   "unit": "1",
+   "meaning": "Archie cementation exponent",
+   "range": [
+    1.6,
+    2.5
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "a*Rw/(2*phi**m)*(sqrt((Vsh/Rsh)**2 + 4*phi**m/(a*Rw*Rt)) - Vsh/Rsh)"
+ },
+ "limits": [
+  {
+   "name": "clay-free sand (Archie)",
+   "at": {
+    "Rt": 20,
+    "Rw": 0.05,
+    "phi": 0.2,
+    "Vsh": 1e-09,
+    "Rsh": 2,
+    "a": 1,
+    "m": 2
+   },
+   "form": "sqrt(a*Rw/(phi**m*Rt))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "shale conduction dominant",
+   "at": {
+    "Rt": 100,
+    "Rw": 1,
+    "phi": 0.1,
+    "Vsh": 0.5,
+    "Rsh": 0.05,
+    "a": 1,
+    "m": 2
+   },
+   "form": "Rsh/(Vsh*Rt)",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Rt": 20,
+    "Rw": 0.05,
+    "phi": 0.2,
+    "Vsh": 0,
+    "Rsh": 2,
+    "a": 1,
+    "m": 2
+   },
+   "value": 0.25,
+   "tolerance": 1e-09,
+   "source": "Archie n = 2 clay-free case, Sw = sqrt(a*Rw/(phi^m*Rt)) (Archie 1942); a tabulated worked Simandoux example from a published handbook is still to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Simandoux with sand constants (a = 0.81 rounded to 0.8, m = n = 2)",
+   "expression": "0.4*Rw/phi**2*(sqrt((Vsh/Rsh)**2 + 5*phi**2/(Rw*Rt)) - Vsh/Rsh)",
+   "source": "to trace (commonly cited in Schlumberger log interpretation material)"
+  },
+  {
+   "name": "Modified Simandoux (Bardon and Pied), general n, solved numerically",
+   "expression": "phi**m*Sw**n/(a*Rw*(1 - Vsh)) + Vsh*Sw/Rsh - 1/Rt",
+   "source": "C. Bardon and B. Pied, SPWLA 10th Annual Logging Symposium (1969)"
+  },
+  {
+   "name": "Archie saturation (clay-free)",
+   "expression": "(a*Rw/(phi**m*Rt))**(1/n)",
+   "source": "G. E. Archie, Trans. AIME 146, 54 (1942)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "clean-sand law",
+   "what": "Archie's empirical law: formation factor F = a/phi^m and resistivity index Rt/Ro = Sw^-n",
+   "source": "G. E. Archie, Trans. AIME 146, 54 (1942)"
+  },
+  {
+   "stage": "shaly-sand extension",
+   "what": "a parallel clay-conduction term Vsh*Sw/Rsh added to the Archie conductivity, giving a quadratic in Sw for n = 2",
+   "source": "P. Simandoux, Revue de l'Institut Français du Pétrole 18 (supplementary issue), 193 (1963)"
+  },
+  {
+   "stage": "modification",
+   "what": "the (1 - Vsh) factor on the sand term and a general saturation exponent",
+   "source": "Bardon and Pied, SPWLA (1969)"
+  }
+ ],
+ "links": [
+  {
+   "to": "gassmann-fluid-substitution",
+   "type": "same field",
+   "note": "petrophysics: rock properties from pore fluids"
+  },
+  {
+   "to": "maxwell-garnett-effective-permittivity",
+   "type": "same structure",
+   "note": "rock conductivity treated as a mixture of conducting phases"
+  }
+ ],
+ "sources": [
+  "G. E. Archie, Trans. AIME 146, 54-62 (1942)",
+  "P. Simandoux, Revue de l'Institut Français du Pétrole 18, supplementary issue, 193-215 (1963)",
+  "C. Bardon and B. Pied, SPWLA 10th Annual Logging Symposium (1969)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "simandoux-shaly-sand-saturation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: clay-free sand (Archie)",
+     "passed": true,
+     "note": "form vs exact 1.25e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: shale conduction dominant",
+     "passed": true,
+     "note": "form vs exact 1.00e-06 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Archie n = 2 clay-free case, Sw = sqrt(a*Rw/(phi^m*Rt)) (Archie 1942); a tabulated worked Simandoux example from a published handbook is still to trace)",
+     "passed": true,
+     "note": "exact 0.25 vs published 0.25 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only known_values entry uses Vsh = 0 (outside the declared input range [0.01, 0.5]) and therefore only checks the clay-free Archie limit rather than a published shaly-sand (Vsh > 0) worked example.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The first in_use entry has an untraced source ('to trace') instead of a specific citation (e.g., Schlumberger Log Interpretation Principles/Applications).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "P. Simandoux, Revue de l'Institut Français du Pétrole 18, supplementary issue, 193-215 (1963)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (Sw = 0.25 at Vsh = 0) is not an independent published number. It is computed from Archie's law, which is the spec's own Vsh → 0 limit, so it repeats limit 1 and never tests the clay term. The source line itself says the handbook worked example has not been traced. A tabulated Simandoux example with Vsh > 0 from a published handbook or chart book should replace or supplement it. I am not adding a test because I cannot quote such a published number with confidence.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'shale conduction dominant' limit is evaluated at Rw = 1 and Rsh = 0.05. Both lie outside the spec's own input ranges (Rw in [0.02, 0.5], Rsh in [0.5, 20]), and Rsh = 0.05 ohm·m is not a realistic shale. The asymptote itself is correct: the sand term contributes a relative correction of about 1e-6, within the stated tolerance of 1e-5. It also tests a genuinely different law (Sw = Rsh/(Vsh*Rt)). The point should still be labelled as a mathematical limit outside the physical range.",
+      "severity": "minor"
+     },
+     {
+      "issue": "In the literature, 'Simandoux' is attached to more than one form. The form used here, 1/Rt = phi^m Sw^2/(a Rw) + Vsh Sw/Rsh, is the one usually quoted (Schlumberger, Crain). Some texts instead give the shale term without Sw, or include the (1 - Vsh) factor and still call it Simandoux. The spec should state clearly which variant it implements: the 'computes' text already names the conductivity equation with the Sw-proportional shale term. The original 1963 paper was a laboratory dielectric and conductivity study on artificial shaly mixtures, written in conductivity terms rather than with Archie's a and m.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use Schlumberger form uses a = 0.8 (0.4 = 0.8/2 and 5 = 4/0.8). It is consistent with the exact definition at a = 0.8, m = 2. Its source is still listed as 'to trace' and should be pinned to a specific Schlumberger chart book or log interpretation principles edition.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Simandoux (1963), as used in petrophysics: 1/Rt = phi^m Sw^2/(a Rw) + Vsh Sw/Rsh. Solving this as a quadratic in Sw gives Sw = (a Rw/(2 phi^m)) [sqrt((Vsh/Rsh)^2 + 4 phi^m/(a Rw Rt)) - Vsh/Rsh], which matches the spec exactly. It reduces to Archie, Sw = sqrt(a Rw/(phi^m Rt)), as Vsh → 0, and to Sw = Rsh/(Vsh Rt) when shale conduction dominates. The Schlumberger form with a = 0.8 and m = 2 is Sw = (0.4 Rw/phi^2)[sqrt((Vsh/Rsh)^2 + 5 phi^2/(Rw Rt)) - Vsh/Rsh]. The modified Simandoux of Bardon and Pied (SPWLA 10th Annual Logging Symposium, 1969, 'Formation water saturation in shaly sands') is 1/Rt = phi^m Sw^n/(a Rw (1 - Vsh)) + Vsh Sw/Rsh. The citations are real and correctly given: Archie, Trans. AIME 146, 54-62 (1942); Simandoux, Revue de l'IFP 18, supplementary issue, 193-215 (1963).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "archie-saturation (Vsh -> 0 gives Sw = sqrt(a*Rw/(phi^m*Rt)))"
+ ]
+}

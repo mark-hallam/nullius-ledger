@@ -1,0 +1,254 @@
+{
+ "id": "talwani-polygon-gravity",
+ "title": "Gravity anomaly of a two-dimensional polygonal body (rectangular section)",
+ "computes": "the vertical gravity anomaly at a surface station above an infinitely long buried body. The body's cross-section here is the four-vertex polygon x1<x<x2, z1<z<z2, with depth measured downward from the station. Talwani's sum over the four edges equals the defining area integral given here.",
+ "fields": [
+  "geophysics",
+  "mechanics"
+ ],
+ "plain": "How much extra pull of gravity you feel standing above a long buried block, such as a ridge or a buried valley fill, of denser or lighter rock.",
+ "target": {
+  "name": "g_z",
+  "unit": "m/s**2",
+  "meaning": "vertical gravity anomaly at the station (positive downward, towards the body for a positive density contrast)"
+ },
+ "inputs": [
+  {
+   "name": "x1",
+   "unit": "m",
+   "meaning": "horizontal position of the left edge of the section relative to the station (negative: left of the station)",
+   "range": [
+    -2000,
+    -1
+   ]
+  },
+  {
+   "name": "x2",
+   "unit": "m",
+   "meaning": "horizontal position of the right edge of the section relative to the station",
+   "range": [
+    1,
+    2000
+   ]
+  },
+  {
+   "name": "z1",
+   "unit": "m",
+   "meaning": "depth of the top edge below the station",
+   "range": [
+    1,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "z2",
+   "unit": "m",
+   "meaning": "depth of the bottom edge below the station",
+   "range": [
+    1001,
+    5000
+   ]
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "density contrast of the body against its surroundings",
+   "range": [
+    10,
+    1000
+   ]
+  }
+ ],
+ "constants": [
+  "G"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*G*rho*(z2-z1)*integral(atan(x2/(z1+(z2-z1)*v)) - atan(x1/(z1+(z2-z1)*v)), v, 0, 1)"
+ },
+ "limits": [
+  {
+   "name": "infinitely wide body: Bouguer slab",
+   "at": {
+    "x1": -100000000.0,
+    "x2": 100000000.0,
+    "z1": 100,
+    "z2": 1100,
+    "rho": 1000
+   },
+   "form": "2*pi*G*rho*(z2-z1)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "small, distant section: infinite line mass",
+   "at": {
+    "x1": -1,
+    "x2": 1,
+    "z1": 999,
+    "z2": 1001,
+    "rho": 1000
+   },
+   "form": "2*G*rho*(x2-x1)*(z2-z1)*((z1+z2)/2)/(((x1+x2)/2)**2+((z1+z2)/2)**2)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x1": -100000000.0,
+    "x2": 100000000.0,
+    "z1": 100,
+    "z2": 1100,
+    "rho": 1000
+   },
+   "value": 0.0004193,
+   "tolerance": 0.0003,
+   "source": "Bouguer slab gradient 2*pi*G = 0.04193 mGal per metre per g/cm^3 (standard textbook value, e.g. Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., 1990; page to trace). 1000 m of contrast 1 g/cm^3 gives 41.93 mGal = 4.193e-4 m/s^2."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Talwani edge sum, written out in closed form for the rectangular section",
+   "expression": "2*G*rho*(z2*(atan(x2/z2)-atan(x1/z2)) - z1*(atan(x2/z1)-atan(x1/z1)) + x2/2*log((x2**2+z2**2)/(x2**2+z1**2)) - x1/2*log((x1**2+z2**2)/(x1**2+z1**2)))",
+   "source": "Integration of the line integral of Hubbert (1948) and Talwani, Worzel and Landisman (1959) for a rectangle. The same closed form appears in standard texts (exact equation reference to trace)."
+  },
+  {
+   "name": "Bouguer slab approximation",
+   "expression": "2*pi*G*rho*(z2-z1)",
+   "source": "Bouguer correction; Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., 1990 (page to trace)"
+  },
+  {
+   "name": "Infinite horizontal line mass (buried horizontal cylinder) approximation",
+   "expression": "2*G*rho*(x2-x1)*(z2-z1)*((z1+z2)/2)/(((x1+x2)/2)**2+((z1+z2)/2)**2)",
+   "source": "Standard 2-D line-mass anomaly; Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., 1990 (page to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "area integral to line integral",
+   "what": "The gravity of a 2-D mass, 2*G*rho times the area integral of z/(x^2+z^2), becomes a line integral around the section's boundary.",
+   "source": "M. K. Hubbert, Geophysics 13, 215-225 (1948)"
+  },
+  {
+   "stage": "polygon edge sum",
+   "what": "The boundary is a polygon, so the line integral becomes a closed-form sum over its edges. This is the standard method of 2-D gravity modelling.",
+   "source": "M. Talwani, J. L. Worzel and M. Landisman, J. Geophys. Res. 64, 49-59 (1959)"
+  },
+  {
+   "stage": "this spec",
+   "what": "The four-vertex (rectangular) polygon. The exact definition integrates over x analytically (an atan) and then integrates over depth, scaled to a dimensionless variable v from 0 to 1.",
+   "source": "derived here from the area integral"
+  }
+ ],
+ "links": [
+  {
+   "to": "vertical-cylinder-gravity-on-axis",
+   "type": "same structure",
+   "note": "Both are closed-form gravity of a uniform buried body found by integrating Newtonian attraction over its volume. Both tend to the Bouguer slab when the body is wide."
+  },
+  {
+   "to": "somigliana-normal-gravity",
+   "type": "used with",
+   "note": "An anomaly is measured against normal gravity on the reference ellipsoid."
+  },
+  {
+   "to": "gravity-with-altitude",
+   "type": "used with",
+   "note": "The free-air correction, applied before 2-D modelling of the Bouguer anomaly."
+  }
+ ],
+ "sources": [
+  "M. Talwani, J. L. Worzel and M. Landisman, Rapid gravity computations for two-dimensional bodies with application to the Mendocino submarine fracture zone, J. Geophys. Res. 64(1), 49-59 (1959)",
+  "M. K. Hubbert, A line-integral method of computing the gravimetric effects of two-dimensional masses, Geophysics 13, 215-225 (1948)",
+  "W. M. Telford, L. P. Geldart and R. E. Sheriff, Applied Geophysics, 2nd ed., Cambridge University Press (1990)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "talwani-polygon-gravity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 1.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: infinitely wide body: Bouguer slab",
+     "passed": true,
+     "note": "form vs exact 3.82e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: small, distant section: infinite line mass",
+     "passed": true,
+     "note": "form vs exact 2.67e-13 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Bouguer slab gradient 2*pi*G = 0.04193 mGal per metre per g/cm^3 (standard textbook value, e.g. Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., 1990; page to trace). 1000 m of contrast 1 g/cm^3 gives 41.93 mGal = 4.193e-4 m/s^2.)",
+     "passed": true,
+     "note": "exact 0.0004193570351 vs published 0.0004193 (1.4e-04, allowed 0.0003)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Several source fields contain unfinished citation placeholders ('page to trace', 'exact equation reference to trace') rather than specific page or equation numbers.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M. Talwani, J. L. Worzel, and M. Landisman, 'Rapid gravity computations for two-dimensional bodies with application to the Mendocino submarine fracture zone', J. Geophys. Res. 64(1), 49-59 (1959); W. M. Telford, L. P. Geldart, and R. E. Sheriff, Applied Geophysics, 2nd ed., Cambridge University Press (1990)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The published value sits at the same point as the Bouguer-slab limit and checks the same law, 2*pi*G*rho*t. It is still an outside textbook constant (0.04193 mGal per m per g/cm^3) and not computed from the spec's definition, so it is valid, but it adds little beyond the limit. A finite-body published value would be stronger, for example a tabulated 2-D prism or Talwani example anomaly.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Telford, Geldart and Sheriff and the closed-form in_use entry are cited with 'page to trace' or 'exact equation reference to trace'. These pointers should be completed. Telford et al. 1990 §2.7 gives the 2-D rectangular and polygonal (Talwani) formulas, and Blakely, Potential Theory in Gravity and Magnetic Applications (1995) ch. 9 gives them too.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The title says 'polygonal body', but the spec covers only a rectangle. The rectangle with depth measured downward and its four Talwani edges is a correct special case, so this is a wording point only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "For a 2-D body, g_z = 2*G*rho * double integral of z/(x^2+z^2) dx dz (Hubbert 1948; Talwani, Worzel and Landisman 1959). Integrating over x gives atan(x2/z) - atan(x1/z). Substituting z = z1 + (z2-z1)*v gives the spec's exact expression. Its closed form uses F(x,z) = z*atan(x/z) + (x/2)*ln(x^2+z^2), whose z-derivative I checked equals atan(x/z), so g_z = 2*G*rho*[F(x2,z2) - F(x2,z1) - F(x1,z2) + F(x1,z1)]. This matches the spec's in_use expression exactly. Both limits are right and each tests a different law. As x1 -> -inf and x2 -> +inf, the atan difference tends to pi, giving the Bouguer slab 2*pi*G*rho*(z2-z1); 2*pi*G*1000 kg/m^3*1000 m = 4.193e-4 m/s^2 (Telford et al. 1990). The far-field limit is the line mass, g_z = 2*G*lambda*z0/(x0^2+z0^2) with lambda = rho*(x2-x1)*(z2-z1); at the stated point (size 2 m, depth 1000 m) the correction is about 1e-6, well inside the 1e-4 tolerance. The sources are real: Hubbert, Geophysics 13(2), 215-225 (1948); Talwani, Worzel and Landisman, J. Geophys. Res. 64(1), 49-59 (1959); Telford, Geldart and Sheriff, Applied Geophysics, 2nd ed., Cambridge University Press (1990).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

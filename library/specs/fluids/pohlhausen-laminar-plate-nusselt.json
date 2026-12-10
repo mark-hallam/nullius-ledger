@@ -1,0 +1,247 @@
+{
+ "id": "pohlhausen-laminar-plate-nusselt",
+ "title": "Laminar heat transfer from a flat plate (Pohlhausen), large-Prandtl-number form",
+ "computes": "the local Nusselt number Nu_x = h x / k on an isothermal flat plate in steady laminar flow. Scope note: Pohlhausen's general result, theta'(0) = 1/integral_0^oo (f''(eta)/f''(0))^Pr d eta, needs the Blasius function f(eta). f has no closed form and cannot be written in this language, which has no ODE solver. This spec therefore defines the form that stays exact as the Prandtl number grows large. In that form f = alpha*eta^2/2 across the thin thermal layer, with alpha the published Blasius wall-shear constant. This is Pohlhausen's integral in the Leveque limit, not the any-Prandtl-number integral. A full spec with an any-Prandtl-number definition needs the Blasius function in the language: to trace.",
+ "fields": [
+  "fluids",
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "How fast a heated flat plate loses heat to a smooth, slow-moving fluid that conducts heat poorly compared with how it carries momentum (oils, viscous liquids).",
+ "target": {
+  "name": "Nu",
+  "unit": "1",
+  "meaning": "local Nusselt number h*x/k"
+ },
+ "inputs": [
+  {
+   "name": "Re",
+   "unit": "1",
+   "meaning": "local Reynolds number U*x/nu (laminar)",
+   "range": [
+    1,
+    500000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Pr",
+   "unit": "1",
+   "meaning": "Prandtl number",
+   "range": [
+    10,
+    10000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(Re)/integral(exp(-Pr*0.3320573362151963*t^3/12), t, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "large Prandtl number, closed form",
+   "at": {
+    "Re": 10000,
+    "Pr": 10000
+   },
+   "form": "sqrt(Re)*(0.3320573362151963*Pr/12)**(1/3)/gamma(4/3)",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "large Prandtl number against Pohlhausen's 0.332 fit",
+   "at": {
+    "Re": 10000,
+    "Pr": 10000
+   },
+   "form": "0.332*sqrt(Re)*Pr**(1/3)",
+   "tolerance": 0.03
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Re": 1,
+    "Pr": 1000
+   },
+   "value": 3.39,
+   "tolerance": 0.002,
+   "source": "Large-Prandtl-number asymptote Nu_x = 0.339 Re_x^(1/2) Pr^(1/3): A. Bejan, Convection Heat Transfer (Wiley), laminar flat-plate boundary layer chapter (edition and page: to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Pohlhausen fit (0.6 < Pr < 50 or so)",
+   "expression": "0.332*Re**(1/2)*Pr**(1/3)",
+   "source": "E. Pohlhausen, Z. Angew. Math. Mech. 1, 115 (1921)"
+  },
+  {
+   "name": "Large-Prandtl-number asymptote",
+   "expression": "0.339*Re**(1/2)*Pr**(1/3)",
+   "source": "A. Bejan, Convection Heat Transfer (Wiley) (edition and page: to trace)"
+  },
+  {
+   "name": "Churchill-Ozoe correlation, all Prandtl numbers",
+   "expression": "0.3387*Re**(1/2)*Pr**(1/3)/(1 + (0.0468/Pr)**(2/3))**(1/4)",
+   "source": "S. W. Churchill and H. Ozoe, J. Heat Transfer 95, 416 (1973)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "velocity field",
+   "what": "Blasius similarity solution f''' + f f''/2 = 0, wall shear f''(0) = alpha",
+   "source": "H. Blasius, Z. Math. Phys. 56, 1 (1908)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "the thermal similarity integral theta'(0) = 1/integral_0^oo exp(-(Pr/2) integral_0^eta f) d eta, and the 0.332 Re^1/2 Pr^1/3 fit",
+   "source": "E. Pohlhausen, Z. Angew. Math. Mech. 1, 115 (1921)"
+  },
+  {
+   "stage": "large-Prandtl-number limit",
+   "what": "a thin thermal layer sees a linear velocity profile, giving the closed form (alpha Pr/12)^(1/3)/Gamma(4/3)",
+   "source": "M. A. Leveque, Ann. Mines 13, 201 (1928) (pages: to trace)"
+  },
+  {
+   "stage": "constant",
+   "what": "alpha = f''(0) = 0.33205733621519630",
+   "source": "J. P. Boyd, SIAM Review 41, 158 (1999)"
+  }
+ ],
+ "links": [
+  {
+   "to": "blasius-boundary-layer-friction",
+   "type": "built on",
+   "note": "the same Blasius profile; the wall-shear constant alpha = f''(0) sets the coefficient"
+  },
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "same structure",
+   "note": "conduction into a thin layer, solved by a similarity variable"
+  }
+ ],
+ "sources": [
+  "E. Pohlhausen, Z. Angew. Math. Mech. 1, 115 (1921)",
+  "H. Blasius, Z. Math. Phys. 56, 1 (1908)",
+  "J. P. Boyd, SIAM Review 41, 158 (1999)",
+  "S. W. Churchill and H. Ozoe, J. Heat Transfer 95, 416 (1973)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "pohlhausen-laminar-plate-nusselt",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: large Prandtl number, closed form",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: large Prandtl number against Pohlhausen's 0.332 fit",
+     "passed": true,
+     "note": "form vs exact 1.98e-02 (allowed 0.03)"
+    },
+    {
+     "check": "published value (Large-Prandtl-number asymptote Nu_x = 0.339 Re_x^(1/2) Pr^(1/3): A. Bejan, Convection Heat Transfer (Wiley), laminar flat-plate boundary layer chapter (edition and page: to trace))",
+     "passed": true,
+     "note": "exact 3.387160556 vs published 3.39 (8.4e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The wall-shear constant 0.3320573362151963 is the right Blasius value, but the Boyd citation is not a real location of it. Those digits are from J. P. Boyd, The Blasius function in the complex plane, Experimental Mathematics 8, 381–394 (1999), not SIAM Review 41, 158 (1999).",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "Re": 1,
+       "Pr": 1000
+      },
+      "value": 3.38716,
+      "source": "Lévêque limit Nu_x=(α Pr/12)^(1/3)/Γ(4/3)*Re_x^(1/2) with α=0.3320573362151963 and Γ(4/3)=Γ(1/3)/3≈0.892979511401; prefactor 0.338716. Same α, correct journal."
+     }
+    },
+    {
+     "issue": "The exact integral is the right large-Pr law, but the checks do not independently test it. The gamma 'limit' is an identity with the integral at every Pr (substitute u=α Pr t^3/12). The known value 3.39 is only Bejan's three-digit rounding 0.339*Re^(1/2)*Pr^(1/3) of that same law, not an outside table. Pohlhausen's 0.332*Re^(1/2)*Pr^(1/3) is not the large-Pr limit: the ratio of the true asymptote to that fit tends to 0.338716/0.332=1.0202, so the gap stays about 2% and the 0.03 band does not tighten.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "Re": 10000,
+       "Pr": 10000
+      },
+      "form": "sqrt(Re)*(0.3320573362151963*Pr/12)**(1/3)/gamma(4/3)",
+      "source": "Closed form of the spec's own integral; distinct from 0.332*sqrt(Re)*Pr**(1/3), which stays 2.02% low."
+     }
+    }
+   ],
+   "standard_reference": "Isothermal local flat-plate Nusselt number, Lévêque (large-Pr) limit: Nu_x=(α Pr/12)^(1/3)/Γ(4/3)*Re_x^(1/2)≈0.3387 Re_x^(1/2) Pr^(1/3), α=f''(0), from θ'(0)^(-1)=∫_0^∞ exp(-(Pr/2)∫_0^η f) dη with f=α η^2/2. Pohlhausen, ZAMM 1, 115 (1921); Lévêque, Ann. Mines 13, 201 (1928); α in Boyd, Experimental Mathematics 8, 381 (1999). Moderate-Pr fit 0.332 and Churchill–Ozoe, J. Heat Transfer 95, 416 (1973), are approximations, not this limit."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The derivation and numbers are right. With Blasius f''' + f f''/2 = 0 and f''(0) = alpha = 0.3320573362, the thermal equation theta'' + (Pr/2) f theta' = 0 gives theta'(0) = 1/integral exp(-(Pr/2) integral_0^eta f). Near the wall f = alpha eta^2/2, so the exponent is Pr alpha eta^3/12. Using integral_0^oo exp(-a t^3) dt = Gamma(4/3) a^(-1/3) gives Nu_x/Re_x^(1/2) = (alpha/12)^(1/3) Pr^(1/3)/Gamma(4/3) = 0.30245/0.89298 Pr^(1/3) = 0.33872 Pr^(1/3). This matches the textbook 0.339 and Churchill-Ozoe's 0.3387. The problem is the first limit, 'large Prandtl number, closed form'. It is the exact definition with the integral done analytically, so the two are equal at every Re and Pr. It checks the quadrature, not a different law. A real independent limit would be the true Pohlhausen any-Prandtl-number value at moderate Pr. For example, theta'(0) at Pr = 10 is about 0.728 (Pohlhausen tables), and the spec gives 0.7297, so the spec would pass. I give no blocking test because the closed form agrees with the definition everywhere.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The citation for alpha is probably wrong. J. P. Boyd's paper giving f''(0) = 0.33205733621519630 for the f''' + f f''/2 = 0 normalisation is 'The Blasius function: computations before computers, the value of tricks, undergraduate projects, and open research problems', SIAM Review 50, 791 (2008). It is not SIAM Review 41, 158 (1999). The 1999 Boyd Blasius paper is 'The Blasius function in the complex plane', Experimental Mathematics 8, 381 (1999). The value itself is correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value Nu = 3.39 at Re = 1, Pr = 1000 is taken from the published 0.339 asymptote (0.339 x 10 = 3.39), not computed from the definition, so that is acceptable. The exact asymptote gives 3.387, which is inside the tolerance. The source still needs a specific edition and page: Bejan, Convection Heat Transfer, gives Nu = 0.339 Pr^(1/3) Re^(1/2) for Pr -> oo in the laminar flat-plate chapter (e.g. 4th ed. 2013, ch. 2). Kays & Crawford and Churchill & Ozoe (0.3387) back the same number independently.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Leveque citation needs its full pages: M. A. Leveque, Ann. Mines (ser. 12) 13, 201-299, 305-362, 381-415 (1928). Pohlhausen's ZAMM 1, 115-121 (1921), Blasius's Z. Math. Phys. 56, 1-37 (1908) and Churchill & Ozoe's J. Heat Transfer 95, 416-419 (1973) are correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The scope is fine but should say how big the error is at the bottom of the range. At Pr = 10 the Leveque form is about 0.2% above the true Pohlhausen value, and the gap shrinks roughly as Pr^(-1/3) or faster. The 'computes' text calls the form 'exact as the Prandtl number grows large'. It is asymptotic, not exact, at finite Pr.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Pohlhausen (ZAMM 1, 115, 1921) thermal similarity solution on the Blasius profile, Nu_x = theta'(0) Re_x^(1/2). In the large-Prandtl-number (Leveque) limit, Nu_x = [(f''(0)/12)^(1/3)/Gamma(4/3)] Pr^(1/3) Re_x^(1/2) = 0.3387 Pr^(1/3) Re_x^(1/2). See Bejan, Convection Heat Transfer, ch. 2; Kays & Crawford, Convective Heat and Mass Transfer; Churchill & Ozoe, J. Heat Transfer 95, 416 (1973).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

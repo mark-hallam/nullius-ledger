@@ -1,0 +1,449 @@
+{
+ "id": "half-space-cooling-seafloor-depth",
+ "exact_definition": {
+  "format": "nullius-formula/1",
+  "kind": "exact definition",
+  "symbols": {
+   "t": {
+    "unit": "s",
+    "meaning": "age of the seafloor (time since it formed at the ridge)",
+    "range": [
+     31557600000000.0,
+     3155760000000000.0
+    ]
+   },
+   "d_r": {
+    "unit": "m",
+    "meaning": "ocean depth at the ridge crest (age zero)",
+    "range": [
+     2000,
+     3000
+    ]
+   },
+   "rho_m": {
+    "unit": "kg/m**3",
+    "meaning": "mantle density",
+    "range": [
+     3200,
+     3400
+    ]
+   },
+   "rho_w": {
+    "unit": "kg/m**3",
+    "meaning": "seawater density",
+    "range": [
+     1000,
+     1050
+    ]
+   },
+   "alpha": {
+    "unit": "1/K",
+    "meaning": "volumetric thermal expansion coefficient of the mantle",
+    "range": [
+     2e-05,
+     4e-05
+    ]
+   },
+   "DT": {
+    "unit": "K",
+    "meaning": "mantle temperature minus seafloor temperature (T_m - T_0)",
+    "range": [
+     1100,
+     1500
+    ]
+   },
+   "kappa": {
+    "unit": "m**2/s",
+    "meaning": "thermal diffusivity of the lithosphere",
+    "range": [
+     5e-07,
+     1.5e-06
+    ]
+   }
+  },
+  "constants": [],
+  "functions": {
+   "erfc": "erfc(x) = 1 - erf(x)",
+   "integral": "integral(f, t, a, b): the integral of f over t from a to b"
+  },
+  "definition": {
+   "op": "+",
+   "args": [
+    {
+     "sym": "d_r"
+    },
+    {
+     "op": "*",
+     "args": [
+      {
+       "num": "2"
+      },
+      {
+       "sym": "DT"
+      },
+      {
+       "sym": "alpha"
+      },
+      {
+       "sym": "rho_m"
+      },
+      {
+       "op": "^",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "sym": "kappa"
+          },
+          {
+           "sym": "t"
+          }
+         ]
+        },
+        {
+         "num": "1/2"
+        }
+       ]
+      },
+      {
+       "op": "^",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "sym": "rho_m"
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": "-1"
+            },
+            {
+             "sym": "rho_w"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "num": "-1"
+        }
+       ]
+      },
+      {
+       "fn": "integral",
+       "var": "_b1",
+       "args": [
+        {
+         "fn": "erfc",
+         "args": [
+          {
+           "sym": "_b1"
+          }
+         ]
+        },
+        {
+         "num": "0"
+        },
+        {
+         "const": "oo"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "fingerprint": "nff1:f75e06a82e78c6a7345e1be7fc7c43952478f9469a8f979c2f2504a9ba05fba2",
+  "text": {
+   "target": "d_r + 2*DT*alpha*rho_m*sqrt(kappa*t)*integral(erfc(_b1), _b1, 0, oo)/((rho_m - rho_w))"
+  },
+  "latex": {
+   "target": "d_{r} + \\frac{2 \\mathrm{DT} \\alpha \\rho_{m} \\sqrt{\\kappa t} \\int_{0}^{\\infty} \\operatorname{erfc}\\left(u_{1}\\right) \\, du_{1}}{\\left(\\rho_{m} - \\rho_{w}\\right)}"
+  },
+  "mathml": {
+   "target": "<math display=\"block\"><mrow><mi>d</mi><mo>=</mo><mrow><msub><mi>d</mi><mi>r</mi></msub><mo>+</mo><mfrac><mrow><mn>2</mn><mo>&#x2062;</mo><mi>DT</mi><mo>&#x2062;</mo><mi>&alpha;</mi><mo>&#x2062;</mo><msub><mi>&rho;</mi><mi>m</mi></msub><mo>&#x2062;</mo><msqrt><mrow><mi>&kappa;</mi><mo>&#x2062;</mo><mi>t</mi></mrow></msqrt><mo>&#x2062;</mo><mrow><msubsup><mo>&#x222B;</mo><mn>0</mn><mi>&#x221E;</mi></msubsup><mrow><mi mathvariant=\"normal\">erfc</mi><mrow><mo>(</mo><mrow><msub><mi>u</mi><mn>1</mn></msub></mrow><mo>)</mo></mrow></mrow><mo>d</mo><msub><mi>u</mi><mn>1</mn></msub></mrow></mrow><mrow><mrow><mo>(</mo><mrow><msub><mi>&rho;</mi><mi>m</mi></msub><mo>&#x2212;</mo><msub><mi>&rho;</mi><mi>w</mi></msub></mrow><mo>)</mo></mrow></mrow></mfrac></mrow></mrow></math>"
+  },
+  "python": {
+   "target": "def f(DT, alpha, d_r, kappa, rho_m, rho_w, t):\n    return (d_r + (mp.mpf(2) * DT * alpha * rho_m * mp.power((kappa * t), mp.mpf(1)/2) * mp.power((rho_m + (mp.mpf(-1) * rho_w)), mp.mpf(-1)) * mp.quad(lambda _b1: mp.erfc(_b1), [mp.mpf(0), mp.inf])))\n"
+  },
+  "test_values": [
+   {
+    "at": {
+     "t": "31557600000000.0",
+     "d_r": "2000.0",
+     "rho_m": "3200.0",
+     "rho_w": "1000.0",
+     "alpha": "2e-05",
+     "DT": "1100.0",
+     "kappa": "5e-07"
+    },
+    "value": "2143.43066875515291923699181978"
+   },
+   {
+    "at": {
+     "t": "40213060288825.17",
+     "d_r": "2333.3333333333335",
+     "rho_m": "3266.6666666666665",
+     "rho_w": "1016.6666666666666",
+     "alpha": "2.666666666666667e-05",
+     "DT": "1233.3333333333333",
+     "kappa": "8.333333333333333e-07"
+    },
+    "value": "2645.23629834328617249789009189"
+   },
+   {
+    "at": {
+     "t": "51242496824622.09",
+     "d_r": "2666.6666666666665",
+     "rho_m": "3333.3333333333335",
+     "rho_w": "1033.3333333333333",
+     "alpha": "3.3333333333333335e-05",
+     "DT": "1366.6666666666667",
+     "kappa": "1.1666666666666668e-06"
+    },
+    "value": "3242.68439768559784247435189963"
+   },
+   {
+    "at": {
+     "t": "65297031908588.11",
+     "d_r": "3000.0",
+     "rho_m": "3400.0",
+     "rho_w": "1050.0",
+     "alpha": "4e-05",
+     "DT": "1500.0",
+     "kappa": "1.5e-06"
+    },
+    "value": "3969.41495312039881486640397005"
+   },
+   {
+    "at": {
+     "t": "83206374401773.08",
+     "d_r": "2000.0",
+     "rho_m": "3200.0",
+     "rho_w": "1000.0",
+     "alpha": "2e-05",
+     "DT": "1100.0",
+     "kappa": "5e-07"
+    },
+    "value": "2232.89938361089978472642033751"
+   },
+   {
+    "at": {
+     "t": "106027801551229.28",
+     "d_r": "2333.3333333333335",
+     "rho_m": "3266.6666666666665",
+     "rho_w": "1016.6666666666666",
+     "alpha": "2.666666666666667e-05",
+     "DT": "1233.3333333333333",
+     "kappa": "8.333333333333333e-07"
+    },
+    "value": "2839.79411280048919607090009404"
+   },
+   {
+    "at": {
+     "t": "135108575305827.23",
+     "d_r": "2666.6666666666665",
+     "rho_m": "3333.3333333333335",
+     "rho_w": "1033.3333333333333",
+     "alpha": "3.3333333333333335e-05",
+     "DT": "1366.6666666666667",
+     "kappa": "1.1666666666666668e-06"
+    },
+    "value": "3601.99085965547259715085437438"
+   },
+   {
+    "at": {
+     "t": "172165477866203.53",
+     "d_r": "3000.0",
+     "rho_m": "3400.0",
+     "rho_w": "1050.0",
+     "alpha": "4e-05",
+     "DT": "1500.0",
+     "kappa": "1.5e-06"
+    },
+    "value": "4574.11345149862793840617779465"
+   },
+   {
+    "at": {
+     "t": "219386161846530.34",
+     "d_r": "2000.0",
+     "rho_m": "3200.0",
+     "rho_w": "1000.0",
+     "alpha": "2e-05",
+     "DT": "1100.0",
+     "kappa": "5e-07"
+    },
+    "value": "2378.17660167877067581160513642"
+   },
+   {
+    "at": {
+     "t": "279558298250452.47",
+     "d_r": "2333.3333333333335",
+     "rho_m": "3266.6666666666665",
+     "rho_w": "1016.6666666666666",
+     "alpha": "2.666666666666667e-05",
+     "DT": "1233.3333333333333",
+     "kappa": "8.333333333333333e-07"
+    },
+    "value": "3155.7125663434895077275956153"
+   },
+   {
+    "at": {
+     "t": "356234146506287.25",
+     "d_r": "2666.6666666666665",
+     "rho_m": "3333.3333333333335",
+     "rho_w": "1033.3333333333333",
+     "alpha": "3.3333333333333335e-05",
+     "DT": "1366.6666666666667",
+     "kappa": "1.1666666666666668e-06"
+    },
+    "value": "4185.42433484235189706338392404"
+   },
+   {
+    "at": {
+     "t": "453940261946266.7",
+     "d_r": "3000.0",
+     "rho_m": "3400.0",
+     "rho_w": "1050.0",
+     "alpha": "4e-05",
+     "DT": "1500.0",
+     "kappa": "1.5e-06"
+    },
+    "value": "5556.00880738754497782489571557"
+   },
+   {
+    "at": {
+     "t": "578444720801657.4",
+     "d_r": "2000.0",
+     "rho_m": "3200.0",
+     "rho_w": "1000.0",
+     "alpha": "2e-05",
+     "DT": "1100.0",
+     "kappa": "5e-07"
+    },
+    "value": "2614.07436911142597663377634635"
+   },
+   {
+    "at": {
+     "t": "737097638329584.2",
+     "d_r": "2333.3333333333335",
+     "rho_m": "3266.6666666666665",
+     "rho_w": "1016.6666666666666",
+     "alpha": "2.666666666666667e-05",
+     "DT": "1233.3333333333333",
+     "kappa": "8.333333333333333e-07"
+    },
+    "value": "3668.69360268708595666729124684"
+   },
+   {
+    "at": {
+     "t": "939265082544243.5",
+     "d_r": "2666.6666666666665",
+     "rho_m": "3333.3333333333335",
+     "rho_w": "1033.3333333333333",
+     "alpha": "3.3333333333333335e-05",
+     "DT": "1366.6666666666667",
+     "kappa": "1.1666666666666668e-06"
+    },
+    "value": "5132.79004071484651440529515336"
+   },
+   {
+    "at": {
+     "t": "1196881999630522.0",
+     "d_r": "3000.0",
+     "rho_m": "3400.0",
+     "rho_w": "1050.0",
+     "alpha": "4e-05",
+     "DT": "1500.0",
+     "kappa": "1.5e-06"
+    },
+    "value": "7150.38764659740787626734365504"
+   },
+   {
+    "at": {
+     "t": "1525156792967519.5",
+     "d_r": "2000.0",
+     "rho_m": "3200.0",
+     "rho_w": "1000.0",
+     "alpha": "2e-05",
+     "DT": "1100.0",
+     "kappa": "5e-07"
+    },
+    "value": "2997.11967669512230477842270845"
+   },
+   {
+    "at": {
+     "t": "1943469150553720.8",
+     "d_r": "2333.3333333333335",
+     "rho_m": "3266.6666666666665",
+     "rho_w": "1016.6666666666666",
+     "alpha": "2.666666666666667e-05",
+     "DT": "1233.3333333333333",
+     "kappa": "8.333333333333333e-07"
+    },
+    "value": "4501.66027714674171605151205258"
+   },
+   {
+    "at": {
+     "t": "2476514124036331.0",
+     "d_r": "2666.6666666666665",
+     "rho_m": "3333.3333333333335",
+     "rho_w": "1033.3333333333333",
+     "alpha": "3.3333333333333335e-05",
+     "DT": "1366.6666666666667",
+     "kappa": "1.1666666666666668e-06"
+    },
+    "value": "6671.10043741571455930739590532"
+   },
+   {
+    "at": {
+     "t": "3155760000000000.0",
+     "d_r": "3000.0",
+     "rho_m": "3400.0",
+     "rho_w": "1050.0",
+     "alpha": "4e-05",
+     "DT": "1500.0",
+     "kappa": "1.5e-06"
+    },
+    "value": "9739.30291916108760007289271937"
+   }
+  ],
+  "checks": [
+   {
+    "check": "text form parses back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "LaTeX form reads back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "MathML form reads back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "canonical vs as written: agree at every test point to 1e-40",
+    "passed": true,
+    "largest_difference": 0.0
+   },
+   {
+    "check": "python vs tree: agree at every test point to 1e-40",
+    "passed": true,
+    "largest_difference": 2.6156593398193607e-51
+   }
+  ],
+  "target": {
+   "name": "d",
+   "unit": "m",
+   "meaning": "ocean depth below sea level",
+   "role": "target"
+  },
+  "constant_values": {}
+ },
+ "formulas_on_record": [],
+ "all_checks_passed": true
+}

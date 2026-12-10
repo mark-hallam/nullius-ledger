@@ -1,0 +1,253 @@
+{
+ "id": "meyer-lowry-copolymer-composition-drift",
+ "title": "Integrated copolymer equation (Meyer-Lowry)",
+ "computes": "the total monomer conversion of a binary free-radical copolymerization at which the unreacted monomer feed has drifted from mole fraction f10 to f1 of monomer 1. The Mayo-Lewis equation is integrated exactly (Skeist's integral), so the result holds at any conversion, not only in the low-conversion limit",
+ "fields": [
+  "chemistry",
+  "materials"
+ ],
+ "plain": "When two monomers polymerise together, the more reactive one is used up faster. The leftover mixture therefore drifts in composition as the reaction proceeds. This gives how far the reaction has gone by the time the mixture has drifted to a given composition.",
+ "target": {
+  "name": "X",
+  "unit": "1",
+  "meaning": "total molar conversion of monomer (fraction of the initial monomer consumed)"
+ },
+ "inputs": [
+  {
+   "name": "f1",
+   "unit": "1",
+   "meaning": "mole fraction of monomer 1 in the unreacted feed at conversion X (drifted value, below f10 because r1 > 1 > r2)",
+   "range": [
+    0.05,
+    0.45
+   ]
+  },
+  {
+   "name": "f10",
+   "unit": "1",
+   "meaning": "initial mole fraction of monomer 1 in the feed",
+   "range": [
+    0.5,
+    0.9
+   ]
+  },
+  {
+   "name": "r1",
+   "unit": "1",
+   "meaning": "reactivity ratio of monomer 1, k11/k12 (kept above 1, with r1 + r2 > 2, so the feed drifts monotonically and delta stays finite)",
+   "range": [
+    2.5,
+    5
+   ]
+  },
+  {
+   "name": "r2",
+   "unit": "1",
+   "meaning": "reactivity ratio of monomer 2, k22/k21 (kept below 1)",
+   "range": [
+    0.1,
+    0.4
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1 - (f1/f10)**(r2/(1-r2)) * ((1-f1)/(1-f10))**(r1/(1-r1)) * ((f10 - (1-r2)/(2-r1-r2))/(f1 - (1-r2)/(2-r1-r2)))**((1-r1*r2)/((1-r1)*(1-r2)))"
+ },
+ "limits": [
+  {
+   "name": "low conversion (instantaneous Mayo-Lewis composition)",
+   "at": {
+    "f1": 0.49999,
+    "f10": 0.5,
+    "r1": 3,
+    "r2": 0.2
+   },
+   "form": "(f10 - f1)/((r1*f10**2 + f10*(1-f10))/(r1*f10**2 + 2*f10*(1-f10) + r2*(1-f10)**2) - f10)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "ideal copolymerization, r1*r2 = 1 (Wall equation)",
+   "at": {
+    "f1": 0.2,
+    "f10": 0.7,
+    "r1": 4,
+    "r2": 0.25
+   },
+   "form": "1 - (f1/f10)**(1/(r1-1)) * ((1-f1)/(1-f10))**(-r1/(r1-1))",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "f1": 0.3333333333333333,
+    "f10": 0.8,
+    "r1": 4,
+    "r2": 0.25
+   },
+   "value": 0.85,
+   "tolerance": 1e-08,
+   "source": "Wall's ideal-copolymer law [M1]/[M1]0 = ([M2]/[M2]0)^r1 (F. T. Wall, J. Am. Chem. Soc. 66, 2050 (1944)). Start from [M1]0 = 0.8 and [M2]0 = 0.2; when [M2] has fallen to half, [M1] = 0.8/16 = 0.05 and [M2] = 0.1. That gives f1 = 1/3 and X = 1 - 0.15 = 0.85 exactly. A closed-form result independent of the Meyer-Lowry form."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Mayo-Lewis instantaneous copolymer composition",
+   "expression": "(r1*f1**2 + f1*(1-f1))/(r1*f1**2 + 2*f1*(1-f1) + r2*(1-f1)**2)",
+   "source": "F. R. Mayo and F. M. Lewis, J. Am. Chem. Soc. 66, 1594 (1944)"
+  },
+  {
+   "name": "Low-conversion approximation (feed composition taken as constant)",
+   "expression": "(f10 - f1)/((r1*f10**2 + f10*(1-f10))/(r1*f10**2 + 2*f10*(1-f10) + r2*(1-f10)**2) - f10)",
+   "source": "Standard practice of using the Mayo-Lewis equation below about 5-10% conversion; G. Odian, Principles of Polymerization, 4th ed., Wiley (2004), ch. 6 (section: to trace)"
+  },
+  {
+   "name": "Skeist integral evaluated numerically",
+   "expression": "1 - exp(Integral(1/((r1*f**2 + f*(1-f))/(r1*f**2 + 2*f*(1-f) + r2*(1-f)**2) - f), (f, f10, f1)))",
+   "source": "I. Skeist, J. Am. Chem. Soc. 68, 1781 (1946)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "instantaneous law",
+   "what": "terminal-model copolymer composition equation",
+   "source": "Mayo and Lewis, 1944; Alfrey and Goldfinger, 1944"
+  },
+  {
+   "stage": "ideal case integrated",
+   "what": "closed form for r1*r2 = 1",
+   "source": "Wall, 1944"
+  },
+  {
+   "stage": "general integral",
+   "what": "Rayleigh-type mass balance ln(1-X) = integral df1/(F1 - f1)",
+   "source": "Skeist, 1946"
+  },
+  {
+   "stage": "exact closed form",
+   "what": "analytic integration of Skeist's integral for arbitrary r1, r2",
+   "source": "V. E. Meyer and G. G. Lowry, J. Polym. Sci. A 3, 2843 (1965)"
+  }
+ ],
+ "links": [
+  {
+   "to": "rayleigh-batch-distillation",
+   "type": "same structure",
+   "note": "Both are Rayleigh mass balances: ln of the amount remaining equals the integral of df/(F - f), with F the composition being removed."
+  },
+  {
+   "to": "scheil-gulliver-solidification",
+   "type": "same structure",
+   "note": "Rayleigh-type fractionation, where the remaining phase drifts as material of a different composition is withdrawn"
+  }
+ ],
+ "sources": [
+  "V. E. Meyer and G. G. Lowry, J. Polym. Sci. A 3, 2843 (1965)",
+  "I. Skeist, J. Am. Chem. Soc. 68, 1781 (1946)",
+  "F. R. Mayo and F. M. Lewis, J. Am. Chem. Soc. 66, 1594 (1944)",
+  "F. T. Wall, J. Am. Chem. Soc. 66, 2050 (1944)",
+  "G. Odian, Principles of Polymerization, 4th ed., Wiley (2004), ch. 6"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "meyer-lowry-copolymer-composition-drift",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: low conversion (instantaneous Mayo-Lewis composition)",
+     "passed": true,
+     "note": "form vs exact 2.51e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: ideal copolymerization, r1*r2 = 1 (Wall equation)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Wall's ideal-copolymer law [M1]/[M1]0 = ([M2]/[M2]0)^r1 (F. T. Wall, J. Am. Chem. Soc. 66, 2050 (1944)). Start from [M1]0 = 0.8 and [M2]0 = 0.2; when [M2] has fallen to half, [M1] = 0.8/16 = 0.05 and [M2] = 0.1. That gives f1 = 1/3 and X = 1 - 0.15 = 0.85 exactly. A closed-form result independent of the Meyer-Lowry form.)",
+     "passed": true,
+     "note": "exact 0.85 vs published 0.85 (0.0e+00, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "in_use[1].source contains an unresolved placeholder '(section: to trace)' for G. Odian, Principles of Polymerization, 4th ed., Wiley (2004), ch. 6 (specifically Section 6-2g, 'Variation of Copolymer Composition with Conversion').",
+     "severity": "minor"
+    },
+    {
+     "issue": "in_use[0] ('Mayo-Lewis instantaneous copolymer composition') computes the instantaneous copolymer mole fraction F1 rather than the spec's target quantity X (total molar monomer conversion).",
+     "severity": "minor"
+    },
+    {
+     "issue": "known_values only includes a single point at r1*r2 = 1 (the ideal Wall limit where the Meyer-Lowry third factor has exponent (1 - r1*r2)/((1 - r1)*(1 - r2)) = 0 and drops out), so no known value independently exercises the non-ideal third factor.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "V. E. Meyer and G. G. Lowry, 'Integral and Differential Binary Copolymerization Equations', J. Polym. Sci. A 3, 2843–2851 (1965); G. Odian, Principles of Polymerization, 4th ed., Wiley (2004), Section 6-2g."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The low-conversion limit is evaluated at f1 = 0.49999, which is outside the declared f1 range [0.05, 0.45]. This is necessary: a near-zero drift needs f1 close to f10, and f10 is at least 0.5. Still, the range note says f1 is 'below f10' and the declared range never comes close to f10, so the limit point should be flagged as an out-of-range probe.",
+      "severity": "minor"
+     },
+     {
+      "issue": "At the low-conversion test point the expected X is about 3.7e-5 (F1 = 1/1.3 ≈ 0.769, f10 - f1 = 1e-5). If the 0.001 tolerance is absolute rather than relative, the test passes trivially and checks nothing. It should be a relative tolerance, for example 1e-3 relative, or use a larger drift with a second-order check.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Wall-equation limit is the exact r1*r2 = 1 special case: the Meyer-Lowry exponent gamma = (1 - r1*r2)/((1 - r1)(1 - r2)) goes to 0, alpha = 1/(r1 - 1) and beta = -r1/(r1 - 1). It is a legitimate, independently published law (Wall 1944), so this is acceptable. Note only that the comparison is algebraic identity, not an asymptotic approach.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Odian citation reads '(section: to trace)'. That is a placeholder and should name the section (ch. 6, copolymer composition / variation of composition with conversion).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Meyer & Lowry, J. Polym. Sci. A 3, 2843 (1965); Odian, Principles of Polymerization, 4th ed., §6-2: 1 - X = (f1/f10)^alpha ((1-f1)/(1-f10))^beta ((f10-delta)/(f1-delta))^gamma with alpha = r2/(1-r2), beta = r1/(1-r1), gamma = (1-r1 r2)/((1-r1)(1-r2)), delta = (1-r2)/(2-r1-r2). The spec matches this exactly. Skeist's integral ln(1-X) = ∫_{f10}^{f1} df/(F1-f) has the correct sign. The known value 0.85 follows independently from Wall's law [M1]/[M1]0 = ([M2]/[M2]0)^r1 (checked: 0.15·(1/16)^(1/3)·(1/2)^(-4/3) = 0.15). The low-conversion form X ≈ (f10-f1)/(F1(f10)-f10) is the correct first-order expansion. Citations (Mayo-Lewis JACS 66, 1594; Skeist JACS 68, 1781; Wall JACS 66, 2050; Meyer-Lowry J. Polym. Sci. A 3, 2843) are real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

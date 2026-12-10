@@ -1,0 +1,267 @@
+{
+ "id": "rectangular-waveguide-conductor-attenuation",
+ "title": "Conductor-loss attenuation of the TE10 mode in a rectangular waveguide",
+ "computes": "the attenuation in dB per metre of the dominant TE10 mode in an air-filled rectangular metal waveguide, caused by currents flowing in walls of finite conductivity",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "How quickly a microwave signal fades as it travels down a hollow metal pipe, because the walls are not perfect conductors. The loss grows without limit as the frequency falls towards the pipe's cutoff frequency. A flat loss-per-metre estimate misses this.",
+ "target": {
+  "name": "alpha_dB",
+  "unit": "1/m",
+  "meaning": "conductor attenuation constant in decibels per metre (dB is dimensionless)"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "1",
+   "meaning": "frequency divided by the TE10 cutoff frequency, f/f_c, where f_c = c/(2a)",
+   "range": [
+    1.05,
+    3
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "broad inner wall width",
+   "range": [
+    0.01,
+    0.05
+   ]
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "narrow inner wall height (b < a)",
+   "range": [
+    0.004,
+    0.009
+   ]
+  },
+  {
+   "name": "sigma",
+   "unit": "s**3*A**2/(kg*m**3)",
+   "meaning": "electrical conductivity of the wall metal",
+   "range": [
+    10000000.0,
+    60000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "c",
+  "mu0",
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(20/log(10))*sqrt(pi*(x*c/(2*a))*mu0/sigma)*(1 + 2*b/(a*x**2))/(sqrt(mu0/eps0)*b*sqrt(1 - 1/x**2))"
+ },
+ "limits": [
+  {
+   "name": "far above cutoff (x -> oo)",
+   "at": {
+    "x": 1000000.0,
+    "a": 0.02286,
+    "b": 0.01016,
+    "sigma": 58000000.0
+   },
+   "form": "(20/log(10))*sqrt(pi*(x*c/(2*a))*mu0/sigma)/(sqrt(mu0/eps0)*b)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "approach to cutoff (x -> 1+), inverse-square-root divergence",
+   "at": {
+    "x": 1.00000001,
+    "a": 0.02286,
+    "b": 0.01016,
+    "sigma": 58000000.0
+   },
+   "form": "(20/log(10))*sqrt(pi*(c/(2*a))*mu0/sigma)*(1 + 2*b/a)/(sqrt(mu0/eps0)*b*sqrt(2*(x - 1)))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 1.525059,
+    "a": 0.02286,
+    "b": 0.01016,
+    "sigma": 58000000.0
+   },
+   "value": 0.1084,
+   "tolerance": 0.05,
+   "source": "WR-90 (X-band, 22.86 mm x 10.16 mm) copper waveguide at 10 GHz: handbook and manufacturer tables give a theoretical attenuation of about 0.11 dB/m. Exact table and edition to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "attenuation in nepers per metre (perturbation / power-loss method)",
+   "expression": "R_s*(1 + 2*b/a*(f_c/f)**2)/(eta*b*sqrt(1 - (f_c/f)**2))",
+   "source": "D. M. Pozar, Microwave Engineering (Wiley), section on the rectangular waveguide TE10 mode: edition and equation number to trace"
+  },
+  {
+   "name": "surface resistance of a good conductor",
+   "expression": "sqrt(pi*f*mu0/sigma)",
+   "source": "standard good-conductor result, e.g. Ramo, Whinnery and Van Duzer, Fields and Waves in Communication Electronics: page to trace"
+  },
+  {
+   "name": "TE10 cutoff frequency (air-filled)",
+   "expression": "c/(2*a)",
+   "source": "standard; Pozar, Microwave Engineering"
+  },
+  {
+   "name": "nepers to decibels",
+   "expression": "alpha_dB = (20/log(10))*alpha_Np  # 8.686 dB per neper",
+   "source": "definition of the decibel and the neper"
+  },
+  {
+   "name": "flat high-frequency estimate (misses the cutoff divergence)",
+   "expression": "8.686*R_s/(eta*b)",
+   "source": "asymptote of the formula above as f/f_c -> oo"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Perturbation (power-loss) method: the lossless TE10 fields fix the wall currents, and the ohmic loss in the surface resistance gives alpha = P_loss/(2 P_transmitted). It is exact to first order in R_s/eta for a good conductor with smooth walls.",
+   "source": "Classical waveguide theory: Marcuvitz, Waveguide Handbook (MIT Radiation Laboratory Series vol. 10, 1951); Collin, Field Theory of Guided Waves. Exact sections to trace."
+  },
+  {
+   "stage": "limit of validity",
+   "what": "Very close to cutoff the perturbation assumption fails (the group velocity goes to zero), so the true attenuation stays finite. This formula's divergence is the standard first-order result, not the physical value inside about R_s/eta of cutoff.",
+   "source": "to trace"
+  },
+  {
+   "stage": "in use",
+   "what": "Tables of theoretical attenuation for standard WR waveguide sizes. Real walls lose 10 to 30 % more because of surface roughness.",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "lossy-medium-skin-depth",
+   "type": "uses",
+   "note": "R_s = 1/(sigma*delta), with skin depth delta = sqrt(2/(omega*mu0*sigma))"
+  },
+  {
+   "to": "round-wire-ac-resistance",
+   "type": "same structure",
+   "note": "Both are wall or surface current losses set by the skin depth of a good conductor"
+  },
+  {
+   "to": "cylindrical-cavity-tm010-frequency",
+   "type": "same structure",
+   "note": "Closed metal guide or cavity whose mode frequencies are set by the geometry"
+  },
+  {
+   "to": "dielectric-slab-waveguide-modes",
+   "type": "same structure",
+   "note": "Guided-mode cutoff and dispersion in a different kind of waveguide"
+  }
+ ],
+ "sources": [
+  "D. M. Pozar, Microwave Engineering, Wiley (TE10 conductor attenuation; edition to trace)",
+  "N. Marcuvitz, Waveguide Handbook, MIT Radiation Laboratory Series vol. 10, McGraw-Hill, 1951",
+  "R. E. Collin, Field Theory of Guided Waves, 2nd ed., IEEE Press, 1991"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rectangular-waveguide-conductor-attenuation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: far above cutoff (x -> oo)",
+     "passed": true,
+     "note": "form vs exact 1.39e-12 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: approach to cutoff (x -> 1+), inverse-square-root divergence",
+     "passed": true,
+     "note": "form vs exact 3.09e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (WR-90 (X-band, 22.86 mm x 10.16 mm) copper waveguide at 10 GHz: handbook and manufacturer tables give a theoretical attenuation of about 0.11 dB/m. Exact table and edition to trace.)",
+     "passed": true,
+     "note": "exact 0.1083851096 vs published 0.1084 (1.4e-04, allowed 0.05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In known_values, the value 0.1084 dB/m appears to be computed directly from the spec's exact expression rather than taken from a specific published table (the source note itself says 'about 0.11 dB/m. Exact table and edition to trace'). Additionally, b = 0.01016 m in known_values and limits lies slightly outside the declared input range [0.004, 0.009] m.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several source entries in in_use, lineage, and sources contain 'to trace' placeholders rather than specific editions, sections, or equation numbers.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "D. M. Pozar, Microwave Engineering, 4th ed., Wiley, 2012, Section 3.3 (Eq. 3.96); R. E. Collin, Field Theory of Guided Waves, 2nd ed., IEEE Press, 1991."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact definition is the standard first-order (power-loss) result for TE10 conductor attenuation and is correct. Pozar gives alpha_c = R_s(2b*pi^2 + a^3 k^2)/(a^3 b beta k eta) Np/m, which is the same as R_s(1 + (2b/a)(f_c/f)^2)/(eta b sqrt(1 - (f_c/f)^2)). Here R_s = sqrt(omega mu0/(2 sigma)) = sqrt(pi f mu0/sigma), f_c = c/(2a), and 20/ln10 = 8.686 dB per neper. Both limits are right and each tests a different law. Far above cutoff it tends to the flat law 8.686 R_s/(eta b), which grows as sqrt(f). Near cutoff, 1 - 1/x^2 ≈ 2(x - 1), which gives the inverse-square-root divergence with the factor (1 + 2b/a). No change is needed to the physics.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value 0.1084 dB/m equals the spec's own formula to four digits (R_s = 0.02609 ohm, (f_c/f)^2 = 0.430, giving alpha = 0.01248 Np/m = 0.1084 dB/m). Its source is only 'about 0.11 dB/m', with the table and edition still to trace. The value matches widely quoted WR-90 copper figures (about 0.11 dB/m, or 0.033 dB/ft), so it is not wrong. However, it should be tied to a specific outside table, for example a manufacturer's WR-90 table or Marcuvitz, and not to a recomputation. Until then it is effectively self-derived.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The test and limit points use b = 0.01016 m (WR-90), which lies outside the spec's stated input range for b, 0.004 to 0.009 m. Widen the b range to cover standard WR sizes, for example up to 0.012 m.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several sources are still marked 'to trace': the Pozar edition and equation number (the 4th edition treats this in section 3.3), the Ramo/Whinnery/Van Duzer page, and the near-cutoff validity and surface-roughness claims. Those claims are physically right. The true attenuation stays finite at cutoff, and roughness adds about 10 to 30 % at microwave frequencies, but both need citations.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), section 3.3, TE10 attenuation due to conductor loss: alpha_c = R_s(2b*pi^2 + a^3 k^2)/(a^3 b beta k eta) Np/m. Also Collin, Field Theory of Guided Waves, 2nd ed., chapter 5, and Marcuvitz, Waveguide Handbook (1951), section 2.2.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

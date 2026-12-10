@@ -1,0 +1,364 @@
+{
+ "id": "single-particle-model-terminal-voltage",
+ "title": "Single-particle-model battery voltage",
+ "computes": "the terminal voltage of a lithium-ion cell under constant-current discharge in the single particle model. Each electrode is one spherical particle with a constant-flux diffusion series. The open-circuit curves are ideal (Nernstian) intercalation curves, and each electrode has a symmetric Butler-Volmer (asinh) overpotential at constant exchange current. A series film resistance is included.",
+ "fields": [
+  "electrochemistry",
+  "transport"
+ ],
+ "plain": "How a lithium-ion cell's voltage falls during a steady discharge, as lithium leaves the graphite grains and fills the cathode grains, slowed by diffusion inside each grain.",
+ "target": {
+  "name": "V",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "cell terminal voltage"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the constant current was switched on",
+   "range": [
+    60,
+    3600
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "i",
+   "unit": "A/m**2",
+   "meaning": "applied current density, discharge positive",
+   "range": [
+    1,
+    10
+   ]
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    273,
+    323
+   ]
+  },
+  {
+   "name": "dU0",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "difference of the standard potentials of the positive and negative electrodes",
+   "range": [
+    3.5,
+    4.2
+   ]
+  },
+  {
+   "name": "thp0",
+   "unit": "1",
+   "meaning": "initial lithium fraction of the positive particle",
+   "range": [
+    0.25,
+    0.5
+   ]
+  },
+  {
+   "name": "thn0",
+   "unit": "1",
+   "meaning": "initial lithium fraction of the negative particle",
+   "range": [
+    0.7,
+    0.85
+   ]
+  },
+  {
+   "name": "tdp",
+   "unit": "s",
+   "meaning": "positive diffusion time R_p^2/D_p",
+   "range": [
+    500,
+    3000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tdn",
+   "unit": "s",
+   "meaning": "negative diffusion time R_n^2/D_n",
+   "range": [
+    500,
+    3000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "qp",
+   "unit": "A*s/m**2",
+   "meaning": "positive areal lithium capacity F*eps_p*L_p*c_max,p",
+   "range": [
+    100000,
+    200000
+   ]
+  },
+  {
+   "name": "qn",
+   "unit": "A*s/m**2",
+   "meaning": "negative areal lithium capacity F*eps_n*L_n*c_max,n",
+   "range": [
+    100000,
+    200000
+   ]
+  },
+  {
+   "name": "J0p",
+   "unit": "A/m**2",
+   "meaning": "positive exchange current per cell area (i0*a*L)",
+   "range": [
+    1,
+    20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "J0n",
+   "unit": "A/m**2",
+   "meaning": "negative exchange current per cell area (i0*a*L)",
+   "range": [
+    1,
+    20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Rf",
+   "unit": "kg*m**4/(s**3*A**2)",
+   "meaning": "series area-specific resistance",
+   "range": [
+    0.0001,
+    0.002
+   ]
+  }
+ ],
+ "constants": [
+  "R",
+  "F"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "dU0 + R*T/F*(log((1 - (thp0 + i*tdp/(3*qp)*(3*t/tdp + 1/5 - 2*nsum(exp(-root(sin(x) - x*cos(x), x, (n+1/2)*pi - 1/((n+1/2)*pi))^2*t/tdp)/root(sin(x) - x*cos(x), x, (n+1/2)*pi - 1/((n+1/2)*pi))^2, n, 1, oo))))/(thp0 + i*tdp/(3*qp)*(3*t/tdp + 1/5 - 2*nsum(exp(-root(sin(x) - x*cos(x), x, (n+1/2)*pi - 1/((n+1/2)*pi))^2*t/tdp)/root(sin(x) - x*cos(x), x, (n+1/2)*pi - 1/((n+1/2)*pi))^2, n, 1, oo)))) - log((1 - (thn0 - i*tdn/(3*qn)*(3*t/tdn + 1/5 - 2*nsum(exp(-root(sin(x) - x*cos(x), x, (n+1/2)*pi - 1/((n+1/2)*pi))^2*t/tdn)/root(sin(x) - x*cos(x), x, (n+1/2)*pi - 1/((n+1/2)*pi))^2, n, 1, oo))))/(thn0 - i*tdn/(3*qn)*(3*t/tdn + 1/5 - 2*nsum(exp(-root(sin(x) - x*cos(x), x, (n+1/2)*pi - 1/((n+1/2)*pi))^2*t/tdn)/root(sin(x) - x*cos(x), x, (n+1/2)*pi - 1/((n+1/2)*pi))^2, n, 1, oo))))) - 2*R*T/F*(asinh(i/(2*J0p)) + asinh(i/(2*J0n))) - i*Rf"
+ },
+ "limits": [
+  {
+   "name": "vanishing current (open-circuit voltage at the initial state)",
+   "at": {
+    "t": 600,
+    "i": 1e-09,
+    "T": 298.15,
+    "dU0": 3.7,
+    "thp0": 0.45,
+    "thn0": 0.8,
+    "tdp": 1000,
+    "tdn": 1000,
+    "qp": 150000,
+    "qn": 150000,
+    "J0p": 5,
+    "J0n": 5,
+    "Rf": 0.001
+   },
+   "form": "dU0 + R*T/F*(log((1 - thp0)/thp0) - log((1 - thn0)/thn0))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "long time (diffusion transient gone; parabolic-profile result becomes exact)",
+   "at": {
+    "t": 3600,
+    "i": 5,
+    "T": 298.15,
+    "dU0": 3.7,
+    "thp0": 0.45,
+    "thn0": 0.8,
+    "tdp": 500,
+    "tdn": 500,
+    "qp": 150000,
+    "qn": 150000,
+    "J0p": 5,
+    "J0n": 5,
+    "Rf": 0.001
+   },
+   "form": "dU0 + R*T/F*(log((1 - (thp0 + i*tdp/(3*qp)*(3*t/tdp + 1/5)))/(thp0 + i*tdp/(3*qp)*(3*t/tdp + 1/5))) - log((1 - (thn0 - i*tdn/(3*qn)*(3*t/tdn + 1/5)))/(thn0 - i*tdn/(3*qn)*(3*t/tdn + 1/5)))) - 2*R*T/F*(asinh(i/(2*J0p)) + asinh(i/(2*J0n))) - i*Rf",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 60,
+    "i": 1e-12,
+    "T": 298.15,
+    "dU0": 3.7,
+    "thp0": 0.2689414213699951,
+    "thn0": 0.7310585786300049,
+    "tdp": 1000,
+    "tdn": 1000,
+    "qp": 150000,
+    "qn": 150000,
+    "J0p": 5,
+    "J0n": 5,
+    "Rf": 0.001
+   },
+   "value": 3.7513852,
+   "tolerance": 1e-06,
+   "source": "Thermal voltage RT/F = 25.6926 mV at 298.15 K, from the CODATA 2018 values of R and F. At this point each Nernst log term is +1 and -1, so V = dU0 + 2RT/F."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "parabolic-profile (polynomial) surface concentration",
+   "expression": "thn0 - i*tdn/(3*qn)*(3*t/tdn + 1/5)",
+   "source": "V. R. Subramanian, V. D. Diwakar, D. Tapriyal, J. Electrochem. Soc. 152, A2002 (2005)"
+  },
+  {
+   "name": "symmetric Butler-Volmer overpotential used in single particle models",
+   "expression": "2*R*T/F*asinh(i/(2*J0n))",
+   "source": "S. Santhanagopalan, Q. Guo, P. Ramadass, R. E. White, J. Power Sources 156, 620 (2006)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "porous-electrode theory",
+   "what": "the pseudo-two-dimensional (Doyle-Fuller-Newman) model of which the single particle model is the low-current limit",
+   "source": "M. Doyle, T. F. Fuller, J. Newman, J. Electrochem. Soc. 140, 1526 (1993)"
+  },
+  {
+   "stage": "single particle model",
+   "what": "each electrode replaced by one representative sphere, with electrolyte gradients neglected",
+   "source": "G. Ning, B. N. Popov, J. Electrochem. Soc. 151, A1584 (2004); Santhanagopalan et al. 2006"
+  },
+  {
+   "stage": "exact diffusion solution",
+   "what": "surface concentration of a sphere under constant surface flux, as a series over the roots of tan(x) = x",
+   "source": "H. S. Carslaw, J. C. Jaeger, Conduction of Heat in Solids, 2nd ed. (1959); J. Crank, The Mathematics of Diffusion, 2nd ed. (1975)"
+  },
+  {
+   "stage": "asymptotic derivation",
+   "what": "the single particle model derived as a systematic limit of the Doyle-Fuller-Newman model",
+   "source": "S. G. Marquis, V. Sulzer, R. Timms, C. P. Please, S. J. Chapman, J. Electrochem. Soc. 166, A3693 (2019)"
+  }
+ ],
+ "links": [
+  {
+   "to": "spherical-particle-intercalation-fraction",
+   "type": "same structure",
+   "note": "the same spherical diffusion series over the roots of tan(x) = x"
+  },
+  {
+   "to": "butler-volmer-overpotential",
+   "type": "uses",
+   "note": "symmetric (alpha = 1/2) Butler-Volmer, inverted to the asinh form"
+  },
+  {
+   "to": "nernst-electrode-potential",
+   "type": "uses",
+   "note": "the ideal intercalation open-circuit curve U0 + (RT/F) log((1-theta)/theta)"
+  },
+  {
+   "to": "gitt-chemical-diffusion-coefficient",
+   "type": "same structure",
+   "note": "constant-current response of a diffusing intercalation particle"
+  },
+  {
+   "to": "cottrell-spherical-chronoamperometry",
+   "type": "same structure",
+   "note": "diffusion in spherical geometry"
+  }
+ ],
+ "sources": [
+  "G. Ning, B. N. Popov, J. Electrochem. Soc. 151, A1584 (2004)",
+  "S. Santhanagopalan, Q. Guo, P. Ramadass, R. E. White, J. Power Sources 156, 620 (2006)",
+  "H. S. Carslaw, J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford (1959)",
+  "J. Crank, The Mathematics of Diffusion, 2nd ed., Oxford (1975)",
+  "V. R. Subramanian, V. D. Diwakar, D. Tapriyal, J. Electrochem. Soc. 152, A2002 (2005)",
+  "S. G. Marquis et al., J. Electrochem. Soc. 166, A3693 (2019)",
+  "Model choices: ideal (Nernstian) open-circuit curves instead of fitted material curves, and constant exchange currents instead of concentration-dependent ones; the exact definition is exact for this model. Page numbers of the Carslaw-Jaeger and Crank sphere constant-flux solution: to trace."
+ ],
+ "_checked": {
+  "checks": {
+   "id": "single-particle-model-terminal-voltage",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "15 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: vanishing current (open-circuit voltage at the initial state)",
+     "passed": true,
+     "note": "form vs exact 3.33e-12 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: long time (diffusion transient gone; parabolic-profile result becomes exact)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Thermal voltage RT/F = 25.6926 mV at 298.15 K, from the CODATA 2018 values of R and F. At this point each Nernst log term is +1 and -1, so V = dU0 + 2RT/F.)",
+     "passed": true,
+     "note": "exact 3.751385158 vs published 3.7513852 (1.1e-08, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Crank, The Mathematics of Diffusion, 2nd ed. (1975), constant-flux sphere: (c_s-c_0)=(j R/D)[3Dt/R^2+1/5-2∑_{n=1}^∞ exp(-λ_n^2 Dt/R^2)/λ_n^2], λ_n roots of tan λ=λ (equivalently Carslaw & Jaeger, 2nd ed., 1959). With j R/D = i (R^2/D)/(3q) and q=F ε_s L c_max this is the spec's surface fraction. SPM terminal voltage is U_p(θ_p^s)-U_n(θ_n^s)-(2RT/F)[asinh(i/(2 J_{0p}))+asinh(i/(2 J_{0n}))]-i R_f (Santhanagopalan, Guo, Ramadass, White, J. Power Sources 156, 620, 2006) with the ideal lattice-gas OCV U_0+(RT/F) ln((1-θ)/θ)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value sits at a point where the current is effectively zero (i = 1e-12). It checks only the Nernst open-circuit term and the thermal voltage RT/F. It does not check the spherical diffusion series, the 3t/tdp + 1/5 terms, the asinh overpotentials or the film resistance. The number does follow from CODATA R and F rather than from the spec's own definition. Still, there is no outside value for the diffusion part, such as a tabulated surface concentration of a sphere under constant flux from Crank or Carslaw-Jaeger, or a benchmark single-particle-model discharge curve. The 'long time' limit only compares the series with its own tail. Adding a value from Crank's sphere constant-flux table at an early time, for example t/tdp around 0.05, would test the series where it matters.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The page numbers for the Carslaw-Jaeger and Crank sphere constant-flux solution are marked 'to trace'. Those page numbers should be filled in.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Neither limit tests the short-time regime, where the surface concentration grows like sqrt(t), roughly (2 i tdp/(qp sqrt(pi)))·sqrt(t/tdp) to leading order. This is the regime where the eigenvalue series is hardest to evaluate and most different from the parabolic-profile approximation. It would be worth adding as a third limit, but it is not an error.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Checked term by term. (1) Diffusion: the surface concentration of a sphere under constant inward flux N is c_s = c0 + (N R/D)[3Dt/R^2 + 1/5 - 2 Σ exp(-λ_n^2 D t/R^2)/λ_n^2], where λ_n are the positive roots of tan λ = λ (Carslaw & Jaeger §9.3; Crank ch. 6). The average concentration rises as 3Nt/R. Per cell area this means Δθ_avg = i t/q, so N R/(D c_max) = i·td/(3q). The spec's prefactor i*td/(3q) is therefore right. Σ 1/λ_n^2 = 1/10, so the bracket is zero at t = 0. The root guess (n+1/2)π - 1/((n+1/2)π) for n ≥ 1 correctly picks 4.4934, 7.7253, ... and skips the zero root. The signs are right: lithium enters the positive particle and leaves the negative one during discharge. (2) Open-circuit curves: the ideal intercalation curve U0 + (RT/F) ln((1-θ)/θ), with V_oc = U_p - U_n. (3) Kinetics: symmetric Butler-Volmer, i = 2 J0 sinh(Fη/2RT), gives η = (2RT/F) asinh(i/(2 J0)), with J0 = i0·a·L per cell area. This is the standard single-particle-model form (Santhanagopalan et al., J. Power Sources 156, 620 (2006); Ning & Popov, JES 151, A1584 (2004)). Both overpotentials and i·Rf are subtracted. (4) The long-time limit matches the parabolic-profile result of Subramanian, Diwakar & Tapriyal, JES 152, A2002 (2005). (5) Known value: at θp0 = 1/(1+e) and θn0 = e/(1+e), V = dU0 + 2RT/F = 3.7 + 2(0.025692579) = 3.7513852 V. (6) The values stay physical across the whole input range: θp stays at or below about 0.88 and θn at or above about 0.32. (7) All cited references are real and correctly given: Doyle-Fuller-Newman 1993, Ning-Popov 2004, Santhanagopalan 2006, Subramanian 2005, Marquis 2019, Carslaw-Jaeger 1959, Crank 1975.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

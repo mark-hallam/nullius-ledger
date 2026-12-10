@@ -1,0 +1,287 @@
+{
+ "id": "passive-cable-voltage-step-response",
+ "title": "Passive cable voltage response to a current step",
+ "computes": "the membrane voltage at distance x along a semi-infinite passive cable (an axon or dendrite with a sealed end at x = 0), a time t after a constant current I0 is switched on at x = 0 with the cable at rest",
+ "fields": [
+  "biophysics",
+  "electromagnetism"
+ ],
+ "plain": "Inject a steady current into one end of a long nerve fibre: this gives the voltage at each point as it charges up. Over time it settles to a voltage that falls off exponentially with distance.",
+ "target": {
+  "name": "V",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "membrane voltage relative to rest"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "m",
+   "meaning": "distance from the injection site",
+   "range": [
+    0,
+    0.002
+   ]
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the current step",
+   "range": [
+    1e-05,
+    0.5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "lam",
+   "unit": "m",
+   "meaning": "length constant lambda = sqrt(r_m/r_i)",
+   "range": [
+    0.0002,
+    0.002
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau",
+   "unit": "s",
+   "meaning": "membrane time constant tau = r_m*c_m",
+   "range": [
+    0.002,
+    0.05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R_in",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "input resistance of the semi-infinite cable, R_in = r_i*lambda",
+   "range": [
+    10000000.0,
+    1000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "I0",
+   "unit": "A",
+   "meaning": "injected step current",
+   "range": [
+    1e-11,
+    1e-09
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "R_in*I0/2*(exp(-x/lam)*erfc(x/(2*lam*sqrt(t/tau)) - sqrt(t/tau)) - exp(x/lam)*erfc(x/(2*lam*sqrt(t/tau)) + sqrt(t/tau)))"
+ },
+ "limits": [
+  {
+   "name": "long time (steady state)",
+   "at": {
+    "x": 0.001,
+    "t": 10,
+    "lam": 0.001,
+    "tau": 0.01,
+    "R_in": 100000000.0,
+    "I0": 1e-10
+   },
+   "form": "R_in*I0*exp(-x/lam)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "short time at the injection site",
+   "at": {
+    "x": 0,
+    "t": 1e-06,
+    "lam": 0.001,
+    "tau": 0.01,
+    "R_in": 100000000.0,
+    "I0": 1e-10
+   },
+   "form": "R_in*I0*2*sqrt(t/(pi*tau))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 0,
+    "t": 0.01,
+    "lam": 0.001,
+    "tau": 0.01,
+    "R_in": 1,
+    "I0": 1
+   },
+   "value": 0.8427007929,
+   "tolerance": 1e-08,
+   "source": "V(0,T)/V(0,oo) = erf(sqrt(T)) (Rall 1977); at T = 1, erf(1) = 0.8427007929, Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.1"
+  },
+  {
+   "at": {
+    "x": 0,
+    "t": 0.005,
+    "lam": 0.001,
+    "tau": 0.01,
+    "R_in": 1,
+    "I0": 1
+   },
+   "value": 0.6826894921,
+   "tolerance": 1e-08,
+   "source": "V(0,T)/V(0,oo) = erf(sqrt(T)) (Rall 1977); at T = 1/2, erf(1/sqrt(2)) = 0.6826894921, the standard normal one-sigma probability (Abramowitz and Stegun 1964, Table 26.1)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "steady-state exponential decay",
+   "expression": "R_in*I0*exp(-x/lam)",
+   "source": "Hodgkin and Rushton, Proc. R. Soc. Lond. B 133, 444 (1946)"
+  },
+  {
+   "name": "charging curve at the injection site",
+   "expression": "R_in*I0*erf(sqrt(t/tau))",
+   "source": "Rall, Handbook of Physiology, Sect. 1, Vol. 1 (1977); Jack, Noble and Tsien, Electric Current Flow in Excitable Cells (1975)"
+  },
+  {
+   "name": "length constant from fibre geometry",
+   "expression": "sqrt(R_m*d/(4*R_a))",
+   "source": "Rall 1977; Jack, Noble and Tsien 1975"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "cable equation for nerve",
+   "what": "core-conductor (telegraph-without-inductance) equation lam^2*V_xx = tau*V_t + V; steady exponential decay measured in lobster and crab axons",
+   "source": "Hodgkin and Rushton, Proc. R. Soc. Lond. B 133, 444 (1946)"
+  },
+  {
+   "stage": "exact transient solution",
+   "what": "Laplace-transform solution for a current step into a semi-infinite cable, written with error functions",
+   "source": "Hodgkin and Rushton 1946; Jack, Noble and Tsien 1975, chapter 3"
+  },
+  {
+   "stage": "use in dendritic neurophysiology",
+   "what": "erf(sqrt(T)) charging curve and its use to estimate tau and electrotonic length",
+   "source": "Rall, Handbook of Physiology, Sect. 1, Vol. 1 (1977)"
+  }
+ ],
+ "links": [
+  {
+   "to": "rall-finite-cable-input-conductance",
+   "type": "same structure",
+   "note": "same cable equation on a finite cable; its input conductance tends to 1/R_in as the length grows"
+  },
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "same structure",
+   "note": "the same exp*erfc pair solves the diffusion equation with a linear loss or surface term"
+  },
+  {
+   "to": "fick-erfc-carburization-depth",
+   "type": "same structure",
+   "note": "the cable equation with no leak (tau -> oo) is the diffusion equation, which has erfc solutions"
+  },
+  {
+   "to": "goldman-hodgkin-katz-voltage",
+   "type": "built on",
+   "note": "the resting potential the voltage V is measured from"
+  }
+ ],
+ "sources": [
+  "A. L. Hodgkin and W. A. H. Rushton, Proc. R. Soc. Lond. B 133, 444 (1946)",
+  "J. J. B. Jack, D. Noble and R. W. Tsien, Electric Current Flow in Excitable Cells, Clarendon Press, Oxford (1975)",
+  "W. Rall, Core conductor theory and cable properties of neurons, Handbook of Physiology, Sect. 1, Vol. 1, American Physiological Society (1977)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), Tables 7.1 and 26.1"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "passive-cable-voltage-step-response",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: long time (steady state)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: short time at the injection site",
+     "passed": true,
+     "note": "form vs exact 3.33e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (V(0,T)/V(0,oo) = erf(sqrt(T)) (Rall 1977); at T = 1, erf(1) = 0.8427007929, Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 7.1)",
+     "passed": true,
+     "note": "exact 0.8427007929 vs published 0.8427007929 (5.9e-11, allowed 1e-08)"
+    },
+    {
+     "check": "published value (V(0,T)/V(0,oo) = erf(sqrt(T)) (Rall 1977); at T = 1/2, erf(1/sqrt(2)) = 0.6826894921, the standard normal one-sigma probability (Abramowitz and Stegun 1964, Table 26.1))",
+     "passed": true,
+     "note": "exact 0.6826894921 vs published 0.6826894921 (5.4e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "A. L. Hodgkin and W. A. H. Rushton, Proc. R. Soc. Lond. B 133, 444 (1946); J. J. B. Jack, D. Noble, and R. W. Tsien, Electric Current Flow in Excitable Cells, Clarendon Press, Oxford (1975), Ch. 3; W. Rall, Core conductor theory and cable properties of neurons, Handbook of Physiology, Sect. 1, Vol. 1, American Physiological Society (1977)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "Lineage attribution is slightly loose. Hodgkin and Rushton (1946) gave the transient solution for current injected at the midpoint of an infinite cable, with prefactor r_i*lam*I0/4. The semi-infinite sealed-end form, with prefactor R_in*I0/2 where R_in = r_i*lam, follows from it by symmetry: a sealed end at x = 0 is equivalent to an infinite cable carrying 2*I0. The standard place for the semi-infinite form is Jack, Noble and Tsien (1975), chapter 3, and Rall (1977). A note on this equivalence would make the lineage exact.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link note to fick-erfc-carburization-depth says the leak-free cable (tau -> oo) is the diffusion equation. With lam fixed and tau -> oo the time scale diverges. The leak-free limit should instead be stated as r_m -> oo, keeping the diffusion coefficient lam^2/tau = 1/(r_i*c_m) finite. This is a wording issue only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both known values are erf(1) and erf(1/sqrt(2)), taken from the Abramowitz and Stegun tables through Rall's relation V(0,T)/V(0,oo) = erf(sqrt(T)). They are independent of the spec's exact expression, so they are valid. However, they test only x = 0. A tabulated off-axis value, from the Jack, Noble and Tsien chapter 3 figures and tables, would also check the exp(+x/lam)*erfc(...) term.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "For a semi-infinite passive cable with a sealed end and a current step I0 injected at X = 0: V(X,T) = (r_i*lambda*I0/2)*[e^{-X} erfc(X/(2*sqrt(T)) - sqrt(T)) - e^{X} erfc(X/(2*sqrt(T)) + sqrt(T))], with X = x/lambda and T = t/tau. At X = 0 this reduces to R_in*I0*erf(sqrt(T)), and as T -> oo it becomes R_in*I0*e^{-X}. Sources: Jack, Noble and Tsien, Electric Current Flow in Excitable Cells (1975), chapter 3; Rall, Handbook of Physiology, Sect. 1, Vol. 1 (1977); and, for the infinite-cable midpoint form with factor 1/4, Hodgkin and Rushton, Proc. R. Soc. Lond. B 133, 444 (1946). Every check passes: the prefactor, both limits (steady state R_in*I0*exp(-x/lam), and 2*sqrt(t/(pi*tau)) from the small-argument expansion of erf), erf(1) = 0.8427007929, erf(1/sqrt(2)) = 0.6826894921, the length constant lam = sqrt(R_m*d/(4*R_a)), and all cited sources, which are real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

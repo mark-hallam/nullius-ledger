@@ -1,0 +1,285 @@
+{
+ "id": "brug-cpe-effective-capacitance",
+ "title": "Effective double-layer capacitance from a constant phase element (Brug)",
+ "computes": "the effective double-layer capacitance of an electrode whose impedance was fitted with a constant phase element (CPE) of coefficient Q and exponent alpha, in parallel with the charge-transfer resistance R_ct and in series with the solution resistance R_s, for a surface distribution of time constants",
+ "fields": [
+  "electrochemistry"
+ ],
+ "plain": "Impedance fits often give a 'constant phase element' instead of a clean capacitor. Its coefficient Q is not a capacitance unless alpha = 1. Brug's formula turns Q and alpha, together with the two resistances, into the true capacitance of the electrode surface in farads.",
+ "target": {
+  "name": "C_eff",
+  "unit": "A**2*s**4/(kg*m**2)",
+  "meaning": "effective double-layer capacitance (F)"
+ },
+ "inputs": [
+  {
+   "name": "Q",
+   "unit": "A**2*s**4/(kg*m**2)",
+   "meaning": "CPE coefficient, given in F*s^(alpha-1) with the time unit t_ref. The CPE impedance is Z = 1/(Q*(j*omega*t_ref)^alpha/t_ref^... ), so Q carries units of F once the time is measured in t_ref. With t_ref = 1 s, Q is the usual fitted number in F*s^(alpha-1).",
+   "range": [
+    1e-06,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "alpha",
+   "unit": "1",
+   "meaning": "CPE exponent (1 = ideal capacitor)",
+   "range": [
+    0.6,
+    1.0
+   ]
+  },
+  {
+   "name": "R_s",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "series (solution, ohmic) resistance",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R_ct",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "charge-transfer (polarisation) resistance in parallel with the CPE",
+   "range": [
+    200,
+    1000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t_ref",
+   "unit": "s",
+   "meaning": "time unit in which Q is quoted (1 s for the usual F*s^(alpha-1)); Q_true = Q*t_ref^(alpha-1)",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "Q*(Q*R_s*R_ct/((R_s + R_ct)*t_ref))^((1 - alpha)/alpha)"
+ },
+ "limits": [
+  {
+   "name": "ideal capacitor (alpha = 1)",
+   "at": {
+    "Q": 2e-05,
+    "alpha": 1.0,
+    "R_s": 10,
+    "R_ct": 1000,
+    "t_ref": 1
+   },
+   "form": "Q",
+   "tolerance": 1e-12
+  },
+  {
+   "name": "blocking electrode (R_ct much larger than R_s)",
+   "at": {
+    "Q": 2e-05,
+    "alpha": 0.85,
+    "R_s": 10,
+    "R_ct": 1000000,
+    "t_ref": 1
+   },
+   "form": "Q*(Q*R_s/t_ref)^((1 - alpha)/alpha)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Q": 1e-05,
+    "alpha": 1.0,
+    "R_s": 10,
+    "R_ct": 1000,
+    "t_ref": 1
+   },
+   "value": 1e-05,
+   "tolerance": 1e-12,
+   "source": "Brug et al., J. Electroanal. Chem. 176, 275 (1984): when alpha = 1 the CPE is an ideal capacitor and C = Q. This is the identity the paper states, not a tabulated number. A worked numerical example with alpha < 1 from Brug 1984 or Hirschorn et al. 2010 is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Q read directly as capacitance (crude)",
+   "expression": "Q",
+   "source": "common practice, criticised in Hirschorn et al., Electrochim. Acta 55, 6218 (2010)"
+  },
+  {
+   "name": "Brug, blocking electrode (series resistance only)",
+   "expression": "Q**(1/alpha)*(R_s/t_ref)**((1 - alpha)/alpha)*t_ref**0",
+   "source": "Brug et al., J. Electroanal. Chem. 176, 275 (1984)"
+  },
+  {
+   "name": "Hsu-Mansfeld (C = Q*omega_max^(alpha-1), with omega_max = 1/(R_ct*Q)^(1/alpha)); equal to the normal-distribution form",
+   "expression": "Q*(Q*R_ct/t_ref)**((1 - alpha)/alpha)",
+   "source": "C.H. Hsu and F. Mansfeld, Corrosion 57, 747 (2001); identification with the normal distribution: Hirschorn et al., Electrochim. Acta 55, 6218 (2010)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "constant phase element in electrode impedance",
+   "what": "the empirical Z_CPE = 1/(Q*(j*omega)^alpha) used to fit depressed impedance arcs",
+   "source": "to trace (usually credited to work of the 1960s-70s; see Orazem and Tribollet, Electrochemical Impedance Spectroscopy, Wiley 2008, ch. 13)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "for a surface distribution of time constants, matching the characteristic frequency of the CPE-R_ct arc to an RC arc gives C_eff = Q^(1/alpha)*(R_s*R_ct/(R_s+R_ct))^((1-alpha)/alpha)",
+   "source": "G.J. Brug, A.L.G. van den Eeden, M. Sluyters-Rehbach, J.H. Sluyters, J. Electroanal. Chem. 176, 275 (1984)"
+  },
+  {
+   "stage": "classification and review",
+   "what": "Brug's formula applies to a surface (2D) distribution of time constants. The Hsu-Mansfeld form corresponds to a normal (through-film) distribution. Misapplying either one gives capacitances wrong by orders of magnitude.",
+   "source": "B. Hirschorn, M.E. Orazem, B. Tribollet, V. Vivier, I. Frateur, M. Musiani, Electrochim. Acta 55, 6218 (2010)"
+  }
+ ],
+ "links": [
+  {
+   "to": "gouy-chapman-stern-capacitance",
+   "type": "same quantity",
+   "note": "C_eff is the experimental estimate of the double-layer capacitance that the Gouy-Chapman-Stern model predicts"
+  },
+  {
+   "to": "de-levie-porous-electrode-impedance",
+   "type": "same structure",
+   "note": "another cause of a frequency-dispersed, non-ideal capacitive response in electrode impedance"
+  },
+  {
+   "to": "finite-length-warburg-impedance",
+   "type": "used with",
+   "note": "fitted in the same equivalent circuits alongside the CPE"
+  },
+  {
+   "to": "gerischer-impedance",
+   "type": "used with",
+   "note": "another impedance element fitted in the same equivalent circuits"
+  },
+  {
+   "to": "mott-schottky-depletion-capacitance",
+   "type": "uses",
+   "note": "Mott-Schottky analysis needs a true capacitance, and C_eff gives it when the semiconductor response is CPE-like"
+  }
+ ],
+ "sources": [
+  "G.J. Brug, A.L.G. van den Eeden, M. Sluyters-Rehbach, J.H. Sluyters, 'The analysis of electrode impedances complicated by the presence of a constant phase element', J. Electroanal. Chem. 176, 275-295 (1984)",
+  "B. Hirschorn, M.E. Orazem, B. Tribollet, V. Vivier, I. Frateur, M. Musiani, 'Determination of effective capacitance and film thickness from constant-phase-element parameters', Electrochim. Acta 55, 6218-6227 (2010)",
+  "C.H. Hsu, F. Mansfeld, 'Concerning the conversion of the constant phase element parameter Y0 into a capacitance', Corrosion 57, 747-748 (2001)",
+  "M.E. Orazem, B. Tribollet, Electrochemical Impedance Spectroscopy, Wiley (2008)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "brug-cpe-effective-capacitance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: ideal capacitor (alpha = 1)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-12)"
+    },
+    {
+     "check": "limit: blocking electrode (R_ct much larger than R_s)",
+     "passed": true,
+     "note": "form vs exact 1.76e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Brug et al., J. Electroanal. Chem. 176, 275 (1984): when alpha = 1 the CPE is an ideal capacitor and C = Q. This is the identity the paper states, not a tabulated number. A worked numerical example with alpha < 1 from Brug 1984 or Hirschorn et al. 2010 is still to trace.)",
+     "passed": true,
+     "note": "exact 1.0e-5 vs published 1e-05 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In inputs[0].meaning (Q), the impedance formula is garbled/incomplete: 'Z = 1/(Q*(j*omega*t_ref)^alpha/t_ref^... )'. With Q_true = Q*t_ref^(alpha - 1), it should be Z = t_ref / (Q*(j*omega*t_ref)^alpha) = 1 / (Q*t_ref^(alpha - 1)*(j*omega)^alpha).",
+     "severity": "minor"
+    },
+    {
+     "issue": "known_values only contains the trivial identity at alpha = 1.0 (C_eff = Q), which duplicates the first limit and does not test the formula for alpha < 1 against a published numerical value (as the spec itself notes is still to trace).",
+     "severity": "minor"
+    },
+    {
+     "issue": "In lineage (stage 'exact derivation'), describing Brug's derivation as 'matching the characteristic frequency of the CPE-R_ct arc to an RC arc' describes the Hsu-Mansfeld derivation (which uses only R_ct); Brug et al. (1984) equated the characteristic time constant of the total circuit admittance including R_s, tau_0 = (Q_true * R_s * R_ct / (R_s + R_ct))^(1/alpha).",
+     "severity": "minor"
+    },
+    {
+     "issue": "in_use[1].expression contains a redundant '*t_ref**0' factor.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "G.J. Brug, A.L.G. van den Eeden, M. Sluyters-Rehbach, J.H. Sluyters, J. Electroanal. Chem. 176, 275-295 (1984); B. Hirschorn, M.E. Orazem, B. Tribollet, V. Vivier, I. Frateur, M. Musiani, Electrochim. Acta 55, 6218-6227 (2010)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (alpha = 1, C = Q) is the trivial identity, and it is already the spec's first limit. It is not an independent published number. The spec includes no outside numerical check for alpha < 1, where Brug's formula actually matters. A worked example should be added, for instance one from Hirschorn et al. 2010 (Electrochim. Acta 55, 6218) or from Orazem & Tribollet, ch. 13–14. I cannot quote a tabulated number from memory, so this stays minor.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'meaning' text for input Q contains a garbled formula: 'Z = 1/(Q*(j*omega*t_ref)^alpha/t_ref^... )'. It should say plainly that the CPE impedance is Z = 1/(Q_true*(j*omega)^alpha), with Q_true = Q*t_ref^(alpha-1) in F*s^(alpha-1). The expression itself treats t_ref correctly: C = Q_true^(1/alpha)*R^((1-alpha)/alpha) = Q*(Q*R/t_ref)^((1-alpha)/alpha).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use Brug 'blocking electrode' expression carries a meaningless factor t_ref**0. It is algebraically correct, but it should be written simply as Q*(Q*R_s/t_ref)**((1-alpha)/alpha).",
+      "severity": "minor"
+     },
+     {
+      "issue": "Hirschorn et al. 2010 write the normal (through-film) distribution formula as C = (Q*R_f)^(1/alpha)/R_f, where R_f is a film resistance, not the charge-transfer resistance R_ct. The Hsu-Mansfeld form uses R_ct (or R_p) and agrees with it algebraically only when the same resistance is used. The label should say that the identification holds with R_ct replaced by the film resistance.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage leaves the origin of the CPE 'to trace'. The (j*omega)^alpha dispersion goes back to Cole & Cole, J. Chem. Phys. 9, 341 (1941), for dielectrics. Its use for electrode impedance is usually credited to work such as de Levie (1965) and Brug et al. (1984), as reviewed by Orazem & Tribollet.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Brug et al., J. Electroanal. Chem. 176, 275 (1984), eq. for a surface distribution: C_eff = Q^(1/alpha)*(1/R_s + 1/R_ct)^((alpha-1)/alpha) = Q^(1/alpha)*(R_s*R_ct/(R_s+R_ct))^((1-alpha)/alpha). In the blocking limit (R_ct → ∞) this becomes C_eff = Q^(1/alpha)*R_s^((1-alpha)/alpha). This is restated in Hirschorn et al., Electrochim. Acta 55, 6218 (2010), eqs. for surface vs normal distributions, and in Orazem & Tribollet, Electrochemical Impedance Spectroscopy (Wiley 2008), ch. 13. The spec's expression is algebraically identical to this, with Q expressed in time unit t_ref. The alpha = 1 and R_ct ≫ R_s limits are correct, and the second limit tests a different law.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

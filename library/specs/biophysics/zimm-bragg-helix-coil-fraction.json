@@ -1,0 +1,273 @@
+{
+ "id": "zimm-bragg-helix-coil-fraction",
+ "title": "Zimm-Bragg helix fraction of a finite chain",
+ "computes": "the exact mean fraction of residues in the helical state for a homopolypeptide of N residues in the Zimm-Bragg helix-coil model, obtained from the logarithmic derivative of the 2x2 transfer-matrix partition function",
+ "fields": [
+  "biophysics",
+  "chemistry"
+ ],
+ "plain": "How much of a short protein chain is coiled into a helix, counted exactly for a chain of a given length rather than an endlessly long one.",
+ "target": {
+  "name": "theta",
+  "unit": "1",
+  "meaning": "fractional helix content: the mean number of helical residues divided by N"
+ },
+ "inputs": [
+  {
+   "name": "s",
+   "unit": "1",
+   "meaning": "helix propagation parameter: the statistical weight of a helical residue that follows a helical residue",
+   "range": [
+    0.5,
+    2
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "sig",
+   "unit": "1",
+   "meaning": "helix nucleation parameter sigma: the extra weight factor for starting a helical stretch",
+   "range": [
+    0.0001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "N",
+   "unit": "1",
+   "meaning": "number of residues in the chain (physically an integer; the closed form is smooth in N)",
+   "range": [
+    5,
+    500
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "s/N*(((N+1)*((1+s+sqrt((1-s)**2+4*sig*s))/2)**N*(1+(s-1+2*sig)/sqrt((1-s)**2+4*sig*s))/2*(1-s+sqrt((1-s)**2+4*sig*s))/2 - ((1+s+sqrt((1-s)**2+4*sig*s))/2)**(N+1)*(1-(s-1+2*sig)/sqrt((1-s)**2+4*sig*s))/2 - (N+1)*((1+s-sqrt((1-s)**2+4*sig*s))/2)**N*(1-(s-1+2*sig)/sqrt((1-s)**2+4*sig*s))/2*(1-s-sqrt((1-s)**2+4*sig*s))/2 + ((1+s-sqrt((1-s)**2+4*sig*s))/2)**(N+1)*(1+(s-1+2*sig)/sqrt((1-s)**2+4*sig*s))/2)/(((1+s+sqrt((1-s)**2+4*sig*s))/2)**(N+1)*(1-s+sqrt((1-s)**2+4*sig*s))/2 - ((1+s-sqrt((1-s)**2+4*sig*s))/2)**(N+1)*(1-s-sqrt((1-s)**2+4*sig*s))/2) - (s-1+2*sig)/((1-s)**2+4*sig*s))",
+  "note": "Transfer matrix M = [[s, 1], [sig*s, 1]] with eigenvalues L1,2 = (1+s +- Q)/2, where Q = sqrt((1-s)^2+4*sig*s). The chain starts in the coil state and every end is free, so Z_N = (0,1) M^N (1,1)^T = [L1^(N+1)*(1-L2) - L2^(N+1)*(1-L1)]/(L1-L2). Check: Z_1 = 1+sig*s and Z_2 = 1+2*sig*s+sig*s^2. theta = (s/N) d ln Z_N/ds, with the derivative written out exactly using dL1,2/ds = (1 +- (s-1+2*sig)/Q)/2 and d ln Q/ds = (s-1+2*sig)/Q^2."
+ },
+ "limits": [
+  {
+   "name": "long chain (infinite-chain Zimm-Bragg formula)",
+   "at": {
+    "s": 1.2,
+    "sig": 0.001,
+    "N": 1000000
+   },
+   "form": "1/2 + (s-1)/(2*sqrt((1-s)**2+4*sig*s))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "non-cooperative chain (sig = 1: independent residues)",
+   "at": {
+    "s": 2,
+    "sig": 1,
+    "N": 10
+   },
+   "form": "s/(1+s)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "strong cooperativity, short chain (single-helical-sequence approximation)",
+   "at": {
+    "s": 1,
+    "sig": 1e-07,
+    "N": 20
+   },
+   "form": "sig*(N+1)*(N+2)/6/(1+sig*N*(N+1)/2)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "s": 1,
+    "sig": 0.0001,
+    "N": 1000000
+   },
+   "value": 0.5,
+   "tolerance": 0.001,
+   "source": "Zimm and Bragg, J. Chem. Phys. 31, 526 (1959): for a long chain the transition midpoint, where the helix fraction is 1/2, lies at s = 1 for any sigma. The finite-N end correction here is about 5e-5."
+  },
+  {
+   "at": {
+    "s": 3,
+    "sig": 1,
+    "N": 10
+   },
+   "value": 0.75,
+   "tolerance": 1e-09,
+   "source": "Zimm and Bragg, J. Chem. Phys. 31, 526 (1959): with sigma = 1 the residues are independent, so Z = (1+s)^N and theta = s/(1+s) for any N"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Zimm-Bragg infinite-chain helix fraction",
+   "expression": "1/2 + (s - 1)/(2*sqrt((1 - s)**2 + 4*sig*s))",
+   "source": "B. H. Zimm and J. K. Bragg, J. Chem. Phys. 31, 526 (1959)"
+  },
+  {
+   "name": "single-sequence (one helical stretch) approximation for short, highly cooperative peptides",
+   "expression": "sig*sum(k*(N-k+1)*s**k for k in range(1, N+1))/(N*(1 + sig*sum((N-k+1)*s**k for k in range(1, N+1))))",
+   "source": "to trace (standard in the helix-coil literature, e.g. Poland and Scheraga, Theory of Helix-Coil Transitions in Biopolymers, Academic Press, 1970)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "transfer-matrix method",
+   "what": "partition functions of one-dimensional nearest-neighbour lattice models written as powers of a 2x2 matrix",
+   "source": "H. A. Kramers and G. H. Wannier, Phys. Rev. 60, 252 (1941)"
+  },
+  {
+   "stage": "cooperative helix-coil model",
+   "what": "nucleation (sigma) and propagation (s) parameters; exact finite-chain and infinite-chain helix content from the matrix eigenvalues",
+   "source": "B. H. Zimm and J. K. Bragg, J. Chem. Phys. 31, 526 (1959)"
+  },
+  {
+   "stage": "parallel statistical-mechanical treatment",
+   "what": "helix-coil transition of polypeptides as a one-dimensional cooperative system",
+   "source": "J. H. Gibbs and E. A. DiMarzio, J. Chem. Phys. 30, 271 (1959)"
+  },
+  {
+   "stage": "residue-based reformulation",
+   "what": "the Lifson-Roig model, with weights assigned by backbone dihedral state (w, v)",
+   "source": "S. Lifson and A. Roig, J. Chem. Phys. 34, 1963 (1961)"
+  }
+ ],
+ "links": [
+  {
+   "to": "one-to-one-binding-isotherm-exact",
+   "type": "limit of",
+   "note": "with sigma = 1 the residues are independent and theta = s/(1+s) has the Langmuir binding-isotherm form"
+  },
+  {
+   "to": "freely-jointed-chain-extension",
+   "type": "same field",
+   "note": "another exact statistical-mechanics result for a biopolymer chain"
+  },
+  {
+   "to": "brillouin-magnetization",
+   "type": "same structure",
+   "note": "an order fraction obtained as the logarithmic derivative of a partition function"
+  }
+ ],
+ "sources": [
+  "B. H. Zimm and J. K. Bragg, 'Theory of the phase transition between helix and random coil in polypeptide chains', J. Chem. Phys. 31, 526 (1959)",
+  "H. A. Kramers and G. H. Wannier, Phys. Rev. 60, 252 (1941)",
+  "S. Lifson and A. Roig, J. Chem. Phys. 34, 1963 (1961)",
+  "D. Poland and H. A. Scheraga, Theory of Helix-Coil Transitions in Biopolymers, Academic Press (1970)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "zimm-bragg-helix-coil-fraction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: long chain (infinite-chain Zimm-Bragg formula)",
+     "passed": true,
+     "note": "form vs exact 9.39e-06 (allowed 0.001)"
+    },
+    {
+     "check": "limit: non-cooperative chain (sig = 1: independent residues)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: strong cooperativity, short chain (single-helical-sequence approximation)",
+     "passed": true,
+     "note": "form vs exact 3.42e-06 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Zimm and Bragg, J. Chem. Phys. 31, 526 (1959): for a long chain the transition midpoint, where the helix fraction is 1/2, lies at s = 1 for any sigma. The finite-N end correction here is about 5e-5.)",
+     "passed": true,
+     "note": "exact 0.4999505 vs published 0.5 (9.9e-05, allowed 0.001)"
+    },
+    {
+     "check": "published value (Zimm and Bragg, J. Chem. Phys. 31, 526 (1959): with sigma = 1 the residues are independent, so Z = (1+s)^N and theta = s/(1+s) for any N)",
+     "passed": true,
+     "note": "exact 0.75 vs published 0.75 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "in_use[1].source still contains a 'to trace' placeholder ('to trace (standard in the helix-coil literature, e.g. Poland and Scheraga, Theory of Helix-Coil Transitions in Biopolymers, Academic Press, 1970)'); it should cite the original source directly (e.g., Schellman, J. Phys. Chem. 62, 1485 (1958) for the single-sequence zipper model, or Poland & Scheraga 1970, Ch. 2).",
+     "severity": "minor"
+    },
+    {
+     "issue": "In 'plain', the phrase 'coiled into a helix' mixes the two opposing terms of the helix-coil transition ('coil' refers to the disordered random-coil state); 'folded into a helix' is clearer.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "B. H. Zimm and J. K. Bragg, 'Theory of the phase transition between helix and random coil in polypeptide chains', J. Chem. Phys. 31, 526 (1959); D. Poland and H. A. Scheraga, Theory of Helix-Coil Transitions in Biopolymers, Academic Press (1970)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Neither published value is an independent number taken from an outside table. The s = 1 midpoint value of 0.5 restates the long-chain limit, and the sigma = 1 value of 0.75 restates the independent-residue limit (it follows from Z = (1+s)^N). No published finite-chain number, from Zimm and Bragg's tables or from Poland and Scheraga, checks the regime the spec is actually about: finite N with strong cooperativity. Both values are correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The single-sequence limit gives theta of about 7.7e-5 at s = 1, sig = 1e-7, N = 20. If the tolerance of 1e-3 is absolute, it does not test this limit at all. A relative tolerance of about 1e-3 would; the next-order correction is O(sig*N^2), about 4e-5 relative.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second in_use expression gives its source as 'to trace'. Poland and Scheraga (1970) do cover the single-sequence approximation, so the entry should cite them directly or name the chapter.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Boundary convention: the chain starts in the coil state, both ends are free and each helical residue carries a factor of s. This is the standard Zimm-Bragg matrix form, but some texts treat the terminal residues differently (for example, N-2 residues able to become helical, or the Lifson-Roig end treatment), which shifts finite-N values by O(1/N). The note should say that this is one convention among several.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Zimm and Bragg, J. Chem. Phys. 31, 526 (1959). Weights: s for a helical residue after a helical one, sigma*s for a helical residue after a coil one, 1 for a coil residue. Transfer matrix M = [[s,1],[sigma*s,1]], eigenvalues (1+s ± sqrt((1-s)^2+4*sigma*s))/2, Z_N = (0,1) M^N (1,1)^T, theta = (s/N) d ln Z_N/ds. Infinite-chain limit: theta = 1/2 + (s-1)/(2*sqrt((s-1)^2+4*sigma*s)). See also Poland and Scheraga, Theory of Helix-Coil Transitions in Biopolymers (1970), and Qian and Schellman, J. Phys. Chem. 96, 3987 (1992). I checked the spec's exact definition term by term against these: Z_1 and Z_2, the eigenvalues, the closed form of Z_N (equal to 1 at N = 0), dQ/ds, and the four terms of the derivative. All are correct. Every source the spec cites is real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "one-dimensional-ising-chain (the Zimm-Bragg matrix is a 1D Ising transfer matrix with asymmetric weights: s acts as a field and sigma as a domain-wall cost)"
+ ]
+}

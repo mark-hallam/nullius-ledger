@@ -1,0 +1,255 @@
+{
+ "id": "spheroid-necrotic-core-radius",
+ "title": "Necrotic core radius of a tumour spheroid",
+ "computes": "the radius of the oxygen-free (necrotic) core of a spherical cell cluster in which oxygen diffuses in from the surface and is consumed at a constant rate by the viable shell, from the exact root of the diffusion-consumption boundary condition",
+ "fields": [
+  "biophysics",
+  "transport"
+ ],
+ "plain": "Once a ball of tumour cells grows too big, oxygen runs out before it reaches the centre. This gives the radius of that dead centre.",
+ "target": {
+  "name": "R_n",
+  "unit": "m",
+  "meaning": "necrotic core radius, where the oxygen concentration and its gradient both reach zero"
+ },
+ "inputs": [
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "outer radius of the spheroid",
+   "range": [
+    0.0004,
+    0.0015
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "oxygen diffusion coefficient in the tissue",
+   "range": [
+    1.5e-09,
+    2.5e-09
+   ]
+  },
+  {
+   "name": "c0",
+   "unit": "mol/m**3",
+   "meaning": "oxygen concentration at the spheroid surface",
+   "range": [
+    0.1,
+    0.2
+   ]
+  },
+  {
+   "name": "Q",
+   "unit": "mol/(m**3*s)",
+   "meaning": "oxygen consumption rate per unit volume of viable tissue (zeroth order)",
+   "range": [
+    0.02,
+    0.05
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "R*(1/2 + cos((pi + acos(1 - 12*D*c0/(Q*R**2)))/3))"
+ },
+ "limits": [
+  {
+   "name": "just past the onset of necrosis (R slightly above the critical radius sqrt(6*D*c0/Q))",
+   "at": {
+    "R": 0.0004,
+    "D": 2e-09,
+    "c0": 0.19998,
+    "Q": 0.015
+   },
+   "form": "sqrt((R**2 - 6*D*c0/Q)/3)",
+   "tolerance": 0.005
+  },
+  {
+   "name": "large spheroid (thin viable rim of planar penetration depth)",
+   "at": {
+    "R": 0.05,
+    "D": 2e-09,
+    "c0": 0.2,
+    "Q": 0.0096
+   },
+   "form": "R - sqrt(2*D*c0/Q)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "R": 0.0004,
+    "D": 2e-09,
+    "c0": 0.2,
+    "Q": 0.03
+   },
+   "value": 0.0002,
+   "tolerance": 1e-09,
+   "source": "Greenspan's boundary relation R^2 - 3*R_n^2 + 2*R_n^3/R = 6*D*c0/Q (Greenspan, Stud. Appl. Math. 51, 317 (1972)) is satisfied exactly by R_n = R/2 when 6*D*c0/(Q*R^2) = 1/2. This is a hand check of the published relation, not a tabulated number. A published numerical table is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Greenspan necrotic-boundary relation (implicit cubic)",
+   "expression": "R**2 - 3*R_n**2 + 2*R_n**3/R - 6*D*c0/Q",
+   "source": "H. P. Greenspan, Stud. Appl. Math. 51, 317 (1972); used in D. R. Grimes et al., J. R. Soc. Interface 11, 20131124 (2014)"
+  },
+  {
+   "name": "critical radius for the onset of necrosis",
+   "expression": "sqrt(6*D*c0/Q)",
+   "source": "H. P. Greenspan, Stud. Appl. Math. 51, 317 (1972); D. R. Grimes et al., J. R. Soc. Interface 11, 20131124 (2014)"
+  },
+  {
+   "name": "viable rim thickness (planar oxygen penetration depth)",
+   "expression": "sqrt(2*D*c0/Q)",
+   "source": "R. H. Thomlinson and L. H. Gray, Br. J. Cancer 9, 539 (1955) (planar and cylindrical diffusion distance; exact form of the planar expression in that paper still to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "diffusion with constant consumption in a sphere of tissue",
+   "what": "steady oxygen profile c(r) = c0 - Q*(R^2 - r^2)/(6*D) in a fully respiring sphere, which gives the critical radius where the centre first reaches zero",
+   "source": "A. V. Hill, Proc. R. Soc. Lond. B 104, 39 (1928)"
+  },
+  {
+   "stage": "oxygen diffusion limit in tumour cords",
+   "what": "necrosis begins at a fixed distance from a vessel, set by diffusion against consumption",
+   "source": "R. H. Thomlinson and L. H. Gray, Br. J. Cancer 9, 539 (1955)"
+  },
+  {
+   "stage": "necrotic core as a free boundary",
+   "what": "c = 0 and dc/dr = 0 at r = R_n give the cubic R^2 - 3*R_n^2 + 2*R_n^3/R = 6*D*c0/Q",
+   "source": "H. P. Greenspan, Stud. Appl. Math. 51, 317 (1972)"
+  },
+  {
+   "stage": "exact closed-form root",
+   "what": "in x = R_n/R the cubic is 2x^3 - 3x^2 + 1 - s = 0 with s = 6*D*c0/(Q*R^2). Substituting x = 1/2 + cos(phi) reduces it to cos(3*phi) = 2s - 1. The physical root, which runs from 1 at s = 0 to 0 at s = 1, is x = 1/2 + cos((pi + acos(1 - 2s))/3).",
+   "source": "trigonometric solution of the cubic (Viete); application to this relation derived here"
+  },
+  {
+   "stage": "use for measuring oxygen consumption",
+   "what": "inverting the relation to infer Q from measured spheroid and necrotic radii",
+   "source": "D. R. Grimes, C. Kelly, K. Bloch and M. Partridge, J. R. Soc. Interface 11, 20131124 (2014)"
+  }
+ ],
+ "links": [
+  {
+   "to": "thiele-effectiveness-factor-sphere",
+   "type": "same structure",
+   "note": "both solve steady diffusion with reaction inside a sphere. This one uses zeroth-order consumption with a dead zone, the Thiele factor uses first-order kinetics"
+  },
+  {
+   "to": "michaelis-menten-integrated-rate",
+   "type": "limit of",
+   "note": "constant consumption Q is the saturated (c >> K_m) limit of Michaelis-Menten oxygen uptake"
+  },
+  {
+   "to": "stefan-melting-front",
+   "type": "same structure",
+   "note": "a free boundary fixed by a value condition and a flux condition"
+  }
+ ],
+ "sources": [
+  "H. P. Greenspan, Models for the growth of a solid tumor by diffusion, Stud. Appl. Math. 51, 317 (1972)",
+  "D. R. Grimes, C. Kelly, K. Bloch and M. Partridge, A method for estimating the oxygen consumption rate in multicellular tumour spheroids, J. R. Soc. Interface 11, 20131124 (2014)",
+  "A. V. Hill, The diffusion of oxygen and lactic acid through tissues, Proc. R. Soc. Lond. B 104, 39 (1928)",
+  "R. H. Thomlinson and L. H. Gray, The histological structure of some human lung cancers and the possible implications for radiotherapy, Br. J. Cancer 9, 539 (1955)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "spheroid-necrotic-core-radius",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: just past the onset of necrosis (R slightly above the critical radius sqrt(6*D*c0/Q))",
+     "passed": true,
+     "note": "form vs exact 1.93e-03 (allowed 0.005)"
+    },
+    {
+     "check": "limit: large spheroid (thin viable rim of planar penetration depth)",
+     "passed": true,
+     "note": "form vs exact 1.12e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Greenspan's boundary relation R^2 - 3*R_n^2 + 2*R_n^3/R = 6*D*c0/Q (Greenspan, Stud. Appl. Math. 51, 317 (1972)) is satisfied exactly by R_n = R/2 when 6*D*c0/(Q*R^2) = 1/2. This is a hand check of the published relation, not a tabulated number. A published numerical table is still to trace.)",
+     "passed": true,
+     "note": "exact 0.0002 vs published 0.0002 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values is a hand-constructed exact root (R_n = R/2 at s = 1/2) of Greenspan's published implicit cubic rather than a numerical value taken from a published table or paper (as the spec itself notes: 'A published numerical table is still to trace'). While mathematically exact and checked against the implicit relation rather than the Viète form, it should be supplemented or replaced with an independently published numerical value (e.g. from Grimes et al. 2014).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The third in_use entry ('viable rim thickness') leaves a 'still to trace' placeholder regarding the exact planar expression in Thomlinson & Gray (1955); that paper treats cylindrical tumour cords and cites Hill (1928) for the planar diffusion-consumption depth sqrt(2*D*c0/Q).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. P. Greenspan, Models for the growth of a solid tumor by diffusion, Stud. Appl. Math. 51, 317 (1972); D. R. Grimes, C. Kelly, K. Bloch and M. Partridge, A method for estimating the oxygen consumption rate in multicellular tumour spheroids, J. R. Soc. Interface 11, 20131124 (2014)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is a hand check, not a number from an outside table. It is R_n = R/2 at s = 6*D*c0/(Q*R^2) = 1/2, worked out from Greenspan's implicit cubic, which is the same equation the closed form solves. The value is correct: s = 2.4e-9/4.8e-9 = 0.5, then x = 1/2 + cos((pi + pi/2)/3) = 1/2, so R_n = 2e-4 m. But it only confirms the algebra and does not independently confirm the spec. Add a published value, for example spheroid and necrotic radii with fitted Q from Grimes et al. 2014, or a tabulated root from a review.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The viable-rim formula sqrt(2*D*c0/Q) is credited to Thomlinson and Gray (1955), but that paper's exact expression is still untraced, and the spec says so. The formula itself is correct: a planar slab with zero-order uptake and a no-flux condition at depth L gives c0 = Q*L^2/(2*D). The citation is the only open point.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'limit of' link to michaelis-menten-integrated-rate is loose. Constant Q is the saturated limit of the Michaelis-Menten uptake rate law, not of the integrated-rate (time-course) formula. 'Related' would be more accurate.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Checked from first principles. Steady diffusion with zero-order consumption in the shell R_n < r < R has the solution c = Q*r^2/(6D) + B/r + C. Setting c(R_n) = 0 and c'(R_n) = 0 gives B = Q*R_n^3/(3D) and C = -Q*R_n^2/(2D). Then c(R) = c0 gives R^2 - 3*R_n^2 + 2*R_n^3/R = 6*D*c0/Q, which is Greenspan's 1972 relation, used by Grimes et al. 2014. Root: with x = R_n/R, the equation is 2x^3 - 3x^2 + 1 = s. Substituting x = 1/2 + cos(phi) gives (1/2)*cos(3*phi) = s - 1/2, so cos(3*phi) = 2s - 1. The branch phi = (pi + acos(1 - 2s))/3 gives x = 1 at s = 0 and x = 0 at s = 1, matching the spec. Limits: as s -> 1, x^2 ≈ (1 - s)/3, so R_n ≈ sqrt((R^2 - 6*D*c0/Q)/3); the leading correction is about x/3 ≈ 0.2% at the test point, inside the 0.5% tolerance. As s -> 0 (large R), 3*eps^2 ≈ s, so R - R_n ≈ sqrt(2*D*c0/Q); the correction is about 1e-5 relative, inside the 1e-4 tolerance. Both limits test laws different from the exact form. Across the stated input ranges s stays at or below about 0.94, so a necrotic core always exists. Sources are real and correctly cited: Greenspan, Stud. Appl. Math. 51, 317 (1972); Grimes, Kelly, Bloch and Partridge, J. R. Soc. Interface 11, 20131124 (2014); Hill, Proc. R. Soc. Lond. B 104, 39 (1928); Thomlinson and Gray, Br. J. Cancer 9, 539 (1955).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

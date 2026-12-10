@@ -1,0 +1,246 @@
+{
+ "id": "axial-dispersion-reactor-conversion",
+ "title": "Danckwerts conversion in an axial-dispersion reactor",
+ "computes": "the steady-state conversion of a first-order reaction in a tubular reactor with axial dispersion and closed (Danckwerts) boundaries at inlet and outlet",
+ "fields": [
+  "chemistry",
+  "transport"
+ ],
+ "plain": "How much of a reactant is used up in a real tube reactor, where some back-mixing along the tube makes it perform between an ideal plug-flow tube and a fully stirred tank.",
+ "target": {
+  "name": "X",
+  "unit": "1",
+  "meaning": "fractional conversion of the reactant at the outlet, 1 - C_out/C_in"
+ },
+ "inputs": [
+  {
+   "name": "k",
+   "unit": "1/s",
+   "meaning": "first-order rate constant",
+   "range": [
+    0.01,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau",
+   "unit": "s",
+   "meaning": "mean residence time, reactor length over mean velocity (L/u)",
+   "range": [
+    1,
+    10
+   ]
+  },
+  {
+   "name": "Pe",
+   "unit": "1",
+   "meaning": "axial Peclet (Bodenstein) number of the vessel, u*L/D_ax",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1 - 4*sqrt(1 + 4*k*tau/Pe)*exp(Pe*(1 - sqrt(1 + 4*k*tau/Pe))/2)/((1 + sqrt(1 + 4*k*tau/Pe))^2 - (1 - sqrt(1 + 4*k*tau/Pe))^2*exp(-Pe*sqrt(1 + 4*k*tau/Pe)))"
+ },
+ "limits": [
+  {
+   "name": "plug flow (very large Peclet number, no dispersion)",
+   "at": {
+    "k": 0.5,
+    "tau": 2,
+    "Pe": 1000000.0
+   },
+   "form": "1 - exp(-k*tau)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "fully mixed tank (very small Peclet number)",
+   "at": {
+    "k": 0.5,
+    "tau": 2,
+    "Pe": 1e-06
+   },
+   "form": "k*tau/(1 + k*tau)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k": 0.25,
+    "tau": 5.15,
+    "Pe": 7.5
+   },
+   "value": 0.68,
+   "tolerance": 0.01,
+   "source": "H. S. Fogler, Elements of Chemical Reaction Engineering, 4th ed., worked example on conversion with the dispersion and tanks-in-series models (k = 0.25 1/min, tau = 5.15 min, Pe_r = 7.5, closed vessel: X = 0.68; plug flow gives 0.725, a stirred tank 0.563). Only the product k*tau matters, so minutes are entered as seconds. Example number to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "ideal plug flow",
+   "expression": "1 - exp(-k*tau)",
+   "source": "standard design equation; O. Levenspiel, Chemical Reaction Engineering, 3rd ed., ch. 5"
+  },
+  {
+   "name": "ideal stirred tank",
+   "expression": "k*tau/(1 + k*tau)",
+   "source": "standard design equation; O. Levenspiel, Chemical Reaction Engineering, 3rd ed., ch. 5"
+  },
+  {
+   "name": "small-dispersion correction to plug flow",
+   "expression": "1 - exp(-k*tau + (k*tau)**2/Pe)",
+   "source": "O. Levenspiel, Chemical Reaction Engineering, 3rd ed., ch. 13 (equation number to trace)"
+  },
+  {
+   "name": "tanks in series with matched variance (large Pe)",
+   "expression": "1 - (1 + 2*k*tau/Pe)**(-Pe/2)",
+   "source": "tanks-in-series model with n = Pe/2; Levenspiel ch. 14, Fogler dispersion chapter (exact place to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "boundary conditions",
+   "what": "flux-matching conditions at the inlet and zero gradient at the outlet of a reactor with axial mixing",
+   "source": "I. Langmuir, J. Am. Chem. Soc. 30, 1742 (1908); P. V. Danckwerts, Chem. Eng. Sci. 2, 1 (1953)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "closed-form outlet concentration for a first-order reaction with axial dispersion; shown to hold whatever the dispersion in the entrance and exit sections",
+   "source": "P. V. Danckwerts, Chem. Eng. Sci. 2, 1 (1953); J. F. Wehner and R. H. Wilhelm, Chem. Eng. Sci. 6, 89 (1956)"
+  },
+  {
+   "stage": "approximation",
+   "what": "ideal plug flow, X = 1 - exp(-k*tau), the large-Peclet limit used in everyday design",
+   "source": "textbook; Levenspiel, Chemical Reaction Engineering"
+  }
+ ],
+ "links": [
+  {
+   "to": "consecutive-reactions-intermediate-maximum",
+   "type": "same field",
+   "note": "first-order kinetics in an ideal batch or plug-flow reactor, the zero-dispersion case of this model"
+  },
+  {
+   "to": "michaelis-menten-integrated-rate",
+   "type": "same field",
+   "note": "integrated rate law for ideal plug flow or batch; dispersion would correct it in the same way"
+  },
+  {
+   "to": "fin-efficiency-convective-tip",
+   "type": "same structure",
+   "note": "a linear second-order steady equation with a first-order sink and flux boundary conditions, solved by a pair of exponentials"
+  }
+ ],
+ "sources": [
+  "P. V. Danckwerts, Continuous flow systems: distribution of residence times, Chem. Eng. Sci. 2, 1 (1953)",
+  "J. F. Wehner and R. H. Wilhelm, Boundary conditions of flow reactor, Chem. Eng. Sci. 6, 89 (1956)",
+  "O. Levenspiel, Chemical Reaction Engineering, 3rd ed., Wiley (1999), ch. 13",
+  "H. S. Fogler, Elements of Chemical Reaction Engineering, 4th ed., Prentice Hall (2006), ch. 14"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "axial-dispersion-reactor-conversion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: plug flow (very large Peclet number, no dispersion)",
+     "passed": true,
+     "note": "form vs exact 5.82e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: fully mixed tank (very small Peclet number)",
+     "passed": true,
+     "note": "form vs exact 8.33e-08 (allowed 0.001)"
+    },
+    {
+     "check": "published value (H. S. Fogler, Elements of Chemical Reaction Engineering, 4th ed., worked example on conversion with the dispersion and tanks-in-series models (k = 0.25 1/min, tau = 5.15 min, Pe_r = 7.5, closed vessel: X = 0.68; plug flow gives 0.725, a stirred tank 0.563). Only the product k*tau matters, so minutes are entered as seconds. Example number to trace.)",
+     "passed": true,
+     "note": "exact 0.679290657 vs published 0.68 (1.0e-03, allowed 0.01)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Several citation strings contain unfinished placeholders ('Example number to trace' in known_values, 'equation number to trace' and 'exact place to trace' in in_use). In Fogler (4th ed., ch. 14), the worked example is Example 14-3.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Inconsistent exponentiation syntax between exact.expression (uses '^') and in_use expressions (use '**').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "P. V. Danckwerts, Chem. Eng. Sci. 2, 1 (1953); J. F. Wehner and R. H. Wilhelm, Chem. Eng. Sci. 6, 89 (1956); O. Levenspiel, Chemical Reaction Engineering, 3rd ed., Wiley (1999), ch. 13; H. S. Fogler, Elements of Chemical Reaction Engineering, 4th ed., Prentice Hall (2006), ch. 14."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-fable-5-2)",
+    "verdict": "not reviewed",
+    "issues": [],
+    "error": "RuntimeError: claude CLI error: api_error: You've hit your Fable limit · resets Dec 13 at 11pm (Australia/Melbourne). Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   },
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The Fogler worked example is not pinned to a number. In the 4th edition (2006), chapter 14, it is the example 'Conversion using dispersion and tanks-in-series models' (Example 14-3 in that edition, to confirm). That example gives Da = k*tau = 1.29, Pe_r = 7.5, q = sqrt(1 + 4Da/Pe_r) = 1.30, X = 0.68, plug flow 0.725 and stirred tank 0.563. The spec reproduces these values correctly: the closed form gives X ≈ 0.679 at k*tau = 1.2875. Only the citation needs the example number.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use entry 'small-dispersion correction' should say it is Levenspiel's equation for small D/uL, valid only to first order in 1/Pe. It also needs the equation number traced; in the 3rd edition this is in chapter 13, the section on chemical reaction and dispersion. The tanks-in-series entry with n = Pe/2 matches the variance only at large Pe, because the closed-vessel variance is 2/Pe - 2(1 - e^-Pe)/Pe^2. Its label already says 'large Pe', so this is wording only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "In the plain-language text, 'fully stirred tank' is correct. In the lineage, the claim that the Danckwerts closed form holds 'whatever the dispersion in the entrance and exit sections' (Wehner and Wilhelm 1956) is right for the outlet concentration only, not for the profile inside the reactor. The wording could make that clearer.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Danckwerts (1953), Wehner and Wilhelm (1956): C_out/C_in = 4a exp(Pe/2) / [(1+a)^2 exp(aPe/2) - (1-a)^2 exp(-aPe/2)], a = sqrt(1 + 4 k tau / Pe). Multiplying top and bottom by exp(-aPe/2) gives exactly the spec's form. Pe -> infinity gives exp(-k tau) (plug flow). Pe -> 0 gives 1/(1 + k tau) (stirred tank); checked at Pe = 1e-6, k tau = 1: a ≈ 2000, ratio ≈ 7992/15984 = 0.5. See Levenspiel, Chemical Reaction Engineering 3rd ed. ch. 13, and Fogler, Elements of Chemical Reaction Engineering 4th ed. ch. 14 (Eq. 14-27 region). Langmuir, J. Am. Chem. Soc. 30, 1742 (1908); Danckwerts, Chem. Eng. Sci. 2, 1 (1953); and Wehner and Wilhelm, Chem. Eng. Sci. 6, 89 (1956) are all real citations with correct details.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

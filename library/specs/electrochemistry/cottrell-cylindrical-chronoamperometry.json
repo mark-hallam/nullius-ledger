@@ -1,0 +1,289 @@
+{
+ "id": "cottrell-cylindrical-chronoamperometry",
+ "title": "Diffusion-limited current at a wire electrode after a potential step",
+ "computes": "the diffusion-limited current density at a long cylindrical (wire) electrode of radius r0 at time t after a potential step, from the exact Bessel-function integral for diffusion outside a cylinder",
+ "fields": [
+  "electrochemistry",
+  "transport"
+ ],
+ "plain": "After the voltage on a thin wire is suddenly switched, this is how the current falls as the reacting species near the wire is used up. At first it falls like the flat-electrode (Cottrell) current. At long times it falls only slowly, because the wire draws material in from all around.",
+ "target": {
+  "name": "j",
+  "unit": "A/m**2",
+  "meaning": "diffusion-limited current density at the wire surface"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the potential step",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "diffusion coefficient of the electroactive species",
+   "range": [
+    5e-10,
+    2e-09
+   ]
+  },
+  {
+   "name": "r0",
+   "unit": "m",
+   "meaning": "wire (cylinder) radius",
+   "range": [
+    1e-05,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C",
+   "unit": "mol/m**3",
+   "meaning": "bulk concentration of the electroactive species",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "number of electrons transferred per molecule",
+   "range": [
+    1,
+    2
+   ]
+  }
+ ],
+ "constants": [
+  "F"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "n*F*C*D/r0*4/pi**2*(integral(exp(-D*t/r0**2*u**2)/(u*(besselj(0, u)**2 + bessely(0, u)**2)), u, 1, oo) + integral(exp(-D*t/r0**2*exp(-2*w))/(besselj(0, exp(-w))**2 + bessely(0, exp(-w))**2), w, 0, oo))"
+ },
+ "limits": [
+  {
+   "name": "short time: Cottrell planar current plus the first curvature correction (D*t/r0**2 = 1e-4)",
+   "at": {
+    "t": 0.1,
+    "D": 1e-09,
+    "r0": 0.001,
+    "C": 1,
+    "n": 1
+   },
+   "form": "n*F*C*(sqrt(D/(pi*t)) + D/(2*r0))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "short time: Cottrell planar current alone (D*t/r0**2 = 1e-4)",
+   "at": {
+    "t": 0.1,
+    "D": 1e-09,
+    "r0": 0.001,
+    "C": 2,
+    "n": 2
+   },
+   "form": "n*F*C*sqrt(D/(pi*t))",
+   "tolerance": 0.02
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 1,
+    "D": 1e-09,
+    "r0": 0.001,
+    "C": 1,
+    "n": 1
+   },
+   "value": 1.769242,
+   "tolerance": 0.0001,
+   "source": "Published short-time series for flux from the exterior of a cylinder, f(tau) = 1/sqrt(pi*tau) + 1/2 - (1/4)*sqrt(tau/pi) + tau/8 - ..., Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed. (1959), ch. 13. At tau = 1e-3 it gives f = 18.33691, times F*C*D/r0 = 0.0964853 A/m**2. The tau/8 coefficient is still to trace, but it changes the value by less than 1e-5 relative."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Cottrell equation (planar electrode)",
+   "expression": "n*F*C*sqrt(D/(pi*t))",
+   "source": "F. G. Cottrell, Z. Phys. Chem. 42, 385 (1903)"
+  },
+  {
+   "name": "short-time cylindrical correction",
+   "expression": "n*F*C*(sqrt(D/(pi*t)) + D/(2*r0))",
+   "source": "Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed. (1959), ch. 13 (short-time expansion); in electrochemistry: Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), ch. 5"
+  },
+  {
+   "name": "Szabo and co-authors' uniform approximation (about 1.3% accuracy at all times)",
+   "expression": "n*F*C*D/r0*(exp(-0.1*sqrt(pi*D*t/r0**2))/sqrt(pi*D*t/r0**2) + 1/log(sqrt(4*exp(-2*EulerGamma)*D*t/r0**2) + exp(Rational(5, 3))))",
+   "source": "A. Szabo, D. K. Cope, D. E. Tallman, P. M. Kovach, R. M. Wightman, J. Electroanal. Chem. 217, 417 (1987)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "planar limit",
+   "what": "the Cottrell current for diffusion to a flat electrode after a potential step",
+   "source": "Cottrell, 1903"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "flux into the region outside a circular cylinder held at a fixed surface value, found by Laplace transform with Weber's inversion. This gives the integral (4/pi**2)*int_0^oo exp(-tau*u**2)/(u*(J0(u)**2 + Y0(u)**2)) du, with tau = D*t/r0**2.",
+   "source": "J. C. Jaeger, Proc. R. Soc. Edinburgh (about 1942; exact reference to trace); Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed. (1959), ch. 13"
+  },
+  {
+   "stage": "fast exact form",
+   "what": "The integral is split at u = 1 and the piece over (0, 1) is rewritten with u = exp(-w). This turns the slow 1/(u*log(u)**2) singularity at u = 0 into an algebraic tail at w -> oo that the quadrature handles smoothly. The value is unchanged.",
+   "source": "change of variables; this spec"
+  },
+  {
+   "stage": "electrochemical use and approximation",
+   "what": "an approximation accurate at all times, for cylinder and band microelectrodes",
+   "source": "Szabo et al., J. Electroanal. Chem. 217, 417 (1987)"
+  }
+ ],
+ "links": [
+  {
+   "to": "cottrell-spherical-chronoamperometry",
+   "type": "same structure",
+   "note": "Same potential-step problem for a sphere, where the exact answer is closed-form: Cottrell plus D/r0."
+  },
+  {
+   "to": "shoup-szabo-microdisk-current",
+   "type": "same structure",
+   "note": "Chronoamperometry at another microelectrode shape, from the same research group's approach."
+  },
+  {
+   "to": "infinite-cylinder-transient-conduction",
+   "type": "same structure",
+   "note": "Transient diffusion in cylindrical geometry; that one is the interior problem with a Bessel series, this one is the exterior problem with a Bessel integral."
+  },
+  {
+   "to": "crank-cylinder-diffusion-uptake",
+   "type": "same structure",
+   "note": "Radial diffusion with a fixed surface concentration, inside rather than outside the cylinder."
+  },
+  {
+   "to": "theis-well-drawdown",
+   "type": "same structure",
+   "note": "Radial diffusion from a line or cylinder into an infinite medium."
+  },
+  {
+   "to": "randles-sevcik-peak-current",
+   "type": "same structure",
+   "note": "Diffusion-limited current at a planar electrode under a voltage sweep instead of a step."
+  }
+ ],
+ "sources": [
+  "F. G. Cottrell, Z. Phys. Chem. 42, 385 (1903)",
+  "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford (1959), ch. 13",
+  "A. Szabo, D. K. Cope, D. E. Tallman, P. M. Kovach, R. M. Wightman, J. Electroanal. Chem. 217, 417 (1987)",
+  "A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley (2001), ch. 5"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "cottrell-cylindrical-chronoamperometry",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: short time: Cottrell planar current plus the first curvature correction (D*t/r0**2 = 1e-4)",
+     "passed": true,
+     "note": "form vs exact 2.46e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: short time: Cottrell planar current alone (D*t/r0**2 = 1e-4)",
+     "passed": true,
+     "note": "form vs exact 8.76e-03 (allowed 0.02)"
+    },
+    {
+     "check": "published value (Published short-time series for flux from the exterior of a cylinder, f(tau) = 1/sqrt(pi*tau) + 1/2 - (1/4)*sqrt(tau/pi) + tau/8 - ..., Carslaw and Jaeger, Conduction of Heat in Solids, 2nd ed. (1959), ch. 13. At tau = 1e-3 it gives f = 18.33691, times F*C*D/r0 = 0.0964853 A/m**2. The tau/8 coefficient is still to trace, but it changes the value by less than 1e-5 relative.)",
+     "passed": true,
+     "note": "exact 1.769242022 vs published 1.769242 (1.2e-08, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In in_use, the Szabo et al. (1987) uniform approximation uses exp(-2*EulerGamma) instead of exp(-EulerGamma). The published approximation is f(tau) = exp(-0.1*sqrt(pi*tau))/sqrt(pi*tau) + 1/log(sqrt(4*exp(-EulerGamma)*tau) + exp(5/3)), which matches the exact long-time expansion 2/(log(4*tau) - 2*gamma) - 2*gamma/(log(4*tau) - 2*gamma)**2 + ... to second order and achieves ~1.3% accuracy at all times. With exp(-2*EulerGamma), the error reaches ~7% at tau = 100.",
+     "severity": "minor"
+    },
+    {
+     "issue": "No long-time limit is included in limits (nor any intermediate/long-time value in known_values), even though the input ranges reach D*t/r0**2 = 2000 and the plain description highlights the slow long-time decay. Both limits test tau = 1e-4, and the only known_value is at tau = 1e-3.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Leftover draft notes in known_values.source ('The tau/8 coefficient is still to trace' — +tau/8 is in fact exact in Carslaw & Jaeger §13.5 eq. (7)) and lineage ('about 1942; exact reference to trace' — the exact citation is J. C. Jaeger, Proc. R. Soc. Edinburgh A 61, 223 (1942), with tables in Jaeger & Clarke, Proc. R. Soc. Edinburgh A 61, 229 (1942)).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed., Oxford (1959), §13.5; J. C. Jaeger, Proc. R. Soc. Edinburgh A 61, 223 (1942); A. Szabo, D. K. Cope, D. E. Tallman, P. M. Kovach, and R. M. Wightman, J. Electroanal. Chem. 217, 417 (1987)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The 'exact derivation' lineage entry leaves the Jaeger reference as 'about 1942; exact reference to trace'. The standard reference for this integral and its table is J. C. Jaeger and M. Clarke, 'A short table of ∫0^∞ exp(-x u²) du / (u (J0²(u) + Y0²(u))))', Proc. R. Soc. Edinburgh A 61, 229 (1942). Please cite it in full.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The only published value is taken from the short-time series at tau = 1e-3. Both limits also sit at short time (tau = 1e-4), so the value checks the same regime the limits already cover. Nothing pins the exact integral at tau of order 1 or larger, which is where the Bessel integral matters. The spec should add a long-time limit, f(tau) ≈ 2/(ln(4*tau) - 2*EulerGamma). In the spec's language: n*F*C*D/r0*2/(log(4*D*t/r0**2) - 2*EulerGamma), at for example t=100, D=2e-9, r0=1e-5 (tau = 2000), with a tolerance of a few percent, because the next correction is of order 1/ln(tau)². It should also add a value read from the Jaeger–Clarke table at tau near 1. I checked the definition: it does approach this long-time law, which matches Szabo's 1/ln(sqrt(4 e^(-2γ) tau)) term. So this is a coverage gap, not an error.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known-value note says 'the tau/8 coefficient is still to trace'. Carslaw and Jaeger §13.5 gives the series as (pi*tau)^(-1/2) + 1/2 - (1/4)(tau/pi)^(1/2) + tau/8 - ..., so +tau/8 is correct. The note can be removed. Recomputed: 17.84124 + 0.5 - 0.00446 + 0.000125 = 18.33691, and 18.33691 × 0.0964853 = 1.76924 A/m². That matches the spec.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Bard and Faulkner, chapter 5, covers the cylinder by quoting Szabo's approximation and the short-time form. It is a secondary source for the D/(2 r0) term, not the origin. The attribution is acceptable but should be labelled secondary.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids, 2nd ed. (1959), §13.5: flux from the exterior of a cylinder held at a fixed surface value is f(tau) = (4/pi²) ∫0^∞ exp(-tau u²) du / (u (J0²(u) + Y0²(u))), with tau = D t / r0². Its short-time series is (pi tau)^(-1/2) + 1/2 - (1/4)(tau/pi)^(1/2) + tau/8 - ...; its long-time form is 2/(ln(4 tau) - 2γ). J. C. Jaeger and M. Clarke, Proc. R. Soc. Edinburgh A 61, 229 (1942), tabulate the integral. The current density is j = n F C (D/r0) f(tau). The definition's change of variables u = exp(-w) on (0, 1), with du/u = -dw, is algebraically exact. The Szabo et al. 1987 uniform approximation, exp(-0.1 sqrt(pi tau))/sqrt(pi tau) + 1/ln(sqrt(4 e^(-2γ) tau) + e^(5/3)), is transcribed correctly.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

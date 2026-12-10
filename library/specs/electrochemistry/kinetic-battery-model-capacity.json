@@ -1,0 +1,243 @@
+{
+ "id": "kinetic-battery-model-capacity",
+ "title": "Delivered capacity of a two-well (kinetic) battery at constant current",
+ "computes": "the charge a battery delivers at constant current before its available-charge well empties (cut-off), in the kinetic battery model of Manwell and McGowan",
+ "fields": [
+  "electrochemistry"
+ ],
+ "plain": "Why a battery seems to hold less charge when you drain it fast: some of the charge is 'bound' and only flows to the terminals at a limited rate, so a fast discharge hits empty while charge is still left behind.",
+ "target": {
+  "name": "Q",
+  "unit": "A*s",
+  "meaning": "charge delivered from full charge to cut-off (I times the cut-off time)"
+ },
+ "inputs": [
+  {
+   "name": "C",
+   "unit": "A*s",
+   "meaning": "total charge of the full battery (available well plus bound well)",
+   "range": [
+    3600,
+    360000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "I",
+   "unit": "A",
+   "meaning": "constant discharge current",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c",
+   "unit": "1",
+   "meaning": "capacity ratio: the fraction of the total charge held in the available well",
+   "range": [
+    0.2,
+    0.8
+   ]
+  },
+  {
+   "name": "k",
+   "unit": "1/s",
+   "meaning": "rate constant of the valve between the two wells (Manwell-McGowan k; their k' = k/(c*(1-c)))",
+   "range": [
+    1e-05,
+    0.01
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "C - I*(1-c)**2/k + I*c*(1-c)/k*lambertw(((1-c)/c)*exp(-k/(c*(1-c))*(C/I - (1-c)**2/k)))"
+ },
+ "derivation_note": "Starting full (available charge c*C, bound charge (1-c)*C), the available charge under constant current I is y1(t) = c*C - I*c*t - I*(1-c)*(1-exp(-k'*t))/k' with k' = k/(c*(1-c)). Cut-off is y1 = 0. Writing p = C/I - (1-c)**2/k, the equation becomes t = p + ((1-c)**2/k)*exp(-k'*t), whose solution is t* = p + W(((1-c)/c)*exp(-k'*p))/k' on the principal branch (the argument is always positive). Q = I*t*.",
+ "limits": [
+  {
+   "name": "low rate (long discharge): wells stay in equilibrium apart from a fixed lag",
+   "at": {
+    "C": 36000,
+    "I": 0.1,
+    "c": 0.5,
+    "k": 0.001
+   },
+   "form": "C - I*(1-c)**2/k",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "high rate or slow valve (k'*t << 1): only the available well is delivered",
+   "at": {
+    "C": 36000,
+    "I": 100,
+    "c": 0.4,
+    "k": 1e-08
+   },
+   "form": "c*C",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "C": 25000,
+    "I": 1,
+    "c": 0.5,
+    "k": 1e-05
+   },
+   "value": 14178.582260244595,
+   "tolerance": 1e-09,
+   "source": "Omega constant W(1) = 0.5671432904097838 (OEIS A030178). At c = 1/2 and C/I = (1-c)**2/k the Lambert-W argument is exactly 1, so Q = I*c*(1-c)/k*W(1) = 25000*W(1)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Peukert's law (20-hour rating, exponent n = 1.2, typical of lead-acid)",
+   "expression": "C*(C/(72000*I))**0.2",
+   "source": "W. Peukert, Elektrotechnische Zeitschrift 18, 287-288 (1897); the general form is Q = C*(C/(I*H))**(n-1), where H is the rated discharge time and n the Peukert exponent"
+  },
+  {
+   "name": "Ideal battery (no rate effect)",
+   "expression": "C",
+   "source": "the k -> oo limit of the kinetic battery model; see Jongerden and Haverkort, IET Software 3(6), 445-457 (2009)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "empirical law",
+   "what": "Peukert's power law for how capacity falls as the discharge current rises",
+   "source": "W. Peukert, Elektrotechnische Zeitschrift 18, 287-288 (1897)"
+  },
+  {
+   "stage": "physical model",
+   "what": "Two-well kinetic battery model: an available well and a bound well joined by a first-order valve, with closed-form solutions at constant current",
+   "source": "J. F. Manwell and J. G. McGowan, Solar Energy 50(5), 399-405 (1993)"
+  },
+  {
+   "stage": "relation to the diffusion model",
+   "what": "KiBaM shown to be the first-order (two-well) approximation of the Rakhmatov-Vrudhula diffusion battery model; the two are compared with other battery models",
+   "source": "M. R. Jongerden and B. R. Haverkort, IET Software 3(6), 445-457 (2009)"
+  },
+  {
+   "stage": "closed-form cut-off time",
+   "what": "Solution of the cut-off condition y1 = 0 by the Lambert W function",
+   "source": "to trace (who first published it); it follows directly from the Manwell-McGowan solution"
+  }
+ ],
+ "links": [
+  {
+   "to": "lambert-w-function",
+   "type": "uses",
+   "note": "the cut-off time is p + W(((1-c)/c)*exp(-k'*p))/k'"
+  },
+  {
+   "to": "reversible-first-order-relaxation",
+   "type": "same structure",
+   "note": "the charge exchange between the two wells is a reversible first-order relaxation with rate k' = k/(c*(1-c))"
+  },
+  {
+   "to": "spherical-particle-intercalation-fraction",
+   "type": "same structure",
+   "note": "the bound well is a one-mode lumping of the solid-state diffusion that limits the rate at which charge becomes available"
+  },
+  {
+   "to": "sand-chronopotentiometric-transition-time",
+   "type": "same structure",
+   "note": "at constant current, the transition time is set when a surface or available reservoir runs out; the delivered charge falls as the current rises"
+  }
+ ],
+ "sources": [
+  "J. F. Manwell and J. G. McGowan, Lead acid battery storage model for hybrid energy systems, Solar Energy 50(5), 399-405 (1993)",
+  "W. Peukert, Elektrotechnische Zeitschrift 18, 287-288 (1897)",
+  "M. R. Jongerden and B. R. Haverkort, Which battery model to use?, IET Software 3(6), 445-457 (2009)",
+  "OEIS A030178 (decimal expansion of the omega constant W(1))"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "kinetic-battery-model-capacity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: low rate (long discharge): wells stay in equilibrium apart from a fixed lag",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: high rate or slow valve (k'*t << 1): only the available well is delivered",
+     "passed": true,
+     "note": "form vs exact 1.80e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Omega constant W(1) = 0.5671432904097838 (OEIS A030178). At c = 1/2 and C/I = (1-c)**2/k the Lambert-W argument is exactly 1, so Q = I*c*(1-c)/k*W(1) = 25000*W(1))",
+     "passed": true,
+     "note": "exact 14178.58226 vs published 14178.582260244595 (2.2e-16, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Manwell & McGowan, Solar Energy 50(5), 399–405 (1993), as written by Jongerden & Haverkort, IET Software 3(6), 445–457 (2009): dy1/dt = −I + k(h2−h1), h1=y1/c, h2=y2/(1−c), k′=k/(c(1−c)), full start y1(0)=cC. Constant current gives y1(t)=cC−I c t−I(1−c)(1−e^{−k′t})/k′. The root y1(t*)=0 is t*=p+W_0(((1−c)/c)e^{−k′p})/k′ on the principal branch, p=C/I−(1−c)^2/k, so Q=I t*=C−I(1−c)^2/k+[I c(1−c)/k] W_0(((1−c)/c)exp(−k′p)). Slow discharge (k′t≫1) drops the W term: Q→C−I(1−c)^2/k, the quasi-steady bound charge left when h1=0 (head Δ=(1−c)I/k). Frozen valve or I→∞: Q→cC. At c=1/2 and p=0 the argument is 1, so Q=C W(1)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The labels for k and k' are swapped relative to Manwell and McGowan. In their 1993 paper, the equations are dy1/dt = -I - k(1-c)y1 + k c y2 and dy2/dt = k(1-c)y1 - k c y2. Their rate constant k is the relaxation rate, which is the spec's k' = k/(c(1-c)). The spec's own k is the well-conductance k of Jongerden and Haverkort (dy1/dt = -I + k(h2 - h1)). The formula is correct in the spec's own convention. Fix the input description: 'valve conductance k (Jongerden-Haverkort); the Manwell-McGowan rate constant is k' = k/(c(1-c))'. Otherwise a user who enters the Manwell-McGowan k gets the wrong answer.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The single known value is not taken from an outside KiBaM (kinetic battery model) table. It is the spec's own closed form evaluated at the special point where the Lambert-W argument equals 1. Only W(1), the omega constant, comes from outside (OEIS A030178). The point checks the formula's arithmetic, not its physics. A benchmark from a published source would be stronger, such as a cut-off time from Manwell-McGowan or Jongerden-Haverkort, or a direct numerical integration of the two-well equations. I checked the algebra independently. Integrating d(h2 - h1)/dt = I/c - k'(h2 - h1) from rest gives y1(t) as stated. The cut-off equation reduces to t = p + ((1-c)^2/k) e^{-k't} because (1-c)/(c k') = (1-c)^2/k. Substituting u = t - p gives k'u e^{k'u} = ((1-c)/c) e^{-k'p}, using k'(1-c)^2/k = (1-c)/c. So the value 25000*W(1) = 14178.582260244595 is right.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage entry for the Lambert-W cut-off time says 'to trace'. Closed-form cut-off and lifetime results for KiBaM appear in the battery-scheduling literature, for example Jongerden and Haverkort's own analysis. Cite one or reword the entry. Separately, both limits are correct. At low rate the drift δ = h2 - h1 settles at I/(c k'), so a charge I(1-c)^2/k is left behind. For k → 0, expanding e^{-k't} gives t(1 + (1-c)/c) = C/I, so Q = cC. Each limit tests a genuinely different law.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "J. F. Manwell and J. G. McGowan, Lead acid battery storage model for hybrid energy systems, Solar Energy 50(5), 399-405 (1993). M. R. Jongerden and B. R. Haverkort, Which battery model to use?, IET Software 3(6), 445-457 (2009), which gives KiBaM in the conductance form dy1/dt = -I + k(h2 - h1), dy2/dt = -k(h2 - h1), h1 = y1/c, h2 = y2/(1-c), k' = k/(c(1-c)). Constant-current cut-off at y1 = 0: Q = C - I(1-c)^2/k + I c(1-c)/k · W0(((1-c)/c) exp(-k'(C/I - (1-c)^2/k))). Peukert in-use form: Q = C (C/(I H))^(n-1).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

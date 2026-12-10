@@ -1,0 +1,272 @@
+{
+ "id": "two-ray-ground-reflection-path-loss",
+ "title": "Two-ray ground-reflection path loss over flat ground",
+ "computes": "the received power between two isotropic antennas above flat, lossless dielectric ground, as the exact phasor sum of the direct ray and the ground-reflected ray, with the reflected ray weighted by the Fresnel reflection coefficient for horizontal polarization",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "How much radio power reaches a receiver when the signal arrives along two paths, one straight across and one bounced off the ground. Far away, the two paths nearly cancel and the power falls as the fourth power of distance, not the square.",
+ "target": {
+  "name": "P_r",
+  "unit": "kg*m**2/s**3",
+  "meaning": "received power (isotropic antennas, horizontal polarization)"
+ },
+ "inputs": [
+  {
+   "name": "P_t",
+   "unit": "kg*m**2/s**3",
+   "meaning": "transmitted power",
+   "range": [
+    0.001,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h_t",
+   "unit": "m",
+   "meaning": "transmitting antenna height above the ground",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h_r",
+   "unit": "m",
+   "meaning": "receiving antenna height above the ground",
+   "range": [
+    1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "horizontal distance between the antennas",
+   "range": [
+    10,
+    100000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "f",
+   "unit": "1/s",
+   "meaning": "carrier frequency",
+   "range": [
+    100000000,
+    10000000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity of the ground (real, lossless)",
+   "range": [
+    2,
+    80
+   ]
+  }
+ ],
+ "constants": [
+  "c"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "P_t*(c/(4*pi*f))**2*(1/(d**2+(h_t-h_r)**2) + (((h_t+h_r) - sqrt(eps_r*(d**2+(h_t+h_r)**2) - d**2))/((h_t+h_r) + sqrt(eps_r*(d**2+(h_t+h_r)**2) - d**2)))**2/(d**2+(h_t+h_r)**2) + 2*(((h_t+h_r) - sqrt(eps_r*(d**2+(h_t+h_r)**2) - d**2))/((h_t+h_r) + sqrt(eps_r*(d**2+(h_t+h_r)**2) - d**2)))*cos(8*pi*f*h_t*h_r/(c*(sqrt(d**2+(h_t-h_r)**2) + sqrt(d**2+(h_t+h_r)**2))))/(sqrt(d**2+(h_t-h_r)**2)*sqrt(d**2+(h_t+h_r)**2)))",
+  "note": "P_r = P_t (lambda/4 pi)^2 |exp(-i k R1)/R1 + Gam exp(-i k R2)/R2|^2, where R1 = sqrt(d^2+(h_t-h_r)^2) is the direct path and R2 = sqrt(d^2+(h_t+h_r)^2) is the image (reflected) path. The path difference is written exactly as R2 - R1 = 4 h_t h_r/(R1+R2), which avoids cancellation. Gam = (sin psi - sqrt(eps_r - cos^2 psi))/(sin psi + sqrt(eps_r - cos^2 psi)) is the Fresnel coefficient for horizontal polarization at grazing angle psi, with sin psi = (h_t+h_r)/R2. Gam is real and lies in (-1, 0) because eps_r > 1. This is the exact two-ray (ray-optics) model. It leaves out the Norton surface wave, ground loss and curvature of the Earth."
+ },
+ "limits": [
+  {
+   "name": "far field, d^-4 law (plane-earth path loss)",
+   "at": {
+    "P_t": 1,
+    "h_t": 2,
+    "h_r": 2,
+    "d": 100000,
+    "f": 2997924580,
+    "eps_r": 80
+   },
+   "form": "P_t*h_t**2*h_r**2/d**4",
+   "tolerance": 0.001,
+   "note": "When d >> h_t h_r/lambda and the grazing angle is small, Gam -> -1 and the two rays nearly cancel. Here lambda = 0.1 m and the phase difference is k*Delta ~ 5.0e-3. The residual corrections are (k Delta)^2/3 ~ 8e-6 and the finite-ground term [lambda (h_t+h_r)/(2 pi h_t h_r sqrt(eps_r-1))]^2 ~ 3e-6. The second adds in quadrature, because it is in phase quadrature with the k*Delta term."
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "P_t": 1,
+    "h_t": 2,
+    "h_r": 2,
+    "d": 100000,
+    "f": 2997924580,
+    "eps_r": 80
+   },
+   "value": 1.6e-19,
+   "tolerance": 0.001,
+   "source": "Plane-earth (two-ray) path loss PL(dB) = 40 log10 d - 20 log10 h_t - 20 log10 h_r with unity gains (Rappaport, Wireless Communications: Principles and Practice, 2nd ed., 2002, Sec. 4.6, eq. 4.52-4.53). It gives 187.96 dB at d = 100 km and h_t = h_r = 2 m. The textbook value is from the asymptotic law, not a tabulated value of the exact sum. A tabulated exact-sum value is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "plane-earth fourth-power law",
+   "expression": "P_t*h_t**2*h_r**2/d**4",
+   "source": "Rappaport, Wireless Communications, 2nd ed. (2002), eq. 4.52"
+  },
+  {
+   "name": "two-ray with perfect reflection (Gam = -1), far-field phase",
+   "expression": "P_t*(c/(4*pi*f*d))**2*4*sin(2*pi*f*h_t*h_r/(c*d))**2",
+   "source": "Goldsmith, Wireless Communications (2005), Sec. 2.4"
+  },
+  {
+   "name": "Friis free-space law (direct ray only)",
+   "expression": "P_t*(c/(4*pi*f*d))**2",
+   "source": "H. T. Friis, Proc. IRE 34, 254 (1946)"
+  },
+  {
+   "name": "crossover (breakpoint) distance between d^-2 and d^-4 behaviour",
+   "expression": "4*pi*h_t*h_r*f/c",
+   "source": "Goldsmith, Wireless Communications (2005), Sec. 2.4"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "reflection coefficient",
+   "what": "Fresnel amplitude reflection coefficients for a plane dielectric interface",
+   "source": "A. Fresnel (1823); Born and Wolf, Principles of Optics, Sec. 1.5"
+  },
+  {
+   "stage": "free-space transmission",
+   "what": "the Friis transmission formula for the direct ray",
+   "source": "H. T. Friis, Proc. IRE 34, 254 (1946)"
+  },
+  {
+   "stage": "ground reflection in radio propagation",
+   "what": "the direct plus ground-reflected wave model for line-of-sight VHF/UHF links, and the plane-earth d^-4 law",
+   "source": "K. Bullington, Proc. IRE 35, 1122 (1947); exact citation to trace"
+  },
+  {
+   "stage": "textbook form",
+   "what": "the two-ray ground-reflection model and its asymptote, as used in mobile radio",
+   "source": "Rappaport (2002) Sec. 4.6; Goldsmith (2005) Sec. 2.4"
+  }
+ ],
+ "links": [
+  {
+   "to": "fresnel-absorbing-reflectance",
+   "type": "uses",
+   "note": "Gam is the Fresnel coefficient for horizontal polarization (s-polarization) at grazing incidence, here for a lossless medium"
+  },
+  {
+   "to": "weyl-van-der-pol-ground-reflection",
+   "type": "same structure",
+   "note": "the acoustic counterpart: a direct ray plus an image ray weighted by a plane-wave reflection coefficient; Weyl-van der Pol adds the ground-wave term this model leaves out"
+  },
+  {
+   "to": "dipole-antenna-radiation-resistance",
+   "type": "related",
+   "note": "real antennas add gains G_t G_r as factors on P_r"
+  }
+ ],
+ "sources": [
+  "T. S. Rappaport, Wireless Communications: Principles and Practice, 2nd ed., Prentice Hall (2002), Sec. 4.6",
+  "A. Goldsmith, Wireless Communications, Cambridge University Press (2005), Sec. 2.4",
+  "H. T. Friis, Proc. IRE 34, 254 (1946)",
+  "M. Born and E. Wolf, Principles of Optics, Cambridge University Press, Sec. 1.5"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "two-ray-ground-reflection-path-loss",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: far field, d^-4 law (plane-earth path loss)",
+     "passed": true,
+     "note": "form vs exact 7.90e-06 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Plane-earth (two-ray) path loss PL(dB) = 40 log10 d - 20 log10 h_t - 20 log10 h_r with unity gains (Rappaport, Wireless Communications: Principles and Practice, 2nd ed., 2002, Sec. 4.6, eq. 4.52-4.53). It gives 187.96 dB at d = 100 km and h_t = h_r = 2 m. The textbook value is from the asymptotic law, not a tabulated value of the exact sum. A tabulated exact-sum value is still to trace.)",
+     "passed": true,
+     "note": "exact 1.599987359e-19 vs published 1.6e-19 (7.9e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The link note calls Weyl–van der Pol an acoustic counterpart. That formula is the electromagnetic ground-wave expansion (Weyl 1919; van der Pol and Bremmer): the same direct-plus-image ray sum plus the Norton surface wave this model omits. The two-ray expression itself is unaffected.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The only published number, 1.6e-19, is not an independent evaluation of the exact phasor sum. It is the plane-earth asymptote P_t h_t^2 h_r^2/d^4 at the same point as the limit (Rappaport’s 40 log10(d)-20 log10(h_t)-20 log10(h_r) = 187.9588 dB for these inputs). The number is the correct asymptote, and the exact sum is within the stated 0.001 tolerance, but it does not separately corroborate the Fresnel phasor expression. The spec already says a tabulated exact-sum value is still to trace.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Exact flat-earth ray optics: P_r = P_t (λ/4π)^2 |exp(-i k R_1)/R_1 + Γ_⊥ exp(-i k R_2)/R_2|^2, R_1 = sqrt(d^2+(h_t-h_r)^2), R_2 = sqrt(d^2+(h_t+h_r)^2), k=2π/λ, λ=c/f, Γ_⊥ = (sin ψ - sqrt(ε_r - cos^2 ψ))/(sin ψ + sqrt(ε_r - cos^2 ψ)) with sin ψ = (h_t+h_r)/R_2 and cos ψ = d/R_2 (Born and Wolf, Principles of Optics, Sec. 1.5; horizontal/s polarization from air onto a lossless non-magnetic dielectric). Path difference R_2-R_1 = 4 h_t h_r/(R_1+R_2). Far-field grazing limit Γ_⊥→-1 and k(R_2-R_1)≪1 gives P_r = P_t h_t^2 h_r^2/d^4 (Rappaport, Wireless Communications, 2nd ed., 2002, Sec. 4.6; Goldsmith, Wireless Communications, 2005, Sec. 2.4). Γ=-1 far-field form is P_r = P_t (λ/(4π d))^2 4 sin^2(2π h_t h_r/(λ d)). Direct ray alone is Friis, Proc. IRE 34, 254 (1946)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The crossover distance 4*pi*h_t*h_r*f/c is credited to Goldsmith (2005) Sec. 2.4, but Goldsmith defines the critical distance as d_c = 4 h_t h_r/lambda = 4*h_t*h_r*f/c, with no factor of pi. The 4*pi*h_t*h_r/lambda form is the breakpoint used by other authors, for example Molisch (Wireless Communications). Either change the expression to Goldsmith's 4*h_t*h_r*f/c or re-cite the 4*pi form to a source that uses it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The limit note understates nothing but misstates one coefficient. The phase-error correction should be (k Delta)^2/12, not (k Delta)^2/3, because 4 sin^2(x/2) = x^2 (1 - x^2/12 + ...). That gives about 2e-6, not 8e-6. The conclusion is unchanged, since both corrections are far below the 1e-3 tolerance.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value (1.6e-19 at d = 100 km) sits at the same point as the far-field limit and comes from the same asymptotic law, Rappaport eq. 4.52. So it adds no independent check on the exact phasor sum. The spec admits this. A published value of the exact sum in the interference region (d of order h_t h_r/lambda or less) would test the cos term and Gam, which the d^-4 point cannot.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lossless real eps_r range goes up to 80, which describes sea water's permittivity. Real sea water is strongly conducting at these frequencies, so that end of the range is idealised. The spec does say 'lossless', so this is a matter of labelling, not an error in the formula.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Two-ray ground-reflection model: P_r = P_t (lambda/4 pi)^2 |e^{-ikR1}/R1 + Gam_h e^{-ikR2}/R2|^2, with Gam_h = (sin psi - sqrt(eps_r - cos^2 psi))/(sin psi + sqrt(eps_r - cos^2 psi)). Its far-field limit is P_r -> P_t h_t^2 h_r^2/d^4. Sources: Rappaport, Wireless Communications 2nd ed. (2002) Sec. 4.6, eqs. 4.52-4.53; Goldsmith, Wireless Communications (2005) Sec. 2.4. I checked the spec's expression against these. Expanding |...|^2 gives 1/R1^2 + Gam^2/R2^2 + 2 Gam cos(k Delta)/(R1 R2), with Delta = 4 h_t h_r/(R1+R2) and Gam written as (H - sqrt(eps_r R2^2 - d^2))/(H + sqrt(eps_r R2^2 - d^2)), H = h_t + h_r. That is the correct exact form. The citations are real: Bullington, Proc. IRE 35, 1122 (1947), and Friis, Proc. IRE 34, 254 (1946).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

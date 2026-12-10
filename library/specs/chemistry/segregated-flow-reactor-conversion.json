@@ -1,0 +1,239 @@
+{
+ "id": "segregated-flow-reactor-conversion",
+ "title": "Mean conversion in a non-ideal reactor, segregated-flow model",
+ "computes": "the mean conversion of an irreversible second-order reaction (rate k*C_A^2, one reactant) in a reactor whose residence time distribution is the tanks-in-series (gamma) distribution with N tanks. Each fluid element reacts as a closed batch for its own residence time, and the batch conversion is averaged over the residence time distribution.",
+ "fields": [
+  "chemistry",
+  "transport"
+ ],
+ "plain": "Treat the fluid as many tiny sealed packets that never mix. Each packet reacts like a small batch for as long as it stays in the reactor, and the reactor's output is the average over all packets. One tank gives a fully stirred tank with segregated fluid; very many tanks give a plug-flow tube.",
+ "target": {
+  "name": "X",
+  "unit": "1",
+  "meaning": "mean fractional conversion of the reactant at the outlet"
+ },
+ "inputs": [
+  {
+   "name": "Da",
+   "unit": "1",
+   "meaning": "second-order Damkohler number k*C_A0*tau (rate constant times inlet concentration times mean residence time)",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "N",
+   "unit": "1",
+   "meaning": "tanks-in-series parameter of the residence time distribution (1 = stirred tank; large = plug flow); reciprocal of the dimensionless variance",
+   "range": [
+    1,
+    20
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "integral((Da*t/(1+Da*t))*N**N*t**(N-1)*exp(-N*t)/gamma(N), t, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "plug flow (many tanks, narrow residence time distribution)",
+   "at": {
+    "Da": 1,
+    "N": 200
+   },
+   "form": "Da/(1+Da)",
+   "tolerance": 0.005
+  },
+  {
+   "name": "segregated stirred tank, fast reaction (N = 1, large Da)",
+   "at": {
+    "Da": 10000,
+    "N": 1
+   },
+   "form": "1 - (log(Da) - euler_gamma)/Da",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "slow reaction (small Da): first two moments of the gamma distribution",
+   "at": {
+    "Da": 0.001,
+    "N": 2
+   },
+   "form": "Da - Da**2*(1 + 1/N)",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Da": 1,
+    "N": 1
+   },
+   "value": 0.4036526376768,
+   "tolerance": 1e-09,
+   "source": "With N = 1 and Da = 1, X = 1 - e*E1(1) = 1 - G, where G = 0.596347362323194... is the Euler-Gompertz constant (OEIS A073003)"
+  },
+  {
+   "at": {
+    "Da": 0.5,
+    "N": 1
+   },
+   "value": 0.27734277,
+   "tolerance": 1e-06,
+   "source": "With N = 1, X = 1 - x*e^x*E1(x) at x = 1/Da = 2. Uses E1(2) = 4.89005107e-2, as tabulated in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1 (exponential integral)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Segregated stirred tank, second order (closed form through the exponential integral)",
+   "expression": "1 - (1/Da)*exp(1/Da)*E1(1/Da)  (E1 is the exponential integral; N = 1 only)",
+   "source": "Levenspiel, Chemical Reaction Engineering, 3rd ed. (1999), ch. 16; Fogler, Elements of Chemical Reaction Engineering, 4th ed. (2006), ch. 13"
+  },
+  {
+   "name": "Tanks in series, first-order reaction (segregation gives the exact answer for any mixing when the reaction is first order; here Da means k*tau)",
+   "expression": "1 - 1/(1 + Da/N)**N",
+   "source": "Levenspiel, Chemical Reaction Engineering, 3rd ed. (1999), ch. 14; Fogler, Elements of Chemical Reaction Engineering, 4th ed. (2006), ch. 14"
+  },
+  {
+   "name": "Ideal plug-flow reactor, second order",
+   "expression": "Da/(1 + Da)",
+   "source": "Levenspiel, Chemical Reaction Engineering, 3rd ed. (1999), ch. 5"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "residence time distribution",
+   "what": "definition of the residence time distribution E(t) and of the segregated (macrofluid) limit of mixing",
+   "source": "P. V. Danckwerts, Chem. Eng. Sci. 2, 1 (1953)"
+  },
+  {
+   "stage": "bounds on mixing",
+   "what": "segregation and maximum mixedness as the two limits of micromixing for a given residence time distribution",
+   "source": "Th. N. Zwietering, Chem. Eng. Sci. 11, 1 (1959)"
+  },
+  {
+   "stage": "textbook segregation model",
+   "what": "mean conversion = integral of batch conversion times E(t) dt, with the tanks-in-series (gamma) residence time distribution",
+   "source": "Levenspiel, Chemical Reaction Engineering, 3rd ed. (1999), chs. 14 and 16; Fogler, Elements of Chemical Reaction Engineering, 4th ed. (2006), ch. 13"
+  }
+ ],
+ "links": [
+  {
+   "to": "axial-dispersion-reactor-conversion",
+   "type": "same structure",
+   "note": "another model of a non-ideal reactor; both lie between the stirred-tank and plug-flow limits"
+  },
+  {
+   "to": "second-order-unequal-concentrations",
+   "type": "uses",
+   "note": "the batch kinetics being averaged; this spec uses the equal-concentration case, X_batch = Da*t/(1 + Da*t)"
+  },
+  {
+   "to": "normal-tail-probability",
+   "type": "same structure",
+   "note": "the gamma residence time distribution tends to a narrow normal distribution as N grows, which gives the plug-flow limit"
+  }
+ ],
+ "sources": [
+  "P. V. Danckwerts, Chem. Eng. Sci. 2, 1 (1953)",
+  "Th. N. Zwietering, Chem. Eng. Sci. 11, 1 (1959)",
+  "O. Levenspiel, Chemical Reaction Engineering, 3rd ed., Wiley (1999), chs. 14 and 16",
+  "H. S. Fogler, Elements of Chemical Reaction Engineering, 4th ed., Prentice Hall (2006), ch. 13",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), Table 5.1",
+  "OEIS A073003 (Euler-Gompertz constant)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "segregated-flow-reactor-conversion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: plug flow (many tanks, narrow residence time distribution)",
+     "passed": true,
+     "note": "form vs exact 1.25e-03 (allowed 0.005)"
+    },
+    {
+     "check": "limit: segregated stirred tank, fast reaction (N = 1, large Da)",
+     "passed": true,
+     "note": "form vs exact 9.64e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: slow reaction (small Da): first two moments of the gamma distribution",
+     "passed": true,
+     "note": "form vs exact 3.00e-06 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (With N = 1 and Da = 1, X = 1 - e*E1(1) = 1 - G, where G = 0.596347362323194... is the Euler-Gompertz constant (OEIS A073003))",
+     "passed": true,
+     "note": "exact 0.4036526377 vs published 0.4036526376768 (1.5e-14, allowed 1e-09)"
+    },
+    {
+     "check": "published value (With N = 1, X = 1 - x*e^x*E1(x) at x = 1/Da = 2. Uses E1(2) = 4.89005107e-2, as tabulated in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1 (exponential integral))",
+     "passed": true,
+     "note": "exact 0.2773427662 vs published 0.27734277 (1.4e-08, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "P. V. Danckwerts, Chem. Eng. Sci. 2, 1 (1953); Th. N. Zwietering, Chem. Eng. Sci. 11, 1 (1959); O. Levenspiel, Chemical Reaction Engineering, 3rd ed., Wiley (1999), chs. 14 and 16; H. S. Fogler, Elements of Chemical Reaction Engineering, 4th ed., Prentice Hall (2006), chs. 13-14"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The Levenspiel citation for the closed-form segregated stirred-tank second-order result is imprecise. In the 3rd edition, ch. 16 covers earliness of mixing and segregation. The segregation-model conversion integral and the second-order stirred-tank curves are introduced in ch. 11 (basics of non-ideal flow). Citing chs. 11 and 16 would be more accurate.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to 'normal-tail-probability' marked 'same structure' is tenuous. The gamma distribution only tends to a normal shape as N grows; the two formulas do not share a structure. 'related limit' would describe it better.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Segregation (macrofluid) model: X = ∫0^∞ X_batch(θ) E(θ) dθ, with second-order batch conversion X_batch = Da·θ/(1+Da·θ) (Da = k·C_A0·τ) and the tanks-in-series residence time distribution in dimensionless time, E(θ) = N^N θ^(N-1) e^(-Nθ)/Γ(N). For N = 1 this gives X = 1 − (1/Da)·e^(1/Da)·E1(1/Da) (Levenspiel 3rd ed. ch. 11; Fogler 4th ed. ch. 13). Checks: the small-Da expansion Da − Da²·E[θ²] = Da − Da²(1+1/N) is correct. As Da → ∞ at N = 1, E1(x) ≈ −γ − ln x gives 1 − (ln Da − γ)/Da, which is correct. At N = 200 the variance correction is about −6e-4, inside the 0.005 tolerance. At Da = 1, N = 1: 1 − Euler–Gompertz constant = 0.4036526376768, which matches. At Da = 0.5: 2e²E1(2) = 0.72265723, so X = 0.27734277, which matches. Danckwerts (1953) Chem. Eng. Sci. 2, 1 and Zwietering (1959) Chem. Eng. Sci. 11, 1 are correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

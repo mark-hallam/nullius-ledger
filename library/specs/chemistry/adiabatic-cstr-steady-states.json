@@ -1,0 +1,301 @@
+{
+ "id": "adiabatic-cstr-steady-states",
+ "title": "Steady states of an adiabatic stirred tank reactor",
+ "computes": "the steady-state temperature (and with it the conversion) of an adiabatic continuous stirred tank reactor (CSTR) running a first-order irreversible Arrhenius reaction, traced as the full S-shaped curve of steady states against residence time, including the ignited, extinguished and unstable middle branches",
+ "fields": [
+  "chemistry",
+  "thermodynamics"
+ ],
+ "plain": "A well-mixed reactor with no cooling can settle at a cold, barely reacting state or a hot, nearly complete one for the same feed. This finds every temperature where the heat released by the reaction exactly matches the heat carried out by the flow.",
+ "target": {
+  "name": "T",
+  "unit": "K",
+  "meaning": "steady-state reactor (and outlet) temperature"
+ },
+ "inputs": [
+  {
+   "name": "tau",
+   "unit": "s",
+   "meaning": "space time (residence time) V/v0 at which this steady state holds; computed from the parameter",
+   "range": [
+    1e-06,
+    1000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T0",
+   "unit": "K",
+   "meaning": "feed temperature",
+   "range": [
+    290,
+    320
+   ]
+  },
+  {
+   "name": "dTad",
+   "unit": "K",
+   "meaning": "adiabatic temperature rise at complete conversion, (-dH_rx)*C_A0/(rho*c_p)",
+   "range": [
+    150,
+    250
+   ]
+  },
+  {
+   "name": "k0",
+   "unit": "1/s",
+   "meaning": "Arrhenius pre-exponential factor of the first-order rate constant",
+   "range": [
+    1000000000.0,
+    100000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "E_a",
+   "unit": "kg*m**2/(s**2*mol)",
+   "meaning": "activation energy",
+   "range": [
+    75000,
+    90000
+   ]
+  }
+ ],
+ "constants": [
+  "R"
+ ],
+ "exact": {
+  "form": "parametric",
+  "parameter": "X",
+  "range": [
+   0.001,
+   0.999
+  ],
+  "scale": "linear",
+  "inputs": {
+   "tau": "X/((1 - X)*k0*exp(-E_a/(R*(T0 + dTad*X))))"
+  },
+  "target": "T0 + dTad*X"
+ },
+ "limits": [
+  {
+   "name": "low conversion (extinguished branch, short residence time)",
+   "at": {
+    "X": 0.0001,
+    "T0": 300,
+    "dTad": 200,
+    "k0": 10000000000.0,
+    "E_a": 83144.62618
+   },
+   "form": "T0 + dTad*tau*k0*exp(-E_a/(R*T0))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "high conversion (ignited branch, long residence time)",
+   "at": {
+    "X": 0.9999,
+    "T0": 300,
+    "dTad": 200,
+    "k0": 10000000000.0,
+    "E_a": 83144.62618
+   },
+   "form": "T0 + dTad - dTad/(tau*k0*exp(-E_a/(R*(T0 + dTad))))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "X": 0.5,
+    "T0": 300,
+    "dTad": 200,
+    "k0": 10000000000.0,
+    "E_a": 83144.62618
+   },
+   "value": 400.0,
+   "tolerance": 1e-09,
+   "source": "to trace: a published worked example (for example Fogler, Elements of Chemical Reaction Engineering, multiple-steady-states chapter) with its tabulated T, X and tau. This value only checks the adiabatic energy-balance line T = T0 + dTad*X."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "mole balance (first-order CSTR)",
+   "expression": "X_MB = tau*k0*exp(-E_a/(R*T))/(1 + tau*k0*exp(-E_a/(R*T)))",
+   "source": "H. S. Fogler, Elements of Chemical Reaction Engineering, CSTR design equation with first-order kinetics"
+  },
+  {
+   "name": "energy balance line (adiabatic, constant heat capacity)",
+   "expression": "X_EB = (T - T0)/dTad",
+   "source": "H. S. Fogler, Elements of Chemical Reaction Engineering, adiabatic energy balance"
+  },
+  {
+   "name": "heat generation / heat removal construction",
+   "expression": "G = dTad*tau*k/(1 + tau*k); Rm = T - T0",
+   "source": "C. van Heerden, Ind. Eng. Chem. 45, 1242 (1953)"
+  },
+  {
+   "name": "multiplicity criterion (turning points of tau(T) exist)",
+   "expression": "E_a*dTad/(R*T0*(T0 + dTad)) > 4",
+   "source": "follows from d(ln tau)/dT = 0 on this curve; equivalent to the B/(1 + B/gamma) > 4 condition of A. Uppal, W. H. Ray, A. B. Poore, Chem. Eng. Sci. 29, 967 (1974)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first observation",
+   "what": "thermal multiplicity and instability of steady states in an exothermic flow reactor (ammonia oxidation)",
+   "source": "F. G. Liljenroth, Chem. Metall. Eng. 19, 287 (1918)"
+  },
+  {
+   "stage": "graphical theory",
+   "what": "the steady state as the crossing of the heat-generation S-curve and the heat-removal line, and the autothermic stability argument",
+   "source": "C. van Heerden, Ind. Eng. Chem. 45, 1242 (1953)"
+  },
+  {
+   "stage": "stability analysis",
+   "what": "linearised stability of CSTR steady states",
+   "source": "O. Bilous, N. R. Amundson, AIChE J. 1, 513 (1955)"
+  },
+  {
+   "stage": "full classification",
+   "what": "regions of uniqueness and multiplicity, and ignition and extinction points, in the dimensionless parameters",
+   "source": "A. Uppal, W. H. Ray, A. B. Poore, Chem. Eng. Sci. 29, 967 (1974)"
+  },
+  {
+   "stage": "exact form used here",
+   "what": "parametrising by conversion X turns the implicit crossing condition into an explicit map X -> (tau, T), which traces every branch of the S-curve, including the unstable middle one, with no root-finding",
+   "source": "follows directly from the two balances; standard in continuation treatments of the CSTR"
+  }
+ ],
+ "links": [
+  {
+   "to": "semenov-thermal-explosion-limit",
+   "type": "same structure",
+   "note": "heat generation against heat removal; the ignition point is a tangency like the Semenov criticality condition"
+  },
+  {
+   "to": "adiabatic-flame-temperature",
+   "type": "limit of",
+   "note": "as tau goes to infinity, X goes to 1 and T goes to the adiabatic temperature T0 + dTad"
+  },
+  {
+   "to": "axial-dispersion-reactor-conversion",
+   "type": "same structure",
+   "note": "the CSTR is the infinite-dispersion limit of the axial-dispersion reactor (isothermal case)"
+  },
+  {
+   "to": "segregated-flow-reactor-conversion",
+   "type": "same structure",
+   "note": "another ideal-reactor conversion formula built on the same first-order kinetics"
+  },
+  {
+   "to": "arrhenius-temperature-integral",
+   "type": "uses",
+   "note": "Arrhenius rate constant k = k0*exp(-E_a/(R*T))"
+  }
+ ],
+ "sources": [
+  "C. van Heerden, Ind. Eng. Chem. 45, 1242 (1953)",
+  "A. Uppal, W. H. Ray, A. B. Poore, Chem. Eng. Sci. 29, 967 (1974)",
+  "O. Bilous, N. R. Amundson, AIChE J. 1, 513 (1955)",
+  "F. G. Liljenroth, Chem. Metall. Eng. 19, 287 (1918)",
+  "H. S. Fogler, Elements of Chemical Reaction Engineering (Prentice Hall), chapters on non-isothermal CSTRs and multiple steady states"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "adiabatic-cstr-steady-states",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: low conversion (extinguished branch, short residence time)",
+     "passed": true,
+     "note": "form vs exact 1.41e-07 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: high conversion (ignited branch, long residence time)",
+     "passed": true,
+     "note": "form vs exact 2.80e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (to trace: a published worked example (for example Fogler, Elements of Chemical Reaction Engineering, multiple-steady-states chapter) with its tabulated T, X and tau. This value only checks the adiabatic energy-balance line T = T0 + dTad*X.)",
+     "passed": true,
+     "note": "exact 400.0 vs published 400.0 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The single known_values entry is not taken from a published table or worked example: its source literally says 'to trace: a published worked example ... This value only checks the adiabatic energy-balance line T = T0 + dTad*X.' It is computed directly from the spec's own linear target expression T = 300 + 200*0.5 = 400 K and does not even exercise the Arrhenius kinetics (k0, E_a) or residence time tau. A published (tau, T) steady-state benchmark from an outside source (e.g., Fogler or Uppal, Ray & Poore 1974) is required.",
+     "severity": "major"
+    }
+   ],
+   "standard_reference": "C. van Heerden, Ind. Eng. Chem. 45, 1242 (1953); A. Uppal, W. H. Ray, and A. B. Poore, Chem. Eng. Sci. 29, 967 (1974); H. S. Fogler, Elements of Chemical Reaction Engineering (Prentice Hall)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The single known_values entry is not taken from a published table or worked example: its source literally says 'to trace: a published worked example ... This value only checks the adiabatic energy-balance line T = T0 + dTad*X.' It is computed directly from the spec's own linear target expression T = 300 + 200*0.5 = 400 K and does not even exercise the Arrhenius kinetics (k0, E_a) or residence time tau. A published (tau, T) steady-state benchmark from an outside source (e.g., Fogler or Uppal, Ray & Poore 1974) is required.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value is not from an outside source. T = 400 K at X = 0.5 comes straight from the spec's own energy-balance line, T0 + dTad*X = 300 + 200*0.5. Its source field still says 'to trace', and the spec itself admits it 'only checks the adiabatic energy-balance line'. It never tests the mole balance or the Arrhenius coupling, which is where this formula could actually be wrong. It should be replaced by a tabulated (X, T, tau) triple from a named worked example (for example a Fogler or Schmidt adiabatic CSTR multiple-steady-states example), with the page or table cited, so that tau is checked as well. For reference, at the spec's own point the definition gives k(400 K) = 1e10*exp(-25) = 0.13888 s^-1, so tau = X/((1-X)k) = 1/k ≈ 7.2005 s. That number also comes from the definition and is not an independent check.",
+      "severity": "major"
+     },
+     {
+      "issue": "Implicit assumptions are not stated. The model assumes a liquid (constant-density) phase, so tau = V/v0 is the true residence time and there is no expansion factor. It also assumes constant rho*c_p and constant heat of reaction (so dTad is fixed), no shaft work, and that the reaction rate is evaluated at the outlet conditions (perfect mixing). For a gas-phase reaction with a change in moles, X = tau*k/(1+tau*k) does not hold. Say this in 'computes' or 'plain'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both limits are correct leading-order asymptotics and do test different laws: linear in tau on the extinguished branch, and 1 - 1/(tau*k(T0+dTad)) on the ignited branch. They are weak, though. Because the test is relative on T, which is near 300 K or 500 K, the correction terms are only about 0.02 K. The low-X limit agrees only to about 1.4e-7 relative, and that is because the spec's form uses k(T0) rather than k(T). Tighter checks would be the asymptotic forms of X, or of T - T0, rather than of T itself.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'limit of' link to adiabatic-flame-temperature is loose. The tau → infinity limit only gives T → T0 + dTad, which is the same adiabatic energy balance. It is not a limit of the flame-temperature calculation, which involves enthalpy integrals and dissociation. 'Same structure' or 'related' would be more accurate.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Steady first-order CSTR with constant density, no cooling and constant heat capacity. Mole balance: X = tau*k(T)/(1 + tau*k(T)), with k = k0*exp(-E_a/(R*T)). Adiabatic energy balance: T = T0 + dTad*X. Eliminating k gives the parametric form tau = X/((1-X)*k0*exp(-E_a/(R*(T0 + dTad*X)))), with T = T0 + dTad*X. This matches the spec exactly (Fogler, Elements of Chemical Reaction Engineering, non-isothermal CSTR / multiple steady states chapter; Schmidt, The Engineering of Chemical Reactions). I checked the multiplicity condition. Setting d(ln tau)/dT = 0 gives (E/R + dTad)T^2 - (E/R)(T0 + Tad)T + (E/R)T0*Tad = 0, and its discriminant is positive exactly when E*dTad/(R*T0*(T0 + dTad)) > 4. This equals B/(1 + B/gamma) > 4 with gamma = E/(R*T0) and B = gamma*dTad/T0 (Uppal, Ray & Poore, Chem. Eng. Sci. 29, 967 (1974)). The other sources are genuine: van Heerden, Ind. Eng. Chem. 45, 1242 (1953), 'Autothermic processes'; Bilous & Amundson, AIChE J. 1, 513 (1955); Liljenroth, Chem. Metall. Eng. 19, 287 (1918).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

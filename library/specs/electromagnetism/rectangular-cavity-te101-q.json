@@ -1,0 +1,262 @@
+{
+ "id": "rectangular-cavity-te101-q",
+ "title": "Q factor of a rectangular cavity in the TE101 mode",
+ "computes": "the unloaded quality factor Q_c of a closed rectangular metal box resonator (a wide, b high, d long) in its TE101 mode, set by ohmic loss in the walls. The walls are imperfect conductors described by the surface resistance R_s = sqrt(omega*mu0/(2*sigma)). The filling is a lossless dielectric of relative permittivity eps_r. This is exact for wall loss to first order in the surface impedance, which is the standard definition of conductor Q",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "How sharply a metal box rings at its lowest microwave resonance before the walls soak up the energy. A high Q means a narrow resonance and a long ring-down.",
+ "target": {
+  "name": "Q_c",
+  "unit": "1",
+  "meaning": "unloaded quality factor from conductor loss (dimensionless)"
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "broad transverse width of the cavity (field varies as sin(pi*x/a))",
+   "range": [
+    0.005,
+    0.3
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "height of the cavity, parallel to the electric field (no field variation)",
+   "range": [
+    0.001,
+    0.15
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "length of the cavity (field varies as sin(pi*z/d))",
+   "range": [
+    0.005,
+    0.3
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sigma",
+   "unit": "s**3*A**2/(kg*m**3)",
+   "meaning": "electrical conductivity of the walls",
+   "range": [
+    1000000.0,
+    65000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity of the lossless filling",
+   "range": [
+    1,
+    10
+   ]
+  }
+ ],
+ "constants": [
+  "c",
+  "mu0",
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(pi*sqrt(1/a**2 + 1/d**2)*a*d)**3*b*sqrt(mu0/(eps0*eps_r)) / (2*pi**2*sqrt(c*pi*sqrt(1/a**2 + 1/d**2)*mu0/(2*sigma*sqrt(eps_r)))) / (2*a**3*b + 2*b*d**3 + a**3*d + a*d**3)"
+ },
+ "limits": [
+  {
+   "name": "thin cavity (b << a, d): Q = k*b*eta/(2*R_s)",
+   "at": {
+    "a": 0.05,
+    "b": 1e-06,
+    "d": 0.04,
+    "sigma": 58000000.0,
+    "eps_r": 1
+   },
+   "form": "pi*sqrt(1/a**2 + 1/d**2)*b*sqrt(mu0/(eps0*eps_r))/(2*sqrt(c*pi*sqrt(1/a**2 + 1/d**2)*mu0/(2*sigma*sqrt(eps_r))))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "long cavity (d >> a): Q = pi*b*eta/(2*R_s*(a + 2*b)), R_s at the waveguide cutoff",
+   "at": {
+    "a": 0.05,
+    "b": 0.02,
+    "d": 50,
+    "sigma": 58000000.0,
+    "eps_r": 1
+   },
+   "form": "pi*b*sqrt(mu0/(eps0*eps_r))/(2*(a + 2*b)*sqrt(c*pi*mu0/(2*a*sigma*sqrt(eps_r))))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a": 0.04755,
+    "b": 0.02215,
+    "d": 0.022,
+    "sigma": 58130000.0,
+    "eps_r": 2.25
+   },
+   "value": 8403,
+   "tolerance": 0.002,
+   "source": "D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), Example 6.3: a copper WR-187 cavity filled with polyethylene, resonant at 5 GHz, l = 1, gives Q_c = 8403. Pozar rounds d to 2.20 cm and R_s to 1.84e-2 ohm, so the spec's value differs by about 2e-4."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Pozar's TE10l conductor Q (here l = 1)",
+   "expression": "(k*a*d)**3*b*eta/(2*pi**2*R_s)/(2*l**2*a**3*b + 2*b*d**3 + l**2*a**3*d + a*d**3)",
+   "source": "D. M. Pozar, Microwave Engineering, 4th ed., Sec. 6.3, Eq. (6.46)"
+  },
+  {
+   "name": "resonant frequency of TE101",
+   "expression": "c/(2*sqrt(eps_r))*sqrt(1/a**2 + 1/d**2)",
+   "source": "D. M. Pozar, Microwave Engineering, 4th ed., Sec. 6.3, Eq. (6.40)"
+  },
+  {
+   "name": "bandwidth and energy ring-down time from Q",
+   "expression": "delta_f = f0/Q_c; tau_energy = Q_c/(2*pi*f0)",
+   "source": "D. M. Pozar, Microwave Engineering, 4th ed., Sec. 6.1 and 6.7"
+  },
+  {
+   "name": "cube cavity (a = b = d)",
+   "expression": "sqrt(2)*pi/6*eta/R_s",
+   "source": "to trace (it follows directly from Pozar Eq. 6.46 with a = b = d)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "cavity Q from wall loss",
+   "what": "Q found as the stored energy divided by the power lost to surface currents, using the lossless mode fields and the surface resistance (perturbation method)",
+   "source": "W. W. Hansen, J. Appl. Phys. 9, 654 (1938)"
+  },
+  {
+   "stage": "textbook closed form for rectangular cavities",
+   "what": "Q of TE10l modes in rectangular cavities in closed form",
+   "source": "to trace (Ramo, Whinnery and Van Duzer, Fields and Waves in Communication Electronics; edition and equation number to trace)"
+  },
+  {
+   "stage": "standard engineering form",
+   "what": "Q_c for the TE10l mode with an example worked in WR-187",
+   "source": "D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), Eq. (6.46)"
+  }
+ ],
+ "links": [
+  {
+   "to": "lossy-medium-skin-depth",
+   "type": "uses",
+   "note": "R_s = 1/(sigma*delta) with the good-conductor skin depth delta = sqrt(2/(omega*mu0*sigma))"
+  },
+  {
+   "to": "cylindrical-cavity-tm010-frequency",
+   "type": "same structure",
+   "note": "Q of a closed metal cavity mode from stored energy over wall loss, for a box here and a cylinder there"
+  },
+  {
+   "to": "round-wire-ac-resistance",
+   "type": "built on",
+   "note": "both rest on the surface resistance of a good conductor at high frequency"
+  },
+  {
+   "to": "lossy-line-input-impedance",
+   "type": "same structure",
+   "note": "the long-cavity limit is a shorted length of rectangular waveguide carrying TE10 at cutoff"
+  }
+ ],
+ "sources": [
+  "D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), Sec. 6.3, Eq. (6.46) and Example 6.3",
+  "W. W. Hansen, J. Appl. Phys. 9, 654 (1938)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rectangular-cavity-te101-q",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: thin cavity (b << a, d): Q = k*b*eta/(2*R_s)",
+     "passed": true,
+     "note": "form vs exact 4.61e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: long cavity (d >> a): Q = pi*b*eta/(2*R_s*(a + 2*b)), R_s at the waveguide cutoff",
+     "passed": true,
+     "note": "form vs exact 6.94e-07 (allowed 0.001)"
+    },
+    {
+     "check": "published value (D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), Example 6.3: a copper WR-187 cavity filled with polyethylene, resonant at 5 GHz, l = 1, gives Q_c = 8403. Pozar rounds d to 2.20 cm and R_s to 1.84e-2 ohm, so the spec's value differs by about 2e-4.)",
+     "passed": true,
+     "note": "exact 8409.364836 vs published 8403 (7.6e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Pozar, Microwave Engineering, 4th ed., Eq. (6.46) for TE10ℓ at ℓ=1: Q_c=(k a d)^3 b η/(2 π^2 R_s)/(2 a^3 b+2 b d^3+a^3 d+a d^3), with k=π√(1/a^2+1/d^2), η=√(μ0/(ε0 ε_r)), R_s=√(ω μ0/(2 σ)) and ω=π c √(1/a^2+1/d^2)/√ε_r. The same closed form follows from Q=ω U/P_c using the lossless TE101 fields and the surface-resistance perturbation (broad walls plus the four side walls). Example 6.3 prints Q_c=8403 for the polyethylene-filled copper WR-187 cavity. Thin-cavity reduction is k b η/(2 R_s); long-cavity reduction is π b η/(2 R_s (a+2b)) with R_s at TE10 cutoff."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The 'plain' text calls TE101 'its lowest microwave resonance'. That holds only when b < a and b < d. The input ranges allow b up to 0.15 m with a and d down to 0.005 m. There, TE101 is not the fundamental mode (TM110 or TE011 resonates lower), although the Q formula is still correct for TE101. The wording, or the ranges, should restrict to b < min(a, d).",
+      "severity": "minor"
+     },
+     {
+      "issue": "Equation numbers in the 4th edition are from memory. Eq. (6.46) for Q_c and Example 6.3 (WR-187, polyethylene, 5 GHz; l = 1 gives d = 2.20 cm and Q_c = 8403; l = 2 gives Q_c = 11898) match Pozar. The resonant-frequency equation may be numbered 6.40 or 6.41 depending on printing; this is a labelling point only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The cube-cavity entry in in_use says 'to trace'. A published source exists: Pozar, and Collin, Foundations for Microwave Engineering, both give Q ≈ 0.742 η/R_s for the TE101 cube. That equals sqrt(2)*pi/6 = 0.7405 times η/R_s, which agrees with the spec's expression.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Pozar, Microwave Engineering, 4th ed., Eq. (6.46): Q_c = (k a d)^3 b η / (2π² R_s) · 1/(2l²a³b + 2bd³ + l²a³d + ad³), with k = π·sqrt(1/a² + 1/d²) for l = 1, η = sqrt(μ0/(ε0 εr)), and R_s = sqrt(ωμ0/(2σ)) where ω = c·k/sqrt(εr). The spec reproduces this exactly. Limit checks: (1) b → 0 gives Q = k·b·η/(2R_s) = b/δ, the standard parallel-plate result. (2) d → ∞ gives Q = π·b·η/(2R_s(a + 2b)), with R_s taken at the TE10 cutoff frequency; this is a genuinely different law. (3) A cube gives √2·π/6 · η/R_s ≈ 0.742 η/R_s, the textbook value. The known value Q_c = 8403 is Pozar's Example 6.3, an outside source. Hansen, J. Appl. Phys. 9, 654 (1938), is a real paper on cavity resonators.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

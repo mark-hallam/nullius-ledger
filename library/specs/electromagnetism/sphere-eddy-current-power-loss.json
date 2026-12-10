@@ -1,0 +1,245 @@
+{
+ "id": "sphere-eddy-current-power-loss",
+ "title": "Eddy-current power loss in a conducting sphere in an alternating magnetic field",
+ "computes": "the time-averaged Joule power dissipated by eddy currents in a non-magnetic conducting sphere placed in a uniform sinusoidal magnetic field, valid at any ratio of radius to skin depth",
+ "fields": [
+  "electromagnetism",
+  "materials"
+ ],
+ "plain": "How much heat an alternating magnetic field generates in a metal ball, from slow fields that soak right through it to fast fields that only reach its skin.",
+ "target": {
+  "name": "P",
+  "unit": "kg*m**2/s**3",
+  "meaning": "time-averaged eddy-current power dissipated in the sphere"
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "sphere radius",
+   "range": [
+    0.001,
+    0.05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sigma",
+   "unit": "A**2*s**3/(kg*m**3)",
+   "meaning": "electrical conductivity of the sphere (relative permeability 1)",
+   "range": [
+    1000000.0,
+    60000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "f",
+   "unit": "1/s",
+   "meaning": "frequency of the applied field",
+   "range": [
+    1,
+    100000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "B0",
+   "unit": "kg/(s**2*A)",
+   "meaning": "peak amplitude of the applied uniform flux density, B0 = mu0*H0",
+   "range": [
+    0.001,
+    0.1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "mu0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "3*pi**2*f*a**3*B0**2/mu0*((sinh(2*a*sqrt(pi*f*mu0*sigma)) + sin(2*a*sqrt(pi*f*mu0*sigma)))/(a*sqrt(pi*f*mu0*sigma)*(cosh(2*a*sqrt(pi*f*mu0*sigma)) - cos(2*a*sqrt(pi*f*mu0*sigma)))) - 1/(a**2*pi*f*mu0*sigma))"
+ },
+ "limits": [
+  {
+   "name": "low frequency (skin depth much larger than radius, field fully penetrates)",
+   "at": {
+    "a": 0.01,
+    "sigma": 1000000.0,
+    "f": 1,
+    "B0": 0.01
+   },
+   "form": "pi*sigma*(2*pi*f)**2*B0**2*a**5/15",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "strong skin effect (skin depth much smaller than radius, surface-impedance loss)",
+   "at": {
+    "a": 0.05,
+    "sigma": 60000000.0,
+    "f": 100000,
+    "B0": 0.01
+   },
+   "form": "3*pi*(2*pi*f)*a**2*B0**2/(2*mu0*sqrt(pi*f*mu0*sigma))",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a": 0.01,
+    "sigma": 1000000.0,
+    "f": 0.01,
+    "B0": 1
+   },
+   "value": 8.26834e-08,
+   "tolerance": 1e-05,
+   "source": "Low-frequency eddy loss of a sphere, Q = (pi/15)*sigma*omega**2*B0**2*a**5 (Landau and Lifshitz, Electrodynamics of Continuous Media, 2nd ed., section 59, problem on a conducting sphere in a periodic field), evaluated at a/delta = 2e-3 where the exact result agrees to about 1e-11; section and problem number to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Low-frequency (full-penetration) eddy loss in a sphere",
+   "expression": "pi*sigma*(2*pi*f)**2*B0**2*a**5/15",
+   "source": "Landau and Lifshitz, Electrodynamics of Continuous Media, section 59 (to trace exact problem number)"
+  },
+  {
+   "name": "Surface-impedance (strong skin effect) loss, surface field (3/2)*H0*sin(theta)",
+   "expression": "3*pi*a**2*(B0/mu0)**2*sqrt(pi*f*mu0/sigma)",
+   "source": "Landau and Lifshitz, Electrodynamics of Continuous Media, sections 59 and 87 (surface impedance); to trace"
+  },
+  {
+   "name": "Strong skin effect with first curvature correction",
+   "expression": "3*pi*(2*pi*f)*a**2*B0**2/(2*mu0*sqrt(pi*f*mu0*sigma))*(1 - 1/(a*sqrt(pi*f*mu0*sigma)))",
+   "source": "asymptotic expansion of the exact result; to trace in Lammeraner and Stafl, Eddy Currents (1964)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "vector potential inside the sphere from the spherical Bessel function j1(k*r) with k = (1+i)/delta; the induced dipole moment is m = -2*pi*a**3*H0*(1 - 3/(k*a)**2 + 3*cot(k*a)/(k*a)) and the absorbed power is (omega*mu0/2)*H0*Im(m)",
+   "source": "Landau and Lifshitz, Electrodynamics of Continuous Media, section 59 (magnetic polarizability of a conducting sphere)"
+  },
+  {
+   "stage": "real form",
+   "what": "with u = a/delta, Im of the bracket is 3/(2u**2) - 3*(sinh 2u + sin 2u)/(2u*(cosh 2u - cos 2u)), giving P = (3*pi*omega*a**3*B0**2/(2*mu0))*[(sinh 2u + sin 2u)/(u*(cosh 2u - cos 2u)) - 1/u**2]",
+   "source": "algebra on the Landau-Lifshitz polarizability; to trace in Smythe, Static and Dynamic Electricity, and Lammeraner and Stafl, Eddy Currents"
+  },
+  {
+   "stage": "engineering use",
+   "what": "induction heating of balls and spherical particles, eddy loss in metallic inclusions",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "lossy-medium-skin-depth",
+   "type": "uses",
+   "note": "delta = sqrt(2/(omega*mu0*sigma)) = 1/sqrt(pi*f*mu0*sigma) sets the parameter u = a/delta"
+  },
+  {
+   "to": "lamination-eddy-current-loss",
+   "type": "same structure",
+   "note": "the slab version: the same sinh/sin over cosh/cos combination of thickness over skin depth"
+  },
+  {
+   "to": "round-wire-ac-resistance",
+   "type": "same structure",
+   "note": "cylindrical analogue: Bessel functions of (1-i)*r/delta crossing from full penetration to surface conduction"
+  },
+  {
+   "to": "cylindrical-magnetic-shield-factor",
+   "type": "same structure",
+   "note": "eddy-current screening in a curved conductor"
+  }
+ ],
+ "sources": [
+  "L. D. Landau and E. M. Lifshitz, Electrodynamics of Continuous Media, 2nd ed. (Pergamon, 1984), section 59",
+  "W. R. Smythe, Static and Dynamic Electricity, 3rd ed. (McGraw-Hill, 1968): sphere in an alternating field, section to trace",
+  "J. Lammeraner and M. Stafl, Eddy Currents (Iliffe, 1964): section to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "sphere-eddy-current-power-loss",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: low frequency (skin depth much larger than radius, field fully penetrates)",
+     "passed": true,
+     "note": "form vs exact 5.94e-09 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: strong skin effect (skin depth much smaller than radius, surface-impedance loss)",
+     "passed": true,
+     "note": "form vs exact 4.13e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Low-frequency eddy loss of a sphere, Q = (pi/15)*sigma*omega**2*B0**2*a**5 (Landau and Lifshitz, Electrodynamics of Continuous Media, 2nd ed., section 59, problem on a conducting sphere in a periodic field), evaluated at a/delta = 2e-3 where the exact result agrees to about 1e-11; section and problem number to trace)",
+     "passed": true,
+     "note": "exact 8.268340448e-8 vs published 8.26834e-08 (5.4e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Landau & Lifshitz, Electrodynamics of Continuous Media (2nd ed.), §59, in SI: m = -2π a³ H0 [1 - 3/(ka)² + 3 cot(ka)/(ka)], k=(1+i)/δ, δ=1/sqrt(π f μ0 σ), and P=(ω μ0/2) H0 Im(m). That imaginary part is exactly P=(3 π² f a³ B0²/μ0)[(sinh 2u+sin 2u)/(u(cosh 2u-cos 2u))-1/u²], u=a/δ. Low-frequency limit from Faraday's law with full penetration: P=(π/15) σ ω² B0² a⁵ (peak B0). Strong-skin limit from Rs=sqrt(π f μ0/σ) and surface field (3/2) H0 sin θ: P=3π a² (B0/μ0)² Rs, equivalently 3π ω a² B0²/(2 μ0 sqrt(π f μ0 σ)); the first correction is that factor times (1-1/u)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value (8.26834e-08 W at a=0.01 m, sigma=1e6 S/m, f=0.01 Hz, B0=1 T) is not taken from a table or paper. It is the textbook low-frequency formula (pi/15)*sigma*omega**2*B0**2*a**5 evaluated at u = a/delta of about 2e-3, so it checks nothing beyond the low-frequency limit. The number is right: 0.20944 * 0.0039478 * 1e-4 = 8.2684e-8. What would add a real check is a published value in the crossover region (a/delta of about 1 to 3), for example from Lammeraner and Stafl's tabulated loss function or from Smythe.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The sources are still marked 'to trace'. The Landau-Lifshitz reference is real: Vol. 8, 2nd ed., section 59 (the skin effect), Problem 1, gives the magnetic polarizability of a conducting sphere in a periodic field, alpha = -(3/8pi)[1 - 3/(a^2k^2) + (3/(ak))cot(ak)] in Gaussian units. That converts to the spec's SI moment m = -2*pi*a**3*H0*(...). The Smythe and Lammeraner-Stafl section numbers and the 'engineering use' source are still missing.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second in_use entry (3*pi*a**2*(B0/mu0)**2*sqrt(pi*f*mu0/sigma)) and the strong-skin limit (3*pi*omega*a**2*B0**2*delta/(2*mu0)) are the same law written two ways; I checked that they are algebraically identical using omega*mu0*sigma*delta**2 = 2. That is fine, but it should be labelled as one law, not two.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Checked independently. (1) Low frequency: the induced field is E_phi = omega*B0*r*sin(theta)/2, so P = (sigma/2)*(omega*B0/2)**2 * integral of r**2 sin**2(theta) dV = (sigma/2)*(omega**2*B0**2/4)*(8*pi*a**5/15) = pi*sigma*omega**2*B0**2*a**5/15. (2) Series expansion of the exact form: the bracket (sinh2u+sin2u)/(u(cosh2u-cos2u)) - 1/u**2 equals 4u**2/45 + O(u**6). Multiplied by 3*pi*omega*a**3*B0**2/(2*mu0), with u**2 = omega*mu0*sigma*a**2/2, this gives exactly the low-frequency law. (3) Strong skin effect: the bracket tends to 1/u - 1/u**2. Surface-impedance loss with surface field H_t = (3/2)*H0*sin(theta) and R_s = 1/(sigma*delta) gives P = 3*pi*a**2*H0**2/(sigma*delta), which matches the leading term; the -1/u term is the correct first curvature correction. The prefactor 3*pi**2*f*a**3*B0**2/mu0 equals 3*pi*omega*a**3*B0**2/(2*mu0). The regime is correct for mu_r = 1 and a quasi-static field (radius much smaller than the wavelength). At the strong-skin test point (a=0.05 m, sigma=6e7 S/m, f=1e5 Hz), delta is about 2.05e-4 m and u is about 243, so the 1/u correction of about 0.4% is inside the 1% tolerance. Reference: Landau and Lifshitz, Electrodynamics of Continuous Media, 2nd ed. (Pergamon 1984), section 59, Problem 1; Batygin and Toptygin, Problems in Electrodynamics; Lammeraner and Stafl, Eddy Currents (1964), chapter on the sphere.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

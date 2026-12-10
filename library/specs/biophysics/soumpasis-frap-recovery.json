@@ -1,0 +1,224 @@
+{
+ "id": "soumpasis-frap-recovery",
+ "title": "Soumpasis FRAP recovery curve",
+ "computes": "the fractional fluorescence recovery after photobleaching a uniformly bleached circular spot of radius w in a two-dimensional system with free diffusion, as a function of time",
+ "fields": [
+  "biophysics",
+  "transport"
+ ],
+ "plain": "A laser bleaches a round spot in a fluorescent membrane or cell. Unbleached molecules diffuse back in, and this formula gives how much of the brightness has returned at each moment. That makes it the standard way to read a diffusion coefficient off a FRAP experiment.",
+ "target": {
+  "name": "f",
+  "unit": "1",
+  "meaning": "fractional fluorescence recovery (0 just after bleaching, 1 at full recovery)"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since bleaching",
+   "range": [
+    0.1,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "w",
+   "unit": "m",
+   "meaning": "radius of the uniformly bleached circular spot",
+   "range": [
+    5e-07,
+    5e-06
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "lateral diffusion coefficient",
+   "range": [
+    1e-14,
+    1e-11
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "exp(-w**2/(2*D*t))*(besseli(0, w**2/(2*D*t)) + besseli(1, w**2/(2*D*t)))"
+ },
+ "limits": [
+  {
+   "name": "long time (late recovery, 2*tau_D/t -> 0)",
+   "at": {
+    "t": 1000,
+    "w": 5e-07,
+    "D": 1e-11
+   },
+   "form": "1 - w**2/(4*D*t)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "short time (early recovery, 2*tau_D/t -> oo)",
+   "at": {
+    "t": 0.1,
+    "w": 5e-06,
+    "D": 1e-13
+   },
+   "form": "(2/w)*sqrt(D*t/pi)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 0.224,
+    "w": 1e-06,
+    "D": 1e-12
+   },
+   "value": 0.5,
+   "tolerance": 0.01,
+   "source": "Soumpasis, Biophys. J. 41, 95 (1983): half-recovery time gives D = 0.224 w^2 / t_1/2 for a uniform circular bleach (equivalently gamma_D = t_1/2/tau_D = 0.88, Axelrod et al. 1976)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Soumpasis half-time rule for the diffusion coefficient",
+   "expression": "0.224*w**2/t",
+   "source": "D. M. Soumpasis, Biophys. J. 41, 95-97 (1983); here t is the measured half-recovery time t_1/2 and the result is D"
+  },
+  {
+   "name": "Axelrod half-time rule",
+   "expression": "0.88*w**2/(4*t)",
+   "source": "D. Axelrod, D. E. Koppel, J. Schlessinger, E. Elson, W. W. Webb, Biophys. J. 16, 1055-1069 (1976); gamma_D = 0.88 for a uniform circular beam, with t = t_1/2, giving D"
+  },
+  {
+   "name": "single-exponential fit, matched at the half time",
+   "expression": "1 - exp(-log(2)*t*D/(0.224*w**2))",
+   "source": "to trace (a common empirical approximation to FRAP curves; it matches the exact curve only at t_1/2)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first theory",
+   "what": "FRAP recovery for Gaussian and uniform circular beams by two-dimensional diffusion, as infinite series and numerical results, with the half-time factor gamma_D",
+   "source": "Axelrod, Koppel, Schlessinger, Elson and Webb, Biophys. J. 16, 1055 (1976)"
+  },
+  {
+   "stage": "exact closed form",
+   "what": "for a uniform circular bleach the recovery is exactly exp(-2 tau_D/t)[I0(2 tau_D/t) + I1(2 tau_D/t)], with tau_D = w^2/(4D)",
+   "source": "Soumpasis, Biophys. J. 41, 95 (1983)"
+  }
+ ],
+ "links": [
+  {
+   "to": "saffman-delbruck-membrane-diffusion",
+   "type": "same field",
+   "note": "FRAP on membranes measures the lateral D that Saffman-Delbruck predicts"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "the measured D relates to mobility and friction through the Einstein relation"
+  },
+  {
+   "to": "crank-cylinder-diffusion-uptake",
+   "type": "same structure",
+   "note": "both are exact solutions of the diffusion equation in circular geometry"
+  }
+ ],
+ "sources": [
+  "D. M. Soumpasis, Theoretical analysis of fluorescence photobleaching recovery experiments, Biophys. J. 41, 95-97 (1983)",
+  "D. Axelrod, D. E. Koppel, J. Schlessinger, E. Elson, W. W. Webb, Mobility measurement by analysis of fluorescence photobleaching recovery kinetics, Biophys. J. 16, 1055-1069 (1976)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "soumpasis-frap-recovery",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: long time (late recovery, 2*tau_D/t -> 0)",
+     "passed": true,
+     "note": "form vs exact 3.91e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: short time (early recovery, 2*tau_D/t -> oo)",
+     "passed": true,
+     "note": "form vs exact 1.00e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Soumpasis, Biophys. J. 41, 95 (1983): half-recovery time gives D = 0.224 w^2 / t_1/2 for a uniform circular bleach (equivalently gamma_D = t_1/2/tau_D = 0.88, Axelrod et al. 1976))",
+     "passed": true,
+     "note": "exact 0.5003328189 vs published 0.5 (6.7e-04, allowed 0.01)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In known_values, the source states 'D = 0.224 w^2 / t_1/2 ... (equivalently gamma_D = t_1/2/tau_D = 0.88, Axelrod et al. 1976)'. These are not strictly equivalent: with tau_D = w^2/(4D), Soumpasis's exact factor 0.224 corresponds to gamma_D = 4 * 0.224 = 0.896, whereas Axelrod et al.'s numerical value gamma_D = 0.88 corresponds to D = 0.220 w^2 / t_1/2.",
+     "severity": "minor"
+    },
+    {
+     "issue": "In in_use, the first two entries ('0.224*w**2/t' and '0.88*w**2/(4*t)') are inverted forms that compute D (with t reinterpreted as t_1/2) rather than approximations to the spec's dimensionless target f, and the third entry has an unfinished placeholder source ('to trace (...)').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "D. M. Soumpasis, 'Theoretical analysis of fluorescence photobleaching recovery experiments', Biophys. J. 41, 95-97 (1983); D. Axelrod et al., Biophys. J. 16, 1055-1069 (1976)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "Over the stated input ranges the argument x = w^2/(2 D t) reaches about 1.25e4 (w = 5e-6 m, D = 1e-14 m^2/s, t = 0.1 s). There, besseli(0, x) and besseli(1, x) overflow in float64 (about e^12500) before exp(-x) cancels them. Evaluation therefore needs multi-precision arithmetic or the exponentially scaled Bessel functions (i0e, i1e). The physics is unaffected; this concerns numerical robustness only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value at t_1/2 = 0.224 w^2/D is Soumpasis's published half-time constant, so it comes from the paper and is not circular. Its accuracy is limited by the 3-figure constant: the exact curve gives f(0.224 s) ≈ 0.5003. The Axelrod gamma_D = 0.88 rule gives D = 0.22 w^2/t_1/2, which is consistent within about 2%. Wording only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Soumpasis, Biophys. J. 41, 95 (1983): for a uniform circular bleach of radius w with free 2D diffusion, f(t) = exp(-2τ_D/t)[I0(2τ_D/t) + I1(2τ_D/t)] with τ_D = w^2/(4D), so 2τ_D/t = w^2/(2Dt), which matches the spec. Checks: at long times (x → 0), e^{-x}(I0+I1) ≈ 1 - x/2 = 1 - w^2/(4Dt). At short times (x → ∞), I0+I1 ≈ 2e^x/sqrt(2πx), so f ≈ sqrt(2/(πx)) = (2/w)sqrt(Dt/π). At the half-time, x = 1/0.448 = 2.232 gives I0 ≈ 2.691, I1 ≈ 1.971 and e^{-x} ≈ 0.1073, so f ≈ 0.500. The half-time rule D = 0.224 w^2/t_1/2 is Soumpasis's. Axelrod et al., Biophys. J. 16, 1055 (1976), give gamma_D = 0.88 for a uniform circular beam. Both sources are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,292 @@
+{
+ "id": "lippmann-electrocapillary-curve",
+ "title": "Lippmann electrocapillary curve",
+ "computes": "the change in interfacial tension of an electrode against its potential from the potential of zero charge, for a Gouy-Chapman-Stern double layer in a symmetric z:z electrolyte. The Lippmann equation d(gamma)/du = -sigma is integrated over the Gouy-Chapman-Stern charge, which equals integrating the differential capacitance twice. The integral has a closed form in the reduced diffuse-layer potential y = z*e*phi_d/(2*k_B*T), so the curve is given parametrically in y with no division at u = 0",
+ "fields": [
+  "electrochemistry",
+  "thermodynamics"
+ ],
+ "plain": "How the surface tension of a liquid-metal electrode such as mercury falls away on both sides of a maximum as the electrode is charged positive or negative.",
+ "target": {
+  "name": "dgam",
+  "unit": "kg/s**2",
+  "meaning": "interfacial tension minus its value at the potential of zero charge (gamma - gamma_pzc, zero or negative)"
+ },
+ "inputs": [
+  {
+   "name": "u",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "electrode potential relative to the potential of zero charge, E - E_pzc (computed from the parameter y)",
+   "range": [
+    1e-05,
+    2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    273,
+    373
+   ]
+  },
+  {
+   "name": "z",
+   "unit": "1",
+   "meaning": "ion charge number of the symmetric z:z electrolyte",
+   "range": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity of the solvent",
+   "range": [
+    20,
+    100
+   ]
+  },
+  {
+   "name": "c0",
+   "unit": "mol/m**3",
+   "meaning": "bulk electrolyte concentration",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C_H",
+   "unit": "A**2*s**4/(kg*m**4)",
+   "meaning": "Stern (Helmholtz) layer capacitance per unit area, taken as constant",
+   "range": [
+    0.1,
+    0.5
+   ]
+  }
+ ],
+ "constants": [
+  "eps0",
+  "N_A",
+  "k_B",
+  "e"
+ ],
+ "exact": {
+  "form": "parametric",
+  "parameter": "y",
+  "range": [
+   0.001,
+   2
+  ],
+  "scale": "log",
+  "inputs": {
+   "u": "sqrt(8*eps_r*eps0*c0*N_A*k_B*T)*sinh(y)/C_H + 2*k_B*T*y/(z*e)"
+  },
+  "target": "-(4*eps_r*eps0*c0*N_A*k_B*T*sinh(y)**2/C_H + sqrt(8*eps_r*eps0*c0*N_A*k_B*T)*2*k_B*T/(z*e)*(cosh(y) - 1))"
+ },
+ "limits": [
+  {
+   "name": "near the potential of zero charge: the Lippmann parabola -C*u**2/2, with C the Stern and diffuse capacitances in series",
+   "at": {
+    "y": 1e-05,
+    "T": 298.15,
+    "z": 1,
+    "eps_r": 78.49,
+    "c0": 10,
+    "C_H": 0.2
+   },
+   "form": "-y**2*(4*eps_r*eps0*c0*N_A*k_B*T/C_H + sqrt(8*eps_r*eps0*c0*N_A*k_B*T)*k_B*T/(z*e))",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "very large Stern capacitance: the pure Gouy-Chapman electrocapillary curve",
+   "at": {
+    "y": 1,
+    "T": 298.15,
+    "z": 1,
+    "eps_r": 78.49,
+    "c0": 10,
+    "C_H": 1000000.0
+   },
+   "form": "-2*k_B*T/(z*e)*sqrt(8*eps_r*eps0*c0*N_A*k_B*T)*(cosh(y) - 1)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "y": 0.001,
+    "T": 298.15,
+    "z": 1,
+    "eps_r": 78.49,
+    "c0": 100,
+    "C_H": 1000000.0
+   },
+   "value": -9.519e-10,
+   "tolerance": 0.005,
+   "source": "From the diffuse-layer capacitance at the potential of zero charge for water at 25 C, C_d0 = 228*z*sqrt(C/M) uF/cm^2 (Bard and Faulkner, Electrochemical Methods, 2nd ed., 2001, Section 13.3), so C_d0 = 0.7210 F/m^2 at 0.1 M. Near the potential of zero charge, dgam = -C_d0*(2*k_B*T/e)**2*(cosh(y) - 1) with 2*k_B*T/e = 0.0513853 V. The tolerance allows for the handbook's 3-figure coefficient."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Lippmann parabola (constant capacitance)",
+   "expression": "-C*u**2/2",
+   "source": "Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), Section 13.2"
+  },
+  {
+   "name": "Lippmann equation (surface charge from the slope of the curve)",
+   "expression": "sigma = -Derivative(gam, u)",
+   "source": "G. Lippmann, Ann. Chim. Phys. 5, 494 (1875); Bard and Faulkner (2001), Section 13.2"
+  },
+  {
+   "name": "Gouy-Chapman-Stern potential-charge relation",
+   "expression": "u = sigma/C_H + 2*k_B*T/(z*e)*asinh(sigma/sqrt(8*eps_r*eps0*c0*N_A*k_B*T))",
+   "source": "Bard and Faulkner (2001), Section 13.3"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "electrocapillary thermodynamics",
+   "what": "the Lippmann equation: the slope of interfacial tension against potential is minus the surface charge",
+   "source": "G. Lippmann, Ann. Chim. Phys. 5, 494 (1875)"
+  },
+  {
+   "stage": "diffuse double layer",
+   "what": "Gouy-Chapman charge-potential relation for the diffuse layer",
+   "source": "G. Gouy, J. Phys. Theor. Appl. 9, 457 (1910); D. L. Chapman, Phil. Mag. 25, 475 (1913)"
+  },
+  {
+   "stage": "compact layer",
+   "what": "Stern's compact (Helmholtz) layer in series with the diffuse layer",
+   "source": "O. Stern, Z. Elektrochem. 30, 508 (1924)"
+  },
+  {
+   "stage": "synthesis with mercury electrocapillary data",
+   "what": "double-layer theory tested against electrocapillary curves and capacitance measured on mercury",
+   "source": "D. C. Grahame, Chem. Rev. 41, 441 (1947)"
+  }
+ ],
+ "links": [
+  {
+   "to": "grahame-surface-charge",
+   "type": "uses",
+   "note": "sigma = sqrt(8*eps_r*eps0*n*k_B*T)*sinh(y) is the Grahame equation"
+  },
+  {
+   "to": "gouy-chapman-stern-capacitance",
+   "type": "built on",
+   "note": "integrating the Gouy-Chapman-Stern capacitance twice over potential gives this curve"
+  },
+  {
+   "to": "gouy-chapman-potential-profile",
+   "type": "built on",
+   "note": "the diffuse-layer potential phi_d = 2*k_B*T*y/(z*e)"
+  },
+  {
+   "to": "debye-length-electrolyte",
+   "type": "uses",
+   "note": "diffuse capacitance at the potential of zero charge = eps_r*eps0/lambda_D"
+  },
+  {
+   "to": "electrowetting-contact-angle",
+   "type": "same structure",
+   "note": "the Lippmann-Young equation uses the same constant-capacitance parabola"
+  }
+ ],
+ "sources": [
+  "G. Lippmann, Ann. Chim. Phys. 5, 494 (1875)",
+  "G. Gouy, J. Phys. Theor. Appl. 9, 457 (1910)",
+  "D. L. Chapman, Phil. Mag. 25, 475 (1913)",
+  "O. Stern, Z. Elektrochem. 30, 508 (1924)",
+  "D. C. Grahame, Chem. Rev. 41, 441 (1947)",
+  "A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley (2001), Chapter 13"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "lippmann-electrocapillary-curve",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "11 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: near the potential of zero charge: the Lippmann parabola -C*u**2/2, with C the Stern and diffuse capacitances in series",
+     "passed": true,
+     "note": "form vs exact 2.17e-11 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: very large Stern capacitance: the pure Gouy-Chapman electrocapillary curve",
+     "passed": true,
+     "note": "form vs exact 2.91e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (From the diffuse-layer capacitance at the potential of zero charge for water at 25 C, C_d0 = 228*z*sqrt(C/M) uF/cm^2 (Bard and Faulkner, Electrochemical Methods, 2nd ed., 2001, Section 13.3), so C_d0 = 0.7210 F/m^2 at 0.1 M. Near the potential of zero charge, dgam = -C_d0*(2*k_B*T/e)**2*(cosh(y) - 1) with 2*k_B*T/e = 0.0513853 V. The tolerance allows for the handbook's 3-figure coefficient.)",
+     "passed": true,
+     "note": "exact -9.538258211e-10 vs published -9.519e-10 (2.0e-03, allowed 0.005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Lippmann, dγ=−σ dE (Ann. Chim. Phys. 5, 494, 1875), integrated at constant C_H over the symmetric z:z Gouy–Chapman–Stern charge σ=√(8 ε kT n) sinh(y), y=z e φ_d/(2 kT), E−E_pzc=σ/C_H+φ_d (Gouy 1910; Chapman, Phil. Mag. 25, 475, 1913; Stern, Z. Elektrochem. 30, 508, 1924). That gives Δγ=−σ²/(2 C_H)−√(8 ε n kT)·(2 kT/(z e))·(cosh y−1), equivalently −(4RT/(zF))√(2εRTc)(cosh y−1)−σ²/(2C_H). Small-y limit is the series-capacitance Lippmann parabola −C u²/2; C_H→∞ is the pure Gouy–Chapman curve. C_d0(25°C)=228 z √(c/M) μF/cm² is Bard & Faulkner, 2nd ed., §13.3; Grahame, Chem. Rev. 41, 441 (1947)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The first limit is just the small-y Taylor expansion of the same closed form. Its label says it is the Lippmann parabola -C*u**2/2 with C the series Stern and diffuse capacitances, but the form is written in y, not in u and C. Both agree to second order: u ≈ y*(A/C_H + 2kT/(ze)), C = 1/(1/C_H + 2kT/(zeA)), A = sqrt(8*eps_r*eps0*c0*N_A*k_B*T). So the limit is right, but writing it as -C*u**2/2 in u would test the in_use parabola more directly.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The model gives a curve that is symmetric about the potential of zero charge. It has no specific adsorption, so it does not reproduce the asymmetry of real mercury electrocapillary curves, which Grahame 1947 discusses for anion adsorption on the anodic side. It also covers only the u > 0 branch, although by symmetry this is enough. The 'plain' text could note that this is the ideal, non-adsorbing case.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value uses the Bard and Faulkner handbook coefficient C_d0 = 228*z*sqrt(C) uF/cm^2, which is outside data. The cosh(y) - 1 scaling then applied to it is the model's own. At y = 0.001 that factor is the trivial quadratic, so the check is effectively a test of the capacitance at the potential of zero charge. That is acceptable, but a measured mercury electrocapillary point (Grahame) would test more of the curve.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Lippmann equation dγ/dE = -σ_M. Gouy-Chapman-Stern: σ = sqrt(8 ε_r ε0 n0 kT) sinh(zeφ_d/2kT), E - E_pzc = σ/C_H + φ_d. Integrating gives γ_pzc - γ = σ²/(2C_H) + (2kT/ze)·sqrt(8 ε_r ε0 n0 kT)(cosh y - 1), which matches the spec term by term. Check of the known value: C_d0 = 228 uF/cm² × sqrt(0.1) = 0.7210 F/m², and 0.7210 × 0.0513853² × 5e-7 = 9.519e-10 J/m². References: Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), §13.2 (electrocapillarity) and §13.3 (Gouy-Chapman-Stern, eq. 13.3.24); Lippmann, Ann. Chim. Phys. (5) 5, 494 (1875); Gouy 1910; Chapman 1913; Stern 1924; Grahame, Chem. Rev. 41, 441 (1947). All citations are real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

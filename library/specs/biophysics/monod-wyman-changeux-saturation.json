@@ -1,0 +1,263 @@
+{
+ "id": "monod-wyman-changeux-saturation",
+ "title": "Oxygen saturation of an allosteric tetramer (Monod-Wyman-Changeux)",
+ "computes": "the exact fractional oxygen saturation of a concerted two-state allosteric tetramer such as haemoglobin, against oxygen partial pressure",
+ "fields": [
+  "biophysics",
+  "chemistry"
+ ],
+ "plain": "How full of oxygen haemoglobin is at a given oxygen pressure, when its four sites switch together between a low-affinity tense state and a high-affinity relaxed state. This is what gives the S-shaped binding curve.",
+ "target": {
+  "name": "Y",
+  "unit": "1",
+  "meaning": "fractional saturation (fraction of binding sites occupied), between 0 and 1"
+ },
+ "inputs": [
+  {
+   "name": "p",
+   "unit": "kg/(m*s**2)",
+   "meaning": "oxygen partial pressure (ligand activity, in pressure units)",
+   "range": [
+    100,
+    20000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K_R",
+   "unit": "kg/(m*s**2)",
+   "meaning": "dissociation constant of a site in the relaxed (R, high-affinity) state, in pressure units",
+   "range": [
+    20,
+    200
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "1",
+   "meaning": "allosteric constant [T0]/[R0], the ratio of tense to relaxed molecules with no ligand bound",
+   "range": [
+    100,
+    10000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c",
+   "unit": "1",
+   "meaning": "affinity ratio K_R/K_T, the relaxed-state dissociation constant over the tense-state one (c < 1)",
+   "range": [
+    0.001,
+    0.1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "((p/K_R)*(1 + p/K_R)**3 + L*c*(p/K_R)*(1 + c*p/K_R)**3)/((1 + p/K_R)**4 + L*(1 + c*p/K_R)**4)"
+ },
+ "limits": [
+  {
+   "name": "no allosteric equilibrium (L -> 0): all molecules relaxed, simple hyperbolic binding",
+   "at": {
+    "p": 300,
+    "K_R": 100,
+    "L": 1e-12,
+    "c": 0.01
+   },
+   "form": "p/(p + K_R)",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "tense state locked (L -> oo): hyperbolic binding with the tense-state constant K_R/c",
+   "at": {
+    "p": 1000,
+    "K_R": 100,
+    "L": 100000000000000.0,
+    "c": 0.01
+   },
+   "form": "c*p/(K_R + c*p)",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "low pressure: linear in p with a population-weighted mean affinity",
+   "at": {
+    "p": 0.001,
+    "K_R": 100,
+    "L": 10000,
+    "c": 0.01
+   },
+   "form": "(p/K_R)*(1 + L*c)/(1 + L)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "p": 1000,
+    "K_R": 100,
+    "L": 10000,
+    "c": 0.01
+   },
+   "value": 0.5,
+   "tolerance": 1e-09,
+   "source": "Exact symmetry of the two-state model: when L*c**(n/2) = 1 (here n = 4, L = c**-2) the saturation curve is symmetric about half-saturation at p/K_R = c**(-1/2), so Y = 1/2 there. The symmetry is discussed for the MWC function in the allostery literature (Monod, Wyman & Changeux 1965 and later treatments); exact published citation to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Hill equation (empirical approximation)",
+   "expression": "p**n_H/(p50**n_H + p**n_H)",
+   "source": "A. V. Hill, J. Physiol. 40, iv-vii (1910); n_H about 2.7 to 3 for human haemoglobin"
+  },
+  {
+   "name": "Adair equation (four stepwise constants, no mechanism imposed)",
+   "expression": "(K1*p + 2*K1*K2*p**2 + 3*K1*K2*K3*p**3 + 4*K1*K2*K3*K4*p**4)/(4*(1 + K1*p + K1*K2*p**2 + K1*K2*K3*p**3 + K1*K2*K3*K4*p**4))",
+   "source": "G. S. Adair, J. Biol. Chem. 63, 529 (1925)"
+  },
+  {
+   "name": "Severinghaus human blood oxygen dissociation curve (clinical fit, p converted to mmHg)",
+   "expression": "1/(23400/((p/133.322)**3 + 150*(p/133.322)) + 1)",
+   "source": "J. W. Severinghaus, J. Appl. Physiol. 46, 599 (1979)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "empirical description",
+   "what": "Hill's sigmoid binding equation for haemoglobin",
+   "source": "Hill, 1910"
+  },
+  {
+   "stage": "stepwise binding",
+   "what": "Adair's four-constant scheme for the haemoglobin tetramer",
+   "source": "Adair, 1925"
+  },
+  {
+   "stage": "exact mechanistic model",
+   "what": "the concerted two-state (R/T) allosteric model with symmetric subunits, giving the closed-form saturation function",
+   "source": "J. Monod, J. Wyman, J.-P. Changeux, J. Mol. Biol. 12, 88 (1965)"
+  },
+  {
+   "stage": "alternative sequential model",
+   "what": "the induced-fit sequential model of cooperativity, the main rival to MWC",
+   "source": "D. E. Koshland, G. Nemethy, D. Filmer, Biochemistry 5, 365 (1966)"
+  }
+ ],
+ "links": [
+  {
+   "to": "one-to-one-binding-isotherm-exact",
+   "type": "limit of",
+   "note": "L -> 0 or c = 1 reduces MWC to independent hyperbolic binding, Y = p/(p + K_R)"
+  },
+  {
+   "to": "two-level-schottky-heat-capacity",
+   "type": "same structure",
+   "note": "both are two-state partition functions: Y is the log-derivative of Z = (1 + p/K_R)**4 + L*(1 + c*p/K_R)**4 with respect to log p, divided by 4"
+  }
+ ],
+ "sources": [
+  "J. Monod, J. Wyman, J.-P. Changeux, J. Mol. Biol. 12, 88-118 (1965)",
+  "A. V. Hill, J. Physiol. 40, iv-vii (1910)",
+  "G. S. Adair, J. Biol. Chem. 63, 529-545 (1925)",
+  "J. W. Severinghaus, J. Appl. Physiol. 46, 599-602 (1979)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "monod-wyman-changeux-saturation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: no allosteric equilibrium (L -> 0): all molecules relaxed, simple hyperbolic binding",
+     "passed": true,
+     "note": "form vs exact 4.23e-15 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: tense state locked (L -> oo): hyperbolic binding with the tense-state constant K_R/c",
+     "passed": true,
+     "note": "form vs exact 9.00e-10 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: low pressure: linear in p with a population-weighted mean affinity",
+     "passed": true,
+     "note": "form vs exact 1.90e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Exact symmetry of the two-state model: when L*c**(n/2) = 1 (here n = 4, L = c**-2) the saturation curve is symmetric about half-saturation at p/K_R = c**(-1/2), so Y = 1/2 there. The symmetry is discussed for the MWC function in the allostery literature (Monod, Wyman & Changeux 1965 and later treatments); exact published citation to trace.)",
+     "passed": true,
+     "note": "exact 0.5 vs published 0.5 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values[0].source ends with an unresolved placeholder ('exact published citation to trace.'). The symmetry condition L*c**(n/2) = 1 giving half-saturation at p/K_R = c**(-1/2) is exact, but should cite a specific source such as M. M. Rubin & J.-P. Changeux, J. Mol. Biol. 21, 265-274 (1966) or S. J. Edelstein, Nature 230, 224-227 (1971) / J. Mol. Biol. 57, 505-510 (1971).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. Monod, J. Wyman, and J.-P. Changeux, 'On the nature of allosteric transitions: a plausible model', J. Mol. Biol. 12, 88-118 (1965)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (Y = 1/2 at p/K_R = c^(-1/2) when L*c^2 = 1) follows from the spec's own definition, not from an outside table or paper, and the source itself says the citation is still to be traced. The value is right: at p = 1000, K_R = 100, L = 1e4, c = 0.01 the numerator is 10*11^3 + 1e4*0.01*10*1.1^3 = 13310 + 1331 = 14641 and the denominator is 11^4 + 1e4*1.1^4 = 29282, so Y = 0.5 exactly. The symmetry condition L*c^(n/2) = 1 is a standard property of the MWC function. Better: add an independently published point, for example MWC fitted parameters for human haemoglobin (L about 9000, c about 0.014 in Edelstein's 1971 Nature fit) with a tabulated saturation, or cite a textbook that derives the symmetry. No counter-value is offered because the stated value is correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known-value source should give a traceable citation for the symmetry, for example Monod, Wyman & Changeux 1965 or Edelstein, Annu. Rev. Biochem. 44, 209 (1975), not 'exact published citation to trace'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "In the Adair in_use entry, K1..K4 are stepwise association constants (inverse pressure), which differs from the spec's dissociation-constant convention for K_R. The entry should say so.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Monod, Wyman & Changeux, J. Mol. Biol. 12, 88-118 (1965): with alpha = [S]/K_R and n = 4, Y = [alpha(1+alpha)^(n-1) + L c alpha(1+c alpha)^(n-1)] / [(1+alpha)^n + L(1+c alpha)^n], where L = [T0]/[R0] and c = K_R/K_T. The spec's expression matches this exactly. Its limits are distinct and correct: L->0 gives alpha/(1+alpha); L->oo gives c alpha/(1+c alpha); p->0 gives alpha(1+Lc)/(1+L). Y = (1/4) dlnZ/dln p holds. The citations are real and correct: Hill, J. Physiol. 40, iv-vii (1910); Adair, J. Biol. Chem. 63, 529 (1925); Severinghaus, J. Appl. Physiol. 46, 599 (1979), with S = 1/(23400/(P^3+150P)+1) and P in mmHg; Koshland, Nemethy & Filmer, Biochemistry 5, 365 (1966).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "hill-equation (the Hill equation is an empirical fit to the MWC curve near half-saturation; the Hill coefficient is the slope of log(Y/(1-Y)) against log p there)"
+ ]
+}

@@ -1,0 +1,248 @@
+{
+ "id": "mean-spherical-approximation-activity-coefficient",
+ "title": "Mean activity coefficient of an electrolyte in the mean spherical approximation",
+ "computes": "the electrostatic part of the mean ionic activity coefficient of a strong electrolyte in the restricted primitive model (charged hard spheres of one contact diameter a in a dielectric continuum), from the MSA screening parameter Gamma. Gamma is the positive root of 4*Gamma**2*(1+Gamma*a)**2 = kappa**2, which has the closed form Gamma = (sqrt(1+2*kappa*a)-1)/(2*a). With X = sqrt(1+2*kappa*a) this gives ln(gamma_pm) = -zz*l_B*(X-1)/(a*(X+1)), where l_B is the Bjerrum length and kappa the Debye screening constant. For unequal ion sizes Gamma has no closed form and must be solved numerically; that case is not covered here",
+ "fields": [
+  "electrochemistry",
+  "chemistry",
+  "thermodynamics"
+ ],
+ "plain": "How much less 'active' the ions of a dissolved salt behave than their concentration suggests, once you allow for the ions having a real size. It becomes Debye-Hückel's law in very dilute solutions.",
+ "target": {
+  "name": "gamma_pm",
+  "unit": "1",
+  "meaning": "electrostatic part of the mean ionic activity coefficient (molar scale)"
+ },
+ "inputs": [
+  {
+   "name": "I_s",
+   "unit": "mol/m**3",
+   "meaning": "ionic strength, 0.5*sum(c_i*z_i**2)",
+   "range": [
+    0.001,
+    2000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "ion contact diameter (sum of the cation and anion radii)",
+   "range": [
+    3e-10,
+    6e-10
+   ]
+  },
+  {
+   "name": "zz",
+   "unit": "1",
+   "meaning": "|z_plus*z_minus|, the product of the ion charge numbers",
+   "range": [
+    1,
+    4
+   ]
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    273.15,
+    373.15
+   ]
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity of the solvent",
+   "range": [
+    55,
+    90
+   ]
+  }
+ ],
+ "constants": [
+  "e",
+  "eps0",
+  "k_B",
+  "N_A"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "exp(-zz*e**2/(4*pi*eps0*eps_r*k_B*T)*(sqrt(1+2*a*sqrt(2*e**2*N_A*I_s/(eps0*eps_r*k_B*T)))-1)/(a*(sqrt(1+2*a*sqrt(2*e**2*N_A*I_s/(eps0*eps_r*k_B*T)))+1)))"
+ },
+ "limits": [
+  {
+   "name": "infinite dilution (Debye-Hückel limiting law, Gamma -> kappa/2)",
+   "at": {
+    "I_s": 0.001,
+    "a": 6e-10,
+    "zz": 1,
+    "T": 300,
+    "eps_r": 80
+   },
+   "form": "exp(-zz*e**2/(8*pi*eps0*eps_r*k_B*T)*sqrt(2*e**2*N_A*I_s/(eps0*eps_r*k_B*T)))",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "I_s": 0.001,
+    "a": 4e-10,
+    "zz": 1,
+    "T": 298.15,
+    "eps_r": 78.38
+   },
+   "value": 0.998828,
+   "tolerance": 2e-05,
+   "source": "Debye-Hückel limiting-law slope for water at 25 °C, A = 0.5091 kg**0.5 mol**-0.5 (log10 scale), tabulated in R. A. Robinson and R. H. Stokes, Electrolyte Solutions, 2nd ed. (Butterworths, 1959). This gives log10(gamma_pm) = -A*sqrt(1e-6 mol/kg) for a 1:1 salt at 1e-6 mol/kg. At this dilution the MSA ion-size correction (about 1e-6) and the difference between the molal and molar scales are both below the tolerance. Exact page to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Debye-Hückel limiting law",
+   "expression": "exp(-zz*e**2/(8*pi*eps0*eps_r*k_B*T)*sqrt(2*e**2*N_A*I_s/(eps0*eps_r*k_B*T)))",
+   "source": "P. Debye and E. Hückel, Phys. Z. 24, 185 (1923)"
+  },
+  {
+   "name": "extended Debye-Hückel with ion size (the MSA replaces kappa/(1+kappa*a) by 2*Gamma/(1+Gamma*a))",
+   "expression": "exp(-zz*e**2/(8*pi*eps0*eps_r*k_B*T)*sqrt(2*e**2*N_A*I_s/(eps0*eps_r*k_B*T))/(1+a*sqrt(2*e**2*N_A*I_s/(eps0*eps_r*k_B*T))))",
+   "source": "P. Debye and E. Hückel, Phys. Z. 24, 185 (1923)"
+  },
+  {
+   "name": "MSA with a hard-sphere term added (full mean activity coefficient, fitted ion sizes)",
+   "expression": "(electrostatic MSA term above) * (hard-sphere Carnahan-Starling or Percus-Yevick term)",
+   "source": "R. Triolo, J. R. Grigera and L. Blum, J. Phys. Chem. 80, 1858 (1976)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "closure",
+   "what": "the mean spherical approximation was introduced as a closure of the Ornstein-Zernike equation",
+   "source": "J. L. Lebowitz and J. K. Percus, Phys. Rev. 144, 251 (1966)"
+  },
+  {
+   "stage": "exact solution",
+   "what": "analytic solution of the MSA for the restricted primitive model of electrolytes",
+   "source": "E. Waisman and J. L. Lebowitz, J. Chem. Phys. 56, 3086 and 3093 (1972)"
+  },
+  {
+   "stage": "screening parameter",
+   "what": "Gamma formulation for ions of different size and charge; Gamma is then found from an implicit equation",
+   "source": "L. Blum, Mol. Phys. 30, 1529 (1975)"
+  },
+  {
+   "stage": "thermodynamics",
+   "what": "activity and osmotic coefficients from Gamma",
+   "source": "L. Blum and J. S. Høye, J. Phys. Chem. 81, 1311 (1977)"
+  },
+  {
+   "stage": "application",
+   "what": "fits of measured activity coefficients of concentrated aqueous electrolytes",
+   "source": "R. Triolo, J. R. Grigera and L. Blum, J. Phys. Chem. 80, 1858 (1976); J.-P. Simonin, L. Blum and P. Turq, J. Phys. Chem. 100, 7704 (1996)"
+  }
+ ],
+ "links": [
+  {
+   "to": "debye-huckel-activity-coefficient",
+   "type": "limit of",
+   "note": "As kappa*a -> 0, Gamma -> kappa/2 and the MSA result becomes the Debye-Hückel limiting law"
+  },
+  {
+   "to": "debye-length-electrolyte",
+   "type": "uses",
+   "note": "kappa is the inverse Debye length; 1/(2*Gamma) is the MSA screening length"
+  },
+  {
+   "to": "bjerrum-ion-pair-constant",
+   "type": "uses",
+   "note": "l_B = e**2/(4*pi*eps0*eps_r*k_B*T) is the Bjerrum length"
+  },
+  {
+   "to": "pitzer-mean-activity-coefficient",
+   "type": "same purpose",
+   "note": "Pitzer's virial approach is the empirical alternative for concentrated electrolytes"
+  }
+ ],
+ "sources": [
+  "L. Blum, Mol. Phys. 30, 1529 (1975)",
+  "E. Waisman and J. L. Lebowitz, J. Chem. Phys. 56, 3086 (1972)",
+  "L. Blum and J. S. Høye, J. Phys. Chem. 81, 1311 (1977)",
+  "R. A. Robinson and R. H. Stokes, Electrolyte Solutions, 2nd ed. (Butterworths, 1959)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "mean-spherical-approximation-activity-coefficient",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "9 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: infinite dilution (Debye-Hückel limiting law, Gamma -> kappa/2)",
+     "passed": true,
+     "note": "form vs exact 2.20e-06 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Debye-Hückel limiting-law slope for water at 25 °C, A = 0.5091 kg**0.5 mol**-0.5 (log10 scale), tabulated in R. A. Robinson and R. H. Stokes, Electrolyte Solutions, 2nd ed. (Butterworths, 1959). This gives log10(gamma_pm) = -A*sqrt(1e-6 mol/kg) for a 1:1 salt at 1e-6 mol/kg. At this dilution the MSA ion-size correction (about 1e-6) and the difference between the molal and molar scales are both below the tolerance. Exact page to trace)",
+     "passed": true,
+     "note": "exact 0.9988260552 vs published 0.998828 (1.9e-06, allowed 2e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "E. Waisman and J. L. Lebowitz, J. Chem. Phys. 56, 3086 (1972); L. Blum, Mol. Phys. 30, 1529 (1975); L. Blum and J. S. Høye, J. Phys. Chem. 81, 1311 (1977)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The only published value, at I_s = 0.001 mol/m**3, tests the Debye-Hückel limiting law, not the MSA ion-size correction. That correction is about 1e-6 there, far below the 2e-5 tolerance. Also, the spec's own constants (eps_r = 78.38, T = 298.15 K) give ln(gamma_pm) = -1.1755e-3, against -1.1722e-3 from A = 0.5091. The match only works because of the tolerance. A published MSA value at finite concentration would test the defining feature, for example a fitted ln(gamma_pm) for NaCl near 1 mol/kg from Triolo, Grigera and Blum (1976), or Simonin, Blum and Turq (1996), with their stated diameter.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The infinite-dilution limit point (kappa*a ≈ 2e-3) checks the same Debye-Hückel law as the known value. A second limit at large a*kappa would test a distinct regime: there Gamma -> sqrt(kappa/(2a)) and ln(gamma_pm) -> -zz*l_B/a, the contact-energy limit. Also, 'contact diameter (sum of the cation and anion radii)' is right for the restricted primitive model, but plainer as 'the common hard-sphere diameter'.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The spec's definition is the standard one. Restricted primitive model in the MSA (Waisman and Lebowitz 1972; Blum 1975; Blum and Høye 1977): Gamma solves 4*Gamma**2*(1+Gamma*a)**2 = kappa**2, so Gamma = (sqrt(1+2*kappa*a)-1)/(2a). Then ln(gamma_i^el) = -z_i**2*l_B*Gamma/(1+Gamma*a). For equal ion sizes the mean over ions gives ln(gamma_pm) = -|z+z-|*l_B*Gamma/(1+Gamma*a) = -zz*l_B*(X-1)/(a*(X+1)). Here kappa**2 = 2*e**2*N_A*I/(eps0*eps_r*k_B*T) with I in mol/m**3, and l_B = e**2/(4*pi*eps0*eps_r*k_B*T). As Gamma -> kappa/2 this becomes the Debye-Hückel limiting law, ln(gamma_pm) = -zz*l_B*kappa/2. The Debye-Hückel limiting slope A = 0.5091 at 25 °C is tabulated in Robinson and Stokes, Electrolyte Solutions (1959), Appendix 7.1. All cited papers (Lebowitz and Percus 1966; Waisman and Lebowitz 1972; Blum 1975; Blum and Høye 1977; Triolo, Grigera and Blum 1976; Simonin, Blum and Turq 1996; Debye and Hückel 1923) are real, and their citations are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

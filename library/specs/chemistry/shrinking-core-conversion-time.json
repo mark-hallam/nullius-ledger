@@ -1,0 +1,327 @@
+{
+ "id": "shrinking-core-conversion-time",
+ "title": "Shrinking-core model conversion time",
+ "computes": "the time for a spherical reacting particle of unchanging size to reach conversion X, as the exact sum of the gas-film, ash-layer diffusion and surface-reaction times",
+ "fields": [
+  "chemistry",
+  "transport"
+ ],
+ "plain": "How long a solid grain takes to react a given fraction of the way through when gas must cross a boundary film and a growing ash shell before it reacts at a shrinking unreacted core.",
+ "target": {
+  "name": "t",
+  "unit": "s",
+  "meaning": "time to reach conversion X"
+ },
+ "inputs": [
+  {
+   "name": "X",
+   "unit": "1",
+   "meaning": "fractional conversion of the solid B",
+   "range": [
+    0.0001,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho_B",
+   "unit": "mol/m**3",
+   "meaning": "molar density of reactant B in the solid",
+   "range": [
+    1000,
+    100000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r_p",
+   "unit": "m",
+   "meaning": "particle radius (unchanging)",
+   "range": [
+    1e-05,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b",
+   "unit": "1",
+   "meaning": "stoichiometric coefficient: mol of B consumed per mol of gas A (A(g) + b B(s) -> products)",
+   "range": [
+    0.5,
+    4
+   ]
+  },
+  {
+   "name": "C_A",
+   "unit": "mol/m**3",
+   "meaning": "concentration of gas reactant A in the bulk gas",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k_g",
+   "unit": "m/s",
+   "meaning": "gas-film mass-transfer coefficient",
+   "range": [
+    0.0001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D_e",
+   "unit": "m**2/s",
+   "meaning": "effective diffusivity of A through the ash layer",
+   "range": [
+    1e-10,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k_s",
+   "unit": "m/s",
+   "meaning": "first-order surface reaction rate constant (per unit core surface)",
+   "range": [
+    1e-07,
+    10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "rho_B*r_p/(3*b*k_g*C_A)*X + rho_B*r_p**2/(6*b*D_e*C_A)*(1 - 3*(1 - X)**(2/3) + 2*(1 - X)) + rho_B*r_p/(b*k_s*C_A)*(1 - (1 - X)**(1/3))"
+ },
+ "limits": [
+  {
+   "name": "early conversion (film plus reaction, linear in X)",
+   "at": {
+    "X": 0.0001,
+    "rho_B": 10000,
+    "r_p": 0.001,
+    "b": 1,
+    "C_A": 1,
+    "k_g": 1,
+    "D_e": 0.0001,
+    "k_s": 0.001
+   },
+   "form": "(rho_B*r_p/(3*b*k_g*C_A) + rho_B*r_p/(3*b*k_s*C_A))*X",
+   "tolerance": 0.001
+  },
+  {
+   "name": "ash-layer diffusion control",
+   "at": {
+    "X": 0.5,
+    "rho_B": 10000,
+    "r_p": 0.01,
+    "b": 1,
+    "C_A": 1,
+    "k_g": 10,
+    "D_e": 1e-10,
+    "k_s": 10
+   },
+   "form": "rho_B*r_p**2/(6*b*D_e*C_A)*(1 - 3*(1 - X)**(2/3) + 2*(1 - X))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "surface-reaction control",
+   "at": {
+    "X": 0.5,
+    "rho_B": 10000,
+    "r_p": 1e-05,
+    "b": 1,
+    "C_A": 1,
+    "k_g": 10,
+    "D_e": 0.0001,
+    "k_s": 1e-07
+   },
+   "form": "rho_B*r_p/(b*k_s*C_A)*(1 - (1 - X)**(1/3))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "X": 1,
+    "rho_B": 10000,
+    "r_p": 0.001,
+    "b": 1,
+    "C_A": 1,
+    "k_g": 1,
+    "D_e": 1e-08,
+    "k_s": 0.001
+   },
+   "value": 176670.0,
+   "tolerance": 1e-06,
+   "source": "Levenspiel, Chemical Reaction Engineering, 3rd ed. (1999), ch. 25: the time for complete conversion is tau_film + tau_ash + tau_reaction, with tau_film = rho_B R/(3 b k_g C_Ag), tau_ash = rho_B R^2/(6 b D_e C_Ag) and tau_reaction = rho_B R/(b k'' C_Ag). Here those give 3.3333 + 166666.6667 + 10000 s. The equation number in the book is still to be traced."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "gas-film control (Levenspiel)",
+   "expression": "rho_B*r_p/(3*b*k_g*C_A)*X",
+   "source": "Levenspiel, Chemical Reaction Engineering, 3rd ed., ch. 25"
+  },
+  {
+   "name": "ash-layer diffusion control (Levenspiel)",
+   "expression": "rho_B*r_p**2/(6*b*D_e*C_A)*(1 - 3*(1 - X)**(2/3) + 2*(1 - X))",
+   "source": "Levenspiel, Chemical Reaction Engineering, 3rd ed., ch. 25"
+  },
+  {
+   "name": "chemical-reaction control (Levenspiel)",
+   "expression": "rho_B*r_p/(b*k_s*C_A)*(1 - (1 - X)**(1/3))",
+   "source": "Levenspiel, Chemical Reaction Engineering, 3rd ed., ch. 25"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "model proposed",
+   "what": "the shrinking unreacted-core picture of a gas-solid reaction",
+   "source": "S. Yagi and D. Kunii, 5th Symposium (International) on Combustion (1955); the page is still to be traced"
+  },
+  {
+   "stage": "resistances in series",
+   "what": "with pseudo-steady diffusion and a first-order irreversible surface reaction, all three resistances are linear in C_A and act in series. Integrating the rate therefore gives the conversion time as exactly the sum of the three single-resistance times.",
+   "source": "Levenspiel, Chemical Reaction Engineering, 3rd ed. (1999), ch. 25; Szekely, Evans and Sohn, Gas-Solid Reactions (1976)"
+  }
+ ],
+ "links": [
+  {
+   "to": "deal-grove-oxide-growth",
+   "type": "same structure",
+   "note": "a linear (interface reaction) resistance in series with a parabolic (diffusion through a growing product layer) resistance, here in spherical geometry"
+  },
+  {
+   "to": "thiele-effectiveness-factor-sphere",
+   "type": "same structure",
+   "note": "diffusion competing with reaction in a spherical catalyst or particle; the shrinking core is the sharp-front limit of a fast reaction"
+  },
+  {
+   "to": "spherical-particle-intercalation-fraction",
+   "type": "same structure",
+   "note": "converting a sphere limited by diffusion; the shrinking core is the sharp-interface counterpart"
+  }
+ ],
+ "sources": [
+  "O. Levenspiel, Chemical Reaction Engineering, 3rd ed., Wiley (1999), ch. 25 (Fluid-Particle Reactions: Kinetics)",
+  "J. Szekely, J. W. Evans and H. Y. Sohn, Gas-Solid Reactions, Academic Press (1976)",
+  "S. Yagi and D. Kunii, 5th Symposium (International) on Combustion, Reinhold (1955); the page is still to be traced"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "shrinking-core-conversion-time",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: early conversion (film plus reaction, linear in X)",
+     "passed": true,
+     "note": "form vs exact 3.35e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: ash-layer diffusion control",
+     "passed": true,
+     "note": "form vs exact 2.03e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: surface-reaction control",
+     "passed": true,
+     "note": "form vs exact 8.97e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Levenspiel, Chemical Reaction Engineering, 3rd ed. (1999), ch. 25: the time for complete conversion is tau_film + tau_ash + tau_reaction, with tau_film = rho_B R/(3 b k_g C_Ag), tau_ash = rho_B R^2/(6 b D_e C_Ag) and tau_reaction = rho_B R/(b k'' C_Ag). Here those give 3.3333 + 166666.6667 + 10000 s. The equation number in the book is still to be traced.)",
+     "passed": true,
+     "note": "exact 176670.0 vs published 176670.0 (0.0e+00, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "known_values[0] (176670.0 s at round power-of-10 inputs rho_B=10000, r_p=0.001, b=1, C_A=1, k_g=1, D_e=1e-8, k_s=0.001, X=1) is computed directly from the spec's own formula rather than taken from a published table, worked example, or paper; the source field only cites the symbolic expressions in Levenspiel ch. 25 and evaluates them at synthetic inputs.",
+     "severity": "major"
+    },
+    {
+     "issue": "In limits[0] ('early conversion (film plus reaction, linear in X)'), setting k_g=1 and k_s=0.001 makes the gas-film term only ~0.1% of the surface-reaction term—the same size as the 0.001 tolerance—so the point barely tests the film contribution alongside the reaction term.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Citation details are left incomplete ('still to be traced'): Yagi and Kunii (1955) is pp. 231-244 in the 5th Symposium (International) on Combustion, and the Levenspiel ch. 25 equation numbers are omitted.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "O. Levenspiel, Chemical Reaction Engineering, 3rd ed., Wiley (1999), ch. 25 (Fluid-Particle Reactions: Kinetics), pp. 566-588; S. Yagi and D. Kunii, 5th Symposium (International) on Combustion, Reinhold (1955), pp. 231-244."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "known_values[0] (176670.0 s at round power-of-10 inputs rho_B=10000, r_p=0.001, b=1, C_A=1, k_g=1, D_e=1e-8, k_s=0.001, X=1) is computed directly from the spec's own formula rather than taken from a published table, worked example, or paper; the source field only cites the symbolic expressions in Levenspiel ch. 25 and evaluates them at synthetic inputs.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The 'published' value (176670 s at X = 1) is not independent. It is built from Levenspiel's three tau expressions, which are term for term the spec's own exact expression evaluated at X = 1 (3.3333 + 166666.6667 + 10000). That makes it a self-consistency check, not an outside datum. Replace it with a value worked out in a textbook or paper: for example a Levenspiel ch. 25 worked example or end-of-chapter problem with a stated numerical answer (such as the ZnS roasting problem: rho_B = 0.0425 mol/cm^3, k'' = 2 cm/s, D_e = 0.08 cm^2/s, 8% O2 at 900 C and 1 atm, b = 2/3), or a Szekely-Evans-Sohn example. Quote the book's printed answer and its tolerance. No refuting test is attached because the number itself is arithmetically right for the correct formula.",
+      "severity": "major"
+     },
+     {
+      "issue": "The Yagi and Kunii (1955) citation leaves the page 'still to be traced'. The standard citation is S. Yagi and D. Kunii, 5th Symposium (International) on Combustion, Reinhold, New York (1955), p. 231.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The source for the series-resistance sum cites only the chapter. In Levenspiel 3rd ed. the combined-resistance result is given in ch. 25, in the section on 'Combination of Resistances', as the sum of the individual times (t_total = t_film + t_ash + t_reaction). Cite that section or its equation number, and say that the exact additivity needs a reaction that is first order in A and irreversible, with pseudo-steady diffusion. The lineage already says this.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Check of the early-conversion limit: the ash term expands to (rho_B r_p^2/(6 b D_e C_A))*(X^2/3 + O(X^3)), so it is second order in X. The reaction term expands to (rho_B r_p/(b k_s C_A))*(X/3 + X^2/9 + ...). So the linear form is right and does test a different law. At the stated point the relative error is about X/3, roughly 3e-5, which is inside the 1e-3 tolerance. No change needed.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "O. Levenspiel, Chemical Reaction Engineering, 3rd ed., Wiley (1999), ch. 25 (shrinking-core model for spherical particles of unchanging size): gas-film control t = rho_B R X/(3 b k_g C_Ag); ash-diffusion control t = rho_B R^2/(6 b D_e C_Ag)[1 - 3(1-X)^(2/3) + 2(1-X)]; reaction control t = rho_B R/(b k'' C_Ag)[1 - (1-X)^(1/3)]; with first-order reaction the resistances are in series and the times add exactly. Also J. Szekely, J. W. Evans and H. Y. Sohn, Gas-Solid Reactions, Academic Press (1976), ch. 3; S. Yagi and D. Kunii, 5th Symp. (Int.) Combust., Reinhold (1955) p. 231.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

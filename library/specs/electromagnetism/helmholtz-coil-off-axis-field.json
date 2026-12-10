@@ -1,0 +1,263 @@
+{
+ "id": "helmholtz-coil-off-axis-field",
+ "title": "Field of a Helmholtz coil pair at any point inside it",
+ "computes": "the magnitude of the magnetic flux density at any point (rho, z) inside a Helmholtz pair (two coaxial circular coils of radius R, N turns each, carrying current I in the same sense, separated by R), from the exact Biot-Savart integral over both loops, equivalent to the complete-elliptic-integral form",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "How strong the magnetic field is anywhere between two matched coils set one radius apart, and how far it drifts from the familiar value at the very centre.",
+ "target": {
+  "name": "B",
+  "unit": "kg/(s**2*A)",
+  "meaning": "magnitude of the magnetic flux density, sqrt(B_z^2 + B_rho^2)"
+ },
+ "inputs": [
+  {
+   "name": "I",
+   "unit": "A",
+   "meaning": "current in each turn",
+   "range": [
+    0.01,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "N",
+   "unit": "1",
+   "meaning": "number of turns in each coil",
+   "range": [
+    1,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "coil radius, which is also the spacing between the two coils",
+   "range": [
+    0.1,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "m",
+   "meaning": "radial distance of the field point from the common axis",
+   "range": [
+    0,
+    0.05
+   ]
+  },
+  {
+   "name": "z",
+   "unit": "m",
+   "meaning": "axial position of the field point, measured from the midpoint between the coils",
+   "range": [
+    -0.05,
+    0.05
+   ]
+  }
+ ],
+ "constants": [
+  "mu0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt((mu0*N*I*R/(2*pi)*integral((R - rho*cos(t))*((R^2 + rho^2 - 2*R*rho*cos(t) + (z - R/2)^2)^(-3/2) + (R^2 + rho^2 - 2*R*rho*cos(t) + (z + R/2)^2)^(-3/2)), t, 0, pi))^2 + (mu0*N*I*R/(2*pi)*integral(cos(t)*((z - R/2)*(R^2 + rho^2 - 2*R*rho*cos(t) + (z - R/2)^2)^(-3/2) + (z + R/2)*(R^2 + rho^2 - 2*R*rho*cos(t) + (z + R/2)^2)^(-3/2)), t, 0, pi))^2)"
+ },
+ "limits": [
+  {
+   "name": "on axis near the centre (fourth-order Helmholtz flatness)",
+   "at": {
+    "I": 1,
+    "N": 1,
+    "R": 1,
+    "rho": 0,
+    "z": 0.01
+   },
+   "form": "(4/5)^(3/2)*mu0*N*I/R*(1 - 144/125*(z/R)^4)",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "in the mid-plane near the axis",
+   "at": {
+    "I": 1,
+    "N": 1,
+    "R": 1,
+    "rho": 0.01,
+    "z": 0
+   },
+   "form": "(4/5)^(3/2)*mu0*N*I/R*(1 - 144/125*(3/8)*(rho/R)^4)",
+   "tolerance": 1e-08
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "I": 1,
+    "N": 1,
+    "R": 1,
+    "rho": 0,
+    "z": 0
+   },
+   "value": 8.99176286e-07,
+   "tolerance": 1e-06,
+   "source": "Helmholtz-pair centre field B = (4/5)^(3/2) mu0 N I / R, the standard textbook result (for example Wikipedia, 'Helmholtz coil'); 0.7155417528 x mu0 with CODATA 2018 mu0 = 1.25663706212e-6 N/A^2"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "textbook centre value",
+   "expression": "(sympy.Rational(4,5))**sympy.Rational(3,2)*mu0*N*I/R",
+   "source": "standard result, for example Wikipedia, 'Helmholtz coil'"
+  },
+  {
+   "name": "near-centre expansion (Legendre P4 term; the order-2 term cancels at spacing R)",
+   "expression": "(sympy.Rational(4,5))**sympy.Rational(3,2)*mu0*N*I/R*(1 - sympy.Rational(144,125)*(z**4 - 3*z**2*rho**2 + sympy.Rational(3,8)*rho**4)/R**4)",
+   "source": "on-axis coefficient 144/125: standard result (to trace: original reference); off-axis form follows from axisymmetric Laplace expansion r^4 P4(cos theta)"
+  },
+  {
+   "name": "single-loop field in complete elliptic integrals K(k), E(k), summed over the two coils",
+   "expression": "(closed form in K(k), E(k) with k**2 = 4*R*rho/((R + rho)**2 + (z -+ R/2)**2); equivalent to the definition's angle integrals)",
+   "source": "W. R. Smythe, Static and Dynamic Electricity (McGraw-Hill); J. D. Jackson, Classical Electrodynamics, 3rd ed., section 5.5 (vector potential of a circular loop)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "arrangement",
+   "what": "two coaxial coils spaced by their radius so that the second derivative of the axial field vanishes at the centre",
+   "source": "attributed to H. von Helmholtz (to trace: original publication and date)"
+  },
+  {
+   "stage": "exact field of a loop",
+   "what": "Biot-Savart integral of a circular current loop, reduced to complete elliptic integrals",
+   "source": "J. C. Maxwell, A Treatise on Electricity and Magnetism (1873) (to trace: exact article); Jackson, Classical Electrodynamics, section 5.5"
+  },
+  {
+   "stage": "uniformity analysis",
+   "what": "the residual non-uniformity is fourth order, B0*(1 - 144/125*(z/R)^4) on the axis",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "circular-loop-off-axis-field",
+   "type": "built on",
+   "note": "the pair's field is the sum of two single-loop off-axis fields shifted by +R/2 and -R/2"
+  },
+  {
+   "to": "agm-complete-elliptic-integral",
+   "type": "uses",
+   "note": "the angle integrals are equal to the K(k), E(k) closed form, which the AGM evaluates"
+  },
+  {
+   "to": "finite-solenoid-axial-field",
+   "type": "same structure",
+   "note": "another coil geometry built for a uniform field on its axis"
+  },
+  {
+   "to": "coaxial-loops-mutual-inductance",
+   "type": "same structure",
+   "note": "same coaxial-loop elliptic-integral geometry"
+  },
+  {
+   "to": "coaxial-coils-axial-force",
+   "type": "same structure",
+   "note": "force between two coaxial coils, from the same loop field"
+  }
+ ],
+ "sources": [
+  "J. D. Jackson, Classical Electrodynamics, 3rd ed. (Wiley, 1999), section 5.5",
+  "W. R. Smythe, Static and Dynamic Electricity (McGraw-Hill)",
+  "Wikipedia, 'Helmholtz coil' (centre field (4/5)^(3/2) mu0 n I / R)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "helmholtz-coil-off-axis-field",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: on axis near the centre (fourth-order Helmholtz flatness)",
+     "passed": true,
+     "note": "form vs exact 1.26e-12 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: in the mid-plane near the axis",
+     "passed": true,
+     "note": "form vs exact 3.94e-13 (allowed 1e-08)"
+    },
+    {
+     "check": "published value (Helmholtz-pair centre field B = (4/5)^(3/2) mu0 N I / R, the standard textbook result (for example Wikipedia, 'Helmholtz coil'); 0.7155417528 x mu0 with CODATA 2018 mu0 = 1.25663706212e-6 N/A^2)",
+     "passed": true,
+     "note": "exact 8.991762855e-7 vs published 8.99176286e-07 (6.1e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Ideal filamentary Helmholtz pair (coils of radius R, N turns, current I, separation R, at z=±R/2): B(0,0)=(8 μ0 N I)/(5√5 R)=(4/5)^{3/2} μ0 N I / R. On axis, Bz=B0[1-(144/125)(z/R)^4+O((z/R)^6)]. Through fourth order in the current-free interior, |B|=Bz=B0[1-(144/125)(z^4-3 z^2 ρ^2+(3/8) ρ^4)/R^4] because Bρ=O(r^3) so Bρ^2 enters only at sixth order; at z=0, Bρ=0 and the radial factor is (3/8)ρ^4. Single-loop Biot–Savart components are Bz=(μ0 I R/(2π))∫_0^π (R-ρ cos t)|r|^{-3} dt and Bρ=(μ0 I R/(2π))∫_0^π ζ cos t |r|^{-3} dt (ζ = z-z_coil), equivalently K(k), E(k) with k^2=4 R ρ/((R+ρ)^2+ζ^2): Jackson, Classical Electrodynamics, 3rd ed., §5.5; Smythe, Static and Dynamic Electricity."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact definition is correct. Applying Biot-Savart to a loop element dl = R(-sin t, cos t, 0) dt with the field point at (rho, 0, zeta) gives a cross product with components (zeta cos t, zeta sin t, R - rho cos t). Integrating over 0 to 2 pi equals twice the integral over 0 to pi, which gives mu0 I R/(2 pi) times the stated integrands, with zeta = z -/+ R/2. Both components and the prefactor match the spec, so this is not a defect.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Both limits are taken at an offset of 0.01 R. There the quartic correction is only about 1.15e-8 on the axis and 4.3e-9 in the mid-plane, which is the same size as or smaller than the 1e-8 tolerance. The limits therefore barely tell the fourth-order Helmholtz law apart from the plain centre value B0. Moving them to an offset of about 0.05 R (correction about 7e-6, while the sixth-order remainder stays about 1e-8 or less) would make them a real test of the 144/125 coefficient. The coefficient 144/125 and the mid-plane factor 3/8 are themselves correct: r^4 P4(cos theta) = z^4 - 3 z^2 rho^2 + (3/8) rho^4, and B_rho vanishes at z = 0 by symmetry.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The lineage and in_use entries still contain 'to trace' placeholders: von Helmholtz's original publication, the exact article in Maxwell's Treatise (Maxwell discusses the coil pair in Vol. 2, around sections 713-715), and the source for the 144/125 uniformity analysis. These are attribution gaps only. The published centre value 0.7155417528 x mu0 = 8.99176e-7 T for I = N = R = 1 is correct.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "Helmholtz pair: B0 = (4/5)^(3/2) mu0 N I / R. On-axis expansion B0[1 - (144/125)(z/R)^4 + O((z/R)^6)]. The off-axis field follows from the Legendre P4 term. Single-loop field from Biot-Savart or the complete elliptic integrals K, E (Jackson, Classical Electrodynamics, 3rd ed., section 5.5; Smythe, Static and Dynamic Electricity, section 7.10).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

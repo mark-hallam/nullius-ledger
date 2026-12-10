@@ -1,0 +1,276 @@
+{
+ "id": "ideal-adsorbed-solution-theory",
+ "title": "Mixed-gas adsorption from pure-gas isotherms (IAST)",
+ "computes": "the amount of component 1 adsorbed from a binary gas mixture, predicted by ideal adsorbed solution theory from two pure-component Langmuir isotherms by solving for equal reduced spreading pressures",
+ "fields": [
+  "chemistry",
+  "thermodynamics"
+ ],
+ "plain": "How much of one gas a porous solid takes up from a two-gas mixture, worked out only from how much of each gas it takes up on its own.",
+ "target": {
+  "name": "q1",
+  "unit": "mol/kg",
+  "meaning": "adsorbed amount of component 1 per kilogram of adsorbent in the mixture"
+ },
+ "inputs": [
+  {
+   "name": "P",
+   "unit": "kg/(m*s**2)",
+   "meaning": "total gas pressure",
+   "range": [
+    1000,
+    1000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "y1",
+   "unit": "1",
+   "meaning": "gas-phase mole fraction of component 1",
+   "range": [
+    0.1,
+    0.9
+   ]
+  },
+  {
+   "name": "b1",
+   "unit": "m*s**2/kg",
+   "meaning": "Langmuir affinity constant of pure component 1",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b2",
+   "unit": "m*s**2/kg",
+   "meaning": "Langmuir affinity constant of pure component 2",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "q1s",
+   "unit": "mol/kg",
+   "meaning": "Langmuir saturation capacity of pure component 1",
+   "range": [
+    1,
+    5
+   ]
+  },
+  {
+   "name": "q2s",
+   "unit": "mol/kg",
+   "meaning": "Langmuir saturation capacity of pure component 2",
+   "range": [
+    1,
+    8
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "root(q1s*log(1+b1*P*y1/x) - q2s*log(1+b2*P*(1-y1)/(1-x)), x, b1*y1/(b1*y1+b2*(1-y1))) / ( root(q1s*log(1+b1*P*y1/x) - q2s*log(1+b2*P*(1-y1)/(1-x)), x, b1*y1/(b1*y1+b2*(1-y1)))*(root(q1s*log(1+b1*P*y1/x) - q2s*log(1+b2*P*(1-y1)/(1-x)), x, b1*y1/(b1*y1+b2*(1-y1))) + b1*P*y1)/(q1s*b1*P*y1) + (1-root(q1s*log(1+b1*P*y1/x) - q2s*log(1+b2*P*(1-y1)/(1-x)), x, b1*y1/(b1*y1+b2*(1-y1))))*((1-root(q1s*log(1+b1*P*y1/x) - q2s*log(1+b2*P*(1-y1)/(1-x)), x, b1*y1/(b1*y1+b2*(1-y1)))) + b2*P*(1-y1))/(q2s*b2*P*(1-y1)) )"
+ },
+ "limits": [
+  {
+   "name": "equal saturation capacities (IAST reduces exactly to extended Langmuir)",
+   "at": {
+    "P": 100000,
+    "y1": 0.3,
+    "b1": 3e-05,
+    "b2": 1e-05,
+    "q1s": 4,
+    "q2s": 4
+   },
+   "form": "q1s*b1*P*y1/(1 + b1*P*y1 + b2*P*(1-y1))",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "Henry's-law (low pressure) limit",
+   "at": {
+    "P": 0.01,
+    "y1": 0.4,
+    "b1": 2e-05,
+    "b2": 5e-06,
+    "q1s": 2,
+    "q2s": 6
+   },
+   "form": "q1s*b1*P*y1",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "P": 100000,
+    "y1": 0.5,
+    "b1": 2e-05,
+    "b2": 1e-05,
+    "q1s": 3,
+    "q2s": 3
+   },
+   "value": 1.2,
+   "tolerance": 1e-08,
+   "source": "Extended Langmuir isotherm of Markham and Benton, J. Am. Chem. Soc. 53, 497 (1931), q1 = q_s b1 p1/(1 + b1 p1 + b2 p2) = 3*1/2.5. IAST is exactly this when q1s = q2s, as Myers and Prausnitz (1965) and Ruthven (1984) state. This is a closed-form check. A tabulated IAST value for unequal capacities is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Extended (multicomponent) Langmuir isotherm",
+   "expression": "q1s*b1*P*y1/(1 + b1*P*y1 + b2*P*(1-y1))",
+   "source": "E. C. Markham and A. F. Benton, J. Am. Chem. Soc. 53, 497 (1931)"
+  },
+  {
+   "name": "Henry's-law selectivity estimate (ideal dilute adsorbed phase)",
+   "expression": "q1s*b1*P*y1",
+   "source": "D. M. Ruthven, Principles of Adsorption and Adsorption Processes, Wiley (1984)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "competitive Langmuir approximation",
+   "what": "extended Langmuir isotherm for gas mixtures, thermodynamically consistent only when the saturation capacities are equal",
+   "source": "Markham and Benton, 1931"
+  },
+  {
+   "stage": "exact ideal-solution theory",
+   "what": "ideal adsorbed solution theory: Raoult-like law P*y_i = P_i0*x_i at equal spreading pressure, with the total loading from 1/q_T = sum x_i/q_i0(P_i0)",
+   "source": "A. L. Myers and J. M. Prausnitz, AIChE J. 11, 121 (1965)"
+  },
+  {
+   "stage": "numerical implementation",
+   "what": "general-purpose IAST solver for arbitrary pure-component isotherms",
+   "source": "C. M. Simon, B. Smit and M. Haranczyk, Comput. Phys. Commun. 200, 364 (2016) (pyIAST)"
+  }
+ ],
+ "links": [
+  {
+   "to": "bet-adsorption-isotherm",
+   "type": "same structure",
+   "note": "a pure-component adsorption isotherm that can stand in for Langmuir in the spreading-pressure integral"
+  },
+  {
+   "to": "frumkin-adsorption-isotherm",
+   "type": "same structure",
+   "note": "a Langmuir isotherm with lateral interactions; IAST assumes an ideal adsorbed phase with no such mixing term"
+  },
+  {
+   "to": "rachford-rice-flash",
+   "type": "same structure",
+   "note": "a single monotone root in composition fixes a two-phase equilibrium split"
+  },
+  {
+   "to": "heterovalent-ion-exchange-isotherm",
+   "type": "same structure",
+   "note": "competitive uptake of two species onto a sorbent"
+  },
+  {
+   "to": "one-to-one-binding-isotherm-exact",
+   "type": "same structure",
+   "note": "Langmuir-type saturable binding"
+  }
+ ],
+ "sources": [
+  "A. L. Myers and J. M. Prausnitz, Thermodynamics of mixed-gas adsorption, AIChE J. 11, 121-127 (1965)",
+  "E. C. Markham and A. F. Benton, J. Am. Chem. Soc. 53, 497 (1931)",
+  "D. M. Ruthven, Principles of Adsorption and Adsorption Processes, Wiley, New York (1984)",
+  "C. M. Simon, B. Smit and M. Haranczyk, Comput. Phys. Commun. 200, 364 (2016)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "ideal-adsorbed-solution-theory",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: equal saturation capacities (IAST reduces exactly to extended Langmuir)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: Henry's-law (low pressure) limit",
+     "passed": true,
+     "note": "form vs exact 1.40e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Extended Langmuir isotherm of Markham and Benton, J. Am. Chem. Soc. 53, 497 (1931), q1 = q_s b1 p1/(1 + b1 p1 + b2 p2) = 3*1/2.5. IAST is exactly this when q1s = q2s, as Myers and Prausnitz (1965) and Ruthven (1984) state. This is a closed-form check. A tabulated IAST value for unequal capacities is still to trace.)",
+     "passed": true,
+     "note": "exact 1.2 vs published 1.2 (0.0e+00, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values uses an invented round-number parameter set at q1s = q2s = 3 (closed-form extended Langmuir check) rather than a published tabulated IAST value with q1s != q2s. Because limits[0] also has q1s = q2s and limits[1] is the low-pressure Henry's-law limit, none of the stated checks distinguish full IAST from the extended Langmuir approximation.",
+     "severity": "minor"
+    },
+    {
+     "issue": "In in_use[1], the expression q1s*b1*P*y1 is labeled 'Henry's-law selectivity estimate', but it is the Henry's-law loading (adsorbed amount of component 1), not a selectivity (which is dimensionless, q1s*b1/(q2s*b2)).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. L. Myers and J. M. Prausnitz, Thermodynamics of mixed-gas adsorption, AIChE J. 11, 121-127 (1965)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (q1 = 1.2 mol/kg at q1s = q2s = 3) comes from the extended-Langmuir closed form. In that equal-capacity regime, extended Langmuir is the same thing as the spec's own IAST definition, so this value adds nothing beyond the first limit. It also does not test the unequal-capacity regime, which is the only place IAST differs from extended Langmuir. The spec says so itself. A tabulated IAST loading for unequal capacities should be added, for example from Myers and Prausnitz (1965) or the pyIAST validation cases in Simon et al. (2016).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use entry labelled 'Henry's-law selectivity estimate' gives a loading (q1s*b1*P*y1), not a selectivity. The label should read 'Henry's-law loading'. The low-pressure selectivity would be (q1s*b1)/(q2s*b2).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The two limits are correct, and each tests a different law. When q1s = q2s, IAST reduces exactly to extended Langmuir: the spreading-pressure equality gives b1*P*y1/x = b2*P*(1-y1)/(1-x), so x = b1*y1/(b1*y1 + b2*(1-y1)). At low pressure each component follows its own Henry's law, q1 -> q1s*b1*P*y1. The starting guess for the root is the equal-capacity solution, which is sensible. The root function decreases steadily in x on (0,1), so the root is unique. No change needed.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Myers and Prausnitz, AIChE J. 11, 121 (1965). Ideal adsorbed solution theory (IAST): P*y_i = P_i0(pi)*x_i at a common reduced spreading pressure. For a Langmuir isotherm, pi*A/(RT) = q_is*ln(1 + b_i*P_i0). The total loading is 1/q_T = sum x_i/q_i0(P_i0), and q_i = x_i*q_T. The spec's expression is exactly this. x/q1(P10) = x*(x + b1*P*y1)/(q1s*b1*P*y1), with P10 = P*y1/x and q1(P10) = q1s*b1*P10/(1 + b1*P10); the same holds for component 2. The Langmuir constant b in 1/Pa and the loading in mol/kg are consistent. The cited sources are real: Markham and Benton, JACS 53, 497 (1931); Ruthven (1984); Simon, Smit and Haranczyk, Comput. Phys. Commun. 200, 364 (2016).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

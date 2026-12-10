@@ -1,0 +1,279 @@
+{
+ "id": "tumor-control-probability-poisson",
+ "title": "Tumour control probability",
+ "computes": "the probability that no clonogenic cell survives a course of n equal radiotherapy fractions, each cell independently surviving with the linear-quadratic surviving fraction",
+ "fields": [
+  "biophysics",
+  "nuclear"
+ ],
+ "plain": "The chance that a course of radiotherapy kills every tumour cell able to regrow the tumour. Each cell's survival chance comes from the linear-quadratic model.",
+ "target": {
+  "name": "TCP",
+  "unit": "1",
+  "meaning": "tumour control probability: the probability that zero clonogens survive"
+ },
+ "inputs": [
+  {
+   "name": "N",
+   "unit": "1",
+   "meaning": "initial number of clonogenic cells in the tumour",
+   "range": [
+    1000000.0,
+    10000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "alpha",
+   "unit": "s**2/m**2",
+   "meaning": "linear-quadratic alpha coefficient (per Gy)",
+   "range": [
+    0.2,
+    0.4
+   ]
+  },
+  {
+   "name": "beta",
+   "unit": "s**4/m**4",
+   "meaning": "linear-quadratic beta coefficient (per Gy squared)",
+   "range": [
+    0.02,
+    0.05
+   ]
+  },
+  {
+   "name": "d",
+   "unit": "m**2/s**2",
+   "meaning": "dose per fraction (Gy = J/kg)",
+   "range": [
+    1.8,
+    3.0
+   ]
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "number of fractions",
+   "range": [
+    25,
+    40
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(1 - exp(-n*(alpha*d + beta*d**2)))**N"
+ },
+ "limits": [
+  {
+   "name": "Poisson limit (surviving fraction per cell much less than 1)",
+   "at": {
+    "N": 10000000.0,
+    "alpha": 0.3,
+    "beta": 0.03,
+    "d": 2.0,
+    "n": 30
+   },
+   "form": "exp(-N*exp(-n*(alpha*d + beta*d**2)))",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "high dose (expected number of survivors much less than 1)",
+   "at": {
+    "N": 1000000.0,
+    "alpha": 0.4,
+    "beta": 0.05,
+    "d": 3.0,
+    "n": 40
+   },
+   "form": "1 - N*exp(-n*(alpha*d + beta*d**2))",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "N": 2403038000.0,
+    "alpha": 0.3,
+    "beta": 0.03,
+    "d": 2.0,
+    "n": 30
+   },
+   "value": 0.3678794,
+   "tolerance": 0.0001,
+   "source": "Munro and Gilbert (1961): when the mean number of surviving clonogens is one, the tumour control probability is exp(-1) = 0.368 (37%), the standard textbook anchor. Here N*S = 1 to 2e-5, because N = exp(21.6)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Poisson TCP with the linear-quadratic model",
+   "expression": "exp(-N*exp(-n*(alpha*d + beta*d**2)))",
+   "source": "Munro and Gilbert, Br. J. Radiol. 34, 246 (1961); Fowler, Br. J. Radiol. 62, 679 (1989)"
+  },
+  {
+   "name": "Poisson TCP with repopulation",
+   "expression": "exp(-N*exp(-n*(alpha*d + beta*d**2) + log(2)*(T - T_k)/T_pot))",
+   "source": "to trace (standard form in radiobiology texts that builds on Fowler 1989)"
+  },
+  {
+   "name": "Population-averaged Poisson TCP (inter-patient spread in alpha)",
+   "expression": "integral over a normal distribution of alpha of exp(-N*exp(-n*(alpha*d + beta*d**2)))",
+   "source": "Webb and Nahum, Phys. Med. Biol. 38, 653 (1993)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "Poisson model",
+   "what": "Tumour control taken as the Poisson probability of zero surviving clonogens, exp(-N*S)",
+   "source": "Munro and Gilbert, Br. J. Radiol. 34, 246 (1961)"
+  },
+  {
+   "stage": "exact independent-cell result",
+   "what": "With N independent clonogens, each surviving with probability S, the probability that none survives is binomial: (1 - S)^N. The Poisson form is its limit when S is small",
+   "source": "to trace"
+  },
+  {
+   "stage": "linear-quadratic surviving fraction",
+   "what": "S = exp(-n(alpha d + beta d^2)) for n equal fractions with full repair between them",
+   "source": "Fowler, Br. J. Radiol. 62, 679 (1989)"
+  },
+  {
+   "stage": "birth-death stochastic TCP",
+   "what": "An exact stochastic treatment that adds proliferation during treatment. Without proliferation it reduces to the binomial form",
+   "source": "Zaider and Minerbo, Phys. Med. Biol. 45, 279 (2000)"
+  }
+ ],
+ "links": [
+  {
+   "to": "lea-catcheside-dose-protraction",
+   "type": "uses",
+   "note": "the Lea-Catcheside factor generalises the beta term of the linear-quadratic surviving fraction to protracted dose"
+  },
+  {
+   "to": "birthday-collision-probability",
+   "type": "same structure",
+   "note": "an exact product of probabilities, with the exponential of the expected count as its Poisson approximation"
+  },
+  {
+   "to": "binomial-tail-probability",
+   "type": "built on",
+   "note": "TCP is the binomial probability of zero survivors out of N"
+  },
+  {
+   "to": "bortfeld-bragg-peak",
+   "type": "related",
+   "note": "the proton depth-dose curve sets the dose d delivered to the clonogens"
+  }
+ ],
+ "sources": [
+  "T. R. Munro and C. W. Gilbert, Br. J. Radiol. 34, 246 (1961)",
+  "J. F. Fowler, Br. J. Radiol. 62, 679 (1989)",
+  "S. Webb and A. E. Nahum, Phys. Med. Biol. 38, 653 (1993)",
+  "M. Zaider and G. N. Minerbo, Phys. Med. Biol. 45, 279 (2000)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "tumor-control-probability-poisson",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: Poisson limit (surviving fraction per cell much less than 1)",
+     "passed": true,
+     "note": "form vs exact 8.66e-13 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: high dose (expected number of survivors much less than 1)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Munro and Gilbert (1961): when the mean number of surviving clonogens is one, the tumour control probability is exp(-1) = 0.368 (37%), the standard textbook anchor. Here N*S = 1 to 2e-5, because N = exp(21.6).)",
+     "passed": true,
+     "note": "exact 0.3678795856 vs published 0.3678794 (5.0e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "At the 'high dose' limit evaluation point (N=1e6, alpha=0.4, beta=0.05, d=3.0, n=40), n*(alpha*d + beta*d**2) = 66, so N*S ≈ 2.2e-23, which is far below IEEE 754 float64 machine epsilon (~2.2e-16) and tolerance 1e-9. Both the exact expression and 1 - N*S evaluate to 1.0 in float64, so the point does not distinguish 1 - N*S from the constant 1; choosing a point with N*S ~ 1e-5 would actually test the leading N*S correction term.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The spec id 'tumor-control-probability-poisson' names the Poisson approximation, whereas the exact expression is the binomial independent-cell formula (1 - S)**N (the Poisson form exp(-N*S) is listed as a limit). While consistent with the 'computes' description for fixed N, the id is slightly misleading.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Two source fields ('in_use[1]' and 'lineage[1]') remain 'to trace', and the repopulation term in 'in_use[1]' (log(2)*(T - T_k)/T_pot) applies only for T > T_k (i.e., max(0, T - T_k)).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "T. R. Munro and C. W. Gilbert, Br. J. Radiol. 34, 246 (1961); J. F. Fowler, Br. J. Radiol. 62, 679 (1989); S. Webb and A. E. Nahum, Phys. Med. Biol. 38, 653 (1993); M. Zaider and G. N. Minerbo, Phys. Med. Biol. 45, 279 (2000)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value is not taken from an outside table at these inputs. N = 2403038000 was picked so that N*S = 1 under the spec's own surviving fraction (exp(21.6) = 2.40304e9), and the value is then exp(-1). The underlying fact is standard and published: when the mean number of surviving clonogens is one, Poisson TCP is e^-1, about 37%. But this point only checks that the spec's TCP is about exp(-N*S). An outside anchor would be stronger, for example a tabulated TCP from Webb and Nahum (1993) or another published dose-response point.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The high-dose limit sits at a point where it barely tests anything. With N = 1e6 and n*(alpha*d + beta*d^2) = 66, S = exp(-66) = 2.2e-29 and N*S = 2.2e-23, so the exact TCP, the 1 - N*S form and the Poisson form all equal 1 to within about 1e-23. Any formula that tends to 1 passes at 1e-9. A point with N*S around 1e-3 to 1e-2 would separate 1 - N*S from both 1 and exp(-N*S) at second order. The Poisson-limit point has a similar weakness: the binomial and Poisson forms differ there by about N*S^2/2, roughly 1e-12, far below the 1e-9 tolerance. Neither is a correctness error.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The field label 'nuclear' is doubtful. This is radiobiology and medical physics; 'medical physics' or 'biophysics' alone would fit better.",
+      "severity": "minor"
+     },
+     {
+      "issue": "In the repopulation form, the usual notation is gamma*(T - T_k) with gamma = ln2/T_pot, which is what the spec has. It applies only when T > T_k (no repopulation term before the kick-off time). The spec should say so, and give a concrete source such as Fowler (1989) or Steel's Basic Clinical Radiobiology in place of 'to trace'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage stage for the exact binomial result has the source 'to trace'. Candidates: Zaider and Minerbo (2000), whose zero-birth-rate case is exactly (1 - S)^N, or standard derivations such as Tucker, Thames and Taylor, Radiat. Res. 124, 273 (1990).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "TCP = (1 - S)^N for N independent clonogens, with the linear-quadratic surviving fraction S = exp(-n(alpha d + beta d^2)) (Fowler, Br. J. Radiol. 62, 679 (1989)). Its Poisson limit is TCP = exp(-N S) (Munro and Gilbert, Br. J. Radiol. 34, 246 (1961)). Population averaging over a spread in alpha follows Webb and Nahum, Phys. Med. Biol. 38, 653 (1993), and the birth-death generalisation, which reduces to the binomial form with no proliferation, follows Zaider and Minerbo, Phys. Med. Biol. 45, 279 (2000). The spec's exact definition, units (alpha in 1/Gy, beta in 1/Gy^2, d in Gy = m^2/s^2), limit forms and four sources are all correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,276 @@
+{
+ "id": "tubular-conductor-ac-resistance",
+ "title": "AC resistance of a hollow tubular conductor",
+ "computes": "the resistance per unit length of an isolated, non-magnetic round tube (inner radius a, outer radius b) carrying alternating current at frequency f, with the return path outside the tube so that no field enters the bore; this is the real part of the exact internal impedance built from modified Bessel functions of complex argument, and it covers everything from the thick-wall DC case to the strong skin effect case",
+ "fields": [
+  "electromagnetism",
+  "transport"
+ ],
+ "plain": "How much a metal pipe resists alternating current as the frequency rises and the current crowds toward its outer surface.",
+ "target": {
+  "name": "R",
+  "unit": "kg*m/(s**3*A**2)",
+  "meaning": "AC resistance per unit length (ohm per metre)"
+ },
+ "inputs": [
+  {
+   "name": "f",
+   "unit": "1/s",
+   "meaning": "frequency",
+   "range": [
+    1,
+    10000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "inner radius of the tube",
+   "range": [
+    0.0001,
+    0.004
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "outer radius of the tube",
+   "range": [
+    0.005,
+    0.01
+   ]
+  },
+  {
+   "name": "sigma",
+   "unit": "s**3*A**2/(kg*m**3)",
+   "meaning": "electrical conductivity of the tube metal",
+   "range": [
+    1000000.0,
+    60000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "mu0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(abs((1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*(b**2-a**2)/(2*b)*(besseli(0,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*b)*besselk(1,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*a)+besselk(0,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*b)*besseli(1,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*a))/(besseli(1,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*b)*besselk(1,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*a)-besselk(1,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*b)*besseli(1,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*a))+1)**2-abs((1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*(b**2-a**2)/(2*b)*(besseli(0,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*b)*besselk(1,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*a)+besselk(0,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*b)*besseli(1,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*a))/(besseli(1,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*b)*besselk(1,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*a)-besselk(1,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*b)*besseli(1,(1+sqrt(-1))*sqrt(pi*f*mu0*sigma)*a))-1)**2)/(4*pi*sigma*(b**2-a**2))"
+ },
+ "limits": [
+  {
+   "name": "low frequency (skin depth much larger than the wall): DC resistance of the annulus",
+   "at": {
+    "f": 1,
+    "a": 0.001,
+    "b": 0.005,
+    "sigma": 1000000.0
+   },
+   "form": "1/(pi*sigma*(b**2-a**2))",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "high frequency (skin depth much smaller than the wall): outer-surface resistance with first curvature correction",
+   "at": {
+    "f": 10000000.0,
+    "a": 0.004,
+    "b": 0.01,
+    "sigma": 60000000.0
+   },
+   "form": "sqrt(pi*f*mu0*sigma)/(2*pi*b*sigma) + 1/(4*pi*b**2*sigma)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "f": 4559.453,
+    "a": 0.0001,
+    "b": 0.005,
+    "sigma": 10000000.0
+   },
+   "value": 0.0016781,
+   "tolerance": 0.003,
+   "source": "Round-wire skin-effect table, R/R_dc = 1.318 at x = b*sqrt(omega*mu0*sigma) = 3 (F. E. Terman, Radio Engineers' Handbook, McGraw-Hill, 1943, skin-effect table for isolated straight round wire), times R_dc = 1/(pi*sigma*b**2). The bore here (a/b = 0.02) changes the result by well under the tolerance. Check this against the table edition before relying on it."
+  },
+  {
+   "at": {
+    "f": 12665.15,
+    "a": 0.0001,
+    "b": 0.005,
+    "sigma": 10000000.0
+   },
+   "value": 0.0026012,
+   "tolerance": 0.003,
+   "source": "Same round-wire table, R/R_dc = 2.043 at x = 5 (Terman, Radio Engineers' Handbook, 1943), times R_dc = 1/(pi*sigma*b**2), with a small bore a/b = 0.02. Check this against the table edition before relying on it."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "skin-depth approximation (current in a surface layer of depth delta on the outer surface)",
+   "expression": "1/(sigma*2*pi*b*sqrt(1/(pi*f*mu0*sigma)))",
+   "source": "Standard surface-resistance rule R_s/(2*pi*b) with R_s = 1/(sigma*delta); e.g. Ramo, Whinnery and Van Duzer, Fields and Waves in Communication Electronics, Wiley"
+  },
+  {
+   "name": "effective-annulus approximation (DC resistance of an outer ring one skin depth thick, capped at the wall thickness)",
+   "expression": "1/(sigma*pi*(b**2 - Max(a, b - sqrt(1/(pi*f*mu0*sigma)))**2))",
+   "source": "to trace (common engineering rule of thumb)"
+  },
+  {
+   "name": "large-radius asymptotic series (round-wire form, valid when delta is much less than b - a)",
+   "expression": "1/(pi*sigma*b**2)*(b/(2*sqrt(1/(pi*f*mu0*sigma))) + Rational(1,4) + 3*sqrt(1/(pi*f*mu0*sigma))/(64*b))",
+   "source": "Asymptotic expansion of the Kelvin-function round-wire result; e.g. Terman, Radio Engineers' Handbook (1943)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "skin effect in a solid round wire",
+   "what": "Bessel-function (ber/bei) solution for the AC resistance of a cylindrical wire",
+   "source": "Lord Kelvin (W. Thomson), Presidential address, J. Inst. Electr. Eng. 18, 4 (1889); also Lord Rayleigh, Phil. Mag. 21, 381 (1886)"
+  },
+  {
+   "stage": "tubular conductors",
+   "what": "skin-effect formulas and tables for tubes and flat conductors",
+   "source": "H. B. Dwight, 'Skin effect in tubular and flat conductors', Trans. AIEE 37, 1379 (1918)"
+  },
+  {
+   "stage": "exact internal impedance of a cylindrical shell",
+   "what": "internal impedance of a tube with outer return, written with modified Bessel functions I and K of argument (1+j)r/delta; the resistance is its real part",
+   "source": "S. A. Schelkunoff, 'The electromagnetic theory of coaxial transmission lines and cylindrical shields', Bell Syst. Tech. J. 13, 532 (1934)"
+  },
+  {
+   "stage": "form used here",
+   "what": "Z/R_dc = g*(b^2-a^2)/(2b) * [I0(gb)K1(ga)+K0(gb)I1(ga)] / [I1(gb)K1(ga)-K1(gb)I1(ga)], with g = (1+j)*sqrt(pi*f*mu0*sigma); because the language has no real-part function, Re(W) is written as (|W+1|^2 - |W-1|^2)/4",
+   "source": "derived from the Schelkunoff 1934 boundary conditions: H_phi(a) = 0 and H_phi(b) = I/(2*pi*b)"
+  }
+ ],
+ "links": [
+  {
+   "to": "round-wire-ac-resistance",
+   "type": "limit of",
+   "note": "a -> 0 gives the solid-wire Kelvin-function result"
+  },
+  {
+   "to": "lossy-medium-skin-depth",
+   "type": "uses",
+   "note": "delta = 1/sqrt(pi*f*mu0*sigma) sets the scale of the Bessel argument"
+  },
+  {
+   "to": "cylindrical-magnetic-shield-factor",
+   "type": "same structure",
+   "note": "the same I/K Bessel combination across a cylindrical shell"
+  },
+  {
+   "to": "lamination-eddy-current-loss",
+   "type": "same structure",
+   "note": "planar counterpart: skin-effect crowding in a slab of finite thickness"
+  },
+  {
+   "to": "rectangular-waveguide-conductor-attenuation",
+   "type": "same structure",
+   "note": "both use the surface resistance 1/(sigma*delta) in the thick-wall limit"
+  }
+ ],
+ "sources": [
+  "S. A. Schelkunoff, Bell Syst. Tech. J. 13, 532-579 (1934)",
+  "H. B. Dwight, Trans. AIEE 37, 1379-1403 (1918)",
+  "F. E. Terman, Radio Engineers' Handbook, McGraw-Hill (1943)",
+  "S. Ramo, J. R. Whinnery, T. Van Duzer, Fields and Waves in Communication Electronics, Wiley"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "tubular-conductor-ac-resistance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: low frequency (skin depth much larger than the wall): DC resistance of the annulus",
+     "passed": true,
+     "note": "form vs exact 1.52e-10 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: high frequency (skin depth much smaller than the wall): outer-surface resistance with first curvature correction",
+     "passed": true,
+     "note": "form vs exact 7.91e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Round-wire skin-effect table, R/R_dc = 1.318 at x = b*sqrt(omega*mu0*sigma) = 3 (F. E. Terman, Radio Engineers' Handbook, McGraw-Hill, 1943, skin-effect table for isolated straight round wire), times R_dc = 1/(pi*sigma*b**2). The bore here (a/b = 0.02) changes the result by well under the tolerance. Check this against the table edition before relying on it.)",
+     "passed": true,
+     "note": "exact 0.001678067743 vs published 0.0016781 (1.9e-05, allowed 0.003)"
+    },
+    {
+     "check": "published value (Same round-wire table, R/R_dc = 2.043 at x = 5 (Terman, Radio Engineers' Handbook, 1943), times R_dc = 1/(pi*sigma*b**2), with a small bore a/b = 0.02. Check this against the table edition before relying on it.)",
+     "passed": true,
+     "note": "exact 0.002600888721 vs published 0.0026012 (1.2e-04, allowed 0.003)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact internal impedance is right: with g=(1+j)*sqrt(pi*f*mu0*sigma), Z=g/(2*pi*b*sigma)*[I0(g*b)*K1(g*a)+K0(g*b)*I1(g*a)]/[I1(g*b)*K1(g*a)-K1(g*b)*I1(g*a)] for H_phi(a)=0 and H_phi(b)=I/(2*pi*b), and R=Re(Z) via (|W+1|^2-|W-1|^2)/4 * 1/(pi*sigma*(b**2-a**2)). Both limits are the right laws (annulus DC resistance; thick-wall surface resistance plus the first curvature term 1/(4*pi*sigma*b**2)). The Terman ratios are the real Kelvin-function table: R/R_dc=1.318 at x=3 and 2.043 at x=5, and a/b=0.02 shifts R by far less than the stated tolerance. The error is in the in_use large-radius series, which writes the third term as 3*delta/(64*b). The round-wire expansion is R=1/(pi*sigma*b**2)*(b/(2*delta)+1/4+3*delta/(32*b)+...), delta=1/sqrt(pi*f*mu0*sigma). The 1/z^2 term of I0(z)/I1(z) is 3/(8z^2); multiplied by g/(2*pi*b*sigma) its real part is 3*delta/(32*pi*sigma*b**3), i.e. 3*delta/(32*b) in units of R_dc. At x=b*sqrt(omega*mu0*sigma)=5 this three-term series gives about 2.044, in line with Terman's 2.043; the written 64 gives about 2.031.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. A. Schelkunoff, Bell Syst. Tech. J. 13, 532-579 (1934), internal impedance of a cylindrical conductor from I and K of argument (1+j)r/delta with delta=1/sqrt(pi*f*mu*sigma); solid-wire reduction Z=g*I0(g*b)/(2*pi*b*sigma*I1(g*b)), whose high-frequency expansion is R/R_dc=b/(2*delta)+1/4+3*delta/(32*b)+... (matches F. E. Terman, Radio Engineers' Handbook, 1943, skin-effect table: R/R_dc=1.318 at x=3 and 2.043 at x=5). Tubular tables: H. B. Dwight, Trans. AIEE 37, 1379-1403 (1918)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The effective-annulus approximation in in_use gives its source as 'to trace'. It needs a real citation, or a note that it is an unattributed rule of thumb.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both known values rest on the Terman round-wire table (R/R_dc = 1.318 at x = 3 and 2.043 at x = 5), not on a published table for tubes. These figures match the standard Kelvin-function values, and a bore of a/b = 0.02 changes the result by less than 0.1%, so they are valid tests. Adding a value from Dwight's 1918 tube tables, at a thin-wall or intermediate a/b, would test the tube-specific inner boundary condition, which the current values barely exercise.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The high-frequency limit is the round-wire asymptotic form, so it also does not test the bore. That is correct here, because the inner surface's influence decays like exp(-(b-a)/delta), which is negligible at (b-a)/delta of about 290. A thin-wall limit, with delta much greater than b-a, tends to the DC annulus resistance, which the low-frequency limit already covers.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Re-derived from Maxwell's equations. Inside the metal, E_z = A I0(gr) + B K0(gr), with g = (1+j)/delta and delta = 1/sqrt(pi f mu0 sigma). Setting H_phi(a) = 0 gives A:B = K1(ga):I1(ga). Using H_phi(b) = I/(2 pi b) and dE_z/dr = j omega mu0 H_phi gives Z = (g/(2 pi b sigma)) [I0(gb)K1(ga) + K0(gb)I1(ga)] / [I1(gb)K1(ga) - K1(gb)I1(ga)]. Dividing by R_dc = 1/(pi sigma (b^2 - a^2)) gives exactly the spec's W. The identity Re W = (|W+1|^2 - |W-1|^2)/4 holds. This matches Schelkunoff, Bell Syst. Tech. J. 13, 532 (1934), and Ramo, Whinnery and Van Duzer. The high-frequency limit R_dc (b/(2 delta) + 1/4) is the standard Kelvin-function asymptotic form. The Terman table values check out: x = 3 gives 1.318 and x = 5 gives 2.043, the frequencies chosen do give x = b sqrt(omega mu0 sigma) = 3 and 5, and R_dc = 1.2732e-3 ohm per metre.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

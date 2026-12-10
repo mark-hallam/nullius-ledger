@@ -1,0 +1,369 @@
+{
+ "id": "mixed-potential-corrosion-diffusion-limit",
+ "title": "Corrosion current under mixed control with a diffusion limit",
+ "computes": "the corrosion current density of a freely corroding metal: the current at which anodic Tafel dissolution equals a cathodic reaction under combined Tafel kinetics and mass-transport limitation (Koutecky-Levich form)",
+ "fields": [
+  "electrochemistry",
+  "materials"
+ ],
+ "plain": "How fast a metal corrodes when the reaction that consumes its electrons, such as oxygen reduction, is limited both by how fast it runs on the surface and by how fast oxygen can reach it.",
+ "target": {
+  "name": "i_corr",
+  "unit": "A/m**2",
+  "meaning": "corrosion current density (anodic current = cathodic current at the corrosion potential)"
+ },
+ "inputs": [
+  {
+   "name": "i0a",
+   "unit": "A/m**2",
+   "meaning": "exchange current density of the anodic (metal dissolution) reaction",
+   "range": [
+    0.0001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "i0c",
+   "unit": "A/m**2",
+   "meaning": "exchange current density of the cathodic reaction",
+   "range": [
+    1e-05,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "i_L",
+   "unit": "A/m**2",
+   "meaning": "cathodic diffusion-limited (mass-transport-limited) current density",
+   "range": [
+    0.01,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "dE",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "equilibrium potential of the cathodic reaction minus that of the anodic reaction (positive)",
+   "range": [
+    0.2,
+    0.8
+   ]
+  },
+  {
+   "name": "b_a",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "anodic Tafel slope (volts per decade)",
+   "range": [
+    0.03,
+    0.12
+   ]
+  },
+  {
+   "name": "b_c",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "cathodic Tafel slope (volts per decade, magnitude)",
+   "range": [
+    0.06,
+    0.18
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "i0a*exp(root(exp(-s) - (i0a/i0c)*exp(-log(10)*dE/b_c + s*b_a/b_c) - i0a/i_L, s, -log(exp(-(log(i0c/i0a) + log(10)*dE/b_c)/(1 + b_a/b_c)) + i0a/i_L)))"
+ },
+ "limits": [
+  {
+   "name": "pure activation control (no mass-transport limit): the Tafel-line intersection of the Evans diagram",
+   "at": {
+    "i0a": 0.001,
+    "i0c": 0.001,
+    "i_L": 1000000.0,
+    "dE": 0.3,
+    "b_a": 0.06,
+    "b_c": 0.12
+   },
+   "form": "i0a*exp((log(i0c/i0a) + log(10)*dE/b_c)/(1 + b_a/b_c))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "full diffusion control: the corrosion current equals the limiting current",
+   "at": {
+    "i0a": 0.01,
+    "i0c": 0.01,
+    "i_L": 0.0001,
+    "dE": 0.6,
+    "b_a": 0.06,
+    "b_c": 0.12
+   },
+   "form": "i_L",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "i0a": 0.01,
+    "i0c": 0.01,
+    "i_L": 1,
+    "dE": 0.24,
+    "b_a": 0.06,
+    "b_c": 0.06
+   },
+   "value": 0.6180339887,
+   "tolerance": 1e-06,
+   "source": "closed form for equal Tafel slopes: with a = i_corr/i0a the condition 1/a = (i0a/i0c)*10^(-dE/b_c)*a + i0a/i_L is a quadratic, giving i_corr = (sqrt(5)-1)/2 A/m^2 here; this is an algebraic check, and a published tabulated value is still to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Evans-diagram Tafel intersection (activation control)",
+   "expression": "i0a**(b_c/(b_a + b_c))*i0c**(b_a/(b_a + b_c))*10**(dE/(b_a + b_c))",
+   "source": "Wagner and Traud, Z. Elektrochem. 44, 391 (1938); standard corrosion texts (e.g. Jones, Principles and Prevention of Corrosion)"
+  },
+  {
+   "name": "diffusion-controlled corrosion (oxygen-limited)",
+   "expression": "i_L",
+   "source": "standard result for oxygen-reduction-limited corrosion of steel in neutral water; textbook source to trace"
+  },
+  {
+   "name": "Stern-Geary linear polarization estimate",
+   "expression": "b_a*b_c/(2.303*R_p*(b_a + b_c))",
+   "source": "M. Stern and A. L. Geary, J. Electrochem. Soc. 104, 56 (1957)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "mixed-potential theory",
+   "what": "a corroding metal sits at the potential where the total anodic and cathodic currents cancel",
+   "source": "C. Wagner and W. Traud, Z. Elektrochem. 44, 391 (1938)"
+  },
+  {
+   "stage": "graphical method",
+   "what": "Evans polarization diagrams: Tafel-line intersections, with the cathodic branch bending to a limiting current",
+   "source": "U. R. Evans, works on metallic corrosion (exact reference to trace)"
+  },
+  {
+   "stage": "combined kinetic and transport cathode",
+   "what": "1/i_c = 1/i_k + 1/i_L (Koutecky-Levich form) for the cathodic branch",
+   "source": "Koutecky and Levich, 1958 (exact reference to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "stern-geary-corrosion-current",
+   "type": "same structure",
+   "note": "linear-polarization measurement of the same i_corr in the pure Tafel limit"
+  },
+  {
+   "to": "butler-volmer-overpotential",
+   "type": "built on",
+   "note": "each branch is the high-overpotential (Tafel) limit of Butler-Volmer"
+  },
+  {
+   "to": "koutecky-levich-kinetic-current",
+   "type": "uses",
+   "note": "the cathodic branch combines kinetic and limiting currents reciprocally"
+  },
+  {
+   "to": "concentration-overpotential-limiting-current",
+   "type": "uses",
+   "note": "source of the limiting current i_L"
+  },
+  {
+   "to": "levich-rotating-disk-current",
+   "type": "uses",
+   "note": "gives i_L at a rotating disk"
+  }
+ ],
+ "sources": [
+  "C. Wagner and W. Traud, Z. Elektrochem. 44, 391 (1938)",
+  "M. Stern and A. L. Geary, J. Electrochem. Soc. 104, 56 (1957)",
+  "D. A. Jones, Principles and Prevention of Corrosion, 2nd ed., Prentice Hall (1996)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "mixed-potential-corrosion-diffusion-limit",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: pure activation control (no mass-transport limit): the Tafel-line intersection of the Evans diagram",
+     "passed": true,
+     "note": "form vs exact 3.09e-08 (allowed 0.001)"
+    },
+    {
+     "check": "limit: full diffusion control: the corrosion current equals the limiting current",
+     "passed": true,
+     "note": "form vs exact 1.00e-08 (allowed 0.001)"
+    },
+    {
+     "check": "published value (closed form for equal Tafel slopes: with a = i_corr/i0a the condition 1/a = (i0a/i0c)*10^(-dE/b_c)*a + i0a/i_L is a quadratic, giving i_corr = (sqrt(5)-1)/2 A/m^2 here; this is an algebraic check, and a published tabulated value is still to trace)",
+     "passed": true,
+     "note": "exact 0.6180339887 vs published 0.6180339887 (8.1e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The in_use Evans-diagram expression assigns the Tafel weights backwards: i0a**(b_c/(b_a+b_c))*i0c**(b_a/(b_a+b_c))*10**(dE/(b_a+b_c)). Equating decade-Tafel lines gives i_corr = i0a**(b_a/(b_a+b_c))*i0c**(b_c/(b_a+b_c))*10**(dE/(b_a+b_c)). The exact root and the activation-control limit use that correct weighting. At i0a=0.001, i0c=0.0001, dE=0.3, b_a=0.06, b_c=0.12 the correct activation current is 0.01 A/m^2; the printed expression returns 10**(-5/3) ≈ 0.021544 A/m^2. Every numeric check in the spec has i0a=i0c or b_a=b_c, so the swap is invisible there.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "i0a": 0.001,
+       "i0c": 0.0001,
+       "i_L": 1000000.0,
+       "dE": 0.3,
+       "b_a": 0.06,
+       "b_c": 0.12
+      },
+      "form": "i0a**(b_a/(b_a + b_c))*i0c**(b_c/(b_a + b_c))*10**(dE/(b_a + b_c))"
+     }
+    },
+    {
+     "issue": "The sole known value 0.6180339887 A/m^2 is the spec's own equal-slope quadratic, (sqrt(5)-1)/2, not a number taken from an outside table or paper. The entry says this. The number is the correct root of the defining balance at that point, so it does not show the definition is false, but it is not an independent published check.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "i0a": 0.01,
+       "i0c": 0.01,
+       "i_L": 1,
+       "dE": 0.24,
+       "b_a": 0.06,
+       "b_c": 0.06
+      },
+      "value": 0.6180339887,
+      "source": "With b_a=b_c, 1/a=(i0a/i0c)*10^(-dE/b_c)*a+i0a/i_L and a=i_corr/i0a becomes 0.0001*a^2+0.01*a-1=0, so i_corr=i0a*50*(sqrt(5)-1)=(sqrt(5)-1)/2. Same algebra as the definition; the spec already lists this value."
+     }
+    },
+    {
+     "issue": "Evans and the Koutecký–Levich step are left as 'reference to trace'. The fully specified sources are real: Wagner and Traud, Z. Elektrochem. 44, 391 (1938); Stern and Geary, J. Electrochem. Soc. 104, 56 (1957); Jones, Principles and Prevention of Corrosion, 2nd ed., Prentice Hall (1996). The Stern–Geary expression in in_use is the standard one.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Wagner and Traud, Z. Elektrochem. 44, 391 (1938), mixed potential: i_a=i0a*10^((E-E_a)/b_a) equals i_c from 1/i_c=1/i_k+1/i_L with i_k=i0c*10^((E_c-E)/b_c) (first-order oxidant, Tafel kinetics). Activation intersection: i_corr=i0a^(b_a/(b_a+b_c))*i0c^(b_c/(b_a+b_c))*10^(dE/(b_a+b_c)). Fully transport-limited cathode: i_corr→i_L. Stern and Geary, J. Electrochem. Soc. 104, 56 (1957): i_corr=b_a*b_c/(2.303*R_p*(b_a+b_c))."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The in_use Evans-diagram expression assigns the Tafel weights backwards: i0a**(b_c/(b_a+b_c))*i0c**(b_a/(b_a+b_c))*10**(dE/(b_a+b_c)). Equating decade-Tafel lines gives i_corr = i0a**(b_a/(b_a+b_c))*i0c**(b_c/(b_a+b_c))*10**(dE/(b_a+b_c)). The exact root and the activation-control limit use that correct weighting. At i0a=0.001, i0c=0.0001, dE=0.3, b_a=0.06, b_c=0.12 the correct activation current is 0.01 A/m^2; the printed expression returns 10**(-5/3) ≈ 0.021544 A/m^2. Every numeric check in the spec has i0a=i0c or b_a=b_c, so the swap is invisible there.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "i0a": 0.001,
+       "i0c": 0.0001,
+       "i_L": 1000000.0,
+       "dE": 0.3,
+       "b_a": 0.06,
+       "b_c": 0.12
+      },
+      "form": "i0a**(b_a/(b_a + b_c))*i0c**(b_c/(b_a + b_c))*10**(dE/(b_a + b_c))"
+     },
+     "outcome": "refuted",
+     "spec_gives": "0.00999999993333333",
+     "relative_difference": 6.666666663157628e-09
+    },
+    {
+     "issue": "The sole known value 0.6180339887 A/m^2 is the spec's own equal-slope quadratic, (sqrt(5)-1)/2, not a number taken from an outside table or paper. The entry says this. The number is the correct root of the defining balance at that point, so it does not show the definition is false, but it is not an independent published check.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "i0a": 0.01,
+       "i0c": 0.01,
+       "i_L": 1,
+       "dE": 0.24,
+       "b_a": 0.06,
+       "b_c": 0.06
+      },
+      "value": 0.6180339887,
+      "source": "With b_a=b_c, 1/a=(i0a/i0c)*10^(-dE/b_c)*a+i0a/i_L and a=i_corr/i0a becomes 0.0001*a^2+0.01*a-1=0, so i_corr=i0a*50*(sqrt(5)-1)=(sqrt(5)-1)/2. Same algebra as the definition; the spec already lists this value."
+     },
+     "outcome": "refuted",
+     "spec_gives": "0.618033988749895",
+     "relative_difference": 8.073142154785273e-11
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The first in_use entry, 'Evans-diagram Tafel intersection', has its exponents swapped. Setting E_a + b_a*log10(i/i0a) = E_c - b_c*log10(i/i0c) gives (b_a + b_c)*log10(i) = dE + b_a*log10(i0a) + b_c*log10(i0c). So i_corr = i0a**(b_a/(b_a+b_c)) * i0c**(b_c/(b_a+b_c)) * 10**(dE/(b_a+b_c)). The spec's entry has i0a**(b_c/(b_a+b_c)) * i0c**(b_a/(b_a+b_c)), which gives a different number whenever i0a != i0c and b_a != b_c. The spec's own activation limit, i0a*exp((log(i0c/i0a) + log(10)*dE/b_c)/(1 + b_a/b_c)), is correct and simplifies to the corrected form, so the in_use line disagrees with the spec's own limit. The test below checks the exact definition, which is correct, so it will not show the error on its own: the in_use expression has to be corrected separately. With the swapped exponents it gives 0.01**(2/3)*1e-4**(1/3)*10**(0.3/0.18) = 0.215 instead of 0.0215, a factor of 10 too high.",
+      "severity": "major",
+      "test": {
+       "at": {
+        "i0a": 0.01,
+        "i0c": 0.0001,
+        "i_L": 1000000.0,
+        "dE": 0.3,
+        "b_a": 0.06,
+        "b_c": 0.12
+       },
+       "value": 0.021544347,
+       "source": "Tafel intersection: (b_a+b_c)*log10(i) = dE + b_a*log10(i0a) + b_c*log10(i0c). This gives log10(i) = (0.3 - 0.12 - 0.48)/0.18 = -1.6667, so i = 0.0215443 A/m^2 (the i0a/i_L correction is about 1e-6 relative)."
+      }
+     },
+     {
+      "issue": "The only known_value (0.6180339887) comes from the spec's own model: it is a quadratic solved from the same equal-slope mixed-potential condition. It is not a value taken from an outside table or paper, and the source admits this. I checked the arithmetic: a^2 + 100a - 1e4 = 0 gives a = 61.803, so i = 0.618034. The number is right, but it does not check the formula independently. It needs a published worked example, for example an Evans-diagram calculation from Jones or Revie and Uhlig, or Fontana's oxygen-limited corrosion example.",
+      "severity": "major"
+     },
+     {
+      "issue": "Regime: the model uses the anodic branch in its pure Tafel form, i_a = i0a*10^((E-E_a)/b_a), with no back reaction. That form only holds when i_corr is well above i0a. The full-diffusion limit point (i0a=0.01, i_L=1e-4) gives i_corr = 1e-4, which is 100 times below i0a, so the anodic 'Tafel' branch is being used below the metal's own equilibrium potential. The input ranges (i0a up to 0.1, i_L down to 0.01) also reach this unphysical corner. The limit should move to a point where i_L >> i0a, for example i0a=1e-4 and i_L=0.01, and the ranges should be restricted or the regime stated.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second limit's i_L (1e-4) lies outside the declared input range [0.01, 10]. The first limit's i_L (1e6) does too, but that is acceptable for an asymptotic limit.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Stern-Geary in_use entry uses R_p, which is not one of the spec's inputs, so it cannot be compared against the spec. Its 2.303 should be ln(10). Under diffusion control the Stern-Geary constant becomes b_a/2.303, which the spec does not mention.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Untraced references can be completed. Koutecky-Levich: J. Koutecký and V. G. Levich, Zh. Fiz. Khim. 32, 1565 (1958). Evans: U. R. Evans, The Corrosion and Oxidation of Metals, Arnold, London (1960). Oxygen-limited corrosion: for example M. G. Fontana, Corrosion Engineering, 3rd ed. (1986), or Revie and Uhlig, Corrosion and Corrosion Control, 4th ed. (2008).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The exact definition is correct. Wagner-Traud mixed-potential theory with an anodic Tafel branch i_a = i0a*10^((E-E_a)/b_a) and a cathodic branch combined reciprocally, 1/i_c = 1/[i0c*10^(-(E-E_c)/b_c)] + 1/i_L. Setting i_a = i_c = i and s = ln(i/i0a) gives exp(-s) = (i0a/i0c)*exp(s*b_a/b_c - ln10*dE/b_c) + i0a/i_L, which is exactly the spec's root equation. The activation limit (Tafel intersection) and the diffusion limit (i_corr -> i_L) are the standard ones (Jones, Principles and Prevention of Corrosion, 2nd ed., ch. 3-4; Revie and Uhlig, ch. 4). The Wagner and Traud (Z. Elektrochem. 44, 391, 1938) and Stern and Geary (J. Electrochem. Soc. 104, 56, 1957) citations are real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

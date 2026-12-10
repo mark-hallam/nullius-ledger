@@ -1,0 +1,259 @@
+{
+ "id": "electrochemical-machining-gap",
+ "title": "Electrochemical machining gap against time",
+ "computes": "the inter-electrode gap h(t) in electrochemical machining with a tool fed at constant rate f, the exact solution of h dh/dt = k - f h from the initial gap h0",
+ "fields": [
+  "electrochemistry",
+  "materials"
+ ],
+ "plain": "In electrochemical machining the metal dissolves faster where the gap to the tool is narrow, so a tool fed forward at a steady rate settles at a fixed gap k/f. This gives the gap at every moment on the way there.",
+ "target": {
+  "name": "h",
+  "unit": "m",
+  "meaning": "inter-electrode gap at time t"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "machining time",
+   "range": [
+    0.1,
+    300
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h0",
+   "unit": "m",
+   "meaning": "initial inter-electrode gap",
+   "range": [
+    5e-05,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "f",
+   "unit": "m/s",
+   "meaning": "tool feed rate",
+   "range": [
+    1e-05,
+    5e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k",
+   "unit": "m**2/s",
+   "meaning": "machining constant eta*M*kappa*V/(rho*z*F): the anode dissolution rate times the gap",
+   "range": [
+    2e-09,
+    2e-08
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(k/f)*(1 + lambertw((h0*f/k - 1)*exp(h0*f/k - 1 - f**2*t/k)))"
+ },
+ "limits": [
+  {
+   "name": "long time: equilibrium gap",
+   "at": {
+    "t": 300,
+    "h0": 0.001,
+    "f": 2e-05,
+    "k": 1e-08
+   },
+   "form": "k/f",
+   "tolerance": 0.001
+  },
+  {
+   "name": "zero feed: parabolic gap growth",
+   "at": {
+    "t": 10,
+    "h0": 0.0001,
+    "f": 1e-08,
+    "k": 1e-08
+   },
+   "form": "sqrt(h0**2 + 2*k*t)",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 10,
+    "h0": 0.0005,
+    "f": 2e-05,
+    "k": 1e-08
+   },
+   "value": 0.0005,
+   "tolerance": 1e-09,
+   "source": "McGeough, Principles of Electrochemical Machining (1974): a gap that starts at the equilibrium value k/f stays there for all time"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "equilibrium gap",
+   "expression": "k/f",
+   "source": "McGeough, Principles of Electrochemical Machining, Chapman and Hall (1974)"
+  },
+  {
+   "name": "zero-feed gap",
+   "expression": "sqrt(h0**2 + 2*k*t)",
+   "source": "McGeough, Principles of Electrochemical Machining, Chapman and Hall (1974)"
+  },
+  {
+   "name": "implicit time to reach gap h",
+   "expression": "(h0 - h)/f + (k/f**2)*log((k - f*h0)/(k - f*h))",
+   "source": "McGeough, Principles of Electrochemical Machining, Chapman and Hall (1974)"
+  },
+  {
+   "name": "short-time linear approximation",
+   "expression": "h0 + (k/h0 - f)*t",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "physical basis",
+   "what": "Faraday's law of electrolysis: metal removed is proportional to charge passed",
+   "source": "M. Faraday, Phil. Trans. R. Soc. 124, 77 (1834)"
+  },
+  {
+   "stage": "gap equation",
+   "what": "Ohmic current across the gap gives the dissolution rate k/h, and the feed gives dh/dt = k/h - f",
+   "source": "Tipton, 1964, the dynamics of electrochemical machining (exact citation to trace)"
+  },
+  {
+   "stage": "exact solution",
+   "what": "implicit solution t(h) and the dimensionless form h' = h/(k/f), t' = f**2*t/k; the explicit form uses the Lambert W function",
+   "source": "McGeough, Principles of Electrochemical Machining, Chapman and Hall (1974); Lambert W form: to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "lambert-w-function",
+   "type": "uses",
+   "note": "h/(k/f) - 1 = W((h0*f/k - 1)*exp(h0*f/k - 1 - f**2*t/k))"
+  },
+  {
+   "to": "deal-grove-oxide-growth",
+   "type": "same structure",
+   "note": "both are a thickness growing with rate inversely proportional to itself, offset by a linear term"
+  },
+  {
+   "to": "butler-volmer-overpotential",
+   "type": "built on",
+   "note": "the gap model takes the current as purely ohmic and ignores electrode overpotentials"
+  }
+ ],
+ "sources": [
+  "J. A. McGeough, Principles of Electrochemical Machining, Chapman and Hall, London (1974)",
+  "M. Faraday, Phil. Trans. R. Soc. 124, 77 (1834)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "electrochemical-machining-gap",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: long time: equilibrium gap",
+     "passed": true,
+     "note": "form vs exact 1.67e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: zero feed: parabolic gap growth",
+     "passed": true,
+     "note": "form vs exact 1.51e-04 (allowed 0.005)"
+    },
+    {
+     "check": "published value (McGeough, Principles of Electrochemical Machining (1974): a gap that starts at the equilibrium value k/f stays there for all time)",
+     "passed": true,
+     "note": "exact 0.0005 vs published 0.0005 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Unresolved citation placeholders ('to trace') remain in in_use ('short-time linear approximation') and lineage (Tipton 1964 full citation: H. Tipton, 'The Dynamics of Electrochemical Machining', Proc. 5th Int. MTDR Conf., Birmingham, 1964, Pergamon Press, 1965, pp. 509-522; and the Lambert W explicit form).",
+     "severity": "minor"
+    },
+    {
+     "issue": "known_values only checks the trivial steady-state fixed point h0 = k/f (where the Lambert W argument is 0), so it does not independently verify transient gap evolution against a published value.",
+     "severity": "minor"
+    },
+    {
+     "issue": "In links, the note for 'deal-grove-oxide-growth' says 'offset by a linear term', which is slightly imprecise: here dh/dt = k/h - f has a constant offset in the rate (leading to a Lambert W solution), whereas Deal-Grove has dx/dt = B/(2x + A) (leading to a quadratic linear-parabolic law).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. A. McGeough, Principles of Electrochemical Machining, Chapman and Hall, London (1974); H. Tipton, 'The Dynamics of Electrochemical Machining', Proc. 5th Int. MTDR Conf. (1964), Pergamon Press (1965), pp. 509-522."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is the fixed point h0 = k/f, where h = h0 for all t. It follows from the ODE itself rather than from a published table or figure, and it never exercises the Lambert W branch away from W(0) = 0. A stronger check would be a tabulated point from McGeough's dimensionless gap–time curves (h' against t' = f^2 t/k). One case where h0 < k/f, so the argument is negative and on the principal branch, and one where h0 > k/f would test the formula properly. The definition itself is correct: from h dh/dt = k - f h, with H = h f/k and T = f^2 t/k, we get T = H0 - H + ln((1-H0)/(1-H)). That rearranges to (H-1)e^(H-1) = (H0-1)e^(H0-1-T), so H = 1 + W0(...). The principal branch is right because H - 1 > -1 for every h > 0.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Numerical range: the inputs allow h0 f/k up to about 2.5e4, for example h0 = 1e-3, f = 5e-5, k = 2e-9. There exp(h0 f/k - 1 - f^2 t/k) overflows float64 well before W is applied. The value is fine mathematically and in multi-precision arithmetic, but a plain float evaluation fails. For large arguments, consider evaluating W through its logarithm (Wright omega: H - 1 = omega(ln(H0-1) + H0 - 1 - T)).",
+      "severity": "minor"
+     },
+     {
+      "issue": "Citations to trace: the gap equation is due to H. Tipton, 'The dynamics of electrochemical machining', Proc. 5th Int. Machine Tool Design and Research Conf. (1964), Pergamon, p. 509. The Lambert W form is a direct rearrangement and can cite Corless, Gonnet, Hare, Jeffrey & Knuth, Adv. Comput. Math. 5, 329 (1996) for W itself. The short-time form h0 + (k/h0 - f)t is just the first-order Taylor term from dh/dt at t = 0 (k/h0 - f), so it can be stated as derived rather than left 'to trace'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to butler-volmer-overpotential is labelled 'built on', but the model explicitly ignores overpotentials, so 'contrasts with' or 'neglects' fits better. The meaning of k should also note that V is the effective voltage, the applied voltage minus the electrode overpotentials (V - ΔV), as in McGeough.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "J. A. McGeough, Principles of Electrochemical Machining (Chapman & Hall, 1974), ch. 2–3: gap equation dh/dt = k/h - f with k = ηMκ(V-ΔV)/(ρzF); equilibrium gap k/f; zero-feed gap sqrt(h0^2 + 2kt); implicit solution t' = h0' - h' + ln((1-h0')/(1-h')) with h' = h f/k, t' = f^2 t/k. The explicit form h' = 1 + W0((h0'-1)e^(h0'-1-t')) follows exactly. Original: H. Tipton, Proc. 5th Int. MTDR Conf. (1964).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

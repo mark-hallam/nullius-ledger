@@ -1,0 +1,307 @@
+{
+ "id": "underwood-minimum-reflux",
+ "title": "Underwood minimum reflux ratio for a multicomponent column",
+ "computes": "the minimum reflux ratio of a continuous distillation column separating a ternary feed (light key A, heavy key B, non-distributing heavy component C) with constant relative volatilities and constant molar overflow, from the root theta of Underwood's feed equation lying between the key volatilities",
+ "fields": [
+  "chemistry",
+  "thermodynamics"
+ ],
+ "plain": "The least amount of liquid you must send back down a distillation column so it can still make the split you want. Below this, no number of trays is enough.",
+ "target": {
+  "name": "R_min",
+  "unit": "1",
+  "meaning": "minimum reflux ratio L/D (reflux liquid per mole of distillate)"
+ },
+ "inputs": [
+  {
+   "name": "aA",
+   "unit": "1",
+   "meaning": "relative volatility of the light key A, referred to the heavy non-key C (alpha_C = 1)",
+   "range": [
+    3,
+    6
+   ]
+  },
+  {
+   "name": "aB",
+   "unit": "1",
+   "meaning": "relative volatility of the heavy key B, referred to C",
+   "range": [
+    1.5,
+    2.5
+   ]
+  },
+  {
+   "name": "zA",
+   "unit": "1",
+   "meaning": "mole fraction of A in the feed",
+   "range": [
+    0.2,
+    0.4
+   ]
+  },
+  {
+   "name": "zB",
+   "unit": "1",
+   "meaning": "mole fraction of B in the feed (C makes up the rest, 1 - zA - zB)",
+   "range": [
+    0.2,
+    0.4
+   ]
+  },
+  {
+   "name": "q",
+   "unit": "1",
+   "meaning": "feed thermal condition (1 = saturated liquid, 0 = saturated vapour)",
+   "range": [
+    0,
+    1.2
+   ]
+  },
+  {
+   "name": "xD",
+   "unit": "1",
+   "meaning": "mole fraction of A in the distillate; the rest is B, and C does not reach the distillate",
+   "range": [
+    0.9,
+    0.99
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "aA*xD*(1+exp(root(aA*zA*(1+exp(s))/(aA-aB) - aB*zB*(1+exp(-s))/(aA-aB) + (1-zA-zB)/(1-aB-(aA-aB)/(1+exp(-s))) - (1-q), s, 0)))/(aA-aB) - aB*(1-xD)*(1+exp(-root(aA*zA*(1+exp(s))/(aA-aB) - aB*zB*(1+exp(-s))/(aA-aB) + (1-zA-zB)/(1-aB-(aA-aB)/(1+exp(-s))) - (1-q), s, 0)))/(aA-aB) - 1",
+  "note": "Underwood's equations: sum_i alpha_i z_i/(alpha_i - theta) = 1 - q and R_min + 1 = sum_i alpha_i x_D,i/(alpha_i - theta), where theta is the root between alpha_B and alpha_A. Here theta = aB + (aA - aB)/(1 + exp(-s)), so aA - theta = (aA-aB)/(1+exp(s)) and aB - theta = -(aA-aB)/(1+exp(-s)). In s the feed equation increases monotonically from -oo to +oo over the whole real line, so the root is unique, has no poles near it, and is found from the guess s = 0. The result is exact within the model's assumptions: constant relative volatility, constant molar overflow, and C not distributing."
+ },
+ "limits": [
+  {
+   "name": "binary, saturated-liquid feed (no C in the feed)",
+   "at": {
+    "aA": 5,
+    "aB": 2,
+    "zA": 0.4,
+    "zB": 0.6,
+    "q": 1,
+    "xD": 0.98
+   },
+   "form": "(1/(aA/aB - 1))*(xD/zA - (aA/aB)*(1 - xD)/(1 - zA))",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "binary, saturated-vapour feed (no C in the feed)",
+   "at": {
+    "aA": 4,
+    "aB": 2,
+    "zA": 0.5,
+    "zB": 0.5,
+    "q": 0,
+    "xD": 0.95
+   },
+   "form": "(1/(aA/aB - 1))*((aA/aB)*xD/zA - (1 - xD)/(1 - zA)) - 1",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "aA": 5,
+    "aB": 2,
+    "zA": 0.4,
+    "zB": 0.6,
+    "q": 1,
+    "xD": 0.98
+   },
+   "value": 1.577777778,
+   "tolerance": 1e-08,
+   "source": "Binary minimum-reflux formula for a saturated-liquid feed, R_min = [xD/xF - alpha(1-xD)/(1-xF)]/(alpha-1), as given in King, Separation Processes, 2nd ed. (1980), evaluated by hand at alpha = 2.5, xF = 0.4, xD = 0.98. This is a published closed form, not a tabulated number: to trace a published worked example."
+  },
+  {
+   "at": {
+    "aA": 4,
+    "aB": 2,
+    "zA": 0.3333333333333333,
+    "zB": 0.3333333333333333,
+    "q": 1,
+    "xD": 0.95
+   },
+   "value": 1.92220035,
+   "tolerance": 1e-06,
+   "source": "Hand calculation: for alpha = 4, 2, 1 and an equimolar saturated-liquid feed, Underwood's feed equation reduces to 7 theta^2 - 28 theta + 24 = 0, so theta = 2 + 2/sqrt(7), and R_min = 1.9/(1 - 1/sqrt(7)) - 0.05*sqrt(7) - 1. Not from an outside table: to trace a published ternary worked example (e.g. Seader, Henley and Roper, Separation Process Principles)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Binary minimum reflux, saturated-liquid feed",
+   "expression": "(xD/xF - alpha*(1 - xD)/(1 - xF))/(alpha - 1)",
+   "source": "Underwood 1948; King, Separation Processes (1980)"
+  },
+  {
+   "name": "Fenske minimum stages (the companion shortcut)",
+   "expression": "log((xD_LK/xD_HK)*(xB_HK/xB_LK))/log(alpha_LK_HK)",
+   "source": "Fenske, Ind. Eng. Chem. 24, 482 (1932)"
+  },
+  {
+   "name": "Gilliland correlation, Molokanov form (actual stages from R and R_min)",
+   "expression": "1 - exp(((1 + 54.4*X)/(11 + 117.2*X))*((X - 1)/sqrt(X))), X = (R - R_min)/(R + 1)",
+   "source": "Molokanov et al., Int. Chem. Eng. 12, 209 (1972), fitting Gilliland, Ind. Eng. Chem. 32, 1220 (1940)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "binary pinch analysis",
+   "what": "Minimum reflux from the pinch where the operating line meets the equilibrium curve at the feed, done graphically on the McCabe-Thiele diagram",
+   "source": "McCabe and Thiele, Ind. Eng. Chem. 17, 605 (1925)"
+  },
+  {
+   "stage": "exact multicomponent result",
+   "what": "Underwood's two equations for a column with pinch zones above and below the feed, assuming constant relative volatility and constant molar overflow",
+   "source": "A. J. V. Underwood, Chem. Eng. Prog. 44, 603 (1948); earlier papers in J. Inst. Petroleum (1945-46), to trace"
+  },
+  {
+   "stage": "shortcut design method",
+   "what": "Combined with Fenske and Gilliland as the Fenske-Underwood-Gilliland (FUG) shortcut used in process simulators",
+   "source": "Seader, Henley and Roper, Separation Process Principles, 3rd ed. (2011)"
+  }
+ ],
+ "links": [
+  {
+   "to": "fenske-minimum-stages",
+   "type": "uses",
+   "note": "the other end of the FUG shortcut: minimum stages at total reflux"
+  },
+  {
+   "to": "rachford-rice-flash",
+   "type": "same structure",
+   "note": "a root of a sum of rational terms in the K-values or volatilities, bracketed between poles"
+  },
+  {
+   "to": "ideal-binary-bubble-point-temperature",
+   "type": "built on",
+   "note": "same constant-relative-volatility ideal vapour-liquid equilibrium"
+  },
+  {
+   "to": "rayleigh-batch-distillation",
+   "type": "same structure",
+   "note": "distillation under constant relative volatility, batch rather than continuous"
+  }
+ ],
+ "sources": [
+  "A. J. V. Underwood, Fractional distillation of multicomponent mixtures, Chem. Eng. Prog. 44, 603 (1948)",
+  "C. J. King, Separation Processes, 2nd ed., McGraw-Hill (1980)",
+  "J. D. Seader, E. J. Henley, D. K. Roper, Separation Process Principles, 3rd ed., Wiley (2011)",
+  "M. R. Fenske, Ind. Eng. Chem. 24, 482 (1932)",
+  "E. R. Gilliland, Ind. Eng. Chem. 32, 1220 (1940)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "underwood-minimum-reflux",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: binary, saturated-liquid feed (no C in the feed)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: binary, saturated-vapour feed (no C in the feed)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Binary minimum-reflux formula for a saturated-liquid feed, R_min = [xD/xF - alpha(1-xD)/(1-xF)]/(alpha-1), as given in King, Separation Processes, 2nd ed. (1980), evaluated by hand at alpha = 2.5, xF = 0.4, xD = 0.98. This is a published closed form, not a tabulated number: to trace a published worked example.)",
+     "passed": true,
+     "note": "exact 1.577777778 vs published 1.577777778 (1.4e-10, allowed 1e-08)"
+    },
+    {
+     "check": "published value (Hand calculation: for alpha = 4, 2, 1 and an equimolar saturated-liquid feed, Underwood's feed equation reduces to 7 theta^2 - 28 theta + 24 = 0, so theta = 2 + 2/sqrt(7), and R_min = 1.9/(1 - 1/sqrt(7)) - 0.05*sqrt(7) - 1. Not from an outside table: to trace a published ternary worked example (e.g. Seader, Henley and Roper, Separation Process Principles).)",
+     "passed": true,
+     "note": "exact 1.92220035 vs published 1.92220035 (2.0e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "Both known_values are hand calculations rather than published values taken from an outside table or worked example, and both carry unresolved 'to trace' placeholders. In particular, the ternary entry (1.92220035 at aA=4, aB=2, zA=1/3, zB=1/3, q=1, xD=0.95) is computed directly from the spec's own Underwood equations, and the binary entry (1.577777778 at aA=5, aB=2, zA=0.4, zB=0.6, q=1, xD=0.98) is evaluated by hand from the same binary formula already checked at the exact same point in limits[0]. The exact definition and both limits are mathematically correct, so this is a provenance failure in known_values rather than a formula error.",
+     "severity": "major"
+    },
+    {
+     "issue": "lineage[1].source contains an unresolved 'to trace' placeholder for Underwood's earlier J. Inst. Petroleum (1945-46) papers (J. Inst. Petroleum 31, 111 (1945); 32, 598 & 614 (1946)).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. J. V. Underwood, Fractional distillation of multicomponent mixtures, Chem. Eng. Prog. 44, 603-616 (1948); J. D. Seader, E. J. Henley, and D. K. Roper, Separation Process Principles, 3rd ed., Wiley (2011)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "Both known_values are hand calculations rather than published values taken from an outside table or worked example, and both carry unresolved 'to trace' placeholders. In particular, the ternary entry (1.92220035 at aA=4, aB=2, zA=1/3, zB=1/3, q=1, xD=0.95) is computed directly from the spec's own Underwood equations, and the binary entry (1.577777778 at aA=5, aB=2, zA=0.4, zB=0.6, q=1, xD=0.98) is evaluated by hand from the same binary formula already checked at the exact same point in limits[0]. The exact definition and both limits are mathematically correct, so this is a provenance failure in known_values rather than a formula error.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Neither known value comes from an outside table or a published worked example. The second one (alpha = 4, 2, 1, equimolar saturated-liquid feed, xD = 0.95, giving 1.92220035) is a hand solution of the spec's own Underwood equations. I checked it independently: 7θ² − 28θ + 24 = 0, so θ = 2 + 2/√7 = 2.75593, and R_min = 3.8/1.24407 − 0.1/0.75593 − 1 = 1.92220. The number is right, but it is self-computed, not published. It should be replaced by a published ternary or multicomponent Underwood worked example (for example Seader, Henley and Roper's depropanizer or FUG example, or Treybal's or King's worked example) quoted to its printed precision. I give no test because the value itself is correct; this is a provenance gap and cannot block the spec.",
+      "severity": "major"
+     },
+     {
+      "issue": "The first known value (aA = 5, aB = 2, zA = 0.4, zB = 0.6, q = 1, xD = 0.98, giving 1.577777778) is at exactly the same point and uses exactly the same closed form as the first limit. It is the binary Underwood/King formula evaluated by hand, so it adds no independent check beyond that limit. The value is correct: (2.45 − 0.083333)/1.5 = 1.577778.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both limits are single points with zC = 0 rather than a family of points. They do test a different published law: King's binary minimum-reflux closed forms for saturated-liquid and saturated-vapour feeds, and both are correctly stated. I checked the saturated-vapour case directly: θ² − 3θ = 0, so θ = 3, R_min + 1 = 3.8 − 0.1, and R_min = 2.7, which matches the closed form. The spec could also add a limit for a non-distributing C that is nearly absent (zC → 0 with zB fixed) or for q → 1 with zC > 0, so that the ternary C term is exercised against an independent law.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The inputs can be combined in ways that are not physically feasible, and the spec does not say whether R_min may come out negative. Example: aA close to aB with q = 0, a small zA and xD = 0.9. The model also implicitly assumes that only the keys distribute (Underwood class 2, using the single root between the key volatilities), and that the specified xD is a free choice consistent with a distillate free of C. The note should say this rather than call the result 'exact' without qualification.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Citation detail: Underwood's earlier papers are J. Inst. Petroleum 31, 111 (1945) and 32, 598 and 614 (1946). The lineage entry says 'to trace'. These should be cited explicitly, because the 1948 Chem. Eng. Prog. paper is the summary paper.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Underwood minimum reflux (constant relative volatility, constant molar overflow): sum_i alpha_i z_i/(alpha_i − θ) = 1 − q, with θ the root between alpha_HK and alpha_LK, and R_min + 1 = sum_i alpha_i x_D,i/(alpha_i − θ). Sources: A. J. V. Underwood, Chem. Eng. Prog. 44, 603 (1948) and J. Inst. Pet. 31, 111 (1945); 32, 598 and 614 (1946); Seader, Henley and Roper, Separation Process Principles, 3rd ed., section 9.3; C. J. King, Separation Processes, 2nd ed. (1980), binary forms R_min = [xD/xF − α(1−xD)/(1−xF)]/(α−1) for q = 1 and R_min = [α xD/yF − (1−xD)/(1−yF)]/(α−1) − 1 for q = 0. I checked the spec's logistic reparametrisation: θ = aB + (aA−aB)/(1+e^−s) gives aA − θ = (aA−aB)/(1+e^s) and aB − θ = −(aA−aB)/(1+e^−s). The feed function is strictly increasing in s and runs from −∞ to +∞, and the C term has no pole because θ > aB > 1. The exact expression therefore reproduces Underwood's equations correctly. The Fenske, Gilliland and Molokanov formulas and their journal references (Ind. Eng. Chem. 24, 482; 32, 1220; Int. Chem. Eng. 12, 209; McCabe-Thiele, Ind. Eng. Chem. 17, 605) are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

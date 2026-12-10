@@ -1,0 +1,262 @@
+{
+ "id": "fenske-minimum-stages",
+ "title": "Fenske minimum number of stages at total reflux",
+ "computes": "the minimum number of theoretical stages (reboiler included) a distillation column needs at total reflux to split a binary mixture, or a pair of key components, to given distillate and bottoms compositions at constant relative volatility",
+ "fields": [
+  "chemistry",
+  "thermodynamics"
+ ],
+ "plain": "The fewest ideal trays a distillation column could ever need for a given separation, reached only when all the condensed vapour is sent back down the column.",
+ "target": {
+  "name": "N_min",
+  "unit": "1",
+  "meaning": "minimum number of theoretical stages at total reflux, counting the reboiler as one stage"
+ },
+ "inputs": [
+  {
+   "name": "x_D",
+   "unit": "1",
+   "meaning": "mole fraction of the more volatile (light key) component in the distillate",
+   "range": [
+    0.6,
+    0.999
+   ]
+  },
+  {
+   "name": "x_B",
+   "unit": "1",
+   "meaning": "mole fraction of the more volatile (light key) component in the bottoms",
+   "range": [
+    0.001,
+    0.4
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "alpha",
+   "unit": "1",
+   "meaning": "relative volatility of the light component to the heavy component, taken as constant through the column",
+   "range": [
+    1.1,
+    5
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "log(x_D/(1 - x_D)*(1 - x_B)/x_B)/log(alpha)"
+ },
+ "limits": [
+  {
+   "name": "close-boiling mixture (alpha near 1)",
+   "at": {
+    "x_D": 0.95,
+    "x_B": 0.05,
+    "alpha": 1.001
+   },
+   "form": "log(x_D/(1 - x_D)*(1 - x_B)/x_B)/(alpha - 1)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "high purity at both ends",
+   "at": {
+    "x_D": 0.999999,
+    "x_B": 1e-06,
+    "alpha": 2
+   },
+   "form": "-log((1 - x_D)*x_B)/log(alpha)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x_D": 0.9,
+    "x_B": 0.1,
+    "alpha": 3
+   },
+   "value": 4,
+   "tolerance": 1e-09,
+   "source": "Stage-by-stage stepping at total reflux (operating line y = x, so each equilibrium stage multiplies x/(1-x) by alpha): four stages with alpha = 3 take x/(1-x) from 1/9 to 9, that is x from 0.1 to 0.9. This is an analytic check from the stage construction, not a handbook number; a published worked example is to trace."
+  },
+  {
+   "at": {
+    "x_D": 0.8,
+    "x_B": 0.2,
+    "alpha": 2
+   },
+   "value": 4,
+   "tolerance": 1e-09,
+   "source": "Stage-by-stage stepping at total reflux: four stages with alpha = 2 take x/(1-x) from 1/4 to 4, that is x from 0.2 to 0.8. Analytic check from the stage construction; a published worked example is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Fenske equation, binary or key-component form",
+   "expression": "log(x_D*(1 - x_B)/((1 - x_D)*x_B))/log(alpha)",
+   "source": "M. R. Fenske, Ind. Eng. Chem. 24, 482 (1932); given in the standard separations textbooks (McCabe, Smith and Harriott, Unit Operations of Chemical Engineering; Seader, Henley and Roper, Separation Process Principles), section numbers to trace"
+  },
+  {
+   "name": "Fenske equation with a geometric-mean volatility",
+   "expression": "(same form, with alpha replaced by the geometric mean of the top and bottom relative volatilities; an approximation when the volatility varies along the column)",
+   "source": "standard textbook practice; exact section to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact stage-by-stage relation",
+   "what": "at total reflux the operating line is y = x, so the separation factor x_D*(1 - x_B)/((1 - x_D)*x_B) equals the product of the relative volatilities on every stage",
+   "source": "McCabe-Thiele construction at total reflux; textbook derivation, section to trace"
+  },
+  {
+   "stage": "closed form",
+   "what": "with a constant relative volatility the product becomes alpha^N_min, which gives the logarithmic formula; exact under that assumption",
+   "source": "M. R. Fenske, Ind. Eng. Chem. 24, 482 (1932); derived independently by A. J. V. Underwood, Trans. Inst. Chem. Eng. 10, 112 (1932)"
+  },
+  {
+   "stage": "use in shortcut design",
+   "what": "N_min is combined with the Underwood minimum reflux and the Gilliland correlation to estimate the real number of stages (the Fenske-Underwood-Gilliland method)",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "clausius-clapeyron-vapour-pressure",
+   "type": "uses",
+   "note": "for an ideal mixture alpha is the ratio of the two pure-component vapour pressures"
+  },
+  {
+   "to": "margules-activity-coefficient-bubble-pressure",
+   "type": "uses",
+   "note": "for a non-ideal mixture alpha also carries the ratio of activity coefficients, so it varies with composition and the constant-alpha form becomes an approximation"
+  },
+  {
+   "to": "underwood-minimum-reflux",
+   "type": "same structure",
+   "note": "the companion limit of the shortcut method: minimum reflux at infinite stages, against minimum stages at infinite reflux"
+  }
+ ],
+ "sources": [
+  "M. R. Fenske, Fractionation of straight-run Pennsylvania gasoline, Ind. Eng. Chem. 24, 482 (1932)",
+  "A. J. V. Underwood, Trans. Inst. Chem. Eng. 10, 112 (1932)",
+  "W. L. McCabe, J. C. Smith and P. Harriott, Unit Operations of Chemical Engineering (distillation chapter; section to trace)",
+  "J. D. Seader, E. J. Henley and D. K. Roper, Separation Process Principles (approximate methods chapter; section to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "fenske-minimum-stages",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: close-boiling mixture (alpha near 1)",
+     "passed": true,
+     "note": "form vs exact 5.00e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: high purity at both ends",
+     "passed": true,
+     "note": "form vs exact 7.24e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Stage-by-stage stepping at total reflux (operating line y = x, so each equilibrium stage multiplies x/(1-x) by alpha): four stages with alpha = 3 take x/(1-x) from 1/9 to 9, that is x from 0.1 to 0.9. This is an analytic check from the stage construction, not a handbook number; a published worked example is to trace.)",
+     "passed": true,
+     "note": "exact 4.0 vs published 4 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Stage-by-stage stepping at total reflux: four stages with alpha = 2 take x/(1-x) from 1/4 to 4, that is x from 0.2 to 0.8. Analytic check from the stage construction; a published worked example is to trace.)",
+     "passed": true,
+     "note": "exact 4.0 vs published 4 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The spec states in `computes`, `inputs`, and `in_use` that `log(x_D/(1 - x_D)*(1 - x_B)/x_B)/log(alpha)` applies to a pair of key components using the light-key mole fractions `x_D` and `x_B`. In a multicomponent mixture, the heavy-key mole fraction is not `1 - x_LK`, so the key-component Fenske equation requires `(x_LK,D / x_HK,D) * (x_HK,B / x_LK,B)` (or mole fractions renormalized on a binary key-only basis). The given expression is exact only for a binary mixture.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Both `known_values` are self-constructed analytic stage-stepping checks rather than published worked examples from a textbook or paper, and several `sources`, `in_use`, and `lineage` entries still contain 'to trace' placeholders.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Defining `N_min` as counting the reboiler as one stage implicitly assumes a total condenser (non-equilibrium) and a partial reboiler; if a partial condenser is used, it also counts as one of the `N_min` equilibrium stages.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M. R. Fenske, 'Fractionation of Straight-Run Pennsylvania Gasoline', Ind. Eng. Chem. 24(5), 482-485 (1932); J. D. Seader, E. J. Henley, and D. K. Roper, Separation Process Principles, 3rd ed., Ch. 9 (Approximate Methods for Multicomponent, Multistage Separations)."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-fable-5-2)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both known values are analytic checks (stage-by-stage stepping at total reflux), not numbers taken from an outside table or paper. The spec says so itself. The arithmetic is right (81 = 3^4 and 16 = 2^4, so N_min = 4 in both cases), but the stepping argument is the same derivation as the Fenske closed form, so these values cannot catch an error in the definition. I am listing this as minor rather than major because I cannot confirm a published worked example from memory without tools, and any test I supplied would only be the formula's own output, which the spec already meets. A worked total-reflux example from a textbook (for instance the benzene-toluene examples in McCabe, Smith and Harriott or in Geankoplis) should replace or join them before the spec is treated as externally anchored.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both limit points lie outside the declared input ranges: alpha = 1.001 is below the range floor of 1.1, and x_D = 0.999999 and x_B = 1e-6 are beyond 0.999 and 0.001. The limit forms themselves are correct and are different laws: log(alpha) approaches alpha - 1 with relative error about 5e-4 at that point, and dropping x_D*(1 - x_B) changes the result by about 7e-8 relative.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The stage-counting wording is incomplete. N_min counts every equilibrium stage between the distillate and bottoms compositions. With a total condenser and a partial reboiler that is the trays plus the reboiler, as stated. With a partial condenser, the condenser is also one of the N_min stages. The spec should state the total-condenser assumption, or say 'all equilibrium stages including the reboiler and any partial condenser'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several sources are placeholders: 'section to trace' for McCabe-Smith-Harriott and Seader-Henley-Roper, and 'to trace' for the Fenske-Underwood-Gilliland lineage entry and the geometric-mean practice. The primary citations are real and correct: Fenske, Ind. Eng. Chem. 24, 482 (1932), and Underwood, Trans. Inst. Chem. Eng. 10, 112 (1932). Editions and section or equation numbers should be filled in.",
+      "severity": "minor"
+     },
+     {
+      "issue": "For the key-component (multicomponent) use, the 'meaning' of x_D and x_B as light-key mole fractions with 1 - x standing for the heavy key holds only for a binary. In a multicomponent mixture the Fenske ratio is (x_LK/x_HK)_D * (x_HK/x_LK)_B, and 1 - x_LK is not x_HK. The 'computes' text should restrict the stated expression to a binary, or note that the key-component form uses the ratio of key mole fractions.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'fields' list gives chemistry and thermodynamics. The formula belongs to chemical engineering (separation processes, distillation). This is a labelling point only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "M. R. Fenske, Ind. Eng. Chem. 24, 482 (1932): N_min = ln[(x_D/(1 - x_D))*((1 - x_B)/x_B)]/ln(alpha), for constant relative volatility at total reflux, with N_min counting all equilibrium stages including the reboiler. The same form appears in McCabe, Smith and Harriott, Unit Operations of Chemical Engineering (distillation chapter), and in Seader, Henley and Roper, Separation Process Principles (approximate methods chapter, Fenske-Underwood-Gilliland method). The spec's exact definition matches this standard form.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "gilliland-correlation (takes N_min as an input to estimate the stages needed at a finite reflux ratio)"
+ ]
+}

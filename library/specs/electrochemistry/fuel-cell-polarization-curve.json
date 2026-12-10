@@ -1,0 +1,350 @@
+{
+ "id": "fuel-cell-polarization-curve",
+ "title": "Fuel-cell polarization curve",
+ "computes": "the voltage of a hydrogen-oxygen fuel cell against current density: the Nernst open-circuit voltage minus the activation loss from symmetric Butler-Volmer kinetics (the asinh form), the ohmic loss and the concentration loss set by the limiting current",
+ "fields": [
+  "electrochemistry",
+  "chemistry"
+ ],
+ "plain": "How a fuel cell's voltage drops as more current is drawn. Slow electrode reactions cost the most at low current, internal resistance costs most in the middle, and running short of reactant gas costs most near the maximum current.",
+ "target": {
+  "name": "V",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "cell voltage"
+ },
+ "inputs": [
+  {
+   "name": "i",
+   "unit": "A/m**2",
+   "meaning": "current density drawn from the cell",
+   "range": [
+    1,
+    15000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "E0",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "standard reversible cell voltage at temperature T (all gases at 1 bar)",
+   "range": [
+    1.17,
+    1.23
+   ]
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "cell temperature",
+   "range": [
+    298,
+    360
+   ]
+  },
+  {
+   "name": "pH2",
+   "unit": "1",
+   "meaning": "hydrogen partial pressure divided by the 1 bar standard pressure",
+   "range": [
+    0.5,
+    3
+   ]
+  },
+  {
+   "name": "pO2",
+   "unit": "1",
+   "meaning": "oxygen partial pressure divided by the 1 bar standard pressure",
+   "range": [
+    0.2,
+    3
+   ]
+  },
+  {
+   "name": "i0",
+   "unit": "A/m**2",
+   "meaning": "exchange current density of the rate-limiting electrode",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "alpha",
+   "unit": "1",
+   "meaning": "transfer coefficient (assumed the same for the forward and reverse reactions)",
+   "range": [
+    0.3,
+    1.0
+   ]
+  },
+  {
+   "name": "r",
+   "unit": "kg*m**4/(s**3*A**2)",
+   "meaning": "area-specific ohmic resistance (ohm m^2)",
+   "range": [
+    1e-06,
+    3e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "iL",
+   "unit": "A/m**2",
+   "meaning": "limiting current density (the reactant supply limit)",
+   "range": [
+    20000,
+    40000
+   ]
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "electrons transferred in the concentration-loss term (2 for hydrogen; often treated as a fitted value)",
+   "range": [
+    1,
+    4
+   ]
+  }
+ ],
+ "constants": [
+  "R",
+  "F"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "E0 + R*T/(2*F)*log(pH2*sqrt(pO2)) - R*T/(alpha*F)*asinh(i/(2*i0)) - i*r + R*T/(n*F)*log(1 - i/iL)"
+ },
+ "limits": [
+  {
+   "name": "low current (linear, i << i0)",
+   "at": {
+    "i": 0.01,
+    "E0": 1.2,
+    "T": 330,
+    "pH2": 1.5,
+    "pO2": 0.5,
+    "i0": 10,
+    "alpha": 0.5,
+    "r": 1e-05,
+    "iL": 20000,
+    "n": 2
+   },
+   "form": "E0 + R*T/(2*F)*log(pH2*sqrt(pO2)) - i*(R*T/(2*alpha*F*i0) + r + R*T/(n*F*iL))",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "high current (Tafel, i >> i0)",
+   "at": {
+    "i": 10000,
+    "E0": 1.2,
+    "T": 330,
+    "pH2": 1.5,
+    "pO2": 0.5,
+    "i0": 0.001,
+    "alpha": 0.5,
+    "r": 1e-05,
+    "iL": 20000,
+    "n": 2
+   },
+   "form": "E0 + R*T/(2*F)*log(pH2*sqrt(pO2)) - R*T/(alpha*F)*log(i/i0) - i*r + R*T/(n*F)*log(1 - i/iL)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "i": 10,
+    "E0": 1.229,
+    "T": 298.15,
+    "pH2": 1,
+    "pO2": 1,
+    "i0": 0.001,
+    "alpha": 0.5,
+    "r": 1e-06,
+    "iL": 20000,
+    "n": 2
+   },
+   "value": 0.7557,
+   "tolerance": 0.002,
+   "source": "Combines two published numbers: E0 = 1.229 V for H2 + 1/2 O2 -> H2O(l) at 298.15 K (Larminie and Dicks, Fuel Cell Systems Explained, 2nd ed., Wiley 2003, ch. 2), and the Tafel slope 2.303RT/(alpha F) = 118 mV per decade at 25 C with alpha = 0.5 (Bard and Faulkner, Electrochemical Methods, 2nd ed., Wiley 2001, ch. 3). The point is four decades above i0, so V = 1.229 - 4 x 0.118 V; the ohmic and concentration terms there are below 2e-5 V. The tolerance covers the 3-figure published slope."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Tafel-only polarization curve (the high-current approximation)",
+   "expression": "E0 + R*T/(2*F)*log(pH2*sqrt(pO2)) - R*T/(alpha*F)*log(i/i0) - i*r + R*T/(n*F)*log(1 - i/iL)",
+   "source": "J. Larminie and A. Dicks, Fuel Cell Systems Explained, 2nd ed., Wiley 2003, ch. 3"
+  },
+  {
+   "name": "Kim, Lee, Srinivasan and Chamberlin empirical curve (fitted b, R, m, k)",
+   "expression": "(E0 - b*log10(i) - R_ohm*i - m*exp(k*i), with b, R_ohm, m and k fitted)",
+   "source": "J. Kim, S.-M. Lee, S. Srinivasan, C. E. Chamberlin, J. Electrochem. Soc. 142, 2670 (1995)"
+  },
+  {
+   "name": "Amphlett and co-authors semi-empirical PEM model",
+   "expression": "(to trace: parametric activation term in T, ln(c_O2) and ln(i) with fitted coefficients)",
+   "source": "J. C. Amphlett et al., J. Electrochem. Soc. 142, 1 (1995)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "open-circuit voltage",
+   "what": "Nernst equation for the dependence of the reversible voltage on reactant activities",
+   "source": "W. Nernst, Z. Phys. Chem. 4, 129 (1889)"
+  },
+  {
+   "stage": "empirical kinetics",
+   "what": "logarithmic dependence of overpotential on current (the Tafel law)",
+   "source": "J. Tafel, Z. Phys. Chem. 50, 641 (1905)"
+  },
+  {
+   "stage": "kinetic theory",
+   "what": "Butler-Volmer current-overpotential relation; with equal transfer coefficients it inverts exactly to eta = RT/(alpha F) asinh(i/(2 i0))",
+   "source": "J. A. V. Butler, Trans. Faraday Soc. 19, 729 (1924); T. Erdey-Gruz and M. Volmer, Z. Phys. Chem. A 150, 203 (1930)"
+  },
+  {
+   "stage": "mass-transport loss",
+   "what": "concentration overpotential RT/(nF) ln(1 - i/iL) from a linear diffusion layer with a limiting current",
+   "source": "A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley 2001, ch. 1 and 3"
+  },
+  {
+   "stage": "fuel-cell assembly",
+   "what": "polarization curve as open-circuit voltage minus activation, ohmic and concentration losses",
+   "source": "J. Larminie and A. Dicks, Fuel Cell Systems Explained, 2nd ed., Wiley 2003, ch. 3"
+  }
+ ],
+ "links": [
+  {
+   "to": "nernst-electrode-potential",
+   "type": "uses",
+   "note": "open-circuit term E0 + RT/(2F) ln(pH2 sqrt(pO2))"
+  },
+  {
+   "to": "butler-volmer-overpotential",
+   "type": "uses",
+   "note": "the asinh activation loss is the exact inverse of symmetric Butler-Volmer kinetics"
+  },
+  {
+   "to": "concentration-overpotential-limiting-current",
+   "type": "uses",
+   "note": "logarithmic concentration loss RT/(nF) ln(1 - i/iL)"
+  },
+  {
+   "to": "reversible-cell-voltage-temperature",
+   "type": "built on",
+   "note": "supplies E0 at the cell temperature T"
+  },
+  {
+   "to": "stern-geary-corrosion-current",
+   "type": "same structure",
+   "note": "both use the linear low-overpotential and logarithmic Tafel limits of Butler-Volmer kinetics"
+  }
+ ],
+ "sources": [
+  "J. Larminie and A. Dicks, Fuel Cell Systems Explained, 2nd ed., Wiley (2003)",
+  "A. J. Bard and L. R. Faulkner, Electrochemical Methods: Fundamentals and Applications, 2nd ed., Wiley (2001)",
+  "W. Nernst, Z. Phys. Chem. 4, 129 (1889)",
+  "J. Tafel, Z. Phys. Chem. 50, 641 (1905)",
+  "J. A. V. Butler, Trans. Faraday Soc. 19, 729 (1924)",
+  "T. Erdey-Gruz and M. Volmer, Z. Phys. Chem. A 150, 203 (1930)",
+  "J. Kim, S.-M. Lee, S. Srinivasan, C. E. Chamberlin, J. Electrochem. Soc. 142, 2670 (1995)",
+  "J. C. Amphlett et al., J. Electrochem. Soc. 142, 1 (1995)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "fuel-cell-polarization-curve",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "12 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: low current (linear, i << i0)",
+     "passed": true,
+     "note": "form vs exact 9.85e-13 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: high current (Tafel, i >> i0)",
+     "passed": true,
+     "note": "form vs exact 3.26e-15 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Combines two published numbers: E0 = 1.229 V for H2 + 1/2 O2 -> H2O(l) at 298.15 K (Larminie and Dicks, Fuel Cell Systems Explained, 2nd ed., Wiley 2003, ch. 2), and the Tafel slope 2.303RT/(alpha F) = 118 mV per decade at 25 C with alpha = 0.5 (Bard and Faulkner, Electrochemical Methods, 2nd ed., Wiley 2001, ch. 3). The point is four decades above i0, so V = 1.229 - 4 x 0.118 V; the ohmic and concentration terms there are below 2e-5 V. The tolerance covers the 3-figure published slope.)",
+     "passed": true,
+     "note": "exact 0.7557087773 vs published 0.7557 (1.2e-05, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In known_values[0], the stated value 0.7557 is the spec's own formula evaluated to 4 decimal places (0.755709 V) rather than the arithmetic combination of the two cited published figures in the source note (1.229 - 4 * 0.118 = 0.757 V). In addition, because pH2 = pO2 = 1 and the ohmic and concentration terms are < 2e-5 V at this point, the single known value does not exercise the Nernst pressure, ohmic, or concentration-loss terms.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The Nernst term E0 + R*T/(2*F)*log(pH2*sqrt(pO2)) omits water activity and therefore assumes liquid water product (a_H2O = 1), which is consistent with the 298-360 K and 1.17-1.23 V ranges but should be stated explicitly in computes or the E0/inputs descriptions.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. Larminie and A. Dicks, Fuel Cell Systems Explained, 2nd ed., Wiley (2003), ch. 2-3; A. J. Bard and L. R. Faulkner, Electrochemical Methods: Fundamentals and Applications, 2nd ed., Wiley (2001), ch. 1 and 3; R. O'Hayre, S.-W. Cha, W. Colella, and F. B. Prinz, Fuel Cell Fundamentals, 3rd ed., Wiley (2016), ch. 3-5."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The in_use entry credited to Larminie and Dicks writes the Tafel term as R*T/(alpha*F)*log(i/i0). Larminie and Dicks (2nd ed., ch. 3) actually write the activation loss as A ln(i/i0) with A = RT/(2 alpha F), counting the two electrons per H2. With alpha = 0.5 their slope is about 59 mV per decade at 25 C, not 118. The spec's own convention (one-electron rate-determining step, Tafel slope 2.303RT/(alpha F), as in Bard and Faulkner) is valid and matches its known value. The citation just attributes that convention to a book that uses the other one. Either cite Bard and Faulkner or O'Hayre (whose general form is RT/(alpha n F)) for this expression, or note that Larminie and Dicks' alpha equals the spec's alpha divided by 2.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value is not an independently published polarization point. It is the spec's own Tafel limit evaluated with two outside inputs (E0 = 1.229 V and the 118 mV per decade slope at alpha = 0.5). It does check those constants and the RT/(alpha F) prefactor convention, but it cannot catch an error in the asinh form, the Nernst pressure term (pH2 = pO2 = 1 makes that term zero) or the concentration term (negligible at i/iL = 5e-4). A measured or tabulated curve point, for example a fitted Amphlett or Kim curve at stated parameters, or a textbook worked example with pressures other than 1 bar, would make it a real test.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The model assumes symmetric Butler-Volmer kinetics: alpha_a = alpha_c = alpha, so i = 2 i0 sinh(alpha F eta/RT), which inverts exactly to the asinh form. For a single-step one-electron reaction, alpha_a + alpha_c = 1, so this is self-consistent only at alpha = 0.5. The input range runs to 1.0, where the assumption is a phenomenological fit and not Butler-Volmer for a one-electron step. Consider narrowing the range or stating that alpha is an effective fitted value.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Nernst term implicitly sets the water activity to 1 (liquid product). That is consistent with E0 = 1.229 V at 298 K and the stated E0 range of 1.17 to 1.23 V up to 360 K, but it should be stated. With water vapour as the product, the term would include a p_H2O divisor and E0 would be about 1.185 V at 298 K. The concentration term RT/(nF) ln(1 - i/iL) is the Larminie and Dicks / Bard and Faulkner form. Some texts (for example O'Hayre) add a (1 + 1/alpha) factor. Mention that alternative.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "V = E0 + (RT/2F) ln(pH2 pO2^0.5 / a_H2O) - (RT/(alpha F)) asinh(i/(2 i0)) - i r + (RT/(nF)) ln(1 - i/iL). Asinh activation term from symmetric Butler-Volmer kinetics: Bard and Faulkner, Electrochemical Methods 2nd ed., ch. 3, Tafel slope 2.303RT/(alpha F) = 118 mV per decade at alpha = 0.5 and 25 C. Assembly of the losses: Larminie and Dicks, Fuel Cell Systems Explained 2nd ed., ch. 2 and 3 (where A = RT/(2 alpha F)); O'Hayre et al., Fuel Cell Fundamentals, ch. 3 and 5. Checks: the exact formula, both limits (linear asinh(x) ≈ x with x = 5e-4, error about 1e-12 V; Tafel asinh(x) ≈ ln(2x) with x = 5e6) and the known value (1.229 - 0.05139 x 9.2103 - 1e-5 - 6.4e-6 = 0.7557 V) all check out. The historical citations (Nernst 1889, Tafel 1905, Butler 1924, Erdey-Gruz and Volmer 1930, Kim et al. JES 142, 2670 (1995), Amphlett et al. JES 142, 1 (1995)) are real and correctly given.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

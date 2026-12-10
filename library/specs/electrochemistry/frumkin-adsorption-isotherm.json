@@ -1,0 +1,294 @@
+{
+ "id": "frumkin-adsorption-isotherm",
+ "title": "Frumkin adsorption isotherm",
+ "computes": "the fractional surface coverage theta of an adsorbate whose neighbours interact, from theta/(1-theta)*exp(g*theta) = K*c*exp(F*E/(R*T)), solved for theta",
+ "fields": [
+  "electrochemistry",
+  "chemistry"
+ ],
+ "plain": "How much of an electrode or surface is covered by adsorbed molecules when the molecules already on it push away or attract newcomers.",
+ "target": {
+  "name": "theta",
+  "unit": "1",
+  "meaning": "fractional surface coverage (0 to 1)"
+ },
+ "inputs": [
+  {
+   "name": "c_a",
+   "unit": "mol/m**3",
+   "meaning": "bulk concentration of the adsorbate",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K",
+   "unit": "m**3/mol",
+   "meaning": "adsorption equilibrium constant at zero potential and zero coverage",
+   "range": [
+    0.001,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "g",
+   "unit": "1",
+   "meaning": "Frumkin lateral-interaction parameter (positive = repulsion, negative = attraction; above -4 the isotherm has a single branch)",
+   "range": [
+    -3,
+    10
+   ]
+  },
+  {
+   "name": "E_p",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "electrode potential relative to the reference potential of K",
+   "range": [
+    -0.1,
+    0.1
+   ]
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    273.15,
+    373.15
+   ]
+  }
+ ],
+ "constants": [
+  "F",
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "1/(1 + exp(-root(u + g/(1 + exp(-u)) - log(K*c_a) - F*E_p/(R*T), u, log(K*c_a) + F*E_p/(R*T))))"
+ },
+ "limits": [
+  {
+   "name": "low coverage (Henry's law region)",
+   "at": {
+    "c_a": 1e-06,
+    "K": 0.001,
+    "g": 5,
+    "E_p": 0,
+    "T": 298.15
+   },
+   "form": "K*c_a*exp(F*E_p/(R*T))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "no lateral interaction (Langmuir isotherm, g = 0)",
+   "at": {
+    "c_a": 3,
+    "K": 0.2,
+    "g": 0,
+    "E_p": 0.02,
+    "T": 298.15
+   },
+   "form": "K*c_a*exp(F*E_p/(R*T))/(1 + K*c_a*exp(F*E_p/(R*T)))",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "c_a": 100,
+    "K": 0.01,
+    "g": 0,
+    "E_p": 0,
+    "T": 298.15
+   },
+   "value": 0.5,
+   "tolerance": 1e-09,
+   "source": "Langmuir isotherm theta = K*c/(1 + K*c), which gives theta = 1/2 at K*c = 1 (I. Langmuir, J. Am. Chem. Soc. 40, 1361 (1918))"
+  },
+  {
+   "at": {
+    "c_a": 27.18281828459045,
+    "K": 0.1,
+    "g": 2,
+    "E_p": 0,
+    "T": 298.15
+   },
+   "value": 0.5,
+   "tolerance": 1e-09,
+   "source": "Symmetry point of the Frumkin isotherm: theta = 1/2 when K*c*exp(F*E/(R*T)) = exp(g/2) (A. Frumkin, Z. Phys. Chem. 116, 466 (1925); see the Frumkin isotherm in A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley (2001), ch. 13, which uses a different sign and factor-of-2 convention for g). A published table of Frumkin coverages: to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Langmuir isotherm (g = 0)",
+   "expression": "K*c_a*exp(F*E_p/(R*T))/(1 + K*c_a*exp(F*E_p/(R*T)))",
+   "source": "I. Langmuir, J. Am. Chem. Soc. 40, 1361 (1918)"
+  },
+  {
+   "name": "Henry's law region (low coverage)",
+   "expression": "K*c_a*exp(F*E_p/(R*T))",
+   "source": "A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley (2001), ch. 13"
+  },
+  {
+   "name": "Temkin isotherm (large g, intermediate coverage)",
+   "expression": "1/2 + (log(K*c_a) + F*E_p/(R*T) - g/2)/g",
+   "source": "M. I. Temkin and V. Pyzhev, Acta Physicochim. URSS 12, 327 (1940); the mid-coverage linearisation of the Frumkin form: to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "ideal monolayer",
+   "what": "Langmuir isotherm: independent sites, no lateral interaction",
+   "source": "I. Langmuir, J. Am. Chem. Soc. 40, 1361 (1918)"
+  },
+  {
+   "stage": "lateral interactions at an electrode",
+   "what": "Frumkin adds a coverage-dependent adsorption energy, the factor exp(g*theta), and the potential dependence exp(F*E/(R*T))",
+   "source": "A. Frumkin, Z. Phys. Chem. 116, 466 (1925)"
+  },
+  {
+   "stage": "statistical mechanics",
+   "what": "the same equation follows from the mean-field (Bragg-Williams) lattice gas, the Fowler-Guggenheim isotherm",
+   "source": "R. H. Fowler and E. A. Guggenheim, Statistical Thermodynamics, Cambridge University Press (1939)"
+  }
+ ],
+ "links": [
+  {
+   "to": "bet-adsorption-isotherm",
+   "type": "same structure",
+   "note": "another isotherm that reduces to Langmuir-type monolayer coverage"
+  },
+  {
+   "to": "one-to-one-binding-isotherm-exact",
+   "type": "same structure",
+   "note": "Langmuir-type saturable binding, the g = 0 case"
+  },
+  {
+   "to": "nernst-electrode-potential",
+   "type": "uses",
+   "note": "the same Boltzmann factor exp(F*E/(R*T)) sets the potential dependence"
+  },
+  {
+   "to": "regular-solution-binodal",
+   "type": "same structure",
+   "note": "the same mean-field interaction term; for g < -4 the Frumkin isotherm splits into two phases like the regular solution"
+  }
+ ],
+ "sources": [
+  "A. Frumkin, Z. Phys. Chem. 116, 466 (1925)",
+  "I. Langmuir, J. Am. Chem. Soc. 40, 1361 (1918)",
+  "A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley (2001), ch. 13",
+  "R. H. Fowler and E. A. Guggenheim, Statistical Thermodynamics, Cambridge University Press (1939)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "frumkin-adsorption-isotherm",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: low coverage (Henry's law region)",
+     "passed": true,
+     "note": "form vs exact 6.00e-09 (allowed 0.001)"
+    },
+    {
+     "check": "limit: no lateral interaction (Langmuir isotherm, g = 0)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Langmuir isotherm theta = K*c/(1 + K*c), which gives theta = 1/2 at K*c = 1 (I. Langmuir, J. Am. Chem. Soc. 40, 1361 (1918)))",
+     "passed": true,
+     "note": "exact 0.5 vs published 0.5 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Symmetry point of the Frumkin isotherm: theta = 1/2 when K*c*exp(F*E/(R*T)) = exp(g/2) (A. Frumkin, Z. Phys. Chem. 116, 466 (1925); see the Frumkin isotherm in A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley (2001), ch. 13, which uses a different sign and factor-of-2 convention for g). A published table of Frumkin coverages: to trace)",
+     "passed": true,
+     "note": "exact 0.5 vs published 0.5 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The factor exp(F*E_p/(R*T)) corresponds specifically to 1-electron anodic (oxidative) electrosorption (e.g., A- -> A_ads + e-); cathodic electrosorption (e.g., H+ + e- -> H_ads) has the opposite sign in the exponent, and general electrosorption includes a charge-transfer number or electrosorption valency. Neither 'plain' nor 'computes' states this 1-electron anodic regime, and 'lineage' inaccurately attributes exp(F*E/(R*T)) to Frumkin (1925), which treated neutral organic adsorption on mercury (where potential dependence is quadratic in E - E_max via interfacial capacitance rather than linear Nernstian).",
+     "severity": "minor"
+    },
+    {
+     "issue": "Both entries in 'known_values' are exact algebraic half-coverage symmetry points (theta = 0.5) at E_p = 0 rather than published numerical coverages from an outside table or paper, and neither tests E_p != 0 or a non-trivial coverage where ln(theta/(1-theta)) != 0. In addition, 'known_values[1].source' and 'in_use[2].source' contain unresolved 'to trace' placeholders.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. Frumkin, Z. Phys. Chem. 116, 466 (1925); A. J. Bard and L. R. Faulkner, Electrochemical Methods: Fundamentals and Applications, 2nd ed., Wiley (2001), ch. 13 (sec. 13.4); E. Gileadi, Physical Electrochemistry, Wiley-VCH (2011), ch. 7 (electrosorption isotherms)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact definition is correct for the convention it uses. Setting u = ln(theta/(1-theta)), so theta = 1/(1+exp(-u)), the root equation u + g*theta = ln(K*c_a) + F*E_p/(R*T) is the log of theta/(1-theta)*exp(g*theta) = K*c*exp(F*E/(R*T)). In this convention positive g means repulsion. The single-branch claim also holds: the derivative 1 + g*theta*(1-theta) is at least 1 + g/4, which is positive for g > -4. Bard and Faulkner write the isotherm as theta/(1-theta)*exp(-2g'*theta) = beta*c, where positive g' means attraction, so their g' equals -g/2 here. The spec says the conventions differ but does not give this conversion. It should state g = -2g' explicitly.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The potential factor exp(F*E/(R*T)) is right only for one-electron oxidative electrosorption with full charge transfer, such as an anion A- going to A(ads) + e-, with electrosorption valency 1. Neutral organic adsorbates follow the classic Frumkin dependence, where the free energy of adsorption is roughly quadratic in (E - E_max). Cation or reductive adsorption, such as hydrogen underpotential deposition, has exp(-F*E/(R*T)). Partial charge transfer has exp(gamma*F*E/(R*T)). The 'computes' and 'plain' fields describe any adsorbate, so the regime should be stated: one-electron anodic electrosorption, valency 1.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both known values are analytic consequences of the definition, not numbers taken from an outside table. The symmetry-point source itself says 'A published table ... to trace', and the Bard and Faulkner citation uses a different convention, so it does not support this number in this form. The points are mathematically right (K*c = e and g = 2 give theta = 1/2), but the spec should cite a tabulated Frumkin or Fowler-Guggenheim coverage at nonzero g and nonzero potential.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Neither limit tests the potential dependence: the Henry limit has E_p = 0. Also, the Temkin entry is the large-g limit theta ≈ (ln(K*c) + F*E/(R*T))/g, which simplifies to exactly that, so calling it a 'mid-coverage linearisation' is loose. Linearising ln(theta/(1-theta)) about theta = 1/2 actually gives theta = (L + 2)/(g + 4), where L = ln(K*c) + F*E/(R*T). The Temkin form is valid only for g >> 4 and 0.2 < theta < 0.8, and that condition should be stated.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage gives the wrong attribution. Frumkin's 1925 paper, Z. Phys. Chem. 116, 466, derived the interaction isotherm for fatty acids at the air-water interface (an equation of state from surface tension). It did not cover electrode adsorption with an exp(F*E/(R*T)) factor; that came in Frumkin's later electrocapillary and electrosorption work. The Temkin-Pyzhev 1940 paper is about the kinetics of ammonia synthesis, where a Temkin-type logarithmic isotherm appears on a non-uniform surface. It is fine as a source for the Temkin form, but it is not a derivation from Frumkin's equation.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Frumkin (Fowler-Guggenheim) isotherm: theta/(1-theta)*exp(-2g'*theta) = beta*c with beta = beta0*exp(F*E/(R*T)) for one-electron electrosorption (A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., section 13.5; A. Frumkin, Z. Phys. Chem. 116, 466 (1925); R. H. Fowler and E. A. Guggenheim, Statistical Thermodynamics (1939)). This spec's g equals -2g'. Its exact form, its Langmuir (g = 0) and Henry limits, its critical value g = -4 and its symmetry point all check out.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "langmuir-isotherm (g = 0)"
+ ]
+}

@@ -1,0 +1,306 @@
+{
+ "id": "rogowski-transformer-leakage-inductance",
+ "title": "Transformer leakage inductance with the Rogowski correction factor",
+ "computes": "the leakage inductance, referred to one winding, of two concentric cylindrical windings of equal height, with Rogowski's factor correcting the ideal axial-field result for the finite ratio of winding height to radial spacing",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "Some of the magnetic field in a transformer passes between the two windings instead of linking both. This field sets the leakage inductance, which limits short-circuit current and causes voltage drop. Real windings are not infinitely tall, so the field spreads out at their ends. Rogowski's factor corrects for that spreading.",
+ "target": {
+  "name": "L",
+  "unit": "kg*m**2/(s**2*A**2)",
+  "meaning": "leakage inductance referred to the winding with N turns"
+ },
+ "inputs": [
+  {
+   "name": "N",
+   "unit": "1",
+   "meaning": "number of turns of the reference winding",
+   "range": [
+    10,
+    2000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "l_mt",
+   "unit": "m",
+   "meaning": "mean length of turn over both windings and the gap between them",
+   "range": [
+    0.1,
+    5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "h",
+   "unit": "m",
+   "meaning": "axial height of the windings (taken equal)",
+   "range": [
+    0.05,
+    2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "radial width of the insulation gap between the two windings",
+   "range": [
+    0.002,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b1",
+   "unit": "m",
+   "meaning": "radial build of the inner winding",
+   "range": [
+    0.005,
+    0.2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b2",
+   "unit": "m",
+   "meaning": "radial build of the outer winding",
+   "range": [
+    0.005,
+    0.2
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "mu0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "mu0*N**2*l_mt/h*(a + (b1 + b2)/3)*(1 - (1 - exp(-pi*h/(a + b1 + b2)))/(pi*h/(a + b1 + b2)))"
+ },
+ "limits": [
+  {
+   "name": "tall windings (h much greater than a + b1 + b2): the correction falls to 1 - (a+b1+b2)/(pi*h), and exp(-x) is negligible",
+   "at": {
+    "N": 100,
+    "l_mt": 1,
+    "h": 2,
+    "a": 0.005,
+    "b1": 0.01,
+    "b2": 0.01
+   },
+   "form": "mu0*N**2*l_mt/h*(a + (b1 + b2)/3)*(1 - (a + b1 + b2)/(pi*h))",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "very short windings (h much less than a + b1 + b2): the correction tends to pi*h/(2*(a+b1+b2))",
+   "at": {
+    "N": 100,
+    "l_mt": 1,
+    "h": 0.0001,
+    "a": 0.1,
+    "b1": 0.2,
+    "b2": 0.2
+   },
+   "form": "mu0*N**2*l_mt/h*(a + (b1 + b2)/3)*pi*h/(2*(a + b1 + b2))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "N": 100,
+    "l_mt": 1,
+    "h": 1,
+    "a": 0.01,
+    "b1": 0.02,
+    "b2": 0.02
+   },
+   "value": 0.000288548647,
+   "tolerance": 1e-06,
+   "source": "to trace: a hand check of the closed form (K_R = 0.984085 at x = 20*pi), not a published table value; replace it with a worked example from Kulkarni and Khaparde (2004), chapter 3, or a similar design text once verified"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "classical concentric-winding leakage inductance (no Rogowski correction, ideal axial field)",
+   "expression": "mu0*N**2*l_mt/h*(a + (b1 + b2)/3)",
+   "source": "standard transformer design texts, for example S. V. Kulkarni and S. A. Khaparde, Transformer Engineering: Design and Practice, Marcel Dekker (2004), chapter 3"
+  },
+  {
+   "name": "Rogowski factor in the common design form",
+   "expression": "1 - (1 - exp(-pi*h/(a + b1 + b2)))/(pi*h/(a + b1 + b2))",
+   "source": "S. V. Kulkarni and S. A. Khaparde, Transformer Engineering: Design and Practice, Marcel Dekker (2004), chapter 3"
+  },
+  {
+   "name": "tall-winding approximation of the Rogowski factor",
+   "expression": "1 - (a + b1 + b2)/(pi*h)",
+   "source": "follows from the common form when exp(-pi*h/(a+b1+b2)) is negligible; to trace in a published text"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "ideal model",
+   "what": "Ampere's law with a purely axial leakage field. The field rises linearly across each winding and is flat across the gap, so the stored energy gives the factor a + (b1+b2)/3",
+   "source": "classical transformer theory; standard design texts (Kulkarni and Khaparde, 2004)"
+  },
+  {
+   "stage": "end-effect correction",
+   "what": "Rogowski's analysis of the leakage field, with the field spreading at the winding ends. It reduces to a multiplicative factor of the reduced height pi*h/(a+b1+b2)",
+   "source": "W. Rogowski, Mitteilungen über Forschungsarbeiten des VDI, Heft 71 (1909)"
+  },
+  {
+   "stage": "scope of the definition",
+   "what": "The definition here is the closed-form Rogowski factor used in design practice. Rogowski's fuller expression has extra exponential terms that depend on the distance from the windings to the yoke. Its exact form, and whether it is the more exact model for the idealised geometry, are still to trace",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "solenoid-inductance-nagaoka",
+   "type": "same structure",
+   "note": "an ideal infinite-length result multiplied by a finite-length correction factor that tends to 1 for tall coils"
+  },
+  {
+   "to": "carter-air-gap-coefficient",
+   "type": "same structure",
+   "note": "a fringing-field correction to an idealised uniform-field magnetic path"
+  },
+  {
+   "to": "dowell-winding-ac-resistance",
+   "type": "same structure",
+   "note": "the same one-dimensional leakage-field model of layered transformer windings, used here for inductance and there for AC loss"
+  },
+  {
+   "to": "coaxial-loops-mutual-inductance",
+   "type": "built on",
+   "note": "leakage inductance equals self-inductance minus the coupled part for concentric coils; the filament-level exact treatment"
+  }
+ ],
+ "sources": [
+  "W. Rogowski, Über das Streufeld und den Streuinduktionskoeffizienten eines Transformators mit Scheibenwicklung und geteilten Endspulen, Mitteilungen über Forschungsarbeiten auf dem Gebiete des Ingenieurwesens (VDI), Heft 71 (1909)",
+  "S. V. Kulkarni and S. A. Khaparde, Transformer Engineering: Design and Practice, Marcel Dekker, New York (2004)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rogowski-transformer-leakage-inductance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: tall windings (h much greater than a + b1 + b2): the correction falls to 1 - (a+b1+b2)/(pi*h), and exp(-x) is negligible",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: very short windings (h much less than a + b1 + b2): the correction tends to pi*h/(2*(a+b1+b2))",
+     "passed": true,
+     "note": "form vs exact 2.09e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (to trace: a hand check of the closed form (K_R = 0.984085 at x = 20*pi), not a published table value; replace it with a worked example from Kulkarni and Khaparde (2004), chapter 3, or a similar design text once verified)",
+     "passed": true,
+     "note": "exact 0.0002885486476 vs published 0.000288548647 (2.2e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole known value is a hand evaluation of this same closed form, as its source states, not a number taken from a table or worked example. At the stated point delta = a+b1+b2 = 0.05 m and x = pi*h/delta = 20*pi, so exp(-x) is negligible and KR = 1 - 1/(20*pi) = 1 - 0.05/pi. With mu0 = 4*pi*1e-7 the standard expression equals (2.8e-4/3)*(pi - 0.05) = 2.88548647635e-4 H. The listed 0.000288548647 is that value truncated, inside the stated tolerance, so the arithmetic is right and the gap is that the entry does not independently confirm the formula. The exact definition, both limits, and the two cited works are the standard ones.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "N": 100,
+       "l_mt": 1,
+       "h": 1,
+       "a": 0.01,
+       "b1": 0.02,
+       "b2": 0.02
+      },
+      "value": 0.000288548647635,
+      "source": "Algebraic evaluation of the design formula L = mu0*N**2*l_mt/h*(a+(b1+b2)/3)*KR, KR = 1-(1-exp(-x))/x, x = pi*h/(a+b1+b2), mu0 = 4*pi*1e-7. Here x = 20*pi, exp(-x) ~ 0, so L = (4*pi*1e-3)*(0.07/3)*(1-0.05/pi) = (2.8e-4/3)*(pi-0.05). Same result as Kulkarni and Khaparde, Transformer Engineering (Marcel Dekker, 2004), Ch. 3; not a separate published table entry."
+     }
+    }
+   ],
+   "standard_reference": "S. V. Kulkarni and S. A. Khaparde, Transformer Engineering: Design and Practice, Marcel Dekker (2004), Ch. 3: for equal-height concentric windings, L = mu0*N^2*l_mt/h*(a+(b1+b2)/3)*KR referred to the N-turn winding, with Rogowski factor KR = 1-(1-exp(-pi*h/delta))/(pi*h/delta) = 1-(delta/(pi*h))*(1-exp(-pi*h/delta)), delta = a+b1+b2 (energy width a+(b1+b2)/3, fringing width delta). Tall limit KR -> 1-delta/(pi*h); short limit KR -> pi*h/(2*delta). Origin of the correction: W. Rogowski, Mitteilungen ueber Forschungsarbeiten auf dem Gebiete des Ingenieurwesens (VDI), Heft 71 (1909)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is computed from the spec's own closed form (the spec says so: 'a hand check ... not a published table value'). It is not an outside check. I recomputed it independently and the number is right: x = pi*1/0.05 = 62.832, K_R = 1 - (1 - e^-62.83)/62.83 = 0.984085, and mu0*1e4*1*(0.01 + 0.04/3) = 2.93215e-4 H, so L = 2.88549e-4 H. It still needs replacing with a worked example from a design text, such as a Kulkarni and Khaparde chapter 3 example or a similar textbook. The test below matches the spec, so it cannot block it; it only confirms the arithmetic.",
+      "severity": "major",
+      "test": {
+       "at": {
+        "N": 100,
+        "l_mt": 1,
+        "h": 1,
+        "a": 0.01,
+        "b1": 0.02,
+        "b2": 0.02
+       },
+       "value": 0.000288548647,
+       "source": "independent evaluation of L = mu0*N^2*l_mt*K_R*(a+(b1+b2)/3)/h with K_R = 1-(1-exp(-x))/x and x = pi*h/(a+b1+b2), the standard form in Kulkarni and Khaparde (2004) chapter 3, where h_eq = h/K_R"
+      }
+     },
+     {
+      "issue": "The short-winding limit (h = 1e-4 m with a + b1 + b2 = 0.5 m) is mathematically right, since 1 - (1-e^-x)/x tends to x/2 as x tends to 0. But it sits outside the declared input range (h is at least 0.05 m) and outside the physical regime where Rogowski's factor is valid. The factor is an end correction for windings that are tall compared with the radial spacing, so this limit tests algebra rather than physics. Label it as a purely mathematical limit, or drop it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input ranges allow x = pi*h/(a+b1+b2) as low as about 0.31 (h = 0.05 m, a + b1 + b2 = 0.5 m). There the design form of K_R is used far outside its intended regime. Design texts apply it to ordinary core-type geometry, where h/(a+b1+b2) is roughly 3 or more. Narrow the ranges, or state the regime.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The cited 1909 Rogowski paper (VDI Forschungsarbeiten, Heft 71) is a real paper, but its title is about disc (sandwich) windings with split end coils, not concentric cylindrical windings. For the concentric-winding factor in its common design form, cite the design-text derivation, such as Kulkarni and Khaparde §3.1, or Rogowski's concentric-winding analysis as it is cited in those texts. Leave the disc-winding paper as background only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The tall-winding approximation 1 - (a+b1+b2)/(pi*h) is marked 'to trace', but it is given directly in standard texts. The common statement is that K_R is about 1 - 1/x for practical windings, which is equivalent. The 'built on' link to coaxial-loops-mutual-inductance is loose: the spec's derivation is an energy and Ampère's-law argument, not filament mutual inductance, so 'related' would be more accurate.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "S. V. Kulkarni and S. A. Khaparde, Transformer Engineering: Design and Practice (Marcel Dekker, 2004), chapter 3: leakage reactance of concentric windings, X = 2*pi*f*mu0*N^2*(l_mt/h_eq)*(a + (b1+b2)/3), with h_eq = h/K_R and K_R = 1 - (1 - e^{-pi*h/(a+b1+b2)})/(pi*h/(a+b1+b2)). The spec's exact expression is exactly L = X/(2*pi*f), and both its limits are algebraically correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,271 @@
+{
+ "id": "arrhenius-temperature-integral",
+ "title": "Conversion during a constant heating rate from the Arrhenius temperature integral",
+ "computes": "the conversion of a first-order solid-state or thermal decomposition reaction heated at a constant rate, from the exact Arrhenius temperature integral T*E2(E_a/(R*T)); the Coats–Redfern formula is the two-term asymptotic approximation of this integral",
+ "fields": [
+  "chemistry",
+  "thermodynamics",
+  "materials"
+ ],
+ "plain": "How much of a sample has reacted by the time a furnace heating at a steady rate reaches a given temperature, when the reaction speeds up with temperature by the Arrhenius law.",
+ "target": {
+  "name": "alpha",
+  "unit": "1",
+  "meaning": "conversion (fraction reacted), first-order model g(alpha) = -ln(1 - alpha)"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "sample temperature reached (heating starts from far below the onset, so the lower limit of the integral is taken as 0 K)",
+   "range": [
+    400,
+    900
+   ]
+  },
+  {
+   "name": "E_a",
+   "unit": "kg*m**2/(s**2*mol)",
+   "meaning": "activation energy",
+   "range": [
+    80000,
+    250000
+   ]
+  },
+  {
+   "name": "A",
+   "unit": "1/s",
+   "meaning": "Arrhenius pre-exponential factor",
+   "range": [
+    100000000.0,
+    10000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "beta",
+   "unit": "K/s",
+   "meaning": "constant heating rate",
+   "range": [
+    0.01,
+    0.5
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "1 - exp(-(A/beta)*T*exp(-E_a/(R*T))*integral(exp(-E_a*u/(R*T))/(1 + u)**2, u, 0, oo))"
+ },
+ "limits": [
+  {
+   "name": "large reduced activation energy x = E_a/(R*T) (Coats–Redfern asymptotic regime, x about 120)",
+   "at": {
+    "T": 400,
+    "E_a": 400000,
+    "A": 1e+50,
+    "beta": 0.1
+   },
+   "form": "1 - exp(-(A/beta)*(R*T**2/E_a)*(1 - 2*R*T/E_a)*exp(-E_a/(R*T)))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "vanishing activation energy (E2(0) = 1, so the temperature integral becomes T)",
+   "at": {
+    "T": 500,
+    "E_a": 0.1,
+    "A": 0.001,
+    "beta": 1
+   },
+   "form": "1 - exp(-A*T/beta)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 500,
+    "E_a": 4157.231309,
+    "A": 0.01,
+    "beta": 1
+   },
+   "value": 0.524066687,
+   "tolerance": 0.0001,
+   "source": "x = E_a/(R*T) = 1; E2(1) = 0.1484955068 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1, so g = 0.01*500*E2(1) = 0.7424775 and alpha = 1 - exp(-g)"
+  },
+  {
+   "at": {
+    "T": 500,
+    "E_a": 8314.462618,
+    "A": 0.04,
+    "beta": 1
+   },
+   "value": 0.52795702,
+   "tolerance": 0.0001,
+   "source": "x = E_a/(R*T) = 2; E2(2) = 0.0375342618 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1, so g = 0.04*500*E2(2) = 0.7506852 and alpha = 1 - exp(-g)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Coats–Redfern approximation",
+   "expression": "1 - exp(-(A/beta)*(R*T**2/E_a)*(1 - 2*R*T/E_a)*exp(-E_a/(R*T)))",
+   "source": "A. W. Coats and J. P. Redfern, Nature 201, 68 (1964)"
+  },
+  {
+   "name": "Doyle linear approximation of log10 p(x), the basis of the Flynn–Wall–Ozawa method",
+   "expression": "1 - exp(-(A*E_a/(beta*R))*10**(-2.315 - 0.4567*E_a/(R*T)))",
+   "source": "C. D. Doyle, J. Appl. Polym. Sci. 6, 639 (1962); J. H. Flynn and L. A. Wall, J. Res. Natl. Bur. Stand. 70A, 487 (1966)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "rate law",
+   "what": "Arrhenius temperature dependence of the rate constant, k = A*exp(-E_a/(R*T))",
+   "source": "S. Arrhenius, Z. Phys. Chem. 4, 226 (1889)"
+  },
+  {
+   "stage": "exact integral",
+   "what": "for a linear heating rate, g(alpha) = (A/beta)*integral_0^T exp(-E_a/(R*T')) dT' = (A/beta)*T*E2(E_a/(R*T)), where E2 is the exponential integral of order 2; this is written as integral_1^oo exp(-x*t)/t**2 dt with t = 1 + u",
+   "source": "to trace (standard result; the exponential-integral form appears in the thermal-analysis kinetics literature)"
+  },
+  {
+   "stage": "asymptotic approximation",
+   "what": "the first two terms of the asymptotic series T*E2(x) ~ (T*exp(-x)/x)*(1 - 2/x + 6/x**2 - ...), giving the Coats–Redfern linear plot of ln(g/T**2) against 1/T",
+   "source": "A. W. Coats and J. P. Redfern, Nature 201, 68 (1964)"
+  },
+  {
+   "stage": "practice",
+   "what": "recommendations for kinetic analysis of thermal analysis data, including the error that temperature-integral approximations cause",
+   "source": "S. Vyazovkin et al., Thermochim. Acta 520, 1 (2011) (ICTAC Kinetics Committee)"
+  }
+ ],
+ "links": [
+  {
+   "to": "eyring-transition-state-rate",
+   "type": "related",
+   "note": "another temperature law for the rate constant that could replace the Arrhenius one in the heating-rate integral"
+  },
+  {
+   "to": "jmak-avrami-transformed-fraction",
+   "type": "related",
+   "note": "the isothermal nucleation-and-growth conversion model; with a linear heating rate its g(alpha) is set equal to the same temperature integral"
+  },
+  {
+   "to": "theis-well-drawdown",
+   "type": "same structure",
+   "note": "both are exponential integrals: the Theis well function is E1(u), and this formula uses E2(x) = exp(-x) - x*E1(x)"
+  },
+  {
+   "to": "vant-hoff-equilibrium-constant",
+   "type": "related",
+   "note": "the same exp(-energy/(R*T)) temperature dependence, applied to equilibrium instead of rate"
+  }
+ ],
+ "sources": [
+  "A. W. Coats and J. P. Redfern, Nature 201, 68 (1964)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS AMS 55 (1964), chapter 5 and Table 5.1",
+  "C. D. Doyle, J. Appl. Polym. Sci. 6, 639 (1962)",
+  "J. H. Flynn and L. A. Wall, J. Res. Natl. Bur. Stand. 70A, 487 (1966)",
+  "S. Vyazovkin et al., Thermochim. Acta 520, 1 (2011)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "arrhenius-temperature-integral",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: large reduced activation energy x = E_a/(R*T) (Coats–Redfern asymptotic regime, x about 120)",
+     "passed": true,
+     "note": "form vs exact 3.70e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: vanishing activation energy (E2(0) = 1, so the temperature integral becomes T)",
+     "passed": true,
+     "note": "form vs exact 2.05e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (x = E_a/(R*T) = 1; E2(1) = 0.1484955068 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1, so g = 0.01*500*E2(1) = 0.7424775 and alpha = 1 - exp(-g))",
+     "passed": true,
+     "note": "exact 0.5240666873 vs published 0.524066687 (5.4e-10, allowed 0.0001)"
+    },
+    {
+     "check": "published value (x = E_a/(R*T) = 2; E2(2) = 0.0375342618 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Table 5.1, so g = 0.04*500*E2(2) = 0.7506852 and alpha = 1 - exp(-g))",
+     "passed": true,
+     "note": "exact 0.5279570192 vs published 0.52795702 (1.6e-09, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both known_values cite Abramowitz and Stegun (1964) Table 5.1 for E2(1) and E2(2) to 10 decimal places, but Table 5.1 tabulates E1(x) (to 9 decimal places), not E2(x). In Abramowitz and Stegun, E2(x) is tabulated directly in Table 5.4 (to 7 decimal places: E2(1) = 0.1484955, E2(2) = 0.0375343), or obtained from Table 5.1 via the recurrence E2(x) = exp(-x) - x*E1(x) (eq. 5.1.14). The numerical values themselves are correct.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. W. Coats and J. P. Redfern, Nature 201, 68 (1964); S. Vyazovkin et al., Thermochim. Acta 520, 1 (2011); M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS AMS 55 (1964), Chapter 5."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact definition is correct. With t = 1 + u, E2(x) = exp(-x)*integral_0^oo exp(-x*u)/(1+u)**2 du, so T*exp(-x)*integral(...) = T*E2(x) = integral_0^T exp(-E_a/(R*T')) dT'. The first-order integral form g = -ln(1-alpha) = (A/beta)*T*E2(x) is therefore right. The lineage entry for the exact integral says 'to trace' and has no real citation. A standard source is J. H. Flynn, 'The temperature integral: its use and abuse', Thermochim. Acta 300, 83 (1997). That paper gives p(x) = E2(x)/x and the T*E2 form.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Coats–Redfern limit point lies outside the declared input ranges (E_a = 400000 > 250000, A = 1e50 >> 1e13). The limit is still mathematically valid and does test the asymptotic law. At x ≈ 120.3 the omitted 6/x**2 term is about 4e-4 relative, which shifts alpha by about 7e-5, inside the 1e-3 tolerance. Someone reading the spec might take it for a physical operating point, so a short note saying it is outside the ranges would help.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'vanishing activation energy' limit (E_a = 0.1 J/mol, A = 1e-3 1/s) is a mathematical check of E2(0) = 1, not a physical regime. It is valid: x ≈ 2.4e-5 and the error in alpha is about 1e-4. Labelling it as a mathematical limit would be clearer.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Checked and correct: E2(1) = 0.1484955068 and E2(2) = 0.0375342618 match A&S Table 5.1. E_a = R*500 = 4157.231309 and 2*R*500 = 8314.462618 with the CODATA R. The resulting alpha values are 0.5240667 and 0.5279570. The Doyle/FWO form uses p(x) = E2(x)/x, so (A/beta)*T*E2(x) = (A*E_a/(beta*R))*p(x), with log10 p ≈ -2.315 - 0.4567x. That is correct. All citations are real and their volumes and pages are correct: Coats & Redfern Nature 201, 68; Doyle JAPS 6, 639; Flynn & Wall J. Res. NBS 70A, 487; Vyazovkin et al. Thermochim. Acta 520, 1; Arrhenius Z. Phys. Chem. 4, 226.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "g(alpha) = -ln(1-alpha) = (A/beta)*integral_0^T exp(-E/(R*T')) dT' = (A*E/(beta*R))*p(x), p(x) = E2(x)/x, x = E/(R*T). Asymptotic form: p(x) ~ exp(-x)/x**2*(1 - 2/x + 6/x**2 - ...), which gives Coats–Redfern (Nature 201, 68, 1964). E2 values: Abramowitz & Stegun Table 5.1. Review: J. H. Flynn, Thermochim. Acta 300, 83 (1997); ICTAC recommendations: Vyazovkin et al., Thermochim. Acta 520, 1 (2011).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,338 @@
+{
+ "id": "pennes-bioheat-perfused-tissue-temperature",
+ "title": "Steady temperature in blood-perfused tissue (Pennes bioheat equation)",
+ "computes": "the steady temperature at depth x in a slab of living tissue with blood perfusion and metabolic heating, held at the skin temperature T_s at x = 0 and the core temperature T_c at x = L",
+ "fields": [
+  "biophysics",
+  "thermodynamics",
+  "transport"
+ ],
+ "plain": "How warm tissue is at each depth below the skin. Heat flows in from the warm core and is made by metabolism, while blood flowing through the tissue pulls every point toward arterial temperature.",
+ "target": {
+  "name": "T",
+  "unit": "K",
+  "meaning": "tissue temperature at depth x"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "m",
+   "meaning": "depth below the skin surface",
+   "range": [
+    0,
+    0.01
+   ]
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "tissue thickness from the skin surface to the core boundary",
+   "range": [
+    0.02,
+    0.05
+   ]
+  },
+  {
+   "name": "k",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "tissue thermal conductivity",
+   "range": [
+    0.3,
+    0.6
+   ]
+  },
+  {
+   "name": "wb",
+   "unit": "kg/(m**3*s)",
+   "meaning": "blood perfusion rate per unit tissue volume (blood mass per unit time)",
+   "range": [
+    0.1,
+    5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "cb",
+   "unit": "m**2/(s**2*K)",
+   "meaning": "specific heat of blood",
+   "range": [
+    3600,
+    3900
+   ]
+  },
+  {
+   "name": "qm",
+   "unit": "kg/(m*s**3)",
+   "meaning": "metabolic heat generation per unit volume",
+   "range": [
+    100,
+    50000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Ta",
+   "unit": "K",
+   "meaning": "arterial blood temperature",
+   "range": [
+    308,
+    311
+   ]
+  },
+  {
+   "name": "Ts",
+   "unit": "K",
+   "meaning": "skin surface temperature at x = 0",
+   "range": [
+    303,
+    307
+   ]
+  },
+  {
+   "name": "Tc",
+   "unit": "K",
+   "meaning": "core (deep-tissue) temperature at x = L",
+   "range": [
+    309,
+    311
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "Ta + qm/(wb*cb) + ((Ts - Ta - qm/(wb*cb))*sinh((L - x)*sqrt(wb*cb/k)) + (Tc - Ta - qm/(wb*cb))*sinh(x*sqrt(wb*cb/k)))/sinh(L*sqrt(wb*cb/k))"
+ },
+ "limits": [
+  {
+   "name": "vanishing perfusion (pure conduction with uniform heat generation)",
+   "at": {
+    "x": 0.01,
+    "L": 0.03,
+    "k": 0.5,
+    "wb": 1e-06,
+    "cb": 3600,
+    "qm": 1000,
+    "Ta": 310,
+    "Ts": 306,
+    "Tc": 310
+   },
+   "form": "Ts + (Tc - Ts)*x/L + qm*x*(L - x)/(2*k)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "thick tissue (L much greater than the perfusion length sqrt(k/(wb*cb)))",
+   "at": {
+    "x": 0.005,
+    "L": 0.2,
+    "k": 0.3,
+    "wb": 5,
+    "cb": 3900,
+    "qm": 1000,
+    "Ta": 310,
+    "Ts": 305,
+    "Tc": 310
+   },
+   "form": "Ta + qm/(wb*cb) + (Ts - Ta - qm/(wb*cb))*exp(-x*sqrt(wb*cb/k))",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 0,
+    "L": 0.03,
+    "k": 0.5,
+    "wb": 0.5,
+    "cb": 3800,
+    "qm": 700,
+    "Ta": 310,
+    "Ts": 306,
+    "Tc": 310
+   },
+   "value": 306,
+   "tolerance": 1e-12,
+   "source": "surface boundary condition T(0) = T_s of the Dirichlet slab problem for the Pennes equation (T. L. Bergman, A. S. Lavine, F. P. Incropera, D. P. DeWitt, Fundamentals of Heat and Mass Transfer, 7th ed., Wiley 2011, Sect. 3.7). This anchors the boundary condition only. No independent tabulated interior value has been traced: to trace."
+  },
+  {
+   "at": {
+    "x": 0.03,
+    "L": 0.03,
+    "k": 0.5,
+    "wb": 0.5,
+    "cb": 3800,
+    "qm": 700,
+    "Ta": 310,
+    "Ts": 306,
+    "Tc": 310
+   },
+   "value": 310,
+   "tolerance": 1e-12,
+   "source": "core boundary condition T(L) = T_c of the same slab problem (Bergman et al. 2011, Sect. 3.7)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "pure conduction, linear profile (no perfusion, no metabolism)",
+   "expression": "Ts + (Tc - Ts)*x/L",
+   "source": "Fourier conduction through a plane wall; standard heat-transfer texts, e.g. Bergman et al. 2011, Ch. 3"
+  },
+  {
+   "name": "conduction with uniform heat generation, no perfusion (parabolic profile)",
+   "expression": "Ts + (Tc - Ts)*x/L + qm*x*(L - x)/(2*k)",
+   "source": "plane wall with uniform generation, Bergman et al. 2011, Sect. 3.5"
+  },
+  {
+   "name": "semi-infinite perfused tissue (exponential decay to the perfusion equilibrium temperature)",
+   "expression": "Ta + qm/(wb*cb) + (Ts - Ta - qm/(wb*cb))*exp(-x*sqrt(wb*cb/k))",
+   "source": "general solution of the Pennes equation in excess temperature theta = T - Ta - qm/(wb*cb) with m**2 = wb*cb/k, Bergman et al. 2011, Sect. 3.7"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "original model",
+   "what": "Pennes adds a volumetric perfusion heat sink proportional to (T_a - T) to the heat-conduction equation and tests it against forearm temperature profiles",
+   "source": "H. H. Pennes, J. Appl. Physiol. 1, 93-122 (1948)"
+  },
+  {
+   "stage": "critique and refinement",
+   "what": "the perfusion term is re-examined for countercurrent vessels and thermal equilibration lengths (Chen-Holmes model)",
+   "source": "M. M. Chen and K. R. Holmes, Ann. N.Y. Acad. Sci. 335, 137-150 (1980)"
+  },
+  {
+   "stage": "re-analysis of the original data",
+   "what": "Pennes' 1948 data and model are re-evaluated and his assumptions largely supported",
+   "source": "E. H. Wissler, J. Appl. Physiol. 85, 35-41 (1998)"
+  },
+  {
+   "stage": "textbook exact solution",
+   "what": "the steady one-dimensional equation k*T'' + wb*cb*(Ta - T) + qm = 0 is reduced to theta'' - m**2*theta = 0 and solved with hyperbolic and exponential functions",
+   "source": "Bergman et al., Fundamentals of Heat and Mass Transfer, 7th ed. (2011), Sect. 3.7"
+  }
+ ],
+ "links": [
+  {
+   "to": "fin-efficiency-convective-tip",
+   "type": "same structure",
+   "note": "both are theta'' - m**2*theta = 0 with hyperbolic solutions. Perfusion plays the part of fin-surface convection."
+  },
+  {
+   "to": "krogh-cylinder-oxygen-profile",
+   "type": "same structure",
+   "note": "steady diffusion with a volumetric source or sink in living tissue"
+  },
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "built on",
+   "note": "the same slab conduction problem. This spec is its steady state with a linear sink and a uniform source added."
+  },
+  {
+   "to": "variable-conductivity-plane-wall",
+   "type": "same structure",
+   "note": "another steady plane-wall conduction problem with an exact profile"
+  }
+ ],
+ "sources": [
+  "H. H. Pennes, Analysis of tissue and arterial blood temperatures in the resting human forearm, J. Appl. Physiol. 1, 93-122 (1948)",
+  "E. H. Wissler, Pennes' 1948 paper revisited, J. Appl. Physiol. 85, 35-41 (1998)",
+  "M. M. Chen and K. R. Holmes, Ann. N.Y. Acad. Sci. 335, 137-150 (1980)",
+  "T. L. Bergman, A. S. Lavine, F. P. Incropera, D. P. DeWitt, Fundamentals of Heat and Mass Transfer, 7th ed., Wiley (2011), Sect. 3.7"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "pennes-bioheat-perfused-tissue-temperature",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "9 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: vanishing perfusion (pure conduction with uniform heat generation)",
+     "passed": true,
+     "note": "form vs exact 4.77e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: thick tissue (L much greater than the perfusion length sqrt(k/(wb*cb)))",
+     "passed": true,
+     "note": "form vs exact 3.93e-26 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (surface boundary condition T(0) = T_s of the Dirichlet slab problem for the Pennes equation (T. L. Bergman, A. S. Lavine, F. P. Incropera, D. P. DeWitt, Fundamentals of Heat and Mass Transfer, 7th ed., Wiley 2011, Sect. 3.7). This anchors the boundary condition only. No independent tabulated interior value has been traced: to trace.)",
+     "passed": true,
+     "note": "exact 306.0 vs published 306 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "published value (core boundary condition T(L) = T_c of the same slab problem (Bergman et al. 2011, Sect. 3.7))",
+     "passed": true,
+     "note": "exact 310.0 vs published 310 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values only checks the two trivial Dirichlet boundary conditions T(0) = Ts and T(L) = Tc (which do not exercise k, wb, cb, qm, or Ta) and contains an unresolved 'to trace' placeholder; an independent published interior value (e.g., from a worked example in Bergman et al. Sect. 3.7) should be added.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The Chen and Holmes (1980) entry in sources omits the article title ('Microvascular contributions in tissue heat transfer'), unlike the other journal citations.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "T. L. Bergman, A. S. Lavine, F. P. Incropera, and D. P. DeWitt, Fundamentals of Heat and Mass Transfer, 7th ed., Wiley (2011), Sect. 3.7 (3.7.1 The Bioheat Equation); H. H. Pennes, J. Appl. Physiol. 1, 93-122 (1948)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both known values are only the two boundary conditions, T(0) = Ts and T(L) = Tc. Any function that meets those boundary conditions passes them, including the plain linear profile. So they cannot catch an error in the inside of the profile, such as a wrong sign or factor on the perfusion term or on qm/(wb*cb). The spec admits this ('to trace'). An independent interior value should be added. Bergman et al. 7th ed., Example 3.12, solves this same muscle-layer problem. It uses qm = 700 W/m^3, k_muscle = 0.5 W/m/K, L = 30 mm, Ta = 37 °C, and perfusion omega*rho_b = 0.5 kg/m^3/s. Note that it uses cb = 3600 J/kg/K, while these known values use 3800. Its interior or heat-flux result would make a real outside check.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'vanishing perfusion' limit at wb = 1e-6 makes qm/(wb*cb) about 2.8e5 K. The exact form then subtracts numbers of that size to recover a sub-kelvin parabola. That works under Nullius' multi-precision check, but it is badly conditioned in float64. The physics is right: as wb goes to 0, the profile tends to Ts + (Tc - Ts)*x/L + qm*x*(L - x)/(2k). Only the stated tolerance could be fragile.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The upper end of the qm range, 50000 W/m^3, is far above resting tissue metabolism (about 400–1000 W/m^3). It fits only exercising muscle or tumours. The 'plain' text could say so. Wording only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Steady 1-D Pennes equation: k*T'' + wb*cb*(Ta - T) + qm = 0 (Pennes, J. Appl. Physiol. 1, 93-122, 1948). With theta = T - Ta - qm/(wb*cb) and m^2 = wb*cb/k, this becomes theta'' = m^2*theta (Bergman, Lavine, Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, 7th ed., Sect. 3.7). With Dirichlet boundary values theta(0) and theta(L), the solution is theta(x) = [theta(0)*sinh(m(L-x)) + theta(L)*sinh(m x)]/sinh(mL). That is exactly the spec's expression. The two limits are also correct: zero perfusion gives the parabolic plane wall with generation (Sect. 3.5), and mL much greater than 1 gives the semi-infinite exponential. The sources are real and correctly cited: Pennes 1948; Chen & Holmes, Ann. N.Y. Acad. Sci. 335:137-150 (1980); Wissler, J. Appl. Physiol. 85:35-41 (1998).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

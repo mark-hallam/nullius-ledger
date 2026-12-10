@@ -1,0 +1,312 @@
+{
+ "id": "nikolsky-eisenman-ion-selective-electrode",
+ "title": "Ion-selective electrode potential with interfering ions",
+ "computes": "the potential of an ion-selective electrode in a solution that holds the primary ion and one interfering ion, with the interfering ion weighted by its selectivity coefficient and the charge ratio z_i/z_j",
+ "fields": [
+  "electrochemistry",
+  "chemistry"
+ ],
+ "plain": "What a pH-type sensor for one ion reads when another ion that it partly responds to is also in the solution.",
+ "target": {
+  "name": "E",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "electrode potential (cell EMF, electromotive force, against a fixed reference electrode)"
+ },
+ "inputs": [
+  {
+   "name": "E0",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "standard potential of the electrode cell (a calibration constant)",
+   "range": [
+    0.3,
+    0.6
+   ]
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    273.15,
+    373.15
+   ]
+  },
+  {
+   "name": "z_i",
+   "unit": "1",
+   "meaning": "charge number of the primary ion (taken positive, a cation-selective electrode)",
+   "range": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "z_j",
+   "unit": "1",
+   "meaning": "charge number of the interfering ion (same sign as z_i)",
+   "range": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "a_i",
+   "unit": "1",
+   "meaning": "activity of the primary ion",
+   "range": [
+    1e-07,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a_j",
+   "unit": "1",
+   "meaning": "activity of the interfering ion",
+   "range": [
+    1e-06,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K_ij",
+   "unit": "1",
+   "meaning": "potentiometric selectivity coefficient of the electrode for ion j relative to ion i",
+   "range": [
+    1e-06,
+    10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "R",
+  "F"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "E0 + R*T/(z_i*F)*log(a_i + K_ij*a_j**(z_i/z_j))"
+ },
+ "limits": [
+  {
+   "name": "no interference (plain Nernst response)",
+   "at": {
+    "E0": 0.4,
+    "T": 298.15,
+    "z_i": 1,
+    "z_j": 1,
+    "a_i": 0.001,
+    "a_j": 1e-06,
+    "K_ij": 1e-06
+   },
+   "form": "E0 + R*T/(z_i*F)*log(a_i)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "interference dominated (electrode responds to ion j only)",
+   "at": {
+    "E0": 0.4,
+    "T": 298.15,
+    "z_i": 1,
+    "z_j": 2,
+    "a_i": 1e-07,
+    "a_j": 0.1,
+    "K_ij": 1
+   },
+   "form": "E0 + R*T/(z_i*F)*log(K_ij*a_j**(z_i/z_j))",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "E0": 0.4,
+    "T": 298.15,
+    "z_i": 1,
+    "z_j": 1,
+    "a_i": 0.1,
+    "a_j": 1e-06,
+    "K_ij": 1e-06
+   },
+   "value": 0.34084,
+   "tolerance": 0.0001,
+   "source": "Nernst slope for a monovalent ion at 25 C, (RT/F) ln 10 = 59.16 mV per decade of activity (Bard and Faulkner, Electrochemical Methods, 2nd ed., Wiley 2001); one decade below unit activity from E0 = 0.400 V"
+  },
+  {
+   "at": {
+    "E0": 0.4,
+    "T": 298.15,
+    "z_i": 2,
+    "z_j": 2,
+    "a_i": 0.1,
+    "a_j": 1e-06,
+    "K_ij": 1e-06
+   },
+   "value": 0.37042,
+   "tolerance": 0.0001,
+   "source": "Nernst slope for a divalent ion at 25 C, 59.16/2 = 29.58 mV per decade (Buck and Lindner, IUPAC Recommendations for nomenclature of ion-selective electrodes, Pure Appl. Chem. 66, 2527 (1994)); one decade below unit activity from E0 = 0.400 V"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Nikolsky-Eisenman equation in decadic form at 25 C (as calibrated in practice)",
+   "expression": "E0 + 0.05916/z_i*log(a_i + K_ij*a_j**(z_i/z_j), 10)",
+   "source": "Buck and Lindner, Pure Appl. Chem. 66, 2527 (1994)"
+  },
+  {
+   "name": "Selectivity coefficient from the separate solution method (equal activities a_i = a_j = a)",
+   "expression": "exp((E_j - E_i)*z_i*F/(R*T))*a**(1 - z_i/z_j)",
+   "source": "Umezawa, Buhlmann, Umezawa, Tohda and Amemiya, IUPAC Technical Report, Pure Appl. Chem. 72, 1851 (2000)"
+  },
+  {
+   "name": "Plain Nernst electrode response",
+   "expression": "E0 + R*T/(z_i*F)*log(a_i)",
+   "source": "Nernst, 1889"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "single-ion law",
+   "what": "the Nernst equation: the potential moves by RT/(zF) per e-fold change of the ion's activity",
+   "source": "W. Nernst, Z. Phys. Chem. 4, 129 (1889)"
+  },
+  {
+   "stage": "interference added",
+   "what": "Nikolsky adds an interfering ion with a selectivity coefficient inside the logarithm, for glass electrodes (equal charges)",
+   "source": "B. P. Nikolsky, Zh. Fiz. Khim. 10, 495 (1937)"
+  },
+  {
+   "stage": "charge-ratio exponent",
+   "what": "Eisenman's work on cation-selective glass electrodes generalises the form, giving the a_j^(z_i/z_j) weighting used today",
+   "source": "G. Eisenman, Biophys. J. 2, 259 (1962) (to trace: confirm the exact place the charge-ratio exponent first appears)"
+  },
+  {
+   "stage": "known limitation",
+   "what": "for ions of unequal charge the equation is semi-empirical and does not match the phase-boundary model in the mixed-response range; selectivity coefficients measured by different methods then disagree",
+   "source": "Bakker, Pretsch and Buhlmann, Anal. Chem. 72, 1127 (2000)"
+  }
+ ],
+ "links": [
+  {
+   "to": "nernst-electrode-potential",
+   "type": "limit of",
+   "note": "K_ij -> 0 (or a_j -> 0) gives the plain Nernst slope RT/(z_i F)"
+  },
+  {
+   "to": "goldman-hodgkin-katz-voltage",
+   "type": "same structure",
+   "note": "a logarithm of a weighted sum of ion activities; GHK weights by permeability where this weights by selectivity"
+  },
+  {
+   "to": "donnan-membrane-potential",
+   "type": "built on",
+   "note": "the ion-exchange membrane's boundary potential is a Donnan potential, which gives the Nernstian part"
+  },
+  {
+   "to": "planck-liquid-junction-potential",
+   "type": "same structure",
+   "note": "the reference junction adds a potential that the calibration E0 absorbs"
+  }
+ ],
+ "sources": [
+  "B. P. Nikolsky, Zh. Fiz. Khim. 10, 495 (1937)",
+  "G. Eisenman, Biophys. J. 2, 259 (1962)",
+  "R. P. Buck and E. Lindner, Pure Appl. Chem. 66, 2527 (1994)",
+  "Y. Umezawa, P. Buhlmann, K. Umezawa, K. Tohda and S. Amemiya, Pure Appl. Chem. 72, 1851 (2000)",
+  "E. Bakker, E. Pretsch and P. Buhlmann, Anal. Chem. 72, 1127 (2000)",
+  "A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley (2001)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "nikolsky-eisenman-ion-selective-electrode",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "9 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: no interference (plain Nernst response)",
+     "passed": true,
+     "note": "form vs exact 1.15e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: interference dominated (electrode responds to ion j only)",
+     "passed": true,
+     "note": "form vs exact 2.19e-08 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Nernst slope for a monovalent ion at 25 C, (RT/F) ln 10 = 59.16 mV per decade of activity (Bard and Faulkner, Electrochemical Methods, 2nd ed., Wiley 2001); one decade below unit activity from E0 = 0.400 V)",
+     "passed": true,
+     "note": "exact 0.3408406503 vs published 0.34084 (1.9e-06, allowed 0.0001)"
+    },
+    {
+     "check": "published value (Nernst slope for a divalent ion at 25 C, 59.16/2 = 29.58 mV per decade (Buck and Lindner, IUPAC Recommendations for nomenclature of ion-selective electrodes, Pure Appl. Chem. 66, 2527 (1994)); one decade below unit activity from E0 = 0.400 V)",
+     "passed": true,
+     "note": "exact 0.3704203252 vs published 0.37042 (8.8e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "IUPAC Nikolsky–Eisenman equation (Buck and Lindner, Pure Appl. Chem. 66, 2527 (1994); Umezawa et al., Pure Appl. Chem. 72, 1851 (2000)): E = E0 + (RT/(z_i F)) ln(a_i + K_ij^pot a_j^{z_i/z_j}), K_ij^pot dimensionless on the activity scale; (RT/F) ln(10) = 59.16 mV at 298.15 K so one decade below a = 1 is 59.16/z_i mV (Bard and Faulkner, 2nd ed., 2001). Separate-solution K_ij at a_i = a_j = a is exp((E_j − E_i) z_i F/(RT)) a^{1 − z_i/z_j}."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The exact definition is the standard IUPAC Nikolsky–Eisenman form, E = E0 + (RT/(z_i F)) ln(a_i + K_ij a_j^(z_i/z_j)), and it is right for a cation-selective electrode. For an anion-selective electrode with z_i < 0 the same expression still holds, because the slope's sign comes from z_i. The spec limits z_i and z_j to 1–3, which matches its cation-only scope. Nothing to change in the physics.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The two known values are the Nernst slope worked out at one decade of activity: 0.4 − 0.05916 = 0.34084 V and 0.4 − 0.02958 = 0.37042 V. Both are correct, and the 59.16 mV/decade slope at 25 °C is a published constant. However, the absolute numbers depend on the chosen E0 = 0.400 V, and neither point exercises the interference term. An outside published value would be stronger, for example from the IUPAC 2000 report or Bakker et al. 2000: a tabulated E reading for a mixed solution with a known log K, such as Na+ interference on a K+ valinomycin electrode.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage note on Eisenman is already flagged 'to trace' in the spec. Many reviews attribute the a_j^(z_i/z_j) generalisation to Nikolsky and to Eisenman's glass-electrode work in the 1960s collectively; Eisenman's Biophys. J. 2, 259 (1962) treats mainly equal-charge alkali cations. The attribution should be confirmed or softened.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to the Planck liquid-junction potential is labelled 'same structure', but the Planck junction is not a logarithm of a selectivity-weighted activity sum (Henderson/Planck use mobility-weighted concentration differences). The note's real point is that E0 absorbs the junction potential, so 'related' or 'correction to' would describe the link better. The 'pH-type sensor' wording in the plain description is also loose: a pH glass electrode is itself the classic Nikolsky case, so 'an ion-selective sensor, like a pH electrode' would be clearer.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "IUPAC: R. P. Buck and E. Lindner, Pure Appl. Chem. 66, 2527 (1994), eq. for E = E° + (2.303RT/z_iF) log[a_i + Σ K_ij^pot a_j^(z_i/z_j)]; Y. Umezawa et al., Pure Appl. Chem. 72, 1851 (2000) for the separate solution method, log K = (E_j − E_i) z_i F/(2.303RT) + log(a_i / a_j^(z_i/z_j)). All the cited sources (Nernst 1889; Nikolsky 1937; Eisenman 1962; Buck & Lindner 1994; Umezawa et al. 2000; Bakker, Pretsch & Bühlmann 2000; Bard & Faulkner 2001) are real and correctly cited. Both limits test different laws: the plain Nernst law, and the pure response to ion j with slope RT/(z_i F) and effective activity K_ij a_j^(z_i/z_j).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

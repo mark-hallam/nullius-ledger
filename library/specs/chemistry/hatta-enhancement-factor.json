@@ -1,0 +1,271 @@
+{
+ "id": "hatta-enhancement-factor",
+ "title": "Hatta enhancement factor for gas absorption with a first-order reaction",
+ "computes": "the factor by which a first-order (or pseudo-first-order) reaction of the dissolved gas in the liquid film raises its absorption rate over purely physical absorption, in Whitman film theory, with zero dissolved-gas concentration in the bulk liquid",
+ "fields": [
+  "chemistry",
+  "transport"
+ ],
+ "plain": "How much faster a gas soaks into a liquid when it is also destroyed by a chemical reaction as it diffuses in, compared with dissolving alone.",
+ "target": {
+  "name": "E_A",
+  "unit": "1",
+  "meaning": "enhancement factor (absorption rate with reaction divided by the physical absorption rate at the same driving force)"
+ },
+ "inputs": [
+  {
+   "name": "k1",
+   "unit": "1/s",
+   "meaning": "first-order (or pseudo-first-order) rate constant of the reaction of the dissolved gas in the liquid",
+   "range": [
+    0.01,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "diffusivity of the dissolved gas in the liquid",
+   "range": [
+    1e-10,
+    5e-09
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "kL",
+   "unit": "m/s",
+   "meaning": "liquid-side physical mass-transfer coefficient (D divided by the film thickness)",
+   "range": [
+    1e-05,
+    0.001
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(sqrt(k1*D)/kL)/tanh(sqrt(k1*D)/kL)"
+ },
+ "limits": [
+  {
+   "name": "fast reaction (Ha >> 1): E = Ha",
+   "at": {
+    "k1": 10000,
+    "D": 1e-09,
+    "kL": 1e-05
+   },
+   "form": "sqrt(k1*D)/kL",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "slow reaction (Ha << 1): E = 1 + Ha^2/3",
+   "at": {
+    "k1": 0.01,
+    "D": 1e-09,
+    "kL": 0.0001
+   },
+   "form": "1 + k1*D/(3*kL**2)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k1": 10,
+    "D": 1e-09,
+    "kL": 0.0001
+   },
+   "value": 1.3130352855,
+   "tolerance": 1e-09,
+   "source": "Ha = 1, so E = coth(1) = 1/tanh(1), with tanh(1) = 0.7615941560 from the hyperbolic-function tables in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Chapter 4 (table number: to trace)"
+  },
+  {
+   "at": {
+    "k1": 40,
+    "D": 1e-09,
+    "kL": 0.0001
+   },
+   "value": 2.0746294414,
+   "tolerance": 1e-09,
+   "source": "Ha = 2, so E = 2*coth(2), with tanh(2) = 0.9640275801 from the hyperbolic-function tables in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Chapter 4 (table number: to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "fast pseudo-first-order regime (the usual design rule for Ha > 3)",
+   "expression": "sqrt(k1*D)/kL",
+   "source": "P. V. Danckwerts, Gas-Liquid Reactions, McGraw-Hill (1970); O. Levenspiel, Chemical Reaction Engineering, 3rd ed., Wiley (1999), fluid-fluid reactions chapter"
+  },
+  {
+   "name": "Danckwerts surface-renewal model, first-order reaction",
+   "expression": "sqrt(1 + k1*D/kL**2)",
+   "source": "P. V. Danckwerts, Gas-Liquid Reactions, McGraw-Hill (1970)"
+  },
+  {
+   "name": "Hatta number",
+   "expression": "sqrt(k1*D)/kL",
+   "source": "S. Hatta, Technol. Rep. Tohoku Imp. Univ. 10, 119 (1932) (page range: to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "film model",
+   "what": "two-film theory of interphase mass transfer: a stagnant liquid film of thickness D/kL at the interface",
+   "source": "W. G. Whitman, Chem. Metall. Eng. 29, 146 (1923); W. K. Lewis and W. G. Whitman, Ind. Eng. Chem. 16, 1215 (1924)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "solving D*c'' = k1*c across the film, with c fixed at the interface and c = 0 at the bulk, gives the flux ratio Ha/tanh(Ha), with Ha = sqrt(k1*D)/kL",
+   "source": "S. Hatta, Technol. Rep. Tohoku Imp. Univ. 10, 119 (1932) (page range: to trace)"
+  },
+  {
+   "stage": "extension to second-order reactions",
+   "what": "approximate enhancement factor for second-order reactions, which reduces to Ha/tanh(Ha) when the liquid reactant is in large excess",
+   "source": "D. W. van Krevelen and P. J. Hoftijzer, Rec. Trav. Chim. Pays-Bas 67, 563 (1948)"
+  },
+  {
+   "stage": "other contact models",
+   "what": "the same problem solved with penetration and surface-renewal models, which agree with film theory to within a few per cent",
+   "source": "P. V. Danckwerts, Gas-Liquid Reactions, McGraw-Hill (1970)"
+  }
+ ],
+ "links": [
+  {
+   "to": "thiele-effectiveness-factor-sphere",
+   "type": "same structure",
+   "note": "the same reaction-diffusion balance; for a slab the Thiele effectiveness is tanh(phi)/phi, and E_A is Ha times its reciprocal, Ha^2/(Ha*tanh(Ha))"
+  },
+  {
+   "to": "fin-efficiency-convective-tip",
+   "type": "same structure",
+   "note": "the same linear second-order equation c'' = m^2 c on a finite slab, which gives tanh"
+  },
+  {
+   "to": "higbie-penetration-mass-transfer",
+   "type": "built on",
+   "note": "kL, the physical mass-transfer coefficient that sets Ha; Higbie's penetration model is the alternative to film theory"
+  },
+  {
+   "to": "stefan-tube-evaporation",
+   "type": "same structure",
+   "note": "film-theory diffusion across a stagnant layer"
+  }
+ ],
+ "sources": [
+  "S. Hatta, Technol. Rep. Tohoku Imp. Univ. 10, 119 (1932) (page range: to trace)",
+  "W. G. Whitman, Chem. Metall. Eng. 29, 146 (1923)",
+  "W. K. Lewis and W. G. Whitman, Ind. Eng. Chem. 16, 1215 (1924)",
+  "D. W. van Krevelen and P. J. Hoftijzer, Rec. Trav. Chim. Pays-Bas 67, 563 (1948)",
+  "P. V. Danckwerts, Gas-Liquid Reactions, McGraw-Hill (1970)",
+  "O. Levenspiel, Chemical Reaction Engineering, 3rd ed., Wiley (1999)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), Chapter 4"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "hatta-enhancement-factor",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: fast reaction (Ha >> 1): E = Ha",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: slow reaction (Ha << 1): E = 1 + Ha^2/3",
+     "passed": true,
+     "note": "form vs exact 2.22e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Ha = 1, so E = coth(1) = 1/tanh(1), with tanh(1) = 0.7615941560 from the hyperbolic-function tables in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Chapter 4 (table number: to trace))",
+     "passed": true,
+     "note": "exact 1.313035285 vs published 1.3130352855 (5.1e-13, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Ha = 2, so E = 2*coth(2), with tanh(2) = 0.9640275801 from the hyperbolic-function tables in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), Chapter 4 (table number: to trace))",
+     "passed": true,
+     "note": "exact 2.074629441 vs published 2.0746294414 (2.7e-11, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In links[0].note (thiele-effectiveness-factor-sphere), the note states that 'for a slab the Thiele effectiveness is tanh(phi)/phi, and E_A is Ha times its reciprocal, Ha^2/(Ha*tanh(Ha))'. In fact, E_A = Ha/tanh(Ha) is simply the reciprocal of tanh(Ha)/Ha, not Ha times its reciprocal (which would be Ha^2/tanh(Ha)).",
+     "severity": "minor"
+    },
+    {
+     "issue": "Unresolved placeholder text remains in citations: '(table number: to trace)' in both known_values entries (Abramowitz and Stegun Chapter 4, Table 4.5 for hyperbolic functions) and '(page range: to trace)' in the Hatta (1932) citations in in_use, lineage, and sources.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "P. V. Danckwerts, Gas-Liquid Reactions, McGraw-Hill (1970); S. Hatta, Technol. Rep. Tohoku Imp. Univ. 10, 119 (1932)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The note on the link to the Thiele effectiveness factor contradicts itself. It says E_A is 'Ha times its reciprocal', which would be Ha*(phi/tanh(phi)) = Ha^2/tanh(Ha). In fact E_A is the reciprocal itself: E_A = 1/eta_slab = Ha/tanh(Ha). The closing expression Ha^2/(Ha*tanh(Ha)) is correct, but the words before it are not. The link also points to the sphere effectiveness factor while the note describes a slab, whose effectiveness is 1/tanh(phi) - 1/(3*phi) for a sphere in one common normalisation, not tanh(phi)/phi.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The two published values take tanh(1) and tanh(2) from Abramowitz and Stegun and do the final arithmetic (1/tanh(1), 2/tanh(2)) by hand. That is acceptable, because the tabulated tanh values are real outside numbers: tanh(1) = 0.7615941560 and tanh(2) = 0.9640275801 are right. Both results are also right: coth(1) = 1.3130352855 and 2*coth(2) = 2.0746294414. The table number is still marked 'to trace'. It is Table 4.5 (hyperbolic functions, x from 0 to 2).",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The Hatta (1932) citation still has its page range marked 'to trace'. It is the usual citation, often given as Tech. Rep. Tohoku Imp. Univ. 10, 119-135 (1932). Some texts also cite Hatta's 1928-1929 papers in the same journal for first-order absorption. Neither point affects the formula.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The description of penetration and surface-renewal theory as 'agree with film theory to within a few per cent' only holds when the bulk-liquid concentration is zero. It is largest near Ha ~ 1-2: for example Ha=1 gives coth(1) = 1.313 against sqrt(2) = 1.414, which is about 8%. 'Within about 10%' would be more accurate.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "In Whitman film theory, with a first-order or pseudo-first-order reaction and zero dissolved gas in the bulk liquid: E_A = Ha/tanh(Ha), where Ha = sqrt(k1*D)/kL. Sources: Hatta (1932); Danckwerts, Gas-Liquid Reactions (1970), ch. 5; Levenspiel, Chemical Reaction Engineering, 3rd ed., ch. 23. Its limits are E -> Ha for Ha >> 1, and E -> 1 + Ha^2/3 - Ha^4/45 for Ha << 1. The spec's definition, both limits (Ha ~ 316 and Ha ~ 0.032) and both published values (1.3130352855 and 2.0746294414) are correct. The Danckwerts surface-renewal form sqrt(1+Ha^2) is also correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

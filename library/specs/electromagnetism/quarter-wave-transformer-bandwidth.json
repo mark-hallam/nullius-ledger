@@ -1,0 +1,223 @@
+{
+ "id": "quarter-wave-transformer-bandwidth",
+ "title": "Fractional bandwidth of a single-section quarter-wave transformer",
+ "computes": "the exact fractional bandwidth over which a single-section quarter-wave impedance transformer between a line and a real load keeps the reflection coefficient magnitude at or below a chosen maximum, for TEM lines where electrical length is proportional to frequency",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "How wide a band of frequencies a quarter-wavelength matching section can serve while keeping reflected power below a chosen limit.",
+ "target": {
+  "name": "BW",
+  "unit": "1",
+  "meaning": "fractional bandwidth Delta f / f0 (band edges symmetric about the design frequency f0)"
+ },
+ "inputs": [
+  {
+   "name": "r",
+   "unit": "1",
+   "meaning": "load-to-line impedance ratio Z_L/Z_0 (real load; the result depends on r only through sqrt(r)/|r-1|, so r and 1/r give the same bandwidth)",
+   "range": [
+    2,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Gm",
+   "unit": "1",
+   "meaning": "maximum tolerated reflection coefficient magnitude Gamma_m (must not exceed the unmatched |Gamma_0| = |r-1|/(r+1), which is at least 1/3 over the r range)",
+   "range": [
+    0.01,
+    0.3
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2 - (4/pi)*acos(Gm/sqrt(1 - Gm**2)*2*sqrt(r)/abs(r - 1))"
+ },
+ "limits": [
+  {
+   "name": "small reflection tolerance (linearised in Gamma_m and in the band-edge offset)",
+   "at": {
+    "r": 4,
+    "Gm": 0.0001
+   },
+   "form": "(8/pi)*Gm*sqrt(r)/abs(r - 1)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "large impedance ratio",
+   "at": {
+    "r": 1000000.0,
+    "Gm": 0.3
+   },
+   "form": "(8/pi)*Gm/(sqrt(1 - Gm**2)*sqrt(r))",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "r": 0.2,
+    "Gm": 0.2
+   },
+   "value": 0.29,
+   "tolerance": 0.02,
+   "source": "D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), Section 5.5, worked example: a 10 ohm load matched to a 50 ohm line at 3 GHz, SWR <= 1.5 (Gamma_m = 0.2), theta_m about 76.8 degrees, Delta f/f0 = 0.29 (29%). The book quotes two figures; this definition gives 0.2931. Example number to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Near-f0 (small-mismatch) estimate, which drops the sqrt(1 - Gamma_m^2) factor",
+   "expression": "2 - (4/pi)*acos(2*Gm*sqrt(r)/abs(r - 1))",
+   "source": "Pozar, Microwave Engineering, 4th ed., Section 5.5 (the approximation |Gamma| ~ |Z_L - Z_0|/(2 sqrt(Z_0 Z_L)) |cos theta| near theta = pi/2)"
+  },
+  {
+   "name": "Fully linearised small-bandwidth estimate",
+   "expression": "(8/pi)*Gm*sqrt(r)/abs(r - 1)",
+   "source": "follows from the near-f0 estimate with acos(x) ~ pi/2 - x; published source to trace"
+  },
+  {
+   "name": "Exact form written with Gamma_0 = (r-1)/(r+1)",
+   "expression": "2 - (4/pi)*acos((Gm/sqrt(1 - Gm**2))/(G0/sqrt(1 - G0**2)))",
+   "source": "algebraic rewrite of Pozar Section 5.5 using 4 Z_0 Z_L/(Z_L + Z_0)^2 = 1 - Gamma_0^2 (G0 is not an input of this spec)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact response",
+   "what": "Input reflection of a quarter-wave section of impedance sqrt(Z_0 Z_L): |Gamma(theta)| = |Z_L - Z_0|/sqrt((Z_L + Z_0)^2 + 4 Z_0 Z_L tan^2 theta) = |Gamma_0 cos theta|/sqrt(1 - Gamma_0^2 sin^2 theta). Correction to the form in the request: the denominator is sqrt(1 - Gamma_0^2 sin^2 theta), not sqrt(1 - (1 - Gamma_0^2) sin^2 theta). Check with Z_L/Z_0 = 3, theta = pi/4: the direct formula gives 0.378; the requested form gives 0.447.",
+   "source": "Pozar, Microwave Engineering, 4th ed., Section 5.5"
+  },
+  {
+   "stage": "exact band edge",
+   "what": "Setting |Gamma(theta_m)| = Gamma_m gives the closed form cos theta_m = (Gamma_m/sqrt(1 - Gamma_m^2)) * 2 sqrt(Z_0 Z_L)/|Z_L - Z_0| with no approximation. For TEM lines theta = (pi/2) f/f0, so Delta f/f0 = 2 - 4 theta_m/pi.",
+   "source": "Pozar, Microwave Engineering, 4th ed., Section 5.5"
+  },
+  {
+   "stage": "generalisation",
+   "what": "Multisection (binomial and Chebyshev) quarter-wave transformers, of which the single section is the first case",
+   "source": "R. E. Collin, 'Theory and design of wide-band multisection quarter-wave transformers', Proc. IRE 43, 179 (1955)"
+  },
+  {
+   "stage": "origin of the single-section transformer",
+   "what": "First use of the quarter-wave line as an impedance transformer",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "thin-film-reflectance",
+   "type": "same structure",
+   "note": "A quarter-wave antireflection coating is the optical counterpart: one layer of intermediate index with the same reflection-against-phase law"
+  },
+  {
+   "to": "fabry-perot-airy-transmission",
+   "type": "same structure",
+   "note": "Both are reflection from one layer between two media, with the phase thickness theta as the variable"
+  },
+  {
+   "to": "stripline-impedance-cohn",
+   "type": "uses",
+   "note": "Gives the characteristic impedances Z_0 and sqrt(Z_0 Z_L) that a real transformer section is built to"
+  },
+  {
+   "to": "eccentric-coax-impedance",
+   "type": "uses",
+   "note": "Another source of line impedances for the transformer section"
+  }
+ ],
+ "sources": [
+  "D. M. Pozar, Microwave Engineering, 4th ed., Wiley (2012), Section 5.5, 'The Quarter-Wave Transformer'",
+  "R. E. Collin, Proc. IRE 43, 179-185 (1955)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "quarter-wave-transformer-bandwidth",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: small reflection tolerance (linearised in Gamma_m and in the band-edge offset)",
+     "passed": true,
+     "note": "form vs exact 7.96e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: large impedance ratio",
+     "passed": true,
+     "note": "form vs exact 1.07e-06 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), Section 5.5, worked example: a 10 ohm load matched to a 50 ohm line at 3 GHz, SWR <= 1.5 (Gamma_m = 0.2), theta_m about 76.8 degrees, Delta f/f0 = 0.29 (29%). The book quotes two figures; this definition gives 0.2931. Example number to trace.)",
+     "passed": true,
+     "note": "exact 0.2931592194 vs published 0.29 (1.1e-02, allowed 0.02)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), quarter-wave transformer: |Γ(θ)| = |Z_L−Z_0|/sqrt((Z_L+Z_0)^2 + 4 Z_0 Z_L tan^2 θ) = |Γ_0 cos θ|/sqrt(1−Γ_0^2 sin^2 θ) with Γ_0=(Z_L−Z_0)/(Z_L+Z_0). Setting |Γ|=Γ_m gives cos θ_m = (Γ_m/sqrt(1−Γ_m^2))·2 sqrt(Z_0 Z_L)/|Z_L−Z_0| with no approximation. For TEM lines θ=(π/2) f/f_0, so Δf/f_0 = 2−4θ_m/π. Small Γ_m: Δf/f_0 ∼ (8/π) Γ_m sqrt(r)/|r−1|. Large r: Δf/f_0 ∼ (8/π) Γ_m/(sqrt(1−Γ_m^2) sqrt(r)). Pozar’s 10 Ω to 50 Ω, SWR≤1.5 case (r=0.2 or 5, Γ_m=0.2) is θ_m=76.81°, Δf/f_0=0.293, quoted as 29%."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Wrong section number. In Pozar's Microwave Engineering (3rd and 4th editions), 'The Quarter-Wave Transformer' is Section 5.4. Section 5.5 is 'The Theory of Small Reflections'. The citation should be Section 5.4. The worked example (a 10 ohm load matched to a 50 ohm line at 3 GHz, SWR 1.5) is Example 5.6 in the 4th edition, so the 'Example number to trace' note can be filled in. Every 'Section 5.5' reference in the known value, in_use, lineage and sources entries needs the same fix.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'origin of the single-section transformer' lineage source is still 'to trace', and so is the source for the fully linearised in_use estimate. The linearised form follows directly from Pozar's eq. 5.63 approximation, with acos(x) ≈ pi/2 - x, so a derivation note is enough there.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Missing domain condition. The result is real only when 2*Gm*sqrt(r)/(sqrt(1-Gm^2)*|r-1|) <= 1, which is the same as Gm <= |Gamma_0|. The stated ranges meet it: the worst corner is r=2, Gm=0.3, which gives 0.889. The constraint should still be stated next to the expression, not only in the Gm description.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Pozar, Microwave Engineering, 4th ed., Sec. 5.4. Exact form: |Gamma| = 1/sqrt(1 + [4 Z0 ZL/(ZL-Z0)^2] sec^2 theta). Setting |Gamma| = Gamma_m gives cos theta_m = (Gamma_m/sqrt(1-Gamma_m^2)) * 2 sqrt(Z0 ZL)/|ZL-Z0| (eq. 5.64). For TEM lines, Delta f/f0 = 2 - 4 theta_m/pi (eq. 5.65). Checks: the spec's lineage form |Gamma0 cos theta|/sqrt(1 - Gamma0^2 sin^2 theta) is algebraically identical to the exact form. Example 5.6 gives cos theta_m = 0.2282, theta_m = 76.8 degrees and Delta f/f0 = 0.293 (29%), which matches the known value. Both limits are correct: small x gives (8/pi) Gm sqrt(r)/|r-1|, and large r gives (8/pi) Gm/(sqrt(1-Gm^2) sqrt(r)). The Collin reference (Proc. IRE 43, 179-185, 1955) is real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "bode-fano-matching-limit (The Bode-Fano criterion bounds the bandwidth any matching network can reach for a given Gamma_m (piece to write))"
+ ]
+}

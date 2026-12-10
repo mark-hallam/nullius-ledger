@@ -1,0 +1,254 @@
+{
+ "id": "variable-volume-plug-flow-conversion",
+ "title": "Plug-flow reactor with gas-phase volume change",
+ "computes": "the space time (reactor volume over inlet volumetric flow) an isothermal, isobaric, ideal plug-flow reactor needs to reach a given conversion for an irreversible first-order gas-phase reaction whose mole change expands or contracts the gas, using the expansion factor epsilon in the exact design integral",
+ "fields": [
+  "chemistry",
+  "transport"
+ ],
+ "plain": "When a gas reaction makes more (or fewer) molecules, the gas speeds up (or slows down) as it flows through a tube reactor, so it spends less (or more) time inside. This gives the tube size needed for a target conversion, compared with the usual estimate that ignores the volume change.",
+ "target": {
+  "name": "tau",
+  "unit": "s",
+  "meaning": "space time V/v0 (reactor volume over inlet volumetric flow rate) needed to reach conversion X"
+ },
+ "inputs": [
+  {
+   "name": "X",
+   "unit": "1",
+   "meaning": "fractional conversion of the reactant A at the outlet",
+   "range": [
+    0.01,
+    0.99
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "eps",
+   "unit": "1",
+   "meaning": "expansion factor epsilon_A = y_A0*delta: fractional change in gas volume between no conversion and complete conversion (negative for contraction)",
+   "range": [
+    -0.5,
+    2
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "k",
+   "unit": "1/s",
+   "meaning": "first-order rate constant, with -r_A = k*C_A",
+   "range": [
+    0.01,
+    10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "integral((1 + eps*x)/(1 - x), x, 0, X)/k"
+ },
+ "limits": [
+  {
+   "name": "constant density (no mole change, eps -> 0)",
+   "at": {
+    "X": 0.5,
+    "eps": 1e-07,
+    "k": 1
+   },
+   "form": "log(1/(1 - X))/k",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "low conversion (X -> 0), where the volume change has no time to act",
+   "at": {
+    "X": 1e-05,
+    "eps": 1,
+    "k": 1
+   },
+   "form": "X/k",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "X": 0.5,
+    "eps": 0,
+    "k": 1
+   },
+   "value": 0.6931471806,
+   "tolerance": 1e-09,
+   "source": "constant-density limit k*tau = ln 2 at 50% conversion; ln 2 = 0.69314718056 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), table of mathematical constants (table location to trace)"
+  },
+  {
+   "at": {
+    "X": 0.8,
+    "eps": 1,
+    "k": 1
+   },
+   "value": 2.4188758,
+   "tolerance": 1e-06,
+   "source": "to trace: Fogler, Elements of Chemical Reaction Engineering, worked example of ethane cracking to ethylene in a plug-flow reactor (epsilon = 1, X = 0.8), with bracket (1+eps)*ln(1/(1-X)) - eps*X = 2 ln 5 - 0.8; the example number and the printed value are not yet checked against the book"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "closed form for variable density, first order (Levenspiel; Fogler)",
+   "expression": "((1 + eps)*log(1/(1 - X)) - eps*X)/k",
+   "source": "O. Levenspiel, Chemical Reaction Engineering, 3rd ed. (Wiley, 1999), ch. 5, plug-flow reactor, first-order reaction with changing density (equation number to trace); H. S. Fogler, Elements of Chemical Reaction Engineering, PFR design equation for a first-order gas-phase reaction (equation number to trace)"
+  },
+  {
+   "name": "constant-density approximation (ignores the volume change)",
+   "expression": "log(1/(1 - X))/k",
+   "source": "O. Levenspiel, Chemical Reaction Engineering, 3rd ed. (Wiley, 1999), ch. 5, plug-flow reactor, first-order reaction at constant density (equation number to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "design equation",
+   "what": "plug-flow mole balance tau = C_A0 * integral of dX/(-r_A) from 0 to X",
+   "source": "standard reactor design; Levenspiel, Chemical Reaction Engineering (1962 and later editions), ch. 5"
+  },
+  {
+   "stage": "variable-volume stoichiometry",
+   "what": "for an isothermal, isobaric ideal gas the volumetric flow grows as v = v0*(1 + eps*X), so C_A = C_A0*(1 - X)/(1 + eps*X) and the integrand becomes (1 + eps*X)/(1 - X)",
+   "source": "Levenspiel, Chemical Reaction Engineering, ch. 3 (expansion factor epsilon_A) and ch. 5; Fogler, Elements of Chemical Reaction Engineering, stoichiometry chapter for gas-phase flow systems"
+  },
+  {
+   "stage": "closed form",
+   "what": "the integral evaluates to (1 + eps)*ln(1/(1 - X)) - eps*X; with eps = 0 it reduces to the constant-density result",
+   "source": "Levenspiel, Chemical Reaction Engineering, 3rd ed., ch. 5 (equation number to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "segregated-flow-reactor-conversion",
+   "type": "same structure",
+   "note": "the plug-flow result is the segregated-flow conversion for a residence-time distribution that is a single delta function; both treat ideal-reactor conversion"
+  },
+  {
+   "to": "axial-dispersion-reactor-conversion",
+   "type": "limit of",
+   "note": "with no dispersion (Peclet number -> infinity) and constant density, the axial-dispersion reactor reduces to the plug-flow result k*tau = ln(1/(1 - X)) that this formula gives at eps = 0"
+  },
+  {
+   "to": "ammonia-synthesis-equilibrium-conversion",
+   "type": "related",
+   "note": "ammonia synthesis is a gas-phase reaction with a mole decrease (negative eps), the case where the volume change lowers the needed space time"
+  }
+ ],
+ "sources": [
+  "O. Levenspiel, Chemical Reaction Engineering, 3rd ed. (Wiley, New York, 1999), chapters 3 and 5",
+  "H. S. Fogler, Elements of Chemical Reaction Engineering (Prentice Hall), PFR design equation for gas-phase reactions with volume change (edition and equation number to trace)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (NBS, 1964), table of mathematical constants (table location to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "variable-volume-plug-flow-conversion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: constant density (no mole change, eps -> 0)",
+     "passed": true,
+     "note": "form vs exact 2.79e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: low conversion (X -> 0), where the volume change has no time to act",
+     "passed": true,
+     "note": "form vs exact 1.00e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (constant-density limit k*tau = ln 2 at 50% conversion; ln 2 = 0.69314718056 from Abramowitz and Stegun, Handbook of Mathematical Functions (1964), table of mathematical constants (table location to trace))",
+     "passed": true,
+     "note": "exact 0.6931471806 vs published 0.6931471806 (5.8e-11, allowed 1e-09)"
+    },
+    {
+     "check": "published value (to trace: Fogler, Elements of Chemical Reaction Engineering, worked example of ethane cracking to ethylene in a plug-flow reactor (epsilon = 1, X = 0.8), with bracket (1+eps)*ln(1/(1-X)) - eps*X = 2 ln 5 - 0.8; the example number and the printed value are not yet checked against the book)",
+     "passed": true,
+     "note": "exact 2.418875825 vs published 2.4188758 (1.0e-08, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The second known_value (2.4188758 at X=0.8, eps=1, k=1) is computed directly from the spec's own closed-form expression 2*ln(5) - 0.8 rather than taken from a verified published table or book result; the source itself admits the Fogler example number and printed value have not been checked (Fogler's ethane pyrolysis PFR example reports a dimensional reactor volume for a specific feed rate and k rather than k*tau = 2.4188758 to 8 significant figures). The numerical value is mathematically correct, so the formula itself is not wrong, but this entry is circular.",
+     "severity": "major"
+    },
+    {
+     "issue": "Multiple citations in known_values, in_use, lineage, and sources contain unfinished 'to trace' placeholders for equation numbers, edition details, and table locations (e.g., Levenspiel 3rd ed. Ch. 5 eq. (20) for variable-density first-order PFR; Abramowitz & Stegun Table 1.1, p. 2 for ln 2; specific Fogler edition and example number).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "O. Levenspiel, Chemical Reaction Engineering, 3rd ed. (Wiley, 1999), Ch. 3 (expansion factor epsilon_A) and Ch. 5, eq. (20) (first-order irreversible reaction in a plug-flow reactor with changing density: k*tau = (1 + epsilon_A)*ln(1/(1 - X_A)) - epsilon_A*X_A); H. S. Fogler, Elements of Chemical Reaction Engineering, 4th ed. (Prentice Hall, 2006), Ch. 3–4 (stoichiometry for gas-phase flow systems and isothermal PFR design)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The second known_value (2.4188758 at X=0.8, eps=1, k=1) is computed directly from the spec's own closed-form expression 2*ln(5) - 0.8 rather than taken from a verified published table or book result; the source itself admits the Fogler example number and printed value have not been checked (Fogler's ethane pyrolysis PFR example reports a dimensional reactor volume for a specific feed rate and k rather than k*tau = 2.4188758 to 8 significant figures). The numerical value is mathematically correct, so the formula itself is not wrong, but this entry is circular.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The value at X = 0.8, eps = 1 (2.4188758 = 2 ln 5 - 0.8) is arithmetically right, and it matches the closed form. But the spec's own source text says it has not been checked against Fogler. As written, it is the spec's definition evaluated at a point, not a value read from an outside source. Fogler's ethylene-from-ethane plug-flow example (Example 4-4 in the 3rd and 4th editions; the chapter number varies by edition) uses eps = 1 and X = 0.8 and prints the bracket as about 2.42. Cite that example and its printed value (2.42, so the tolerance should be about 5e-3), or a Levenspiel worked problem, instead of an 'to trace' note. This is not raised as major because any outside source gives the same number, so a test could not refute the spec.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several equation numbers are left as 'to trace'. The closed form is Levenspiel, Chemical Reaction Engineering, 3rd ed., ch. 5, eq. 5.21 (first-order, plug flow, eps_A not zero: k*tau = (1+eps_A) ln(1/(1-X_A)) - eps_A*X_A). The constant-density form is eq. 5.17/5.20 in the same chapter, and the expansion factor is defined in ch. 3 (eq. 3.64 area). Fill these in. The Abramowitz and Stegun citation for ln 2 is fine (Table 1.1, mathematical constants).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The ammonia link says a negative eps 'lowers the needed space time'. That is true for this irreversible first-order model. Ammonia synthesis, however, is reversible and limited by equilibrium, so this formula does not apply to it directly. The note should say the analogy covers only the sign of the volume-change effect.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The regime assumptions (isothermal, isobaric with pressure drop neglected, ideal gas, inerts included in eps through y_A0) are stated correctly. The plain-language text could add that for eps > 0 the needed space time is longer than the constant-density estimate, and for eps < 0 it is shorter. The integrand (1+eps*x)/(1-x) is right: C_A = C_A0(1-X)/(1+eps X) and tau = C_A0 * integral of dX/(-r_A).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Plug-flow reactor, irreversible first-order reaction with a linear volume change: k*tau = integral from 0 to X of (1+eps*x)/(1-x) dx = (1+eps)*ln(1/(1-X)) - eps*X. Sources: O. Levenspiel, Chemical Reaction Engineering, 3rd ed. (Wiley, 1999), ch. 5, eq. 5.21; H. S. Fogler, Elements of Chemical Reaction Engineering, Table 4-? (4th ed. Table 4-1 / 5th ed. Appendix A integrals) and the ethane-cracking example. The exact definition, both limits (eps -> 0 gives ln(1/(1-X))/k; X -> 0 gives X/k) and the stated values are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,244 @@
+{
+ "id": "born-solvation-energy",
+ "title": "Born solvation energy of an ion",
+ "computes": "the Gibbs energy of moving a charged conducting sphere (a model ion) of charge z*e and radius a from vacuum into a continuous dielectric of relative permittivity eps_r",
+ "fields": [
+  "electrochemistry",
+  "chemistry",
+  "electromagnetism"
+ ],
+ "plain": "How much energy an ion gives up when it moves from empty space into a solvent such as water. Solvents that screen charge strongly, and small, highly charged ions, give up the most. This is the usual starting point for estimating redox potentials.",
+ "target": {
+  "name": "dG",
+  "unit": "kg*m**2/s**2",
+  "meaning": "Gibbs energy of solvation per ion (negative means the solvent stabilises the ion)"
+ },
+ "inputs": [
+  {
+   "name": "z",
+   "unit": "1",
+   "meaning": "charge number of the ion (its magnitude; the energy depends on z squared)",
+   "range": [
+    1,
+    4
+   ]
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "Born radius of the ion (radius of the cavity it occupies)",
+   "range": [
+    5e-11,
+    1e-09
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity (static dielectric constant) of the solvent",
+   "range": [
+    2,
+    200
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "e",
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "-z**2*e**2*(1 - 1/eps_r)/(8*pi*eps0*a)"
+ },
+ "limits": [
+  {
+   "name": "perfectly screening solvent (conductor limit, eps_r -> oo)",
+   "at": {
+    "z": 1,
+    "a": 2e-10,
+    "eps_r": 100000000.0
+   },
+   "form": "-z**2*e**2/(8*pi*eps0*a)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "z": 1,
+    "a": 5.29177210544e-11,
+    "eps_r": 1000000000000.0
+   },
+   "value": -2.179872361103e-18,
+   "tolerance": 1e-08,
+   "source": "With a = a0 (Bohr radius) and eps_r -> oo the Born energy is -E_h/2; CODATA 2022 recommended values a0 = 5.29177210544e-11 m and Hartree energy E_h = 4.3597447222060e-18 J (Mohr et al., CODATA 2022)"
+  },
+  {
+   "at": {
+    "z": 1,
+    "a": 1e-09,
+    "eps_r": 1000000000000.0
+   },
+   "value": -1.1535388e-19,
+   "tolerance": 1e-05,
+   "source": "Electric conversion factor f = e^2*N_A/(4*pi*eps0) = 138.935458 kJ mol^-1 nm e^-2 (GROMACS Reference Manual, units table); at a = 1 nm and eps_r -> oo, -f/(2*N_A) = -1.1535388e-19 J per ion"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Born equation, molar form",
+   "expression": "-N_A*z**2*e**2*(1 - 1/eps_r)/(8*pi*eps0*a)",
+   "source": "M. Born, Z. Phys. 1, 45 (1920)"
+  },
+  {
+   "name": "Latimer-Pitzer-Slansky effective radii (crystal radius plus an empirical shift, about 0.85 Angstrom for cations and 0.1 Angstrom for anions)",
+   "expression": "-N_A*z**2*e**2*(1 - 1/eps_r)/(8*pi*eps0*(r_crystal + delta))",
+   "source": "W. M. Latimer, K. S. Pitzer, C. M. Slansky, J. Chem. Phys. 7, 108 (1939)"
+  },
+  {
+   "name": "Generalized Born (pairwise effective Born radii in molecular simulation)",
+   "expression": "-(1 - 1/eps_r)/(8*pi*eps0)*sum over i,j of q_i*q_j/f_GB(r_ij, R_i, R_j)",
+   "source": "W. C. Still, A. Tempczyk, R. C. Hawley, T. Hendrickson, J. Am. Chem. Soc. 112, 6127 (1990)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Charging work of a conducting sphere, integral of q/(4*pi*eps0*eps_r*a) dq from 0 to z*e, in a dielectric minus the same in vacuum",
+   "source": "M. Born, Z. Phys. 1, 45 (1920)"
+  },
+  {
+   "stage": "empirical correction",
+   "what": "Effective ionic radii chosen so the Born equation matches measured hydration free energies",
+   "source": "Latimer, Pitzer and Slansky, J. Chem. Phys. 7, 108 (1939); A. A. Rashin and B. Honig, J. Phys. Chem. 89, 5588 (1985)"
+  },
+  {
+   "stage": "extension",
+   "what": "Generalized Born models for molecules with many charges",
+   "source": "Still et al., J. Am. Chem. Soc. 112, 6127 (1990)"
+  }
+ ],
+ "links": [
+  {
+   "to": "marcus-outer-sphere-reorganization-energy",
+   "type": "same structure",
+   "note": "Marcus's outer-sphere term is a Born-type charging energy with (1/n^2 - 1/eps_r) in place of (1 - 1/eps_r)"
+  },
+  {
+   "to": "debye-huckel-activity-coefficient",
+   "type": "same structure",
+   "note": "Both are electrostatic charging work of an ion in a dielectric; Debye-Huckel adds the screening by the ionic atmosphere"
+  },
+  {
+   "to": "bjerrum-ion-pair-constant",
+   "type": "uses",
+   "note": "Same Coulomb energy scale e^2/(4*pi*eps0*eps_r*r) for an ion in a continuum solvent"
+  },
+  {
+   "to": "onsager-dielectric-constant",
+   "type": "built on",
+   "note": "Both use a cavity-in-continuum model; Onsager's reaction field for a point dipole matches Born's for a point charge"
+  },
+  {
+   "to": "nernst-electrode-potential",
+   "type": "uses",
+   "note": "Born solvation energies enter thermodynamic cycles that estimate standard redox potentials"
+  }
+ ],
+ "sources": [
+  "M. Born, Volumen und Hydratationswärme der Ionen, Z. Phys. 1, 45-48 (1920)",
+  "W. M. Latimer, K. S. Pitzer, C. M. Slansky, J. Chem. Phys. 7, 108 (1939)",
+  "A. A. Rashin, B. Honig, J. Phys. Chem. 89, 5588 (1985)",
+  "W. C. Still, A. Tempczyk, R. C. Hawley, T. Hendrickson, J. Am. Chem. Soc. 112, 6127 (1990)",
+  "CODATA 2022 recommended values of the fundamental physical constants (Mohr et al.)",
+  "GROMACS Reference Manual, definitions and units (electric conversion factor)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "born-solvation-energy",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: perfectly screening solvent (conductor limit, eps_r -> oo)",
+     "passed": true,
+     "note": "form vs exact 1.00e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (With a = a0 (Bohr radius) and eps_r -> oo the Born energy is -E_h/2; CODATA 2022 recommended values a0 = 5.29177210544e-11 m and Hartree energy E_h = 4.3597447222060e-18 J (Mohr et al., CODATA 2022))",
+     "passed": true,
+     "note": "exact -2.179872361e-18 vs published -2.179872361103e-18 (2.1e-12, allowed 1e-08)"
+    },
+    {
+     "check": "published value (Electric conversion factor f = e^2*N_A/(4*pi*eps0) = 138.935458 kJ mol^-1 nm e^-2 (GROMACS Reference Manual, units table); at a = 1 nm and eps_r -> oo, -f/(2*N_A) = -1.1535388e-19 J per ion)",
+     "passed": true,
+     "note": "exact -1.153538775e-19 vs published -1.1535388e-19 (2.1e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both known_values entries are evaluated at eps_r = 1e12 (the conductor limit, well outside the stated input range [2, 200]), so neither checks the finite-permittivity factor (1 - 1/eps_r) at a realistic solvent dielectric constant such as water (eps_r ≈ 78.4).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M. Born, Volumen und Hydratationswärme der Ionen, Z. Phys. 1, 45-48 (1920); P. Atkins and J. de Paula, Physical Chemistry"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The link to onsager-dielectric-constant is labelled 'built on', but Born (1920) came before Onsager's reaction-field model (1936). It is Onsager's cavity model that extends Born's, so 'same structure' or 'extension' would be the accurate label.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The target is called a Gibbs energy. Born's result is strictly the electrostatic (charging) free energy, with eps_r taken as independent of temperature and pressure. That is the usual convention, but saying so in 'meaning' would help.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "Born (1920): ΔG_solv = −(z²e²/(8π ε0 a))(1 − 1/ε_r) per ion, which is −N_A z²e²(1 − 1/ε_r)/(8π ε0 a) per mole. Checks: (1) e²/(4π ε0 a0) = E_h, so at a = a0 and ε_r → ∞ the value is −E_h/2 = −2.179872361103e-18 J, matching CODATA 2022 E_h = 4.3597447222060e-18 J. (2) The GROMACS factor f = 138.935458 kJ mol⁻¹ nm e⁻² gives f/(2N_A) at 1 nm = 1.1535388e-19 J. Both published values come from outside sources and agree with the formula. The conductor limit (dropping 1/ε_r) is a different law, tested at ε_r = 1e8. The Latimer–Pitzer–Slansky shifts (+0.85 Å for cations, +0.10 Å for anions; J. Chem. Phys. 7, 108, 1939), Rashin & Honig (J. Phys. Chem. 89, 5588, 1985) and Still et al. (JACS 112, 6127, 1990) are all real and correctly cited. The Marcus outer-sphere factor (1/n² − 1/ε_s) is also correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

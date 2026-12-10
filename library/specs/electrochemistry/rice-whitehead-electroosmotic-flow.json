@@ -1,0 +1,274 @@
+{
+ "id": "rice-whitehead-electroosmotic-flow",
+ "title": "Electroosmotic flow rate in a narrow capillary (Rice–Whitehead)",
+ "computes": "the volume flow rate driven by an applied axial electric field through a cylindrical capillary whose radius is comparable to the Debye length, in the Debye–Hückel (low zeta potential) model",
+ "fields": [
+  "electrochemistry",
+  "fluids",
+  "transport"
+ ],
+ "plain": "How much liquid an electric field pumps through a very thin tube when the charged layer at the wall fills a large part of the tube.",
+ "target": {
+  "name": "Q",
+  "unit": "m**3/s",
+  "meaning": "electroosmotic volume flow rate, given as a magnitude (the flow runs along E_x for a negative wall zeta potential and against E_x for a positive one)"
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "capillary radius",
+   "range": [
+    1e-09,
+    1e-06
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "kappa",
+   "unit": "1/m",
+   "meaning": "inverse Debye length of the electrolyte",
+   "range": [
+    10000000.0,
+    1000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity of the liquid",
+   "range": [
+    2,
+    100
+   ]
+  },
+  {
+   "name": "zeta_p",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "magnitude of the wall zeta potential (low enough for the Debye–Hückel linearisation)",
+   "range": [
+    0.001,
+    0.05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "E_x",
+   "unit": "kg*m/(s**3*A)",
+   "meaning": "applied axial electric field",
+   "range": [
+    100,
+    100000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu",
+   "unit": "kg/(m*s)",
+   "meaning": "dynamic viscosity of the liquid",
+   "range": [
+    0.0003,
+    0.003
+   ]
+  }
+ ],
+ "constants": [
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "pi*a**2*eps_r*eps0*zeta_p*E_x/mu*(1 - 2*besseli(1, kappa*a)/(kappa*a*besseli(0, kappa*a)))"
+ },
+ "limits": [
+  {
+   "name": "thin double layer (kappa*a >> 1): Smoluchowski plug flow with its leading wall correction",
+   "at": {
+    "a": 1e-05,
+    "kappa": 1000000000.0,
+    "eps_r": 78.5,
+    "zeta_p": 0.025,
+    "E_x": 10000.0,
+    "mu": 0.00089
+   },
+   "form": "pi*a**2*eps_r*eps0*zeta_p*E_x/mu*(1 - 2/(kappa*a))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "thick double layer (kappa*a << 1): the flow vanishes as (kappa*a)**2/8",
+   "at": {
+    "a": 1e-09,
+    "kappa": 10000000.0,
+    "eps_r": 78.5,
+    "zeta_p": 0.025,
+    "E_x": 10000.0,
+    "mu": 0.00089
+   },
+   "form": "pi*a**2*eps_r*eps0*zeta_p*E_x/mu*(kappa*a)**2/8",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a": 1e-08,
+    "kappa": 100000000.0,
+    "eps_r": 1,
+    "zeta_p": 0.1,
+    "E_x": 10000.0,
+    "mu": 0.001
+   },
+   "value": 2.98246e-22,
+   "tolerance": 0.0001,
+   "source": "at kappa*a = 1 the Rice–Whitehead factor 1 - 2*I1(1)/I0(1) = 0.1072201, from I0(1) = 1.266065878 and I1(1) = 0.565159104 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 9.8, which tabulates exp(-x)*I0(x) and exp(-x)*I1(x); the ratio is unaffected), times pi*a**2*eps0*zeta_p*E_x/mu = 2.781625e-21 m**3/s"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Helmholtz–Smoluchowski plug flow (thin double layer)",
+   "expression": "pi*a**2*eps_r*eps0*zeta_p*E_x/mu",
+   "source": "M. von Smoluchowski, Bull. Int. Acad. Sci. Cracovie 184 (1903); standard in R. J. Hunter, Zeta Potential in Colloid Science (Academic Press, 1981)"
+  },
+  {
+   "name": "Rice–Whitehead flow rate",
+   "expression": "pi*a**2*eps_r*eps0*zeta_p*E_x/mu*(1 - 2*besseli(1, kappa*a)/(kappa*a*besseli(0, kappa*a)))",
+   "source": "C. L. Rice and R. Whitehead, J. Phys. Chem. 69, 4017 (1965)"
+  },
+  {
+   "name": "Rice–Whitehead velocity profile",
+   "expression": "eps_r*eps0*zeta_p*E_x/mu*(1 - besseli(0, kappa*r)/besseli(0, kappa*a))",
+   "source": "C. L. Rice and R. Whitehead, J. Phys. Chem. 69, 4017 (1965)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "thin-layer law",
+   "what": "Helmholtz's double-layer picture and Smoluchowski's slip velocity eps*zeta*E/mu for a double layer much thinner than the channel",
+   "source": "H. Helmholtz, Ann. Phys. 243, 337 (1879); M. von Smoluchowski, 1903"
+  },
+  {
+   "stage": "exact solution in the Debye–Hückel model",
+   "what": "linearised Poisson–Boltzmann potential psi = zeta*I0(kappa*r)/I0(kappa*a) put into the Stokes equation for a cylinder; integrating the velocity over the cross-section gives the factor 1 - 2*I1(kappa*a)/(kappa*a*I0(kappa*a))",
+   "source": "C. L. Rice and R. Whitehead, J. Phys. Chem. 69, 4017 (1965)"
+  },
+  {
+   "stage": "beyond low zeta potential",
+   "what": "numerical solutions of the full nonlinear Poisson–Boltzmann equation for capillaries",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "debye-length-electrolyte",
+   "type": "uses",
+   "note": "kappa is the inverse of the Debye length"
+  },
+  {
+   "to": "henry-electrophoretic-mobility",
+   "type": "same structure",
+   "note": "both correct the Smoluchowski result for a double layer that is not thin against the geometry (curvature in kappa*a)"
+  },
+  {
+   "to": "gouy-chapman-potential-profile",
+   "type": "built on",
+   "note": "the low-potential (Debye–Hückel) limit of the double-layer potential, here in cylindrical geometry"
+  },
+  {
+   "to": "rectangular-duct-poiseuille-flow",
+   "type": "same structure",
+   "note": "flow rate as the cross-section integral of a Stokes velocity profile in a straight channel"
+  }
+ ],
+ "sources": [
+  "C. L. Rice and R. Whitehead, \"Electrokinetic flow in a narrow cylindrical capillary\", J. Phys. Chem. 69, 4017–4024 (1965)",
+  "M. von Smoluchowski, Bull. Int. Acad. Sci. Cracovie 184 (1903)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (NBS, 1964), Table 9.8"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rice-whitehead-electroosmotic-flow",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: thin double layer (kappa*a >> 1): Smoluchowski plug flow with its leading wall correction",
+     "passed": true,
+     "note": "form vs exact 1.00e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: thick double layer (kappa*a << 1): the flow vanishes as (kappa*a)**2/8",
+     "passed": true,
+     "note": "form vs exact 1.67e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (at kappa*a = 1 the Rice–Whitehead factor 1 - 2*I1(1)/I0(1) = 0.1072201, from I0(1) = 1.266065878 and I1(1) = 0.565159104 (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 9.8, which tabulates exp(-x)*I0(x) and exp(-x)*I1(x); the ratio is unaffected), times pi*a**2*eps0*zeta_p*E_x/mu = 2.781625e-21 m**3/s)",
+     "passed": true,
+     "note": "exact 2.982460373e-22 vs published 2.98246e-22 (1.3e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "C. L. Rice and R. Whitehead, J. Phys. Chem. 69, 4017–4024 (1965). In SI, with ζ the signed wall potential, u_z(r) = −(ε_r ε_0 ζ E_x/μ)[1 − I_0(κr)/I_0(κa)] and Q_signed = −π a² (ε_r ε_0 ζ E_x/μ)[1 − 2 I_1(κa)/(κa I_0(κa))]; the spec’s zeta_p form is that magnitude. Thin-layer expansion: 1 − 2/(κa) + O((κa)^{−2}). Thick-layer expansion: (κa)²/8 − (κa)^4/48 + … . I_0(1)=1.2660658778, I_1(1)=0.5651591040 (Abramowitz & Stegun, Table 9.8) give the factor 0.10722007 and Q=2.98246e-22 m³/s at the stated point."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value uses zeta_p = 0.1 V. That is outside the spec's own input range (0.001 to 0.05) and outside the Debye–Hückel regime the spec claims (zeta must be well below kT/e ≈ 25.7 mV). It also uses eps_r = 1, which is not a realistic electrolyte. The number itself is right: pi*1e-16*8.8541878e-12*0.1*1e4/1e-3 = 2.78163e-21 m^3/s, and 1 - 2*0.565159104/1.266065878 = 0.107220, which gives 2.9825e-22 m^3/s. It would be better to quote the factor at zeta_p and eps_r values inside the spec's range, for example eps_r = 78.5 and zeta_p = 0.025.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The thin-layer limit is evaluated at a = 1e-5 m, outside the declared input range for a (up to 1e-6 m). The asymptotic form is correct: I1/I0 ≈ 1 - 1/(2x) gives 1 - 2/x + O(1/x^2), which is about 1e-8 relative at kappa*a = 1e4. Only the label and range need fixing.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value comes from tabulated I0(1) and I1(1) put into the Rice–Whitehead factor, not from a flow rate printed by Rice and Whitehead. This is acceptable because the Bessel values come from an outside table (Abramowitz and Stegun). Quoting the factor from Rice and Whitehead's own table or figure would be a stronger independent check. A small detail: from the quoted table values the factor is 0.1072204, not 0.1072201. The difference is negligible.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage stage 'beyond low zeta potential' has its source given as 'to trace'. Candidate sources are Levine, Marriott, Neale and Epstein, J. Colloid Interface Sci. 52, 136 (1975), and Burgreen and Nakache, J. Phys. Chem. 68, 1084 (1964), for slit channels.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Rice and Whitehead, J. Phys. Chem. 69, 4017 (1965): with linearised Poisson–Boltzmann psi = zeta*I0(kappa r)/I0(kappa a), the velocity is u(r) = (eps zeta E/mu)[1 - I0(kappa r)/I0(kappa a)]. Then Q = 2*pi*integral from 0 to a of u r dr = pi a^2 (eps zeta E/mu)[1 - 2 I1(kappa a)/(kappa a I0(kappa a))], which matches the spec. Limits: for kappa a >> 1 the factor is 1 - 2/(kappa a); for kappa a << 1 the factor is (kappa a)^2/8, since 2 I1/(x I0) ≈ (1 + x^2/8)/(1 + x^2/4) ≈ 1 - x^2/8. Both match the spec. Also see Hunter, Zeta Potential in Colloid Science (1981), and Masliyah and Bhattacharjee, Electrokinetic and Colloid Transport Phenomena (2006).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

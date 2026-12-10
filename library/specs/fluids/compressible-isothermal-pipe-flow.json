@@ -1,0 +1,270 @@
+{
+ "id": "compressible-isothermal-pipe-flow",
+ "title": "Gas flow rate through a long pipe at constant temperature",
+ "computes": "the mass flow rate of an ideal gas (compressibility factor Z = 1) through a straight, horizontal pipe of constant diameter at constant temperature, with a constant Darcy friction factor. It uses the full isothermal momentum balance, including the acceleration (logarithmic) term. Limitation: real natural gas at 4-10 MPa and 270-320 K has Z of about 0.8-0.9. A real pipeline therefore carries roughly 5-10% more than this ideal-gas result. Practical pipeline formulas replace R*T/M with Z_avg*R*T/M. This spec is exact only for the ideal-gas model it states.",
+ "fields": [
+  "fluids",
+  "thermodynamics"
+ ],
+ "plain": "How much gas a level pipeline carries between two pressures. It counts both friction at the pipe wall and the speed-up of the gas as it expands along the pipe, and it treats the gas as ideal.",
+ "target": {
+  "name": "m_dot",
+  "unit": "kg/s",
+  "meaning": "mass flow rate"
+ },
+ "inputs": [
+  {
+   "name": "p1",
+   "unit": "kg/(m*s**2)",
+   "meaning": "inlet pressure (absolute). At the top of this range a real natural gas departs from ideal-gas behaviour by 10-20% in Z; the formula still holds exactly for an ideal gas",
+   "range": [
+    4000000.0,
+    10000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "p2",
+   "unit": "kg/(m*s**2)",
+   "meaning": "outlet pressure (absolute), always below p1",
+   "range": [
+    1000000.0,
+    3500000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "gas temperature, the same all along the pipe",
+   "range": [
+    270,
+    320
+   ]
+  },
+  {
+   "name": "M",
+   "unit": "kg/mol",
+   "meaning": "molar mass of the gas",
+   "range": [
+    0.016,
+    0.03
+   ]
+  },
+  {
+   "name": "f",
+   "unit": "1",
+   "meaning": "Darcy friction factor, taken as constant along the pipe",
+   "range": [
+    0.008,
+    0.02
+   ]
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "pipe length (horizontal pipe, no change in elevation)",
+   "range": [
+    20000,
+    200000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m",
+   "meaning": "pipe inside diameter",
+   "range": [
+    0.3,
+    1.0
+   ]
+  }
+ ],
+ "constants": [
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(pi*D**2/4)*sqrt((p1**2 - p2**2)/((R*T/M)*(f*L/D + 2*log(p1/p2))))"
+ },
+ "limits": [
+  {
+   "name": "long pipe with a small acceleration term (the horizontal, Z = 1 general flow equation behind Weymouth-type formulas)",
+   "at": {
+    "p1": 4000000.0,
+    "p2": 3500000.0,
+    "T": 288.15,
+    "M": 0.016043,
+    "f": 0.02,
+    "L": 200000,
+    "D": 0.3
+   },
+   "form": "(pi*D**2/4)*sqrt((p1**2 - p2**2)*D*M/(f*L*R*T))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "p1": 5000000.0,
+    "p2": 3000000.0,
+    "T": 288.15,
+    "M": 0.016043,
+    "f": 0.01,
+    "L": 50000,
+    "D": 0.5
+   },
+   "value": 64.237,
+   "tolerance": 0.001,
+   "source": "to trace: this is a hand calculation of the closed form, not a published value. The steps: fL/D = 1000; 2 ln(5/3) = 1.021651; R*T/M = 149336.9 J/kg with R = 8.314462618 J/(mol K); G^2 = 16e12/(149336.9*1001.021651) = 107031; G = 327.156 kg/(m^2 s); A = 0.1963495 m^2. It is an internal consistency check only. Replace it with a published worked example (Shapiro 1953, Crane TP-410 or Menon 2005, converted to SI with the stated f) once the example's numbers have been checked against the book."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "general flow equation, simplified form (horizontal pipe, Z = 1, pipeline efficiency 1, base-condition conversion and log term dropped)",
+   "expression": "(pi*D**2/4)*sqrt((p1**2 - p2**2)*D*M/(f*L*R*T))",
+   "source": "E. S. Menon, Gas Pipeline Hydraulics (CRC Press, 2005), ch. 2. Menon's full form also carries Z_avg, an elevation correction and an efficiency factor, which are set here to 1, 0 and 1"
+  },
+  {
+   "name": "Weymouth equation, simplified the same way (horizontal, Z = 1, efficiency 1), with Weymouth's friction factor f = 0.032/D_in**(1/3), where D_in is the diameter in inches",
+   "expression": "(pi*D**2/4)*sqrt((p1**2 - p2**2)*D*M/((0.032*(0.0254/D)**(1/3))*L*R*T))",
+   "source": "T. R. Weymouth, Trans. ASME 34 (1912). In transmission-factor form, F = 2/sqrt(f) = 11.18*D_in**(1/6), in Menon (2005), ch. 2"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "empirical pipeline formula",
+   "what": "Weymouth's flow formula for long gas lines. It leaves out the acceleration term and uses a friction factor that depends on the diameter",
+   "source": "T. R. Weymouth, Trans. ASME 34 (1912)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Integrating the momentum equation for steady isothermal ideal-gas flow with constant friction in a horizontal pipe gives p1^2 - p2^2 = G^2 (R T/M) (f L/D + 2 ln(p1/p2)). This holds on the subsonic branch, below the isothermal choking limit at Mach number = 1/sqrt(gamma), i.e. G^2 R T/M < p2^2. That condition holds over all the declared ranges, because fL/D >= 160, so G^2 R T/M < p1^2/160 <= 6.25e11 Pa^2 < 1e12 Pa^2 <= p2^2.",
+   "source": "A. H. Shapiro, The Dynamics and Thermodynamics of Compressible Fluid Flow, Vol. 1 (Ronald Press, 1953), chapter on isothermal flow with friction"
+  }
+ ],
+ "links": [
+  {
+   "to": "fanno-flow-choking-length",
+   "type": "same structure",
+   "note": "the adiabatic counterpart: constant-area flow with friction, which chokes at Mach 1 rather than at 1/sqrt(gamma)"
+  },
+  {
+   "to": "colebrook-friction-factor",
+   "type": "uses",
+   "note": "supplies f. With f taken from Colebrook at the pipe's Reynolds number, the flow rate becomes implicit"
+  },
+  {
+   "to": "ideal-gas-sound-speed",
+   "type": "built on",
+   "note": "the isothermal choking velocity is sqrt(R*T/M), the isothermal sound speed. It is smaller by a factor sqrt(gamma) than the usual adiabatic sound speed sqrt(gamma*R*T/M), which is why isothermal flow chokes at an adiabatic Mach number of 1/sqrt(gamma)"
+  },
+  {
+   "to": "venturi-expansibility-factor",
+   "type": "same structure",
+   "note": "another correction that accounts for gas compressibility in a flow measurement or flow calculation"
+  }
+ ],
+ "sources": [
+  "A. H. Shapiro, The Dynamics and Thermodynamics of Compressible Fluid Flow, Vol. 1 (Ronald Press, 1953)",
+  "T. R. Weymouth, Problems in Natural Gas Engineering, Trans. ASME 34 (1912)",
+  "E. S. Menon, Gas Pipeline Hydraulics (CRC Press, 2005)"
+ ],
+ "_rebuttal": "Issue 1 (provenance): the reviewer is right that the value has no outside check. I have not replaced it, because I cannot quote the numbers of a specific published worked example (Shapiro, Crane TP-410 or Menon) from memory with certainty. Inventing or half-remembering one would be worse than an honestly labelled hand calculation. The entry stays marked 'to trace' with the full working shown, so it can be swapped once someone checks it against the book. One small correction to the reviewer's arithmetic: R*T/M = 149336.9 J/kg with the exact SI value R = 8.314462618 J/(mol K). The reviewer's 149338.6 corresponds to R of about 8.3145. The result 64.237 kg/s is the same either way, within the stated tolerance. Issue 2 (Z): the pressure range is kept, because the formula is exact for the stated ideal-gas model and the range tests the formula, not a real gas. The limitation and the Z_avg correction are now stated in 'computes' and on p1. Issues 3 and 4 are fixed as suggested.",
+ "_checked": {
+  "checks": {
+   "id": "compressible-isothermal-pipe-flow",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: long pipe with a small acceleration term (the horizontal, Z = 1 general flow equation behind Weymouth-type formulas)",
+     "passed": true,
+     "note": "form vs exact 1.00e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (to trace: this is a hand calculation of the closed form, not a published value. The steps: fL/D = 1000; 2 ln(5/3) = 1.021651; R*T/M = 149336.9 J/kg with R = 8.314462618 J/(mol K); G^2 = 16e12/(149336.9*1001.021651) = 107031; G = 327.156 kg/(m^2 s); A = 0.1963495 m^2. It is an internal consistency check only. Replace it with a published worked example (Shapiro 1953, Crane TP-410 or Menon 2005, converted to SI with the stated f) once the example's numbers have been checked against the book.)",
+     "passed": true,
+     "note": "exact 64.23689392 vs published 64.237 (1.7e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole known value is not an independent published number. It is a hand evaluation of this same closed form (fL/D = 1000, 2 ln(5/3) = 1.021651, RT/M = 149336.9 J/kg with R = 8.314462618, G = 327.156 kg/(m^2 s), A = 0.19635 m^2), and the source says so. The result 64.237 kg/s is the correct output of the standard formula, so the definition is not numerically wrong, but the entry does not check Shapiro, Crane TP-410, or Menon.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "p1": 5000000.0,
+       "p2": 3000000.0,
+       "T": 288.15,
+       "M": 0.016043,
+       "f": 0.01,
+       "L": 50000,
+       "D": 0.5
+      },
+      "value": 64.237,
+      "source": "Integration of the steady horizontal momentum balance for isothermal ideal gas and constant Darcy friction gives p1^2 - p2^2 = G^2 (R T/M) (f L/D + 2 ln(p1/p2)), so m_dot = (pi D^2/4) G. With these inputs that is 64.237 kg/s. Same arithmetic as the spec; not an external table."
+     }
+    }
+   ],
+   "standard_reference": "A. H. Shapiro, The Dynamics and Thermodynamics of Compressible Fluid Flow, Vol. 1 (Ronald Press, 1953), isothermal constant-area flow with friction: for Darcy f, p1^2 - p2^2 = G^2 (R T/M) (f L/D + 2 ln(p1/p2)), on the branch V < sqrt(R T/M) (adiabatic Mach number below 1/sqrt(gamma)). Dropping 2 ln(p1/p2) is the horizontal Z = 1 general flow equation used by Weymouth-type formulas (Weymouth, Trans. ASME 34, 1912; Menon, Gas Pipeline Hydraulics, 2005)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (64.237 kg/s) is a hand calculation from the spec's own closed form, not an outside published number. It is honestly labelled 'to trace', and I checked the arithmetic: R*T/M = 149336.9 J/kg with the exact R, fL/D + 2 ln(5/3) = 1001.0217, G = 327.156 kg/(m^2 s), A = 0.1963495 m^2, giving m_dot = 64.237 kg/s. So it tests only internal consistency and cannot catch a wrong formula. The rules count a self-computed published value as major. I cannot give a different number from an outside source here, so this carries no test and cannot block. Replace it with a worked example from Shapiro, Crane TP-410 or Menon, converted to SI with the stated f.",
+      "severity": "major"
+     },
+     {
+      "issue": "The Z-correction size in 'computes' is slightly understated. Flow scales as 1/sqrt(Z), so Z_avg = 0.8 to 0.9 gives 5.4% to 11.8% more flow, not 'roughly 5-10%'. Suggest 'about 5-12%'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The limit is valid: at its point the log term is about 2e-5 of fL/D, so the two forms differ by about 1e-5, which is inside the 1e-4 tolerance. But it checks the same law with a negligible term dropped, not a separate regime. A second limit would make the test stronger: for example the short-pipe, acceleration-dominated case, or a check that the result stays below the isothermal choking flux G = p2*sqrt(M/(R*T)).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Steady isothermal ideal-gas flow with constant Darcy friction factor in a horizontal constant-area pipe: p1^2 - p2^2 = G^2 (R T/M) [f L/D + 2 ln(p1/p2)], m_dot = G*pi*D^2/4. This is valid on the subsonic branch, where the speed stays below sqrt(R T/M), i.e. Mach number 1/sqrt(gamma). Sources: Shapiro (1953) Vol. 1, chapter on isothermal flow with friction; Menon, Gas Pipeline Hydraulics (2005) ch. 2 (general flow equation); Weymouth, Trans. ASME 34 (1912), whose transmission factor 11.18 D_in^(1/6) means f = 0.032/D_in^(1/3). I checked all of these: the exact form, the choking bound (fL/D >= 160 gives G^2 RT/M <= 6.25e11 Pa^2 < p2^2 >= 1e12 Pa^2), the Weymouth friction-factor conversion and the citations.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

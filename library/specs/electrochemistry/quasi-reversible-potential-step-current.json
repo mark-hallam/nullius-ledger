@@ -1,0 +1,317 @@
+{
+ "id": "quasi-reversible-potential-step-current",
+ "title": "Current after a potential step with finite charge-transfer kinetics",
+ "computes": "the Faradaic current at a planar electrode after a potential step to a potential where the forward and back heterogeneous rate constants are finite: i = F*A*k_f*C_O*exp(lam^2*t)*erfc(lam*sqrt(t)), with lam = k_f/sqrt(D_O) + k_b/sqrt(D_R) (one electron, only O present at the start, semi-infinite linear diffusion)",
+ "fields": [
+  "electrochemistry",
+  "transport"
+ ],
+ "plain": "How the current flows after you suddenly change an electrode's voltage when the electron transfer is not instantaneous. At first the reaction speed limits the current. Later, diffusion of the reactant to the surface takes over, and the current falls like 1/sqrt(t), as in the Cottrell equation.",
+ "target": {
+  "name": "i",
+  "unit": "A",
+  "meaning": "Faradaic current"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the potential step",
+   "range": [
+    0.0001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k_f",
+   "unit": "m/s",
+   "meaning": "forward (reduction) heterogeneous rate constant at the step potential",
+   "range": [
+    1e-07,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k_b",
+   "unit": "m/s",
+   "meaning": "back (oxidation) heterogeneous rate constant at the step potential",
+   "range": [
+    1e-08,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D_O",
+   "unit": "m**2/s",
+   "meaning": "diffusion coefficient of the oxidized species",
+   "range": [
+    1e-10,
+    5e-09
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D_R",
+   "unit": "m**2/s",
+   "meaning": "diffusion coefficient of the reduced species",
+   "range": [
+    1e-10,
+    5e-09
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C_O",
+   "unit": "mol/m**3",
+   "meaning": "bulk concentration of the oxidized species (R initially absent)",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "area",
+   "unit": "m**2",
+   "meaning": "electrode area",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "F"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "F*area*k_f*C_O*exp((k_f/sqrt(D_O)+k_b/sqrt(D_R))**2*t)*erfc((k_f/sqrt(D_O)+k_b/sqrt(D_R))*sqrt(t))"
+ },
+ "limits": [
+  {
+   "name": "fast irreversible kinetics, long time (Cottrell)",
+   "at": {
+    "t": 1,
+    "k_f": 0.1,
+    "k_b": 1e-12,
+    "D_O": 1e-09,
+    "D_R": 1e-09,
+    "C_O": 1,
+    "area": 0.0001
+   },
+   "form": "F*area*C_O*sqrt(D_O/(pi*t))",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "short time (pure kinetic control)",
+   "at": {
+    "t": 1e-08,
+    "k_f": 1e-05,
+    "k_b": 1e-08,
+    "D_O": 1e-09,
+    "D_R": 1e-09,
+    "C_O": 1,
+    "area": 0.0001
+   },
+   "form": "F*area*k_f*C_O",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 1,
+    "k_f": 8e-06,
+    "k_b": 2e-06,
+    "D_O": 1e-10,
+    "D_R": 1e-10,
+    "C_O": 1,
+    "area": 0.0001
+   },
+   "value": 3.300443e-05,
+   "tolerance": 1e-05,
+   "source": "lam*sqrt(t) = 1, so i = F*area*k_f*C_O*e*erfc(1) with erfc(1) = 1 - 0.8427007929 (Abramowitz & Stegun 1964, Table 7.1), F = 96485.33212 C/mol (CODATA 2018)"
+  },
+  {
+   "at": {
+    "t": 0.25,
+    "k_f": 8e-06,
+    "k_b": 2e-06,
+    "D_O": 1e-10,
+    "D_R": 1e-10,
+    "C_O": 1,
+    "area": 0.0001
+   },
+   "value": 4.752407e-05,
+   "tolerance": 1e-05,
+   "source": "lam*sqrt(t) = 0.5, so i = F*area*k_f*C_O*exp(0.25)*erfc(0.5) with erf(0.5) = 0.5204998778 (Abramowitz & Stegun 1964, Table 7.1), F = 96485.33212 C/mol (CODATA 2018)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Cottrell equation (fast-kinetics, diffusion-limited)",
+   "expression": "F*area*C_O*sqrt(D_O/(pi*t))",
+   "source": "F. G. Cottrell, Z. Phys. Chem. 42, 385 (1903); Bard & Faulkner, Electrochemical Methods, 2nd ed. (2001), Section 5.2.1"
+  },
+  {
+   "name": "short-time linearization, extrapolated to t = 0 to obtain k_f",
+   "expression": "F*area*k_f*C_O*(1 - 2*(k_f/sqrt(D_O)+k_b/sqrt(D_R))*sqrt(t)/sqrt(pi))",
+   "source": "Bard & Faulkner, Electrochemical Methods, 2nd ed. (2001), Section 5.5.1 (equation number to trace)"
+  },
+  {
+   "name": "long-time asymptote with finite kinetics",
+   "expression": "F*area*k_f*C_O/((k_f/sqrt(D_O)+k_b/sqrt(D_R))*sqrt(pi*t))",
+   "source": "Bard & Faulkner, Electrochemical Methods, 2nd ed. (2001), Section 5.5.1"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "diffusion-limited step",
+   "what": "Cottrell's 1/sqrt(t) current for an instantaneous surface reaction",
+   "source": "F. G. Cottrell, Z. Phys. Chem. 42, 385 (1903)"
+  },
+  {
+   "stage": "finite-kinetics solution",
+   "what": "Laplace-transform solution of Fick's second law with the flux boundary condition D_O dC_O/dx = k_f C_O - k_b C_R at x = 0, which gives the exp(lam^2 t) erfc(lam sqrt t) current",
+   "source": "H. Gerischer and W. Vielstich, Z. Phys. Chem. (Frankfurt) 3, 16 (1955) (citation details to trace)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "the quasireversible and irreversible potential-step current, with its short-time and Cottrell limits",
+   "source": "A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley (2001), Section 5.5"
+  }
+ ],
+ "links": [
+  {
+   "to": "cottrell-spherical-chronoamperometry",
+   "type": "limit of",
+   "note": "as k_f goes to infinity with k_b going to 0, the planar part reduces to the Cottrell current"
+  },
+  {
+   "to": "butler-volmer-overpotential",
+   "type": "uses",
+   "note": "k_f and k_b at the step potential follow from k0, alpha and the overpotential through Butler-Volmer kinetics"
+  },
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "same structure",
+   "note": "the same exp(x^2)*erfc(x) function solves diffusion with a Robin (mixed) boundary condition on a half-space"
+  },
+  {
+   "to": "irreversible-cv-peak-current",
+   "type": "built on",
+   "note": "the same finite-rate flux boundary condition, under a potential sweep instead of a step"
+  },
+  {
+   "to": "sand-chronopotentiometric-transition-time",
+   "type": "same structure",
+   "note": "semi-infinite linear diffusion to a planar electrode under a different boundary condition"
+  }
+ ],
+ "sources": [
+  "A. J. Bard and L. R. Faulkner, Electrochemical Methods: Fundamentals and Applications, 2nd ed., Wiley (2001), Section 5.5",
+  "F. G. Cottrell, Z. Phys. Chem. 42, 385 (1903)",
+  "H. Gerischer and W. Vielstich, Z. Phys. Chem. (Frankfurt) 3, 16 (1955) (to trace)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), Table 7.1"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "quasi-reversible-potential-step-current",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: fast irreversible kinetics, long time (Cottrell)",
+     "passed": true,
+     "note": "form vs exact 5.00e-08 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: short time (pure kinetic control)",
+     "passed": true,
+     "note": "form vs exact 3.57e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (lam*sqrt(t) = 1, so i = F*area*k_f*C_O*e*erfc(1) with erfc(1) = 1 - 0.8427007929 (Abramowitz & Stegun 1964, Table 7.1), F = 96485.33212 C/mol (CODATA 2018))",
+     "passed": true,
+     "note": "exact 3.300443468e-5 vs published 3.300443e-05 (1.4e-07, allowed 1e-05)"
+    },
+    {
+     "check": "published value (lam*sqrt(t) = 0.5, so i = F*area*k_f*C_O*exp(0.25)*erfc(0.5) with erf(0.5) = 0.5204998778 (Abramowitz & Stegun 1964, Table 7.1), F = 96485.33212 C/mol (CODATA 2018))",
+     "passed": true,
+     "note": "exact 4.752406988e-5 vs published 4.752407e-05 (2.6e-09, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Bard & Faulkner, Electrochemical Methods, 2nd ed. (2001), §5.5.1: for O + e → R, C_R^*=0, semi-infinite planar diffusion, i = F A k_f C_O^* exp(λ² t) erfc(λ √t) with λ = k_f/√D_O + k_b/√D_R. Same Laplace-transform result as Gerischer & Vielstich, Z. Phys. Chem. (Frankfurt) 3, 16 (1955). t→0 gives i→F A k_f C_O; λ√t≫1 and k_b→0 gives Cottrell, i→F A C_O √(D_O/(π t)) (Cottrell, Z. Phys. Chem. 42, 385 (1903)). erf(1)=0.8427007929 and erf(0.5)=0.5204998778 are Abramowitz & Stegun Table 7.1; with F=96485.33212 C/mol they reproduce both stated currents."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both known_values come from the spec's own closed form, with only erfc(1) and erf(0.5) taken from Abramowitz & Stegun. They are not independently published values of the current. They only check the arithmetic and cannot catch an error in the formula. I checked them and they are correct: lam = 0.8 + 0.2 = 1, and F*A*k_f*C_O = 7.71883e-5 A. That gives 7.71883e-5 * e * 0.1572992 = 3.30044e-5 A, and 7.71883e-5 * 1.2840254 * 0.4795001 = 4.75241e-5 A. Because the formula matches Bard & Faulkner eq. 5.5.11, no outside value would differ from these. So no refuting test exists, and this is minor. Better: take a tabulated dimensionless value of exp(x^2)erfc(x), such as the B&F Fig. 5.5.1 curve or A&S Table 7.1 for w(ix).",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Sign convention is not stated. The formula gives cathodic (reduction) current as positive, which is the Bard & Faulkner convention. Under the IUPAC convention, cathodic current is negative.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The 'plain' text says the long-time current falls 'as in the Cottrell equation'. The t^-1/2 dependence is right, but the long-time amplitude is F*A*k_f*C_O/(lam*sqrt(pi*t)). That equals the Cottrell current only when k_b*sqrt(D_O)/(k_f*sqrt(D_R)) → 0. With k_b non-zero the plateau is smaller by the factor 1/(1 + k_b*sqrt(D_O)/(k_f*sqrt(D_R))), which is the sampled-current wave shape.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Citation details: the Gerischer–Vielstich paper is Z. Phys. Chem. N.F. (Frankfurt) 3, 16 (1955), as cited in Bard & Faulkner. The in_use short-time linearization is B&F 2nd ed. eq. 5.5.13 (the full solution is eq. 5.5.11 and H is defined in eq. 5.5.12). These can be filled in instead of 'to trace'.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "Bard & Faulkner, Electrochemical Methods, 2nd ed. (2001), Section 5.5.1, eqs. 5.5.11–5.5.13: i = F A k_f C_O* exp(H^2 t) erfc(H t^1/2), H = k_f/D_O^1/2 + k_b/D_R^1/2, for only O present initially and semi-infinite linear diffusion. The short-time form is i ≈ F A k_f C_O*(1 − 2H t^1/2/π^1/2). The long-time form is i → F A k_f C_O*/(H (π t)^1/2), which reduces to Cottrell (1903) when k_f → ∞ and k_b → 0. Both stated limits test different laws and are satisfied within their tolerances: the Cottrell check has x ≈ 3162, so the relative correction is about 5e-8; the kinetic check has 2x/√π ≈ 3.6e-5.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

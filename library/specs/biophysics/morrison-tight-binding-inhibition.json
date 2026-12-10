@@ -1,0 +1,260 @@
+{
+ "id": "morrison-tight-binding-inhibition",
+ "title": "Enzyme activity left under a tight-binding inhibitor (Morrison equation)",
+ "computes": "the fractional steady-state activity v/v0 of an enzyme with total concentration E_t in the presence of a total inhibitor concentration I_t, given the apparent inhibition constant K_app. The result comes from the exact quadratic for the enzyme-inhibitor complex, which allows for inhibitor depleted by binding",
+ "fields": [
+  "biophysics",
+  "chemistry"
+ ],
+ "plain": "How much enzyme is still working once an inhibitor is added, done properly for an inhibitor so potent that it soaks up a real share of the dose and leaves less free inhibitor than was added.",
+ "target": {
+  "name": "frac",
+  "unit": "1",
+  "meaning": "fractional enzyme activity v_i/v_0 (dimensionless, between 0 and 1)"
+ },
+ "inputs": [
+  {
+   "name": "E_t",
+   "unit": "mol/m**3",
+   "meaning": "total active enzyme concentration",
+   "range": [
+    1e-06,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "I_t",
+   "unit": "mol/m**3",
+   "meaning": "total inhibitor concentration (free plus enzyme-bound)",
+   "range": [
+    1e-07,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K_app",
+   "unit": "mol/m**3",
+   "meaning": "apparent inhibition (dissociation) constant of the enzyme-inhibitor complex under the assay conditions, for example K_i*(1 + S/K_m) for a competitive inhibitor",
+   "range": [
+    1e-08,
+    0.01
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1 - 2*I_t/((E_t + I_t + K_app) + sqrt((E_t + I_t + K_app)^2 - 4*E_t*I_t))"
+ },
+ "limits": [
+  {
+   "name": "classical (enzyme much smaller than K_app and I_t: no inhibitor depletion)",
+   "at": {
+    "E_t": 1e-07,
+    "I_t": 0.001,
+    "K_app": 0.001
+   },
+   "form": "K_app/(K_app + I_t)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "stoichiometric titration (K_app much smaller than E_t - I_t, with I_t < E_t)",
+   "at": {
+    "E_t": 0.001,
+    "I_t": 0.0005,
+    "K_app": 1e-09
+   },
+   "form": "1 - I_t/E_t",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "E_t": 0.0001,
+    "I_t": 6e-05,
+    "K_app": 1e-05
+   },
+   "value": 0.5,
+   "tolerance": 1e-09,
+   "source": "IC50 = K_app + E_t/2 for tight-binding inhibition (Cha, Biochem. Pharmacol. 24, 2177 (1975); Copeland, Evaluation of Enzyme Inhibitors in Drug Discovery, Wiley 2005). Here I_t = K_app + E_t/2 = 6e-5, so v/v0 = 1/2 exactly"
+  },
+  {
+   "at": {
+    "E_t": 1e-06,
+    "I_t": 1.5e-06,
+    "K_app": 1e-06
+   },
+   "value": 0.5,
+   "tolerance": 1e-09,
+   "source": "IC50 = K_app + E_t/2 (Cha 1975; Copeland 2005), with E_t = K_app, so I_t = 1.5*K_app gives half activity"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Morrison quadratic, as commonly written (subtractive form)",
+   "expression": "1 - ((E_t + I_t + K_app) - sqrt((E_t + I_t + K_app)**2 - 4*E_t*I_t))/(2*E_t)",
+   "source": "J. F. Morrison, Biochim. Biophys. Acta 185, 269 (1969); Copeland, Evaluation of Enzyme Inhibitors in Drug Discovery (Wiley 2005)"
+  },
+  {
+   "name": "classical IC50 dose-response (assumes free inhibitor = total inhibitor)",
+   "expression": "1/(1 + I_t/K_app)",
+   "source": "Cheng and Prusoff, Biochem. Pharmacol. 22, 3099 (1973), when IC50 = K_app"
+  },
+  {
+   "name": "tight-binding IC50 relation",
+   "expression": "K_app + E_t/2",
+   "source": "Cha, Biochem. Pharmacol. 24, 2177 (1975)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Steady-state rate for reversible inhibition with depletion of the free inhibitor, giving the quadratic for the enzyme-inhibitor complex",
+   "source": "J. F. Morrison, Biochim. Biophys. Acta 185, 269-286 (1969)"
+  },
+  {
+   "stage": "consequence",
+   "what": "The midpoint of the curve moves from K_app to K_app + E_t/2",
+   "source": "S. Cha, Biochem. Pharmacol. 24, 2177 (1975)"
+  },
+  {
+   "stage": "review and practice",
+   "what": "Methods for analysing tight-binding inhibitors",
+   "source": "J. W. Williams and J. F. Morrison, Methods Enzymol. 63, 437 (1979)"
+  },
+  {
+   "stage": "numerically stable form",
+   "what": "The complex is rewritten as EI = 2*E_t*I_t/(S + sqrt(S^2 - 4*E_t*I_t)), with S = E_t + I_t + K_app. This form is algebraically identical and has no cancellation when E_t is small",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "one-to-one-binding-isotherm-exact",
+   "type": "same structure",
+   "note": "the same quadratic for 1:1 complex formation, with depletion of both partners"
+  },
+  {
+   "to": "michaelis-menten-integrated-rate",
+   "type": "built on",
+   "note": "Michaelis-Menten kinetics set the apparent constant K_app (for example K_i*(1 + S/K_m) for a competitive inhibitor)"
+  },
+  {
+   "to": "monod-wyman-changeux-saturation",
+   "type": "related",
+   "note": "another exact model of ligand binding and saturation for proteins"
+  }
+ ],
+ "sources": [
+  "J. F. Morrison, Biochim. Biophys. Acta 185, 269-286 (1969)",
+  "S. Cha, Biochem. Pharmacol. 24, 2177 (1975)",
+  "J. W. Williams and J. F. Morrison, Methods Enzymol. 63, 437 (1979)",
+  "R. A. Copeland, Evaluation of Enzyme Inhibitors in Drug Discovery, Wiley (2005)",
+  "Y. Cheng and W. H. Prusoff, Biochem. Pharmacol. 22, 3099 (1973)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "morrison-tight-binding-inhibition",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: classical (enzyme much smaller than K_app and I_t: no inhibitor depletion)",
+     "passed": true,
+     "note": "form vs exact 2.50e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: stoichiometric titration (K_app much smaller than E_t - I_t, with I_t < E_t)",
+     "passed": true,
+     "note": "form vs exact 2.00e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (IC50 = K_app + E_t/2 for tight-binding inhibition (Cha, Biochem. Pharmacol. 24, 2177 (1975); Copeland, Evaluation of Enzyme Inhibitors in Drug Discovery, Wiley 2005). Here I_t = K_app + E_t/2 = 6e-5, so v/v0 = 1/2 exactly)",
+     "passed": true,
+     "note": "exact 0.5 vs published 0.5 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (IC50 = K_app + E_t/2 (Cha 1975; Copeland 2005), with E_t = K_app, so I_t = 1.5*K_app gives half activity)",
+     "passed": true,
+     "note": "exact 0.5 vs published 0.5 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In `in_use`, the entry 'tight-binding IC50 relation' (`K_app + E_t/2`) gives the midpoint concentration IC50 (in mol/m**3) rather than an expression for the spec's target quantity `frac` (dimensionless fractional activity v_i/v_0).",
+     "severity": "minor"
+    },
+    {
+     "issue": "In `lineage`, the 'numerically stable form' entry has an unresolved placeholder source (`\"to trace\"`).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. F. Morrison, Biochim. Biophys. Acta 185, 269-286 (1969); R. A. Copeland, Evaluation of Enzyme Inhibitors in Drug Discovery, Wiley (2005)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both published values test the same identity, IC50 = K_app + E_t/2 (Cha 1975), at the half-activity point. That identity is exact: at v/v0 = 1/2 we have [EI] = [E]free = E_t/2, so K_app = [I]free = I_t - E_t/2. It is a genuine outside published relation, so the values are valid. But neither checks the curve away from its midpoint. A tabulated point away from 50% would be a stronger check, for example a fractional activity from Copeland's or Williams and Morrison's worked examples.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage entry for the numerically stable (rationalized) form gives its source as 'to trace'. The algebra is correct: (S - sqrt(S^2 - 4 E_t I_t))/2 = 2 E_t I_t/(S + sqrt(S^2 - 4 E_t I_t)). This is the standard way to avoid cancellation in the smaller root of a quadratic (for example Numerical Recipes, section 5.6). It should be cited as that, or as a direct derivation, rather than left untraced.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Page ranges are incomplete. Cha 1975 is Biochem. Pharmacol. 24, 2177-2185, and Williams and Morrison 1979 is Methods Enzymol. 63, 437-467. Copeland also has a 2nd edition (2013), which covers tight-binding inhibition in its Chapter 7.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The equation assumes rapid-equilibrium binding and measured initial rates. That means no slow-binding onset, and K_app is fixed by the substrate concentration in the assay. The text says this only implicitly. The 'computes' text could say that v/v0 is the free-enzyme fraction at binding equilibrium.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Morrison equation: v_i/v_0 = 1 - [(E_t + I_t + K_app) - sqrt((E_t + I_t + K_app)^2 - 4 E_t I_t)]/(2 E_t). Sources: J. F. Morrison, Biochim. Biophys. Acta 185, 269-286 (1969); Copeland, Evaluation of Enzyme Inhibitors in Drug Discovery (Wiley 2005/2013), Eq. 7.x. The spec's rationalized form is algebraically identical. Its limits (no depletion, K_app/(K_app + I_t); stoichiometric titration, 1 - I_t/E_t) and the IC50 = K_app + E_t/2 midpoint (Cha 1975) are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

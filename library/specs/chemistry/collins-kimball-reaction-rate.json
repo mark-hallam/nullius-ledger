@@ -1,0 +1,268 @@
+{
+ "id": "collins-kimball-reaction-rate",
+ "title": "Collins–Kimball time-dependent association rate",
+ "computes": "the time-dependent bimolecular rate coefficient k(t) for diffusion to a partially absorbing (radiation-boundary) sphere of contact radius R, with intrinsic rate k_a and relative diffusion coefficient D, starting from a uniform distribution",
+ "fields": [
+  "chemistry",
+  "transport",
+  "biophysics"
+ ],
+ "plain": "How fast two molecules react with each other, starting at the moment they are mixed, when each contact reacts only part of the time. The rate begins at the contact value k_a and falls to a steady value set by both diffusion and the contact reaction.",
+ "target": {
+  "name": "k",
+  "unit": "m**3/s",
+  "meaning": "time-dependent rate coefficient per pair (multiply by N_A for a molar rate)"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since mixing (uniform initial distribution)",
+   "range": [
+    1e-12,
+    1e-08
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "relative (mutual) diffusion coefficient of the pair",
+   "range": [
+    5e-10,
+    2e-09
+   ]
+  },
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "contact (reaction) radius",
+   "range": [
+    3e-10,
+    1e-09
+   ]
+  },
+  {
+   "name": "k_a",
+   "unit": "m**3/s",
+   "meaning": "intrinsic (activation-limited) rate coefficient at contact, from the radiation boundary condition 4*pi*R**2*D*dp/dr = k_a*p at r = R",
+   "range": [
+    1e-19,
+    1e-17
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "k_a*4*pi*D*R/(k_a + 4*pi*D*R)*(1 + k_a/(4*pi*D*R)*2/sqrt(pi)*integral(exp(-u^2 - 2*(1 + k_a/(4*pi*D*R))*sqrt(D*t)/R*u), u, 0, oo))"
+ },
+ "limits": [
+  {
+   "name": "long time (steady Collins–Kimball rate)",
+   "at": {
+    "t": 0.0001,
+    "D": 1e-09,
+    "R": 5e-10,
+    "k_a": 1e-17
+   },
+   "form": "4*pi*D*R*k_a/(k_a + 4*pi*D*R)",
+   "tolerance": 0.002
+  },
+  {
+   "name": "short time (rate equals the intrinsic contact rate)",
+   "at": {
+    "t": 1e-16,
+    "D": 1e-09,
+    "R": 5e-10,
+    "k_a": 1e-17
+   },
+   "form": "k_a",
+   "tolerance": 0.005
+  },
+  {
+   "name": "fully absorbing target (time-dependent Smoluchowski rate)",
+   "at": {
+    "t": 1e-11,
+    "D": 1e-09,
+    "R": 5e-10,
+    "k_a": 1e-13
+   },
+   "form": "4*pi*D*R*(1 + R/sqrt(pi*D*t))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 6.25e-11,
+    "D": 1e-09,
+    "R": 5e-10,
+    "k_a": 6.283185307179586e-18
+   },
+   "value": 4.484886e-18,
+   "tolerance": 1e-06,
+   "source": "At this point k_a = 4*pi*D*R and the argument (1 + k_a/(4*pi*D*R))*sqrt(D*t)/R = 1, so k = (4*pi*D*R/2)*(1 + exp(1)*erfc(1)). erfc(1) = 0.157299207050285 from the tabulated error function (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 7.1), so exp(1)*erfc(1) = 0.427583576156 and k = 0.713791788 * 6.283185307e-18 m**3/s"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "steady Collins–Kimball rate",
+   "expression": "4*pi*D*R*k_a/(k_a + 4*pi*D*R)",
+   "source": "F. C. Collins and G. E. Kimball, J. Colloid Sci. 4, 425 (1949)"
+  },
+  {
+   "name": "time-dependent Smoluchowski rate (fully absorbing sphere)",
+   "expression": "4*pi*D*R*(1 + R/sqrt(pi*D*t))",
+   "source": "M. von Smoluchowski, Z. Phys. Chem. 92, 129 (1917)"
+  },
+  {
+   "name": "steady Smoluchowski diffusion-limited rate",
+   "expression": "4*pi*D*R",
+   "source": "M. von Smoluchowski, Z. Phys. Chem. 92, 129 (1917)"
+  },
+  {
+   "name": "resistances in series (rate-limiting combination)",
+   "expression": "1/(1/k_a + 1/(4*pi*D*R))",
+   "source": "Collins and Kimball 1949; S. A. Rice, Diffusion-Limited Reactions (Comprehensive Chemical Kinetics vol. 25, Elsevier, 1985)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "fully absorbing sphere",
+   "what": "diffusion equation around an absorbing sphere gives k(t) = 4*pi*D*R*(1 + R/sqrt(pi*D*t))",
+   "source": "M. von Smoluchowski, Z. Phys. Chem. 92, 129 (1917)"
+  },
+  {
+   "stage": "partially absorbing sphere",
+   "what": "the radiation (Robin) boundary condition replaces perfect absorption, giving finite intrinsic reactivity k_a and the steady rate k_a*k_D/(k_a + k_D)",
+   "source": "F. C. Collins and G. E. Kimball, J. Colloid Sci. 4, 425 (1949)"
+  },
+  {
+   "stage": "time-dependent closed form and use",
+   "what": "k(t) with the exp(x^2)*erfc(x) term, used in theories of diffusion-influenced fluorescence quenching; here exp(x^2)*erfc(x) is written as its exact integral (2/sqrt(pi))*integral(exp(-u^2-2*x*u), u, 0, oo) so that it evaluates without overflow",
+   "source": "S. A. Rice, Diffusion-Limited Reactions (Elsevier, 1985); A. Szabo, J. Phys. Chem. 93, 6929 (1989)"
+  }
+ ],
+ "links": [
+  {
+   "to": "debye-smoluchowski-ionic-rate",
+   "type": "same structure",
+   "note": "Debye's extension of the steady Smoluchowski rate to an interaction potential; with no potential and k_a -> oo both reduce to 4*pi*D*R"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "D for each partner is usually obtained from mobility or Stokes-Einstein friction"
+  },
+  {
+   "to": "eyring-transition-state-rate",
+   "type": "uses",
+   "note": "a common source for the intrinsic contact rate k_a"
+  },
+  {
+   "to": "semi-infinite-solid-surface-convection",
+   "type": "same structure",
+   "note": "the same exp(x^2)*erfc(x) kernel comes from a Robin boundary condition on the diffusion/heat equation"
+  }
+ ],
+ "sources": [
+  "M. von Smoluchowski, Z. Phys. Chem. 92, 129 (1917)",
+  "F. C. Collins and G. E. Kimball, J. Colloid Sci. 4, 425 (1949)",
+  "S. A. Rice, Diffusion-Limited Reactions, Comprehensive Chemical Kinetics vol. 25 (Elsevier, 1985)",
+  "A. Szabo, J. Phys. Chem. 93, 6929 (1989)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), Table 7.1"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "collins-kimball-reaction-rate",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: long time (steady Collins–Kimball rate)",
+     "passed": true,
+     "note": "form vs exact 5.48e-04 (allowed 0.002)"
+    },
+    {
+     "check": "limit: short time (rate equals the intrinsic contact rate)",
+     "passed": true,
+     "note": "form vs exact 1.14e-03 (allowed 0.005)"
+    },
+    {
+     "check": "limit: fully absorbing target (time-dependent Smoluchowski rate)",
+     "passed": true,
+     "note": "form vs exact 1.09e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (At this point k_a = 4*pi*D*R and the argument (1 + k_a/(4*pi*D*R))*sqrt(D*t)/R = 1, so k = (4*pi*D*R/2)*(1 + exp(1)*erfc(1)). erfc(1) = 0.157299207050285 from the tabulated error function (Abramowitz and Stegun, Handbook of Mathematical Functions, 1964, Table 7.1), so exp(1)*erfc(1) = 0.427583576156 and k = 0.713791788 * 6.283185307e-18 m**3/s)",
+     "passed": true,
+     "note": "exact 4.484886075e-18 vs published 4.484886e-18 (1.7e-08, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "F. C. Collins and G. E. Kimball, J. Colloid Sci. 4, 425 (1949); S. A. Rice, Diffusion-Limited Reactions, Comprehensive Chemical Kinetics vol. 25 (Elsevier, 1985); A. Szabo, J. Phys. Chem. 93, 6929 (1989)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The published value k = 4.484886e-18 m**3/s is not taken from an outside table of k(t). It is worked out from the spec's own closed form, (4*pi*D*R/2)*(1 + e*erfc(1)), and only erfc(1) comes from Abramowitz and Stegun. This is still a fair independent check: the spec evaluates the integral form of exp(x^2)*erfc(x), while the value uses the tabulated erfc, so the check confirms the integral equals the published erfc form. It does not, however, independently confirm the physics of k(t). I checked the numbers: erfc(1) = 0.1572992071, e*erfc(1) = 0.4275835762, and 6.283185307e-18 * 0.7137917881 = 4.484886e-18. A value read from a published figure or table (for example Szabo 1989 or Rice 1985) would be stronger.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage credits the time-dependent closed form to Rice (1985) and Szabo (1989). Collins and Kimball already derived the time-dependent solution for the radiation boundary condition in 1949. Szabo's 1989 paper gives the now-standard form k(t) = k_CK*[1 + (k_a/k_D)*exp(x^2)*erfc(x)] with x = (1 + k_a/k_D)*sqrt(D*t)/R. This is an attribution detail only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The input range goes down to t = 1e-12 s and the short-time limit is tested at t = 1e-16 s. At these times the continuum diffusion model with a sharp contact radius is no longer physical, because times are below molecular collision and velocity-relaxation times. The mathematical limit is correct. A note on the physical regime would help.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "A. Szabo, J. Phys. Chem. 93, 6929 (1989), Eq. for the radiation boundary condition: k(t) = [k_a*k_D/(k_a + k_D)]*[1 + (k_a/k_D)*exp(x^2)*erfc(x)], where x = (1 + k_a/k_D)*sqrt(D*t)/R and k_D = 4*pi*D*R. The original source is F. C. Collins and G. E. Kimball, J. Colloid Sci. 4, 425 (1949), and the form also appears in S. A. Rice, Diffusion-Limited Reactions (1985). The spec's integral form is exact: (2/sqrt(pi))*integral(exp(-u^2 - 2*x*u), u, 0, oo) = exp(x^2)*erfc(x). The limits test genuinely different laws. At t = 1e-4 s, x is about 1638 and the leftover correction is about 5.5e-4, inside the 0.002 tolerance. At t = 1e-16 s, x is about 1.6e-3, k/k_a - 1 is about 1.1e-3, and the result is k_a. With k_a = 1e-13, k_a/k_D is about 1.6e4, the expression reduces to the Smoluchowski result 4*pi*D*R*(1 + R/sqrt(pi*D*t)), and R/sqrt(pi*D*t) = 2.82 at t = 1e-11 s, so the test exercises the time dependence. All cited sources are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "smoluchowski-time-dependent-rate (k_a -> oo gives 4*pi*D*R*(1 + R/sqrt(pi*D*t)); not yet in the library)"
+ ]
+}

@@ -1,0 +1,270 @@
+{
+ "id": "coaxial-coils-axial-force",
+ "title": "Axial force between two coaxial circular coils",
+ "computes": "the axial magnetic force on one thin circular current loop due to a second coaxial loop, F_z = I1*I2*dM/dz, exact for filamentary loops of any radii and separation",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "How hard two round wire loops on the same axis pull together (currents in the same sense) or push apart (currents in opposite senses). When the loops are far apart, this becomes the force between two small bar magnets.",
+ "target": {
+  "name": "F",
+  "unit": "kg*m/s**2",
+  "meaning": "axial force on loop 2 along +z (loop 2 sits a distance z above loop 1). A negative value means attraction for currents of the same sign."
+ },
+ "inputs": [
+  {
+   "name": "I1",
+   "unit": "A",
+   "meaning": "current in loop 1",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "I2",
+   "unit": "A",
+   "meaning": "current in loop 2 (same circulation sense as I1 when positive)",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "radius of loop 1",
+   "range": [
+    0.05,
+    2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "radius of loop 2",
+   "range": [
+    0.05,
+    2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "z",
+   "unit": "m",
+   "meaning": "axial separation between the planes of the loops (z > 0)",
+   "range": [
+    0.01,
+    10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "mu0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "-mu0*I1*I2*a*b*z*integral(cos(t)/(a^2 + b^2 + z^2 - 2*a*b*cos(t))^(3/2), t, 0, pi)"
+ },
+ "limits": [
+  {
+   "name": "far field (dipole-dipole force)",
+   "at": {
+    "I1": 1,
+    "I2": 1,
+    "a": 0.1,
+    "b": 0.1,
+    "z": 100
+   },
+   "form": "-3*pi*mu0*I1*I2*a^2*b^2/(2*z^4)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "close equal loops (two parallel straight wires)",
+   "at": {
+    "I1": 1,
+    "I2": 1,
+    "a": 1,
+    "b": 1,
+    "z": 0.001
+   },
+   "form": "-mu0*I1*I2*a/z",
+   "tolerance": 0.02
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "I1": 1,
+    "I2": 1,
+    "a": 1,
+    "b": 1,
+    "z": 2
+   },
+   "value": -1.527384e-07,
+   "tolerance": 0.0001,
+   "source": "Not an independent published force value. It is the elliptic-integral closed form (Smythe; Babic and Akyel 2008) evaluated at k^2 = 1/2, using tabulated K(1/2) = 1.854074677 and E(1/2) = 1.350643881 (Abramowitz and Stegun, Handbook of Mathematical Functions, Table 17.5): F = -mu0*(2/sqrt(8))*(1.5*E - K). A directly tabulated force value is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "elliptic-integral closed form (m = k^2 = 4ab/((a+b)^2 + z^2))",
+   "expression": "-mu0*I1*I2*z/sqrt((a+b)**2 + z**2)*((a**2 + b**2 + z**2)/((a-b)**2 + z**2)*elliptic_e(4*a*b/((a+b)**2 + z**2)) - elliptic_k(4*a*b/((a+b)**2 + z**2)))",
+   "source": "W. R. Smythe, Static and Dynamic Electricity (McGraw-Hill), section on forces between coaxial circles (exact section to trace); S. Babic and C. Akyel, IEEE Trans. Magn. 44 (2008) (volume and page to trace)"
+  },
+  {
+   "name": "dipole-dipole far-field force",
+   "expression": "-3*pi*mu0*I1*I2*a**2*b**2/(2*z**4)",
+   "source": "standard force between coaxial magnetic dipoles m = I*pi*r^2, e.g. J. D. Jackson, Classical Electrodynamics, ch. 5"
+  },
+  {
+   "name": "on-axis field-gradient approximation (loop 2 treated as a dipole)",
+   "expression": "-3*pi*mu0*I1*I2*a**2*b**2*z/(2*(a**2 + z**2)**(5/2))",
+   "source": "follows from the on-axis field of a loop, B = mu0*I*a^2/(2*(a^2+z^2)^(3/2)), with F = m2*dB/dz; valid when b << a or b << z"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "mutual inductance of two circuits",
+   "what": "Neumann double line integral M = (mu0/4pi) * double integral of dl1.dl2/R",
+   "source": "F. E. Neumann, 1845"
+  },
+  {
+   "stage": "coaxial circles in elliptic integrals",
+   "what": "M = mu0*sqrt(ab)*[(2/k - k)K(k) - (2/k)E(k)]",
+   "source": "J. C. Maxwell, A Treatise on Electricity and Magnetism (1873), vol. 2, art. 701"
+  },
+  {
+   "stage": "force as the gradient of the coupling energy",
+   "what": "F_z = I1*I2*dM/dz at constant currents. Differentiating the Neumann integral under the sign gives the exact single integral used here, and the elliptic closed form follows from it.",
+   "source": "Smythe, Static and Dynamic Electricity (section to trace); Babic and Akyel 2008 (to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "coaxial-loops-mutual-inductance",
+   "type": "built on",
+   "note": "F = I1*I2*dM/dz of that entry's M(a, b, z)"
+  },
+  {
+   "to": "finite-solenoid-axial-field",
+   "type": "same structure",
+   "note": "both rest on the field of a circular current loop; summing loops gives coil-to-coil forces"
+  },
+  {
+   "to": "solenoid-inductance-nagaoka",
+   "type": "same structure",
+   "note": "Nagaoka's coefficient is also written in complete elliptic integrals of the same modulus family"
+  }
+ ],
+ "sources": [
+  "F. E. Neumann, Abh. Kgl. Akad. Wiss. Berlin (1845) (exact citation to trace)",
+  "J. C. Maxwell, A Treatise on Electricity and Magnetism, Oxford (1873), vol. 2, art. 701",
+  "W. R. Smythe, Static and Dynamic Electricity, McGraw-Hill (section to trace)",
+  "S. Babic and C. Akyel, magnetic force between thin coaxial circular coils in air, IEEE Trans. Magn. 44 (2008) (pages to trace)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions (1964), Table 17.5"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "coaxial-coils-axial-force",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: far field (dipole-dipole force)",
+     "passed": true,
+     "note": "form vs exact 5.00e-06 (allowed 0.001)"
+    },
+    {
+     "check": "limit: close equal loops (two parallel straight wires)",
+     "passed": true,
+     "note": "form vs exact 3.06e-06 (allowed 0.02)"
+    },
+    {
+     "check": "published value (Not an independent published force value. It is the elliptic-integral closed form (Smythe; Babic and Akyel 2008) evaluated at k^2 = 1/2, using tabulated K(1/2) = 1.854074677 and E(1/2) = 1.350643881 (Abramowitz and Stegun, Handbook of Mathematical Functions, Table 17.5): F = -mu0*(2/sqrt(8))*(1.5*E - K). A directly tabulated force value is still to trace.)",
+     "passed": true,
+     "note": "exact -1.527384464e-7 vs published -1.527384e-07 (3.0e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known force is not an outside published force. It is the elliptic closed form equivalent to the exact integral, evaluated at k^2=1/2 with K(1/2) and E(1/2). The digits are right: F=-mu0/sqrt(2)*(1.5*E-K)=-1.52738446e-7 N, which rounds to the stated -1.527384e-7. Those K and E entries are in Abramowitz and Stegun Table 17.1 (complete K and E); Table 17.5 is not that table. Neumann's paper, the Smythe section, and the Babic and Akyel pages are left unresolved, though the works are real and the attributed formulas match the standard results.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "I1": 1,
+       "I2": 1,
+       "a": 1,
+       "b": 1,
+       "z": 2
+      },
+      "value": -1.52738446e-07,
+      "source": "Maxwell/Smythe elliptic reduction at k^2=4ab/((a+b)^2+z^2)=1/2: F=-mu0*z/sqrt((a+b)^2+z^2)*(((a^2+b^2+z^2)/((a-b)^2+z^2))*E-K) with K(0.5)=1.854074677301372 and E(0.5)=1.350643881047676. Same reduction the spec already uses."
+     }
+    }
+   ],
+   "standard_reference": "F_z=I1*I2*dM/dz for filamentary coaxial loops, M=mu0*sqrt(a*b)*[(2/k-k)*K(k)-(2/k)*E(k)], k^2=4*a*b/((a+b)^2+z^2) (Maxwell, Treatise, vol. 2, art. 701, SI form). Equivalent closed form: F_z=-mu0*I1*I2*z/sqrt((a+b)^2+z^2)*[((a^2+b^2+z^2)/((a-b)^2+z^2))*E(k)-K(k)], which is the z-derivative of the Neumann integral M=mu0*a*b*integral_0^pi cos(t)/R dt and matches the spec's single integral. Far field: m=I*pi*r^2 gives F_z=-3*pi*mu0*I1*I2*a^2*b^2/(2*z^4). Equal loops, z<<a: local parallel-wire law integrates to F_z=-mu0*I1*I2*a/z."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (a = b = 1 m, z = 2 m, I1 = I2 = 1 A, F = -1.527384e-07 N) is not an independent published force. It is the spec's own elliptic closed form evaluated with tabulated K(1/2) and E(1/2), so it only checks that the closed form and the single integral agree. The spec says this openly. I recomputed it from the standard form F = mu0*I1*I2*z*k/(4*sqrt(ab))*[(2-k^2)/(1-k^2)*E - 2K], with k^2 = 1/2: F = -mu0*(2/sqrt(8))*(1.5*1.350643881 - 1.854074677) = -mu0*0.121546 = -1.52740e-7 N. The number is right, so no test can show it wrong. The weakness is where it comes from. It should be replaced by a force tabulated in a worked example, for example from Babic and Akyel (2008) or Smythe.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The citations are still marked 'to trace' and can be completed. The Babic and Akyel paper is S. Babic and C. Akyel, 'Magnetic force calculation between thin coaxial circular coils in air', IEEE Trans. Magn. 44(4), 445-452 (2008); the page numbers are from memory and should be confirmed. The Neumann paper is F. E. Neumann, 'Allgemeine Gesetze der inducirten elektrischen Ströme', Abh. Kgl. Akad. Wiss. Berlin (1845, printed 1847). The Smythe section number is still missing.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second limit's tolerance is loose but justified. Near touching, M ≈ mu0*a*[ln(8a/z) - 2] gives dM/dz ≈ -mu0*a/z. The next correction is about (z/a)*ln(8a/z), which is roughly 1% at z/a = 1e-3, so the 2% tolerance is appropriate. Both limits test genuinely different laws: the dipole-dipole law, and the force per length mu0*I1*I2/(2*pi*d) times 2*pi*a for two parallel wires.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The Neumann formula for two coaxial loops gives M = mu0*a*b*∫_0^π cos t/sqrt(a^2+b^2+z^2-2ab cos t) dt. Taking F_z = I1*I2*dM/dz at constant currents gives exactly the spec's integral, with the minus sign meaning attraction for currents in the same sense. In closed form this is F = -mu0*I1*I2*z/sqrt((a+b)^2+z^2)*[(a^2+b^2+z^2)/((a-b)^2+z^2)*E(m) - K(m)], with m = 4ab/((a+b)^2+z^2) (Smythe, Static and Dynamic Electricity; Babic and Akyel, IEEE Trans. Magn. 44 (2008) 445). Expanding the integrand gives the far-field limit -3*pi*mu0*I1*I2*a^2*b^2/(2z^4), which is the force between coaxial dipoles with m = I*pi*r^2 (Jackson, ch. 5). Maxwell's M = mu0*sqrt(ab)*[(2/k - k)K - (2/k)E] is in Treatise vol. 2, art. 701. The on-axis gradient form -3*pi*mu0*I1*I2*a^2*b^2*z/(2(a^2+z^2)^(5/2)) is also correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

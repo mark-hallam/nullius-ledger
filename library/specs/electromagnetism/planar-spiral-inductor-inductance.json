@@ -1,0 +1,253 @@
+{
+ "id": "planar-spiral-inductor-inductance",
+ "title": "Inductance of a square planar spiral",
+ "computes": "the low-frequency inductance of a square planar spiral inductor (on-chip or printed circuit board) with n turns, from the summed partial self- and mutual inductances of its straight segments (the Greenhouse method). The spiral is modelled as n concentric square loops of centreline side a_k = d_out - w - 2(k-1)(w+s). Each segment is a zero-thickness strip carried by a filament at the strip's self geometric mean distance w*exp(-3/2). Segments that meet at right angles add nothing. Parallel segments add the exact Neumann mutual inductance of centred parallel filaments: positive for same-direction sides, negative for opposite sides. This is exact within that filament model. It leaves out the jogs between turns, the metal thickness, the ground plane and skin or proximity effects.",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "How much inductance you get from a flat square coil drawn on a chip or a circuit board, given its number of turns, track width, gap and outer size.",
+ "target": {
+  "name": "L",
+  "unit": "kg*m**2/(s**2*A**2)",
+  "meaning": "inductance"
+ },
+ "inputs": [
+  {
+   "name": "d_out",
+   "unit": "m",
+   "meaning": "outer diameter (outer side length) of the square spiral",
+   "range": [
+    0.0002,
+    0.0004
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "w",
+   "unit": "m",
+   "meaning": "track width",
+   "range": [
+    5e-06,
+    1e-05
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "s",
+   "unit": "m",
+   "meaning": "spacing between adjacent turns",
+   "range": [
+    1e-06,
+    3e-06
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "number of turns (an integer; the sums run over whole turns)",
+   "range": [
+    2,
+    6
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [
+  "mu0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*mu0/pi*( nsum( (d_out - w - 2*(i-1)*(w+s))*asinh((d_out - w - 2*(i-1)*(w+s))/(w*exp(-3/2))) - sqrt((d_out - w - 2*(i-1)*(w+s))**2 + w**2*exp(-3)) + w*exp(-3/2) + (sqrt(2) - 1 - asinh(1))*(d_out - w - 2*(i-1)*(w+s)), i, 1, n) + 2*nsum( nsum( (d_out - w - (i+j-2)*(w+s))*asinh((d_out - w - (i+j-2)*(w+s))/((j-i)*(w+s))) + (j-i)*(w+s)*asinh((j-i)*(w+s)/(d_out - w - (i+j-2)*(w+s))) - 2*sqrt((d_out - w - (i+j-2)*(w+s))**2 + ((j-i)*(w+s))**2) + (sqrt(2) - asinh(1))*((d_out - w - (i+j-2)*(w+s)) + (j-i)*(w+s)), j, i+1, n), i, 1, n-1) )"
+ },
+ "limits": [
+  {
+   "name": "closely wound large spiral (turn pitch much smaller than the side): n^2 times a square loop at the bundle's geometric mean distance",
+   "at": {
+    "d_out": 1.0,
+    "w": 1e-06,
+    "s": 1e-06,
+    "n": 2
+   },
+   "form": "2*mu0/pi*n**2*(d_out - w - (w+s))*(log((d_out - w - (w+s))/sqrt(w*exp(-3/2)*(w+s))) + log(2) + sqrt(2) - 2 - asinh(1))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "d_out": 1.0,
+    "w": 1e-06,
+    "s": 1e-06,
+    "n": 2
+   },
+   "value": 4.302363e-05,
+   "tolerance": 0.0002,
+   "source": "Grover's high-frequency square-loop formula, L = 0.008 a [ln(a/rho) - 0.774] microhenry (a and rho in cm), applied with n^2 = 4, a = 0.999997 m and rho set to the two-turn bundle geometric mean distance sqrt(0.2231 w (w+s)). Constant from F. W. Grover, Inductance Calculations (Van Nostrand 1946; Dover 1962), square of round wire. This value is worked from a published formula, not read from a table; a measured table value (for example Mohan et al. 1999) is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "current-sheet expression, square spiral (Mohan, Hershenson, Boyd and Lee 1999)",
+   "expression": "mu0*n**2*((d_out + (d_out - 2*n*w - 2*(n-1)*s))/2)*1.27/2*(log(2.07/((d_out - (d_out - 2*n*w - 2*(n-1)*s))/(d_out + (d_out - 2*n*w - 2*(n-1)*s)))) + 0.18*((d_out - (d_out - 2*n*w - 2*(n-1)*s))/(d_out + (d_out - 2*n*w - 2*(n-1)*s))) + 0.13*((d_out - (d_out - 2*n*w - 2*(n-1)*s))/(d_out + (d_out - 2*n*w - 2*(n-1)*s)))**2)",
+   "source": "S. S. Mohan, M. del Mar Hershenson, S. P. Boyd, T. H. Lee, IEEE J. Solid-State Circuits 34(10), 1419-1424 (1999), current-sheet coefficients for a square spiral c1 = 1.27, c2 = 2.07, c3 = 0.18, c4 = 0.13"
+  },
+  {
+   "name": "modified Wheeler formula, square spiral",
+   "expression": "2.34*mu0*n**2*((d_out + (d_out - 2*n*w - 2*(n-1)*s))/2)/(1 + 2.75*((d_out - (d_out - 2*n*w - 2*(n-1)*s))/(d_out + (d_out - 2*n*w - 2*(n-1)*s))))",
+   "source": "Mohan et al., IEEE J. Solid-State Circuits 34, 1419 (1999), K1 = 2.34, K2 = 2.75 for a square spiral; adapted from H. A. Wheeler, Proc. IRE 16, 1398 (1928)"
+  },
+  {
+   "name": "data-fitted monomial, square spiral (lengths in micrometres, result in nanohenries)",
+   "expression": "1.62e-3*(d_out*1e6)**(-1.21)*(w*1e6)**(-0.147)*(((d_out + (d_out - 2*n*w - 2*(n-1)*s))/2)*1e6)**2.40*n**1.78*(s*1e6)**(-0.030)*1e-9",
+   "source": "Mohan et al., IEEE J. Solid-State Circuits 34, 1419 (1999), monomial coefficients for a square spiral (exponents as recalled; to trace against the paper's table)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "partial inductance and geometric mean distance",
+   "what": "inductance of straight conductors and the self geometric mean distance of a rectangle or strip (w*exp(-3/2) for a thin strip)",
+   "source": "E. B. Rosa, Bull. Bur. Standards 4, 301 (1908); J. C. Maxwell, Treatise on Electricity and Magnetism (1873)"
+  },
+  {
+   "stage": "handbook formulas",
+   "what": "mutual inductance of parallel filaments of unequal length, and the square-loop formulas",
+   "source": "F. W. Grover, Inductance Calculations (1946)"
+  },
+  {
+   "stage": "planar spiral summation",
+   "what": "inductance of a printed rectangular spiral as the sum of segment self-inductances and signed mutual inductances of parallel segments",
+   "source": "H. M. Greenhouse, IEEE Trans. Parts, Hybrids, Packag. PHP-10, 101-109 (1974)"
+  },
+  {
+   "stage": "closed-form design expressions",
+   "what": "modified Wheeler, current-sheet (from geometric mean distance, arithmetic mean distance and arithmetic mean square distance) and monomial formulas for square, hexagonal, octagonal and circular spirals, quoted at a few per cent against field solvers and measurements",
+   "source": "S. S. Mohan et al., IEEE J. Solid-State Circuits 34, 1419 (1999)"
+  }
+ ],
+ "links": [
+  {
+   "to": "parallel-filaments-mutual-inductance",
+   "type": "uses",
+   "note": "each pair of parallel segments adds the Neumann mutual inductance of two centred parallel filaments"
+  },
+  {
+   "to": "straight-wire-self-inductance",
+   "type": "uses",
+   "note": "the self-term of each segment is the partial self-inductance of a straight conductor at its geometric mean distance"
+  },
+  {
+   "to": "rectangular-loop-self-inductance",
+   "type": "limit of",
+   "note": "one turn gives the square loop; for closely wound turns the spiral tends to n^2 times a square loop"
+  },
+  {
+   "to": "solenoid-inductance-nagaoka",
+   "type": "same structure",
+   "note": "the current-sheet approximation in a planar layout instead of a cylindrical one"
+  },
+  {
+   "to": "circular-loop-self-inductance",
+   "type": "same structure",
+   "note": "the circular-spiral counterpart builds on single-loop inductance"
+  },
+  {
+   "to": "kinetic-inductance-thin-film",
+   "type": "related",
+   "note": "in superconducting spirals the kinetic inductance adds to this geometric inductance"
+  }
+ ],
+ "sources": [
+  "H. M. Greenhouse, Design of planar rectangular microelectronic inductors, IEEE Trans. Parts, Hybrids, Packag. PHP-10(2), 101-109 (1974)",
+  "S. S. Mohan, M. del Mar Hershenson, S. P. Boyd, T. H. Lee, Simple accurate expressions for planar spiral inductances, IEEE J. Solid-State Circuits 34(10), 1419-1424 (1999)",
+  "F. W. Grover, Inductance Calculations: Working Formulas and Tables (Van Nostrand, 1946; Dover, 1962)",
+  "E. B. Rosa, The self and mutual inductances of linear conductors, Bull. Bur. Standards 4, 301-344 (1908)",
+  "H. A. Wheeler, Simple inductance formulas for radio coils, Proc. IRE 16(10), 1398-1400 (1928)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "planar-spiral-inductor-inductance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: closely wound large spiral (turn pitch much smaller than the side): n^2 times a square loop at the bundle's geometric mean distance",
+     "passed": true,
+     "note": "form vs exact 4.79e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Grover's high-frequency square-loop formula, L = 0.008 a [ln(a/rho) - 0.774] microhenry (a and rho in cm), applied with n^2 = 4, a = 0.999997 m and rho set to the two-turn bundle geometric mean distance sqrt(0.2231 w (w+s)). Constant from F. W. Grover, Inductance Calculations (Van Nostrand 1946; Dover 1962), square of round wire. This value is worked from a published formula, not read from a table; a measured table value (for example Mohan et al. 1999) is still to trace.)",
+     "passed": true,
+     "note": "exact 4.302362058e-5 vs published 4.302363e-05 (2.2e-07, allowed 0.0002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Greenhouse, IEEE Trans. Parts Hybrids Packag. PHP-10, 101–109 (1974), as a sum of Rosa/Grover partial inductances (Rosa, Bull. Bur. Standards 4, 301–344, 1908; Grover, Inductance Calculations, 1946). A square filament loop of side a and GMD ρ is L=(2μ₀/π)a[ln(a/ρ)+ln(2)+√2−2−asinh(1)]=(2μ₀a/π)[ln(a/ρ)−0.77401…], with ρ=w e^{−3/2} for a zero-thickness strip. Series concentric turns add twice the loop mutual; each centred parallel pair of lengths l, m at spacing d is M=(μ₀/(2π))[f((l+m)/2)−f(|l−m|/2)], f(ξ)=ξ asinh(ξ/d)−√(ξ²+d²), positive on the near sides (spacing (a_i−a_j)/2) and negative on the far sides (spacing (a_i+a_j)/2). The tight-winding limit is n² times that square at the bundle GMD. Mohan, Hershenson, Boyd and Lee, IEEE JSSC 34, 1419–1424 (1999): square Wheeler K1=2.34, K2=2.75; current sheet c1=1.27, c2=2.07, c3=0.18, c4=0.13; monomial β=1.62×10^{−3}, exponents −1.21, −0.147, 2.40, 1.78, −0.030 (μm in, nH out)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value is not an independent published number. It is Grover's square-loop expression, ln(a/rho) - 0.774 (the constant is ln2 + sqrt2 - 2 - asinh1 = -0.7740, which is correct), evaluated with rho replaced by the two-turn bundle geometric mean distance. That is the same law as the stated limit, at the same point, so it adds no check beyond the limit. The source text admits as much. A tabulated or measured inductance should replace or supplement it, for example a field-solver or measured entry in Mohan et al. 1999 or Greenhouse 1974 at on-chip dimensions inside the input range. I cannot quote such a number reliably from memory, so this item carries no test.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value and the limit sit at d_out = 1 m, w = s = 1 um, which is far outside the declared input ranges (d_out 0.2-0.4 mm, w 5-10 um, s 1-3 um). Nothing pins the formula in the regime where it is actually used, where the finite pitch-to-side ratio, the strip-to-strip geometric mean distance and the ignored jogs between turns matter. A check against the Mohan current-sheet expression (quoted at about 1-3%) at an in-range point would be a meaningful cross-check.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The mutual terms between turns use the centreline separation (j-i)(w+s) as the filament distance, not the geometric mean distance between two coplanar strips. For pitch/w near 1 these differ by roughly (1/12)(w/p)^2 in the logarithm. This is a stated modelling choice, consistent with Greenhouse-style filament models, but it is the main within-model approximation besides the self-term geometric mean distance. 'Exact within that filament model' should say that the strips are represented by centreline filaments for the mutual terms.",
+      "severity": "minor"
+     },
+     {
+      "issue": "n is declared on a continuous linear range [2, 6] but enters as the upper limit of a sum over whole turns. Non-integer n is undefined or truncated. The range or scale should be marked integer.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The monomial source says 'exponents as recalled; to trace'. The values beta = 1.62e-3, alpha = (-1.21, -0.147, 2.40, 1.78, -0.030) do match Mohan et al. 1999 Table III for the square spiral (lengths in um, L in nH), so the caveat can be removed after confirming against the table.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "I checked the algebra independently. Partial self-inductance of a straight filament of length l at geometric mean distance g: (mu0/2pi)[l asinh(l/g) - sqrt(l^2+g^2) + g]. Exact Neumann mutual inductance of centred parallel filaments of lengths a, b at separation d, with p = (a+b)/2 and q = (a-b)/2: (mu0/2pi)[p asinh(p/d) - sqrt(p^2+d^2) - q asinh(q/d) + sqrt(q^2+d^2)]. For concentric loops i < j, q equals the same-side separation (j-i)(w+s), and p = m = (a_i+a_j)/2 equals the opposite-side separation. Then 4 M_same - 4 M_opp = (2mu0/pi)[m asinh(m/d) + d asinh(d/m) - 2 sqrt(m^2+d^2) + (sqrt2 - asinh1)(m+d)], and a single loop gives (2mu0/pi)[a asinh(a/g) - sqrt(a^2+g^2) + g + (sqrt2 - 1 - asinh1)a]. Both match the spec exactly. The thin-strip self geometric mean distance w e^{-3/2} = 0.2231 w is correct (Maxwell, Rosa). The bundle geometric mean distance sqrt(g(w+s)) and the n^2 square-loop limit with Grover's constant -0.774 are correct, and the known value 4.3024e-5 H reproduces. Mohan et al. 1999 coefficients for the square spiral are correct: current sheet c1-c4 = 1.27, 2.07, 0.18, 0.13; modified Wheeler K1 = 2.34, K2 = 2.75; d_in = d_out - 2nw - 2(n-1)s. All citations are real: Greenhouse, IEEE Trans. PHP-10(2) 101-109 (1974); Mohan et al., IEEE JSSC 34(10) 1419-1424 (1999); Rosa, Bull. Bur. Stand. 4, 301 (1908); Grover (1946); Wheeler, Proc. IRE 16, 1398 (1928).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

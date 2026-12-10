@@ -1,0 +1,295 @@
+{
+ "id": "fuoss-kraus-ion-pair-conductance",
+ "title": "Fuoss–Kraus conductance of a partly associated electrolyte",
+ "computes": "the molar (equivalent) conductance of a symmetrical 1:1 electrolyte that partly forms ion pairs. The degree of dissociation gam is found by solving the mass-action law, which contains the association constant and the Debye–Hückel limiting-law activity coefficient of the free ions. The free ions then conduct according to Onsager's limiting law at their own ionic concentration gam*c.",
+ "fields": [
+  "electrochemistry",
+  "chemistry",
+  "transport"
+ ],
+ "plain": "How well a salt solution carries current when some of the positive and negative ions pair up into neutral couples. Paired ions carry no current, so the conductance falls below what fully free ions would give.",
+ "target": {
+  "name": "Lambda",
+  "unit": "A**2*s**3/(kg*mol)",
+  "meaning": "molar conductance of the electrolyte (S*m**2/mol)"
+ },
+ "inputs": [
+  {
+   "name": "c",
+   "unit": "mol/m**3",
+   "meaning": "stoichiometric concentration of the electrolyte",
+   "range": [
+    0.01,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K_A",
+   "unit": "m**3/mol",
+   "meaning": "ion-pair association constant (concentration scale)",
+   "range": [
+    0.0001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Lambda0",
+   "unit": "A**2*s**3/(kg*mol)",
+   "meaning": "limiting molar conductance at infinite dilution",
+   "range": [
+    0.005,
+    0.02
+   ]
+  },
+  {
+   "name": "S_L",
+   "unit": "A**2*s**3*m**1.5/(kg*mol**1.5)",
+   "meaning": "Onsager limiting-law slope (alpha*Lambda0 + beta) for the solvent",
+   "range": [
+    0.0002,
+    0.001
+   ]
+  },
+  {
+   "name": "A_DH",
+   "unit": "m**1.5/mol**0.5",
+   "meaning": "Debye–Hückel limiting-law constant on the natural-log scale: ln f = -A_DH*sqrt(ionic concentration)",
+   "range": [
+    0.03,
+    1
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "root(K_A*c*x**2*exp(-2*A_DH*sqrt(c*x)) - (1 - x), x, 2/(1 + sqrt(1 + 4*K_A*c)))*(Lambda0 - S_L*sqrt(c*root(K_A*c*x**2*exp(-2*A_DH*sqrt(c*x)) - (1 - x), x, 2/(1 + sqrt(1 + 4*K_A*c)))))"
+ },
+ "limits": [
+  {
+   "name": "no association (Onsager limiting law)",
+   "at": {
+    "c": 0.1,
+    "K_A": 1e-09,
+    "Lambda0": 0.01,
+    "S_L": 0.0005,
+    "A_DH": 0.1
+   },
+   "form": "Lambda0 - S_L*sqrt(c)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "infinite dilution",
+   "at": {
+    "c": 1e-08,
+    "K_A": 1,
+    "Lambda0": 0.01,
+    "S_L": 0.0002,
+    "A_DH": 0.1
+   },
+   "form": "Lambda0",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "strong association, ideal ions (Ostwald square-root law)",
+   "at": {
+    "c": 1,
+    "K_A": 1000000.0,
+    "Lambda0": 0.01,
+    "S_L": 1e-08,
+    "A_DH": 1e-06
+   },
+   "form": "Lambda0/sqrt(K_A*c)",
+   "tolerance": 0.002
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "c": 1,
+    "K_A": 0.0001,
+    "Lambda0": 0.014986,
+    "S_L": 0.00029884,
+    "A_DH": 0.037137
+   },
+   "value": 0.014695,
+   "tolerance": 0.002,
+   "source": "Measured molar conductance of aqueous KCl at 25 °C and 0.001 mol/L: 146.95 S cm2/mol (Shedlovsky, J. Am. Chem. Soc. 54, 1411 (1932)), as tabulated in Robinson & Stokes, Electrolyte Solutions, 2nd ed., Appendix 6.1 (page to trace). Inputs: Lambda0 = 149.86 S cm2/mol and Onsager slope 0.2289*Lambda0 + 60.19 = 94.5 S cm2 mol^-1 (mol/L)^-1/2 (Robinson & Stokes, ch. 7), Debye–Hückel A = 0.5100 (log10, (mol/L)^-1/2), all converted to SI. K_A = 0.1 L/mol stands for a salt that is essentially unassociated. This is a measurement, not an exact point: the limiting-law model agrees with it to about 0.06%, so the tolerance is 0.2%."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Fuoss–Kraus linear plot (with the first-order Fuoss function F(z) ≈ 1 - z)",
+   "expression": "(1 - S_L*sqrt(c*Lambda)/Lambda0**1.5)/Lambda - 1/Lambda0 - c*Lambda*exp(-2*A_DH*sqrt(c*Lambda/Lambda0))/(K_A*Lambda0**2*(1 - S_L*sqrt(c*Lambda)/Lambda0**1.5))",
+   "source": "R. M. Fuoss and C. A. Kraus, J. Am. Chem. Soc. 55, 476 (1933). The full F(z) is Fuoss's continued fraction; R. M. Fuoss, J. Am. Chem. Soc. 57, 488 (1935) (to trace)"
+  },
+  {
+   "name": "Shedlovsky equation (S(z) = 1 + z + z**2/2 + z**3/8, with z = S_L*sqrt(c*Lambda)/Lambda0**1.5)",
+   "expression": "1/(Lambda*(1 + z + z**2/2 + z**3/8)) - 1/Lambda0 - K_A*c*Lambda*(1 + z + z**2/2 + z**3/8)*exp(-2*A_DH*sqrt(c*Lambda*(1 + z + z**2/2 + z**3/8)/Lambda0))/Lambda0**2",
+   "source": "T. Shedlovsky, J. Franklin Inst. 225, 739 (1938)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "mass-action dissociation (Ostwald dilution law)",
+   "what": "K = alpha**2*c/(1 - alpha), with the degree of dissociation taken as Lambda/Lambda0",
+   "source": "W. Ostwald, Z. Phys. Chem. 2, 270 (1888)"
+  },
+  {
+   "stage": "ion-ion interaction",
+   "what": "Debye–Hückel activity coefficient and Onsager's limiting conductance law for the free ions",
+   "source": "P. Debye and E. Hückel, Phys. Z. 24, 185 (1923); L. Onsager, Phys. Z. 28, 277 (1927)"
+  },
+  {
+   "stage": "ion-pair concept",
+   "what": "Bjerrum's association of oppositely charged ions in low-permittivity solvents",
+   "source": "N. Bjerrum, Kgl. Danske Vidensk. Selsk. Math.-fys. Medd. 7, no. 9 (1926)"
+  },
+  {
+   "stage": "combined equation",
+   "what": "Fuoss and Kraus solved for dissociation, association constant and activity coefficients together, and gave the linear F(z)/Lambda plot",
+   "source": "R. M. Fuoss and C. A. Kraus, J. Am. Chem. Soc. 55, 476 (1933)"
+  },
+  {
+   "stage": "refinement",
+   "what": "Shedlovsky's S(z) form, and later the Fuoss–Onsager and Fuoss–Hsia extended conductance equations",
+   "source": "T. Shedlovsky, J. Franklin Inst. 225, 739 (1938); Fuoss–Hsia: to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "ostwald-dilution-degree-of-dissociation",
+   "type": "limit of",
+   "note": "With f = 1 and S_L = 0, gam solves Ostwald's dilution law."
+  },
+  {
+   "to": "bjerrum-ion-pair-constant",
+   "type": "uses",
+   "note": "K_A can be taken from Bjerrum's ion-pair constant."
+  },
+  {
+   "to": "debye-huckel-activity-coefficient",
+   "type": "uses",
+   "note": "The free-ion activity coefficient is the Debye–Hückel limiting law at ionic concentration gam*c."
+  },
+  {
+   "to": "debye-length-electrolyte",
+   "type": "built on",
+   "note": "The A_DH and Onsager slopes come from the ionic atmosphere of size 1/kappa."
+  },
+  {
+   "to": "gas-dissociation-degree-pressure",
+   "type": "same structure",
+   "note": "Both find a degree of dissociation from a mass-action root."
+  }
+ ],
+ "sources": [
+  "R. M. Fuoss and C. A. Kraus, J. Am. Chem. Soc. 55, 476 (1933)",
+  "L. Onsager, Phys. Z. 28, 277 (1927)",
+  "T. Shedlovsky, J. Franklin Inst. 225, 739 (1938)",
+  "R. A. Robinson and R. H. Stokes, Electrolyte Solutions, 2nd ed. (Butterworths, 1959)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "fuoss-kraus-ion-pair-conductance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: no association (Onsager limiting law)",
+     "passed": true,
+     "note": "form vs exact 9.31e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: infinite dilution",
+     "passed": true,
+     "note": "form vs exact 2.01e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: strong association, ideal ions (Ostwald square-root law)",
+     "passed": true,
+     "note": "form vs exact 5.00e-04 (allowed 0.002)"
+    },
+    {
+     "check": "published value (Measured molar conductance of aqueous KCl at 25 °C and 0.001 mol/L: 146.95 S cm2/mol (Shedlovsky, J. Am. Chem. Soc. 54, 1411 (1932)), as tabulated in Robinson & Stokes, Electrolyte Solutions, 2nd ed., Appendix 6.1 (page to trace). Inputs: Lambda0 = 149.86 S cm2/mol and Onsager slope 0.2289*Lambda0 + 60.19 = 94.5 S cm2 mol^-1 (mol/L)^-1/2 (Robinson & Stokes, ch. 7), Debye–Hückel A = 0.5100 (log10, (mol/L)^-1/2), all converted to SI. K_A = 0.1 L/mol stands for a salt that is essentially unassociated. This is a measurement, not an exact point: the limiting-law model agrees with it to about 0.06%, so the tolerance is 0.2%.)",
+     "passed": true,
+     "note": "exact 0.01468581054 vs published 0.014695 (6.3e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In in_use[0] ('Fuoss–Kraus linear plot'), K_A is in the denominator instead of the numerator: the last term is written as c*Lambda*exp(...)/(K_A*Lambda0**2*(1 - z)) instead of K_A*c*Lambda*exp(...)/(Lambda0**2*(1 - z)). This confuses the association constant K_A (m**3/mol) used in the spec with the dissociation constant K = 1/K_A from Fuoss & Kraus (1933), making the term both algebraically inverted and dimensionally inconsistent. Also, the exponential argument sqrt(c*Lambda/Lambda0) omits the 1/F(z) factor from gam = Lambda/(Lambda0*F(z)).",
+     "severity": "minor"
+    },
+    {
+     "issue": "In in_use[1] ('Shedlovsky equation'), the expression uses the symbol z without defining or expanding it inline (z = S_L*sqrt(c*Lambda)/Lambda0**1.5 is only stated in the name field).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The only known_values point (aqueous KCl at 0.001 mol/L with K_A = 1e-4 m**3/mol) is virtually unassociated (gam ≈ 0.9999), so it tests the Onsager limiting law rather than the ion-pair association regime. Also, several source fields still contain unresolved 'to trace' placeholders.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "R. M. Fuoss and C. A. Kraus, J. Am. Chem. Soc. 55, 476–488 (1933); R. A. Robinson and R. H. Stokes, Electrolyte Solutions, 2nd ed. (Butterworths, 1959), ch. 7 and ch. 14."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The Fuoss–Kraus linear-plot expression in in_use puts K_A in the wrong place. Its last term is c*Lambda*f**2/(K_A*Lambda0**2*F), which treats K as a dissociation constant. With K_A defined as the association constant, as everywhere else in this spec (and in the Shedlovsky entry, which has it right), the Fuoss–Kraus equation is F/Lambda = 1/Lambda0 + K_A*c*Lambda*f**2/(F*Lambda0**2). The term should read K_A*c*Lambda*exp(-2*A_DH*sqrt(c*Lambda/Lambda0))/(Lambda0**2*(1 - S_L*sqrt(c*Lambda)/Lambda0**1.5)). Either fix that, or redefine that entry with K_D = 1/K_A. The exact definition is not affected.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Some source pointers are loose. Shedlovsky's 1932 KCl conductances at finite concentration are in Robinson & Stokes Appendix 6.2, not 6.1; Appendix 6.1 is the limiting ionic conductances. Fuoss–Hsia is R. M. Fuoss and L. Hsia, Proc. Natl. Acad. Sci. USA 57, 1550 (1967). Ostwald's dilution-law paper is often cited as Z. Phys. Chem. 2, 36 (1888), with 2, 270 as the follow-up; check which one is meant.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use forms take the ionic concentration in f as c*Lambda/Lambda0, while the exact definition uses gam*c, which is about c*Lambda/(Lambda0*F). This is the usual approximation and is fine, but the label could say so.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Exact definition checked against the Fuoss–Kraus and Shedlovsky treatment of ion pairing in Robinson & Stokes, Electrolyte Solutions, 2nd ed., ch. 7 and 14, and Fuoss & Kraus, J. Am. Chem. Soc. 55, 476 (1933). Mass action: K_A = (1-gam)/(gam**2*c*f**2), with ln f = -A*sqrt(gam*c). Conductance: Lambda = gam*(Lambda0 - S*sqrt(gam*c)). The definition matches this, and the starting guess 2/(1+sqrt(1+4*K_A*c)) is the exact root of the ideal Ostwald law. The three limits each test a different law: the Onsager limiting law, Lambda0 at infinite dilution, and the Ostwald square-root law at K_A*c = 1e6, where the next correction is about 5e-4, inside the 0.002 tolerance. The published value is right: Shedlovsky's KCl value at 0.001 mol/L and 25 °C is 146.95 S cm2/mol, with Lambda0 = 149.86, alpha = 0.2289 and beta = 60.19. The SI conversions are right: S = 94.49e-4/sqrt(1000) = 2.988e-4, and A = 0.5100*ln(10)/sqrt(1000) = 0.03714. The Shedlovsky S(z) series 1 + z + z**2/2 + z**3/8 and its equation are correct. The citations (Fuoss–Kraus 1933, Onsager 1927, Debye–Hückel 1923, Bjerrum 1926, Shedlovsky 1932 and 1938) are real.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

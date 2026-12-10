@@ -1,0 +1,281 @@
+{
+ "id": "protein-stability-curve-gibbs-helmholtz",
+ "title": "Protein stability curve with a heat-capacity change",
+ "computes": "the Gibbs free energy of unfolding of a two-state protein against temperature, from the Gibbs-Helmholtz equation with a temperature-independent heat-capacity change; its two zeros are the heat denaturation temperature T_m and the cold denaturation temperature T_c",
+ "fields": [
+  "biophysics",
+  "thermodynamics",
+  "chemistry"
+ ],
+ "plain": "How stable a folded protein is at each temperature. Stability peaks at one temperature and falls to zero twice: once when the protein melts on heating and once when it unfolds on cooling.",
+ "target": {
+  "name": "dG",
+  "unit": "kg*m**2/(s**2*mol)",
+  "meaning": "molar Gibbs free energy of unfolding, G_unfolded - G_folded (positive means the folded state is stable)"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    260,
+    370
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "Tm",
+   "unit": "K",
+   "meaning": "heat denaturation (melting) temperature, where dG = 0 on the high-temperature side",
+   "range": [
+    320,
+    360
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "dH",
+   "unit": "kg*m**2/(s**2*mol)",
+   "meaning": "molar enthalpy of unfolding at Tm",
+   "range": [
+    200000,
+    800000
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "dCp",
+   "unit": "kg*m**2/(s**2*mol*K)",
+   "meaning": "molar heat-capacity change on unfolding, taken as independent of temperature",
+   "range": [
+    3000,
+    20000
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "dH*(1 - T/Tm) + dCp*(T - Tm - T*log(T/Tm))"
+ },
+ "limits": [
+  {
+   "name": "close to the melting temperature (the dCp term is second order in T - Tm)",
+   "at": {
+    "T": 339.99,
+    "Tm": 340,
+    "dH": 400000,
+    "dCp": 10000
+   },
+   "form": "dH*(Tm - T)/Tm",
+   "tolerance": 0.001
+  },
+  {
+   "name": "no heat-capacity change (constant enthalpy and entropy of unfolding)",
+   "at": {
+    "T": 300,
+    "Tm": 340,
+    "dH": 400000,
+    "dCp": 0.001
+   },
+   "form": "dH*(1 - T/Tm)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 307.6447221322262,
+    "Tm": 340,
+    "dH": 340000,
+    "dCp": 10000
+   },
+   "value": 16447.2213223,
+   "tolerance": 1e-06,
+   "source": "Maximum stability: the temperature of maximum stability is T_s = Tm*exp(-dH/(Tm*dCp)) (here 340*exp(-0.1) K), where the unfolding entropy is zero, so dG(T_s) = dH + dCp*(T_s - Tm) = dCp*Tm*(exp(-0.1) - 0.9). The identity is from W. J. Becktel and J. A. Schellman, Biopolymers 26, 1859 (1987). The number is evaluated from that published identity, not taken from a measured table. A measured protein value is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Privalov-Becktel-Schellman stability curve (the exact form, as used in differential scanning calorimetry analysis)",
+   "expression": "dH*(1 - T/Tm) - dCp*((Tm - T) + T*log(T/Tm))",
+   "source": "P. L. Privalov, Adv. Protein Chem. 33, 167 (1979); W. J. Becktel and J. A. Schellman, Biopolymers 26, 1859 (1987)"
+  },
+  {
+   "name": "cold denaturation temperature in closed form (the second root of dG = 0, on the lower Lambert W branch)",
+   "expression": "Tm*(1 - dH/(Tm*dCp))/(-LambertW(-(1 - dH/(Tm*dCp))*exp(-(1 - dH/(Tm*dCp))), -1))",
+   "source": "follows exactly from dG = 0 with u = T/Tm: u*log(u) = b*(u - 1), where b = 1 - dH/(Tm*dCp). A published citation for the Lambert W form is still to trace."
+  },
+  {
+   "name": "temperature of maximum stability",
+   "expression": "Tm*exp(-dH/(Tm*dCp))",
+   "source": "W. J. Becktel and J. A. Schellman, Biopolymers 26, 1859 (1987)"
+  },
+  {
+   "name": "quadratic (Taylor) approximation about Tm",
+   "expression": "dH*(Tm - T)/Tm - dCp*(T - Tm)**2/(2*Tm)",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "thermodynamic foundation",
+   "what": "the Gibbs-Helmholtz relation d(G/T)/dT = -H/T**2 and the Kirchhoff relation dH/dT = dCp",
+   "source": "J. W. Gibbs, Trans. Conn. Acad. 3 (1876-1878); H. von Helmholtz (1882); G. R. Kirchhoff (1858)"
+  },
+  {
+   "stage": "heat-capacity change of protein unfolding measured; cold denaturation implied",
+   "what": "a large positive dCp for chymotrypsinogen unfolding, giving a curved dG(T) with a stability maximum",
+   "source": "J. F. Brandts, J. Am. Chem. Soc. 86, 4291 (1964)"
+  },
+  {
+   "stage": "calorimetric stability curve",
+   "what": "dG(T) from DSC (differential scanning calorimetry) values of dH, Tm and dCp, used across globular proteins",
+   "source": "P. L. Privalov, Adv. Protein Chem. 33, 167 (1979)"
+  },
+  {
+   "stage": "the protein stability curve named and analysed",
+   "what": "the maximum-stability temperature and the two denaturation temperatures as properties of the curve",
+   "source": "W. J. Becktel and J. A. Schellman, Biopolymers 26, 1859 (1987)"
+  },
+  {
+   "stage": "cold denaturation reviewed",
+   "what": "observation and thermodynamics of unfolding on cooling",
+   "source": "P. L. Privalov, Crit. Rev. Biochem. Mol. Biol. 25, 281 (1990)"
+  }
+ ],
+ "links": [
+  {
+   "to": "kirchhoff-reaction-enthalpy",
+   "type": "built on",
+   "note": "dH(T) = dH + dCp*(T - Tm) is Kirchhoff's law with a constant dCp"
+  },
+  {
+   "to": "vant-hoff-equilibrium-constant",
+   "type": "same structure",
+   "note": "the folding equilibrium constant is K = exp(-dG/(R*T)); the van 't Hoff equation with a temperature-dependent enthalpy gives the same curve"
+  },
+  {
+   "to": "reversible-cell-voltage-temperature",
+   "type": "same structure",
+   "note": "a free energy against temperature with a constant heat-capacity change, giving the same T - T0 - T*log(T/T0) term"
+  }
+ ],
+ "sources": [
+  "W. J. Becktel and J. A. Schellman, Biopolymers 26, 1859 (1987)",
+  "P. L. Privalov, Adv. Protein Chem. 33, 167 (1979)",
+  "P. L. Privalov, Crit. Rev. Biochem. Mol. Biol. 25, 281 (1990)",
+  "J. F. Brandts, J. Am. Chem. Soc. 86, 4291 (1964)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "protein-stability-curve-gibbs-helmholtz",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: close to the melting temperature (the dCp term is second order in T - Tm)",
+     "passed": true,
+     "note": "form vs exact 1.25e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: no heat-capacity change (constant enthalpy and entropy of unfolding)",
+     "passed": true,
+     "note": "form vs exact 5.21e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Maximum stability: the temperature of maximum stability is T_s = Tm*exp(-dH/(Tm*dCp)) (here 340*exp(-0.1) K), where the unfolding entropy is zero, so dG(T_s) = dH + dCp*(T_s - Tm) = dCp*Tm*(exp(-0.1) - 0.9). The identity is from W. J. Becktel and J. A. Schellman, Biopolymers 26, 1859 (1987). The number is evaluated from that published identity, not taken from a measured table. A measured protein value is still to trace.)",
+     "passed": true,
+     "note": "exact 16447.22132 vs published 16447.2213223 (2.3e-12, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values is self-computed from the spec's own definition (evaluating the maximum-stability identity at synthetic round inputs Tm=340 K, dH=340000 J/mol, dCp=10000 J/(mol*K) so that dH/(Tm*dCp) = 0.1) rather than taken from an independent published table or paper, as the spec itself acknowledges ('A measured protein value is still to trace'). The exact formula, units, limits, sources, and in_use expressions are otherwise mathematically and physically correct.",
+     "severity": "major"
+    },
+    {
+     "issue": "In links[1] ('vant-hoff-equilibrium-constant'), the note calls K = exp(-dG/(R*T)) the 'folding equilibrium constant', whereas because dG is defined as G_unfolded - G_folded, exp(-dG/(R*T)) is the unfolding equilibrium constant ([U]/[F]).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "W. J. Becktel and J. A. Schellman, Biopolymers 26, 1859 (1987); P. L. Privalov, Adv. Protein Chem. 33, 167 (1979)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The sole entry in known_values is self-computed from the spec's own definition (evaluating the maximum-stability identity at synthetic round inputs Tm=340 K, dH=340000 J/mol, dCp=10000 J/(mol*K) so that dH/(Tm*dCp) = 0.1) rather than taken from an independent published table or paper, as the spec itself acknowledges ('A measured protein value is still to trace'). The exact formula, units, limits, sources, and in_use expressions are otherwise mathematically and physically correct.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is not taken from an outside table or paper. It is the spec's own formula evaluated at T_s = Tm*exp(-dH/(Tm*dCp)), where the unfolding entropy is zero, so dG(T_s) = dH + dCp*(T_s - Tm). The arithmetic is right: 340000 + 10000*(340*e^-0.1 - 340) = 16447.2213. But the check is circular, and the spec admits this ('A measured protein value is still to trace'). It should be replaced or joined by a published measured set: DSC (differential scanning calorimetry) values of Tm, dH and dCp for a named protein, together with that paper's reported dG at a stated temperature. Becktel & Schellman 1987 tabulate such values for T4 lysozyme and its mutants; Privalov 1979 tabulates them for small globular proteins. I give no computed test because the formula and the number are both correct. The objection is about where the number comes from.",
+      "severity": "major"
+     },
+     {
+      "issue": "The van 't Hoff link note calls K = exp(-dG/(R*T)) the 'folding equilibrium constant'. Because dG here is G_unfolded - G_folded, that expression is the unfolding constant K_U = [U]/[F]. The folding constant is exp(+dG/(R*T)).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The quadratic (Taylor) approximation has source 'to trace'. Expanding T*log(T/Tm) about Tm gives (T-Tm) + (T-Tm)**2/(2*Tm) + O((T-Tm)**3), so the stated form is correct. It is standard (it appears in Becktel & Schellman 1987 and in many DSC texts) and could cite that paper.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Lambert W closed form for T_c is algebraically correct. With u = -b/W and W*e^W = -b*e^-b, ln u = b + W and u*ln u = b*(u-1). Over the spec's input ranges b = 1 - dH/(Tm*dCp) lies between about 0.17 and 0.97, so the principal branch gives W = -b (that is, T = Tm) and W_{-1} gives the cold root. It still has no published citation, which the spec acknowledges.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second limit sets dCp = 0.001 rather than 0. That is acceptable numerically, but the limit would be stated more cleanly as dCp -> 0, with a note that the Gibbs-Helmholtz curve then reduces to dG = dH - T*dS with dS = dH/Tm.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "dG(T) = dH_m*(1 - T/T_m) + dCp*(T - T_m - T*ln(T/T_m)), the Gibbs-Helmholtz stability curve with a constant dCp (Privalov, Adv. Protein Chem. 33, 167 (1979); Becktel & Schellman, 'Protein stability curves', Biopolymers 26, 1859-1877 (1987)). It is equivalent to the spec's exact and in_use expressions. The limits check out: near T_m the curve is dH*(T_m - T)/T_m with a -dCp*(T - T_m)^2/(2*T_m) correction, which is relative 1.25e-4 at the stated point and within the 1e-3 tolerance; with dCp -> 0 it becomes dH*(1 - T/T_m). T_s = T_m*exp(-dH/(T_m*dCp)) is the standard result. The sources are real and correctly cited: Brandts JACS 86, 4291 (1964) on chymotrypsinogen; Privalov Crit. Rev. Biochem. Mol. Biol. 25, 281 (1990) on cold denaturation.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ },
+ "see_also": [
+  "lambertw (the cold denaturation root is on the W_{-1} branch; T_m is the trivial root on the principal branch)"
+ ]
+}

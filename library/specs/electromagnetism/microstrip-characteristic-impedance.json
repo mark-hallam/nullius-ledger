@@ -1,0 +1,234 @@
+{
+ "id": "microstrip-characteristic-impedance",
+ "title": "Characteristic impedance of an air microstrip line: exact conformal map against Hammerstad-Jensen",
+ "computes": "the quasi-static characteristic impedance of a zero-thickness strip of width w at height h over an infinite ground plane in a homogeneous medium of permittivity eps0, as a function of u = w/h, from the exact Schwarz-Christoffel map of the half cross-section onto a rectangle (capacitance C = 4*eps0*K(k)/K(k'), Z0 = 1/(c*C)). Scope: the exact closed solution exists only for a homogeneous medium. For a uniform fill of relative permittivity eps_r, divide by sqrt(eps_r). For a real substrate (dielectric below, air above), Z0 = Z0_air/sqrt(eps_eff), and eps_eff has no closed-form exact solution: it needs a numerical quasi-static solve (to trace: a reference exact eps_eff table). So this spec anchors only the geometry part, Z0_air(w/h), which is the part every design formula builds on.",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "How the impedance of a printed circuit-board track over a ground plane depends on how wide the track is compared with its height above the ground. This is the exact answer with air as the insulator; real boards then divide it by the square root of an effective permittivity.",
+ "target": {
+  "name": "Z0",
+  "unit": "kg*m**2/(s**3*A**2)",
+  "meaning": "characteristic impedance of the air-filled microstrip (ohm)"
+ },
+ "inputs": [
+  {
+   "name": "u",
+   "unit": "1",
+   "meaning": "strip width over height above the ground plane, w/h",
+   "range": [
+    0.04,
+    19
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "mu0",
+  "c"
+ ],
+ "exact": {
+  "form": "parametric",
+  "parameter": "x",
+  "range": [
+   0.02,
+   8
+  ],
+  "scale": "log",
+  "inputs": {
+   "u": "4/pi*(integral(1/sqrt(cos(t)**2+sin(t)**2/cosh(x)**2), t, 0, pi/2)*integral(sqrt(cos(p)**2+sin(p)**2/cosh(x)**2), p, 0, asin((integral(1/sqrt(cos(t)**2+sin(t)**2/cosh(x)**2), t, 0, pi/2)/(cosh(x)**2*integral(sqrt(cos(t)**2+sin(t)**2/cosh(x)**2), t, 0, pi/2)) - 1)/tanh(x))) - integral(sqrt(cos(t)**2+sin(t)**2/cosh(x)**2), t, 0, pi/2)*integral(1/sqrt(cos(p)**2+sin(p)**2/cosh(x)**2), p, 0, asin((integral(1/sqrt(cos(t)**2+sin(t)**2/cosh(x)**2), t, 0, pi/2)/(cosh(x)**2*integral(sqrt(cos(t)**2+sin(t)**2/cosh(x)**2), t, 0, pi/2)) - 1)/tanh(x))) + integral(1/sqrt(cos(t)**2+sin(t)**2/cosh(x)**2), t, 0, pi/2)*tanh(x)*sqrt((1-((integral(1/sqrt(cos(t)**2+sin(t)**2/cosh(x)**2), t, 0, pi/2)/(cosh(x)**2*integral(sqrt(cos(t)**2+sin(t)**2/cosh(x)**2), t, 0, pi/2)) - 1)/tanh(x))**2)*(2-integral(1/sqrt(cos(t)**2+sin(t)**2/cosh(x)**2), t, 0, pi/2)/(cosh(x)**2*integral(sqrt(cos(t)**2+sin(t)**2/cosh(x)**2), t, 0, pi/2)))*cosh(x)**2*integral(sqrt(cos(t)**2+sin(t)**2/cosh(x)**2), t, 0, pi/2)/integral(1/sqrt(cos(t)**2+sin(t)**2/cosh(x)**2), t, 0, pi/2)))"
+  },
+  "target": "mu0*c*integral(1/sqrt(cos(t)**2+tanh(x)**2*sin(t)**2), t, 0, pi/2)/(4*integral(1/sqrt(cos(t)**2+sin(t)**2/cosh(x)**2), t, 0, pi/2))",
+  "note": "Modulus k = tanh(x), k' = sech(x); cos^2+sin^2/cosh^2 = 1 - k^2 sin^2 is written this way to avoid cancellation. The map has dz/ds = A*(1 - k'^2*K/(E*(1+k*sn s))). Strip closure fixes the tip prevertex at sn = tau = (k'^2 K/E - 1)/k, and Legendre's relation fixes A = -2hE/pi. This gives w/h = (4/pi)[K*E(phi,k) - E*F(phi,k) + K*k*sqrt((1-tau^2)(1-k*tau)/(1+k*tau))], phi = asin(tau), with 1+k*tau = k'^2 K/E used directly. Derived for this spec. Checks: it reproduces Wheeler's narrow law ln(8/u + u/4) to O(u^2) and his wide-strip law C/eps0 = u + (2/pi)(1 + ln(pi*u)) at leading order."
+ },
+ "limits": [
+  {
+   "name": "narrow strip (equivalent wire of radius w/4)",
+   "at": {
+    "x": 0.005
+   },
+   "form": "mu0*c/(2*pi)*log(8/u)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "wide strip (parallel plate plus edge fringing)",
+   "at": {
+    "x": 10
+   },
+   "form": "mu0*c/(u + 2/pi*(1 + log(pi*u)))",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 0.05
+   },
+   "value": 262.7523,
+   "tolerance": 0.0001,
+   "source": "Hammerstad & Jensen (1980), air-line formula Z01, stated accurate to better than 0.01% for w/h <= 1, evaluated at w/h = 0.1000103. That ratio is what x = 0.05 gives, from the small-k series u = 2k + (3/4)k^3 + O(k^5), k = tanh(0.05). Caveat: this point lies in the narrow regime. A tabulated exact value at w/h near 1 is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Hammerstad-Jensen 1980 (air line, zero thickness)",
+   "expression": "mu0*c/(2*pi)*log((6 + (2*pi - 6)*exp(-(30.666/u)**0.7528))/u + sqrt(1 + 4/u**2))",
+   "source": "E. Hammerstad and O. Jensen, 'Accurate models for microstrip computer-aided design', IEEE MTT-S Int. Microwave Symp. Digest, 1980, pp. 407-409; stated accuracy 0.01% for u <= 1, 0.03% for u <= 1000"
+  },
+  {
+   "name": "Hammerstad 1975 (two-branch)",
+   "expression": "Piecewise((mu0*c/(2*pi)*log(8/u + u/4), u <= 1), (mu0*c/(u + 1.393 + 0.667*log(u + 1.444)), True))",
+   "source": "E. O. Hammerstad, 'Equations for microstrip circuit design', Proc. 5th European Microwave Conf., Hamburg, 1975, pp. 268-272"
+  },
+  {
+   "name": "Wheeler 1977 (zero thickness, eps_r = 1)",
+   "expression": "mu0*c/(4*pi)*log(1 + 4/u*(8/u + sqrt(64/u**2 + pi**2)))",
+   "source": "H. A. Wheeler, 'Transmission-line properties of a strip on a dielectric sheet on a plane', IEEE Trans. Microwave Theory Tech. 25, 631-647 (1977)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "conformal-mapping approximations",
+   "what": "Wheeler's approximate conformal maps for wide strips and for strips separated by a dielectric sheet, with narrow and wide asymptotic formulas",
+   "source": "H. A. Wheeler, IEEE Trans. MTT 12, 280-289 (1964); IEEE Trans. MTT 13, 172-185 (1965)"
+  },
+  {
+   "stage": "exact homogeneous-medium solution",
+   "what": "Schwarz-Christoffel map of the finite two-dimensional parallel-plate geometry (by images, the strip over ground) onto a rectangle, with elliptic integrals",
+   "source": "H. B. Palmer, 'The capacitance of a parallel-plate capacitor by the Schwartz-Christoffel transformation', Trans. AIEE 56, 363 (1937) (to trace: exact volume and page)"
+  },
+  {
+   "stage": "effective permittivity",
+   "what": "a closed-form fit for eps_eff, so that Z0 = Z0_air/sqrt(eps_eff) on a substrate",
+   "source": "M. V. Schneider, 'Microstrip lines for microwave integrated circuits', Bell Syst. Tech. J. 48, 1421-1444 (1969)"
+  },
+  {
+   "stage": "design formulas",
+   "what": "Hammerstad's two-branch formulas, then the Hammerstad-Jensen formulas for Z01(u) and eps_eff(u, eps_r), accurate to 0.01-0.2%",
+   "source": "Hammerstad 1975; Hammerstad & Jensen 1980"
+  }
+ ],
+ "links": [
+  {
+   "to": "stripline-impedance-cohn",
+   "type": "same structure",
+   "note": "strip conductor between ground planes; also a conformal map to a K(k)/K(k') ratio"
+  },
+  {
+   "to": "coplanar-waveguide-impedance",
+   "type": "same structure",
+   "note": "planar line whose quasi-static impedance is a ratio of complete elliptic integrals"
+  },
+  {
+   "to": "agm-complete-elliptic-integral",
+   "type": "uses",
+   "note": "K(k), K(k') and E(k) are the complete elliptic integrals in the definition"
+  },
+  {
+   "to": "two-wire-line-capacitance",
+   "type": "limit of",
+   "note": "narrow strip behaves as a round wire of radius w/4 over its image"
+  },
+  {
+   "to": "lossy-line-input-impedance",
+   "type": "feeds",
+   "note": "Z0 is the line impedance used there"
+  },
+  {
+   "to": "quarter-wave-transformer-bandwidth",
+   "type": "feeds",
+   "note": "microstrip Z0 sets the transformer section width"
+  }
+ ],
+ "sources": [
+  "E. Hammerstad and O. Jensen, IEEE MTT-S Int. Microwave Symp. Digest (1980) 407-409",
+  "E. O. Hammerstad, Proc. 5th European Microwave Conf. (1975) 268-272",
+  "H. A. Wheeler, IEEE Trans. Microwave Theory Tech. 13, 172-185 (1965)",
+  "H. A. Wheeler, IEEE Trans. Microwave Theory Tech. 25, 631-647 (1977)",
+  "M. V. Schneider, Bell Syst. Tech. J. 48, 1421-1444 (1969)",
+  "H. B. Palmer, Trans. AIEE 56, 363 (1937) (to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "microstrip-characteristic-impedance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: narrow strip (equivalent wire of radius w/4)",
+     "passed": true,
+     "note": "form vs exact 4.67e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: wide strip (parallel plate plus edge fringing)",
+     "passed": true,
+     "note": "form vs exact 2.91e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Hammerstad & Jensen (1980), air-line formula Z01, stated accurate to better than 0.01% for w/h <= 1, evaluated at w/h = 0.1000103. That ratio is what x = 0.05 gives, from the small-k series u = 2k + (3/4)k^3 + O(k^5), k = tanh(0.05). Caveat: this point lies in the narrow regime. A tabulated exact value at w/h near 1 is still to trace.)",
+     "passed": true,
+     "note": "exact 262.7521937 vs published 262.7523 (4.0e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Quasi-static zero-thickness air microstrip: Z0 = η0 K(k')/(4 K(k)) with k = tanh(x), k' = sech(x), and w/h fixed by the Schwarz–Christoffel closure w/h = (4/π)[K E(φ,k) − E F(φ,k) + K k √((1−τ²)(1−kτ)/(1+kτ))], τ = (k'² K/E − 1)/k, φ = asin(τ). Equivalently C = 4 ε0 K(k)/K(k') and Z0 = 1/(c C) = η0 K(k')/(4 K(k)). Narrow limit: wire of radius w/4, Z0 → (η0/(2π)) ln(8h/w), and the map reproduces Wheeler’s ln(8/u + u/4) through O(u²). Wide limit: C/ε0 → w/h + (2/π)(1 + ln(π w/h)). Homogeneous dielectric εr scales Z0 by 1/√εr; a substrate has no closed ε_eff. Wheeler, IEEE Trans. MTT 13, 172–185 (1965) and 25, 631–647 (1977); Palmer, Trans. AIEE 56, 363 (1937); Hammerstad & Jensen, IEEE MTT-S Digest, 407–409 (1980)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value comes from the Hammerstad-Jensen fitting formula, not from a table of exact solutions. Its stated accuracy is 0.01% for u <= 1, which is the same size as the tolerance of 1e-4. Here HJ gives 262.7530 ohm at u = 0.1000103, while Wheeler's narrow law ln(8/u + u/4), which the spec says matches the exact map to O(u^2), gives about 262.758 ohm. The two differ by about 2e-5, so the check is only as strong as the fitting formula. The point also sits in the narrow regime, which the narrow limit already tests. An exact tabulated value near u = 1 would make this a stronger and independent anchor, such as Bryant & Weiss (1968) or Wheeler 1965 Table I with eps_r = 1. The spec already notes this.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The x = 10 limit is labelled 'parallel plate plus edge fringing'. That law is the image-pair form of Palmer's parallel-strip asymptote: C = 2*eps0*[w/(2h) + (1/pi)(1 + ln(2*pi*w/(2h)))]. Naming Palmer as the source of the limit, rather than Wheeler 1964, would make the provenance clearer. It is correct as written.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Palmer 1937 citation is flagged 'to trace', but the paper is real: H. B. Palmer, Trans. AIEE 56(3), 363-366 (1937). The volume and page can be filled in.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The quasi-static Z0 of a zero-thickness strip in a homogeneous medium is Z0 = 1/(c*C) with C = 4*eps0*K(k)/K(k'). This follows from the Schwarz-Christoffel map of the strip and its image, with u = w/h given parametrically in k. Writing this as mu0*c*K(k')/(4*K(k)) is the same thing, because mu0*c = 1/(eps0*c). Narrow limit: as k -> 0, u ~ 2k, so Z0 -> (eta0/2pi)*ln(8/u), which is Wheeler's equivalent wire of radius w/4. Wide limit: C/eps0 -> u + (2/pi)(1 + ln(pi*u)), which is Palmer/Wheeler, and Hammerstad's 1.393 + 0.667*ln(u + 1.444) is a fit to it. The in-use expressions are transcribed correctly: Hammerstad-Jensen 1980 Z01 with f(u) = 6 + (2pi-6)*exp(-(30.666/u)^0.7528), accurate to 0.01% for u <= 1 and 0.03% for u <= 1000 (IEEE MTT-S Digest 1980, 407-409); Hammerstad 1975 two-branch (Proc. 5th EuMC, 268-272); Wheeler 1977 with eps_r = 1, where (14 + 8/eps_r)/11 = 2 and pi^2*(1 + 1/eps_r)/2 = pi^2 (IEEE Trans. MTT 25, 631-647). The lineage citations are real: Wheeler MTT-12 280-289 (1964), MTT-13 172-185 (1965); Schneider BSTJ 48, 1421-1444 (1969).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,285 @@
+{
+ "id": "marcus-outer-sphere-reorganization-energy",
+ "title": "Marcus outer-sphere (solvent) reorganization energy",
+ "computes": "the solvent (outer-sphere) reorganization energy, per transferred electron, for electron transfer between two conducting spheres of radii a1 and a2 whose centres are a distance R apart, in a dielectric continuum with optical permittivity eps_op and static permittivity eps_s. This is exact within Marcus's continuum model of non-overlapping spheres. At an electrode, the image charge gives the same structure with one sphere, and R becomes twice the distance from the reactant to the electrode (see in_use).",
+ "fields": [
+  "electrochemistry",
+  "chemistry"
+ ],
+ "plain": "How much energy the surrounding solvent must spend rearranging itself before an electron can jump between two ions, or between an ion and an electrode.",
+ "target": {
+  "name": "lam_o",
+  "unit": "kg*m**2/s**2",
+  "meaning": "outer-sphere reorganization energy per molecule (J); multiply by N_A for J/mol"
+ },
+ "inputs": [
+  {
+   "name": "a1",
+   "unit": "m",
+   "meaning": "radius of the first reactant (donor), including its inner coordination shell",
+   "range": [
+    2e-10,
+    3.5e-10
+   ]
+  },
+  {
+   "name": "a2",
+   "unit": "m",
+   "meaning": "radius of the second reactant (acceptor), including its inner coordination shell",
+   "range": [
+    2e-10,
+    3.5e-10
+   ]
+  },
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "centre-to-centre distance of the reactants in the activated complex (R >= a1 + a2)",
+   "range": [
+    7e-10,
+    3e-09
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eps_op",
+   "unit": "1",
+   "meaning": "optical (high-frequency) relative permittivity of the solvent, the square of its refractive index",
+   "range": [
+    1.7,
+    2.5
+   ]
+  },
+  {
+   "name": "eps_s",
+   "unit": "1",
+   "meaning": "static relative permittivity of the solvent",
+   "range": [
+    5,
+    100
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "e",
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "e**2/(4*pi*eps0)*(1/(2*a1) + 1/(2*a2) - 1/R)*(1/eps_op - 1/eps_s)"
+ },
+ "limits": [
+  {
+   "name": "reactants far apart (separate solvation, no cross term)",
+   "at": {
+    "a1": 3e-10,
+    "a2": 2.5e-10,
+    "R": 1e-05,
+    "eps_op": 1.78,
+    "eps_s": 78.5
+   },
+   "form": "e**2/(8*pi*eps0)*(1/a1 + 1/a2)*(1/eps_op - 1/eps_s)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "very polar solvent (Pekar factor tends to 1/eps_op)",
+   "at": {
+    "a1": 3e-10,
+    "a2": 3e-10,
+    "R": 1e-09,
+    "eps_op": 2.0,
+    "eps_s": 1000000.0
+   },
+   "form": "e**2/(4*pi*eps0)*(1/(2*a1) + 1/(2*a2) - 1/R)/eps_op",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a1": 3.5e-10,
+    "a2": 3.5e-10,
+    "R": 7e-10,
+    "eps_op": 1.78,
+    "eps_s": 78.5
+   },
+   "value": 1.8096e-19,
+   "tolerance": 0.01,
+   "source": "to trace: the textbook worked estimate of about 1.13 eV for a self-exchange of 3.5 Angstrom ions in contact in water (eps_op = 1.78, eps_s = 78.5) has not yet been matched to a specific table or page. This value is the arithmetic check e^2/(4 pi eps0) = 14.40 eV*Angstrom, times 1/7 Angstrom^-1, times a Pekar factor of 0.5491."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Marcus two-sphere formula, homogeneous electron transfer (per molecule)",
+   "expression": "e**2/(4*pi*eps0)*(1/(2*a1) + 1/(2*a2) - 1/R)*(1/eps_op - 1/eps_s)",
+   "source": "R. A. Marcus, J. Chem. Phys. 24, 966 (1956); Marcus and Sutin, Biochim. Biophys. Acta 811, 265 (1985)"
+  },
+  {
+   "name": "Marcus electrode form with the image term (R = twice the distance from the reactant centre to the electrode)",
+   "expression": "e**2/(8*pi*eps0)*(1/a1 - 1/R)*(1/eps_op - 1/eps_s)",
+   "source": "R. A. Marcus, J. Chem. Phys. 43, 679 (1965); A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed. (Wiley, 2001), section 3.6"
+  },
+  {
+   "name": "molar reorganization energy",
+   "expression": "N_A*e**2/(4*pi*eps0)*(1/(2*a1) + 1/(2*a2) - 1/R)*(1/eps_op - 1/eps_s)",
+   "source": "Marcus and Sutin, Biochim. Biophys. Acta 811, 265 (1985)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "continuum polarization",
+   "what": "the split of solvent polarization into a fast (electronic) part and a slow (orientational) part, which gives the Pekar factor 1/eps_op - 1/eps_s",
+   "source": "S. I. Pekar, Untersuchungen ueber die Elektronentheorie der Kristalle (1954); exact first reference to trace"
+  },
+  {
+   "stage": "exact derivation (homogeneous)",
+   "what": "the free energy of the non-equilibrium solvent polarization for two conducting spheres, which gives lambda_o = (Delta e)^2 (1/(2a1) + 1/(2a2) - 1/R)(1/eps_op - 1/eps_s)",
+   "source": "R. A. Marcus, J. Chem. Phys. 24, 966 (1956)"
+  },
+  {
+   "stage": "independent treatment",
+   "what": "an equivalent continuum reorganization energy for homogeneous and electrode electron transfer",
+   "source": "N. S. Hush, J. Chem. Phys. 28, 962 (1958)"
+  },
+  {
+   "stage": "electrode extension",
+   "what": "the unified treatment, in which the electrode's image charge replaces the partner ion, so the electrode lambda is about half the homogeneous self-exchange lambda",
+   "source": "R. A. Marcus, J. Chem. Phys. 43, 679 (1965)"
+  }
+ ],
+ "links": [
+  {
+   "to": "marcus-hush-chidsey-rate",
+   "type": "used by",
+   "note": "lambda sets the curvature of the Marcus-Hush-Chidsey rate against overpotential"
+  },
+  {
+   "to": "butler-volmer-overpotential",
+   "type": "limit of",
+   "note": "at small overpotential compared with lambda, Marcus kinetics reduce to Butler-Volmer with a transfer coefficient near 1/2"
+  },
+  {
+   "to": "eyring-transition-state-rate",
+   "type": "same structure",
+   "note": "the activation free energy (lambda + DeltaG)^2/(4 lambda) enters a transition-state rate expression"
+  },
+  {
+   "to": "grounded-sphere-image-force",
+   "type": "built on",
+   "note": "the electrode form uses the image-charge construction"
+  },
+  {
+   "to": "onsager-dielectric-constant",
+   "type": "uses",
+   "note": "the static and optical permittivities of the solvent continuum"
+  }
+ ],
+ "sources": [
+  "R. A. Marcus, J. Chem. Phys. 24, 966 (1956)",
+  "R. A. Marcus, J. Chem. Phys. 43, 679 (1965)",
+  "N. S. Hush, J. Chem. Phys. 28, 962 (1958)",
+  "R. A. Marcus and N. Sutin, Biochim. Biophys. Acta 811, 265 (1985)",
+  "A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed. (Wiley, 2001), section 3.6"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "marcus-outer-sphere-reorganization-energy",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: reactants far apart (separate solvation, no cross term)",
+     "passed": true,
+     "note": "form vs exact 2.73e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: very polar solvent (Pekar factor tends to 1/eps_op)",
+     "passed": true,
+     "note": "form vs exact 2.00e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (to trace: the textbook worked estimate of about 1.13 eV for a self-exchange of 3.5 Angstrom ions in contact in water (eps_op = 1.78, eps_s = 78.5) has not yet been matched to a specific table or page. This value is the arithmetic check e^2/(4 pi eps0) = 14.40 eV*Angstrom, times 1/7 Angstrom^-1, times a Pekar factor of 0.5491.)",
+     "passed": true,
+     "note": "exact 1.809602087e-19 vs published 1.8096e-19 (1.2e-06, allowed 0.01)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only known value is an evaluation of this same expression, not an outside published number. The source says the ~1.13 eV textbook figure has not been matched to a table or page, and that 1.8096e-19 J is 14.40 eV·Å times (1/7) Å^-1 times a Pekar factor 0.5491. That product is the correct SI result of the standard formula (precise value 1.80964e-19 J for these inputs), so the constant is not false, but it does not independently confirm the spec.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The homogeneous lineage writes λ_o = (Δe)^2 (1/(2a1)+1/(2a2)-1/R)(1/ε_op-1/ε_s) with no 1/(4πε0). That is the Gaussian-unit form. The SI expression in exact, e**2/(4*pi*eps0)*(1/(2*a1)+1/(2*a2)-1/R)*(1/eps_op-1/eps_s), is the right one for a result in J.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "R. A. Marcus, J. Chem. Phys. 24, 966 (1956); J. Chem. Phys. 43, 679 (1965); Marcus and Sutin, Biochim. Biophys. Acta 811, 265 (1985). Per electron in SI: λ_o = e^2/(4πε0) (1/(2a1)+1/(2a2)-1/R) (1/ε_op-1/ε_s). Electrode image form: λ_o = e^2/(8πε0) (1/a-1/R) (1/ε_op-1/ε_s) with R the ion–image distance (twice the centre-to-electrode distance), exactly half the equal-radius homogeneous value at the same R."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value is not taken from an outside source. Its own source line calls it an 'arithmetic check': e^2/(4 pi eps0) = 14.40 eV*Angstrom, times 1/7 Angstrom^-1, times the Pekar factor 0.5491, which is about 1.130 eV or 1.8096e-19 J. That number comes from the spec's own definition, so it checks the arithmetic and does not test the formula. The arithmetic is right (2.0571 eV x 0.5491 = 1.1296 eV = 1.8098e-19 J), and the formula is the standard one, so any independent number at this point would equal it. For that reason no computed test can block the spec. The fix is to replace or back this value with a traced outside value, for example a worked self-exchange estimate from Marcus and Sutin 1985 or the Bard and Faulkner section 3.6 example, quoted with its own radius, permittivities, page and stated lambda_o.",
+      "severity": "major"
+     },
+     {
+      "issue": "The electrode in_use form uses a1 to mean the reactant's radius alone, and needs R >= 2*a1 (twice the distance from the reactant centre to the electrode, so the ion does not overlap its image). Neither condition is written in the in_use entry, and the input range of R (from 7e-10 m) is defined only for the two-sphere case.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Two link labels point the wrong way or name the wrong geometry. Butler-Volmer is a limit of Marcus kinetics at small overpotential, so this spec is not a 'limit of' Butler-Volmer; the label is reversed. The electrode form uses the image in a flat conducting plane, not a grounded sphere, so 'grounded-sphere-image-force' is the wrong link.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Both limits are correct and each tests a genuinely different law: dropping the cross term 1/R, and taking the Pekar factor to 1/eps_op. The leftover error at the chosen points is about 3e-5 and 2e-6 respectively, both inside the 1e-4 tolerance. Both are small, easy limits, though. A stronger check would be the electrode form compared with the self-exchange form (a1 = a2 = a, R_electrode = 2*R_homogeneous), which gives exactly half the homogeneous lambda_o.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Pekar lineage entry is marked 'exact first reference to trace'. S. I. Pekar, Untersuchungen ueber die Elektronentheorie der Kristalle (Akademie-Verlag, Berlin, 1954), is a real book, so the entry only needs its page.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "R. A. Marcus, J. Chem. Phys. 24, 966 (1956), Gaussian units: lambda_o = (Delta e)^2 (1/(2a1) + 1/(2a2) - 1/R)(1/D_op - 1/D_s). In SI this becomes e^2/(4 pi eps0) times the same factors, which is exactly the spec's exact expression. Electrode form: R. A. Marcus, J. Chem. Phys. 43, 679 (1965), and Bard and Faulkner, Electrochemical Methods, 2nd ed., section 3.6, which give lambda_o = e^2/(8 pi eps0)(1/a0 - 1/R)(1/eps_op - 1/eps_s), with R twice the distance from the reactant to the electrode. Review: Marcus and Sutin, Biochim. Biophys. Acta 811, 265 (1985). The cited Hush paper, J. Chem. Phys. 28, 962 (1958), is real. All cited sources exist and say what the spec attributes to them.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

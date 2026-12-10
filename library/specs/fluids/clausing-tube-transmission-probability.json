@@ -1,0 +1,211 @@
+{
+ "id": "clausing-tube-transmission-probability",
+ "title": "Clausing transmission probability of a cylindrical tube",
+ "computes": "the probability that a gas molecule entering one end of a straight round tube leaves through the other end, in free-molecular flow with diffuse (cosine-law) wall reflection. This is the Clausing factor W that sets the conductance of the tube (C = W * mean_speed * pi * r**2 / 4). The exact definition is Clausing's 1932 integral equation. The exactlang language cannot state a Fredholm integral equation, so the expression below is the Neumann series of that equation (molecules ranked by how many wall hits they make), kept to terms of order K**1. It is restricted to short tubes, 0.01 <= L/r <= 0.1, where the dropped remainder is at most l*(1/2)*(l/2)**2/(1 - l/2), which is 1.4e-4 absolute at l = 0.1 and 1.3e-7 at l = 0.01. Because of that, the expression is NOT exact to arbitrary precision: status 'to trace: an exactlang form for the full integral equation'.",
+ "fields": [
+  "fluids",
+  "transport"
+ ],
+ "plain": "How likely a gas molecule that wanders into a narrow pipe, in a near-vacuum, is to come out of the far end rather than bounce back out of the end it entered.",
+ "target": {
+  "name": "W",
+  "unit": "1",
+  "meaning": "transmission probability (Clausing factor) of the tube"
+ },
+ "inputs": [
+  {
+   "name": "l",
+   "unit": "1",
+   "meaning": "tube length divided by tube radius, L/r",
+   "range": [
+    0.01,
+    0.1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1 + l**2/2 - l/2*sqrt(l**2 + 4) + integral(((x**2 + 2)/sqrt(x**2 + 4) - x)*((((l - x)**2 + 2)/(2*sqrt((l - x)**2 + 4)) - (l - x)/2) + integral((1/2 - (x - s)*((x - s)**2 + 6)/(2*((x - s)**2 + 4)**(3/2)))*(((l - s)**2 + 2)/(2*sqrt((l - s)**2 + 4)) - (l - s)/2), s, 0, x) + integral((1/2 - (s - x)*((s - x)**2 + 6)/(2*((s - x)**2 + 4)**(3/2)))*(((l - s)**2 + 2)/(2*sqrt((l - s)**2 + 4)) - (l - s)/2), s, x, l)), x, 0, l)",
+  "note": "Lengths are measured in tube radii. The exact Clausing equation is W = F(l) + integral_0^l g(x) w(x) dx, where w(x) = P(l - x) + integral_0^l K(x - s) w(s) ds. The pieces are: F(l) = 1 + l**2/2 - (l/2)*sqrt(l**2 + 4), the share of molecules that fly straight through (the view factor between the two end disks); g(x) = (x**2 + 2)/sqrt(x**2 + 4) - x, where a molecule entering the tube first strikes the wall; P(u) = (u**2 + 2)/(2*sqrt(u**2 + 4)) - u/2, the chance that a molecule leaving a wall ring escapes through an end disk a distance u away; and K(u) = 1/2 - |u|*(u**2 + 6)/(2*(u**2 + 4)**(3/2)), where a molecule leaving the wall lands next on the wall. K equals Clausing's kernel 1 - v*(2v**2 + 3)/(2*(v**2 + 1)**(3/2)) written in diameter units, v = u/2. The expression above sets w = P + K P, which is the Neumann series cut after one extra wall-to-wall flight, and splits the inner integral at s = x so that each integrand is smooth. The error bound is: remainder <= ||g||_1 * sup P * q**2/(1 - q), where q = sup_x integral_0^l K <= l/2, ||g||_1 = 1 - F <= l and sup P = 1/2.",
+  "status": "approximation of the exact definition (truncated Neumann series); a true exact form is to trace"
+ },
+ "limits": [
+  {
+   "name": "very short tube (thin orifice)",
+   "at": {
+    "l": 0.01
+   },
+   "form": "1 - l/2",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "l": 0.1
+   },
+   "value": 0.9524,
+   "tolerance": 0.0004,
+   "source": "Clausing factor for L/r = 0.1, as tabulated from Clausing (1932) and in Cole (1977, Rarefied Gas Dynamics, Prog. Astronaut. Aeronaut. 51); table, page and the digits past the fourth are to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Knudsen-Dushman interpolation",
+   "expression": "1/(1 + 3*l/8)",
+   "source": "M. Knudsen, Ann. Phys. (Leipzig) 28, 75 (1909) gives the long-tube term 8/(3*l); S. Dushman, Scientific Foundations of Vacuum Technique (Wiley, 1949) gives the series-conductance combination"
+  },
+  {
+   "name": "Knudsen long-tube limit",
+   "expression": "8/(3*l)",
+   "source": "M. Knudsen, Ann. Phys. (Leipzig) 28, 75 (1909)"
+  },
+  {
+   "name": "Berman closed-form variational approximation",
+   "expression": "(closed form from a linear trial function in Clausing's variational principle; exact expression and length convention to trace)",
+   "source": "A. S. Berman, J. Appl. Phys. 36, 3365 (1965); erratum J. Appl. Phys. 37, 4598 (1966)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "long-tube law",
+   "what": "Knudsen's free-molecular conductance of a long tube, W ~ 8r/(3L)",
+   "source": "M. Knudsen, Ann. Phys. (Leipzig) 28, 75 (1909)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Clausing's integral equation for the wall-collision density in a tube of any length, and his tabulated transmission probabilities",
+   "source": "P. Clausing, Ann. Phys. (Leipzig) 12, 961 (1932)"
+  },
+  {
+   "stage": "variational form",
+   "what": "variational principle for Clausing's equation; closed-form approximations",
+   "source": "W. C. DeMarcus (1956, Oak Ridge report; number to trace); A. S. Berman, J. Appl. Phys. 36, 3365 (1965)"
+  },
+  {
+   "stage": "high-accuracy numerical solution",
+   "what": "Clausing's equation solved numerically to many digits over a wide range of L/r",
+   "source": "R. J. Cole, in Rarefied Gas Dynamics, Prog. Astronaut. Aeronaut. 51 (1977); pages to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "coaxial-disk-view-factor",
+   "type": "uses",
+   "note": "the straight-through term F(l) is the diffuse view factor between the tube's two end disks, which are equal coaxial disks"
+  },
+  {
+   "to": "milne-extrapolation-distance",
+   "type": "same structure",
+   "note": "both come from a Fredholm integral equation of diffuse kinetic transport with an exponential-free geometric kernel"
+  },
+  {
+   "to": "renkin-hindered-pore-diffusion",
+   "type": "related",
+   "note": "transport through a cylindrical pore, in the continuum (liquid) regime rather than the free-molecular regime"
+  }
+ ],
+ "sources": [
+  "P. Clausing, Ann. Phys. (Leipzig) 12, 961 (1932)",
+  "M. Knudsen, Ann. Phys. (Leipzig) 28, 75 (1909)",
+  "A. S. Berman, J. Appl. Phys. 36, 3365 (1965)",
+  "R. J. Cole, Rarefied Gas Dynamics, Prog. Astronaut. Aeronaut. 51 (1977): to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "clausing-tube-transmission-probability",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "1 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 2.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: very short tube (thin orifice)",
+     "passed": true,
+     "note": "form vs exact 2.49e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Clausing factor for L/r = 0.1, as tabulated from Clausing (1932) and in Cole (1977, Rarefied Gas Dynamics, Prog. Astronaut. Aeronaut. 51); table, page and the digits past the fourth are to trace)",
+     "passed": true,
+     "note": "exact 0.952285865 vs published 0.9524 (1.2e-04, allowed 0.0004)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Berman's transmission-probability paper is J. Appl. Phys. 36, 3356 (1965); the spec cites page 3365. The erratum J. Appl. Phys. 37, 4598 (1966) is the right one for that paper.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The Milne link says both problems have an exponential-free geometric kernel. Clausing's kernel is algebraic. The Milne kernel is (1/2) E_1(|x-y|), from exponential attenuation.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "P. Clausing, Ann. Phys. (Leipzig) 12, 961 (1932). In units of the tube radius, W = F(l) + ∫_0^l g(x) w(x) dx with w = P + K w, F(l) = 1 + l^2/2 - (l/2) sqrt(l^2+4) the equal-coaxial-disk view factor, g = -F', P(u) = (u^2+2)/(2 sqrt(u^2+4)) - u/2, and K(u) = 1/2 - |u|(u^2+6)/(2(u^2+4)^{3/2}); C = W <v> π r^2/4. Short-tube law W = 1 - l/2 + O(l^2); long-tube law 8/(3l). Standard tables give W(L/r = 0.1) = 0.9524."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The pieces of the exact definition all check out, in radius units. F(l) = 1 + l**2/2 - (l/2)*sqrt(l**2+4) is the view factor between two equal coaxial disks, [X - sqrt(X**2-4)]/2 with X = 2 + l**2. g = -dF/dx = (x**2+2)/sqrt(x**2+4) - x, and its integral from 0 to l is 1 - F. P(u) = (u**2+2)/(2*sqrt(u**2+4)) - u/2 gives P(0) = 1/2. K = -dP/du = 1/2 - |u|(u**2+6)/(2(u**2+4)**1.5), which is Clausing's diameter-unit kernel times the Jacobian 1/2 for v = u/2. The equation W = F + ∫g w with w = P(l-x) + ∫K(x-s) w(s) ds is Clausing's 1932 formulation. The one-step Neumann truncation and the remainder bound ||g||_1 * sup P * q**2/(1-q), with q <= l/2, are also valid. The only remaining point is that the definition is a truncation and not the exact solution, and the spec already says so in its status.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The thin-orifice limit 1 - l/2 is correct to first order: F ≈ 1 - l, and the wall share of about l, escaping forward with probability about 1/2, adds l/2. At l = 0.01 the next term is O(l**2), about 1e-4, so the 1e-3 tolerance is loose. The limit is still a valid separate law. A tighter tolerance, such as 2e-4, would make it a sharper test.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value W(L/r = 0.1) = 0.9524 matches the standard tables in radius units (Berman 1965 and Cole 1977 list 0.95240). Berman's J. Appl. Phys. 36, 3365 table could be cited as a second, more easily traced source. The Cole 1977 page numbers are still to trace, as the spec says.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'same structure' link to the Milne extrapolation distance is loose. The Milne problem has an exponential-integral (E1) kernel on a half-space, while here the kernel is algebraic, from the geometry of a finite cylinder. The wording 'exponential-free geometric kernel' is confusing; 'both are Fredholm equations of diffuse kinetic transport' would be more accurate.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Berman in_use entry has no expression (it is 'to trace'). Berman's closed-form approximation could be given here, but this is bookkeeping, not an error.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "P. Clausing, Ann. Phys. (Leipzig) 12, 961 (1932) [English translation: J. Vac. Sci. Technol. 8, 636 (1971)]; A. S. Berman, J. Appl. Phys. 36, 3365 (1965), erratum 37, 4598 (1966), with tabulated W(L/R), e.g. W(0.1) = 0.95240; R. J. Cole, Prog. Astronaut. Aeronaut. 51 (1977); coaxial-disk view factor from J. R. Howell, A Catalog of Radiation Heat Transfer Configuration Factors (C-41).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,297 @@
+{
+ "id": "brinkman-couette-viscous-heating",
+ "title": "Temperature rise in plane Couette flow with viscous heating and temperature-dependent viscosity",
+ "computes": "the steady temperature rise T - T0 at a given position across the gap of plane Couette flow, where both walls are held at T0 and the top wall slides at speed U. Frictional (viscous) heating is the source, and the viscosity falls exponentially with temperature, mu = mu0*exp(-bv*(T - T0)). The peak rise is at the mid-plane, xi = 1/2",
+ "fields": [
+  "fluids",
+  "transport",
+  "thermodynamics"
+ ],
+ "plain": "How much a fluid sheared between a fixed and a sliding plate heats itself up through internal friction, allowing for the fact that hot fluid gets thinner and so makes less heat.",
+ "target": {
+  "name": "DeltaT",
+  "unit": "K",
+  "meaning": "temperature rise above the wall temperature at position xi"
+ },
+ "inputs": [
+  {
+   "name": "U",
+   "unit": "m/s",
+   "meaning": "sliding speed of the moving wall",
+   "range": [
+    0.01,
+    50
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu0",
+   "unit": "kg/(m*s)",
+   "meaning": "dynamic viscosity at the wall temperature T0",
+   "range": [
+    0.001,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k_th",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity of the fluid (constant)",
+   "range": [
+    0.05,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "bv",
+   "unit": "1/K",
+   "meaning": "temperature coefficient of viscosity in mu = mu0*exp(-bv*(T - T0))",
+   "range": [
+    0.001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "xi",
+   "unit": "1",
+   "meaning": "position across the gap, y/h (0 at the fixed wall, 1 at the moving wall)",
+   "range": [
+    0.02,
+    0.98
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(2/bv)*log(cosh(asinh(sqrt(bv*mu0*U**2/(8*k_th))))/cosh(2*asinh(sqrt(bv*mu0*U**2/(8*k_th)))*(xi - 1/2)))"
+ },
+ "derivation_note": "The shear stress tau is uniform across the gap. The energy equation k_th*T'' + tau**2/mu(T) = 0, written in theta = bv*(T - T0), becomes Bratu's equation theta'' + Lambda*exp(theta) = 0 with theta(0) = theta(1) = 0. Its solution is theta = 2*log(cosh(c/2)/cosh(c*(xi - 1/2))) with Lambda = 2*c**2/cosh(c/2)**2. Prescribing the wall speed, U = (tau*h/mu0)*integral(exp(theta), xi, 0, 1) = tau*h*sinh(c)/(mu0*c), gives Na = bv*mu0*U**2/k_th = 8*sinh(c/2)**2. So c = 2*asinh(sqrt(Na/8)) and the peak rise is log(1 + Na/8)/bv: the root is unique and there is no thermal runaway when the speed, not the stress, is prescribed. The gap width h cancels out of the temperature field.",
+ "limits": [
+  {
+   "name": "constant-property limit (Nahme number Na -> 0): the everyday parabola",
+   "at": {
+    "U": 0.1,
+    "mu0": 0.001,
+    "k_th": 0.6,
+    "bv": 0.01,
+    "xi": 0.3
+   },
+   "form": "mu0*U**2/(2*k_th)*xi*(1 - xi)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "strong thermal-viscous coupling (Na -> oo), at the mid-plane",
+   "at": {
+    "U": 50,
+    "mu0": 1000,
+    "k_th": 0.05,
+    "bv": 0.1,
+    "xi": 0.5
+   },
+   "form": "log(bv*mu0*U**2/(8*k_th))/bv",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "U": 1,
+    "mu0": 0.001,
+    "k_th": 0.6,
+    "bv": 0.001,
+    "xi": 0.5
+   },
+   "value": 0.000208333,
+   "tolerance": 1e-05,
+   "source": "Bird, Stewart and Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), section 10.4, eq. 10.4-9: Theta = xi + (Br/2)*xi*(1 - xi), in dimensional form T - T0 = (Tb - T0)*xi + mu*U**2/(2*k)*xi*(1 - xi), with Tb = T0 and xi = 1/2, giving mu*U**2/(8*k). At Na = 1.7e-6 the temperature dependence of viscosity changes this by about 1e-7 relative."
+  },
+  {
+   "at": {
+    "U": 1,
+    "mu0": 0.001,
+    "k_th": 0.6,
+    "bv": 0.001,
+    "xi": 0.25
+   },
+   "value": 0.00015625,
+   "tolerance": 1e-05,
+   "source": "Bird, Stewart and Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), section 10.4, eq. 10.4-9 with Tb = T0, at xi = 1/4: mu*U**2/(2*k)*(3/16)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "constant-property temperature profile (the everyday parabola)",
+   "expression": "mu0*U**2/(2*k_th)*xi*(1 - xi)",
+   "source": "Bird, Stewart and Lightfoot, Transport Phenomena, 2nd ed. (2002), section 10.4"
+  },
+  {
+   "name": "constant-property peak temperature rise",
+   "expression": "mu0*U**2/(8*k_th)",
+   "source": "Bird, Stewart and Lightfoot, Transport Phenomena, 2nd ed. (2002), section 10.4, at xi = 1/2 with both walls at T0"
+  },
+  {
+   "name": "peak rise with exponential viscosity (mid-plane, closed form)",
+   "expression": "log(1 + bv*mu0*U**2/(8*k_th))/bv",
+   "source": "to trace: closed-form Nahme-Griffith result for velocity-prescribed plane Couette flow, commonly attributed to Nahme (1940) and to Gavis and Laurence (1968)"
+  },
+  {
+   "name": "first-order correction for temperature-dependent viscosity",
+   "expression": "mu0*U**2/(8*k_th)*(1 - bv*mu0*U**2/(16*k_th))",
+   "source": "to trace (regular perturbation in the Nahme number, Na)"
+  },
+  {
+   "name": "Brinkman number",
+   "expression": "mu0*U**2/(k_th*DeltaT_ref)",
+   "source": "H. C. Brinkman, Appl. Sci. Res. A2, 120 (1951)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "constant-property viscous heating",
+   "what": "parabolic temperature profile from uniform frictional heating in shear flow, scaled by the Brinkman number",
+   "source": "H. C. Brinkman, Appl. Sci. Res. A2, 120 (1951); Bird, Stewart and Lightfoot, Transport Phenomena, section 10.4"
+  },
+  {
+   "stage": "temperature-dependent viscosity",
+   "what": "coupled shear-flow and heat problem with exponential viscosity, from lubrication theory; the Nahme number Na = bv*mu0*U**2/k_th measures the coupling",
+   "source": "R. Nahme, Ingenieur-Archiv 11, 191 (1940)"
+  },
+  {
+   "stage": "exact solution",
+   "what": "reduction to Bratu's equation and its closed-form cosh-squared solution; uniqueness when the wall speed is prescribed",
+   "source": "to trace: J. Gavis and R. L. Laurence, Ind. Eng. Chem. Fundam. 7, 232 (1968) is the usual citation"
+  },
+  {
+   "stage": "mathematical root",
+   "what": "the equation u'' + lambda*exp(u) = 0 and its closed-form solution",
+   "source": "G. Bratu, Bull. Soc. Math. France 42, 113 (1914)"
+  }
+ ],
+ "links": [
+  {
+   "to": "frank-kamenetskii-critical-parameter",
+   "type": "same structure",
+   "note": "Both reduce to Bratu's equation on a slab. If the stress (Lambda) is prescribed instead of the speed, there is the same fold, at Lambda = 4*0.878 for the unit gap, and so a thermal runaway; prescribing the speed removes it."
+  },
+  {
+   "to": "taylor-couette-torque",
+   "type": "same structure",
+   "note": "the curved-gap version of the same shear flow; the plane gap is its thin-gap limit"
+  },
+  {
+   "to": "sommerfeld-long-journal-bearing-load",
+   "type": "uses",
+   "note": "lubrication films, the setting in which Nahme posed the viscous-heating problem"
+  },
+  {
+   "to": "semenov-thermal-explosion-limit",
+   "type": "same structure",
+   "note": "the Arrhenius-like exponential source balanced against heat loss"
+  },
+  {
+   "to": "variable-conductivity-plane-wall",
+   "type": "same structure",
+   "note": "steady 1-D conduction with a nonlinear property in a plane slab"
+  }
+ ],
+ "sources": [
+  "R. B. Bird, W. E. Stewart and E. N. Lightfoot, Transport Phenomena, 2nd ed., Wiley (2002), section 10.4",
+  "H. C. Brinkman, Appl. Sci. Res. A2, 120 (1951)",
+  "R. Nahme, Ingenieur-Archiv 11, 191 (1940)",
+  "G. Bratu, Bull. Soc. Math. France 42, 113 (1914)",
+  "to trace: J. Gavis and R. L. Laurence, Ind. Eng. Chem. Fundam. 7, 232 (1968)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "brinkman-couette-viscous-heating",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: constant-property limit (Nahme number Na -> 0): the everyday parabola",
+     "passed": true,
+     "note": "form vs exact 1.10e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: strong thermal-viscous coupling (Na -> oo), at the mid-plane",
+     "passed": true,
+     "note": "form vs exact 1.20e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Bird, Stewart and Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), section 10.4, eq. 10.4-9: Theta = xi + (Br/2)*xi*(1 - xi), in dimensional form T - T0 = (Tb - T0)*xi + mu*U**2/(2*k)*xi*(1 - xi), with Tb = T0 and xi = 1/2, giving mu*U**2/(8*k). At Na = 1.7e-6 the temperature dependence of viscosity changes this by about 1e-7 relative.)",
+     "passed": true,
+     "note": "exact 0.0002083333116 vs published 0.000208333 (1.5e-06, allowed 1e-05)"
+    },
+    {
+     "check": "published value (Bird, Stewart and Lightfoot, Transport Phenomena, 2nd ed. (Wiley, 2002), section 10.4, eq. 10.4-9 with Tb = T0, at xi = 1/4: mu*U**2/(2*k)*(3/16))",
+     "passed": true,
+     "note": "exact 0.0001562499824 vs published 0.00015625 (1.1e-07, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Plane Couette, both walls at T0, μ=μ0 exp(−bv(T−T0)), k constant, speed U prescribed: τ uniform, θ=bv(T−T0) solves θ''+Λ e^θ=0 on the unit gap, θ=2 ln[cosh(c/2)/cosh(c(ξ−1/2))] with Λ=2c²/cosh²(c/2). The speed constraint gives Na=bv μ0 U²/k=8 sinh²(c/2), so c=2 asinh(√(Na/8)) and ΔT=(2/bv) ln[cosh(asinh√(Na/8))/cosh(2 asinh(√(Na/8))(ξ−1/2))]. Mid-plane peak is ln(1+Na/8)/bv (unique for all Na; no runaway). Na→0 recovers ΔT=μ0 U² ξ(1−ξ)/(2k), peak μ0 U²/(8k), as in Bird, Stewart & Lightfoot, Transport Phenomena, 2nd ed., §10.4 (eq. 10.4-9 with Tb=T0). Stress-prescribed fold is the Bratu/Frank-Kamenetskii limit Λ_c≈3.513=4×0.878."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both published values sit at Nahme number Na ≈ 1.7e-6, where the result is just the constant-property parabola from Bird, Stewart and Lightfoot. No outside published number checks the nonlinear regime (Na of order 1 or more), so the variable-viscosity part of the definition is checked only against the spec's own derivation and its asymptote. I re-derived it independently. Bratu's equation with Lambda = 2c^2/cosh^2(c/2) holds, and U = tau*h*sinh(c)/(mu0*c) gives Na = 8*sinh^2(c/2), so c = 2*asinh(sqrt(Na/8)). The peak is ln(1+Na/8)/bv, and the first-order term mu0U^2/(8k)(1 - Na/16) follows from the expansion. The definition is right. Even so, a value at Na ≈ 8, for example from the Gavis and Laurence (1968) tables or figures, would make the check stronger.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The strong-coupling limit log(Na/8)/bv is just the closed-form peak ln(1+Na/8)/bv with the 1 dropped. At the test point (Na = 5e6) it differs from the exact form by about 1e-7 relative. It is a real asymptotic law (logarithmic growth, no runaway), but it adds little beyond the closed form. A test at an off-centre xi in the large-Na limit (a thin hot core, theta ≈ 2*ln(cosh(c/2)/cosh(c(xi-1/2)))) would test more.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use and lineage entries are still marked 'to trace'. Gavis and Laurence, Ind. Eng. Chem. Fundam. 7, 232 (1968), 'Viscous heating in plane and circular flow between moving surfaces', is the right citation and appears to be real, so the 'to trace' labels can be removed. Turian and Bird, Chem. Eng. Sci. 18, 689 (1963), could be added for the exponential-viscosity Couette problem.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Bird, Stewart and Lightfoot, Transport Phenomena, 2nd ed. (2002), section 10.4: Theta = xi + (Br/2)*xi*(1 - xi), so with both walls at T0 the rise is mu*U^2/(2k)*xi*(1 - xi). J. Gavis and R. L. Laurence, Ind. Eng. Chem. Fundam. 7, 232 (1968): the exponential-viscosity plane Couette solution reduces to Bratu's equation. With the speed prescribed, theta = 2*ln(cosh(c/2)/cosh(c(xi-1/2))) with Na = bv*mu0*U^2/k = 8*sinh^2(c/2), so the peak is ln(1 + Na/8)/bv. The Bratu fold at Lambda_c ≈ 3.514 = 4*0.878 appears only when the stress is prescribed.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

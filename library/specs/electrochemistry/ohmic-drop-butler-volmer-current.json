@@ -1,0 +1,309 @@
+{
+ "id": "ohmic-drop-butler-volmer-current",
+ "title": "Electrode current with uncompensated resistance",
+ "computes": "the faradaic current through an electrode at a given applied overpotential when part of that overpotential is lost across the uncompensated (solution) resistance, from the implicit Butler-Volmer equation I = i0*[exp(alpha_a*F*(eta_s - I*Ru)/(R*T)) - exp(-alpha_c*F*(eta_s - I*Ru)/(R*T))]",
+ "fields": [
+  "electrochemistry",
+  "chemistry"
+ ],
+ "plain": "How much current an electrode really draws when the electrolyte's resistance eats part of the voltage you apply; the common shortcut ignores that loss.",
+ "target": {
+  "name": "I_cell",
+  "unit": "A",
+  "meaning": "faradaic current (anodic positive)"
+ },
+ "inputs": [
+  {
+   "name": "eta_s",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "applied overpotential, the applied potential minus the equilibrium potential, before the ohmic drop is removed",
+   "range": [
+    0.01,
+    0.5
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "i0",
+   "unit": "A",
+   "meaning": "exchange current of the electrode (exchange current density times area)",
+   "range": [
+    1e-06,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Ru",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "uncompensated resistance between the working and reference electrodes",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "alpha_a",
+   "unit": "1",
+   "meaning": "anodic transfer coefficient",
+   "range": [
+    0.3,
+    0.7
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "alpha_c",
+   "unit": "1",
+   "meaning": "cathodic transfer coefficient",
+   "range": [
+    0.3,
+    0.7
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    280,
+    350
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [
+  "F",
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "i0*root(y - exp(alpha_a*F*(eta_s - i0*Ru*y)/(R*T)) + exp(-alpha_c*F*(eta_s - i0*Ru*y)/(R*T)), y, R*T/(alpha_a*F*Ru*i0)*lambertw(alpha_a*F*Ru*i0/(R*T)*exp(alpha_a*F*eta_s/(R*T))))"
+ },
+ "limits": [
+  {
+   "name": "negligible uncompensated resistance (plain Butler-Volmer)",
+   "at": {
+    "eta_s": 0.1,
+    "i0": 0.0001,
+    "Ru": 1e-06,
+    "alpha_a": 0.5,
+    "alpha_c": 0.5,
+    "T": 298.15
+   },
+   "form": "i0*(exp(alpha_a*F*eta_s/(R*T)) - exp(-alpha_c*F*eta_s/(R*T)))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "large overpotential, single anodic Tafel branch (Lambert W closed form)",
+   "at": {
+    "eta_s": 0.5,
+    "i0": 1e-06,
+    "Ru": 1,
+    "alpha_a": 0.5,
+    "alpha_c": 0.5,
+    "T": 298.15
+   },
+   "form": "R*T/(alpha_a*F*Ru)*lambertw(alpha_a*F*Ru*i0/(R*T)*exp(alpha_a*F*eta_s/(R*T)))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "small overpotential, charge-transfer and ohmic resistances in series",
+   "at": {
+    "eta_s": 1e-05,
+    "i0": 0.001,
+    "Ru": 10,
+    "alpha_a": 0.5,
+    "alpha_c": 0.5,
+    "T": 298.15
+   },
+   "form": "eta_s/(R*T/((alpha_a + alpha_c)*F*i0) + Ru)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "eta_s": 0.5,
+    "i0": 2.2699964881e-06,
+    "Ru": 1,
+    "alpha_a": 0.5,
+    "alpha_c": 0.5,
+    "T": 290.112953039
+   },
+   "value": 0.02835716452,
+   "tolerance": 1e-06,
+   "source": "Chosen so that alpha_a*F/(R*T) = 20 /V exactly (e/k_B = 11604.51812 K/V, SI 2019 exact) and the Lambert W argument is 1, so I = W(1)/20 A, where W(1) = 0.5671432904097838 is the omega constant (Corless, Gonnet, Hare, Jeffrey and Knuth, Adv. Comput. Math. 5, 329 (1996)). The cathodic branch changes it by less than 1e-8 relative."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "iR drop ignored (the usual approximation)",
+   "expression": "i0*(exp(alpha_a*F*eta_s/(R*T)) - exp(-alpha_c*F*eta_s/(R*T)))",
+   "source": "Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), ch. 3 (Butler-Volmer current-overpotential equation)"
+  },
+  {
+   "name": "Single Tafel branch with iR, Lambert W solution",
+   "expression": "R*T/(alpha_a*F*Ru)*LambertW(alpha_a*F*Ru*i0/(R*T)*exp(alpha_a*F*eta_s/(R*T)))",
+   "source": "to trace (the same algebra as the diode with series resistance)"
+  },
+  {
+   "name": "Linear region, resistances in series",
+   "expression": "eta_s/(R*T/((alpha_a + alpha_c)*F*i0) + Ru)",
+   "source": "Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), ch. 3 (charge-transfer resistance)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "kinetic law",
+   "what": "the Butler-Volmer current-overpotential relation",
+   "source": "Butler, Trans. Faraday Soc. 19, 729 (1924); Erdey-Gruz and Volmer, Z. Phys. Chem. 150A, 203 (1930)"
+  },
+  {
+   "stage": "ohmic correction",
+   "what": "the true interfacial overpotential is eta_s - I*Ru, which makes the current implicit",
+   "source": "Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), uncompensated resistance; original source to trace"
+  },
+  {
+   "stage": "closed form",
+   "what": "Lambert W solution for one Tafel branch",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "butler-volmer-overpotential",
+   "type": "built on",
+   "note": "the same kinetics with Ru = 0"
+  },
+  {
+   "to": "diode-series-resistance-current",
+   "type": "same structure",
+   "note": "an exponential law with a series resistance, solved with Lambert W"
+  },
+  {
+   "to": "lambert-w-function",
+   "type": "uses",
+   "note": "the closed form for a single Tafel branch"
+  },
+  {
+   "to": "newman-disk-ohmic-resistance",
+   "type": "uses",
+   "note": "supplies Ru for a disk electrode"
+  },
+  {
+   "to": "fuel-cell-polarization-curve",
+   "type": "same structure",
+   "note": "activation and ohmic losses together"
+  },
+  {
+   "to": "stern-geary-corrosion-current",
+   "type": "limit of",
+   "note": "linear polarization near zero overpotential"
+  }
+ ],
+ "sources": [
+  "A. J. Bard and L. R. Faulkner, Electrochemical Methods: Fundamentals and Applications, 2nd ed., Wiley (2001)",
+  "J. A. V. Butler, Trans. Faraday Soc. 19, 729 (1924)",
+  "T. Erdey-Gruz and M. Volmer, Z. Phys. Chem. 150A, 203 (1930)",
+  "R. M. Corless, G. H. Gonnet, D. E. G. Hare, D. J. Jeffrey and D. E. Knuth, Adv. Comput. Math. 5, 329 (1996)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "ohmic-drop-butler-volmer-current",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: negligible uncompensated resistance (plain Butler-Volmer)",
+     "passed": true,
+     "note": "form vs exact 1.39e-08 (allowed 0.001)"
+    },
+    {
+     "check": "limit: large overpotential, single anodic Tafel branch (Lambert W closed form)",
+     "passed": true,
+     "note": "form vs exact 4.68e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: small overpotential, charge-transfer and ohmic resistances in series",
+     "passed": true,
+     "note": "form vs exact 2.35e-09 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Chosen so that alpha_a*F/(R*T) = 20 /V exactly (e/k_B = 11604.51812 K/V, SI 2019 exact) and the Lambert W argument is 1, so I = W(1)/20 A, where W(1) = 0.5671432904097838 is the omega constant (Corless, Gonnet, Hare, Jeffrey and Knuth, Adv. Comput. Math. 5, 329 (1996)). The cathodic branch changes it by less than 1e-8 relative.)",
+     "passed": true,
+     "note": "exact 0.0283571644 vs published 0.02835716452 (4.1e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Bard and Faulkner, Electrochemical Methods, 2nd ed. (Wiley, 2001), ch. 3: I = i0 [exp(α_a F η/RT) − exp(−α_c F η/RT)] with interfacial overpotential η = η_s − I Ru (anodic current positive; IUPAC/BF transfer coefficients, no extra n). Linearization is R_ct = RT/((α_a+α_c) F i0) in series with Ru. The anodic branch alone is I = (RT/(α_a F Ru)) W((α_a F Ru i0/RT) exp(α_a F η_s/RT)) (Corless et al., Adv. Comput. Math. 5, 329, 1996)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The definition has no electron number n. Writing exp(alpha_a*F*eta/(R*T)) is correct only if n = 1 or if the transfer coefficients already include n (alpha_a = n*beta_a). The same applies to the charge-transfer resistance R*T/((alpha_a+alpha_c)*F*i0), which equals the textbook R*T/(n*F*i0) only when alpha_a + alpha_c = n. The spec should say which convention it uses: the IUPAC 'alpha includes n' convention, or n = 1.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The regime is not stated. The formula assumes no mass-transport limit: surface concentrations equal bulk concentrations, so it is the current-overpotential equation without the C_surface/C_bulk factors (Bard and Faulkner eq. 3.4.11 versus 3.4.10). With Ru up to 100 ohm and i0 up to 10 mA it stays self-consistent. In practice, though, the high-current end will often reach a diffusion limit that this formula does not capture. The spec should say this.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The Lambert W closed form for a single Tafel branch with iR drop is marked 'to trace' in both in_use and lineage. A published source exists for the same algebra in the diode with series resistance (Banwell and Jayakumar, Electron. Lett. 36, 291 (2000); Jain and Kapoor, Sol. Energy Mater. Sol. Cells 81, 269 (2004)). For electrochemistry it should cite a source that applies Lambert W to iR-corrupted Tafel kinetics. The ohmic-correction lineage is also left as 'original source to trace'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value is not an independent measurement or tabulated datum. It is the analytic single-branch Lambert W result, I = W(1)/20 A, built from the omega constant. I checked it: T = 11604.51812/40 = 290.112953 K and i0 = e^-10/20 = 2.2699965e-6 A, which give I = 0.0283571645 A. The cathodic correction is about 6e-9 relative. The value is correct and its anchor (the omega constant) comes from outside the spec, so it is acceptable. It does, however, test the same Tafel-branch closed form as the second limit, not a separate law.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'limit_of' link to stern-geary-corrosion-current is loose. Stern-Geary describes a mixed (corrosion) potential with two different redox couples and uses Tafel slopes. The spec's linear limit is charge-transfer resistance at a single couple's equilibrium. 'Related' would be a more accurate link type.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001): Butler-Volmer current-overpotential equation without mass-transfer effects (eq. 3.4.11), charge-transfer resistance R_ct = RT/(nF i0) (eq. 3.4.13), and uncompensated resistance (sections 1.3.4 and 15.6). Implicit form I = i0[exp(alpha_a f(eta - I Ru)) - exp(-alpha_c f(eta - I Ru))] with f = F/RT. The anodic-branch solution I = (1/(alpha_a f Ru)) W(alpha_a f Ru i0 exp(alpha_a f eta)) follows the same algebra as the Lambert W solution of the diode with series resistance (Corless et al. 1996 for W). I checked the exact root expression, all three limits and the known value algebraically; they are correct for n = 1 (or n absorbed into alpha) with no mass-transport limit.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,257 @@
+{
+ "id": "open-system-carbonate-ph",
+ "title": "pH of water open to atmospheric CO2",
+ "computes": "the pH of pure water in equilibrium with gaseous CO2 at a given partial pressure, from Henry's law, the two carbonic acid dissociations, water autoionisation and the charge balance [H+] = [OH-] + [HCO3-] + 2[CO3^2-], a cubic in [H+]",
+ "fields": [
+  "chemistry",
+  "geophysics"
+ ],
+ "plain": "How acidic rain or still water becomes when it soaks up carbon dioxide from the air above it.",
+ "target": {
+  "name": "pH",
+  "unit": "1",
+  "meaning": "pH, -log10 of the hydrogen-ion concentration in mol/L (ideal solution, activity coefficients taken as 1)"
+ },
+ "inputs": [
+  {
+   "name": "P",
+   "unit": "1",
+   "meaning": "CO2 partial pressure divided by 1 atm (101325 Pa)",
+   "range": [
+    1e-06,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "pKH",
+   "unit": "1",
+   "meaning": "-log10 of the Henry's law solubility constant of CO2 in mol/(L*atm)",
+   "range": [
+    1.2,
+    1.8
+   ]
+  },
+  {
+   "name": "pK1",
+   "unit": "1",
+   "meaning": "-log10 of the first dissociation constant of carbonic acid (CO2(aq) basis) in mol/L",
+   "range": [
+    6.0,
+    6.6
+   ]
+  },
+  {
+   "name": "pK2",
+   "unit": "1",
+   "meaning": "-log10 of the second dissociation constant of carbonic acid in mol/L",
+   "range": [
+    10.0,
+    10.6
+   ]
+  },
+  {
+   "name": "pKw",
+   "unit": "1",
+   "meaning": "-log10 of the ion product of water in (mol/L)^2",
+   "range": [
+    13.0,
+    15.0
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "root(exp(-u*log(10)) - exp((u - pKw)*log(10)) - P*exp((u - pK1 - pKH)*log(10)) - 2*P*exp((2*u - pK1 - pK2 - pKH)*log(10)), u, 0.5*(pK1 + pKH) - 0.5*log(P)/log(10))"
+ },
+ "limits": [
+  {
+   "name": "high CO2 pressure (water and carbonate terms negligible)",
+   "at": {
+    "P": 1,
+    "pKH": 1.47,
+    "pK1": 6.35,
+    "pK2": 10.33,
+    "pKw": 14
+   },
+   "form": "0.5*(pK1 + pKH) - 0.5*log(P)/log(10)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "vanishing CO2 pressure (pure water)",
+   "at": {
+    "P": 1e-10,
+    "pKH": 1.47,
+    "pK1": 6.35,
+    "pK2": 10.33,
+    "pKw": 14
+   },
+   "form": "pKw/2",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "P": 0.000316227766,
+    "pKH": 1.47,
+    "pK1": 6.35,
+    "pK2": 10.33,
+    "pKw": 14
+   },
+   "value": 5.65,
+   "tolerance": 0.005,
+   "source": "Stumm and Morgan, Aquatic Chemistry, 3rd ed. (Wiley, 1996), ch. 4: pure water open to the atmosphere at pCO2 = 10^-3.5 atm, 25 C, has pH about 5.65 (constants log KH = -1.47, pK1 = 6.35, pK2 = 10.33; page to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "square-root approximation (bicarbonate only, water neglected)",
+   "expression": "(pK1 + pKH - log(P, 10))/2",
+   "source": "Seinfeld and Pandis, Atmospheric Chemistry and Physics, Wiley (chapter on aqueous-phase chemistry; edition and page to trace)"
+  },
+  {
+   "name": "approximation with water autoionisation, carbonate neglected",
+   "expression": "-log(sqrt(10**(-pK1 - pKH)*P + 10**(-pKw)), 10)",
+   "source": "Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), ch. 4 (page to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "gas solubility",
+   "what": "dissolved gas proportional to its partial pressure (Henry's law)",
+   "source": "W. Henry, Phil. Trans. R. Soc. Lond. 93, 29 (1803)"
+  },
+  {
+   "stage": "carbonate speciation",
+   "what": "the distribution of CO2(aq), HCO3- and CO3^2- against pH from the two dissociation constants",
+   "source": "N. Bjerrum, Die Theorie der alkalimetrischen und azidimetrischen Titrierungen (1914)"
+  },
+  {
+   "stage": "open-system charge balance",
+   "what": "the closed cubic h^3 - (Kw + K1*KH*P)*h - 2*K1*K2*KH*P = 0 for water open to a fixed CO2 pressure",
+   "source": "Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), ch. 4"
+  }
+ ],
+ "links": [
+  {
+   "to": "diprotic-acid-ph",
+   "type": "same structure",
+   "note": "carbonic acid is a diprotic acid; here its total is set by the gas phase instead of being fixed"
+  },
+  {
+   "to": "weak-acid-ph-exact",
+   "type": "same structure",
+   "note": "charge balance solved exactly as a polynomial in [H+]"
+  },
+  {
+   "to": "dilute-strong-acid-ph",
+   "type": "limit of",
+   "note": "as P goes to 0 both tend to pH = pKw/2 for pure water"
+  },
+  {
+   "to": "vant-hoff-equilibrium-constant",
+   "type": "uses",
+   "note": "temperature dependence of KH, K1, K2 and Kw"
+  }
+ ],
+ "sources": [
+  "W. Stumm and J. J. Morgan, Aquatic Chemistry, 3rd ed., Wiley (1996), ch. 4",
+  "J. H. Seinfeld and S. N. Pandis, Atmospheric Chemistry and Physics, Wiley (edition to trace)",
+  "W. Henry, Phil. Trans. R. Soc. Lond. 93, 29 (1803)",
+  "N. Bjerrum, Die Theorie der alkalimetrischen und azidimetrischen Titrierungen (1914)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "open-system-carbonate-ph",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: high CO2 pressure (water and carbonate terms negligible)",
+     "passed": true,
+     "note": "form vs exact 7.89e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: vanishing CO2 pressure (pure water)",
+     "passed": true,
+     "note": "form vs exact 4.70e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Stumm and Morgan, Aquatic Chemistry, 3rd ed. (Wiley, 1996), ch. 4: pure water open to the atmosphere at pCO2 = 10^-3.5 atm, 25 C, has pH about 5.65 (constants log KH = -1.47, pK1 = 6.35, pK2 = 10.33; page to trace))",
+     "passed": true,
+     "note": "exact 5.659537533 vs published 5.65 (1.7e-03, allowed 0.005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "At the stated known_values inputs (P = 10^-3.5, pKH = 1.47, pK1 = 6.35, pK2 = 10.33, pKw = 14), the exact charge-balance root is pH = 5.6596 (rounding to 5.66), whereas the listed value is 5.65 (which is ~0.01 pH lower, consistent with slightly different rounded constants such as pKH = 1.46 or a graphical reading in Stumm & Morgan). It passes only under relative tolerance (0.17% < 0.5%).",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several citations in known_values, in_use, and sources still contain unfinished placeholders ('page to trace', 'edition to trace') that should be filled in with exact editions and page numbers.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "W. Stumm and J. J. Morgan, Aquatic Chemistry: Chemical Equilibria and Rates in Natural Waters, 3rd ed., Wiley (1996), Chapter 4 (Dissolved Carbon Dioxide, open-system CO2-H2O equilibrium)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The published value 5.65 does not quite match the spec's own constants. With pKH = 1.47, pK1 = 6.35 and pCO2 = 10^-3.5 atm: h^2 = 10^-(7.82+3.5) + 10^-14 = 4.786e-12 + 1e-14 = 4.796e-12, so pH = 5.6596. That is 0.0096 away from 5.65, outside the stated tolerance of 0.005. The carbonate term is negligible at this pH. Stumm and Morgan, and most textbooks, round this case to 5.6 or 5.65, or use log KH = -1.5 and pK1 = 6.3, which gives 5.65. The physics is fine. Either quote the value as 5.66 with the page traced, or widen the tolerance to 0.01, or use the book's own constants.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several sources are marked 'page to trace' or 'edition to trace': the known value, the in_use forms from Seinfeld and Pandis (the usual citation is the 3rd ed., Wiley 2016, ch. 7) and Stumm and Morgan ch. 4. Henry 1803 is Phil. Trans. 93, 29-42 (with an appendix at 274-276). Bjerrum 1914 appeared in Sammlung chemischer und chemisch-technischer Vorträge 21. The citations are real but incomplete.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The P range goes up to 1 atm. That is fine for the ideal model, but at high pCO2 the CO2(aq)-basis pK1 and real-gas and activity effects matter a little. Worth a note in the regime description.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Open-system carbonate charge balance: [H+] = Kw/[H+] + K1*KH*pCO2/[H+] + 2*K1*K2*KH*pCO2/[H+]^2. This gives the cubic h^3 - (Kw + K1*KH*P)*h - 2*K1*K2*KH*P = 0 (Stumm and Morgan, Aquatic Chemistry, 3rd ed., ch. 4; Seinfeld and Pandis, Atmospheric Chemistry and Physics, 3rd ed., ch. 7). The spec's root expression, with u = pH, is algebraically identical to this. Both limits test different laws and hold: at P = 1 the water term is about 7e-7 and the carbonate term about 8e-7 of the bicarbonate term; at P = 1e-10 the pH shift is about 3e-5.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

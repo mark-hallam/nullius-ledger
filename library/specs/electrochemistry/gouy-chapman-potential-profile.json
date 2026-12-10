@@ -1,0 +1,313 @@
+{
+ "id": "gouy-chapman-potential-profile",
+ "title": "Potential across the diffuse double layer next to a charged electrode",
+ "computes": "the electric potential at distance x from a planar charged surface in a symmetric z:z electrolyte, from the full nonlinear Poisson-Boltzmann (Gouy-Chapman) solution tanh(z e psi/(4 k_B T)) = tanh(z e psi0/(4 k_B T)) exp(-kappa x)",
+ "fields": [
+  "electrochemistry",
+  "chemistry",
+  "biophysics"
+ ],
+ "plain": "How the voltage of a charged surface dies away with distance into a salt solution, as the ions in the solution crowd in and screen it.",
+ "target": {
+  "name": "psi",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "electric potential at distance x from the surface, relative to the bulk solution"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "m",
+   "meaning": "distance from the charged plane into the solution",
+   "range": [
+    1e-10,
+    1e-07
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "psi0",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "surface (diffuse-layer) potential relative to the bulk",
+   "range": [
+    0.001,
+    0.3
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c",
+   "unit": "mol/m**3",
+   "meaning": "bulk concentration of the symmetric z:z electrolyte",
+   "range": [
+    1,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "z",
+   "unit": "1",
+   "meaning": "ion charge number of the symmetric z:z electrolyte (magnitude)",
+   "range": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity of the solvent",
+   "range": [
+    60,
+    90
+   ]
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "absolute temperature",
+   "range": [
+    273,
+    373
+   ]
+  }
+ ],
+ "constants": [
+  "e",
+  "k_B",
+  "N_A",
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "4*k_B*T/(z*e)*atanh(tanh(z*e*psi0/(4*k_B*T))*exp(-x*sqrt(2*z**2*e**2*N_A*c/(eps_r*eps0*k_B*T))))"
+ },
+ "limits": [
+  {
+   "name": "low surface potential (Debye-Hückel linearisation, z e psi0 << k_B T)",
+   "at": {
+    "x": 1e-09,
+    "psi0": 1e-05,
+    "c": 100,
+    "z": 1,
+    "eps_r": 78.4,
+    "T": 298.15
+   },
+   "form": "psi0*exp(-x*sqrt(2*z**2*e**2*N_A*c/(eps_r*eps0*k_B*T)))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "far field (kappa x >> 1): exponential decay with effective potential 4kT/(ze)·tanh(ze psi0/4kT)",
+   "at": {
+    "x": 1e-07,
+    "psi0": 0.2,
+    "c": 10,
+    "z": 1,
+    "eps_r": 78.4,
+    "T": 298.15
+   },
+   "form": "4*k_B*T/(z*e)*tanh(z*e*psi0/(4*k_B*T))*exp(-x*sqrt(2*z**2*e**2*N_A*c/(eps_r*eps0*k_B*T)))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 9.61e-10,
+    "psi0": 1e-06,
+    "c": 100,
+    "z": 1,
+    "eps_r": 78.4,
+    "T": 298.15
+   },
+   "value": 3.6802e-07,
+   "tolerance": 0.003,
+   "source": "Debye length of a 1:1 aqueous electrolyte at 25 °C, 1/kappa = 0.304/sqrt(C/M) nm, giving 0.961 nm at 0.1 M (Israelachvili, Intermolecular and Surface Forces, 3rd ed., Academic Press 2011, ch. 14). At x = 1/kappa and low potential, psi = psi0/e."
+  },
+  {
+   "at": {
+    "x": 9.61e-09,
+    "psi0": 1e-06,
+    "c": 1,
+    "z": 1,
+    "eps_r": 78.4,
+    "T": 298.15
+   },
+   "value": 3.6802e-07,
+   "tolerance": 0.003,
+   "source": "Same tabulated Debye length, 1/kappa = 0.304/sqrt(0.001) nm = 9.61 nm at 1 mM 1:1 at 25 °C (Israelachvili, Intermolecular and Surface Forces, 3rd ed., 2011, ch. 14). At x = 1/kappa and low potential, psi = psi0/e."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Gouy-Chapman profile (tanh form)",
+   "expression": "4*k_B*T/(z*e)*atanh(tanh(z*e*psi0/(4*k_B*T))*exp(-kappa*x))",
+   "source": "Bard and Faulkner, Electrochemical Methods, 2nd ed., Wiley 2001, section 13.3"
+  },
+  {
+   "name": "Debye-Hückel (linearised) profile",
+   "expression": "psi0*exp(-kappa*x)",
+   "source": "Bard and Faulkner, Electrochemical Methods, 2nd ed., 2001, section 13.3; Israelachvili, Intermolecular and Surface Forces, 3rd ed., 2011, ch. 14"
+  },
+  {
+   "name": "far-field effective potential used in double-layer interaction (DLVO) theory",
+   "expression": "4*k_B*T/(z*e)*tanh(z*e*psi0/(4*k_B*T))*exp(-kappa*x)",
+   "source": "Verwey and Overbeek, Theory of the Stability of Lyophobic Colloids, Elsevier 1948"
+  },
+  {
+   "name": "Debye screening parameter for a symmetric z:z electrolyte",
+   "expression": "sqrt(2*z**2*e**2*N_A*c/(eps_r*eps0*k_B*T))",
+   "source": "Debye and Hückel, Phys. Z. 24, 185 (1923)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "diffuse-layer model",
+   "what": "the Poisson-Boltzmann diffuse layer of counter-ions at a charged plane",
+   "source": "G. Gouy, J. Phys. Théor. Appl. 9, 457 (1910)"
+  },
+  {
+   "stage": "exact planar solution",
+   "what": "independent derivation of the planar Poisson-Boltzmann solution",
+   "source": "D. L. Chapman, Phil. Mag. 25, 475 (1913)"
+  },
+  {
+   "stage": "linearised screening",
+   "what": "the screening length 1/kappa and the exponential low-potential limit",
+   "source": "P. Debye and E. Hückel, Phys. Z. 24, 185 (1923)"
+  },
+  {
+   "stage": "compact-layer correction",
+   "what": "the Stern layer, with psi0 reinterpreted as the potential at the outer Helmholtz plane",
+   "source": "O. Stern, Z. Elektrochem. 30, 508 (1924)"
+  },
+  {
+   "stage": "review and charge-potential relation",
+   "what": "the modern account of the double layer, including the Grahame equation",
+   "source": "D. C. Grahame, Chem. Rev. 41, 441 (1947)"
+  }
+ ],
+ "links": [
+  {
+   "to": "debye-length-electrolyte",
+   "type": "uses",
+   "note": "kappa in the exponent is the inverse Debye length of the electrolyte"
+  },
+  {
+   "to": "grahame-surface-charge",
+   "type": "same structure",
+   "note": "both come from the same first integral of the planar Poisson-Boltzmann equation; the Grahame equation is -eps dpsi/dx at x = 0"
+  },
+  {
+   "to": "debye-huckel-activity-coefficient",
+   "type": "same structure",
+   "note": "the same linearised Poisson-Boltzmann screening, applied around an ion instead of a plane"
+  },
+  {
+   "to": "henry-electrophoretic-mobility",
+   "type": "built on",
+   "note": "electrokinetic theory uses the diffuse-layer potential profile"
+  },
+  {
+   "to": "donnan-membrane-potential",
+   "type": "same structure",
+   "note": "Boltzmann ion distribution across a potential step"
+  }
+ ],
+ "sources": [
+  "G. Gouy, J. Phys. Théor. Appl. 9, 457 (1910)",
+  "D. L. Chapman, Phil. Mag. 25, 475 (1913)",
+  "P. Debye and E. Hückel, Phys. Z. 24, 185 (1923)",
+  "D. C. Grahame, Chem. Rev. 41, 441 (1947)",
+  "A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley (2001), section 13.3",
+  "J. N. Israelachvili, Intermolecular and Surface Forces, 3rd ed., Academic Press (2011), ch. 14"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "gouy-chapman-potential-profile",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "10 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: low surface potential (Debye-Hückel linearisation, z e psi0 << k_B T)",
+     "passed": true,
+     "note": "form vs exact 2.76e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: far field (kappa x >> 1): exponential decay with effective potential 4kT/(ze)·tanh(ze psi0/4kT)",
+     "passed": true,
+     "note": "form vs exact 8.22e-30 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Debye length of a 1:1 aqueous electrolyte at 25 °C, 1/kappa = 0.304/sqrt(C/M) nm, giving 0.961 nm at 0.1 M (Israelachvili, Intermolecular and Surface Forces, 3rd ed., Academic Press 2011, ch. 14). At x = 1/kappa and low potential, psi = psi0/e.)",
+     "passed": true,
+     "note": "exact 3.680210839e-7 vs published 3.6802e-07 (2.9e-06, allowed 0.003)"
+    },
+    {
+     "check": "published value (Same tabulated Debye length, 1/kappa = 0.304/sqrt(0.001) nm = 9.61 nm at 1 mM 1:1 at 25 °C (Israelachvili, Intermolecular and Surface Forces, 3rd ed., 2011, ch. 14). At x = 1/kappa and low potential, psi = psi0/e.)",
+     "passed": true,
+     "note": "exact 3.680210839e-7 vs published 3.6802e-07 (2.9e-06, allowed 0.003)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Gouy–Chapman planar solution: tanh(z e ψ/(4 k_B T)) = tanh(z e ψ_0/(4 k_B T)) exp(-κx), with κ = sqrt(2 z^2 e^2 N_A c/(ε_r ε_0 k_B T)) for a symmetric z:z electrolyte (number densities n_+ = n_- = N_A c). Equivalent to ψ = (2 k_B T/(z e)) ln[(1+γ e^{-κx})/(1-γ e^{-κx})], γ = tanh(z e ψ_0/(4 k_B T)). Low-potential limit ψ_0 e^{-κx}; far field (4 k_B T/(z e)) tanh(z e ψ_0/(4 k_B T)) e^{-κx}. Israelachvili, Intermolecular and Surface Forces, 3rd ed. (2011), ch. 14: 1/κ = 0.304/sqrt(C/M) nm for aqueous 1:1 at 25 °C (ε_r ≈ 78.4), so 0.961 nm at 0.1 M and 9.61 nm at 1 mM; Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), §13.3."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Both published values sit at psi0 = 1e-6 V, deep in the linear Debye-Hückel regime, so they check only the Debye length (which matches Israelachvili's 0.304/sqrt(C/M) nm, and κ⁻¹ = 0.9613 nm at 0.1 M, 78.4, 298.15 K is confirmed). No outside value checks the nonlinear tanh/atanh part, which is what makes this Gouy-Chapman rather than Debye-Hückel. The step 'psi = psi0/e' also comes from the linearised law, not from the table. Suggestion: add a published nonlinear point, such as a tabulated Gouy-Chapman profile or the far-field effective potential 4kT/e·tanh(eψ0/4kT) from a DLVO text. For reference, the exact formula gives psi ≈ 0.02911 V at psi0 = 0.1 V, z = 1, c = 100 mol/m³, eps_r = 78.4, T = 298.15 K and x = 9.613e-10 m. That number comes from the spec's own definition, so it is not an outside check.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The concentration range goes up to 1000 mol/m³ (1 M), and z goes up to 3 with psi0 up to 0.3 V (z e psi0/kT ≈ 35). There, mean-field Poisson-Boltzmann (point ions, constant permittivity, no ion correlations or finite ion size) is known to be quantitatively poor. The formula is still the standard Gouy-Chapman expression. The text could note where the model stops being physically reliable.",
+      "severity": "minor"
+     },
+     {
+      "issue": "psi0 is limited to positive values, but the formula is odd in psi0 and holds for either sign. Only the wording or range is affected.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Planar Gouy-Chapman solution of the nonlinear Poisson-Boltzmann equation for a symmetric z:z electrolyte: tanh(zeψ/4k_BT) = tanh(zeψ0/4k_BT)·exp(-κx), with κ² = 2z²e²N_A c/(ε_r ε0 k_B T) (c in mol/m³). Low-potential limit ψ0 e^{-κx}; far-field limit (4k_BT/ze)·tanh(zeψ0/4k_BT)·e^{-κx}. Bard & Faulkner, Electrochemical Methods 2nd ed. (2001) §13.3; Israelachvili, Intermolecular and Surface Forces 3rd ed. (2011) ch. 14 (Debye length 0.304/√M nm for 1:1 electrolyte at 25 °C); Gouy, J. Phys. Théor. Appl. 9, 457 (1910); Chapman, Phil. Mag. 25, 475 (1913); Debye & Hückel, Phys. Z. 24, 185 (1923); Stern, Z. Elektrochem. 30, 508 (1924); Grahame, Chem. Rev. 41, 441 (1947). The exact expression, the screening parameter, both limits (each a distinct law in its own regime: κx ≈ 33 for the far-field point) and all cited sources check out.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

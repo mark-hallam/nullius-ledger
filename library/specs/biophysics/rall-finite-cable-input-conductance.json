@@ -1,0 +1,287 @@
+{
+ "id": "rall-finite-cable-input-conductance",
+ "title": "Input conductance of a finite passive dendrite (Rall)",
+ "computes": "the steady-state input conductance at one end of a uniform passive cylindrical cable of finite length, with a sealed, leaky or matched far end, as the infinite-cable conductance times (B + tanh L)/(1 + B tanh L)",
+ "fields": [
+  "biophysics",
+  "electromagnetism"
+ ],
+ "plain": "How easily steady current flows into a nerve-cell branch of a given length, thickness and leakiness. A very long branch behaves like an endless one, and a very short sealed branch behaves like a small patch of membrane.",
+ "target": {
+  "name": "G_in",
+  "unit": "s**3*A**2/(kg*m**2)",
+  "meaning": "input conductance at the driven end of the cable (siemens)"
+ },
+ "inputs": [
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "cable (dendrite) diameter",
+   "range": [
+    5e-07,
+    1e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "l",
+   "unit": "m",
+   "meaning": "physical length of the cable",
+   "range": [
+    1e-05,
+    0.002
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R_m",
+   "unit": "kg*m**4/(s**3*A**2)",
+   "meaning": "specific membrane resistance (ohm m^2; 0.5 to 5 ohm m^2 is 5000 to 50000 ohm cm^2)",
+   "range": [
+    0.5,
+    5
+   ]
+  },
+  {
+   "name": "R_i",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "axial (cytoplasmic) resistivity (ohm m; 0.5 to 3 ohm m is 50 to 300 ohm cm)",
+   "range": [
+    0.5,
+    3
+   ]
+  },
+  {
+   "name": "B",
+   "unit": "1",
+   "meaning": "end-conductance ratio G_end/G_inf at the far end (0 = sealed end, 1 = matched to an infinite continuation)",
+   "range": [
+    0,
+    1
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(pi/2)*d**(3/2)/sqrt(R_m*R_i)*(B + tanh(l/sqrt(R_m*d/(4*R_i))))/(1 + B*tanh(l/sqrt(R_m*d/(4*R_i))))"
+ },
+ "limits": [
+  {
+   "name": "electrotonically long cable (L = l/lambda = 40): the infinite-cable value",
+   "at": {
+    "d": 1e-06,
+    "l": 0.02,
+    "R_m": 1,
+    "R_i": 1,
+    "B": 0
+   },
+   "form": "(pi/2)*d**(3/2)/sqrt(R_m*R_i)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "electrotonically short sealed cable (L = 0.002): the total membrane conductance of the cylinder wall",
+   "at": {
+    "d": 1e-06,
+    "l": 1e-06,
+    "R_m": 1,
+    "R_i": 1,
+    "B": 0
+   },
+   "form": "pi*d*l/R_m",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "matched far end (B = 1): exactly the infinite-cable value at any length",
+   "at": {
+    "d": 2e-06,
+    "l": 0.0001,
+    "R_m": 2,
+    "R_i": 1,
+    "B": 1
+   },
+   "form": "(pi/2)*d**(3/2)/sqrt(R_m*R_i)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "d": 1e-06,
+    "l": 0.0005,
+    "R_m": 1,
+    "R_i": 1,
+    "B": 0
+   },
+   "value": 1.196309e-09,
+   "tolerance": 1e-05,
+   "source": "Sealed end at electrotonic length L = 1 (lambda = 0.5 mm here), so G_in/G_inf = tanh(1) = 0.7615942 as tabulated in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), chapter 4 tables of hyperbolic functions (table number to trace); G_inf = (pi/2)*1e-9 S. The relation G_in = G_inf tanh L for a sealed end is from Rall 1959 and Rall 1969."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Infinite-cable input conductance (the usual approximation for long dendrites)",
+   "expression": "(pi/2)*d**(3/2)/sqrt(R_m*R_i)",
+   "source": "Rall, Exp. Neurol. 1, 491 (1959); Johnston and Wu, Foundations of Cellular Neurophysiology (1995), chapter 4"
+  },
+  {
+   "name": "Sealed-end finite cable",
+   "expression": "(pi/2)*d**(3/2)/sqrt(R_m*R_i)*tanh(l/sqrt(R_m*d/(4*R_i)))",
+   "source": "Rall, Biophys. J. 9, 1483 (1969); Koch, Biophysics of Computation (1999), chapter 2"
+  },
+  {
+   "name": "Length constant",
+   "expression": "sqrt(R_m*d/(4*R_i))",
+   "source": "Hodgkin and Rushton, Proc. R. Soc. Lond. B 133, 444 (1946)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "cable equation for nerve fibres",
+   "what": "steady-state core-conductor (cable) theory and the length constant lambda measured on lobster axons",
+   "source": "Hodgkin and Rushton, Proc. R. Soc. Lond. B 133, 444 (1946)"
+  },
+  {
+   "stage": "finite cable with arbitrary end conductance",
+   "what": "G_in = G_inf (B + tanh L)/(1 + B tanh L) for a dendritic cylinder, used to build branching trees and estimate membrane resistivity of motoneurons",
+   "source": "Rall, Exp. Neurol. 1, 491 (1959)"
+  },
+  {
+   "stage": "electrotonic length and equivalent cylinder",
+   "what": "estimating L from time constants; collapsing trees that obey the 3/2-power rule into one equivalent finite cylinder",
+   "source": "Rall, Biophys. J. 9, 1483 (1969); Rall, in Handbook of Physiology, The Nervous System vol. 1 (1977)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "standard derivation with sealed, killed and leaky end conditions",
+   "source": "Jack, Noble and Tsien, Electric Current Flow in Excitable Cells (1975)"
+  }
+ ],
+ "links": [
+  {
+   "to": "lossy-line-input-impedance",
+   "type": "same structure",
+   "note": "DC limit of the terminated transmission line: Z_in = Z0 (Z_L + Z0 tanh gl)/(Z0 + Z_L tanh gl), with B = Z0/Z_L"
+  },
+  {
+   "to": "fin-efficiency-convective-tip",
+   "type": "same structure",
+   "note": "the heat-fin equation with a convective tip has the same (B + tanh mL)/(1 + B tanh mL) form"
+  },
+  {
+   "to": "goldman-hodgkin-katz-voltage",
+   "type": "same field",
+   "note": "sets the resting potential about which the passive cable is linearised"
+  }
+ ],
+ "sources": [
+  "A. L. Hodgkin and W. A. H. Rushton, Proc. R. Soc. Lond. B 133, 444 (1946)",
+  "W. Rall, Exp. Neurol. 1, 491 (1959)",
+  "W. Rall, Biophys. J. 9, 1483 (1969)",
+  "J. J. B. Jack, D. Noble and R. W. Tsien, Electric Current Flow in Excitable Cells, Clarendon Press (1975)",
+  "D. Johnston and S. M.-S. Wu, Foundations of Cellular Neurophysiology, MIT Press (1995)",
+  "C. Koch, Biophysics of Computation, Oxford University Press (1999)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), chapter 4"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rall-finite-cable-input-conductance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: electrotonically long cable (L = l/lambda = 40): the infinite-cable value",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: electrotonically short sealed cable (L = 0.002): the total membrane conductance of the cylinder wall",
+     "passed": true,
+     "note": "form vs exact 1.33e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: matched far end (B = 1): exactly the infinite-cable value at any length",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Sealed end at electrotonic length L = 1 (lambda = 0.5 mm here), so G_in/G_inf = tanh(1) = 0.7615942 as tabulated in Abramowitz and Stegun, Handbook of Mathematical Functions (1964), chapter 4 tables of hyperbolic functions (table number to trace); G_inf = (pi/2)*1e-9 S. The relation G_in = G_inf tanh L for a sealed end is from Rall 1959 and Rall 1969.)",
+     "passed": true,
+     "note": "exact 1.196309303e-9 vs published 1.196309e-09 (2.5e-07, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known_values source contains an unfinished placeholder '(table number to trace)' instead of a completed citation.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The single known_values entry is constructed by multiplying tanh(1) from Abramowitz & Stegun by G_inf = (pi/2)*1e-9 S evaluated from the spec's own expression rather than taking a published numerical input conductance/resistance for a concrete dendrite from a biophysics paper or textbook, so it does not independently verify the prefactor or the factor of 4 in the length constant.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "W. Rall, Exp. Neurol. 1, 491–527 (1959); W. Rall, Biophys. J. 9, 1483–1508 (1969); J. J. B. Jack, D. Noble and R. W. Tsien, Electric Current Flow in Excitable Cells (Clarendon Press, 1975), ch. 4; C. Koch, Biophysics of Computation (Oxford University Press, 1999), ch. 2."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The published value is not independent of the spec. G_inf = (pi/2)*1e-9 S comes from the spec's own infinite-cable expression, and only tanh(1) = 0.7615942 comes from an outside table (Abramowitz and Stegun, whose table number is still 'to trace'). The number is correct: 1.5707963e-9 × 0.7615942 = 1.196309e-9. But it checks the tanh factor, not the prefactor. A stronger test would use a measured or textbook-tabulated input conductance, such as Rall's or Johnston and Wu's worked example. Marked minor because any correct test at this point would return the same number, so it cannot show an error.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The long-cable limit uses l = 0.02 m, which is outside the declared input range for l (1e-5 to 2e-3 m). The physics is still right: L = 40, so tanh L equals 1 to machine precision.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The short-cable limit only tests B = 0. That is the right case to test: at small L, G_in tends to G_inf*(B + L)/(1 + B*L), which is not pi*d*l/R_m when B > 0. The label should state that the limit holds only for a sealed end, and currently it does say 'sealed'. The 'plain' text says 'a very short sealed branch behaves like a small patch of membrane', which is consistent. No error.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Johnston and Wu chapter number and the Abramowitz and Stegun table number should be confirmed. The 1959 citation should give the full page range (Exp. Neurol. 1, 491-527) and title, 'Branching dendritic trees and motoneuron membrane resistivity'.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Checked by hand. Axial resistance per length r_i = 4R_i/(pi d^2), membrane resistance times length r_m = R_m/(pi d), and lambda = sqrt(r_m/r_i) = sqrt(R_m d/(4R_i)). So G_inf = 1/(r_i lambda) = (pi/2) d^{3/2}/sqrt(R_m R_i). Rall's finite-cylinder input conductance is G_in = G_inf (B + tanh L)/(1 + B tanh L) with B = G_L/G_inf and L = l/lambda (Rall, Exp. Neurol. 1, 491 (1959); Rall, Biophys. J. 9, 1483 (1969); Jack, Noble and Tsien (1975); Johnston and Wu (1995)). The limits are right. For a sealed end at small L, G_in ≈ G_inf*L = l/(r_i lambda^2) = pi d l/R_m, which is the total membrane conductance of the cylinder wall. B = 1 gives G_inf exactly, and L large gives G_inf. The analogies to the lossy transmission line and the fin with a convective tip are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

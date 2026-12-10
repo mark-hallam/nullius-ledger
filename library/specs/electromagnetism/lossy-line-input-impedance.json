@@ -1,0 +1,301 @@
+{
+ "id": "lossy-line-input-impedance",
+ "title": "Input resistance of a lossy transmission line",
+ "computes": "the input resistance Re(Z_in) at the sending end of a transmission line of length l with complex propagation constant gamma = alpha + j*beta, real characteristic impedance Z0 and a resistive load R_L, from Z_in = Z0*(Z_L + Z0*tanh(gamma*l))/(Z0 + Z_L*tanh(gamma*l)) written out in real arithmetic",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "The resistance you see when you look into a cable that loses some signal along its length and ends in a resistor. The usual lossless formula is the special case with no loss.",
+ "target": {
+  "name": "R_in",
+  "unit": "kg*m**2/(s**3*A**2)",
+  "meaning": "input resistance, the real part of the input impedance Z_in"
+ },
+ "inputs": [
+  {
+   "name": "Z0",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "characteristic impedance of the line (taken as real)",
+   "range": [
+    25,
+    600
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R_L",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "load resistance (purely resistive load)",
+   "range": [
+    1,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "alpha",
+   "unit": "1/m",
+   "meaning": "attenuation constant in nepers per metre (the real part of gamma)",
+   "range": [
+    1e-06,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "beta",
+   "unit": "1/m",
+   "meaning": "phase constant in radians per metre (the imaginary part of gamma)",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "l",
+   "unit": "m",
+   "meaning": "line length from load to input",
+   "range": [
+    0.01,
+    100
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "Z0*(R_L*cosh(alpha*l) + Z0*sinh(alpha*l))*(Z0*cosh(alpha*l) + R_L*sinh(alpha*l))/((cos(beta*l)*(Z0*cosh(alpha*l) + R_L*sinh(alpha*l)))**2 + (sin(beta*l)*(R_L*cosh(alpha*l) + Z0*sinh(alpha*l)))**2)"
+ },
+ "limits": [
+  {
+   "name": "lossless line (alpha*l -> 0): the tan form",
+   "at": {
+    "Z0": 50,
+    "R_L": 200,
+    "alpha": 1e-06,
+    "beta": 1,
+    "l": 0.01
+   },
+   "form": "Z0**2*R_L*(1 + tan(beta*l)**2)/(Z0**2 + R_L**2*tan(beta*l)**2)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "electrically long lossy line (alpha*l >> 1): the load is hidden and Z_in -> Z0",
+   "at": {
+    "Z0": 75,
+    "R_L": 5,
+    "alpha": 0.5,
+    "beta": 7,
+    "l": 60
+   },
+   "form": "Z0",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Z0": 50,
+    "R_L": 50,
+    "alpha": 0.01,
+    "beta": 3,
+    "l": 2
+   },
+   "value": 50,
+   "tolerance": 1e-09,
+   "source": "A matched lossy line (Z_L = Z0) has Z_in = Z0 at every length: D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), ch. 2 (lossy transmission lines)"
+  },
+  {
+   "at": {
+    "Z0": 50,
+    "R_L": 100,
+    "alpha": 1e-06,
+    "beta": 1.5707963267948966,
+    "l": 1
+   },
+   "value": 25,
+   "tolerance": 1e-05,
+   "source": "Quarter-wave transformer, Z_in = Z0**2/Z_L for a (near-)lossless line one quarter wavelength long: D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), ch. 2 (the quarter-wave transformer)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "lossless input impedance (tan form), real part, resistive load",
+   "expression": "Z0**2*R_L*(1 + tan(beta*l)**2)/(Z0**2 + R_L**2*tan(beta*l)**2)",
+   "source": "D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), ch. 2"
+  },
+  {
+   "name": "quarter-wave transformer",
+   "expression": "Z0**2/R_L",
+   "source": "D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), ch. 2"
+  },
+  {
+   "name": "matched or very long line",
+   "expression": "Z0",
+   "source": "D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), ch. 2"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "telegrapher's equations",
+   "what": "distributed R, L, G, C line model whose solutions carry the complex propagation constant gamma = sqrt((R + j*omega*L)*(G + j*omega*C))",
+   "source": "O. Heaviside, Electrical Papers (1892), collecting work from 1876 onward"
+  },
+  {
+   "stage": "hyperbolic-function form",
+   "what": "input impedance of a line written with cosh and sinh (tanh) of a complex argument",
+   "source": "A. E. Kennelly, The Application of Hyperbolic Functions to Electrical Engineering Problems (1911)"
+  },
+  {
+   "stage": "graphical use",
+   "what": "the Smith chart, which turns the lossless tan form (and lossy spirals) into a chart",
+   "source": "P. H. Smith, Electronics 12, 29 (1939)"
+  },
+  {
+   "stage": "this spec",
+   "what": "Z_in = Z0*(Z_L*cosh(gamma*l) + Z0*sinh(gamma*l))/(Z0*cosh(gamma*l) + Z_L*sinh(gamma*l)) with Z_L = R_L and real Z0; with P = R_L*cosh(a) + Z0*sinh(a), Q = Z0*cosh(a) + R_L*sinh(a), a = alpha*l, b = beta*l, the real part is exactly Z0*P*Q/(cos(b)**2*Q**2 + sin(b)**2*P**2). Exact for the stated real Z0; a lossy line's Z0 is in general complex, and taking it as real is the low-loss assumption",
+   "source": "to trace (algebra of the standard result)"
+  }
+ ],
+ "links": [
+  {
+   "to": "stripline-impedance-cohn",
+   "type": "uses",
+   "note": "supplies Z0 for a stripline"
+  },
+  {
+   "to": "eccentric-coax-impedance",
+   "type": "uses",
+   "note": "supplies Z0 for a coaxial line"
+  },
+  {
+   "to": "two-wire-line-capacitance",
+   "type": "uses",
+   "note": "C per length sets Z0 and beta of a two-wire line"
+  },
+  {
+   "to": "round-wire-ac-resistance",
+   "type": "uses",
+   "note": "conductor resistance per length sets the attenuation alpha"
+  },
+  {
+   "to": "directional-coupler-power-transfer",
+   "type": "same structure",
+   "note": "coupled-line transmission with cos/sin of an electrical length"
+  },
+  {
+   "to": "fabry-perot-airy-transmission",
+   "type": "same structure",
+   "note": "a lossy resonant section: impedance and reflection repeat every half wavelength, damped by loss"
+  },
+  {
+   "to": "thin-film-reflectance",
+   "type": "same structure",
+   "note": "the optical thin film is a transmission-line section; the impedance-transform formula is identical"
+  }
+ ],
+ "sources": [
+  "D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), ch. 2",
+  "O. Heaviside, Electrical Papers (Macmillan, 1892)",
+  "A. E. Kennelly, The Application of Hyperbolic Functions to Electrical Engineering Problems (University of London Press, 1911)",
+  "P. H. Smith, Transmission line calculator, Electronics 12, 29 (1939)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "lossy-line-input-impedance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: lossless line (alpha*l -> 0): the tan form",
+     "passed": true,
+     "note": "form vs exact 3.74e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: electrically long lossy line (alpha*l >> 1): the load is hidden and Z_in -> Z0",
+     "passed": true,
+     "note": "form vs exact 5.63e-27 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (A matched lossy line (Z_L = Z0) has Z_in = Z0 at every length: D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), ch. 2 (lossy transmission lines))",
+     "passed": true,
+     "note": "exact 50.0 vs published 50 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Quarter-wave transformer, Z_in = Z0**2/Z_L for a (near-)lossless line one quarter wavelength long: D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), ch. 2 (the quarter-wave transformer))",
+     "passed": true,
+     "note": "exact 25.0000375 vs published 25 (1.5e-06, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "S. Ramo, J. R. Whinnery, T. Van Duzer, Fields and Waves in Communication Electronics, 3rd ed. (Wiley, 1994), ch. 5; D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), ch. 2: Z_in = Z0 (Z_L cosh(γl) + Z0 sinh(γl))/(Z0 cosh(γl) + Z_L sinh(γl)) with γ = α + jβ. For real Z0 and Z_L = R_L, Re(Z_in) = Z0 P Q / (Q² cos²(βl) + P² sin²(βl)), P = R_L cosh(αl) + Z0 sinh(αl), Q = Z0 cosh(αl) + R_L sinh(αl). Lossless limit is Z0² R_L (1+tan² βl)/(Z0² + R_L² tan² βl); αl → ∞ gives Z_in → Z0; Z_L = Z0 gives Z_in = Z0; βl = π/2 and α = 0 gives Z0²/R_L. Real Z0 is exact for a distortionless line and the usual low-loss approximation."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The definition was re-derived independently. With a = alpha*l and b = beta*l: cosh(a+jb) = cosh a cos b + j sinh a sin b and sinh(a+jb) = sinh a cos b + j cosh a sin b. So the numerator is N = cos b*P + j sin b*Q and the denominator is D = cos b*Q + j sin b*P, with P = R_L cosh a + Z0 sinh a and Q = Z0 cosh a + R_L sinh a. Then Re(N/D) = (cos²b + sin²b)*P*Q/(cos²b*Q² + sin²b*P²), which matches the spec's expression exactly. No error. This entry is a confirmation, not a defect.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lossless limit is tested at beta*l = 0.01, where tan(b) is about 0.01 and both the exact form and the tan form are about R_L. That makes it a weak test of the tan form. Something like beta = 1, l = 1 (b = 1 rad, alpha*l = 1e-6) would test the full tan dependence while still being the lossless regime.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The quarter-wave value is only accurate to about 1.5e-6 relative: the exact value at the stated point is about 25.0000375, so the absolute error is about 3.75e-5. It passes only if the tolerance of 1e-5 is relative. Use alpha = 1e-9, or state that the tolerance is relative.",
+      "severity": "minor"
+     },
+     {
+      "issue": "A real Z0 on a lossy line holds exactly only for the distortionless (Heaviside) line, where R/L = G/C; otherwise it is the low-loss approximation. The lineage says the low-loss part, but 'computes' and 'plain' should say it too, so users do not apply it to strongly lossy lines with a complex Z0.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The matched-line value (Z_in = Z0) is a textbook identity and not a separately tabulated number, but it is a standard published statement, so it is acceptable. The Smith chart citation could be completed: Electronics 12(1), 29–31 (January 1939).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Z_in = Z0 (Z_L + Z0 tanh γl)/(Z0 + Z_L tanh γl), D. M. Pozar, Microwave Engineering, 4th ed. (Wiley, 2012), §2.7 (lossy transmission lines) and §2.5 (quarter-wave transformer). Its real part for a real Z0 and a resistive load is Z0·P·Q/(cos²(βl)Q² + sin²(βl)P²).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,236 @@
+{
+ "id": "brenner-sphere-wall-drag",
+ "title": "Drag on a sphere moving towards a wall",
+ "computes": "the exact Stokes-flow drag correction factor lambda = F/(6*pi*mu*a*U) for a rigid sphere translating perpendicular to a plane rigid no-slip wall, as a function of H = h/a (distance from the sphere centre to the wall over the sphere radius)",
+ "fields": [
+  "fluids",
+  "biophysics"
+ ],
+ "plain": "How much harder it is to push a small bead through a thick liquid when it is heading straight at a wall: the drag rises without bound as the gap closes.",
+ "target": {
+  "name": "lam",
+  "unit": "1",
+  "meaning": "drag correction factor F/(6*pi*mu*a*U) relative to Stokes drag in unbounded fluid"
+ },
+ "inputs": [
+  {
+   "name": "H",
+   "unit": "1",
+   "meaning": "distance from the sphere centre to the wall divided by the sphere radius (H > 1)",
+   "range": [
+    1.2,
+    20
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "4/3*sinh(acosh(H))*nsum(n*(n+1)/((2*n-1)*(2*n+3))*((2*sinh((2*n+1)*acosh(H)) + (2*n+1)*sinh(2*acosh(H)))/(4*sinh((n+1/2)*acosh(H))**2 - (2*n+1)**2*sinh(acosh(H))**2) - 1), n, 1, oo)"
+ },
+ "limits": [
+  {
+   "name": "far from the wall (method of reflections, first order)",
+   "at": {
+    "H": 100
+   },
+   "form": "1 + 9/(8*H)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "near contact (lubrication, Cox and Brenner)",
+   "at": {
+    "H": 1.05
+   },
+   "form": "1/(H-1) + log(1/(H-1))/5 + 0.971",
+   "tolerance": 0.02
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "H": 1.5430806348
+   },
+   "value": 3.0361,
+   "tolerance": 0.001,
+   "source": "Brenner, Chem. Eng. Sci. 16, 242 (1961), Table 1: alpha = 1.0, lambda = 3.0361 (to trace: confirm digits against the table)"
+  },
+  {
+   "at": {
+    "H": 3.7621956911
+   },
+   "value": 1.4129,
+   "tolerance": 0.001,
+   "source": "Brenner, Chem. Eng. Sci. 16, 242 (1961), Table 1: alpha = 2.0, lambda = 1.4129 (to trace: confirm digits against the table)"
+  },
+  {
+   "at": {
+    "H": 10.067661996
+   },
+   "value": 1.1253,
+   "tolerance": 0.001,
+   "source": "Brenner, Chem. Eng. Sci. 16, 242 (1961), Table 1: alpha = 3.0, lambda = 1.1253 (to trace: confirm digits against the table)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Lorentz / method of reflections (far field)",
+   "expression": "1/(1 - 9/(8*H) + 1/(2*H**3))",
+   "source": "Lorentz, Abh. Theor. Phys. 1, 23 (1907) for the 9/8 term; Happel and Brenner, Low Reynolds Number Hydrodynamics (1965), ch. 7"
+  },
+  {
+   "name": "lubrication (near contact)",
+   "expression": "1/(H-1)",
+   "source": "Cox and Brenner, Chem. Eng. Sci. 22, 1753 (1967)"
+  },
+  {
+   "name": "Bevan and Prieve interpolation (used in TIRM and optical-trap calibration)",
+   "expression": "(6*(H-1)**2 + 9*(H-1) + 2)/(6*(H-1)**2 + 2*(H-1))",
+   "source": "Bevan and Prieve, J. Chem. Phys. 113, 1228 (2000)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first approximation",
+   "what": "first-order wall correction 1 + 9a/(8h) by reflection",
+   "source": "Lorentz, 1907"
+  },
+  {
+   "stage": "exact solution",
+   "what": "bispherical-coordinate stream-function solution giving the infinite series, with alpha = acosh(h/a)",
+   "source": "Brenner, Chem. Eng. Sci. 16, 242 (1961); Maude, Br. J. Appl. Phys. 12, 293 (1961)"
+  },
+  {
+   "stage": "asymptotics",
+   "what": "lubrication expansion near contact, 1/eps + (1/5) ln(1/eps) + 0.971",
+   "source": "Cox and Brenner, Chem. Eng. Sci. 22, 1753 (1967)"
+  }
+ ],
+ "links": [
+  {
+   "to": "haberman-sayre-wall-correction",
+   "type": "same structure",
+   "note": "another exact wall correction to Stokes drag (sphere in a cylinder)"
+  },
+  {
+   "to": "oseen-sphere-drag",
+   "type": "built on",
+   "note": "both correct the Stokes drag 6*pi*mu*a*U; Brenner's is for zero Reynolds number with a wall"
+  },
+  {
+   "to": "berg-sorensen-trap-power-spectrum",
+   "type": "uses",
+   "note": "optical-trap calibration near a surface uses this drag factor"
+  },
+  {
+   "to": "perrin-ellipsoid-friction-factor",
+   "type": "same structure",
+   "note": "friction factor relative to a Stokes sphere"
+  }
+ ],
+ "sources": [
+  "H. Brenner, The slow motion of a sphere through a viscous fluid towards a plane surface, Chem. Eng. Sci. 16, 242-251 (1961)",
+  "A. D. Maude, Br. J. Appl. Phys. 12, 293 (1961)",
+  "R. G. Cox and H. Brenner, Chem. Eng. Sci. 22, 1753 (1967)",
+  "M. A. Bevan and D. C. Prieve, J. Chem. Phys. 113, 1228 (2000)",
+  "J. Happel and H. Brenner, Low Reynolds Number Hydrodynamics, Prentice-Hall (1965)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "brenner-sphere-wall-drag",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "1 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: far from the wall (method of reflections, first order)",
+     "passed": true,
+     "note": "form vs exact 1.26e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: near contact (lubrication, Cox and Brenner)",
+     "passed": true,
+     "note": "form vs exact 7.26e-04 (allowed 0.02)"
+    },
+    {
+     "check": "published value (Brenner, Chem. Eng. Sci. 16, 242 (1961), Table 1: alpha = 1.0, lambda = 3.0361 (to trace: confirm digits against the table))",
+     "passed": true,
+     "note": "exact 3.03606438 vs published 3.0361 (1.2e-05, allowed 0.001)"
+    },
+    {
+     "check": "published value (Brenner, Chem. Eng. Sci. 16, 242 (1961), Table 1: alpha = 2.0, lambda = 1.4129 (to trace: confirm digits against the table))",
+     "passed": true,
+     "note": "exact 1.412874079 vs published 1.4129 (1.8e-05, allowed 0.001)"
+    },
+    {
+     "check": "published value (Brenner, Chem. Eng. Sci. 16, 242 (1961), Table 1: alpha = 3.0, lambda = 1.1253 (to trace: confirm digits against the table))",
+     "passed": true,
+     "note": "exact 1.125246437 vs published 1.1253 (4.8e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "H. Brenner, Chem. Eng. Sci. 16, 242–251 (1961), bispherical solution: α = arcosh(h/a), λ = (4/3) sinh α Σ_{n=1}^∞ [n(n+1)/((2n−1)(2n+3))] [(2 sinh((2n+1)α)+(2n+1) sinh 2α)/(4 sinh²((n+1/2)α)−(2n+1)² sinh² α) − 1], with Table 1 values λ(α=1,2,3) = 3.0361, 1.4129, 1.1253; same series in Happel & Brenner, Low Reynolds Number Hydrodynamics (1965), ch. 7. Far field: Lorentz (1907), λ ∼ 1 + (9/8)(a/h). Near contact: Cox & Brenner, Chem. Eng. Sci. 22, 1753 (1967), λ ∼ 1/ε + (1/5) ln(1/ε) + 0.971264, ε = h/a − 1. Perpendicular no-slip Stokes drag only."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known_values sources still say '(to trace: confirm digits against the table)'. The digits are right: Brenner (1961) Table 1 gives alpha=1.0, h/a=1.5431, lambda=3.0361; alpha=2.0, h/a=3.7622, lambda=1.4129; alpha=3.0, h/a=10.0677, lambda=1.1253. These are also the values Happel and Brenner reproduce. The 'to trace' wording should come out of the source strings.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'in_use' entry for the far field credits the whole expression 1/(1 - 9/(8H) + 1/(2H^3)) to Lorentz (1907) plus Happel and Brenner. Lorentz gave only the 9/8 term. The 1/(2H^3) term comes from the higher-order method of reflections (Faxen; see Happel and Brenner, section 7-4). The source already says 'for the 9/8 term', so this is acceptable, but naming who gave the cubic term would be clearer.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to 'oseen-sphere-drag' is typed 'built on'. Brenner's result rests on Stokes drag, not on Oseen's inertial correction. 'same structure' or 'related' would be more accurate.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The near-contact limit leaves out the next correction, which is of order eps*ln(eps). At eps=0.05 that term changes lambda by roughly 0.1 to 0.2 out of about 21.6, so the 2% tolerance is right for this point. Users should know the stated three-term form is only asymptotic.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "H. Brenner, Chem. Eng. Sci. 16, 242 (1961), eq. 2.19: lambda = (4/3) sinh(alpha) * sum_{n>=1} n(n+1)/((2n-1)(2n+3)) * [ (2 sinh((2n+1)alpha) + (2n+1) sinh(2alpha)) / (4 sinh^2((n+1/2)alpha) - (2n+1)^2 sinh^2(alpha)) - 1 ], with alpha = acosh(h/a). The spec's expression matches this exactly. Far field is 1 + 9/(8H) (Lorentz 1907). Near contact is 1/eps + (1/5) ln(1/eps) + 0.971 with eps = H - 1 (Cox and Brenner 1967). The Bevan and Prieve (2000) interpolation (6h^2 + 9ah + 2a^2)/(6h^2 + 2ah), with h the gap, is transcribed correctly. All five sources are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,282 @@
+{
+ "id": "weak-acid-ph-exact",
+ "title": "pH of a weak monoprotic acid including water autoionization",
+ "computes": "the pH of a solution of a weak monoprotic acid HA in water from the full charge balance (acid dissociation plus water autoionization), with activities taken equal to concentrations",
+ "fields": [
+  "chemistry"
+ ],
+ "plain": "How acidic a solution of a weak acid such as vinegar's acetic acid is, worked out without the usual shortcuts, so it stays right even when the acid is very dilute or very weak and the water's own hydrogen ions matter.",
+ "target": {
+  "name": "pH",
+  "unit": "1",
+  "meaning": "pH = -log10 of the hydrogen-ion concentration expressed in mol/L"
+ },
+ "inputs": [
+  {
+   "name": "C_a",
+   "unit": "1",
+   "meaning": "total (analytical) acid concentration divided by the standard concentration 1 mol/L, i.e. the molarity as a pure number",
+   "range": [
+    1e-06,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "pK_a",
+   "unit": "1",
+   "meaning": "-log10 of the acid dissociation constant K_a (K_a on the mol/L scale)",
+   "range": [
+    2,
+    10
+   ]
+  },
+  {
+   "name": "pK_w",
+   "unit": "1",
+   "meaning": "-log10 of the ion product of water K_w (mol/L scale); 14.00 at 25 C",
+   "range": [
+    12.5,
+    15
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "root(1 - 10**(-pK_a)*C_a/(10**(-x)*(10**(-x) + 10**(-pK_a))) - 10**(2*x - pK_w), x, -log((2*10**(-pK_a)*C_a/(10**(-pK_a) + sqrt(10**(-2*pK_a) + 4*10**(-pK_a)*C_a)))**2 + 10**(-pK_w))/(2*log(10)))"
+ },
+ "limits": [
+  {
+   "name": "everyday approximation: weakly dissociated acid, water negligible (K_w << K_a*C << C**2)",
+   "at": {
+    "C_a": 1,
+    "pK_a": 8,
+    "pK_w": 14
+   },
+   "form": "(pK_a - log(C_a)/log(10))/2",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "extreme dilution: the solution is neutral water",
+   "at": {
+    "C_a": 1e-12,
+    "pK_a": 5,
+    "pK_w": 14
+   },
+   "form": "pK_w/2",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "fully dissociated acid (K_a >> C, water negligible)",
+   "at": {
+    "C_a": 0.001,
+    "pK_a": -3,
+    "pK_w": 14
+   },
+   "form": "-log(C_a)/log(10)",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "C_a": 0.1,
+    "pK_a": 4.74473,
+    "pK_w": 14
+   },
+   "value": 2.87,
+   "tolerance": 0.003,
+   "source": "Standard general-chemistry worked example: 0.10 M acetic acid with K_a = 1.8e-5 has pH 2.87 (value quoted to two decimals; specific textbook edition and page to trace)"
+  },
+  {
+   "at": {
+    "C_a": 1e-08,
+    "pK_a": -6,
+    "pK_w": 14
+   },
+   "value": 6.98,
+   "tolerance": 0.001,
+   "source": "Widely quoted textbook result that 1.0e-8 M HCl (a fully dissociated acid) has pH 6.98, not 8, because of water autoionization (specific textbook edition and page to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "everyday weak-acid approximation (dissociation small, water ignored)",
+   "expression": "(pK_a - log(C_a)/log(10))/2",
+   "source": "standard general-chemistry textbooks; original attribution to trace"
+  },
+  {
+   "name": "quadratic form (water ignored, dissociation not assumed small)",
+   "expression": "-log((-10**(-pK_a) + sqrt(10**(-2*pK_a) + 4*10**(-pK_a)*C_a))/2)/log(10)",
+   "source": "follows from Ostwald's dilution law (W. Ostwald, 1888); standard in analytical-chemistry textbooks"
+  },
+  {
+   "name": "very weak or very dilute acid (dissociation small, water kept)",
+   "expression": "-log(sqrt(10**(-pK_a)*C_a + 10**(-pK_w)))/log(10)",
+   "source": "standard in ionic-equilibrium texts, e.g. J. N. Butler, Ionic Equilibrium (1964); page to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "dissociation equilibrium",
+   "what": "the mass-action law for a weak electrolyte, K_a = [H+][A-]/[HA] (dilution law)",
+   "source": "W. Ostwald, Z. Phys. Chem. 2, 36 (1888)"
+  },
+  {
+   "stage": "definition of pH",
+   "what": "pH as the negative decimal logarithm of the hydrogen-ion concentration",
+   "source": "S. P. L. Sorensen, Biochem. Z. 21, 131 (1909)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "combining the charge balance [H+] = [A-] + [OH-], the mass balance C = [HA] + [A-], K_a and K_w gives the cubic h**3 + K_a*h**2 - (K_w + K_a*C)*h - K_a*K_w = 0, whose single positive root is [H+]; the definition here is the same equation written as 1 = K_a*C/(h*(h + K_a)) + K_w/h**2 with h = 10**(-pH)",
+   "source": "systematic treatment in J. N. Butler, Ionic Equilibrium: A Mathematical Approach (Addison-Wesley, 1964); first publication of the cubic to trace"
+  },
+  {
+   "stage": "approximations in use",
+   "what": "dropping K_w gives the quadratic; additionally assuming small dissociation gives pH = (pK_a - log10 C)/2",
+   "source": "standard textbooks; to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "ostwald-dilution-degree-of-dissociation",
+   "type": "limit of",
+   "note": "dropping water autoionization (K_w -> 0) reduces the cubic to Ostwald's quadratic, with [H+] = alpha*C"
+  },
+  {
+   "to": "dilute-strong-acid-ph",
+   "type": "limit of",
+   "note": "for K_a -> infinity the cubic reduces to the strong-acid quadratic h**2 - C*h - K_w = 0"
+  },
+  {
+   "to": "debye-huckel-activity-coefficient",
+   "type": "uses",
+   "note": "this spec sets activity coefficients to 1; real solutions need activity corrections to K_a and K_w"
+  },
+  {
+   "to": "vant-hoff-equilibrium-constant",
+   "type": "uses",
+   "note": "temperature dependence of K_a and K_w (pK_w is an input here for that reason)"
+  }
+ ],
+ "sources": [
+  "W. Ostwald, Z. Phys. Chem. 2, 36 (1888)",
+  "S. P. L. Sorensen, Biochem. Z. 21, 131 (1909)",
+  "J. N. Butler, Ionic Equilibrium: A Mathematical Approach, Addison-Wesley (1964)",
+  "D. C. Harris, Quantitative Chemical Analysis, W. H. Freeman (chapters on systematic treatment of equilibrium and monoprotic acid-base equilibria; edition and pages to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "weak-acid-ph-exact",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: everyday approximation: weakly dissociated acid, water negligible (K_w << K_a*C << C**2)",
+     "passed": true,
+     "note": "form vs exact 5.37e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: extreme dilution: the solution is neutral water",
+     "passed": true,
+     "note": "form vs exact 3.07e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: fully dissociated acid (K_a >> C, water negligible)",
+     "passed": true,
+     "note": "form vs exact 1.43e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Standard general-chemistry worked example: 0.10 M acetic acid with K_a = 1.8e-5 has pH 2.87 (value quoted to two decimals; specific textbook edition and page to trace))",
+     "passed": true,
+     "note": "exact 2.875278304 vs published 2.87 (1.8e-03, allowed 0.003)"
+    },
+    {
+     "check": "published value (Widely quoted textbook result that 1.0e-8 M HCl (a fully dissociated acid) has pH 6.98, not 8, because of water autoionization (specific textbook edition and page to trace))",
+     "passed": true,
+     "note": "exact 6.978294314 vs published 6.98 (2.4e-04, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "For the first known value (C_a = 0.1, pK_a = 4.74473, pK_w = 14), the exact root is pH = 2.8753 (which rounds to 2.88, not 2.87). The quoted value 2.87 comes from the small-dissociation approximation (2.8724) used in introductory worked examples and only passes because of the loose relative tolerance (0.003).",
+     "severity": "minor"
+    },
+    {
+     "issue": "Both known_values and several lineage/in_use entries have untraced textbook citations ('edition and page to trace') rather than specific edition and page references.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. N. Butler, Ionic Equilibrium: A Mathematical Approach (Addison-Wesley, 1964); D. C. Harris, Quantitative Chemical Analysis (W. H. Freeman)"
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "earlier_reviews": [
+   {
+    "by": "cursor-cli (grok-4.7-medium)",
+    "verdict": "not reviewed",
+    "issues": [],
+    "error": "RuntimeError: cursor-agent error (exit 1): ActionRequiredError: Weekly usage limit reached. It resets in 3 days. Buy credits to keep going now, or upgrade your plan for more weekly usage.\n"
+   },
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "Several test points lie outside the spec's own declared input ranges. The extreme-dilution limit uses C_a = 1e-12, but the declared range is [1e-6, 1]. The fully dissociated limit uses pK_a = -3 and the HCl known value uses pK_a = -6, but the declared range is [2, 10]. The physics at these points is right: the cubic is valid there, and the expected forms and values are correct. Fix this by widening the declared ranges (C_a down to about 1e-12, pK_a down to about -6) or by flagging these points as outside the nominal domain.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The acetic-acid known value of 2.87 is the rounded output of the textbook shortcut sqrt(K_a*C), which gives 2.872. The exact cubic, and the quadratic, give 2.8753 here (h = 1.3327e-3 mol/L). The difference from 2.87 is 0.0053. That passes only if the 0.003 tolerance is relative (0.3%), not absolute. Some textbooks quote this case as 2.88. The value is legitimate as a two-decimal published figure, but the tolerance should be stated clearly as relative, or widened to about 0.006 absolute, so the check does not hinge on rounding.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'everyday approximation' limit uses C_a = 1, pK_a = 8. The approximation does hold well there: K_w/(K_a*C) = 1e-6 and the dissociation fraction is 1e-4, so the exact pH differs from 4 by about 2e-5. But that is close to the 1e-4 tolerance. A more strongly separated point, such as C_a = 1 and pK_a = 10 (pH 5), would test the law more robustly. Separately, the limit's label K_w << K_a*C << C**2 is a dimensionless shorthand and should be read with C as the number C_a.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Two sources still carry 'to trace' placeholders: the textbook pages for both known values, and the first publication of the cubic. The cited works themselves are real: Ostwald, Z. Phys. Chem. 2, 36 (1888); Sorensen, Biochem. Z. 21, 131 (1909); Butler, Ionic Equilibrium (Addison-Wesley, 1964); Harris, Quantitative Chemical Analysis. A concrete citation for 1.0e-8 M HCl giving pH 6.98 is Harris, Quantitative Chemical Analysis, in the chapter on systematic treatment of equilibrium.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The charge balance [H+] = [A-] + [OH-], the mass balance C = [HA] + [A-], K_a = [H+][A-]/[HA] and K_w = [H+][OH-] combine into h^3 + K_a h^2 - (K_w + K_a C) h - K_a K_w = 0 (Harris, Quantitative Chemical Analysis, chapter on monoprotic acid-base equilibria; Butler, Ionic Equilibrium, 1964). Dividing by h^3 gives 1 = K_a C/(h(h+K_a)) + K_w/h^2, and K_w/h^2 = 10^(2 pH - pK_w). This is exactly the spec's root equation, with a correct initial guess. The limits check out: K_w -> 0 gives Ostwald's quadratic, small dissociation gives pH = (pK_a - log10 C)/2, K_a -> infinity gives the strong-acid quadratic h^2 - C h - K_w = 0 (pH 6.978 for C = 1e-8), and C -> 0 gives pH = pK_w/2. All three in_use expressions are the correct standard forms.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ],
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

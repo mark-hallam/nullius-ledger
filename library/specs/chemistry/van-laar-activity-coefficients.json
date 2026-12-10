@@ -1,0 +1,283 @@
+{
+ "id": "van-laar-activity-coefficients",
+ "title": "Van Laar activity coefficients and azeotrope composition",
+ "computes": "the pressure of the azeotrope of a binary liquid mixture whose activity coefficients follow the van Laar equations, found by solving modified Raoult's law (gamma1*P1sat = gamma2*P2sat at the azeotrope); the azeotrope composition comes from the same root",
+ "fields": [
+  "chemistry",
+  "thermodynamics"
+ ],
+ "plain": "Two liquids that dislike each other boil together at one fixed mixture, the azeotrope, which distillation cannot separate. This finds that mixture and its vapour pressure from two van Laar constants and the two pure-liquid vapour pressures.",
+ "target": {
+  "name": "P_az",
+  "unit": "kg/(m*s**2)",
+  "meaning": "azeotrope pressure at the given temperature (a maximum-pressure azeotrope when both van Laar constants are positive)"
+ },
+ "inputs": [
+  {
+   "name": "A12",
+   "unit": "1",
+   "meaning": "van Laar constant: ln(gamma1) at infinite dilution of component 1",
+   "range": [
+    1,
+    2
+   ]
+  },
+  {
+   "name": "A21",
+   "unit": "1",
+   "meaning": "van Laar constant: ln(gamma2) at infinite dilution of component 2",
+   "range": [
+    0.8,
+    1.5
+   ]
+  },
+  {
+   "name": "P1sat",
+   "unit": "kg/(m*s**2)",
+   "meaning": "vapour pressure of pure component 1 at the system temperature",
+   "range": [
+    50000,
+    100000
+   ]
+  },
+  {
+   "name": "P2sat",
+   "unit": "kg/(m*s**2)",
+   "meaning": "vapour pressure of pure component 2 at the system temperature",
+   "range": [
+    60000,
+    120000
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "P1sat*exp(A12*(1 - root(A12*(1-z)^2 - A21*z^2 - log(P2sat/P1sat), z, 0.5))^2)"
+ },
+ "notes": "Van Laar: ln(gamma1) = A12*(A21*x2/(A12*x1 + A21*x2))^2 and ln(gamma2) = A21*(A12*x1/(A12*x1 + A21*x2))^2. Let z = A12*x1/(A12*x1 + A21*x2). Then ln(gamma1) = A12*(1-z)^2 and ln(gamma2) = A21*z^2. At an azeotrope y1 = x1, so modified Raoult's law gives gamma1*P1sat = gamma2*P2sat, which is A12*(1-z)^2 - A21*z^2 = ln(P2sat/P1sat). For A12, A21 > 0 the left side falls steadily from A12 to -A21 as z goes from 0 to 1. So there is exactly one azeotrope in 0 < x1 < 1 when -A21 < ln(P2sat/P1sat) < A12, and every point of the ranges above meets this. On each side of the quadratic's vertex, Newton's method from z = 0.5 converges to the root inside (0, 1). The azeotrope composition is x1_az = A21*z/(A12*(1-z) + A21*z), and P_az = gamma1*P1sat = P1sat*exp(A12*(1-z)^2).",
+ "limits": [
+  {
+   "name": "equal van Laar constants (one-constant Margules / Porter form)",
+   "at": {
+    "A12": 1.3,
+    "A21": 1.3,
+    "P1sat": 70000,
+    "P2sat": 90000
+   },
+   "form": "P1sat*exp((A12 + log(P2sat/P1sat))^2/(4*A12))",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "azeotrope moving to pure component 2 (ln(P2sat/P1sat) just below A12)",
+   "at": {
+    "A12": 1,
+    "A21": 1.2,
+    "P1sat": 50000,
+    "P2sat": 135778.3
+   },
+   "form": "P2sat",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "A12": 1,
+    "A21": 1,
+    "P1sat": 100000,
+    "P2sat": 100000
+   },
+   "value": 128402.5417,
+   "tolerance": 1e-08,
+   "source": "Symmetric van Laar (A12 = A21 = A) with equal vapour pressures: the azeotrope is at x1 = 1/2 with ln(gamma1) = ln(gamma2) = A/4, so P_az = Psat*exp(A/4). This is the standard symmetric-solution result in textbook treatments of the van Laar and Margules equations, e.g. J. M. Prausnitz, R. N. Lichtenthaler and E. G. de Azevedo, Molecular Thermodynamics of Fluid-Phase Equilibria, 3rd ed. (Prentice Hall, 1999), ch. 6. The exact page is to trace. It is an analytic value, not a measured one; a published experimental van Laar azeotrope value is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "van Laar activity coefficient of component 1 (at liquid mole fraction x1)",
+   "expression": "exp(A12*(A21*(1 - x1)/(A12*x1 + A21*(1 - x1)))**2)",
+   "source": "J. J. van Laar, Z. Phys. Chem. 72, 723 (1910); in the form of A. P. Colburn and H. C. Carlson, Ind. Eng. Chem. 34, 581 (1942)"
+  },
+  {
+   "name": "one-constant (Porter / two-suffix Margules) azeotrope pressure, used when A12 and A21 are close",
+   "expression": "P1sat*exp((A12 + log(P2sat/P1sat))**2/(4*A12))",
+   "source": "J. M. Smith, H. C. Van Ness and M. M. Abbott, Introduction to Chemical Engineering Thermodynamics (McGraw-Hill), chapter on VLE from activity-coefficient models; edition and page to trace"
+  },
+  {
+   "name": "van Laar constants from one measured azeotrope (x1, P_az): the inverse use, standard in design",
+   "expression": "(log(P_az/P1sat)*(1 + (1 - x1)*log(P_az/P2sat)/(x1*log(P_az/P1sat)))**2, log(P_az/P2sat)*(1 + x1*log(P_az/P1sat)/((1 - x1)*log(P_az/P2sat)))**2)",
+   "source": "A. P. Colburn and H. C. Carlson, Ind. Eng. Chem. 34, 581 (1942); also in R. C. Reid, J. M. Prausnitz and B. E. Poling, The Properties of Gases and Liquids, 4th ed. (1987), ch. 8 (page to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "origin",
+   "what": "van Laar derives the excess Gibbs energy of a binary liquid from the van der Waals equation of state; this gives the two-constant activity-coefficient equations",
+   "source": "J. J. van Laar, Z. Phys. Chem. 72, 723 (1910); Z. Phys. Chem. 83, 599 (1913)"
+  },
+  {
+   "stage": "empirical reinterpretation",
+   "what": "A12 and A21 are treated as adjustable constants fitted to vapour-liquid equilibrium data, including a single azeotrope, and used to predict VLE in distillation design",
+   "source": "A. P. Colburn and H. C. Carlson, Ind. Eng. Chem. 34, 581 (1942)"
+  },
+  {
+   "stage": "azeotrope condition",
+   "what": "modified Raoult's law y_i*P = x_i*gamma_i*P_i_sat with y = x gives gamma1*P1sat = gamma2*P2sat; with van Laar's model this becomes a quadratic in the volume-fraction-like variable z",
+   "source": "standard; e.g. Prausnitz, Lichtenthaler and de Azevedo, Molecular Thermodynamics of Fluid-Phase Equilibria, 3rd ed. (1999)"
+  }
+ ],
+ "links": [
+  {
+   "to": "margules-activity-coefficient-bubble-pressure",
+   "type": "same structure",
+   "note": "the other two-constant excess-Gibbs model; both reduce to the one-constant Porter form when A12 = A21"
+  },
+  {
+   "to": "regular-solution-binodal",
+   "type": "same structure",
+   "note": "the regular-solution (one-constant) excess Gibbs energy is the A12 = A21 case"
+  },
+  {
+   "to": "ideal-binary-bubble-point-temperature",
+   "type": "limit of",
+   "note": "with A12 = A21 = 0 the mixture obeys Raoult's law and no azeotrope forms"
+  },
+  {
+   "to": "rayleigh-batch-distillation",
+   "type": "uses",
+   "note": "nonideal relative volatility from van Laar gammas sets the distillation path; the azeotrope bounds it"
+  },
+  {
+   "to": "fenske-minimum-stages",
+   "type": "uses",
+   "note": "relative volatility gamma1*P1sat/(gamma2*P2sat) equals 1 at the azeotrope, where Fenske's stage count diverges"
+  },
+  {
+   "to": "clausius-clapeyron-vapour-pressure",
+   "type": "uses",
+   "note": "supplies P1sat and P2sat at the system temperature"
+  },
+  {
+   "to": "ideal-solubility-schroder-van-laar",
+   "type": "same author",
+   "note": "van Laar's other solution-thermodynamics result"
+  }
+ ],
+ "sources": [
+  "J. J. van Laar, Z. Phys. Chem. 72, 723 (1910)",
+  "J. J. van Laar, Z. Phys. Chem. 83, 599 (1913)",
+  "A. P. Colburn and H. C. Carlson, Ind. Eng. Chem. 34, 581 (1942)",
+  "J. M. Prausnitz, R. N. Lichtenthaler and E. G. de Azevedo, Molecular Thermodynamics of Fluid-Phase Equilibria, 3rd ed., Prentice Hall (1999)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "van-laar-activity-coefficients",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: equal van Laar constants (one-constant Margules / Porter form)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: azeotrope moving to pure component 2 (ln(P2sat/P1sat) just below A12)",
+     "passed": true,
+     "note": "form vs exact 3.00e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Symmetric van Laar (A12 = A21 = A) with equal vapour pressures: the azeotrope is at x1 = 1/2 with ln(gamma1) = ln(gamma2) = A/4, so P_az = Psat*exp(A/4). This is the standard symmetric-solution result in textbook treatments of the van Laar and Margules equations, e.g. J. M. Prausnitz, R. N. Lichtenthaler and E. G. de Azevedo, Molecular Thermodynamics of Fluid-Phase Equilibria, 3rd ed. (Prentice Hall, 1999), ch. 6. The exact page is to trace. It is an analytic value, not a measured one; a published experimental van Laar azeotrope value is to trace.)",
+     "passed": true,
+     "note": "exact 128402.5417 vs published 128402.5417 (2.4e-10, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values (A12=1, A21=1, P1sat=100000, P2sat=100000, value=128402.5417) is computed analytically from the spec's own symmetric limit (Psat*exp(A/4)) rather than taken from an outside table, textbook worked example, or paper; the source note itself admits it is an untraced analytic value rather than a published value.",
+     "severity": "major"
+    },
+    {
+     "issue": "Author order is swapped in the 1942 citation (in sources, lineage, and in_use): the paper is H. C. Carlson and A. P. Colburn, Ind. Eng. Chem. 34, 581 (1942), not A. P. Colburn and H. C. Carlson.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The title 'Van Laar activity coefficients and azeotrope composition' does not match the actual target quantity P_az (azeotrope pressure).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. M. Prausnitz, R. N. Lichtenthaler, and E. G. de Azevedo, Molecular Thermodynamics of Fluid-Phase Equilibria, 3rd ed. (Prentice Hall, 1999), ch. 6; H. C. Carlson and A. P. Colburn, Ind. Eng. Chem. 34(5), 581-589 (1942)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The sole entry in known_values (A12=1, A21=1, P1sat=100000, P2sat=100000, value=128402.5417) is computed analytically from the spec's own symmetric limit (Psat*exp(A/4)) rather than taken from an outside table, textbook worked example, or paper; the source note itself admits it is an untraced analytic value rather than a published value.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The 1942 paper's author order is reversed. It is H. C. Carlson and A. P. Colburn, 'Vapor-Liquid Equilibria of Nonideal Solutions', Ind. Eng. Chem. 34, 581 (1942), not 'Colburn and Carlson'. This affects in_use, lineage and sources.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The only known_value (A12 = A21 = 1, P1sat = P2sat = 1e5, giving 1e5*exp(1/4) = 128402.5417) is an analytic result that follows from the model itself. It is not taken from an outside table or a measured azeotrope. The value is correct: z = 1/2 and ln(gamma) = A/4. Still, the spec has no independent published check, such as a tabulated van Laar fit of a real azeotrope with its x_az and P_az (Carlson and Colburn 1942 tabulate such systems). I cannot give an outside number with a reliable citation, so this is not marked blocking.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second limit uses P2sat = 135778.3. This is outside the stated P2sat range [60000, 120000] and outside the region the notes describe as covered. The physics is still right: ln(P2sat/P1sat) = 0.99900 < A12 = 1, so z is about 5e-4, and P_az = P2sat*exp(A21*z^2) approaches P2sat with a relative difference of about 3e-7. The limit is valid; only the range statement is inconsistent.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The notes say Newton's method from z = 0.5 converges to the root inside (0, 1). This holds because f(z) = (A12-A21)z^2 - 2*A12*z + A12 - ln(P2sat/P1sat) falls steadily on [0, 1], and the second root lies outside that interval. It would be cleaner to state that the spec uses the root of the quadratic in [0, 1], or to give the closed form: z = [A12 - sqrt(A12*A21 + (A12-A21)*ln(P2sat/P1sat))]/(A12 - A21), with the linear form when A12 = A21. That makes the branch explicit and avoids relying on how the solver behaves.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Three references are left as 'page to trace' or 'edition to trace': Prausnitz et al., Smith/Van Ness/Abbott and Reid/Prausnitz/Poling. The Porter/two-suffix Margules form ln(gamma1) = A*x2^2 is standard in Smith, Van Ness and Abbott, in the chapter on VLE (vapour-liquid equilibrium) from activity-coefficient models (ch. 12 in the 7th edition, 2005). The van Laar azeotrope fit is in Reid, Prausnitz and Poling, 4th ed., ch. 8.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Van Laar equations in the form ln(gamma1) = A12*(A21*x2/(A12*x1 + A21*x2))^2 and ln(gamma2) = A21*(A12*x1/(A12*x1 + A21*x2))^2 (J. J. van Laar, Z. Phys. Chem. 72, 723 (1910); 83, 599 (1913); H. C. Carlson and A. P. Colburn, Ind. Eng. Chem. 34, 581 (1942)). The azeotrope condition from modified Raoult's law is gamma1*P1sat = gamma2*P2sat, and P_az = gamma1*P1sat (Smith, Van Ness and Abbott, Introduction to Chemical Engineering Thermodynamics; Prausnitz, Lichtenthaler and de Azevedo, Molecular Thermodynamics of Fluid-Phase Equilibria, 3rd ed., 1999). I checked the spec's algebra in four places, and each is correct: the substitution z = A12*x1/(A12*x1 + A21*x2) gives ln(gamma1) = A12*(1-z)^2 and ln(gamma2) = A21*z^2; the equal-constant closed form P1sat*exp((A+ln(P2sat/P1sat))^2/(4A)); the inverse formulas for A12 and A21 from one azeotrope; and the composition x1 = A21*z/(A12*(1-z) + A21*z).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

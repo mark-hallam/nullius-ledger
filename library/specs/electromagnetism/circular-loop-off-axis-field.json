@@ -1,0 +1,269 @@
+{
+ "id": "circular-loop-off-axis-field",
+ "title": "Off-axis magnetic field of a circular current loop",
+ "computes": "the axial component B_z of the magnetic field at any point (r, z) around a thin circular loop of radius a carrying current I, from the complete elliptic integrals K and E (the radial component B_r is given in in_use); the dipole field is only its far-field limit",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "The exact magnetic field of a single ring of current at any point near it, not just on its axis or far away, where the usual simple formulas only approximate it.",
+ "target": {
+  "name": "B_z",
+  "unit": "kg/(s**2*A)",
+  "meaning": "axial (z) component of the magnetic flux density, in tesla"
+ },
+ "inputs": [
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "radial distance of the field point from the loop axis",
+   "range": [
+    0,
+    2
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "z",
+   "unit": "m",
+   "meaning": "axial distance of the field point from the plane of the loop (kept away from the wire)",
+   "range": [
+    0.2,
+    2
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "loop radius",
+   "range": [
+    0.05,
+    0.5
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "I",
+   "unit": "A",
+   "meaning": "current in the loop",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "mu0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "mu0*I/(2*pi*sqrt((a+r)**2+z**2))*(integral(1/sqrt(1-4*a*r/((a+r)**2+z**2)*sin(t)**2), t, 0, pi/2) + (a**2-r**2-z**2)/((a-r)**2+z**2)*integral(sqrt(1-4*a*r/((a+r)**2+z**2)*sin(t)**2), t, 0, pi/2))"
+ },
+ "limits": [
+  {
+   "name": "near the axis (r << a): the on-axis Biot-Savart field",
+   "at": {
+    "r": 0.0001,
+    "z": 0.2,
+    "a": 0.1,
+    "I": 1
+   },
+   "form": "mu0*I*a**2/(2*(a**2+z**2)**(3/2))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "far field (r**2 + z**2 >> a**2): magnetic dipole of moment I*pi*a**2",
+   "at": {
+    "r": 1.2,
+    "z": 1.6,
+    "a": 0.05,
+    "I": 1
+   },
+   "form": "mu0*I*a**2*(3*z**2/(r**2+z**2)-1)/(4*(r**2+z**2)**(3/2))",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "r": 0,
+    "z": 0,
+    "a": 0.1,
+    "I": 1
+   },
+   "value": 6.28318530635e-06,
+   "tolerance": 1e-08,
+   "source": "Field at the centre of a circular loop, B = mu0*I/(2*a) (standard textbook result, e.g. Jackson, Classical Electrodynamics, 3rd ed., 1999, Section 5.5); value uses CODATA 2022 mu0 = 1.25663706127e-6 N/A^2. The point lies outside the z input range, but the definition is regular there (k = 0)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "axial component in elliptic integrals (parameter m = k**2)",
+   "expression": "mu0*I/(2*pi*sqrt((a+r)**2+z**2))*(elliptic_k(4*a*r/((a+r)**2+z**2)) + (a**2-r**2-z**2)/((a-r)**2+z**2)*elliptic_e(4*a*r/((a+r)**2+z**2)))",
+   "source": "Smythe, Static and Dynamic Electricity, 1950 (section to trace); Simpson, Lane, Immer and Youngquist, NASA Technical Memorandum, 2001 (report number to trace)"
+  },
+  {
+   "name": "radial component in elliptic integrals (r > 0)",
+   "expression": "mu0*I*z/(2*pi*r*sqrt((a+r)**2+z**2))*(-elliptic_k(4*a*r/((a+r)**2+z**2)) + (a**2+r**2+z**2)/((a-r)**2+z**2)*elliptic_e(4*a*r/((a+r)**2+z**2)))",
+   "source": "Smythe, Static and Dynamic Electricity, 1950 (section to trace); Simpson et al., NASA Technical Memorandum, 2001 (report number to trace)"
+  },
+  {
+   "name": "vector potential, from which both components follow by B = curl A",
+   "expression": "mu0*I*a/(pi*sqrt(a**2+r**2+z**2+2*a*r))*((2-m)*elliptic_k(m)-2*elliptic_e(m))/m, with m = 4*a*r/((a+r)**2+z**2)",
+   "source": "Jackson, Classical Electrodynamics, 3rd ed., 1999, Section 5.5 (equation number to trace)"
+  },
+  {
+   "name": "on-axis field",
+   "expression": "mu0*I*a**2/(2*(a**2+z**2)**(3/2))",
+   "source": "Jackson, Classical Electrodynamics, 3rd ed., 1999, Section 5.5"
+  },
+  {
+   "name": "far-field dipole approximation, axial component",
+   "expression": "mu0*I*a**2*(3*z**2/(r**2+z**2)-1)/(4*(r**2+z**2)**(3/2))",
+   "source": "Jackson, Classical Electrodynamics, 3rd ed., 1999, Section 5.6"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "law",
+   "what": "Biot-Savart law for a current element",
+   "source": "Biot and Savart, 1820"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "integration of Biot-Savart around the ring gives the azimuthal vector potential and the field in complete elliptic integrals of the first and second kind",
+   "source": "Maxwell, A Treatise on Electricity and Magnetism, 1873 (article to trace); Smythe, 1950"
+  },
+  {
+   "stage": "convenient closed form",
+   "what": "B_r and B_z written with the elliptic integrals and no derivatives, for use in coil design",
+   "source": "Simpson, Lane, Immer and Youngquist, NASA Technical Memorandum, 2001"
+  },
+  {
+   "stage": "approximation",
+   "what": "multipole expansion: the leading term far from the loop is the magnetic dipole field",
+   "source": "Jackson, Classical Electrodynamics, 3rd ed., 1999, Section 5.6"
+  }
+ ],
+ "links": [
+  {
+   "to": "coaxial-loops-mutual-inductance",
+   "type": "same structure",
+   "note": "Maxwell's mutual inductance of coaxial loops is the flux of this loop's field through a second ring, with the same modulus k**2 = 4*a*r/((a+r)**2+z**2)"
+  },
+  {
+   "to": "finite-solenoid-axial-field",
+   "type": "built on",
+   "note": "the solenoid field is a superposition of loop fields; on the axis it is the integral of the r -> 0 limit of this formula"
+  },
+  {
+   "to": "solenoid-inductance-nagaoka",
+   "type": "uses",
+   "note": "Nagaoka's coefficient comes from integrating loop-to-loop interactions written with the same elliptic integrals"
+  },
+  {
+   "to": "ellipsoid-demagnetizing-factor",
+   "type": "same structure",
+   "note": "another magnetostatics result that needs complete elliptic integrals in general and simplifies only in limits"
+  }
+ ],
+ "sources": [
+  "J. D. Jackson, Classical Electrodynamics, 3rd ed., Wiley (1999), Sections 5.5 and 5.6",
+  "W. R. Smythe, Static and Dynamic Electricity, 2nd ed., McGraw-Hill (1950) (section to trace)",
+  "J. C. Simpson, J. E. Lane, C. D. Immer, R. C. Youngquist, Simple Analytic Expressions for the Magnetic Field of a Circular Current Loop, NASA Technical Memorandum (2001) (report number to trace)",
+  "CODATA 2022 recommended value of the vacuum magnetic permeability mu0"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "circular-loop-off-axis-field",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: near the axis (r << a): the on-axis Biot-Savart field",
+     "passed": true,
+     "note": "form vs exact 4.50e-07 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: far field (r**2 + z**2 >> a**2): magnetic dipole of moment I*pi*a**2",
+     "passed": true,
+     "note": "form vs exact 4.74e-04 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Field at the centre of a circular loop, B = mu0*I/(2*a) (standard textbook result, e.g. Jackson, Classical Electrodynamics, 3rd ed., 1999, Section 5.5); value uses CODATA 2022 mu0 = 1.25663706127e-6 N/A^2. The point lies outside the z input range, but the definition is regular there (k = 0).)",
+     "passed": true,
+     "note": "exact 6.283185306e-6 vs published 6.28318530635e-06 (1.1e-16, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Citation locators are unfinished placeholders ('section to trace', 'article to trace', 'equation number to trace', 'report number to trace'). The works themselves are real and the formulas match them: Smythe, Static and Dynamic Electricity, 2nd ed. (1950); Maxwell, Treatise (1873), circular currents; Jackson, Classical Electrodynamics, 3rd ed. (1999), §§5.5–5.6; Simpson, Lane, Immer and Youngquist, Simple Analytic Expressions for the Magnetic Field of a Circular Current Loop (NASA report dated 2001, later NASA/TM-2013-217919). No effect on the definition.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "SI filamentary loop, cylindrical (r, z), k^2 = m = 4*a*r/((a+r)^2+z^2): B_z = mu0*I/(2*pi*sqrt((a+r)^2+z^2)) * [K(m) + (a^2-r^2-z^2)/((a-r)^2+z^2)*E(m)], with K=∫_0^{π/2}(1-m sin^2 t)^{-1/2} dt and E=∫_0^{π/2}(1-m sin^2 t)^{1/2} dt (Smythe; Simpson et al.). On axis this is mu0*I*a^2/(2*(a^2+z^2)^{3/2}); at the centre mu0*I/(2*a). Dipole limit with moment m_z=I*pi*a^2: B_z=mu0*I*a^2*(3*z^2/R^2-1)/(4*R^3), R^2=r^2+z^2 (Jackson §§5.5–5.6). The spec's B_z, B_r, A_phi, both limits, and the centre value 6.28318530635e-6 T (mu0=1.25663706127e-6, CODATA 2022) all match."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is at r = 0, z = 0. At that point the formula reduces to the on-axis result B = mu0*I/(2a), and the near-axis limit already tests the on-axis law. So no published value checks the off-axis elliptic-integral structure, which is the formula's whole purpose. An off-axis value taken from an outside source should be added. Simpson et al. 2001 and standard coil-design tables give B_z at points such as r = a/2, z = a/2. Without one, an error in the E coefficient that vanishes at r = 0 (for example the sign of r**2 in (a**2 - r**2 - z**2)) would be caught only by the far-field limit, at loose 1% tolerance.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value also sits outside the declared input range: z = 0 while the range starts at 0.2. The spec says so openly, and the formula is regular there (k = 0, K = E = pi/2, bracket = pi). Still, a known value inside the stated domain is better.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several sources are left untraced. Simpson, Lane, Immer and Youngquist is NASA Technical Report 20010038494 (2001), reissued as NASA/TM-2013-217919. Smythe, Static and Dynamic Electricity, 2nd ed. 1950, gives the loop field in Section 7.10. Jackson 3rd ed. gives the vector potential as Eq. (5.37), A_phi = (mu0/4pi)*4Ia/sqrt(a^2+r^2+2ar sin(theta))*[((2-k^2)K - 2E)/k^2], in spherical coordinates. In cylindrical coordinates that is the spec's a^2+rho^2+z^2+2a*rho. Maxwell's Treatise treats the ring in Vol. II, Art. 701.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The tolerance on the near-axis limit is tight compared with the first neglected term. The O(r^2) correction to the on-axis field at r = 1e-4, z = 0.2, a = 0.1 is about (3/4)*(4z^2 - a^2)*r^2/(a^2+z^2)^2 ≈ 4e-7 relative, so 1e-6 passes with little margin. This is acceptable, but r = 1e-5 would separate the two laws more cleanly.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "B_z = mu0*I/(2*pi*sqrt((a+r)^2+z^2)) * [K(m) + (a^2 - r^2 - z^2)/((a-r)^2+z^2) * E(m)] and B_r = mu0*I*z/(2*pi*r*sqrt((a+r)^2+z^2)) * [-K(m) + (a^2 + r^2 + z^2)/((a-r)^2+z^2) * E(m)], with parameter m = k^2 = 4ar/((a+r)^2+z^2). Sources: Simpson, Lane, Immer and Youngquist, NASA TR 20010038494 (2001), Eqs. for B_rho and B_z; Smythe, Static and Dynamic Electricity, 2nd ed. (1950), Sec. 7.10; Jackson, Classical Electrodynamics, 3rd ed. (1999), Eq. (5.37) for A_phi. The spec's exact definition, written as integrals for K and E, matches these with the correct prefactor and coefficients. The on-axis limit mu0*I*a^2/(2(a^2+z^2)^{3/2}) is correct. The far-field dipole B_z = mu0*I*a^2*(3z^2/R^2 - 1)/(4R^3) with m = I*pi*a^2 is correct. The centre value mu0*I/(2a) = 6.28318530635e-6 T for a = 0.1 m, I = 1 A, with CODATA 2022 mu0, is correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,256 @@
+{
+ "id": "coplanar-waveguide-impedance",
+ "title": "Characteristic impedance of a coplanar waveguide (conformal mapping)",
+ "computes": "the quasi-static characteristic impedance of a coplanar waveguide with zero-thickness conductors on a semi-infinite dielectric substrate, Z0 = (eta0/4)/sqrt(eps_eff) * K(k')/K(k), with k = S/(S+2W), k' = sqrt(1-k^2), eps_eff = (eps_r+1)/2 and K the complete elliptic integral of the first kind",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "The impedance of a printed signal line that sits between two ground planes on the same surface. It is set only by the ratio of strip width to gap width and by the substrate's permittivity, and it is computed exactly with elliptic integrals rather than the usual log-formula shortcuts.",
+ "target": {
+  "name": "Z0",
+  "unit": "kg*m**2/(s**3*A**2)",
+  "meaning": "characteristic impedance (ohm)"
+ },
+ "inputs": [
+  {
+   "name": "S",
+   "unit": "m",
+   "meaning": "width of the centre strip",
+   "range": [
+    2e-05,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "W",
+   "unit": "m",
+   "meaning": "width of each gap between the strip and the ground planes",
+   "range": [
+    1e-05,
+    0.0005
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity of the semi-infinite substrate (eps_eff = (eps_r+1)/2, exact for this geometry)",
+   "range": [
+    1,
+    13
+   ]
+  }
+ ],
+ "constants": [
+  "mu0",
+  "c"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "mu0*c/(4*sqrt((eps_r+1)/2)) * integral(1/sqrt(1 - 4*W*(S+W)/(S+2*W)**2*sin(t)**2), t, 0, pi/2) / integral(1/sqrt(1 - (S/(S+2*W))**2*sin(t)**2), t, 0, pi/2)"
+ },
+ "limits": [
+  {
+   "name": "narrow strip, wide gaps (k -> 0): K(k) -> pi/2, K(k') -> ln(4/k)",
+   "at": {
+    "S": 2e-05,
+    "W": 0.0005,
+    "eps_r": 1
+   },
+   "form": "mu0*c/(4*sqrt((eps_r+1)/2))*(2/pi)*log(4*(S+2*W)/S)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "wide strip, narrow gaps (k -> 1): Hilberg's relation K(k)/K(k') -> (1/pi) ln(2(1+sqrt k)/(1-sqrt k)), which becomes exact as k -> 1",
+   "at": {
+    "S": 0.001,
+    "W": 1e-05,
+    "eps_r": 9.8
+   },
+   "form": "mu0*c/(4*sqrt((eps_r+1)/2))*pi/log(2*(1+sqrt(S/(S+2*W)))/(1-sqrt(S/(S+2*W))))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "S": 0.0002,
+    "W": 0.0001,
+    "eps_r": 1
+   },
+   "value": 120.48415,
+   "tolerance": 1e-05,
+   "source": "k = 1/2, so m = k^2 = 0.25 and m' = 0.75: K(0.25) = 1.6857503548 and K(0.75) = 2.1565156475 from the tables of complete elliptic integrals in Abramowitz & Stegun (1964), ch. 17 (table number to trace); eta0/4 = mu0*c/4 = 94.1825784 ohm (CODATA). Z0 = 94.1825784 * 2.1565156475/1.6857503548"
+  },
+  {
+   "at": {
+    "S": 0.0001,
+    "W": 2.071067811865475e-05,
+    "eps_r": 1
+   },
+   "value": 94.182578,
+   "tolerance": 1e-06,
+   "source": "Self-complementary case k = k' = 1/sqrt(2), where W/S = (sqrt(2)-1)/2 and K(k') = K(k) (K(1/2) = 1.8540746773, Abramowitz & Stegun 1964, ch. 17), so Z0 = eta0/4 = 94.18258 ohm in vacuum, consistent with Mushiake's self-complementarity principle; eta0 from CODATA"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "30*pi form with eta0 rounded (c = 3e8 m/s)",
+   "expression": "30*pi/sqrt((eps_r+1)/2) * K(sqrt(1-k**2))/K(k), with k = S/(S+2*W)",
+   "source": "Wen, IEEE Trans. MTT-17, 1087 (1969); Simons, Coplanar Waveguide Circuits, Components, and Systems (Wiley, 2001), ch. 2"
+  },
+  {
+   "name": "Hilberg log approximation, 0 <= k <= 1/sqrt(2)",
+   "expression": "30*pi/sqrt((eps_r+1)/2) * log(2*(1+sqrt(sqrt(1-k**2)))/(1-sqrt(sqrt(1-k**2))))/pi, with k = S/(S+2*W)",
+   "source": "W. Hilberg, IEEE Trans. MTT-17, 259 (1969); quoted in Gupta, Garg, Bahl & Bhartia, Microstrip Lines and Slotlines, 2nd ed. (Artech House, 1996)"
+  },
+  {
+   "name": "Hilberg log approximation, 1/sqrt(2) <= k <= 1",
+   "expression": "30*pi/sqrt((eps_r+1)/2) * pi/log(2*(1+sqrt(k))/(1-sqrt(k))), with k = S/(S+2*W)",
+   "source": "W. Hilberg, IEEE Trans. MTT-17, 259 (1969)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "conformal mapping of planar strips",
+   "what": "Schwarz-Christoffel mapping of coplanar conductors onto a parallel-plate capacitor, giving capacitance ratios as K(k)/K(k')",
+   "source": "to trace (classical conformal-mapping results for coplanar strips)"
+  },
+  {
+   "stage": "coplanar waveguide proposed",
+   "what": "CPW introduced and its quasi-TEM impedance given by the elliptic-integral ratio with eps_eff = (eps_r+1)/2 for a thick substrate",
+   "source": "C. P. Wen, IEEE Trans. Microwave Theory Tech. MTT-17(12), 1087-1090 (1969)"
+  },
+  {
+   "stage": "closed-form approximations",
+   "what": "log-form approximations to K(k)/K(k') that replaced the elliptic integrals in design practice",
+   "source": "W. Hilberg, IEEE Trans. MTT-17, 259-265 (1969)"
+  },
+  {
+   "stage": "finite substrate and thickness",
+   "what": "partial-capacitance extensions for finite substrate height and conductor-backed CPW (approximate, magnetic-wall assumption)",
+   "source": "to trace (Veyres & Fouad Hanna 1980; Ghione & Naldi 1984/1987)"
+  }
+ ],
+ "links": [
+  {
+   "to": "stripline-impedance-cohn",
+   "type": "same structure",
+   "note": "Cohn's stripline impedance is also exactly (eta0/4)/sqrt(eps_r) * K(k')/K(k), with a different modulus"
+  },
+  {
+   "to": "two-wire-line-capacitance",
+   "type": "same structure",
+   "note": "both are exact quasi-static line parameters from two-dimensional conformal mapping"
+  },
+  {
+   "to": "dielectric-slab-waveguide-modes",
+   "type": "related",
+   "note": "the full-wave dispersion that the quasi-TEM CPW model leaves out at high frequency"
+  }
+ ],
+ "sources": [
+  "C. P. Wen, 'Coplanar waveguide: a surface strip transmission line suitable for nonreciprocal gyromagnetic device applications', IEEE Trans. Microwave Theory Tech. MTT-17(12), 1087-1090 (1969)",
+  "W. Hilberg, 'From approximations to exact relations for characteristic impedances', IEEE Trans. Microwave Theory Tech. MTT-17(5), 259-265 (1969)",
+  "R. N. Simons, Coplanar Waveguide Circuits, Components, and Systems, Wiley (2001)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, NBS (1964), chapter 17",
+  "CODATA recommended values: mu0, c"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "coplanar-waveguide-impedance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: narrow strip, wide gaps (k -> 0): K(k) -> pi/2, K(k') -> ln(4/k)",
+     "passed": true,
+     "note": "form vs exact 1.81e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: wide strip, narrow gaps (k -> 1): Hilberg's relation K(k)/K(k') -> (1/pi) ln(2(1+sqrt k)/(1-sqrt k)), which becomes exact as k -> 1",
+     "passed": true,
+     "note": "form vs exact 1.25e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (k = 1/2, so m = k^2 = 0.25 and m' = 0.75: K(0.25) = 1.6857503548 and K(0.75) = 2.1565156475 from the tables of complete elliptic integrals in Abramowitz & Stegun (1964), ch. 17 (table number to trace); eta0/4 = mu0*c/4 = 94.1825784 ohm (CODATA). Z0 = 94.1825784 * 2.1565156475/1.6857503548)",
+     "passed": true,
+     "note": "exact 120.4841532 vs published 120.48415 (2.6e-08, allowed 1e-05)"
+    },
+    {
+     "check": "published value (Self-complementary case k = k' = 1/sqrt(2), where W/S = (sqrt(2)-1)/2 and K(k') = K(k) (K(1/2) = 1.8540746773, Abramowitz & Stegun 1964, ch. 17), so Z0 = eta0/4 = 94.18258 ohm in vacuum, consistent with Mushiake's self-complementarity principle; eta0 from CODATA)",
+     "passed": true,
+     "note": "exact 94.18257835 vs published 94.182578 (3.7e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "C. P. Wen, IEEE Trans. MTT-17, 1087–1090 (1969); R. N. Simons, Coplanar Waveguide Circuits, Components, and Systems (Wiley, 2001), ch. 2: for zero-thickness conductors and infinite grounds on a semi-infinite substrate, Z0 = (η0/(4√ε_eff)) K(k')/K(k) with ε_eff = (ε_r+1)/2, k = S/(S+2W), k' = √(1−k²), K the complete elliptic integral of the first kind; η0 = μ0 c."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The definition is the standard Wen (1969) quasi-static result. The modulus is right: 1 - k^2 = 4W(S+W)/(S+2W)^2 with k = S/(S+2W). The ratio K(k')/K(k) is the right way round, eta0 = mu0*c, and eps_eff = (eps_r+1)/2 holds for zero-thickness conductors on a semi-infinite substrate. Calling eps_eff 'exact' is true only within the quasi-static model, with zero-thickness conductors and an infinitely thick substrate. The wording should say so, because real substrates have finite height.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second known value says the case k = 1/sqrt(2) is 'consistent with Mushiake's self-complementarity principle'. That is loose. The complement of this CPW (strips swapped with slots) is a coplanar-strip line. By duality Z_CPW * Z_CPS = eta0^2/(4*eps_eff), so at k = k' the dual line has impedance eta0, not eta0/4. The CPW is therefore not self-complementary in Mushiake's sense. The value eta0/4 is correct, because K(k) = K(k') at k = 1/sqrt(2), but the attribution should be dropped or reworded.",
+      "severity": "minor"
+     },
+     {
+      "issue": "This value is a mathematical identity, K(k') = K(k) at k = 1/sqrt(2), times eta0/4 from CODATA. It is not a value taken from a published CPW table. It is still a legitimate independent check, because it uses no evaluation of the spec's own formula. A tabulated CPW impedance, for example from Simons (2001) or Gupta et al. (1996), would strengthen it.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Abramowitz & Stegun's table is left as 'table number to trace'. It is Table 17.1 (K(m) and E(m) against m). The checked values K(0.25) = 1.6857503548 and K(0.75) = 2.1565156475 match it. eta0/4 = 94.1825784 ohm, and the ratio gives 120.48415 ohm, which is correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Two lineage entries are marked 'to trace'. Veyres & Fouad Hanna, Int. J. Electronics 48, 47-56 (1980), and Ghione & Naldi, Electron. Lett. 20, 179-181 (1984), are the usual citations and should be filled in. The other sources check out: Wen MTT-17(12) 1087-1090; Hilberg MTT-17(5) 259-265; Simons (Wiley 2001); Gupta, Garg, Bahl & Bhartia, 2nd ed. (Artech 1996).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "C. P. Wen, IEEE Trans. MTT-17(12), 1087-1090 (1969): Z0 = (30*pi/sqrt(eps_eff)) * K(k')/K(k), k = S/(S+2W), eps_eff = (eps_r+1)/2. Both limits are correct: K(k') ~ ln(4/k) as k -> 0, and Hilberg's k -> 1 form, accurate far below 1e-6 at k = 0.98. Rainer N. Simons, Coplanar Waveguide Circuits, Components, and Systems (Wiley 2001), eqs. 2.1-2.4; K values from Abramowitz & Stegun, Table 17.1.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

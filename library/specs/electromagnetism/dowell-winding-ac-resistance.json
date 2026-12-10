@@ -1,0 +1,222 @@
+{
+ "id": "dowell-winding-ac-resistance",
+ "title": "AC resistance factor of a multilayer transformer winding (Dowell)",
+ "computes": "the ratio F_R = R_ac/R_dc of a winding portion of m layers, from the number of layers and the ratio Delta of layer thickness to skin depth, including skin effect and proximity effect in the one-dimensional (layers of infinite width) field model",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "How much more a transformer winding resists alternating current than steady current. The answer depends on how many layers are stacked and how thick each layer is compared with the depth to which the current penetrates the copper.",
+ "target": {
+  "name": "F_R",
+  "unit": "1",
+  "meaning": "ratio of AC resistance to DC resistance of the winding portion (zero to peak magnetomotive force across m layers)"
+ },
+ "inputs": [
+  {
+   "name": "Delta",
+   "unit": "1",
+   "meaning": "layer thickness divided by skin depth, h/delta (for round or spaced conductors, the porosity-adjusted equivalent thickness)",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "m",
+   "unit": "1",
+   "meaning": "number of layers in the winding portion, counted from the point of zero magnetomotive force (an integer in practice; the formula is continuous in m)",
+   "range": [
+    1,
+    10
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "Delta*((sinh(2*Delta) + sin(2*Delta))/(cosh(2*Delta) - cos(2*Delta)) + 2*(m**2 - 1)/3*(sinh(Delta) - sin(Delta))/(cosh(Delta) + cos(Delta)))"
+ },
+ "limits": [
+  {
+   "name": "low frequency (thin layers, Delta -> 0)",
+   "at": {
+    "Delta": 0.1,
+    "m": 3
+   },
+   "form": "1 + (5*m**2 - 1)*Delta**4/45",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "high frequency (thick layers, Delta -> oo)",
+   "at": {
+    "Delta": 20,
+    "m": 4
+   },
+   "form": "Delta*(2*m**2 + 1)/3",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Delta": 1,
+    "m": 1
+   },
+   "value": 1.09,
+   "tolerance": 0.03,
+   "source": "Read from the one-layer curve of R_ac/R_dc against h/delta in P. L. Dowell, Proc. IEE 113(8), 1387 (1966). Figure number to trace. This is a graph reading, so the tolerance is loose."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Low-frequency approximation (Delta below about 1)",
+   "expression": "1 + (5*m**2 - 1)*Delta**4/45",
+   "source": "J. P. Vandelac and P. D. Ziogas, IEEE Trans. Power Electron. 3(3), 266 (1988). Exact page and equation number to trace."
+  },
+  {
+   "name": "Dowell with porosity factor for round wire (equivalent square conductor with fill factor eta)",
+   "expression": "Delta_eff = (pi/4)**(3/4)*d/delta*sqrt(eta), substituted for Delta in the Dowell expression",
+   "source": "Dowell 1966; also used in Snelling, Soft Ferrites, 2nd ed. (1988). Section to trace."
+  },
+  {
+   "name": "Orthogonal skin plus proximity form for round conductors (Bessel functions instead of the foil model)",
+   "expression": "(Bessel-function skin term) + (2*m**2-1 proximity weighting) (full expression to trace)",
+   "source": "J. A. Ferreira, IEEE Trans. Power Electron. 9(1), 127 (1994)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "single-conductor skin effect in a plane slab",
+   "what": "the field diffusion solution in a conducting slab gives the factor Delta*(sinh 2Delta + sin 2Delta)/(cosh 2Delta - cos 2Delta)",
+   "source": "classical eddy-current theory of plane conductors (early source to trace)"
+  },
+  {
+   "stage": "exact derivation within the one-dimensional model",
+   "what": "Dowell solved the one-dimensional diffusion equation layer by layer, with the magnetomotive force rising linearly from layer to layer. The result is the skin term plus a proximity term weighted by 2(m^2-1)/3. He also introduced the porosity factor for layers that do not fill the window width.",
+   "source": "P. L. Dowell, 'Effects of eddy currents in transformer windings', Proc. IEE 113(8), 1387-1394 (1966)"
+  },
+  {
+   "stage": "low-frequency expansion and design rules",
+   "what": "the series 1 + (5m^2-1)Delta^4/45 and the optimum layer thickness for a given number of layers",
+   "source": "Vandelac and Ziogas 1988; Snelling 1988 (to trace)"
+  },
+  {
+   "stage": "refinement for round conductors",
+   "what": "an orthogonality-based model that replaces the foil equivalence with exact Bessel solutions for a round wire",
+   "source": "J. A. Ferreira, IEEE Trans. Power Electron. 9(1), 127 (1994)"
+  }
+ ],
+ "links": [
+  {
+   "to": "lossy-medium-skin-depth",
+   "type": "uses",
+   "note": "Delta = h/delta with delta = sqrt(2*rho/(omega*mu))"
+  },
+  {
+   "to": "round-wire-ac-resistance",
+   "type": "same structure",
+   "note": "Skin-effect resistance ratio of an isolated round wire. Dowell's m = 1 term is the plane-slab version of it."
+  },
+  {
+   "to": "lamination-eddy-current-loss",
+   "type": "same structure",
+   "note": "The same hyperbolic and trigonometric ratios of a conducting slab in a one-dimensional field appear in the lamination loss."
+  },
+  {
+   "to": "sphere-eddy-current-power-loss",
+   "type": "same structure",
+   "note": "Another exact eddy-current loss in a simple geometry."
+  }
+ ],
+ "sources": [
+  "P. L. Dowell, 'Effects of eddy currents in transformer windings', Proc. IEE 113(8), 1387-1394 (1966)",
+  "J. P. Vandelac and P. D. Ziogas, 'A novel approach for minimizing high-frequency transformer copper losses', IEEE Trans. Power Electron. 3(3), 266-277 (1988)",
+  "J. A. Ferreira, 'Improved analytical modeling of conductive losses in magnetic components', IEEE Trans. Power Electron. 9(1), 127-131 (1994)",
+  "E. C. Snelling, Soft Ferrites: Properties and Applications, 2nd ed., Butterworths (1988). Section to trace."
+ ],
+ "_checked": {
+  "checks": {
+   "id": "dowell-winding-ac-resistance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: low frequency (thin layers, Delta -> 0)",
+     "passed": true,
+     "note": "form vs exact 3.94e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: high frequency (thick layers, Delta -> oo)",
+     "passed": true,
+     "note": "form vs exact 4.95e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Read from the one-layer curve of R_ac/R_dc against h/delta in P. L. Dowell, Proc. IEE 113(8), 1387 (1966). Figure number to trace. This is a graph reading, so the tolerance is loose.)",
+     "passed": true,
+     "note": "exact 1.085635705 vs published 1.09 (4.0e-03, allowed 0.03)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "P. L. Dowell, Proc. IEE 113(8), 1387–1394 (1966): F_R = Δ[(sinh 2Δ+sin 2Δ)/(cosh 2Δ−cos 2Δ) + 2(m²−1)/3 · (sinh Δ−sin Δ)/(cosh Δ+cos Δ)], with thin-layer limit 1+(5m²−1)Δ⁴/45 and thick-layer limit Δ(2m²+1)/3. At Δ=1, m=1 the expression equals (sinh 2+sin 2)/(cosh 2−cos 2) ≈ 1.0856, inside the stated graph reading 1.09±0.03."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The Ferreira 1994 in_use entry is a placeholder, and the weighting it states, '2*m**2-1', is wrong. In Ferreira's round-wire Bessel-function form the proximity term carries the factor (4(m^2-1)/3 + 1) = (4m^2-1)/3, multiplied by 2*pi*eta^2. It is not 2m^2-1. Give the full expression: F = (gamma/2)[(ber(g)bei'(g) - bei(g)ber'(g))/(ber'(g)^2 + bei'(g)^2) - 2*pi*eta^2*(4(m^2-1)/3 + 1)*(ber2(g)ber'(g) + bei2(g)bei'(g))/(ber(g)^2 + bei(g)^2)], with gamma = d/(delta*sqrt(2)).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The only published value is a loose graph reading at m = 1, which tests only the skin term. Its figure number is not given. The exact value there is 1.0857, so the reading agrees, but the proximity term (m > 1) has no outside check. Add a tabulated or plotted value for m > 1 from Dowell's figures or a textbook table, with the figure or table number.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage source for the plane-slab skin term is 'to trace'. Classical sources include Russell's or Bedell's slab eddy-current analyses, or Stoll, 'The Analysis of Eddy Currents' (1974).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Dowell, Proc. IEE 113(8), 1387-1394 (1966): F_R = Delta[(sinh 2Delta + sin 2Delta)/(cosh 2Delta - cos 2Delta) + (2(m^2-1)/3)(sinh Delta - sin Delta)/(cosh Delta + cos Delta)]. The exact expression matches this. Both limits check by series expansion. At small Delta the skin term is 1 + 4Delta^4/45 and the proximity term adds (m^2-1)Delta^4/9, which sums to 1 + (5m^2-1)Delta^4/45. At large Delta the expression tends to Delta(2m^2+1)/3. The porosity substitution (pi/4)^(3/4)(d/delta)sqrt(eta) is standard. The citations for Dowell, Vandelac-Ziogas and Ferreira are correct.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

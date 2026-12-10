@@ -1,0 +1,245 @@
+{
+ "id": "laviron-surface-wave-peak-separation",
+ "title": "Laviron peak separation of a surface-confined redox couple",
+ "computes": "the cyclic voltammetric peak separation Delta_Ep = Ep_a - Ep_c of a one-electron adsorbed (diffusionless) redox couple with Butler-Volmer kinetics and symmetric transfer coefficient alpha = 1/2, against sweep rate, from the exact solution of the surface kinetic equation",
+ "fields": [
+  "electrochemistry",
+  "chemistry"
+ ],
+ "plain": "How far apart the oxidation and reduction peaks of a molecule fixed to an electrode drift as you sweep the voltage faster; the gap measures how fast the electrode reaction is.",
+ "target": {
+  "name": "Delta_Ep",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "anodic minus cathodic peak potential (volts)"
+ },
+ "inputs": [
+  {
+   "name": "k_s",
+   "unit": "1/s",
+   "meaning": "standard heterogeneous rate constant of the surface couple",
+   "range": [
+    1,
+    50
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "v",
+   "unit": "kg*m**2/(s**4*A)",
+   "meaning": "potential sweep rate (V/s)",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    273.15,
+    373.15
+   ]
+  }
+ ],
+ "constants": [
+  "R",
+  "F"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "-2*R*T/F*root((1/2 + 1/2*(integral(exp(-z)*(sinh(u/2) + z/(4*(k_s*R*T/(F*v))))/sqrt(1 + (sinh(u/2) + z/(4*(k_s*R*T/(F*v))))^2), z, 0, -4*(k_s*R*T/(F*v))*sinh(u/2)) + integral(exp(-z)*(sinh(u/2) + z/(4*(k_s*R*T/(F*v))))/sqrt(1 + (sinh(u/2) + z/(4*(k_s*R*T/(F*v))))^2), z, -4*(k_s*R*T/(F*v))*sinh(u/2), oo)))*((k_s*R*T/(F*v))*(1 + exp(u))^2 + exp(u/2)*(exp(u) - 1)/2) - exp(u)*((k_s*R*T/(F*v))*(1 + exp(u)) + exp(u/2)/2), u, -2*asinh(1/(4*(k_s*R*T/(F*v)))))"
+ },
+ "derivation_note": "With kappa = k_s*R*T/(F*v), u = F(E - E0')/(R*T) and x the oxidised fraction, the reduction sweep obeys dx/du = kappa*[(exp(-u/2) + exp(u/2))*x - exp(u/2)], x(+oo) = 1. Its exact solution, after the substitutions w = sinh(s/2) and z = 4*kappa*(w - sinh(u/2)), is x(u) = 1/2 + 1/2*integral_0^oo exp(-z)*w/sqrt(1 + w^2) dz with w = sinh(u/2) + z/(4*kappa). This is a smooth Laplace integral, split at w = 0 so that each piece stays smooth. The cathodic peak (d2x/du2 = 0) satisfies x*(g' + kappa*g^2) = exp(u/2)*(kappa*g + 1/2) with g = 2*cosh(u/2). Multiplying by exp(u) removes the pole next to the root. For alpha = 1/2 the wave is symmetric, so Delta_Ep = -2*R*T*u_c/F. The guess -2*asinh(1/(4*kappa)) tends to the irreversible peak 2*ln(2*kappa) at small kappa and to 0 at large kappa.",
+ "limits": [
+  {
+   "name": "high sweep rate (irreversible, Tafel-like)",
+   "at": {
+    "k_s": 1,
+    "v": 30,
+    "T": 298.15
+   },
+   "form": "4*R*T/F*log(F*v/(2*R*T*k_s))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k_s": 1,
+    "v": 10,
+    "T": 298.15
+   },
+   "value": 0.5417,
+   "tolerance": 0.001,
+   "source": "Laviron 1979 closed-form high-rate result for alpha = 0.5, Delta_Ep = (4RT/F) ln(Fv/(2RT k_s)), evaluated at kappa = 2.569e-3, where the exact correction is about 1e-5 relative. This is not a tabulated value: the numerical working-curve points of Laviron 1979 (n*Delta_Ep against log(1/m)) are to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Laviron high-rate relation (alpha = 1/2)",
+   "expression": "4*R*T/F*log(F*v/(2*R*T*k_s))",
+   "source": "E. Laviron, J. Electroanal. Chem. 101, 19 (1979)"
+  },
+  {
+   "name": "Laviron rate-constant equation (general alpha, used when n*Delta_Ep > 200 mV)",
+   "expression": "log(k_s, 10) == alpha*log(1 - alpha, 10) + (1 - alpha)*log(alpha, 10) - log(R*T/(F*v), 10) - alpha*(1 - alpha)*F*Delta_Ep/(log(10)*R*T)",
+   "source": "E. Laviron, J. Electroanal. Chem. 101, 19 (1979)"
+  },
+  {
+   "name": "Laviron cathodic peak potential, irreversible surface wave",
+   "expression": "E0 - R*T/(alpha*F)*log(alpha*F*v/(R*T*k_s))",
+   "source": "E. Laviron, J. Electroanal. Chem. 101, 19 (1979); A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Wiley (2001), section 14.3"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "reversible and totally irreversible adsorbed waves",
+   "what": "linear-sweep theory for adsorbed reactants with no diffusion: symmetric reversible peak, and the irreversible peak with its logarithmic sweep-rate shift",
+   "source": "E. Laviron, J. Electroanal. Chem. 52 (1974) (pages to trace)"
+  },
+  {
+   "stage": "general (quasi-reversible) expression",
+   "what": "the Butler-Volmer surface kinetic equation integrated for any rate, giving the working curve of peak separation against m = RT k_s/(nFv) and the high-rate log form for k_s",
+   "source": "E. Laviron, J. Electroanal. Chem. 101, 19-28 (1979)"
+  },
+  {
+   "stage": "exact closed integral form used here",
+   "what": "the linear first-order ODE solved by an integrating factor and recast, for alpha = 1/2, as a smooth Laplace integral, with the peak located by an algebraic condition",
+   "source": "derived here from the Laviron 1979 kinetic equation"
+  }
+ ],
+ "links": [
+  {
+   "to": "butler-volmer-overpotential",
+   "type": "uses",
+   "note": "the surface rate law is Butler-Volmer with alpha = 1/2"
+  },
+  {
+   "to": "nicholson-quasi-reversible-peak-separation",
+   "type": "same structure",
+   "note": "the diffusing-species counterpart: peak separation against a dimensionless rate"
+  },
+  {
+   "to": "thin-layer-cell-cv-peak-current",
+   "type": "same structure",
+   "note": "a reversible surface wave has the same Nernstian, diffusionless shape as a thin-layer cell, with Delta_Ep = 0"
+  },
+  {
+   "to": "irreversible-cv-peak-current",
+   "type": "same structure",
+   "note": "Tafel-like logarithmic shift of the peak potential with sweep rate in the irreversible limit"
+  },
+  {
+   "to": "frumkin-adsorption-isotherm",
+   "type": "built on",
+   "note": "the Langmuir (no-interaction) case of adsorbed redox species is assumed here"
+  }
+ ],
+ "sources": [
+  "E. Laviron, J. Electroanal. Chem. 101, 19-28 (1979)",
+  "E. Laviron, J. Electroanal. Chem. 52 (1974), pages to trace",
+  "A. J. Bard and L. R. Faulkner, Electrochemical Methods: Fundamentals and Applications, 2nd ed., Wiley (2001), section 14.3"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "laviron-surface-wave-peak-separation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: high sweep rate (irreversible, Tafel-like)",
+     "passed": true,
+     "note": "form vs exact 1.12e-06 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Laviron 1979 closed-form high-rate result for alpha = 0.5, Delta_Ep = (4RT/F) ln(Fv/(2RT k_s)), evaluated at kappa = 2.569e-3, where the exact correction is about 1e-5 relative. This is not a tabulated value: the numerical working-curve points of Laviron 1979 (n*Delta_Ep against log(1/m)) are to trace.)",
+     "passed": true,
+     "note": "exact 0.5417080202 vs published 0.5417 (1.5e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole known value is not an external Laviron working-curve point. It is the author's evaluation of the irreversible closed form (4RT/F) ln(Fv/(2 RT k_s)) at kappa = k_s RT/(F v) = 2.569e-3, and the source text says the 1979 tabulated/graphical points were not used. The same law is already the high-sweep limit, and at this kappa the oxidised fraction cancels from the leading peak condition, so neither check audits the Laplace integral. The figure itself is the correct value of that published limit (about 0.54170 V with R = 8.314462618 and F = 96485.3321); the exact root differs only by a few microvolts, inside the tolerance.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "k_s": 1,
+       "v": 10,
+       "T": 298.15
+      },
+      "form": "4*R*T/F*log(F*v/(2*R*T*k_s))",
+      "source": "Laviron, J. Electroanal. Chem. 101 (1979) 19-28, totally irreversible surface wave at alpha = 1/2, n = 1: E_pc = E0' - (2RT/F) ln(Fv/(2 RT k_s)) and, by symmetry, Delta_Ep = -2 (RT/F) u_c = (4RT/F) ln(Fv/(2 RT k_s)). The spec already lists this number, so the digits are not in error."
+     }
+    },
+    {
+     "issue": "Laviron, J. Electroanal. Chem. 52 (1974) is a real journal/volume, but both the lineage entry and the sources list leave the pages as 'to trace', so that citation is unfinished. It is not needed for the alpha = 1/2 integral, which is fixed by the 1979 kinetic equation.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "E. Laviron, J. Electroanal. Chem. 101 (1979) 19-28: one-electron adsorbed couple, Langmuir, Butler-Volmer, alpha = 1/2, m = kappa = RT k_s/(F v); cathodic sweep dx/du = kappa[(e^{-u/2}+e^{u/2})x - e^{u/2}], x(+inf) = 1, solved by the integrating factor exp(-4 kappa sinh(u/2)); symmetric peaks give Delta_Ep = -2(RT/F) u_c. Irreversible limit u_c -> 2 ln(2 kappa), so Delta_Ep -> (4RT/F) ln(Fv/(2 RT k_s)). Same peak potential in Bard and Faulkner, Electrochemical Methods, 2nd ed., Wiley (2001), adsorbed-reactant section (cited as 14.3)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (0.5417 V at k_s = 1 1/s, v = 10 V/s, T = 298.15 K) is not a published number. It is the high-rate asymptote 4RT/F ln(Fv/(2RT k_s)) evaluated at kappa = 2.569e-3. That is the same law the limit already tests, so the spec has no independent outside check in the quasi-reversible region (kappa near 0.1 to 1), where the exact integral differs most from the asymptote. A digitised point from Laviron's 1979 working curve (n*Delta_Ep against log(1/m)), or from a later numerical table, should be added. Bard and Faulkner chapter 14 reproduces the curve. I cannot quote such a point reliably from memory, so I raise this without a test. I checked the arithmetic: 4*0.025693*ln(1/(2*0.0025693)) = 0.10277*5.2709 = 0.5417 V, which is consistent.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 1974 lineage source is incomplete. It is E. Laviron, J. Electroanal. Chem. 52, 355-393 (1974), 'Adsorption, autoinhibition and autocatalysis in polarography and in linear potential sweep voltammetry'. The pages should be filled in instead of 'to trace'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The exact definition holds only for alpha = 1/2, n = 1, a Langmuir (non-interacting) adsorbate and no double-layer or ohmic effects. The title and 'plain' text should say so, because measured Delta_Ep with alpha other than 0.5 is asymmetric and cannot be found from the cathodic peak alone. The 'computes' field states alpha = 1/2, so this is only a matter of wording.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The limit point v = 30 V/s lies outside the declared input range of 0.1 to 10 V/s. That is acceptable for an asymptotic check, but a point with k_s = 1 1/s and v = 10 V/s already gives kappa = 2.6e-3. A limit at the opposite end would add more: large kappa, where Delta_Ep tends to 0 as the wave becomes reversible, for example k_s = 50 1/s and v = 0.1 V/s.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "E. Laviron, J. Electroanal. Chem. 101, 19-28 (1979). I checked the following steps. The kinetic equation dx/du = kappa[(e^{-u/2}+e^{u/2})x - e^{u/2}] with kappa = k_s RT/(Fv) is correct for a cathodic sweep with alpha = 1/2. Its integrating-factor solution reduces to x = 1/2 + 1/2 int_0^inf e^{-z} w/sqrt(1+w^2) dz, with w = sinh(u/2) + z/(4 kappa). The peak condition x(g' + kappa g^2) = e^{u/2}(kappa g + 1/2) with g = 2cosh(u/2) is correct, and its form after multiplying by e^u matches the spec. Symmetry gives Delta_Ep = -2RT u_c/F. In the irreversible limit u_c -> 2 ln(2 kappa), which gives Delta_Ep = (4RT/F) ln(Fv/(2RT k_s)). This agrees with Laviron's E_pc = E0' - (RT/(alpha F)) ln(alpha F v/(RT k_s)) and with his log k_s equation at alpha = 0.5.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

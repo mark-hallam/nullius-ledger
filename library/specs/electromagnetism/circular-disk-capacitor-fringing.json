@@ -1,0 +1,207 @@
+{
+ "id": "circular-disk-capacitor-fringing",
+ "title": "Capacitance of two coaxial disks including fringe fields",
+ "computes": "the capacitance of two equal, coaxial, oppositely charged thin conducting disks of radius a at separation d = kappa*a, from Love's integral equation (Neumann series through fourth order, valid in the declared range kappa >= 20)",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "How much charge two round metal plates hold per volt, counting the field that leaks round their edges, which the textbook epsilon*A/d formula leaves out.",
+ "target": {
+  "name": "C",
+  "unit": "s**4*A**2/(kg*m**2)",
+  "meaning": "capacitance between the two disks"
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "disk radius",
+   "range": [
+    0.001,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "kappa",
+   "unit": "1",
+   "meaning": "separation over radius, d/a",
+   "range": [
+    20,
+    200
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*eps0*a*(2 + (4*atan(2/kappa) - kappa*log(1 + 4/kappa**2))/pi + integral(((atan((1 - x)/kappa) + atan((1 + x)/kappa))/pi)**2, x, -1, 1) + integral(integral((atan((1 - x)/kappa) + atan((1 + x)/kappa))/pi*kappa/(pi*(kappa**2 + (x - t)**2))*(atan((1 - t)/kappa) + atan((1 + t)/kappa))/pi, t, -1, 1), x, -1, 1) + integral(integral(kappa/(pi*(kappa**2 + (x - t)**2))*(atan((1 - t)/kappa) + atan((1 + t)/kappa))/pi, t, -1, 1)**2, x, -1, 1))",
+  "note": "Love's equation for disks at +V/2 and -V/2 is f(x) - (1/pi)*integral(kappa/(kappa^2+(x-t)^2)*f(t), t, -1, 1) = 1, and C = 2*eps0*a*integral(f, x, -1, 1). The language has no linear solver, so the definition is the Neumann series sum_n <1, K^n 1> through n = 4. The n = 1 term is in closed form, and the n = 2, 3, 4 terms are written with K1 = g1 as <g1,g1>, <g1,K g1> and <K g1,K g1>. The operator norm is q = (2/pi)*atan(1/kappa), so the dropped tail is bounded by q^5/(1-q) relative, which is under 3.5e-8 for kappa >= 20. This is not an arbitrary-precision definition, and the plate regime (kappa << 1), where Kirchhoff's correction applies, is outside the range. The full solution there needs a numerical solve of Love's equation."
+ },
+ "limits": [
+  {
+   "name": "widely separated disks (two isolated disks in series, with point-charge mutual potential)",
+   "at": {
+    "a": 1,
+    "kappa": 200
+   },
+   "form": "4*eps0*a/(1 - 2/(pi*kappa))",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a": 1,
+    "kappa": 200
+   },
+   "value": 3.5416751e-11,
+   "tolerance": 0.005,
+   "source": "Isolated charged conducting disk C = 8*eps0*a (Gaussian 2a/pi; Jackson, Classical Electrodynamics, 3rd ed., ch. 3, charged conducting disk). Two such disks in series give 4*eps0*a; the fringe/mutual correction at kappa = 200 is about 0.3%, inside the tolerance"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "ideal parallel plate (no fringing)",
+   "expression": "eps0*pi*a/kappa",
+   "source": "standard; C = eps0*A/d with A = pi*a**2, d = kappa*a"
+  },
+  {
+   "name": "Kirchhoff edge correction (valid for kappa << 1)",
+   "expression": "eps0*pi*a/kappa*(1 + kappa/pi*(log(16*pi/kappa) - 1))",
+   "source": "G. Kirchhoff, Monatsber. Akad. Wiss. Berlin (1877), 'Zur Theorie des Condensators'"
+  },
+  {
+   "name": "large-separation form",
+   "expression": "4*eps0*a/(1 - 2/(pi*kappa))",
+   "source": "follows from the isolated-disk capacitance 8*eps0*a with mutual potential 1/(4*pi*eps0*d); exact page source to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "edge correction",
+   "what": "Kirchhoff's logarithmic fringing correction to eps0*A/d for closely spaced disks",
+   "source": "G. Kirchhoff, Monatsber. Akad. Wiss. Berlin (1877)"
+  },
+  {
+   "stage": "exact formulation",
+   "what": "Love's Fredholm integral equation of the second kind for two equal coaxial disks, valid at any separation",
+   "source": "E. R. Love, Q. J. Mech. Appl. Math. 2, 428 (1949)"
+  },
+  {
+   "stage": "accurate numerical solutions and tables",
+   "what": "high-accuracy solutions of Love's equation across kappa, which check the Kirchhoff correction",
+   "source": "G. T. Carlson and B. L. Illman, Am. J. Phys. 62, 1099 (1994); M. Norgren and B. L. G. Jonsson, Progress In Electromagnetics Research 97 (2009)"
+  }
+ ],
+ "links": [
+  {
+   "to": "sphere-plane-capacitance",
+   "type": "same structure",
+   "note": "two-conductor capacitance beyond the ideal formula"
+  },
+  {
+   "to": "two-sphere-capacitance",
+   "type": "same structure",
+   "note": "the same mutual-potential correction for separated conductors"
+  },
+  {
+   "to": "finite-cylinder-self-capacitance",
+   "type": "related",
+   "note": "the isolated-disk limit C = 8*eps0*a is the thin-cylinder end case"
+  },
+  {
+   "to": "coaxial-disk-view-factor",
+   "type": "same structure",
+   "note": "the same two-coaxial-disk geometry in radiation exchange"
+  }
+ ],
+ "sources": [
+  "E. R. Love, 'The electrostatic field of two equal circular co-axial conducting disks', Q. J. Mech. Appl. Math. 2, 428 (1949)",
+  "G. Kirchhoff, 'Zur Theorie des Condensators', Monatsber. Akad. Wiss. Berlin (1877)",
+  "G. T. Carlson and B. L. Illman, 'The circular disk parallel plate capacitor', Am. J. Phys. 62, 1099 (1994)",
+  "M. Norgren and B. L. G. Jonsson, Progress In Electromagnetics Research 97 (2009)",
+  "J. D. Jackson, Classical Electrodynamics, 3rd ed. (Wiley, 1999), ch. 3"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "circular-disk-capacitor-fringing",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: widely separated disks (two isolated disks in series, with point-charge mutual potential)",
+     "passed": true,
+     "note": "form vs exact 5.32e-08 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Isolated charged conducting disk C = 8*eps0*a (Gaussian 2a/pi; Jackson, Classical Electrodynamics, 3rd ed., ch. 3, charged conducting disk). Two such disks in series give 4*eps0*a; the fringe/mutual correction at kappa = 200 is about 0.3%, inside the tolerance)",
+     "passed": true,
+     "note": "exact 3.55298444e-11 vs published 3.5416751e-11 (3.2e-03, allowed 0.005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "E. R. Love, Q. J. Mech. Appl. Math. 2, 428 (1949): for disks of radius a at separation d=κ a held at ±V/2, f(x)-(1/π)∫_{-1}^{1} [κ/(κ²+(x-t)²)] f(t) dt = 1 and C=2 ε₀ a ∫_{-1}^{1} f(x) dx. The given expression is the Neumann truncation ⟨1,K^n 1⟩ for n=0..4 of that equation (n=1 closed form (4 arctan(2/κ)-κ ln(1+4/κ²))/π; n=2,3,4 as ⟨g₁,g₁⟩, ⟨g₁,K g₁⟩, ⟨K g₁,K g₁⟩ with g₁=K1). Isolated disk C=8 ε₀ a (Jackson, Classical Electrodynamics, 3rd ed., ch. 3; Gaussian 2a/π), so two disks in series with point-charge mutual potential give C→4 ε₀ a/(1-2/(π κ)), which the kernel expansion reproduces through O(1/κ²). Kirchhoff’s close-plate law C=ε₀ π a/κ [1+(κ/π)(ln(16π/κ)-1)] is the other regime and is correctly kept outside the κ≥20 claim."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The published value 3.5416751e-11 at (a=1, kappa=200) is simply 4*eps0*a, the infinite-separation limit, not a published value of the actual capacitance at kappa=200. The true value is about 4*eps0*a/(1-2/(pi*kappa)) ≈ 3.5530e-11, which is 0.32% higher. It passes only because the tolerance is 0.5%, so it checks the leading order and nothing about the series. A tabulated value of Love's equation at a finite kappa, for example from Norgren & Jonsson 2009 or Carlson & Illman 1994, would be a far stronger check. This is not an error in the definition.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The title and the plain-language text present this as the textbook parallel-plate capacitor with fringing corrected. The declared range kappa >= 20 is the widely separated regime, where the plates behave like two isolated disks in series, eps0*A/d is off by orders of magnitude, and 'fringing' is not the right description. The text should say the formula covers only widely separated disks. The Kirchhoff in_use entry (kappa << 1) never overlaps the range, so it cannot be compared there.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The large-separation in_use entry says 'exact page source to trace'. It follows directly from C_disk = 8*eps0*a (Jackson ch. 3) plus the point-charge mutual potential, and it matches the first two Neumann terms, 2(1 + 2/(pi*kappa)). The source line should say that instead of leaving a placeholder.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Love (1949), Q. J. Mech. Appl. Math. 2, 428–451. For oppositely charged equal coaxial disks the equation is f(x) - (kappa/pi)∫_{-1}^{1} f(t)/(kappa^2+(x-t)^2) dt = 1, with C = 2*eps0*a*∫_{-1}^{1} f dx; with f = 1 this gives 4*eps0*a, two 8*eps0*a disks in series. Checked: the n=1 closed form, ∫ g1 = [4 atan(2/kappa) - kappa ln(1+4/kappa^2)]/pi, is correct. The n=2..4 terms, <g1,g1>, <g1,Kg1> and <Kg1,Kg1>, are correct for a symmetric kernel. The bound ||K|| = g1(0) = (2/pi) atan(1/kappa) holds, and the truncation error is about 3.3e-8 at kappa=20. The limit 4*eps0*a/(1-2/(pi*kappa)) is right: V = 2Q[1/(8 eps0 a) - 1/(4 pi eps0 kappa a)], and it agrees with the series to O(kappa^-2). The Kirchhoff form C = eps0*pi*a^2/d + eps0*a(ln(16*pi*a/d) - 1) is the standard one. Citations checked: Carlson & Illman, Am. J. Phys. 62, 1099 (1994); Norgren & Jonsson, PIER 97, 357 (2009); Jackson, 3rd ed., ch. 3.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

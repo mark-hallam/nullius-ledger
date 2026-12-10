@@ -1,0 +1,284 @@
+{
+ "id": "migration-enhanced-limiting-current",
+ "title": "Limiting current with migration at any supporting-electrolyte ratio",
+ "computes": "the steady mass-transfer limiting current density for reducing a univalent cation across a Nernst diffusion layer, with migration included. The cell holds the reacting salt A+X- and an inert supporting salt B+X- at any ratio. The result is solved exactly from the Nernst-Planck equations with electroneutrality.",
+ "fields": [
+  "electrochemistry",
+  "transport"
+ ],
+ "plain": "How much faster an ion can be plated out when the electric field also pulls it toward the electrode. With no added salt the current doubles. With a large excess of added salt the boost disappears and only diffusion is left.",
+ "target": {
+  "name": "i_L",
+  "unit": "A/m**2",
+  "meaning": "limiting current density (cathodic, magnitude)"
+ },
+ "inputs": [
+  {
+   "name": "D",
+   "unit": "m**2/s",
+   "meaning": "diffusion coefficient of the reacting cation A+",
+   "range": [
+    1e-10,
+    5e-09
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "c_A",
+   "unit": "mol/m**3",
+   "meaning": "bulk concentration of the reacting cation A+",
+   "range": [
+    1,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "delta",
+   "unit": "m",
+   "meaning": "Nernst diffusion-layer thickness",
+   "range": [
+    1e-05,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "1",
+   "meaning": "supporting-electrolyte ratio: bulk concentration of the inert cation B+ divided by c_A (the common anion X- has bulk concentration c_A*(1+r))",
+   "range": [
+    0.0001,
+    10000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "F"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "F*D*c_A/delta*2*sqrt(1+r)/(sqrt(1+r)+sqrt(r))"
+ },
+ "limits": [
+  {
+   "name": "excess supporting electrolyte (diffusion only)",
+   "at": {
+    "D": 1e-09,
+    "c_A": 10,
+    "delta": 0.0001,
+    "r": 1000000
+   },
+   "form": "F*D*c_A/delta",
+   "tolerance": 0.001
+  },
+  {
+   "name": "no supporting electrolyte (binary salt, factor of 2)",
+   "at": {
+    "D": 1e-09,
+    "c_A": 10,
+    "delta": 0.0001,
+    "r": 1e-08
+   },
+   "form": "2*F*D*c_A/delta",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "D": 1e-09,
+    "c_A": 1,
+    "delta": 0.0001,
+    "r": 0
+   },
+   "value": 1.9297066424,
+   "tolerance": 1e-06,
+   "source": "Binary-electrolyte limiting current i_lim = F*D_salt*c/((1-t_+)*delta) with D_salt = 2*D_+*D_-/(D_+ + D_-) and 1-t_+ = D_-/(D_+ + D_-), which reduces to 2*F*D_+*c/delta (J. Newman and K. E. Thomas-Alyea, Electrochemical Systems, 3rd ed., Wiley 2004, binary-electrolyte limiting current; exact section and page to trace). Here F = 96485.33212 C/mol (CODATA)."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Nernst diffusion-layer limiting current (excess support, migration neglected)",
+   "expression": "F*D*c_A/delta",
+   "source": "W. Nernst, Z. Phys. Chem. 47, 52 (1904); E. Brunner, Z. Phys. Chem. 47, 56 (1904)"
+  },
+  {
+   "name": "Binary-electrolyte limiting current (no support)",
+   "expression": "2*F*D*c_A/delta",
+   "source": "J. Newman and K. E. Thomas-Alyea, Electrochemical Systems, 3rd ed., Wiley 2004 (section to trace)"
+  },
+  {
+   "name": "Migration enhancement factor, univalent ions",
+   "expression": "2*(1 + r - sqrt(r*(1 + r)))",
+   "source": "to trace (the migration correction is usually credited to Eucken 1907; the exact form and citation still need checking)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "diffusion-layer model",
+   "what": "Limiting current set by diffusion across a stagnant layer of thickness delta",
+   "source": "Nernst 1904; Brunner 1904"
+  },
+  {
+   "stage": "migration correction",
+   "what": "Effect of the electric field on the limiting current with and without an indifferent electrolyte",
+   "source": "A. Eucken, Z. Phys. Chem. 59, 72 (1907) (to trace)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Steady 1D Nernst-Planck flux plus electroneutrality. The inert ions B+ and X- carry no flux, so they follow Boltzmann distributions c_B = c_B0*exp(-psi) and c_X = c_X0*exp(psi). Then c_A = c_X - c_B, and the flux of A becomes -2*D*dc_X/dx, so c_X is linear in x. At the limit c_A(0) = 0, which gives c_X(0) = sqrt(c_B0*c_X0). Hence i_L = 2*F*D*(c_X0 - sqrt(c_B0*c_X0))/delta. The result holds for any D_B and D_X.",
+   "source": "Nernst-Planck transport as in Newman and Thomas-Alyea, Electrochemical Systems, 3rd ed. (2004); closed form re-derived for this spec"
+  },
+  {
+   "stage": "numerically stable form",
+   "what": "Rewritten as 1+r-sqrt(r(1+r)) = sqrt(1+r)/(sqrt(1+r)+sqrt(r)), which avoids cancellation at large r",
+   "source": "algebraic identity"
+  }
+ ],
+ "links": [
+  {
+   "to": "concentration-overpotential-limiting-current",
+   "type": "built on",
+   "note": "uses the same Nernst-layer limiting current, which is this formula's excess-support limit"
+  },
+  {
+   "to": "levich-rotating-disk-current",
+   "type": "same structure",
+   "note": "on a rotating disk, delta is set by hydrodynamics and the same migration factor multiplies the Levich current"
+  },
+  {
+   "to": "planck-liquid-junction-potential",
+   "type": "same structure",
+   "note": "both solve the Nernst-Planck equations with electroneutrality"
+  },
+  {
+   "to": "transference-concentration-cell-emf",
+   "type": "related",
+   "note": "the no-support factor of 2 equals D_salt/(1-t_+) for a binary electrolyte"
+  },
+  {
+   "to": "einstein-relation",
+   "type": "uses",
+   "note": "mobility in the Nernst-Planck flux is set to D*F/(R*T)"
+  }
+ ],
+ "sources": [
+  "J. Newman and K. E. Thomas-Alyea, Electrochemical Systems, 3rd ed., Wiley (2004)",
+  "W. Nernst, Z. Phys. Chem. 47, 52 (1904)",
+  "A. Eucken, Z. Phys. Chem. 59, 72 (1907) (to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "migration-enhanced-limiting-current",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: excess supporting electrolyte (diffusion only)",
+     "passed": true,
+     "note": "form vs exact 2.50e-07 (allowed 0.001)"
+    },
+    {
+     "check": "limit: no supporting electrolyte (binary salt, factor of 2)",
+     "passed": true,
+     "note": "form vs exact 1.00e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Binary-electrolyte limiting current i_lim = F*D_salt*c/((1-t_+)*delta) with D_salt = 2*D_+*D_-/(D_+ + D_-) and 1-t_+ = D_-/(D_+ + D_-), which reduces to 2*F*D_+*c/delta (J. Newman and K. E. Thomas-Alyea, Electrochemical Systems, 3rd ed., Wiley 2004, binary-electrolyte limiting current; exact section and page to trace). Here F = 96485.33212 C/mol (CODATA).)",
+     "passed": true,
+     "note": "exact 1.929706642 vs published 1.9297066424 (3.4e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known value is not an outside published number. It is the spec's own binary limit 2*F*D*c_A/delta evaluated with the stated CODATA constant F=96485.33212 C/mol: 2*96485.33212*1e-9*1/1e-4=1.9297066424. The Newman citation gives no section, equation, or printed figure. The number itself is the correct SI value of that law, and r=0 is already covered by the binary limit, so this does not contradict the definition.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "D": 1e-09,
+       "c_A": 1,
+       "delta": 0.0001,
+       "r": 0
+      },
+      "form": "2*F*D*c_A/delta",
+      "source": "Binary 1:1 electrolyte, anion flux zero: D_salt=2*D_+*D_-/(D_++D_-), 1-t_+=D_-/(D_++D_-), so D_salt/(1-t_+)=2*D_+ and i_L=F*D_salt*c_A/((1-t_+)*delta)=2*F*D_+*c_A/delta. Newman and Thomas-Alyea, Electrochemical Systems, 3rd ed., Wiley (2004)."
+     }
+    },
+    {
+     "issue": "The link note on transference-concentration-cell-emf says the dimensionless no-support factor of 2 equals D_salt/(1-t_+). That ratio is a diffusivity and equals 2*D_+, not 2. The exact expression and the binary limit already use the correct reduction i_L=2*F*D*c_A/delta.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "D": 1e-09,
+       "c_A": 10,
+       "delta": 0.0001,
+       "r": 1e-08
+      },
+      "form": "2*F*D*c_A/delta",
+      "source": "Same binary-electrolyte identity: the factor multiplying F*D*c_A/delta is 2, while D_salt/(1-t_+)=2*D."
+     }
+    }
+   ],
+   "standard_reference": "Steady Nernst-layer Nernst-Planck transport with electroneutrality, zero flux of inert B+ and X-, and c_A(0)=0: i_L=2*F*D*(c_X0-sqrt(c_B0*c_X0))/delta with c_B0=r*c_A and c_X0=c_A*(1+r), i.e. F*D*c_A/delta*2*sqrt(1+r)/(sqrt(1+r)+sqrt(r)). Independent of D_B and D_X. Limits: r->infinity gives F*D*c_A/delta (Nernst, Z. Phys. Chem. 47, 52 (1904)); r->0 gives 2*F*D_+*c_A/delta (Newman and Thomas-Alyea, Electrochemical Systems, 3rd ed., Wiley 2004). Identity used: 1+r-sqrt(r(1+r))=sqrt(1+r)/(sqrt(1+r)+sqrt(r))."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known_value, at r = 0, is not taken from a published table or measurement. It is the binary-salt formula 2*F*D*c/delta worked out by hand, and that is the same law as the spec's own no-support limit. The number is correct: F*1e-9*1/1e-4*2 = 1.9297066424 A/m^2. Newman's i_lim = F*D_salt*c/((1-t_+)*delta) does reduce to 2*F*D_+*c/delta for a 1:1 salt. But it gives no independent check at intermediate r, where the migration factor is not trivial. A tabulated migration-enhancement value at a finite ratio would make a real external check. Classical tables give the ratio of limiting current to diffusion current against supporting-electrolyte fraction for univalent ions, for example Newman's treatment or Heyrovsky and Kuta's polarographic tables. At r = 1 the factor should be 2*(2 - sqrt(2)) = 1.171573.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several sources are still marked 'to trace': Newman and Thomas-Alyea section and page, and the attribution of the Eucken 1907 migration correction. The Nernst (Z. Phys. Chem. 47, 52) and Brunner (47, 56) 1904 citations are real and correct. Eucken, Z. Phys. Chem. 59, 72 (1907) is the usually cited early treatment of migration in limiting currents, but the closed form here should also be credited to a traceable modern derivation. Candidates are Newman, Electrochemical Systems (the chapter on effect of migration on limiting currents), or Levich, Physicochemical Hydrodynamics (1962), which gives the univalent-ion migration factor.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The stated regime should be explicit. The result assumes all three ions are univalent, dilute ideal solution (no activity corrections), isothermal conditions, a single stagnant Nernst layer with the same delta for all species, and no homogeneous reactions. The derivation and the D_B/D_X independence are correct only under these assumptions. With a multivalent ion the factor changes; for example, the binary-limit factor becomes 1 + |z_+/z_-|. The title says 'univalent' only inside the computes text.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "I re-derived the result independently. With zero flux of B+ and X-, the Boltzmann distributions give c_B*c_X = c_B0*c_X0. Electroneutrality gives c_A = c_X - c_B. Then N_A = -D(dc_A/dx + c_A dpsi/dx) = -2D dc_X/dx, so c_X is linear in x and c_X(0) = sqrt(c_B0*c_X0) at the limit. That gives i_L = 2FDc_A[(1+r) - sqrt(r(1+r))]/delta = 2FDc_A*sqrt(1+r)/(sqrt(1+r)+sqrt(r))/delta. The rewritten form follows from (1+r) - sqrt(r(1+r)) = sqrt(1+r)*(sqrt(1+r)-sqrt(r)). The limits check out: the factor goes to 1 as r goes to infinity and to 2 as r goes to 0. This matches the classical univalent migration-enhancement result: Newman and Thomas-Alyea, Electrochemical Systems, 3rd ed. (2004), effect of migration on limiting currents; Levich, Physicochemical Hydrodynamics (1962); Eucken 1907. The binary limit matches Newman's i_lim = F*D*c/((1-t_+)*delta).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

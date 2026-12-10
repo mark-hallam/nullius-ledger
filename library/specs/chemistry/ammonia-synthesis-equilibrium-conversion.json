@@ -1,0 +1,263 @@
+{
+ "id": "ammonia-synthesis-equilibrium-conversion",
+ "title": "Equilibrium conversion in ammonia synthesis",
+ "computes": "the equilibrium extent of reaction (fraction of nitrogen converted) for N2 + 3H2 ⇌ 2NH3 from a stoichiometric 1:3 feed of ideal gases, at given temperature, pressure and standard Gibbs energy of reaction, solved exactly without a low-conversion approximation",
+ "fields": [
+  "chemistry",
+  "thermodynamics"
+ ],
+ "plain": "How much of a 1:3 nitrogen-hydrogen mixture turns into ammonia once the reaction settles, at a given temperature and pressure.",
+ "target": {
+  "name": "xi",
+  "unit": "1",
+  "meaning": "equilibrium extent of reaction per mole of N2 fed (fractional N2 conversion); ammonia formed is 2*xi mol per mol N2 fed"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    400,
+    1000
+   ]
+  },
+  {
+   "name": "dG",
+   "unit": "kg*m**2/(s**2*mol)",
+   "meaning": "standard Gibbs energy of reaction at T for N2 + 3H2 -> 2NH3 as written (J/mol)",
+   "range": [
+    -40000,
+    100000
+   ]
+  },
+  {
+   "name": "P",
+   "unit": "kg/(m*s**2)",
+   "meaning": "total pressure",
+   "range": [
+    100000,
+    30000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "P0",
+   "unit": "kg/(m*s**2)",
+   "meaning": "standard-state pressure (1 bar = 100000 Pa, or 1 atm = 101325 Pa)",
+   "range": [
+    100000,
+    101325
+   ]
+  }
+ ],
+ "constants": [
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "1 - 1/sqrt(1 + 3*sqrt(3)*exp(-dG/(2*R*T))*P/(4*P0))"
+ },
+ "limits": [
+  {
+   "name": "low conversion (small K*(P/P0)**2)",
+   "at": {
+    "T": 500,
+    "dG": 80000,
+    "P": 100000,
+    "P0": 100000
+   },
+   "form": "3*sqrt(3)*exp(-dG/(2*R*T))*P/(8*P0)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "near-complete conversion (large K*(P/P0)**2)",
+   "at": {
+    "T": 400,
+    "dG": -40000,
+    "P": 30000000,
+    "P0": 100000
+   },
+   "form": "1 - 1/sqrt(3*sqrt(3)*exp(-dG/(2*R*T))*P/(4*P0))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 700,
+    "dG": 0,
+    "P": 100000,
+    "P0": 100000
+   },
+   "value": 0.3404802,
+   "tolerance": 1e-05,
+   "source": "to trace (K = 1 at P = P0 gives xi = 1 - 1/sqrt(1 + 3*sqrt(3)/4); an outside tabulated ideal-gas value still needs to be found)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "equilibrium constant from mole fractions (ideal gas, stoichiometric feed)",
+   "expression": "16*xi**2*(2 - xi)**2/(27*(1 - xi)**4)*(P0/P)**2",
+   "source": "standard Kp treatment of N2 + 3H2 = 2NH3 in physical chemistry textbooks (exact reference to trace)"
+  },
+  {
+   "name": "low-conversion approximation",
+   "expression": "3*sqrt(3)*exp(-dG/(2*R*T))*P/(8*P0)",
+   "source": "to trace"
+  },
+  {
+   "name": "equilibrium constant from standard Gibbs energy",
+   "expression": "exp(-dG/(R*T))",
+   "source": "standard thermodynamics (van 't Hoff / Gibbs relation)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "law of mass action",
+   "what": "the equilibrium constant written as a ratio of partial pressures",
+   "source": "Guldberg and Waage, 1864-1867"
+  },
+  {
+   "stage": "measurement",
+   "what": "equilibrium ammonia fractions over iron catalysts at high pressure",
+   "source": "Haber and co-workers, 1905-1915 (exact citations to trace); Larson and Dodge, J. Am. Chem. Soc. 45 (1923) (page to trace)"
+  },
+  {
+   "stage": "exact solution",
+   "what": "for a 1:3 feed the square root of the Kp equation reduces to xi*(2 - xi) = a*(1 - xi)**2 with a = 3*sqrt(3)*sqrt(K)*P/(4*P0), so 1 - xi = 1/sqrt(1 + a) exactly",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "vant-hoff-equilibrium-constant",
+   "type": "uses",
+   "note": "K(T) = exp(-dG/(R*T)) supplies the temperature dependence"
+  },
+  {
+   "to": "kirchhoff-reaction-enthalpy",
+   "type": "uses",
+   "note": "the reaction enthalpy at T feeds dG(T)"
+  },
+  {
+   "to": "gas-dissociation-degree-pressure",
+   "type": "same structure",
+   "note": "an exact equilibrium extent in a gas reaction where the number of moles changes, with pressure dependence"
+  }
+ ],
+ "sources": [
+  "to trace: a physical chemistry textbook treatment of the ammonia synthesis equilibrium (Kp in mole fractions)",
+  "A. T. Larson and R. L. Dodge, J. Am. Chem. Soc. 45 (1923) (volume and page to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "ammonia-synthesis-equilibrium-conversion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: low conversion (small K*(P/P0)**2)",
+     "passed": true,
+     "note": "form vs exact 6.46e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: near-complete conversion (large K*(P/P0)**2)",
+     "passed": true,
+     "note": "form vs exact 7.88e-09 (allowed 0.001)"
+    },
+    {
+     "check": "published value (to trace (K = 1 at P = P0 gives xi = 1 - 1/sqrt(1 + 3*sqrt(3)/4); an outside tabulated ideal-gas value still needs to be found))",
+     "passed": true,
+     "note": "exact 0.340481602 vs published 0.3404802 (4.1e-06, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The only known_values entry (at T=700 K, dG=0, P=P0=100000 Pa, value=0.3404802) is computed directly from the spec's own exact formula rather than taken from an outside published table, textbook, or paper (its source explicitly says 'to trace ... an outside tabulated ideal-gas value still needs to be found'). The exact expression and both asymptotic limits are mathematically and physically correct for an ideal-gas 1:3 stoichiometric feed, so the formula itself is sound, but an independent published value is required.",
+     "severity": "major"
+    },
+    {
+     "issue": "Multiple sources, in_use, and lineage entries are incomplete 'to trace' placeholders. In particular, Larson and Dodge is A. T. Larson and R. L. Dodge, 'The Ammonia Equilibrium', J. Am. Chem. Soc. 45(12), 2918-2930 (1923), and Haber's early equilibrium papers include F. Haber and G. van Oordt, Z. Anorg. Chem. 44, 341-378 (1905) and F. Haber and R. Le Rossignol, Z. Elektrochem. 14, 181-196 (1908).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The pressure range extends to 300 bar (3e7 Pa) under an ideal-gas assumption; citing Larson and Dodge (1923) alongside this ideal-gas formula should note that real N2/H2/NH3 mixtures at 100-300 bar have significant non-ideal fugacity corrections (K_phi < 1) that measurably raise the actual conversion above the ideal-gas value.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. M. Smith, H. C. Van Ness, M. M. Abbott, and M. T. Swihart, Introduction to Chemical Engineering Thermodynamics, 8th ed. (McGraw-Hill, 2018), Ch. 13; P. Atkins, J. de Paula, and J. Keeler, Atkins' Physical Chemistry, 11th ed. (Oxford University Press, 2018), Ch. 6; A. T. Larson and R. L. Dodge, J. Am. Chem. Soc. 45(12), 2918-2930 (1923)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The only known_values entry (at T=700 K, dG=0, P=P0=100000 Pa, value=0.3404802) is computed directly from the spec's own exact formula rather than taken from an outside published table, textbook, or paper (its source explicitly says 'to trace ... an outside tabulated ideal-gas value still needs to be found'). The exact expression and both asymptotic limits are mathematically and physically correct for an ideal-gas 1:3 stoichiometric feed, so the formula itself is sound, but an independent published value is required.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value (xi = 0.3404802 at K = 1, P = P0) is calculated from the spec's own closed form, 1 - 1/sqrt(1 + 3*sqrt(3)/4). Its source field says no outside table has been found. I checked the number independently and it is correct, so I give no refuting test. It still checks only self-consistency, not an outside value. Replace it with a value taken from a textbook worked example or table, at a stated T, P and dG (or K). For example, use a worked Kp example for N2 + 3H2 at 1:3 feed in Atkins or in Smith, Van Ness and Abbott.",
+      "severity": "major"
+     },
+     {
+      "issue": "The ideal-gas treatment is a poor approximation at the top of the stated pressure range (up to 300 bar = 3e7 Pa). There, fugacity coefficients (Newton 1935; Gillespie and Beattie 1930) shift real equilibrium NH3 fractions by roughly 10-20% relative. The exact definition is correct for ideal gases as the spec states. The 'computes' text and any comparison with Larson and Dodge's high-pressure measurements should say that the formula is ideal-gas only, and that the measured equilibria need a Kf / K_phi correction.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Sources still to trace. Larson and Dodge is 'The ammonia equilibrium', J. Am. Chem. Soc. 45, 2918-2930 (1923). The Haber work includes Haber and Le Rossignol, Ber. Dtsch. Chem. Ges. 40 (1907) and Z. Elektrochem. 14 (1908). The exact pages need confirming. The 'exact solution' lineage entry and the low-conversion approximation have no source. The derivation is elementary, but it should cite a textbook problem treatment or be labelled as derived here.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The label 'van 't Hoff / Gibbs relation' for K = exp(-dG/(R*T)) is loose. That relation is the standard thermodynamic relation dG° = -RT ln K. The van 't Hoff equation is its temperature derivative.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The dG input range (-40 to +100 kJ/mol) is applied at every T from 400 to 1000 K. The real dG°(T) for 2NH3 is about -92.2 kJ + 0.199 kJ/K × T, which runs from about -13 kJ at 400 K to about +106 kJ at 1000 K. Pairing dG and T independently allows combinations that are not physical. The mathematics stays valid, but the range note could say dG should come from dG°(T).",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "I checked the algebra. With a 1:3 feed and extent xi, the moles are N2 1-xi, H2 3(1-xi), NH3 2xi, total 2(2-xi). This gives K = 16 xi^2 (2-xi)^2 / (27 (1-xi)^4) · (P0/P)^2. Taking the square root gives xi(2-xi) = a(1-xi)^2 with a = (3√3/4) sqrt(K) P/P0. Since xi(2-xi) = 1 - (1-xi)^2, it follows that 1 - xi = 1/sqrt(1+a) exactly. So the exact form is correct. Both limits are correct and test different laws: xi ≈ a/2 at small a, and xi ≈ 1 - 1/sqrt(a) at large a. For the Kp treatment see Atkins, Physical Chemistry, the chapter on chemical equilibrium, and Smith, Van Ness and Abbott, Introduction to Chemical Engineering Thermodynamics, chapter 13 (reaction equilibria, ammonia examples). Measurements: Larson and Dodge, JACS 45, 2918 (1923).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

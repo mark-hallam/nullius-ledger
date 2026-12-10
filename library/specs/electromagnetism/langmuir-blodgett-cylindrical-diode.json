@@ -1,0 +1,226 @@
+{
+ "id": "langmuir-blodgett-cylindrical-diode",
+ "title": "Space-charge-limited current in a cylindrical diode",
+ "computes": "the space-charge-limited electron current per unit length between a thin coaxial cathode (inner) and anode (outer), I/L = (8 pi eps0/9) sqrt(2e/m_e) V^(3/2) / (r_a beta^2). Here beta(gamma), with gamma = ln(r_a/r_c), solves 3 beta beta'' + beta'^2 + 4 beta beta' + beta^2 - 1 = 0, beta(0) = 0, beta'(0) = 1. That equation has no closed form and the expression language has no ODE (ordinary differential equation) solver, so this spec evaluates beta from the Langmuir-Blodgett power series through gamma^5. Its coefficients (-2/5, 11/120, -47/3300, 31033/18480000) are exact and checked by substituting the series into the equation. The ratio is limited to r_a/r_c <= 2.5, where the first omitted term (about 1.6e-4 gamma^6) changes beta^2 by less than 4e-4 relative. pi is written as 4*atan(1).",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "How much electron current a hot wire inside a metal tube can push before the electrons' own charge chokes the flow. It is the cylindrical version of the flat-plate Child-Langmuir law.",
+ "target": {
+  "name": "I_L",
+  "unit": "A/m",
+  "meaning": "space-charge-limited current per unit length of the diode"
+ },
+ "inputs": [
+  {
+   "name": "V",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "anode voltage relative to the cathode",
+   "range": [
+    1,
+    10000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r_c",
+   "unit": "m",
+   "meaning": "cathode radius",
+   "range": [
+    1e-05,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "q",
+   "unit": "1",
+   "meaning": "anode-to-cathode radius ratio r_a/r_c",
+   "range": [
+    1.01,
+    2.5
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "eps0",
+  "e",
+  "m_e"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(8*(4*atan(1))*eps0/9)*sqrt(2*e/m_e)*V^(3/2)/(q*r_c*(log(q) - 2/5*log(q)^2 + 11/120*log(q)^3 - 47/3300*log(q)^4 + 31033/18480000*log(q)^5)^2)"
+ },
+ "limits": [
+  {
+   "name": "narrow gap (planar Child-Langmuir, current density times cathode circumference)",
+   "at": {
+    "V": 100,
+    "r_c": 0.001,
+    "q": 1.001
+   },
+   "form": "2*(4*atan(1))*r_c*(4*eps0/9)*sqrt(2*e/m_e)*V^(3/2)/(r_c*(q-1))^2",
+   "tolerance": 0.003
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "V": 1,
+    "r_c": 0.5,
+    "q": 2
+   },
+   "value": 5.2505e-05,
+   "tolerance": 0.001,
+   "source": "beta^2 = 0.2793 at r/r_c = 2, table of beta^2 in I. Langmuir and K. B. Blodgett, Phys. Rev. 22, 347 (1923), combined with (8 pi eps0/9) sqrt(2e/m_e) = 1.4665e-5 A/V^1.5 and r_a = 1 m"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Langmuir engineering form with tabulated beta^2",
+   "expression": "1.4665e-5*V**1.5/(q*r_c*beta2)",
+   "source": "I. Langmuir and K. B. Blodgett, Phys. Rev. 22, 347 (1923); beta2 taken from their table"
+  },
+  {
+   "name": "two-term series for small radius ratios",
+   "expression": "1.4665e-5*V**1.5/(q*r_c*(log(q) - 0.4*log(q)**2)**2)",
+   "source": "leading terms of the Langmuir-Blodgett series, Phys. Rev. 22, 347 (1923)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "planar law",
+   "what": "Child-Langmuir three-halves power law between parallel plates",
+   "source": "C. D. Child, Phys. Rev. (Series I) 32, 492 (1911); I. Langmuir, Phys. Rev. 2, 450 (1913)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Poisson's equation with space charge between coaxial cylinders, reduced to the autonomous beta(gamma) equation; power series and table of beta^2",
+   "source": "I. Langmuir and K. B. Blodgett, Phys. Rev. 22, 347 (1923)"
+  },
+  {
+   "stage": "review and tables",
+   "what": "beta^2 tables reproduced in the review of thermionic and space-charge theory",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "child-langmuir-initial-velocity",
+   "type": "limit of",
+   "note": "as r_a/r_c -> 1, beta^2 -> gamma^2 and the cylindrical law becomes the planar Child-Langmuir law"
+  },
+  {
+   "to": "mott-gurney-space-charge-current",
+   "type": "same structure",
+   "note": "space-charge-limited current in a solid instead of a vacuum: V^2/d^3 rather than V^(3/2)/d^2"
+  },
+  {
+   "to": "magnetron-hull-cutoff-voltage",
+   "type": "same geometry",
+   "note": "the same coaxial diode with an axial magnetic field"
+  },
+  {
+   "to": "schottky-thermionic-emission",
+   "type": "related",
+   "note": "the cathode's emission limit, which takes over from the space-charge limit at high voltage"
+  }
+ ],
+ "sources": [
+  "I. Langmuir and K. B. Blodgett, Currents limited by space charge between coaxial cylinders, Phys. Rev. 22, 347 (1923)",
+  "C. D. Child, Phys. Rev. (Series I) 32, 492 (1911)",
+  "I. Langmuir, Phys. Rev. 2, 450 (1913)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "langmuir-blodgett-cylindrical-diode",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: narrow gap (planar Child-Langmuir, current density times cathode circumference)",
+     "passed": true,
+     "note": "form vs exact 7.99e-04 (allowed 0.003)"
+    },
+    {
+     "check": "published value (beta^2 = 0.2793 at r/r_c = 2, table of beta^2 in I. Langmuir and K. B. Blodgett, Phys. Rev. 22, 347 (1923), combined with (8 pi eps0/9) sqrt(2e/m_e) = 1.4665e-5 A/V^1.5 and r_a = 1 m)",
+     "passed": true,
+     "note": "exact 5.250783102e-5 vs published 5.2505e-05 (5.4e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Lineage stage \"review and tables\" has source \"to trace\", which is not a citation. The series, the beta equation, and beta^2(r_a/r_c=2)=0.2793 already come from Langmuir and Blodgett, Phys. Rev. 22, 347 (1923); a later reprint of that table is not identified.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The link target id child-langmuir-initial-velocity does not match the note. The r_a/r_c->1 limit of this zero-initial-velocity cylindrical law is the ordinary planar Child-Langmuir law, J=(4 eps0/9) sqrt(2e/m_e) V^(3/2)/d^2 with d=r_a-r_c, times the cathode circumference 2 pi r_c.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "I. Langmuir and K. B. Blodgett, Phys. Rev. 22, 347 (1923): I/L=(8 pi eps0/9) sqrt(2e/m_e) V^(3/2)/(r_a beta^2), gamma=ln(r_a/r_c), 3 beta beta''+(beta')^2+4 beta beta'+beta^2-1=0, beta(0)=0, beta'(0)=1, beta=gamma-(2/5)gamma^2+(11/120)gamma^3-(47/3300)gamma^4+(31033/18480000)gamma^5+O(gamma^6), with their table beta^2=0.2793 at r_a/r_c=2. Planar limit: C. D. Child, Phys. Rev. (Ser. I) 32, 492 (1911); I. Langmuir, Phys. Rev. 2, 450 (1913)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The third lineage entry ('review and tables') gives its source as 'to trace'. It should name a real review that reproduces the beta^2 table, for example Spangenberg, Vacuum Tubes (McGraw-Hill, 1948), or Langmuir and Compton, Rev. Mod. Phys. 3, 191 (1931). Otherwise the entry should be dropped.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The narrow-gap limit multiplies the planar current density by the cathode circumference 2 pi r_c, while the exact form divides by the anode radius r_a. At q = 1.001 the two differ by about 8e-4 relative, which is inside the 0.003 tolerance. The limit is valid and tests a different law (planar Child-Langmuir). The label could say that the choice of perimeter matters only at order (q - 1).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link target 'child-langmuir-initial-velocity' points to the initial-velocity variant. The cylindrical law reduces to the plain zero-initial-velocity Child-Langmuir law, so a link to the basic Child-Langmuir spec would fit better.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Checks that found no problem. The prefactor is right: (8 pi eps0/9) sqrt(2e/m_e) = 2.4727e-11 * 5.931e5 = 1.4666e-5 A/V^1.5. The series coefficients are right: -2/5, 11/120, -47/3300 and 31033/18480000 (about 0.0016793) match Langmuir and Blodgett's beta = gamma - 0.4 gamma^2 + 0.09167 gamma^3 - 0.01424 gamma^4 + 0.001679 gamma^5. Hand check at q = 2: gamma = 0.693147 gives beta = 0.528474 and beta^2 = 0.27929, which matches the tabulated 0.2793. At q = 2.5: beta^2 = 0.4122, and the omitted gamma^6 term changes it by about 3e-4 relative, consistent with the stated cap. The known value 1.4665e-5/0.2793 = 5.2506e-5 A/m with r_a = 1 m is taken from the outside table, not from the spec's own series. The three sources are real and correctly cited.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "I. Langmuir and K. B. Blodgett, 'Currents limited by space charge between coaxial cylinders', Phys. Rev. 22, 347 (1923): I/L = (8 pi eps0/9) sqrt(2e/m) V^(3/2)/(r_a beta^2), beta = gamma - (2/5)gamma^2 + (11/120)gamma^3 - (47/3300)gamma^4 + 0.001679 gamma^5 - ..., gamma = ln(r_a/r_c); beta^2(2.0) = 0.2793 from their table.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

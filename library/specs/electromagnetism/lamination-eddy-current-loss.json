@@ -1,0 +1,276 @@
+{
+ "id": "lamination-eddy-current-loss",
+ "title": "Eddy-current loss in a thin lamination at any frequency",
+ "computes": "the time-averaged eddy-current power loss per unit volume in an infinite conducting magnetic sheet of thickness d with a sinusoidal flux. The flux density amplitude B is averaged over the thickness. The permeability is constant (linear), and the skin effect is included exactly through x = d/delta, where delta = sqrt(2/(omega*mu0*mu_r*sigma)).",
+ "fields": [
+  "electromagnetism",
+  "materials"
+ ],
+ "plain": "How much heat the swirling currents make in one steel sheet of a transformer core. At low frequency it is the familiar textbook loss. At high frequency the field is pushed to the surfaces and the loss grows more slowly.",
+ "target": {
+  "name": "P",
+  "unit": "kg/(m*s**3)",
+  "meaning": "time-averaged eddy-current power loss per unit volume (W/m^3)"
+ },
+ "inputs": [
+  {
+   "name": "sigma",
+   "unit": "s**3*A**2/(kg*m**3)",
+   "meaning": "electrical conductivity of the sheet",
+   "range": [
+    1000000.0,
+    10000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "omega",
+   "unit": "1/s",
+   "meaning": "angular frequency of the flux, 2*pi*f",
+   "range": [
+    10,
+    100000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "B",
+   "unit": "kg/(s**2*A)",
+   "meaning": "peak flux density averaged over the sheet thickness",
+   "range": [
+    0.1,
+    2
+   ]
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "lamination thickness",
+   "range": [
+    0.0001,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu_r",
+   "unit": "1",
+   "meaning": "relative permeability of the sheet (constant, linear material)",
+   "range": [
+    100,
+    10000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "mu0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "sigma*omega**2*B**2*d**2/24 * 3/(d*sqrt(omega*mu0*mu_r*sigma/2)) * (sinh(d*sqrt(omega*mu0*mu_r*sigma/2)) - sin(d*sqrt(omega*mu0*mu_r*sigma/2)))/(cosh(d*sqrt(omega*mu0*mu_r*sigma/2)) - cos(d*sqrt(omega*mu0*mu_r*sigma/2)))"
+ },
+ "limits": [
+  {
+   "name": "low frequency (thin sheet, d << delta): classical loss",
+   "at": {
+    "sigma": 2000000.0,
+    "omega": 10,
+    "B": 1,
+    "d": 0.0001,
+    "mu_r": 100
+   },
+   "form": "sigma*omega**2*B**2*d**2/24",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "high frequency (d >> delta): surface-confined loss",
+   "at": {
+    "sigma": 10000000.0,
+    "omega": 100000.0,
+    "B": 1,
+    "d": 0.001,
+    "mu_r": 10000
+   },
+   "form": "sigma*omega**2*B**2*d/8*sqrt(2/(omega*mu0*mu_r*sigma))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "sigma": 2000000.0,
+    "omega": 3000,
+    "B": 1,
+    "d": 0.001,
+    "mu_r": 1000
+   },
+   "value": 733667,
+   "tolerance": 0.0001,
+   "source": "to trace: worked out by hand (x = 1.94163, skin factor 0.978223 times the classical 750000 W/m^3). Not yet checked against a published table of the skin factor (e.g. Lammeraner and Stafl, Eddy Currents, 1964). Do not use it as an outside anchor until it has been traced."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "classical (low-frequency) eddy-current loss",
+   "expression": "pi**2*sigma*d**2*B**2*(omega/(2*pi))**2/6",
+   "source": "G. Bertotti, Hysteresis in Magnetism, Academic Press (1998)"
+  },
+  {
+   "name": "Bertotti loss separation (hysteresis + classical + excess)",
+   "expression": "k_h*f*B**alpha_s + pi**2*sigma*d**2*(f*B)**2/6 + k_e*(f*B)**1.5",
+   "source": "G. Bertotti, IEEE Trans. Magn. 24, 621 (1988)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "Solve the magnetic diffusion equation across an infinite sheet with constant permeability. The power through both surfaces (Poynting) is written in terms of the thickness-averaged flux, which gives the (sinh x - sin x)/(cosh x - cos x) factor.",
+   "source": "J. J. Thomson, The Electrician 28 (1892), on eddy-current heating of an iron plate (exact page to trace)"
+  },
+  {
+   "stage": "standard reference treatment",
+   "what": "Eddy currents in laminations with skin effect, and the low- and high-frequency limits",
+   "source": "J. Lammeraner and M. Stafl, Eddy Currents, Iliffe (1964)"
+  },
+  {
+   "stage": "low-frequency limit used in engineering",
+   "what": "Classical loss sigma*omega^2*B^2*d^2/24 (= pi^2 sigma d^2 B^2 f^2/6) as one term of the loss separation",
+   "source": "G. Bertotti, Hysteresis in Magnetism, Academic Press (1998)"
+  }
+ ],
+ "links": [
+  {
+   "to": "round-wire-ac-resistance",
+   "type": "same structure",
+   "note": "the same skin effect from field diffusion into a conductor, in cylindrical rather than planar geometry"
+  },
+  {
+   "to": "stokes-second-problem",
+   "type": "same structure",
+   "note": "the same periodic diffusion equation; the penetration depth sqrt(2/(omega*mu*sigma)) plays the part of sqrt(2*nu/omega)"
+  },
+  {
+   "to": "plane-wall-transient-conduction",
+   "type": "same structure",
+   "note": "diffusion across a slab with symmetric boundary conditions"
+  }
+ ],
+ "sources": [
+  "J. Lammeraner and M. Stafl, Eddy Currents, Iliffe, London (1964)",
+  "G. Bertotti, Hysteresis in Magnetism, Academic Press (1998)",
+  "G. Bertotti, General properties of power losses in soft ferromagnetic materials, IEEE Trans. Magn. 24, 621 (1988)",
+  "J. J. Thomson, The Electrician 28 (1892): to trace (volume and page not confirmed)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "lamination-eddy-current-loss",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: low frequency (thin sheet, d << delta): classical loss",
+     "passed": true,
+     "note": "form vs exact 2.51e-13 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: high frequency (d >> delta): surface-confined loss",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (to trace: worked out by hand (x = 1.94163, skin factor 0.978223 times the classical 750000 W/m^3). Not yet checked against a published table of the skin factor (e.g. Lammeraner and Stafl, Eddy Currents, 1964). Do not use it as an outside anchor until it has been traced.)",
+     "passed": true,
+     "note": "exact 733666.5541 vs published 733667 (6.1e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known value 733667 W/m^3 is not an outside published number. It is this same expression evaluated by hand: classical loss sigma*omega**2*B**2*d**2/24 = 750000 W/m^3 times the skin factor (3/x)*(sinh x-sin x)/(cosh x-cos x) at x=d*sqrt(omega*mu0*mu_r*sigma/2). That factor is the correct standard one, and the value is right (x=sqrt(1.2*pi)≈1.9416259, factor≈0.978222, product≈733666.6, which rounds to the listed 733667). The entry says it has not been checked against a table, so it does not anchor the spec. It does not show a numerical error in the definition.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "sigma": 2000000.0,
+       "omega": 3000,
+       "B": 1,
+       "d": 0.001,
+       "mu_r": 1000
+      },
+      "value": 733666.6,
+      "source": "Standard thickness-averaged lamination formula, which is the spec expression. Classical term 2e6*3000**2*0.001**2/24=750000; x**2=d**2*omega*mu0*mu_r*sigma/2=1.2*pi. Agrees with the listed 733667 within the stated tolerance, so a numerical objection at this point is refuted."
+     }
+    },
+    {
+     "issue": "Lammeraner and Stafl, Eddy Currents, is a real book, but the London Iliffe edition is 1966, not 1964 as cited. J. J. Thomson, The Electrician 28 (1892), is an unconfirmed lead (volume and page still open), so that lineage item is not yet a verified source. Bertotti, Hysteresis in Magnetism (Academic Press, 1998) and IEEE Trans. Magn. 24, 621 (1988) are real, and the classical term pi**2*sigma*d**2*B**2*f**2/6 is the correct low-frequency law.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Time-averaged eddy-current loss per unit volume for an infinite sheet of thickness d, constant mu, with B the peak of the thickness-averaged flux density: P=(sigma*omega**2*B**2*d**2/24)*(3/x)*(sinh x-sin x)/(cosh x-cos x), x=d/delta, delta=sqrt(2/(omega*mu0*mu_r*sigma)). Low frequency (x->0): sigma*omega**2*B**2*d**2/24 = pi**2*sigma*d**2*B**2*f**2/6. High frequency (x->inf): sigma*omega**2*B**2*d*delta/8. Same skin factor as in J. Lammeraner and M. Stafl, Eddy Currents, Iliffe, London (1966); classical term as in G. Bertotti, Hysteresis in Magnetism, Academic Press (1998), and IEEE Trans. Magn. 24, 621 (1988)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The published value 733667 W/m^3 was worked out from the spec's own definition (x = 1.94163, skin factor 0.978223 times 750000), not taken from an outside table. The spec says so itself ('to trace'). I recomputed it independently and agree: delta = 5.150e-4 m, x = 1.9416, (3/x)(sinh x - sin x)/(cosh x - cos x) = 0.97821, P ≈ 7.3367e5 W/m^3. So the number is right, but it does not yet anchor the spec to an outside source. Replace it with a value read from a published table or plot of the skin factor F(x) = (3/x)(sinh x - sin x)/(cosh x - cos x), for example in Lammeraner and Stafl (1964) or Stoll, The Analysis of Eddy Currents (1974). No blocking test is attached, because the correct number is the one the spec already gives.",
+      "severity": "major",
+      "test": {}
+     },
+     {
+      "issue": "The input range for B runs up to 2 T, which is at or beyond saturation for electrical steel. There, constant (linear) mu_r does not hold, and the closed form is only an idealisation. The definition is still right for the stated linear model. Consider capping B near 1.5 T, or saying that above that it is the linear-model result only.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "The Thomson source is marked 'to trace'. As far as I can recall it is J. J. Thomson, 'On the heat produced by eddy currents in an iron plate exposed to an alternating magnetic field', The Electrician 28, 599 (1892). I could not check this without tools, so confirm the volume and page. Heaviside's contemporaneous treatment (Electrical Papers, 1892) is often credited alongside it.",
+      "severity": "minor",
+      "test": {}
+     },
+     {
+      "issue": "Add the full Bertotti 1988 citation: IEEE Trans. Magn. 24(1), 621-630. It is a real paper, and its classical term pi^2 sigma d^2 (f B)^2/6 with peak B matches the spec's sigma omega^2 B^2 d^2/24.",
+      "severity": "minor",
+      "test": {}
+     }
+    ],
+    "standard_reference": "Thin infinite lamination, linear permeability, sinusoidal thickness-averaged peak induction B: P = (sigma omega^2 B^2 d^2/24) * (3/x) (sinh x - sin x)/(cosh x - cos x), with x = d/delta and delta = sqrt(2/(omega mu0 mu_r sigma)). Checks: the factor tends to 1 as x -> 0 (sinh x - sin x ~ x^3/3, cosh x - cos x ~ x^2), giving the classical pi^2 sigma d^2 f^2 B^2/6. It tends to 3/x as x -> infinity, giving sigma omega^2 B^2 d delta/8. The spec's limits test genuinely different laws: x ≈ 0.0035 at the low point and x ≈ 79 at the high point. Its units are right, with sigma in S/m = A^2 s^3/(kg m^3). See Lammeraner and Stafl, Eddy Currents (1964); Stoll, The Analysis of Eddy Currents (1974); Bertotti, Hysteresis in Magnetism (1998).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,280 @@
+{
+ "id": "henderson-hasselbalch-buffer-ph",
+ "title": "Buffer pH (Henderson–Hasselbalch vs exact charge balance)",
+ "computes": "the pH of a mixture of a monoprotic weak acid HA and its fully dissociated conjugate-base salt (e.g. NaA), as the root of the full charge- and mass-balance equation including water autoionization, for ideal solutions (activities equal to concentrations)",
+ "fields": [
+  "chemistry",
+  "biophysics"
+ ],
+ "plain": "How acidic a buffer solution is, given how much weak acid and how much of its salt were mixed. The everyday log-ratio rule is the approximation; this is the equation it comes from.",
+ "target": {
+  "name": "pH",
+  "unit": "1",
+  "meaning": "pH = -log10 of the hydrogen-ion concentration divided by the standard concentration 1 mol/L"
+ },
+ "inputs": [
+  {
+   "name": "C_a",
+   "unit": "1",
+   "meaning": "analytical (as mixed) concentration of the weak acid HA divided by the standard concentration 1 mol/L (dimensionless; 0.1 means 0.1 mol/L)",
+   "range": [
+    0.001,
+    0.5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C_b",
+   "unit": "1",
+   "meaning": "analytical (as mixed) concentration of the conjugate-base salt (e.g. NaA) divided by the standard concentration 1 mol/L (dimensionless)",
+   "range": [
+    0.001,
+    0.5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "pK_a",
+   "unit": "1",
+   "meaning": "-log10 of the acid dissociation constant K_a (K_a on the mol/L scale, divided by 1 mol/L)",
+   "range": [
+    4,
+    10
+   ]
+  },
+  {
+   "name": "pK_w",
+   "unit": "1",
+   "meaning": "-log10 of the ion product of water K_w (mol/L scale; 14.00 near 25 C)",
+   "range": [
+    13,
+    14.5
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "root(exp(-p*log(10)) + C_b - exp((p - pK_w)*log(10)) - exp(-pK_a*log(10))*(C_a + C_b)/(exp(-pK_a*log(10)) + exp(-p*log(10))), p, pK_a + log(C_b/C_a)/log(10))"
+ },
+ "limits": [
+  {
+   "name": "concentrated buffer, mid-range pK_a (Henderson–Hasselbalch)",
+   "at": {
+    "C_a": 0.5,
+    "C_b": 0.2,
+    "pK_a": 6,
+    "pK_w": 14
+   },
+   "form": "pK_a + log(C_b/C_a)/log(10)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "infinite dilution (pure water, pH = pK_w/2)",
+   "at": {
+    "C_a": 1e-12,
+    "C_b": 1e-12,
+    "pK_a": 6,
+    "pK_w": 14
+   },
+   "form": "pK_w/2",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "C_a": 0.01,
+    "C_b": 0.01,
+    "pK_a": 2,
+    "pK_w": 14
+   },
+   "value": 2.38,
+   "tolerance": 0.005,
+   "source": "D. C. Harris, Quantitative Chemical Analysis, buffers chapter, worked example 'when what you mix is not what you get': 0.0100 mol HA (pK_a = 2.00) plus 0.0100 mol A- in 1.00 L gives [H+] = 0.00414 M, pH = 2.38, not 2.00. Edition and page: to trace."
+  },
+  {
+   "at": {
+    "C_a": 0.1,
+    "C_b": 0.1,
+    "pK_a": 4.76,
+    "pK_w": 14
+   },
+   "value": 4.76,
+   "tolerance": 0.002,
+   "source": "Standard textbook value for an equimolar 0.1 mol/L acetic acid / sodium acetate buffer, pH = pK_a = 4.76 at 25 C, on the concentration scale with activity corrections ignored. This is the textbook Henderson–Hasselbalch result, not a measurement; specific table and page: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Henderson–Hasselbalch equation",
+   "expression": "pK_a + log(C_b/C_a)/log(10)",
+   "source": "L. J. Henderson, Am. J. Physiol. 21, 173 (1908); K. A. Hasselbalch, Biochem. Z. 78, 112 (1917)"
+  },
+  {
+   "name": "Quadratic form neglecting water autoionization (acidic buffers)",
+   "expression": "-log((-(C_b + 10**(-pK_a)) + sqrt((C_b + 10**(-pK_a))**2 + 4*10**(-pK_a)*C_a))/2)/log(10)",
+   "source": "Standard analytical-chemistry textbook treatment, from K_a = h*(C_b + h)/(C_a - h); a special case of the Charlot equation with [OH-] dropped. Primary reference: to trace."
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "approximation in use",
+   "what": "Henderson wrote [H+] = K_a*[acid]/[salt] for buffer mixtures (carbonic acid / bicarbonate), taking the equilibrium concentrations equal to the amounts mixed.",
+   "source": "L. J. Henderson, Am. J. Physiol. 21, 173 (1908)"
+  },
+  {
+   "stage": "approximation in use",
+   "what": "Hasselbalch put Henderson's relation in logarithmic (pH) form.",
+   "source": "K. A. Hasselbalch, Biochem. Z. 78, 112 (1917)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Charge balance [Na+] + [H+] = [OH-] + [A-], with mass balance [HA] + [A-] = C_a + C_b, [Na+] = C_b, K_a = [H+][A-]/[HA] and K_w = [H+][OH-], gives one equation for [H+] (a cubic), often called the Charlot equation. The spec solves it in the variable pH, where the left side is monotonic and the root is unique.",
+   "source": "Attributed to G. Charlot (1947); exact reference: to trace. Reproduced in standard analytical-chemistry textbooks."
+  }
+ ],
+ "links": [
+  {
+   "to": "dilute-strong-acid-ph",
+   "type": "same structure",
+   "note": "Both are roots of a charge balance that keeps water autoionization; both tend to pK_w/2 at infinite dilution."
+  },
+  {
+   "to": "ostwald-dilution-degree-of-dissociation",
+   "type": "same structure",
+   "note": "With C_b going to 0 and water neglected, the buffer equation reduces to the weak-acid dissociation equilibrium behind Ostwald's dilution law."
+  },
+  {
+   "to": "diprotic-acid-ph",
+   "type": "same structure",
+   "note": "The same charge- and mass-balance construction with two dissociation steps."
+  },
+  {
+   "to": "amino-acid-isoelectric-point",
+   "type": "same structure",
+   "note": "Charge balance over acid-base species with water autoionization."
+  },
+  {
+   "to": "solubility-common-ion-exact",
+   "type": "same structure",
+   "note": "An everyday approximation replaced by the exact root of coupled equilibrium and balance equations with a common ion."
+  },
+  {
+   "to": "debye-huckel-activity-coefficient",
+   "type": "uses",
+   "note": "This spec is the ideal-solution result. For real buffers, K_a and K_w are corrected with activity coefficients."
+  }
+ ],
+ "sources": [
+  "L. J. Henderson, Am. J. Physiol. 21, 173 (1908)",
+  "K. A. Hasselbalch, Biochem. Z. 78, 112 (1917)",
+  "D. C. Harris, Quantitative Chemical Analysis (W. H. Freeman), chapters on monoprotic acid-base equilibria and buffers; edition and page: to trace",
+  "H. N. Po and N. M. Senozan, J. Chem. Educ. 78, 1499 (2001), 'The Henderson–Hasselbalch Equation: Its History and Limitations'"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "henderson-hasselbalch-buffer-ph",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: concentrated buffer, mid-range pK_a (Henderson–Hasselbalch)",
+     "passed": true,
+     "note": "form vs exact 1.35e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: infinite dilution (pure water, pH = pK_w/2)",
+     "passed": true,
+     "note": "form vs exact 2.54e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (D. C. Harris, Quantitative Chemical Analysis, buffers chapter, worked example 'when what you mix is not what you get': 0.0100 mol HA (pK_a = 2.00) plus 0.0100 mol A- in 1.00 L gives [H+] = 0.00414 M, pH = 2.38, not 2.00. Edition and page: to trace.)",
+     "passed": true,
+     "note": "exact 2.382775685 vs published 2.38 (1.2e-03, allowed 0.005)"
+    },
+    {
+     "check": "published value (Standard textbook value for an equimolar 0.1 mol/L acetic acid / sodium acetate buffer, pH = pK_a = 4.76 at 25 C, on the concentration scale with activity corrections ignored. This is the textbook Henderson–Hasselbalch result, not a measurement; specific table and page: to trace.)",
+     "passed": true,
+     "note": "exact 4.760150886 vs published 4.76 (3.2e-05, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Several citations contain unresolved 'to trace' placeholders (Harris edition/page in known_values and sources, the primary reference for the quadratic approximation in in_use, and the 1947 G. Charlot reference in lineage).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The second known_value (equimolar 0.1 mol/L acetic acid/acetate buffer, pH = 4.76) is an untraced textbook Henderson–Hasselbalch value rather than a traced exact-equation worked example or measurement; it also falls inside the regime where the exact value (4.76015) and the Henderson–Hasselbalch approximation (4.76) are nearly indistinguishable within the 0.002 tolerance.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Known value 1 evaluates at pK_a = 2, which lies outside the spec's stated input range [4, 10] (though the exact charge-balance equation remains valid there).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "D. C. Harris & C. A. Lucy, Quantitative Chemical Analysis (10th ed., W. H. Freeman, 2020), chapters on monoprotic acid-base equilibria and buffers; H. N. Po & N. M. Senozan, J. Chem. Educ. 78, 1499 (2001); L. J. Henderson, Am. J. Physiol. 21, 173 (1908); K. A. Hasselbalch, Biochem. Z. 78, 112 (1917)."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-fable-5-2)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The declared pK_a range [4, 10] excludes the Harris known value (pK_a = 2.00), which is the only published point where the exact root differs visibly from Henderson–Hasselbalch (2.38 against 2.00). Inside the declared ranges the two laws agree to about 0.01 pH or better, so the range hides the regime the spec exists to capture. Widen pK_a to about [1, 13], or state that known values may lie outside the sampling range.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The second known value (0.1/0.1 acetate, pH 4.76) is not an independent published measurement: it is the Henderson–Hasselbalch approximation itself, as the spec admits, and the exact root differs from it by only about 1.5e-4. It therefore cannot tell the exact definition from the approximation. Measured equimolar 0.1 mol/L acetate buffer reads about 4.65 because of activity effects, so 4.76 is only right on the ideal concentration scale. It is acceptable as a consistency check, but it should be relabelled or replaced with a second worked example that includes dissociation or water terms (for example another from the same Harris chapter).",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several citations are left as 'to trace': the Harris edition and page, the Charlot primary reference, and the quadratic form. The Charlot reference is G. Charlot, Anal. Chim. Acta 1, 59 (1947), 'Utilité de la définition de Brönsted des acides et des bases en chimie analytique'. The Harris example is in the Buffers section of the monoprotic acid-base equilibria chapter, in the box 'When what you mix is not what you get'. My recollection of its numbers (x = 0.00414 M, pH = 2.38) matches the quadratic K_a = x(0.01 + x)/(0.01 − x), which gives x = 0.004142 and pH = 2.383.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The id and title lead with 'Henderson–Hasselbalch', but the exact definition is the Charlot charge-balance equation and Henderson–Hasselbalch is its approximation. The infinite-dilution limit is also evaluated at C = 1e-12, far outside the declared input range [0.001, 0.5]. That is fine as a limit but should be noted. This is a labelling point only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The exact definition is the standard one: charge balance [Na+] + [H+] = [OH-] + [A-] with [A-] = K_a(C_a + C_b)/(K_a + [H+]), [Na+] = C_b and [OH-] = K_w/[H+] (the Charlot equation; G. Charlot, Anal. Chim. Acta 1, 59 (1947)), as reproduced in D. C. Harris, Quantitative Chemical Analysis, chapter on monoprotic acid-base equilibria (Buffers), and in H. N. Po and N. M. Senozan, J. Chem. Educ. 78, 1499 (2001). The spec's expression matches it term by term, the function is monotonic in pH so the root is unique, and both limits (Henderson–Hasselbalch for a concentrated buffer, pK_w/2 at infinite dilution) are correct. The in-use quadratic is correct algebra from K_a = h(C_b + h)/(C_a − h). The citations Henderson, Am. J. Physiol. 21, 173 (1908), Hasselbalch, Biochem. Z. 78, 112 (1917), and Po and Senozan (2001) are real and correctly cited.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

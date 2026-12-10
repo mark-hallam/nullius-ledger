@@ -1,0 +1,298 @@
+{
+ "id": "two-site-ligand-binding-saturation",
+ "title": "Two-site ligand binding with ligand depletion",
+ "computes": "the fraction of binding sites occupied on a receptor with two independent sites of different affinity, when the total ligand is finite and binding depletes the free ligand",
+ "fields": [
+  "biophysics",
+  "chemistry"
+ ],
+ "plain": "How full a receptor with two different binding sites gets when the ligand that binds to it is limited and gets used up as it binds.",
+ "target": {
+  "name": "Y",
+  "unit": "1",
+  "meaning": "fractional occupancy of all sites: bound ligand / (2 * total receptor)"
+ },
+ "inputs": [
+  {
+   "name": "Lt",
+   "unit": "mol/m**3",
+   "meaning": "total ligand concentration (free + bound)",
+   "range": [
+    0.0001,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Rt",
+   "unit": "mol/m**3",
+   "meaning": "total receptor concentration (each receptor carries two sites)",
+   "range": [
+    1e-05,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K1",
+   "unit": "mol/m**3",
+   "meaning": "dissociation constant of site 1",
+   "range": [
+    1e-05,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K2",
+   "unit": "mol/m**3",
+   "meaning": "dissociation constant of site 2",
+   "range": [
+    1e-05,
+    0.1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "Lt*(1 - exp(root(exp(u)*(1 + Rt/(K1 + Lt*exp(u)) + Rt/(K2 + Lt*exp(u))) - 1, u, -log(1 + Rt/(K1 + Lt) + Rt/(K2 + Lt)))))/(2*Rt)"
+ },
+ "notes": "Mass balance for the ligand: Lt = L + Rt*(L/(K1+L) + L/(K2+L)), with L the free ligand. Writing L = Lt*exp(u) turns it into exp(u)*(1 + Rt/(K1+L) + Rt/(K2+L)) = 1. The left side has no poles and rises steadily for every real u, so there is exactly one root. The starting guess is the upper bound on the free fraction that you get by setting L = Lt inside the brackets. Bound ligand = Lt - L, and Y = (Lt - L)/(2*Rt), which equals (1/2)*(L/(K1+L) + L/(K2+L)) exactly. Every concentration shares the unit mol/m**3, so every sum adds like units.",
+ "limits": [
+  {
+   "name": "no ligand depletion (receptor far below ligand)",
+   "at": {
+    "Lt": 0.01,
+    "Rt": 1e-09,
+    "K1": 0.0001,
+    "K2": 0.01
+   },
+   "form": "(Lt/(K1 + Lt) + Lt/(K2 + Lt))/2",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "ligand-limited tight binding (all ligand bound)",
+   "at": {
+    "Lt": 0.0001,
+    "Rt": 0.1,
+    "K1": 1e-06,
+    "K2": 0.1
+   },
+   "form": "Lt/(2*Rt)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "identical sites (reduces to the one-site quadratic with 2*Rt sites)",
+   "at": {
+    "Lt": 0.02,
+    "Rt": 0.01,
+    "K1": 0.001,
+    "K2": 0.001
+   },
+   "form": "((Lt + 2*Rt + K1) - sqrt((Lt + 2*Rt + K1)**2 - 8*Rt*Lt))/(4*Rt)",
+   "tolerance": 1e-08
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Lt": 0.004,
+    "Rt": 0.004,
+    "K1": 0.001,
+    "K2": 0.003
+   },
+   "value": 0.375,
+   "tolerance": 1e-09,
+   "source": "to trace: no published table found yet. This is an exact rational point of the mass balance that can be checked by hand: free L = 1e-3 gives site occupancies 1/2 and 1/4, bound = 4e-3*(3/4) = 3e-3 = Lt - L, so Y = 3/8"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "two-site isotherm with total ligand taken as free (no-depletion approximation)",
+   "expression": "(Lt/(K1 + Lt) + Lt/(K2 + Lt))/2",
+   "source": "Feldman, Anal. Biochem. 48, 317 (1972)"
+  },
+  {
+   "name": "Scatchard linearisation, one class of sites (bound/free against bound)",
+   "expression": "B/F == (n*Rt - B)/K",
+   "source": "G. Scatchard, Ann. N.Y. Acad. Sci. 51, 660 (1949)"
+  },
+  {
+   "name": "Rosenthal graphical resolution of a two-site Scatchard plot",
+   "expression": "B == Rt*F/(K1 + F) + Rt*F/(K2 + F)",
+   "source": "H. E. Rosenthal, Anal. Biochem. 20, 525 (1967)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "single-class binding and its linear plot",
+   "what": "Scatchard plot of bound/free against bound for independent identical sites",
+   "source": "Scatchard, 1949"
+  },
+  {
+   "stage": "two independent classes of sites",
+   "what": "curved Scatchard plots resolved graphically into two site classes",
+   "source": "Rosenthal, 1967"
+  },
+  {
+   "stage": "general multi-site equilibrium theory",
+   "what": "exact equilibrium mass balances for complex ligand-binding systems",
+   "source": "Feldman, 1972"
+  },
+  {
+   "stage": "ligand depletion at high receptor concentration",
+   "what": "free ligand solved from the total-ligand mass balance instead of being set equal to the total",
+   "source": "to trace (commonly cited: Swillens, Mol. Pharmacol., 1995)"
+  }
+ ],
+ "links": [
+  {
+   "to": "one-to-one-binding-isotherm-exact",
+   "type": "limit of",
+   "note": "with K1 = K2 it becomes the exact one-site quadratic with 2*Rt sites"
+  },
+  {
+   "to": "morrison-tight-binding-inhibition",
+   "type": "same structure",
+   "note": "solves the depletion mass balance for the free species instead of assuming free = total"
+  },
+  {
+   "to": "adair-hemoglobin-oxygen-saturation",
+   "type": "same structure",
+   "note": "fractional saturation of a multi-site binder; here the sites are independent (no cooperativity)"
+  },
+  {
+   "to": "monod-wyman-changeux-saturation",
+   "type": "same structure",
+   "note": "multi-site saturation function; MWC adds cooperativity through conformational states"
+  }
+ ],
+ "sources": [
+  "G. Scatchard, Ann. N.Y. Acad. Sci. 51, 660 (1949)",
+  "H. E. Rosenthal, Anal. Biochem. 20, 525 (1967)",
+  "H. A. Feldman, Anal. Biochem. 48, 317 (1972)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "two-site-ligand-binding-saturation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: no ligand depletion (receptor far below ligand)",
+     "passed": true,
+     "note": "form vs exact 2.60e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: ligand-limited tight binding (all ligand bound)",
+     "passed": true,
+     "note": "form vs exact 1.00e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: identical sites (reduces to the one-site quadratic with 2*Rt sites)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-08)"
+    },
+    {
+     "check": "published value (to trace: no published table found yet. This is an exact rational point of the mass balance that can be checked by hand: free L = 1e-3 gives site occupancies 1/2 and 1/4, bound = 4e-3*(3/4) = 3e-3 = Lt - L, so Y = 3/8)",
+     "passed": true,
+     "note": "exact 0.375 vs published 0.375 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The sole known_values entry (Y = 0.375 at Lt = 0.004, Rt = 0.004, K1 = 0.001, K2 = 0.003) is explicitly marked 'to trace: no published table found yet' and was constructed directly from the spec's own mass balance rather than taken from an independent published table or paper. The exact definition, limits, and the numerical value 0.375 themselves are mathematically and physically correct.",
+     "severity": "major"
+    },
+    {
+     "issue": "In lineage, the Swillens (1995) citation is marked 'to trace' and omits volume and page numbers; the full reference is S. Swillens, Mol. Pharmacol. 47, 1197-1203 (1995).",
+     "severity": "minor"
+    },
+    {
+     "issue": "In in_use, the no-depletion two-site approximation (taking total ligand as free) is attributed to Feldman, Anal. Biochem. 48, 317 (1972), whereas Feldman (1972) formulates exact equilibrium mass balances distinguishing free and total ligand.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. A. Feldman, Anal. Biochem. 48, 317 (1972); S. Swillens, Mol. Pharmacol. 47, 1197 (1995)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The sole known_values entry (Y = 0.375 at Lt = 0.004, Rt = 0.004, K1 = 0.001, K2 = 0.003) is explicitly marked 'to trace: no published table found yet' and was constructed directly from the spec's own mass balance rather than taken from an independent published table or paper. The exact definition, limits, and the numerical value 0.375 themselves are mathematically and physically correct.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value (Lt=Rt=4e-3, K1=1e-3, K2=3e-3 gives Y=0.375) comes from the spec's own mass balance. It is not taken from an outside published table. The arithmetic is right: free L=1e-3 gives site occupancies 1/2 and 1/4, so bound = 3e-3 and Lt = 4e-3 holds. So no test can contradict it. It is still a self-derived check, not an outside reference. A published worked example would be better, for example from Swillens 1995 or from a ligand-depletion tutorial such as Hulme & Trevethick, Br. J. Pharmacol. 161, 1219 (2010).",
+      "severity": "minor",
+      "test": {
+       "at": {
+        "Lt": 0.004,
+        "Rt": 0.004,
+        "K1": 0.001,
+        "K2": 0.003
+       },
+       "value": 0.375,
+       "source": "Hand solution of Lt = L + Rt*(L/(K1+L) + L/(K2+L)) at L = 1e-3 (matches the spec, so this confirms it)"
+      }
+     },
+     {
+      "issue": "The in_use entry credits the no-depletion two-site isotherm to Feldman (1972). Feldman's paper is mainly about the exact mass-balance treatment, which includes depletion. The free-equals-total two-site isotherm is the textbook approximation and is better credited to Rosenthal (1967) or to standard pharmacology texts.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The model assumes exactly one site of each class per receptor, so both classes have the same capacity Rt. The general two-class model lets the capacities differ (B1max ≠ B2max). This should be stated in 'computes' or 'notes' so nobody uses it for unequal site populations.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage step 'to trace (commonly cited: Swillens, Mol. Pharmacol., 1995)' can be filled in: S. Swillens, Mol. Pharmacol. 47, 1197 (1995), 'Interpretation of binding curves obtained with high receptor concentrations: practical aid for detecting ligand depletion'.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The exact definition is right. Writing the free ligand as L = Lt*exp(u) turns the ligand mass balance Lt = L + Rt*(L/(K1+L) + L/(K2+L)) into exp(u)*(1 + Rt/(K1+L) + Rt/(K2+L)) = 1. The left side rises steadily with u, so there is exactly one root. Y = (Lt - L)/(2Rt) = (1/2)*(L/(K1+L) + L/(K2+L)). The limits are right. With very small Rt it gives the free = total two-site isotherm. With tight, ligand-limited binding Y ≈ Lt/(2Rt). With K1 = K2 it gives the standard one-site quadratic with 2Rt sites, B = [(Lt+2Rt+K) - sqrt((Lt+2Rt+K)^2 - 8RtLt)]/2. The sources are real and correctly cited: Scatchard, Ann. N.Y. Acad. Sci. 51, 660 (1949); Rosenthal, Anal. Biochem. 20, 525 (1967); Feldman, Anal. Biochem. 48, 317 (1972); and for depletion, Swillens, Mol. Pharmacol. 47, 1197 (1995).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

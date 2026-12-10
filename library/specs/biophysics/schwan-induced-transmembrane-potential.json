@@ -1,0 +1,288 @@
+{
+ "id": "schwan-induced-transmembrane-potential",
+ "title": "Induced transmembrane potential of a spherical cell",
+ "computes": "the exact steady (DC) potential difference that a uniform external electric field induces across the membrane of a spherical cell, modelled as a conducting sphere inside a conducting shell of finite thickness, in a conducting medium",
+ "fields": [
+  "biophysics",
+  "electromagnetism"
+ ],
+ "plain": "When a cell sits in an electric field, its membrane charges up like a tiny capacitor. This gives the voltage across the membrane at each point once that charging is complete. The familiar 1.5·E·R·cosθ rule is what you get when the membrane is a perfect insulator.",
+ "target": {
+  "name": "dPsi",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "induced transmembrane potential, potential at the inner membrane surface minus potential at the outer membrane surface, at polar angle theta (positive on the hemisphere facing the field direction)"
+ },
+ "inputs": [
+  {
+   "name": "E0",
+   "unit": "kg*m/(s**3*A)",
+   "meaning": "strength of the uniform applied electric field far from the cell",
+   "range": [
+    1000.0,
+    100000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "outer radius of the cell (to the outer membrane surface)",
+   "range": [
+    2e-06,
+    5e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "membrane thickness",
+   "range": [
+    3e-09,
+    1e-08
+   ]
+  },
+  {
+   "name": "theta",
+   "unit": "1",
+   "meaning": "polar angle between the field direction and the radius to the membrane point, in radians",
+   "range": [
+    0,
+    1.4
+   ]
+  },
+  {
+   "name": "sig_i",
+   "unit": "A**2*s**3/(kg*m**3)",
+   "meaning": "electrical conductivity of the cytoplasm",
+   "range": [
+    0.1,
+    1.5
+   ]
+  },
+  {
+   "name": "sig_o",
+   "unit": "A**2*s**3/(kg*m**3)",
+   "meaning": "electrical conductivity of the external medium",
+   "range": [
+    0.1,
+    1.5
+   ]
+  },
+  {
+   "name": "sig_m",
+   "unit": "A**2*s**3/(kg*m**3)",
+   "meaning": "electrical conductivity of the membrane",
+   "range": [
+    1e-09,
+    1e-05
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "3*sig_o*E0*cos(theta)*(R*(1 - ((sig_i - sig_m)/(sig_i + 2*sig_m))*((R - d)/R)**3) - (R - d)*(1 - (sig_i - sig_m)/(sig_i + 2*sig_m))) / (sig_m*(1 + 2*((sig_i - sig_m)/(sig_i + 2*sig_m))*((R - d)/R)**3) + 2*sig_o*(1 - ((sig_i - sig_m)/(sig_i + 2*sig_m))*((R - d)/R)**3))"
+ },
+ "limits": [
+  {
+   "name": "non-conducting membrane (Schwan)",
+   "at": {
+    "E0": 100000.0,
+    "R": 1e-05,
+    "d": 5e-09,
+    "theta": 0,
+    "sig_i": 0.3,
+    "sig_o": 1.0,
+    "sig_m": 1e-09
+   },
+   "form": "1.5*E0*R*cos(theta)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "thin, weakly conducting membrane (Kotnik et al.)",
+   "at": {
+    "E0": 10000.0,
+    "R": 5e-05,
+    "d": 5e-09,
+    "theta": 0,
+    "sig_i": 0.3,
+    "sig_o": 1.0,
+    "sig_m": 1e-05
+   },
+   "form": "1.5*E0*R*cos(theta)/(1 + R*sig_m*(2*sig_o + sig_i)/(2*d*sig_o*sig_i))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "E0": 100000.0,
+    "R": 1e-05,
+    "d": 5e-09,
+    "theta": 0,
+    "sig_i": 0.3,
+    "sig_o": 1.0,
+    "sig_m": 1e-09
+   },
+   "value": 1.5,
+   "tolerance": 0.0001,
+   "source": "Schwan's steady-state result for a cell with an insulating membrane, dPsi = (3/2)*E*R*cos(theta): 1.5 V at the pole of a 10 um cell in a 1 kV/cm field (H. P. Schwan, Adv. Biol. Med. Phys. 5, 147 (1957)). This is a published limiting value, not an independent table entry; an independent tabulated value with finite membrane conductivity is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Schwan equation (insulating membrane, steady state)",
+   "expression": "1.5*E0*R*cos(theta)",
+   "source": "H. P. Schwan, Adv. Biol. Med. Phys. 5, 147 (1957)"
+  },
+  {
+   "name": "thin membrane with membrane conductance",
+   "expression": "1.5*E0*R*cos(theta)/(1 + R*sig_m*(2*sig_o + sig_i)/(2*d*sig_o*sig_i))",
+   "source": "T. Kotnik, F. Bobanovic, D. Miklavcic, Bioelectrochem. Bioenerg. 43, 285 (1997)"
+  },
+  {
+   "name": "exact shell-model form factor f_s, with dPsi = f_s*E0*R*cos(theta)",
+   "expression": "3*sig_o*(3*d*R**2*sig_i + (3*d**2*R - d**3)*(sig_m - sig_i)) / (2*R**3*(sig_m + 2*sig_o)*(sig_m + sig_i/2) - 2*(R - d)**3*(sig_o - sig_m)*(sig_i - sig_m))",
+   "source": "T. Kotnik, F. Bobanovic, D. Miklavcic, Bioelectrochem. Bioenerg. 43, 285 (1997); the exact form as printed there (equation number) is to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "shell model of a cell in a field",
+   "what": "Laplace's equation solved for a conducting sphere with a thin dielectric shell in a uniform field; the steady induced membrane potential is 1.5*E*R*cos(theta)",
+   "source": "H. P. Schwan, Adv. Biol. Med. Phys. 5, 147 (1957); H. Pauly, H. P. Schwan, Z. Naturforsch. 14b, 125 (1959)"
+  },
+  {
+   "stage": "alternating fields and membrane conductance",
+   "what": "how the induced potential depends on frequency in the shell model, including conductivities",
+   "source": "C. Grosse, H. P. Schwan, Biophys. J. 63, 1632 (1992)"
+  },
+  {
+   "stage": "exact steady solution with finite membrane thickness and conductivity",
+   "what": "closed-form f_s for a thick, conducting membrane, and its thin-membrane limit with membrane conductance",
+   "source": "T. Kotnik, F. Bobanovic, D. Miklavcic, Bioelectrochem. Bioenerg. 43, 285 (1997)"
+  },
+  {
+   "stage": "this definition",
+   "what": "the three-region Laplace solution (inside A*r*cos(theta); membrane (B*r + C/r**2)*cos(theta); outside (-E0*r + D/r**2)*cos(theta)), with potential and normal current continuous at r = R - d and r = R. With k = (sig_i - sig_m)/(sig_i + 2*sig_m) and q = ((R - d)/R)**3, it gives dPsi = 3*sig_o*E0*cos(theta)*(R*(1 - k*q) - (R - d)*(1 - k))/(sig_m*(1 + 2*k*q) + 2*sig_o*(1 - k*q))",
+   "source": "standard boundary-value solution; same physics as Kotnik et al. (1997)"
+  }
+ ],
+ "links": [
+  {
+   "to": "maxwell-garnett-effective-permittivity",
+   "type": "same structure",
+   "note": "both come from Laplace's equation for a sphere in a uniform field, with the dipole coefficient set by contrasts like (eps_i - eps_m)/(eps_i + 2*eps_m)"
+  },
+  {
+   "to": "goldman-hodgkin-katz-voltage",
+   "type": "related",
+   "note": "the induced potential adds to the resting membrane potential that GHK gives"
+  },
+  {
+   "to": "donnan-membrane-potential",
+   "type": "related",
+   "note": "another source of potential difference across a biological membrane"
+  }
+ ],
+ "sources": [
+  "H. P. Schwan, Electrical properties of tissue and cell suspensions, Adv. Biol. Med. Phys. 5, 147 (1957)",
+  "H. Pauly, H. P. Schwan, Z. Naturforsch. 14b, 125 (1959)",
+  "C. Grosse, H. P. Schwan, Cellular membrane potentials induced by alternating fields, Biophys. J. 63, 1632 (1992)",
+  "T. Kotnik, F. Bobanovic, D. Miklavcic, Sensitivity of transmembrane voltage induced by applied electric fields: a theoretical analysis, Bioelectrochem. Bioenerg. 43, 285 (1997)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "schwan-induced-transmembrane-potential",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: non-conducting membrane (Schwan)",
+     "passed": true,
+     "note": "form vs exact 7.67e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: thin, weakly conducting membrane (Kotnik et al.)",
+     "passed": true,
+     "note": "form vs exact 3.62e-06 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Schwan's steady-state result for a cell with an insulating membrane, dPsi = (3/2)*E*R*cos(theta): 1.5 V at the pole of a 10 um cell in a 1 kV/cm field (H. P. Schwan, Adv. Biol. Med. Phys. 5, 147 (1957)). This is a published limiting value, not an independent table entry; an independent tabulated value with finite membrane conductivity is still to trace.)",
+     "passed": true,
+     "note": "exact 1.499988501 vs published 1.5 (7.7e-06, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values contains only a single point (identical to limits[0].at) in the insulating-membrane limit rather than an independent tabulated value at finite membrane conductivity, as the source note itself acknowledges.",
+     "severity": "minor"
+    },
+    {
+     "issue": "in_use[2] gives the dimensionless form factor f_s rather than dPsi itself (unlike in_use[0] and in_use[1]), and leaves the equation number in Kotnik et al. (1997) untraced.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "T. Kotnik, F. Bobanović, and D. Miklavčič, Sensitivity of transmembrane voltage induced by applied electric fields—a theoretical analysis, Bioelectrochemistry and Bioenergetics 43, 285–291 (1997); H. P. Schwan, Electrical properties of tissue and cell suspensions, Advances in Biological and Medical Physics 5, 147–209 (1957)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known_value (1.5 V at E0 = 1e5 V/m, R = 10 um, theta = 0) is Schwan's insulating-membrane limit evaluated at the same point as the first limit. It gives no independent check beyond that limit. A tabulated value with finite membrane conductivity (for example from Kotnik et al. 1997, their figures or tables of f_s) should be added. The spec says this itself. Because it is still an outside, published closed-form value, this is not a blocking error.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The sign wording 'positive on the hemisphere facing the field direction' is ambiguous. With dPsi = phi(inner) - phi(outer) and E0 along theta = 0, dPsi > 0 at theta = 0, which is the pole facing the cathode (the side the field points toward). It would be clearer to say this, and to note that some authors (including parts of the Kotnik/Miklavcic literature) define the transmembrane voltage with the opposite sign or measure theta from the other pole.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The in_use exact f_s still has 'equation number to trace'. I checked that the spec's expression is algebraically identical to it. Multiplying numerator and denominator by (sig_i + 2*sig_m)*R**3 turns the spec's denominator into 2R^3(sig_m+2sig_o)(sig_m+sig_i/2) - 2(R-d)^3(sig_o-sig_m)(sig_i-sig_m). The numerator divided by R becomes 3sig_o[3dR^2 sig_i + (3d^2R - d^3)(sig_m - sig_i)]. So only the citation detail is missing.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "I re-derived the three-region Laplace solution: phi_in = A r cos(theta), phi_mem = (B r + C/r^2) cos(theta), phi_out = (-E0 r + D/r^2) cos(theta), with potential and normal current continuous at a = R - d and at R. The inner boundary gives C = -k B a^3 and A = B(1-k), with k = (sig_i - sig_m)/(sig_i + 2 sig_m). The outer boundary gives B = -3 sig_o E0 / [sig_m(1+2kq) + 2 sig_o(1-kq)], with q = (a/R)^3. So dPsi = phi(a) - phi(R) = 3 sig_o E0 cos(theta) [R(1-kq) - a(1-k)] / [sig_m(1+2kq) + 2 sig_o(1-kq)], exactly as the spec states, and it matches the exact f_s of T. Kotnik, F. Bobanovic, D. Miklavcic, Bioelectrochem. Bioenerg. 43, 285 (1997). Limits: when sig_m -> 0, k -> 1 and dPsi -> 1.5 E0 R cos(theta) for any d (Schwan, Adv. Biol. Med. Phys. 5, 147 (1957); Pauly & Schwan, Z. Naturforsch. 14b, 125 (1959)). When d << R and sig_m << sig_i, sig_o, dPsi -> 1.5 E0 R cos(theta) / [1 + R (sig_m/d)(1/sig_i + 1/(2 sig_o))], the standard thin-membrane result with membrane conductance. At the second limit point this correction is about 0.38, so that limit tests a genuinely different law. All four citations are real and correctly given (Grosse & Schwan, Biophys. J. 63, 1632 (1992) included).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,285 @@
+{
+ "id": "onderdonk-fusing-current",
+ "title": "Fusing current of a copper conductor (Onderdonk adiabatic heating integral)",
+ "computes": "the current that heats a conductor adiabatically from an ambient temperature to a final temperature (the melting point for fusing) in a given time, when resistivity rises linearly with temperature and the volumetric heat capacity is constant",
+ "fields": [
+  "electromagnetism",
+  "thermodynamics",
+  "materials"
+ ],
+ "plain": "How much current melts a copper wire or printed-circuit trace in a given short time, before any heat has time to escape.",
+ "target": {
+  "name": "I",
+  "unit": "A",
+  "meaning": "current that brings the conductor to the final temperature in time t"
+ },
+ "inputs": [
+  {
+   "name": "A",
+   "unit": "m**2",
+   "meaning": "conductor cross-sectional area",
+   "range": [
+    1e-09,
+    1e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "heating (fusing) time",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T_a",
+   "unit": "K",
+   "meaning": "ambient (initial) temperature",
+   "range": [
+    250,
+    350
+   ]
+  },
+  {
+   "name": "T_f",
+   "unit": "K",
+   "meaning": "final temperature (melting point 1357.77 K for fusing of copper)",
+   "range": [
+    400,
+    1358
+   ]
+  },
+  {
+   "name": "C_v",
+   "unit": "kg/(m*s**2*K)",
+   "meaning": "volumetric heat capacity (copper about 3.45e6 J/(m^3 K))",
+   "range": [
+    3000000.0,
+    3600000.0
+   ]
+  },
+  {
+   "name": "rho_a",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "resistivity at the ambient temperature",
+   "range": [
+    1.6e-08,
+    1.8e-08
+   ]
+  },
+  {
+   "name": "alpha",
+   "unit": "1/K",
+   "meaning": "temperature coefficient of resistivity referred to the ambient temperature, rho(T) = rho_a*(1 + alpha*(T - T_a))",
+   "range": [
+    0.0035,
+    0.0043
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "A*sqrt(C_v*log(1 + alpha*(T_f - T_a))/(rho_a*alpha*t))"
+ },
+ "limits": [
+  {
+   "name": "temperature-independent resistivity (alpha*(T_f - T_a) -> 0)",
+   "at": {
+    "A": 1e-06,
+    "t": 1,
+    "T_a": 300,
+    "T_f": 1300,
+    "C_v": 3450000.0,
+    "rho_a": 1.7e-08,
+    "alpha": 1e-07
+   },
+   "form": "A*sqrt(C_v*(T_f - T_a)/(rho_a*t))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "A": 1e-06,
+    "t": 1,
+    "T_a": 293.15,
+    "T_f": 523.15,
+    "C_v": 3450000.0,
+    "rho_a": 1.7241e-08,
+    "alpha": 0.0039293
+   },
+   "value": 181.34,
+   "tolerance": 0.005,
+   "source": "IEC 60949 adiabatic short-circuit relation I^2 t = K^2 S^2 ln((theta_f + beta)/(theta_i + beta)) with K = 226 A s^0.5/mm^2 and beta = 234.5 K for copper; 1 mm^2, 1 s, 20 to 250 degC"
+  },
+  {
+   "at": {
+    "A": 5.067075e-10,
+    "t": 1,
+    "T_a": 298.15,
+    "T_f": 1356.15,
+    "C_v": 3449600.0,
+    "rho_a": 1.758e-08,
+    "alpha": 0.003854
+   },
+   "value": 0.1463,
+   "tolerance": 0.01,
+   "source": "Onderdonk's equation, I = A_cmil*sqrt(log10((Tm - Ta)/(234 + Ta) + 1)/(33 t)), for 1 circular mil, 1 s, 25 degC to 1083 degC, as given by D. Brooks, 'Fusing Current: When Traces Melt Without a Trace', Printed Circuit Design (1998); the original appearance (often attributed to E. R. Stauffacher, General Electric Review, 1928) is to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Onderdonk's equation (copper, circular mils, degC, log10)",
+   "expression": "(A/5.067075e-10)*sqrt(log((T_f - T_a)/(T_a - 273.15 + 234) + 1, 10)/(33*t))",
+   "source": "Onderdonk, as given by D. Brooks, Printed Circuit Design (1998); original publication to trace"
+  },
+  {
+   "name": "IEC 60949 adiabatic short-circuit current (copper, K = 226, beta = 234.5)",
+   "expression": "226e6*A*sqrt(log((T_f - 273.15 + 234.5)/(T_a - 273.15 + 234.5))/t)",
+   "source": "IEC 60949:1988, Calculation of thermally permissible short-circuit currents, taking into account non-adiabatic heating effects"
+  },
+  {
+   "name": "Sverak ground-conductor fusing formula (IEEE Std 80)",
+   "expression": "A*sqrt(C_v*log(1 + alpha*(T_f - T_a))/(rho_a*alpha*t))",
+   "source": "J. G. Sverak, 'Sizing ground conductors against fusing', IEEE Trans. Power Apparatus and Systems PAS-100 (1981); IEEE Std 80 (TCAP, alpha_r, rho_r, K0 form)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "long-time fusing (steady state, not adiabatic)",
+   "what": "Preece's empirical fusing current I = a*d^1.5 for wires that reach equilibrium with their surroundings",
+   "source": "W. H. Preece, Proc. R. Soc. London 36 (1884)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "adiabatic energy balance J^2*rho(T) dt = C_v dT with linear rho(T), integrated from T_a to T_f, gives J^2 t = (C_v/(rho_a*alpha))*ln(1 + alpha*(T_f - T_a))",
+   "source": "Onderdonk (copper constants 234 and 33); original publication to trace"
+  },
+  {
+   "stage": "standards",
+   "what": "the same integral with tabulated material constants for cable short-circuit ratings and grounding-conductor sizing",
+   "source": "IEC 60949 (1988); Sverak (1981) and IEEE Std 80"
+  },
+  {
+   "stage": "PCB traces",
+   "what": "applied to printed-circuit trace fusing and compared with Preece",
+   "source": "D. Brooks, Printed Circuit Design (1998)"
+  }
+ ],
+ "links": [
+  {
+   "to": "bloch-gruneisen",
+   "type": "built on",
+   "note": "above the Debye temperature the Bloch-Gruneisen resistivity is linear in T, which justifies the linear rho(T) of the heating integral"
+  },
+  {
+   "to": "round-wire-ac-resistance",
+   "type": "same structure",
+   "note": "the same conductor; at high frequency the skin effect raises the effective rho_a"
+  },
+  {
+   "to": "wiedemann-franz",
+   "type": "related",
+   "note": "neglecting conduction is valid while the thermal diffusion length sqrt(kappa*t/C_v), with kappa set by Wiedemann-Franz, is small next to the length over which the conductor's temperature varies"
+  }
+ ],
+ "sources": [
+  "IEC 60949:1988, Calculation of thermally permissible short-circuit currents, taking into account non-adiabatic heating effects",
+  "J. G. Sverak, 'Sizing ground conductors against fusing', IEEE Trans. Power Apparatus and Systems PAS-100 (1981)",
+  "IEEE Std 80, Guide for Safety in AC Substation Grounding",
+  "D. Brooks, 'Fusing Current: When Traces Melt Without a Trace', Printed Circuit Design (1998)",
+  "W. H. Preece, 'On the heating effects of electric currents', Proc. R. Soc. London 36 (1884)",
+  "Onderdonk's original publication: to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "onderdonk-fusing-current",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: temperature-independent resistivity (alpha*(T_f - T_a) -> 0)",
+     "passed": true,
+     "note": "form vs exact 2.50e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (IEC 60949 adiabatic short-circuit relation I^2 t = K^2 S^2 ln((theta_f + beta)/(theta_i + beta)) with K = 226 A s^0.5/mm^2 and beta = 234.5 K for copper; 1 mm^2, 1 s, 20 to 250 degC)",
+     "passed": true,
+     "note": "exact 181.072671 vs published 181.34 (1.5e-03, allowed 0.005)"
+    },
+    {
+     "check": "published value (Onderdonk's equation, I = A_cmil*sqrt(log10((Tm - Ta)/(234 + Ta) + 1)/(33 t)), for 1 circular mil, 1 s, 25 degC to 1083 degC, as given by D. Brooks, 'Fusing Current: When Traces Melt Without a Trace', Printed Circuit Design (1998); the original appearance (often attributed to E. R. Stauffacher, General Electric Review, 1928) is to trace)",
+     "passed": true,
+     "note": "exact 0.1457403306 vs published 0.1463 (3.8e-03, allowed 0.01)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Adiabatic balance J^2 ρ(T) dt = C_v dT with ρ(T)=ρ_a(1+α(T−T_a)) and constant volumetric heat capacity integrates to I = A sqrt(C_v ln(1+α(T_f−T_a))/(ρ_a α t)), current that reaches T_f (not including latent heat). IEC 60949:1988 is the same law: I = K S sqrt(ln((θ_f+β)/(θ_i+β))/t) with copper K=226 A s^{1/2}/mm^2, β=234.5 °C, ρ_20=1.7241e-8 Ω·m (so 1 mm^2, 1 s, 20→250 °C gives 226*sqrt(ln(484.5/254.5))=181.34 A). Onderdonk as given by Brooks, Printed Circuit Design (1998): I=A_cmil sqrt(log10((θ_m+234)/(θ_a+234))/(33 t)); 1 cmil, 1 s, 25→1083 °C gives 0.1463 A. Sverak, IEEE Trans. PAS-100 (1981), and IEEE Std 80 (TCAP, α_r, ρ_r, K_0) are the same integral. The α→0 limit is I=A sqrt(C_v (T_f−T_a)/(ρ_a t))."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "The title and some field notes say 'copper', but the exact expression is the general adiabatic integral for any conductor with linear rho(T) and constant C_v. Copper only enters through the input ranges and the in-use constants (234, 33, K = 226, beta = 234.5). This is a labelling point only.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The regime is idealised. For copper between about 600 K and the melting point, heat capacity rises by roughly 10-15% and resistivity becomes slightly superlinear in T. So the constant-C_v, linear-rho model, like the Onderdonk and IEC formulas, is an engineering approximation near fusing. The 'computes' text already says this. The Bloch-Gruneisen link note could add that linearity is only approximate well above the Debye temperature.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Check of the IEC known value. With K = 226 A s^0.5/mm^2, 1 mm^2, 1 s, from 20 to 250 degC: 226*sqrt(ln(484.5/254.5)) = 226*0.80237 = 181.34 A, which matches. The spec's own constants (C_v = 3.45e6, rho_20 = 1.7241e-8, alpha = 1/254.5) give K = 225.67, and so 181.07 A, which is within the 0.5% tolerance. The published number comes from the standard's rounded K, not from the spec's definition, so this is fine.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Check of the Onderdonk known value. For 1 cmil, 1 s, 25 to 1083 degC: sqrt(log10(1058/259 + 1)/33) = sqrt(0.70630/33) = 0.1463 A, which matches. The exact form with the spec's inputs gives about 0.1457 A, within the 1% tolerance. On attribution: Brooks notes that Onderdonk's original source is unknown and the formula was reported by Stauffacher (GE Review, 1928). 'To trace' is therefore an honest entry.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Adiabatic energy balance J^2*rho_a*(1+alpha*(T-T_a)) dt = C_v dT, which integrates to I^2 t = A^2*(C_v/(rho_a*alpha))*ln(1+alpha*(T_f-T_a)). Same as IEC 60949 (I^2 t = K^2 S^2 ln((theta_f+beta)/(theta_i+beta)), K = sqrt(Q_c(beta+20)/rho_20), copper K = 226, beta = 234.5) and IEEE Std 80 / Sverak 1981 (I = A*sqrt(TCAP/(t*alpha_r*rho_r)*ln((K0+T_m)/(K0+T_a)))). The alpha -> 0 limit A*sqrt(C_v*(T_f-T_a)/(rho_a*t)) is correct and is a distinct law. The sources are real: Sverak, IEEE Trans. PAS-100(1):51-59 (1981); Preece, Proc. R. Soc. London 36 (1883-84); Brooks, Printed Circuit Design, Dec 1998; Stauffacher, General Electric Review 31 (1928).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,325 @@
+{
+ "id": "induction-motor-torque-slip",
+ "title": "Induction motor torque against slip",
+ "computes": "the electromagnetic (air-gap) torque of a three-phase induction motor against slip from the full per-phase Steinmetz equivalent circuit, whose maximum over slip is the breakdown (pull-out) torque; the Kloss formula is the same curve with the stator resistance neglected",
+ "fields": [
+  "electromagnetism",
+  "mechanics"
+ ],
+ "plain": "How hard an induction motor turns its shaft as it runs slower than the rotating magnetic field, from standstill up to almost synchronous speed, including the peak torque at which it stalls.",
+ "target": {
+  "name": "T",
+  "unit": "kg*m**2/s**2",
+  "meaning": "electromagnetic (air-gap) torque, all three phases; shaft torque is this minus the friction, windage and stray-loss torque, which the equivalent circuit leaves out"
+ },
+ "inputs": [
+  {
+   "name": "s",
+   "unit": "1",
+   "meaning": "slip, (synchronous speed - rotor speed)/synchronous speed; 1 is standstill",
+   "range": [
+    0.0001,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "V",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "stator phase voltage (RMS)",
+   "range": [
+    100,
+    4000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "w_s",
+   "unit": "1/s",
+   "meaning": "synchronous mechanical angular speed, 4*pi*f/poles",
+   "range": [
+    30,
+    400
+   ]
+  },
+  {
+   "name": "R1",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "stator resistance per phase",
+   "range": [
+    0.01,
+    2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "X1",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "stator leakage reactance per phase",
+   "range": [
+    0.05,
+    5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Xm",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "magnetizing reactance per phase",
+   "range": [
+    5,
+    200
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R2",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "rotor resistance per phase, referred to the stator",
+   "range": [
+    0.01,
+    2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "X2",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "rotor leakage reactance per phase at line frequency, referred to the stator",
+   "range": [
+    0.05,
+    5
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "3*V**2*Xm**2*(R2/s)/(w_s*((R1*R2/s - X1*X2 - Xm*(X1 + X2))**2 + (R1*X2 + X1*R2/s + Xm*(R1 + R2/s))**2))"
+ },
+ "limits": [
+  {
+   "name": "small slip (linear region near synchronous speed)",
+   "at": {
+    "s": 1e-06,
+    "V": 266,
+    "w_s": 188.5,
+    "R1": 0.641,
+    "X1": 1.106,
+    "Xm": 26.3,
+    "R2": 0.332,
+    "X2": 0.464
+   },
+   "form": "3*V**2*Xm**2*s/(w_s*R2*(R1**2 + (X1 + Xm)**2))",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "zero stator resistance (simple Kloss formula, 2*T_max/(s/s_m + s_m/s), exact here)",
+   "at": {
+    "s": 0.05,
+    "V": 266,
+    "w_s": 188.5,
+    "R1": 1e-09,
+    "X1": 1.106,
+    "Xm": 26.3,
+    "R2": 0.332,
+    "X2": 0.464
+   },
+   "form": "3*(V*Xm/(X1 + Xm))**2/(w_s*(X1*Xm/(X1 + Xm) + X2))/(s*(X1*Xm/(X1 + Xm) + X2)/R2 + R2/(s*(X1*Xm/(X1 + Xm) + X2)))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "s": 1,
+    "V": 266,
+    "w_s": 188.5,
+    "R1": 0.641,
+    "X1": 1.106,
+    "Xm": 26.3,
+    "R2": 0.332,
+    "X2": 0.464
+   },
+   "value": 104,
+   "tolerance": 0.04,
+   "source": "S. J. Chapman, Electric Machinery Fundamentals, worked example for a 460 V, 25 hp, 60 Hz, four-pole, Y-connected motor (Example 7-5 in the 4th edition, Example 6-5 in the 5th; edition and number to trace): starting torque 104 N*m. Chapman takes the Thevenin reactance X_TH ~ X1 = 1.106 ohm, while the exact Thevenin reactance is about 1.075 ohm, so the exact circuit gives about 107 N*m. The 4% tolerance covers his approximation and is not a check of the exact definition."
+  },
+  {
+   "at": {
+    "s": 0.198,
+    "V": 266,
+    "w_s": 188.5,
+    "R1": 0.641,
+    "X1": 1.106,
+    "Xm": 26.3,
+    "R2": 0.332,
+    "X2": 0.464
+   },
+   "value": 229,
+   "tolerance": 0.02,
+   "source": "Same Chapman example: slip at pull-out s_max = 0.198, maximum (breakdown) torque 229 N*m, also with X_TH ~ X1. The exact circuit gives about 231.5 N*m at this slip and a pull-out slip of about 0.2015."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Kloss formula, stator resistance neglected, with X_TH ~ X1",
+   "expression": "3*(V*Xm/(X1 + Xm))**2/(w_s*(X1 + X2))/(s*(X1 + X2)/R2 + R2/(s*(X1 + X2)))",
+   "source": "M. Kloss (original paper to trace); in standard machine texts as T/T_max = 2/(s/s_m + s_m/s)"
+  },
+  {
+   "name": "generalised Kloss formula, exact for the Thevenin circuit with q = R_TH/R2",
+   "expression": "2*T_max*(1 + q*s_m)/(s/s_m + s_m/s + 2*q*s_m)  # T_max, s_m, q from the Thevenin values; textbooks usually set R_TH ~ R1",
+   "source": "to trace (in German machine texts, e.g. the 'erweiterte Kloss'sche Formel')"
+  },
+  {
+   "name": "approximate equivalent circuit (magnetizing branch moved to the terminals)",
+   "expression": "3*V**2*(R2/s)/(w_s*((R1 + R2/s)**2 + (X1 + X2)**2))",
+   "source": "A. E. Fitzgerald, C. Kingsley, S. D. Umans, Electric Machinery (chapter on polyphase induction machines; section to trace)"
+  },
+  {
+   "name": "Thevenin form with X_TH ~ X1 and R_TH ~ R1*(Xm/(X1+Xm))**2",
+   "expression": "3*(V*Xm/sqrt(R1**2 + (X1 + Xm)**2))**2*(R2/s)/(w_s*((R1*(Xm/(X1 + Xm))**2 + R2/s)**2 + (X1 + X2)**2))",
+   "source": "S. J. Chapman, Electric Machinery Fundamentals (induction motor chapter)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "equivalent circuit",
+   "what": "per-phase transformer-like equivalent circuit of the induction motor, with the load represented as R2/s",
+   "source": "C. P. Steinmetz, 'The alternating current induction motor', Trans. AIEE 14 (1897)"
+  },
+  {
+   "stage": "exact torque",
+   "what": "T = 3*|I2|**2*(R2/s)/w_s, with the air-gap power divided by the synchronous speed; Thevenin reduction of the stator and magnetizing branch gives the closed form above",
+   "source": "standard; e.g. Fitzgerald, Kingsley and Umans, Electric Machinery"
+  },
+  {
+   "stage": "breakdown torque",
+   "what": "dT/ds = 0 gives s_m = R2/sqrt(R_TH**2 + (X_TH + X2)**2) and T_max = 3*V_TH**2/(2*w_s*(R_TH + sqrt(R_TH**2 + (X_TH + X2)**2))), which does not depend on R2",
+   "source": "standard; e.g. Chapman, Electric Machinery Fundamentals"
+  },
+  {
+   "stage": "Kloss formula",
+   "what": "normalised curve T/T_max = 2/(s/s_m + s_m/s), exact when the stator resistance is zero",
+   "source": "M. Kloss (to trace)"
+  },
+  {
+   "stage": "test practice",
+   "what": "equivalent-circuit parameters found from no-load and locked-rotor tests",
+   "source": "IEEE Std 112, Standard Test Procedure for Polyphase Induction Motors and Generators (edition to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "carter-air-gap-coefficient",
+   "type": "feeds",
+   "note": "the Carter coefficient sets the effective air gap and so the magnetizing reactance Xm"
+  },
+  {
+   "to": "lamination-eddy-current-loss",
+   "type": "neglected term",
+   "note": "this spec leaves out the core-loss resistance; eddy-current loss in the laminations is what that resistance models"
+  },
+  {
+   "to": "driven-oscillator-resonance-peak",
+   "type": "same structure",
+   "note": "the Kloss curve 2/(x + 1/x), with x = s/s_m, is the same peaked shape as a relaxation loss peak; its maximum is at x = 1"
+  }
+ ],
+ "sources": [
+  "C. P. Steinmetz, Trans. AIEE 14 (1897), induction motor equivalent circuit",
+  "S. J. Chapman, Electric Machinery Fundamentals, McGraw-Hill (4th ed. Example 7-5 / 5th ed. Example 6-5; edition and number to trace)",
+  "A. E. Fitzgerald, C. Kingsley Jr., S. D. Umans, Electric Machinery, McGraw-Hill",
+  "M. Kloss, original Kloss formula paper: to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "induction-motor-torque-slip",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: small slip (linear region near synchronous speed)",
+     "passed": true,
+     "note": "form vs exact 3.55e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: zero stator resistance (simple Kloss formula, 2*T_max/(s/s_m + s_m/s), exact here)",
+     "passed": true,
+     "note": "form vs exact 2.63e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (S. J. Chapman, Electric Machinery Fundamentals, worked example for a 460 V, 25 hp, 60 Hz, four-pole, Y-connected motor (Example 7-5 in the 4th edition, Example 6-5 in the 5th; edition and number to trace): starting torque 104 N*m. Chapman takes the Thevenin reactance X_TH ~ X1 = 1.106 ohm, while the exact Thevenin reactance is about 1.075 ohm, so the exact circuit gives about 107 N*m. The 4% tolerance covers his approximation and is not a check of the exact definition.)",
+     "passed": true,
+     "note": "exact 106.8959921 vs published 104 (2.8e-02, allowed 0.04)"
+    },
+    {
+     "check": "published value (Same Chapman example: slip at pull-out s_max = 0.198, maximum (breakdown) torque 229 N*m, also with X_TH ~ X1. The exact circuit gives about 231.5 N*m at this slip and a pull-out slip of about 0.2015.)",
+     "passed": true,
+     "note": "exact 231.4999997 vs published 229 (1.1e-02, allowed 0.02)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Developed air-gap torque T = 3|I2|^2(R2/s)/ω_s (ω_s mechanical, V phase RMS) from the Steinmetz circuit R1+jX1 in series with jXm parallel to R2/s+jX2. Eliminating the shunt gives the spec's closed form; Thevenin form T = 3 V_TH^2 (R2/s) / {ω_s[(R_TH+R2/s)^2+(X_TH+X2)^2]}, with s_m = R2/sqrt(R_TH^2+(X_TH+X2)^2) and T_max = 3 V_TH^2 / {2 ω_s [R_TH+sqrt(R_TH^2+(X_TH+X2)^2)]} independent of R2. Small-s limit T = 3 V^2 Xm^2 s / {ω_s R2 [R1^2+(X1+Xm)^2]}; R1=0 is the Kloss curve with X_TH = X1||Xm. Chapman, Electric Machinery Fundamentals (460 V, 25 hp, 60 Hz, 4-pole, Y; R1=0.641 Ω, X1=1.106 Ω, Xm=26.3 Ω, R2=0.332 Ω, X2=0.464 Ω) prints starting torque 104 N·m and breakdown 229 N·m at s_max=0.198 with X_TH≈X1; the exact circuit is ~107 N·m and ~231.5 N·m, inside the stated tolerances."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The link to 'driven-oscillator-resonance-peak' is called 'same structure', and the note says the Kloss curve has the same peaked shape as a relaxation loss peak. That is true for a Debye-type relaxation peak, 2x/(1+x^2), but not for a driven-oscillator resonance. A resonance peak depends on x^2 - 1 and a damping term, not on x + 1/x alone. Point the link at a Debye relaxation-loss spec, or call it an analogy.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Some sources are still marked 'to trace': the original Kloss paper, the German source for the generalised Kloss formula, and the IEEE Std 112 edition. The Steinmetz paper is real: C. P. Steinmetz, 'The alternating current induction motor', Trans. AIEE 14 (1897), pp. 185-217. The page range could be added.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 'meaning' text could say that this is the circuit without a core-loss resistance (Rc), and that Xm sits after the stator impedance (the IEEE-recommended equivalent circuit). This is already implied by the link to lamination eddy-current loss. Wording only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Checked by hand. With Z1 = R1 + jX1 and Z2 = R2/s + jX2, the rotor current is I2 = V*jXm/(Z1*Z2 + jXm*(Z1 + Z2)). Expanding the denominator gives a real part R1*R2/s - X1*X2 - Xm*(X1+X2) and an imaginary part R1*X2 + X1*R2/s + Xm*(R1+R2/s). So T = 3|I2|^2 (R2/s)/w_s matches the spec, with w_s = 4*pi*f/poles.\n\nLimits: (a) As s -> 0, |D|^2 -> (R2/s)^2 (R1^2 + (X1+Xm)^2), which gives the stated linear law. (b) With R1 = 0, the Thevenin values are V_TH = V*Xm/(X1+Xm), X_TH = X1*Xm/(X1+Xm) and R_TH = 0. Then T = 2T_max/(s/s_m + s_m/s), with s_m = R2/(X_TH+X2) and T_max = 3V_TH^2/(2 w_s (X_TH+X2)), exactly as written.\n\nThe generalised Kloss form also checks out: T = K/(Z(s/s_m + s_m/s) + 2R_TH), with Z = sqrt(R_TH^2 + X^2), which is 2T_max(1+q s_m)/(s/s_m + s_m/s + 2q s_m).\n\nChapman, Electric Machinery Fundamentals (4th ed. Ex. 7-5 / 5th ed. Ex. 6-5): 460 V, 25 hp, 4-pole motor with R1 = 0.641, X1 = 1.106, R2 = 0.332, X2 = 0.464 and XM = 26.3 ohm. His results are V_TH = 255.2 V, R_TH = 0.590 ohm, s_max = 0.198, tau_max = 229 N*m and tau_start = 104 N*m, all using X_TH ~ X1. The exact circuit gives X_TH = 1.075, which my calculation puts at tau_start ~ 107.0, T_max ~ 231.8 and s_m ~ 0.2014. Both fall within the stated tolerances.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

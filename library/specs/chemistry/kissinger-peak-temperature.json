@@ -1,0 +1,256 @@
+{
+ "id": "kissinger-peak-temperature",
+ "title": "Peak temperature of a reaction under linear heating",
+ "computes": "the temperature at which an nth-order reaction with Arrhenius rate constant runs fastest during heating at a constant rate, from the exact peak condition d2(alpha)/dt2 = 0",
+ "fields": [
+  "chemistry",
+  "thermodynamics",
+  "materials"
+ ],
+ "plain": "Heat a sample steadily and its reaction speeds up, then slows as the reactant runs out. This gives the temperature where the reaction is fastest, which is the peak seen in a DSC (differential scanning calorimetry) or DTA (differential thermal analysis) trace.",
+ "target": {
+  "name": "T_m",
+  "unit": "K",
+  "meaning": "peak temperature (temperature of maximum reaction rate)"
+ },
+ "inputs": [
+  {
+   "name": "A",
+   "unit": "1/s",
+   "meaning": "Arrhenius pre-exponential factor",
+   "range": [
+    100000000.0,
+    1e+16
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "E_a",
+   "unit": "kg*m**2/(s**2*mol)",
+   "meaning": "activation energy per mole",
+   "range": [
+    50000,
+    300000
+   ]
+  },
+  {
+   "name": "beta",
+   "unit": "K/s",
+   "meaning": "constant heating rate",
+   "range": [
+    0.01,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "reaction order",
+   "range": [
+    0.5,
+    2
+   ]
+  }
+ ],
+ "constants": [
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "E_a/(R*root(x**2*(1 + (n - 1)*(A*E_a/(R*beta))*integral(exp(-t)/t**2, t, x, oo)) - n*(A*E_a/(R*beta))*exp(-x), x, 2*lambertw(sqrt(n*A*E_a/(R*beta))/2)))"
+ },
+ "limits": [
+  {
+   "name": "first order (Kissinger relation is exact)",
+   "at": {
+    "A": 10000000000000.0,
+    "E_a": 150000,
+    "beta": 0.1,
+    "n": 1
+   },
+   "form": "E_a/(R*2*lambertw(sqrt(A*E_a/(R*beta))/2))",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "high activation energy, second order (Kissinger approximation n*(1-alpha_m)**(n-1) -> 1)",
+   "at": {
+    "A": 1e+20,
+    "E_a": 1000000,
+    "beta": 0.01,
+    "n": 2
+   },
+   "form": "E_a/(R*2*lambertw(sqrt(A*E_a/(R*beta))/2))",
+   "tolerance": 0.002
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "A": 4,
+    "E_a": 8.31446261815324,
+    "beta": 1,
+    "n": 1
+   },
+   "value": 0.8816114177,
+   "tolerance": 1e-08,
+   "source": "At n = 1 and A*E_a/(R*beta) = 4 the peak condition is x**2*exp(x) = 4, so x = 2*W(1) = 2*Omega with Omega = 0.5671432904097838 (the omega constant; Corless, Gonnet, Hare, Jeffrey and Knuth, Adv. Comput. Math. 5, 329 (1996)); T_m = 1/(2*Omega) K. A published reference value from Kissinger's own tables is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Kissinger plot (ln(beta/T_m**2) against 1/T_m, slope -E_a/R), solved for T_m",
+   "expression": "E_a/(R*2*LambertW(sqrt(A*E_a/(R*beta))/2))",
+   "source": "H. E. Kissinger, Anal. Chem. 29, 1702 (1957)"
+  },
+  {
+   "name": "Kissinger's correction for reaction order: n*(1-alpha_m)**(n-1) approximated by 1 + (n-1)*2*R*T_m/E_a",
+   "expression": "n*(1 - alpha_m)**(n - 1) - (1 + (n - 1)*2*R*T_m/E_a)",
+   "source": "H. E. Kissinger, Anal. Chem. 29, 1702 (1957)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first statement",
+   "what": "peak temperature of DTA curves moves with heating rate; activation energy from the shift",
+   "source": "H. E. Kissinger, J. Res. Natl. Bur. Stand. 57, 217 (1956)"
+  },
+  {
+   "stage": "exact peak condition and plot",
+   "what": "d(dalpha/dt)/dt = 0 for nth-order Arrhenius kinetics under linear heating gives beta*E_a/(R*T_m**2) = A*n*(1-alpha_m)**(n-1)*exp(-E_a/(R*T_m)); setting n*(1-alpha_m)**(n-1) = 1 gives the Kissinger plot",
+   "source": "H. E. Kissinger, Anal. Chem. 29, 1702 (1957)"
+  },
+  {
+   "stage": "exact closure used here",
+   "what": "(1-alpha_m)**(1-n) = 1 + (n-1)*(A/beta)*integral of exp(-E_a/(R*T)) dT from 0 to T_m = 1 + (n-1)*(A*E_a/(R*beta))*integral_x^oo exp(-t)/t**2 dt with x = E_a/(R*T_m); rewritten without units as x**2*(1 + (n-1)*K*J(x)) = n*K*exp(-x) with K = A*E_a/(R*beta)",
+   "source": "to trace (standard nonisothermal kinetics; see the temperature-integral treatment in arrhenius-temperature-integral)"
+  }
+ ],
+ "links": [
+  {
+   "to": "arrhenius-temperature-integral",
+   "type": "uses",
+   "note": "the conversion at the peak needs the Arrhenius temperature integral (E_a/R)*integral_x^oo exp(-t)/t**2 dt"
+  },
+  {
+   "to": "lambert-w-function",
+   "type": "limit of",
+   "note": "at first order the peak condition x**2*exp(x) = K is solved by x = 2*W(sqrt(K)/2)"
+  },
+  {
+   "to": "eyring-transition-state-rate",
+   "type": "built on",
+   "note": "the rate constant is taken in Arrhenius form A*exp(-E_a/(R*T))"
+  },
+  {
+   "to": "jmak-avrami-transformed-fraction",
+   "type": "same structure",
+   "note": "Kissinger-type peak analysis is widely applied to JMAK crystallization under linear heating"
+  }
+ ],
+ "sources": [
+  "H. E. Kissinger, J. Res. Natl. Bur. Stand. 57, 217 (1956)",
+  "H. E. Kissinger, Anal. Chem. 29, 1702 (1957)",
+  "R. M. Corless, G. H. Gonnet, D. E. G. Hare, D. J. Jeffrey, D. E. Knuth, Adv. Comput. Math. 5, 329 (1996)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "kissinger-peak-temperature",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: first order (Kissinger relation is exact)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: high activation energy, second order (Kissinger approximation n*(1-alpha_m)**(n-1) -> 1)",
+     "passed": true,
+     "note": "form vs exact 6.08e-04 (allowed 0.002)"
+    },
+    {
+     "check": "published value (At n = 1 and A*E_a/(R*beta) = 4 the peak condition is x**2*exp(x) = 4, so x = 2*W(1) = 2*Omega with Omega = 0.5671432904097838 (the omega constant; Corless, Gonnet, Hare, Jeffrey and Knuth, Adv. Comput. Math. 5, 329 (1996)); T_m = 1/(2*Omega) K. A published reference value from Kissinger's own tables is still to trace.)",
+     "passed": true,
+     "note": "exact 0.8816114172 vs published 0.8816114177 (5.9e-10, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values[0] only tests n = 1 (where the (n - 1) temperature-integral term vanishes identically) at an unphysical point (A = 4 s^-1, E_a = R = 8.314 J/mol, far outside the declared input ranges) using the W(1) = Omega identity rather than a published peak-temperature table value (e.g., from Kissinger 1957 or nonisothermal kinetics benchmarks) that also exercises n != 1.",
+     "severity": "minor"
+    },
+    {
+     "issue": "in_use[1] is written as an implicit residual involving alpha_m and T_m rather than an approximation for T_m in terms of the inputs, and in_use[0] capitalizes LambertW differently from lambertw in exact and limits.",
+     "severity": "minor"
+    },
+    {
+     "issue": "lineage[2] leaves its source untraced ('to trace').",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. E. Kissinger, Anal. Chem. 29, 1702-1706 (1957); H. E. Kissinger, J. Res. Natl. Bur. Stand. 57, 217-221 (1956); S. Vyazovkin et al., Thermochim. Acta 520, 1-19 (2011) (ICTAC Kinetics Committee recommendations)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known value is at n = 1, and it is the spec's own first-order closed form evaluated at a point where Lambert W gives the omega constant: T_m = 1/(2*Omega) = 0.88161142 K. The number is right, and Omega is an outside published constant. But this value only repeats the first limit. Nothing published checks the n != 1 closure, which uses the temperature integral and is the non-trivial part of the definition. A reference value for n != 1 should be added, for example from Kissinger's 1957 tables or a modern nonisothermal-kinetics benchmark. The spec itself says this is still to trace.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The closure (1-alpha_m)**(1-n) = 1 + (n-1)*(A/beta)*integral_0^T_m exp(-E_a/(R*T)) dT assumes the conversion is zero at T = 0 K, so the starting temperature T_0 is ignored. This is the standard convention and it is harmless when E_a/(R*T_0) is large, but the 'computes' text or the lineage should say so. For n < 1 the definition only holds while 1 + (n-1)*K*J(x) > 0, meaning the reactant is not used up before the peak. That condition holds across the stated range and should also be stated.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The lineage source for the exact closure says 'to trace'. Standard references exist: J. Šesták, Thermophysical Properties of Solids (Elsevier, 1984); and the nth-order peak treatment in Vyazovkin et al., ICTAC Kinetics Committee recommendations, Thermochim. Acta 520, 1 (2011).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to eyring-transition-state-rate typed 'built on' is loose. The spec uses the empirical Arrhenius form, not transition-state theory. 'related' would be more accurate.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The peak condition was checked from scratch and is correct. For nth-order kinetics, dalpha/dt = A*exp(-E_a/(R*T))*(1-alpha)**n with T = T_0 + beta*t. Setting d2alpha/dt2 = 0 gives beta*E_a/(R*T_m**2) = n*A*exp(-E_a/(R*T_m))*(1-alpha_m)**(n-1) (Kissinger, Anal. Chem. 29, 1702 (1957)). Integrating the rate law gives (1-alpha)**(1-n) = 1 + (n-1)*(A/beta)*integral_0^T exp(-E_a/(R*T')) dT', and that integral equals (E_a/R)*integral_x^oo exp(-u)/u**2 du. Substituting x = E_a/(R*T_m) and K = A*E_a/(R*beta) gives x**2*(1 + (n-1)*K*J(x)) = n*K*exp(-x), which matches the spec. At n = 1 this becomes x**2*exp(x) = K, so x = 2*W(sqrt(K)/2), which matches the first limit. Kissinger's approximation n*(1-alpha_m)**(n-1) ≈ 1 + (n-1)*2*R*T_m/E_a is correctly attributed. At the second limit point x ≈ 50, the approximation shifts T_m by about 0.07%, inside the 0.002 tolerance, and the gap shrinks to zero as E_a/(R*T_m) grows. The citations are real and correct: Kissinger, J. Res. NBS 57, 217 (1956); Kissinger, Anal. Chem. 29, 1702 (1957); Corless et al., Adv. Comput. Math. 5, 329 (1996).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

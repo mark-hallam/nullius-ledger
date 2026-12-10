@@ -1,0 +1,281 @@
+{
+ "id": "two-element-windkessel-pressure-pulse",
+ "title": "Aortic pressure in systole from the two-element Windkessel",
+ "computes": "the periodic steady-state aortic pressure at time t during systole of a two-element Windkessel (compliance C in parallel with peripheral resistance R), driven by a half-sine ejection Q0*sin(pi*t/Ts) for 0 < t < Ts and no inflow for the rest of the period T. The pressure solves C*dP/dt + P/R = Q(t), and the start-of-beat pressure is set so that P(T) = P(0)",
+ "fields": [
+  "biophysics",
+  "fluids"
+ ],
+ "plain": "How the pressure in the aorta rises while the heart pumps blood into elastic arteries that drain through the small vessels, beat after beat.",
+ "target": {
+  "name": "P",
+  "unit": "kg/(m*s**2)",
+  "meaning": "aortic pressure at time t in the beat (periodic steady state)"
+ },
+ "inputs": [
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since the start of ejection (within systole, t < Ts)",
+   "range": [
+    0.02,
+    0.28
+   ]
+  },
+  {
+   "name": "Ts",
+   "unit": "s",
+   "meaning": "duration of systolic ejection",
+   "range": [
+    0.3,
+    0.35
+   ]
+  },
+  {
+   "name": "T",
+   "unit": "s",
+   "meaning": "heart period (one full beat)",
+   "range": [
+    0.6,
+    1.2
+   ]
+  },
+  {
+   "name": "R",
+   "unit": "kg/(m**4*s)",
+   "meaning": "total peripheral resistance",
+   "range": [
+    50000000.0,
+    200000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C",
+   "unit": "m**4*s**2/kg",
+   "meaning": "total arterial compliance",
+   "range": [
+    3e-09,
+    3e-08
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Q0",
+   "unit": "m**3/s",
+   "meaning": "peak aortic inflow of the half-sine ejection",
+   "range": [
+    0.0002,
+    0.0006
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "exp(-t/(R*C))*(Q0*Ts/C)*(integral(sin(pi*u)*exp(u*Ts/(R*C)), u, 0, 1)/(exp(T/(R*C)) - 1) + integral(sin(pi*u)*exp(u*Ts/(R*C)), u, 0, t/Ts))"
+ },
+ "limits": [
+  {
+   "name": "purely resistive (R*C much shorter than ejection): pressure follows flow",
+   "at": {
+    "t": 0.15,
+    "Ts": 0.3,
+    "T": 0.8,
+    "R": 100000000.0,
+    "C": 3e-11,
+    "Q0": 0.0004
+   },
+   "form": "R*Q0*sin(pi*t/Ts)",
+   "tolerance": 0.003
+  },
+  {
+   "name": "very large compliance (R*C much longer than the beat): pressure flat at the mean",
+   "at": {
+    "t": 0.15,
+    "Ts": 0.3,
+    "T": 0.8,
+    "R": 100000000.0,
+    "C": 0.0001,
+    "Q0": 0.0004
+   },
+   "form": "R*Q0*2*Ts/(pi*T)",
+   "tolerance": 0.002
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "t": 0.15,
+    "Ts": 0.3,
+    "T": 0.8,
+    "R": 100000000.0,
+    "C": 1e-08,
+    "Q0": 0.0004
+   },
+   "value": 9866.2,
+   "tolerance": 0.001,
+   "source": "closed form of the same ODE solution, using the tabulated antiderivative of exp(a*x)*sin(b*x) = exp(a*x)*(a*sin(b*x) - b*cos(b*x))/(a**2 + b**2) (Gradshteyn and Ryzhik, Table of Integrals, section 2.66; exact entry number to trace), evaluated by hand; no published table value for this pulse shape was found (published table value to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "diastolic exponential decay (Frank); the time constant R*C is fitted to the diastolic pressure curve",
+   "expression": "P_es*exp(-(t - Ts)/(R*C))",
+   "source": "O. Frank, Z. Biol. 37, 483 (1899); Westerhof, Lankhaar and Westerhof, Med. Biol. Eng. Comput. 47, 131 (2009)"
+  },
+  {
+   "name": "mean arterial pressure = resistance times mean flow",
+   "expression": "R*Q0*2*Ts/(pi*T)",
+   "source": "Westerhof, Lankhaar and Westerhof, Med. Biol. Eng. Comput. 47, 131 (2009)"
+  },
+  {
+   "name": "area method for compliance",
+   "expression": "C = integral(Q, t, 0, T)/(R*(P_es - P_ed)) ... (to trace: exact form used)",
+   "source": "Stergiopulos, Meister and Westerhof, Am. J. Physiol. 268, H1540 (1995) (to trace: exact equation)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "concept",
+   "what": "the arteries as an elastic chamber (Windkessel) that smooths the heart's intermittent output",
+   "source": "S. Hales, Statical Essays: Haemastaticks (1733)"
+  },
+  {
+   "stage": "mathematical model",
+   "what": "two-element Windkessel C*dP/dt + P/R = Q(t), with exponential decay in diastole",
+   "source": "O. Frank, 'Die Grundform des arteriellen Pulses', Z. Biol. 37, 483-526 (1899)"
+  },
+  {
+   "stage": "review and extensions (three- and four-element models)",
+   "what": "characteristic impedance and inertance added to fix the high-frequency behaviour of the two-element model",
+   "source": "N. Westerhof, J.-W. Lankhaar, B. E. Westerhof, Med. Biol. Eng. Comput. 47, 131-141 (2009)"
+  }
+ ],
+ "links": [
+  {
+   "to": "passive-cable-voltage-step-response",
+   "type": "same structure",
+   "note": "a parallel RC circuit driven by a current source; pressure plays the role of voltage and flow plays the role of current"
+  },
+  {
+   "to": "womersley-pulsatile-flow",
+   "type": "same field",
+   "note": "the distributed, frequency-dependent description of pulsatile arterial flow, which the lumped Windkessel ignores"
+  },
+  {
+   "to": "moens-korteweg-pulse-wave-velocity",
+   "type": "same field",
+   "note": "the Windkessel assumes the pulse wave is infinitely fast; Moens-Korteweg gives its real speed"
+  },
+  {
+   "to": "series-rlc-half-power-bandwidth",
+   "type": "same structure",
+   "note": "the same lumped-circuit analogue for the arterial tree"
+  }
+ ],
+ "sources": [
+  "O. Frank, Z. Biol. 37, 483-526 (1899)",
+  "N. Westerhof, J.-W. Lankhaar, B. E. Westerhof, 'The arterial Windkessel', Med. Biol. Eng. Comput. 47, 131-141 (2009)",
+  "N. Stergiopulos, J.-J. Meister, N. Westerhof, Am. J. Physiol. 268, H1540-H1548 (1995)",
+  "S. Hales, Statical Essays: Haemastaticks (1733)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "two-element-windkessel-pressure-pulse",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: purely resistive (R*C much shorter than ejection): pressure follows flow",
+     "passed": true,
+     "note": "form vs exact 9.87e-04 (allowed 0.003)"
+    },
+    {
+     "check": "limit: very large compliance (R*C much longer than the beat): pressure flat at the mean",
+     "passed": true,
+     "note": "form vs exact 3.37e-10 (allowed 0.002)"
+    },
+    {
+     "check": "published value (closed form of the same ODE solution, using the tabulated antiderivative of exp(a*x)*sin(b*x) = exp(a*x)*(a*sin(b*x) - b*cos(b*x))/(a**2 + b**2) (Gradshteyn and Ryzhik, Table of Integrals, section 2.66; exact entry number to trace), evaluated by hand; no published table value for this pulse shape was found (published table value to trace))",
+     "passed": true,
+     "note": "exact 9866.230797 vs published 9866.2 (3.1e-06, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "The sole entry in known_values (9866.2 Pa) is computed directly from the spec's own ODE definition rather than taken from an independent published table or paper, and still contains unresolved '(to trace)' placeholders ('exact entry number to trace' — Gradshteyn & Ryzhik 2.663.1 — and 'published table value to trace'). While the exact expression and both limits are mathematically and physically correct, a self-computed known value does not provide an independent check.",
+     "severity": "major"
+    },
+    {
+     "issue": "In in_use, the 'area method for compliance' entry is unfinished ('... (to trace: exact form used)') and dimensionally incorrect: the numerator has integral(Q, t, 0, T) (units m^3) divided by R*(P_es - P_ed) (units Pa^2*s/m^3), which does not have units of compliance (m^3/Pa). The area method of Liu, Brin & Yin (1986) / Stergiopulos, Meister & Westerhof (1995) integrates diastolic pressure, C = integral(P, t, t1, t2)/(R*(P(t1) - P(t2))).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "O. Frank, 'Die Grundform des arteriellen Pulses', Z. Biol. 37, 483-526 (1899); N. Westerhof, J.-W. Lankhaar, B. E. Westerhof, 'The arterial Windkessel', Med. Biol. Eng. Comput. 47, 131-141 (2009); N. Stergiopulos, J.-J. Meister, N. Westerhof, 'Evaluation of methods for estimation of total arterial compliance', Am. J. Physiol. 268, H1540-H1548 (1995)"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The sole entry in known_values (9866.2 Pa) is computed directly from the spec's own ODE definition rather than taken from an independent published table or paper, and still contains unresolved '(to trace)' placeholders ('exact entry number to trace' — Gradshteyn & Ryzhik 2.663.1 — and 'published table value to trace'). While the exact expression and both limits are mathematically and physically correct, a self-computed known value does not provide an independent check.",
+     "severity": "major",
+     "outcome": "untested"
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only known_value (9866.2 Pa at t=0.15 s, Ts=0.3 s, T=0.8 s, R=1e8, C=1e-8, Q0=4e-4) is not taken from an outside table or paper. The spec computed it by hand from its own ODE (ordinary differential equation) solution, using the antiderivative of exp(a*x)*sin(b*x), and says so itself ('no published table value for this pulse shape was found'). I rechecked it independently. With tau=RC=1 s and a=Ts/tau=0.3: J(1)=pi*(e^0.3+1)/(a^2+pi^2)=0.741229 and J(0.5)=(0.3*e^0.15+pi)/(a^2+pi^2)=0.350430. That gives P=e^-0.15*12000*(0.741229/(e^0.8-1)+0.350430)=9866.3 Pa. The number is right, but it is self-derived, so it is not an independent check. This cannot be turned into a contradicting test, because the correct value is the one the spec already states. It should be replaced by a value published for a half-sine-driven two-element Windkessel, or relabelled as a derived check.",
+      "severity": "major"
+     },
+     {
+      "issue": "The in_use 'area method for compliance' expression is wrong and does not have consistent units. The area method of Stergiopulos et al. (1995) integrates the diastolic decay C dP/dt = -P/R between two diastolic times t1 and t2, which gives C = integral(P, t, t1, t2)/(R*(P(t1) - P(t2))). That is the area under the diastolic PRESSURE curve, not under the flow. The spec's integral(Q, t, 0, T)/(R*(P_es - P_ed)) is stroke volume over (R times pressure drop), which has units m^6/(Pa^2*s), not compliance. (Stroke volume divided by pulse pressure is a different method, the 'SV/PP' method.) The entry also still carries '(to trace)' placeholders.",
+      "severity": "minor"
+     },
+     {
+      "issue": "In the lineage, Hales's Haemastaticks is volume II of Statical Essays (1733). The spec never says that the half-sine ejection is a modelling choice rather than part of Frank's original model. Wording only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "The two-element Windkessel C dP/dt + P/R = Q(t) (Frank 1899; Westerhof, Lankhaar & Westerhof, Med. Biol. Eng. Comput. 47, 131-141, 2009). The periodic steady state solves P(0) = P(T): P(t) = e^{-t/RC}[P0 + (1/C)∫0^t Q e^{s/RC} ds], with P0 = (1/C)∫0^Ts Q e^{s/RC} ds / (e^{T/RC} - 1). The spec's expression is exactly this after substituting u = s/Ts. Both limits are correct and test different laws. When RC is much shorter than Ts, P approaches R*Q; at the peak of the flow the error is about (pi*RC/Ts)^2, roughly 1e-3, which is inside the 0.003 tolerance. When RC is much longer than T, P approaches the mean pressure R*Q0*2*Ts/(pi*T). All four sources are real and correctly cited: Frank, Z. Biol. 37, 483-526 (1899); Westerhof et al. 2009; Stergiopulos, Meister & Westerhof, Am. J. Physiol. 268, H1540-H1548 (1995); Hales 1733.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,211 @@
+{
+ "id": "chebyshev-filter-order",
+ "title": "Order of a Chebyshev filter",
+ "computes": "the smallest (real-valued) order of a Chebyshev type I lowpass filter that meets a given passband ripple and stopband attenuation at a given stopband-to-passband edge-frequency ratio; the integer order used in design is its ceiling",
+ "fields": [
+  "electromagnetism",
+  "mathematics"
+ ],
+ "plain": "How many stages (poles) a Chebyshev filter needs so that it stays flat enough in the band it passes and cuts hard enough in the band it blocks.",
+ "target": {
+  "name": "n",
+  "unit": "1",
+  "meaning": "minimum filter order (real-valued; round up to the next integer for a realisable filter)"
+ },
+ "inputs": [
+  {
+   "name": "A_p",
+   "unit": "1",
+   "meaning": "maximum passband ripple (attenuation at the passband edge), in decibels",
+   "range": [
+    0.01,
+    3
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "A_s",
+   "unit": "1",
+   "meaning": "minimum stopband attenuation at the stopband edge, in decibels",
+   "range": [
+    20,
+    100
+   ]
+  },
+  {
+   "name": "Wr",
+   "unit": "1",
+   "meaning": "selectivity ratio: stopband edge frequency over passband edge frequency, omega_s/omega_p (> 1)",
+   "range": [
+    1.05,
+    10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "acosh(sqrt((10**(A_s/10) - 1)/(10**(A_p/10) - 1)))/acosh(Wr)"
+ },
+ "limits": [
+  {
+   "name": "wide transition band and deep stopband (acosh(x) -> log(2x))",
+   "at": {
+    "A_p": 1,
+    "A_s": 100,
+    "Wr": 1000
+   },
+   "form": "log(2*sqrt((10**(A_s/10) - 1)/(10**(A_p/10) - 1)))/log(2*Wr)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "very narrow transition band (acosh(Wr) -> sqrt(2*(Wr - 1)))",
+   "at": {
+    "A_p": 1,
+    "A_s": 40,
+    "Wr": 1.000001
+   },
+   "form": "acosh(sqrt((10**(A_s/10) - 1)/(10**(A_p/10) - 1)))/sqrt(2*(Wr - 1))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "A_p": 1,
+    "A_s": 40,
+    "Wr": 2
+   },
+   "value": 4.536,
+   "tolerance": 0.001,
+   "source": "Proakis and Manolakis, Digital Signal Processing: Principles, Algorithms and Applications, worked example of Chebyshev type I lowpass order (1 dB ripple, 40 dB attenuation, omega_s/omega_p = 2): N = 4.536, rounded up to 5 (edition and example number to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "integer design order",
+   "expression": "ceiling(acosh(sqrt((10**(A_s/10) - 1)/(10**(A_p/10) - 1)))/acosh(Wr))",
+   "source": "standard in filter design texts, e.g. Proakis and Manolakis, Digital Signal Processing (section to trace)"
+  },
+  {
+   "name": "logarithmic approximation for large selectivity and attenuation",
+   "expression": "log(2*sqrt((10**(A_s/10) - 1)/(10**(A_p/10) - 1)))/log(2*Wr)",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "mathematical basis",
+   "what": "Chebyshev polynomials T_n(x) = cos(n acos x) for |x| <= 1 and cosh(n acosh x) for |x| > 1, the equiripple minimax polynomials",
+   "source": "P. L. Chebyshev, 1854 (Theorie des mecanismes connus sous le nom de parallelogrammes)"
+  },
+  {
+   "stage": "filter response",
+   "what": "Chebyshev type I magnitude response |H|^2 = 1/(1 + eps^2 T_n^2(omega/omega_p)) with eps^2 = 10^(A_p/10) - 1; requiring 10 log10(1 + eps^2 T_n^2(Wr)) >= A_s and solving with T_n = cosh(n acosh) gives the order formula",
+   "source": "to trace (original filter-synthesis reference)"
+  }
+ ],
+ "links": [
+  {
+   "to": "quarter-wave-transformer-bandwidth",
+   "type": "same structure",
+   "note": "the multi-section Chebyshev impedance transformer uses the same equiripple T_n = cosh(n acosh x) relation to trade the number of sections against ripple and bandwidth"
+  }
+ ],
+ "sources": [
+  "J. G. Proakis and D. G. Manolakis, Digital Signal Processing: Principles, Algorithms and Applications, Prentice Hall (edition and page to trace)",
+  "P. L. Chebyshev, Theorie des mecanismes connus sous le nom de parallelogrammes, Mem. Acad. Sci. St. Petersbourg (1854)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "chebyshev-filter-order",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: wide transition band and deep stopband (acosh(x) -> log(2x))",
+     "passed": true,
+     "note": "form vs exact 3.29e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: very narrow transition band (acosh(Wr) -> sqrt(2*(Wr - 1)))",
+     "passed": true,
+     "note": "form vs exact 8.33e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Proakis and Manolakis, Digital Signal Processing: Principles, Algorithms and Applications, worked example of Chebyshev type I lowpass order (1 dB ripple, 40 dB attenuation, omega_s/omega_p = 2): N = 4.536, rounded up to 5 (edition and example number to trace))",
+     "passed": true,
+     "note": "exact 4.536111994 vs published 4.536 (2.5e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Analog Chebyshev Type I lowpass: |H(jΩ)|² = 1/(1+ε² T_n²(Ω/Ω_p)), ε² = 10^{A_p/10}-1, T_n(W)=cosh(n acosh W) for W>1. Requiring 10 log10(1+ε² T_n²(Ω_s/Ω_p)) ≥ A_s gives n = acosh(sqrt((10^{A_s/10}-1)/(10^{A_p/10}-1)))/acosh(Ω_s/Ω_p), with design order ceil(n). Same expression in Proakis & Manolakis (DSP, analog Chebyshev order), Van Valkenburg (Analog Filter Design), and MATLAB cheb1ord / SciPy signal.cheb1ord. For A_p=1 dB, A_s=40 dB, Ω_s/Ω_p=2 the real order is ≈4.536 (ceil to 5). Large-argument acosh(x)∼ln(2x) and acosh(1+δ)∼sqrt(2δ) are the stated limits (any common log base cancels in the ratio)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The known value is correct and agrees with the textbook. At A_p = 1 dB, A_s = 40 dB and Wr = 2: eps^2 = 10^0.1 - 1 = 0.258925, 9999/0.258925 = 38617, sqrt = 196.51, acosh(196.51) = 5.9739, acosh(2) = 1.31696, so n = 4.536. This matches the Proakis and Manolakis example (1 dB ripple, Omega_p = 1000*pi, Omega_s = 2000*pi, at least 40 dB attenuation), which gives N = 4.536 and rounds up to 5. Their formula uses delta_2 = 0.01, so 1/delta_2^2 - 1 = 9999, the same number as here. The citation still lacks the edition and example number (Example 8.3.3 in the 3rd edition, renumbered in the 4th edition, chapter 10). Add them.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The first limit is checked at Wr = 1000, outside the stated input range [1.05, 10]. That is acceptable for an asymptotic check, but it should be noted. Both limits are genuine asymptotic laws: acosh(x) ~ ln(2x), with a relative error of about 1e-8 here, and acosh(1 + d) ~ sqrt(2d), with a relative error of about d/12. Each differs from the exact form, so both are valid tests.",
+      "severity": "minor"
+     },
+     {
+      "issue": "A_p and A_s are in decibels, a logarithmic ratio, while the spec gives their unit as '1'. That is dimensionally acceptable, but the formula only holds with dB inputs (10**(A/10)). The meanings already say so; consider stating it in the unit label too.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The field 'electromagnetism' fits poorly. This is analogue and digital filter design (signal processing and circuit theory). Also, the second in_use entry and the filter-response lineage entry are still marked 'to trace'. The response and order formula appear in standard texts such as Proakis and Manolakis; Oppenheim and Schafer; Van Valkenburg, Analog Filter Design; and Daniels, Approximation Methods for Electronic Filter Design (1974). Cite one of these.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The 1854 Chebyshev paper is real: 'Théorie des mécanismes connus sous le nom de parallélogrammes', Mémoires présentés à l'Académie impériale des sciences de St.-Pétersbourg par divers savans, vol. 7 (1854), pp. 539–568. The citation should carry the accents and this fuller detail.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Chebyshev type I lowpass: |H(jΩ)|^2 = 1/(1 + ε^2 T_N^2(Ω/Ω_p)), ε^2 = 10^(A_p/10) − 1. The order is N ≥ acosh(sqrt((10^(A_s/10) − 1)/(10^(A_p/10) − 1)))/acosh(Ω_s/Ω_p), rounded up to an integer. Proakis & Manolakis, Digital Signal Processing: Principles, Algorithms and Applications, 3rd ed. (Prentice Hall, 1996), Sec. 8.3, worked example: 1 dB ripple, 40 dB, Ω_s/Ω_p = 2 gives N = 4.536, so N = 5.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,239 @@
+{
+ "id": "coax-minimum-attenuation-ratio",
+ "title": "Coaxial line radius ratio for least conductor loss",
+ "computes": "the smallest conductor attenuation per unit length a coaxial line of fixed outer radius can have, reached when the outer/inner radius ratio x0 solves ln x = 1 + 1/x (x0 = 1/W(1/e) ≈ 3.5911, about 76.7 ohm when the line is filled with air)",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "For a coaxial cable of a given outer size, how thick the centre wire must be so that the metal wastes the least signal, and how much loss is left at that best ratio. In air this ratio gives the well-known figure of about 77 ohm.",
+ "target": {
+  "name": "alpha_min",
+  "unit": "1/m",
+  "meaning": "minimum conductor attenuation constant (nepers per metre) at the optimal radius ratio"
+ },
+ "inputs": [
+  {
+   "name": "R_s",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "surface resistance of the conductors, sqrt(pi*f*mu0/sigma) under the skin effect",
+   "range": [
+    0.001,
+    2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eta",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "wave impedance of the dielectric filling, sqrt(mu/eps) (376.73 ohm for air)",
+   "range": [
+    50,
+    380
+   ]
+  },
+  {
+   "name": "b",
+   "unit": "m",
+   "meaning": "inner radius of the outer conductor (held fixed)",
+   "range": [
+    0.0001,
+    0.05
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "R_s*root(log(x) - 1 - 1/x, x, 3.6)/(2*eta*b)"
+ },
+ "limits": [
+  {
+   "name": "closed form of the optimum through the Lambert W function (ln x = 1 + 1/x, so 1/x * exp(1/x) = exp(-1), so x0 = 1/W(1/e))",
+   "at": {
+    "R_s": 0.05,
+    "eta": 376.730313,
+    "b": 0.0035
+   },
+   "form": "R_s/(2*eta*b*lambertw(exp(-1)))",
+   "tolerance": 1e-12
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "R_s": 1,
+    "eta": 100,
+    "b": 0.005
+   },
+   "value": 3.5911,
+   "tolerance": 0.0001,
+   "source": "At these inputs R_s/(2*eta*b) = 1, so alpha_min equals x0. The published optimum ratio b/a ≈ 3.591 (about 77 ohm in air) is from the standard coax-attenuation treatment in D. M. Pozar, Microwave Engineering (Wiley); exact section or problem number: to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Conductor attenuation of a coaxial line at any ratio, evaluated at the rounded optimum b/a = 3.6",
+   "expression": "R_s*(1 + 3.6)/(2*eta*b*log(3.6))",
+   "source": "D. M. Pozar, Microwave Engineering, 4th ed., Wiley (2012), coaxial line section: alpha_c = R_s/(2*eta*ln(b/a))*(1/a + 1/b)"
+  },
+  {
+   "name": "Rule of thumb: minimum loss is alpha_c = R_s*x0/(2*eta*b) with x0 ≈ 3.59",
+   "expression": "R_s*3.59/(2*eta*b)",
+   "source": "to trace (common microwave-engineering handbooks)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "transmission-line loss theory",
+   "what": "Conductor attenuation of a coaxial line, alpha_c = R_s(1/a + 1/b)/(2 eta ln(b/a)), from perturbation (power-loss) theory with skin-effect surface resistance",
+   "source": "S. Ramo, J. R. Whinnery, T. Van Duzer, Fields and Waves in Communication Electronics, Wiley; exact edition and section: to trace"
+  },
+  {
+   "stage": "optimisation",
+   "what": "With b held fixed, d/dx[(1 + x)/ln x] = 0 gives ln x = 1 + 1/x, so x0 = 3.5911 and Z0 = eta/(2*pi)*ln x0 ≈ 76.7 ohm in air. At the optimum (1 + x0)/ln x0 = x0, which gives alpha_min = R_s*x0/(2*eta*b)",
+   "source": "D. M. Pozar, Microwave Engineering, 4th ed., Wiley (2012); section: to trace"
+  },
+  {
+   "stage": "engineering practice",
+   "what": "The low-loss optimum near 77 ohm, set against 30 ohm (maximum power) and 60 ohm (maximum breakdown voltage), is the usual explanation for the 75 ohm and 50 ohm standards. The original Bell Laboratories attribution: to trace",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "lambert-w-function",
+   "type": "uses",
+   "note": "x0 = 1/W(1/e)"
+  },
+  {
+   "to": "lossy-line-input-impedance",
+   "type": "feeds",
+   "note": "alpha_min is the attenuation constant of the optimal coaxial line"
+  },
+  {
+   "to": "rectangular-waveguide-conductor-attenuation",
+   "type": "same structure",
+   "note": "conductor attenuation from the surface resistance R_s and the wave impedance eta"
+  },
+  {
+   "to": "lossy-medium-skin-depth",
+   "type": "uses",
+   "note": "R_s = 1/(sigma*delta) for good conductors"
+  },
+  {
+   "to": "round-wire-ac-resistance",
+   "type": "built on",
+   "note": "skin-effect surface resistance of the inner conductor"
+  },
+  {
+   "to": "eccentric-coax-impedance",
+   "type": "same structure",
+   "note": "coaxial-line geometry; the concentric case gives Z0 = eta/(2*pi)*ln(b/a)"
+  },
+  {
+   "to": "coaxial-te11-cutoff",
+   "type": "related",
+   "note": "upper frequency limit for single-mode use of the same line"
+  }
+ ],
+ "sources": [
+  "D. M. Pozar, Microwave Engineering, 4th ed., Wiley (2012): coaxial line attenuation and the b/a ≈ 3.6 optimum (section: to trace)",
+  "S. Ramo, J. R. Whinnery, T. Van Duzer, Fields and Waves in Communication Electronics, Wiley (edition and section: to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "coax-minimum-attenuation-ratio",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: closed form of the optimum through the Lambert W function (ln x = 1 + 1/x, so 1/x * exp(1/x) = exp(-1), so x0 = 1/W(1/e))",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-12)"
+    },
+    {
+     "check": "published value (At these inputs R_s/(2*eta*b) = 1, so alpha_min equals x0. The published optimum ratio b/a ≈ 3.591 (about 77 ohm in air) is from the standard coax-attenuation treatment in D. M. Pozar, Microwave Engineering (Wiley); exact section or problem number: to trace)",
+     "passed": true,
+     "note": "exact 3.591121477 vs published 3.5911 (6.0e-06, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known value is the definition evaluated on itself. At R_s=1, eta=100, b=0.005, R_s/(2*eta*b)=1, so the listed 3.5911 is just x0=1/W(1/e), not an attenuation taken from a table. The number that is actually published is the radius ratio b/a≈3.59112 (air-filled Z0=η ln(x0)/(2π)≈76.65 Ω with η0≈376.730 Ω, or ≈76.7 Ω with η=120π). The value matches the correct α_min, so it does not by itself falsify the expression.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The only limit is the same explicit formula rewritten with x0=1/W(1/e): α_min=R_s/(2*eta*b*W(e^{−1})). That identity is algebraically right, but it is not a distinct regime, asymptotic law, or outside numerical check.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Pozar, Microwave Engineering, 4th ed. (Wiley, 2012) and Ramo, Whinnery & Van Duzer, Fields and Waves in Communication Electronics (Wiley) are real and do contain the coax conductor-loss formula and the b/a≈3.6 optimum, but every citation is left as 'section: to trace', and the Bell Laboratories origin of the 50 Ω / 75 Ω story is unnamed. Incomplete pinning only; the books are not fictitious.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Skin-effect perturbation theory: R'=R_s(1/a+1/b)/(2π), Z0=η ln(b/a)/(2π), α_c=R'/(2 Z0)=R_s(1/a+1/b)/(2 η ln(b/a)) Np/m (same R_s on both conductors, δ≪a, TEM). With x=b/a and b fixed, α_c=R_s(1+x)/(2 η b ln x). Stationarity is ln x=1+1/x, so x0=1/W(1/e)≈3.591121 and (1+x0)/ln x0=x0, hence α_min=R_s x0/(2 η b)=R_s/(2 η b W(1/e)). Air-line Z0(x0)≈76.7 Ω. Standard statement of α_c and of this fixed-outer-radius minimum: D. M. Pozar, Microwave Engineering, 4th ed., Wiley (2012); S. Ramo, J. R. Whinnery, T. Van Duzer, Fields and Waves in Communication Electronics, Wiley."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only limit, R_s/(2*eta*b*W(1/e)), is not a different law. ln x = 1 + 1/x is exactly equivalent to y*e^y = 1/e with y = 1/x, so the limit is the same exact expression rewritten in closed form and holds identically for every input. It confirms the root-finder works but tests no regime. A better check would compare against the general conductor-attenuation law R_s*(1 + x)/(2*eta*b*ln x) at a non-optimal x, which should give a larger alpha. The spec's in_use entry at x = 3.6 already does this in effect. Nothing in the exact definition is wrong, so this is recorded as minor.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Sources are incomplete. The Pozar section or problem number, the Ramo/Whinnery/Van Duzer edition and section, the handbook behind the 'rule of thumb' in_use entry, and the Bell Laboratories attribution for the 75/50 ohm history are all marked 'to trace'. The physics is standard: Pozar 4th ed. gives alpha_c = R_s/(2*eta*ln(b/a))*(1/a + 1/b) in the coaxial-line example of the perturbation-method section in chapter 2, and the ~3.6 optimum is a standard textbook exercise.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The known value 3.5911 at R_s/(2*eta*b) = 1 is the published optimum ratio b/a ≈ 3.591, chosen so that alpha_min equals x0. This is acceptable as an outside number. However, the published figure is usually quoted only to about 3.59 or 3.6, so a tolerance of 1e-4 rests on the mathematical root rather than on the quoted table value.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Unstated assumptions: both conductors share the same R_s (same metal, skin depth much smaller than the radii and the conductor thicknesses), dielectric loss is excluded, and the line is TEM. These should be stated in 'computes' or 'plain'. The upper end of the R_s range, 2 ohm, is far above any metal at practical frequencies.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "alpha_c = R_s/(2*eta*ln(b/a))*(1/a + 1/b) (Pozar, Microwave Engineering 4th ed., coaxial-line example in section 2.7; Ramo, Whinnery and Van Duzer, Fields and Waves in Communication Electronics). With x = b/a and b fixed, alpha = R_s*(1 + x)/(2*eta*b*ln x). Setting the derivative to zero gives ln x = 1 + 1/x, so x0 = 1/W(1/e) = 3.5911. At the optimum (1 + x0)/ln x0 = x0, so alpha_min = R_s*x0/(2*eta*b). In air Z0 = (eta/2π)*ln x0 ≈ 76.7 ohm. All of these match the spec.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

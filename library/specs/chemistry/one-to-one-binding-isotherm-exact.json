@@ -1,0 +1,290 @@
+{
+ "id": "one-to-one-binding-isotherm-exact",
+ "title": "1:1 host-guest binding isotherm (tight-binding quadratic)",
+ "computes": "the fraction of host bound in a 1:1 complex at equilibrium, from the total host and guest concentrations and the dissociation constant, with no assumption that free guest equals total guest",
+ "fields": [
+  "chemistry",
+  "biophysics"
+ ],
+ "plain": "How much of a host molecule (a receptor, enzyme or macrocycle) is occupied by its guest when you know only how much of each you put in. The simple textbook curve assumes the guest is never used up; this is the exact answer when it is.",
+ "target": {
+  "name": "theta",
+  "unit": "1",
+  "meaning": "bound fraction of host, [HG]/H0"
+ },
+ "inputs": [
+  {
+   "name": "H0",
+   "unit": "mol/m**3",
+   "meaning": "total host concentration (free plus bound)",
+   "range": [
+    0.001,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "G0",
+   "unit": "mol/m**3",
+   "meaning": "total guest (ligand) concentration (free plus bound)",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K_d",
+   "unit": "mol/m**3",
+   "meaning": "dissociation constant of the 1:1 complex, [H][G]/[HG]",
+   "range": [
+    0.001,
+    1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(H0 + G0 + K_d - sqrt((H0 + G0 + K_d)**2 - 4*H0*G0))/(2*H0)"
+ },
+ "limits": [
+  {
+   "name": "dilute host (H0 much less than K_d): the hyperbolic Langmuir form, free guest equals total guest",
+   "at": {
+    "H0": 1e-06,
+    "G0": 1,
+    "K_d": 1
+   },
+   "form": "G0/(K_d + G0)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "tight binding with host in excess (K_d much less than H0 - G0): every guest is bound",
+   "at": {
+    "H0": 1,
+    "G0": 0.5,
+    "K_d": 1e-08
+   },
+   "form": "G0/H0",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "weak binding (K_d much greater than H0 and G0): linear in guest",
+   "at": {
+    "H0": 1,
+    "G0": 1,
+    "K_d": 1000000.0
+   },
+   "form": "G0/K_d",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "H0": 1,
+    "G0": 1.5,
+    "K_d": 1
+   },
+   "value": 0.5,
+   "tolerance": 1e-09,
+   "source": "Half-saturation rule for tight binding: the total ligand giving half occupancy is K_d + H0/2 (the IC50 = K_i + E_t/2 relation; Straus and Goldstein, J. Gen. Physiol. 26, 559 (1943); R. A. Copeland, Evaluation of Enzyme Inhibitors in Drug Discovery, tight-binding chapter)"
+  },
+  {
+   "at": {
+    "H0": 2,
+    "G0": 1.1,
+    "K_d": 0.1
+   },
+   "value": 0.5,
+   "tolerance": 1e-09,
+   "source": "Same half-saturation rule, G0 = K_d + H0/2, in the strongly ligand-depleted regime (Straus and Goldstein 1943; Copeland, Evaluation of Enzyme Inhibitors in Drug Discovery)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Hyperbolic (Langmuir, Hill-Langmuir) isotherm, assumes free guest equals total guest",
+   "expression": "G0/(K_d + G0)",
+   "source": "I. Langmuir, J. Am. Chem. Soc. 40, 1361 (1918); standard in receptor pharmacology and biochemistry texts"
+  },
+  {
+   "name": "Exact quadratic (the 1:1 titration equation; the Morrison equation in enzymology)",
+   "expression": "(H0 + G0 + K_d - sqrt((H0 + G0 + K_d)**2 - 4*H0*G0))/(2*H0)",
+   "source": "P. Thordarson, Chem. Soc. Rev. 40, 1305 (2011); J. F. Morrison, Biochim. Biophys. Acta 185, 269 (1969)"
+  },
+  {
+   "name": "Cancellation-free rearrangement of the exact quadratic (same value, numerically stable for tight binding)",
+   "expression": "2*G0/(H0 + G0 + K_d + sqrt((H0 + G0 + K_d)**2 - 4*H0*G0))",
+   "source": "algebraic identity (conjugate form of the quadratic root); original publication to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "simple law",
+   "what": "hyperbolic saturation curve theta = G/(K_d + G) in terms of the free guest concentration",
+   "source": "I. Langmuir, J. Am. Chem. Soc. 40, 1361 (1918)"
+  },
+  {
+   "stage": "recognition of ligand depletion",
+   "what": "when host concentration is comparable to K_d the free and total ligand differ; half-effect concentration becomes K_i + E_t/2",
+   "source": "O. H. Straus and A. Goldstein, J. Gen. Physiol. 26, 559 (1943)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "mass action plus the two mass balances gives a quadratic in the complex concentration; the physical root is the smaller one",
+   "source": "J. F. Morrison, Biochim. Biophys. Acta 185, 269 (1969)"
+  },
+  {
+   "stage": "use in calorimetry and titration fitting",
+   "what": "the same quadratic underlies the single-site isothermal titration calorimetry model, with shape set by c = H0/K_d, and NMR and UV-visible titration fitting in supramolecular chemistry",
+   "source": "T. Wiseman, S. Williston, J. F. Brandts and L.-N. Lin, Anal. Biochem. 179, 131 (1989); P. Thordarson, Chem. Soc. Rev. 40, 1305 (2011)"
+  }
+ ],
+ "links": [
+  {
+   "to": "ostwald-dilution-degree-of-dissociation",
+   "type": "same structure",
+   "note": "both are the physical root of a mass-action quadratic; Ostwald's law is the case of a single species dissociating into two equal parts"
+  },
+  {
+   "to": "solubility-common-ion-exact",
+   "type": "same structure",
+   "note": "an equilibrium constant combined with mass balances on two totals, solved exactly by a quadratic instead of assuming one species is unchanged"
+  },
+  {
+   "to": "bet-adsorption-isotherm",
+   "type": "same structure",
+   "note": "the dilute-host limit here is the Langmuir isotherm, which is also the single-layer limit of the BET isotherm"
+  },
+  {
+   "to": "michaelis-menten-integrated-rate",
+   "type": "same structure",
+   "note": "the Michaelis-Menten rate law has the same hyperbolic form and the same assumption (free substrate equals total) that this quadratic removes"
+  },
+  {
+   "to": "second-order-unequal-concentrations",
+   "type": "built on",
+   "note": "this is the equilibrium end state of reversible A + B association with unequal totals"
+  }
+ ],
+ "sources": [
+  "J. F. Morrison, Biochim. Biophys. Acta 185, 269 (1969)",
+  "P. Thordarson, Chem. Soc. Rev. 40, 1305 (2011)",
+  "O. H. Straus and A. Goldstein, J. Gen. Physiol. 26, 559 (1943)",
+  "T. Wiseman, S. Williston, J. F. Brandts and L.-N. Lin, Anal. Biochem. 179, 131 (1989)",
+  "I. Langmuir, J. Am. Chem. Soc. 40, 1361 (1918)",
+  "R. A. Copeland, Evaluation of Enzyme Inhibitors in Drug Discovery (Wiley), tight-binding inhibition chapter; edition and page to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "one-to-one-binding-isotherm-exact",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: dilute host (H0 much less than K_d): the hyperbolic Langmuir form, free guest equals total guest",
+     "passed": true,
+     "note": "form vs exact 2.50e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: tight binding with host in excess (K_d much less than H0 - G0): every guest is bound",
+     "passed": true,
+     "note": "form vs exact 2.00e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: weak binding (K_d much greater than H0 and G0): linear in guest",
+     "passed": true,
+     "note": "form vs exact 2.00e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Half-saturation rule for tight binding: the total ligand giving half occupancy is K_d + H0/2 (the IC50 = K_i + E_t/2 relation; Straus and Goldstein, J. Gen. Physiol. 26, 559 (1943); R. A. Copeland, Evaluation of Enzyme Inhibitors in Drug Discovery, tight-binding chapter))",
+     "passed": true,
+     "note": "exact 0.5 vs published 0.5 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Same half-saturation rule, G0 = K_d + H0/2, in the strongly ligand-depleted regime (Straus and Goldstein 1943; Copeland, Evaluation of Enzyme Inhibitors in Drug Discovery))",
+     "passed": true,
+     "note": "exact 0.5 vs published 0.5 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "In `in_use[2]`, the conjugate form `2*G0/(H0 + G0 + K_d + sqrt((H0 + G0 + K_d)**2 - 4*H0*G0))` is described as 'numerically stable for tight binding', but it actually avoids catastrophic cancellation in the outer subtraction when 4*H0*G0 << (H0 + G0 + K_d)**2 (weak binding, dilute host, or large excess of one species). In tight binding near equivalence (H0 ≈ G0 >> K_d), the cancellation occurs inside the square root in `(H0 + G0 + K_d)**2 - 4*H0*G0` (which requires rewriting the discriminant as `(H0 - G0)**2 + 2*K_d*(H0 + G0) + K_d**2`), not in the outer subtraction.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. F. Morrison, Biochim. Biophys. Acta 185, 269 (1969); P. Thordarson, Chem. Soc. Rev. 40, 1305 (2011); O. H. Straus and A. Goldstein, J. Gen. Physiol. 26, 559 (1943)"
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-fable-5-2)",
+    "verdict": "correct",
+    "issues": [
+     {
+      "issue": "Both published values test the same half-saturation rule (G0 = K_d + H0/2 gives theta = 0.5). The rule is a genuine outside result (Straus and Goldstein 1943) and both points check by hand (H0=1, G0=1.5, K_d=1: (3.5 - 2.5)/2 = 0.5; H0=2, G0=1.1, K_d=0.1: (3.2 - 1.2)/4 = 0.5), but a second, independent value away from theta = 0.5 would be a stronger check, for example a tabulated point from Thordarson 2011 or a Wiseman isotherm at a stated c value.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The source wording 'IC50 = K_i + E_t/2' is strictly IC50 = K_i(apparent) + E_t/2 for enzyme inhibition. It equals K_d + H0/2 for plain 1:1 binding only when no competing substrate is present. The value is right; the label should say 'apparent K_i'.",
+      "severity": "minor"
+     },
+     {
+      "issue": "No limit covers guest in large excess (G0 much greater than H0 and K_d), where theta approaches 1, or the stoichiometric point G0 = H0 under tight binding, where theta is about 1 - sqrt(K_d/H0). The three limits given are correct and each tests a different law (Langmuir, G0/H0, G0/K_d); adding one of these would cover the saturation side.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Attributing the solution-phase hyperbolic binding curve to Langmuir 1918 alone is loose. Langmuir's paper is on gas adsorption on surfaces; the same form for ligand binding is due to Hill (1910), and in enzymology to Michaelis and Menten (1913). The citation itself is real and correct.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Two sources are marked 'to trace': the Copeland edition and page, and the original publication of the conjugate (cancellation-free) form. Copeland's book is real (Wiley, 2005; 2nd edition 2013, tight-binding inhibition chapter); these should be completed. The conjugate form is algebraically identical to the exact expression.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The link to 'michaelis-menten-integrated-rate' as 'same structure' is loose: the shared hyperbola belongs to the Michaelis-Menten rate law, not to its integrated (Lambert W) form. 'Related' would be a better label.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "Mass action K_d = [H][G]/[HG] with the balances H0 = [H] + [HG] and G0 = [G] + [HG] gives [HG]^2 - (H0 + G0 + K_d)[HG] + H0*G0 = 0. The physical (smaller) root is theta = [HG]/H0 = (H0 + G0 + K_d - sqrt((H0 + G0 + K_d)^2 - 4*H0*G0))/(2*H0), as in the spec. References: J. F. Morrison, Biochim. Biophys. Acta 185, 269 (1969); P. Thordarson, Chem. Soc. Rev. 40, 1305 (2011); O. H. Straus and A. Goldstein, J. Gen. Physiol. 26, 559 (1943); T. Wiseman et al., Anal. Biochem. 179, 131 (1989).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

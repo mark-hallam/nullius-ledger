@@ -1,0 +1,268 @@
+{
+ "id": "electrostatic-actuator-pull-in-voltage",
+ "title": "Pull-in voltage of a parallel-plate electrostatic actuator with fringing",
+ "computes": "the voltage at which a spring-suspended parallel-plate MEMS (micro-electro-mechanical system) electrode snaps down. The model is a lumped linear spring of stiffness k and an electrostatic force with a first-order edge-fringing term, F = eps0*w*L*V^2/(2*d^2)*(1 + alpha*d/w), where d = g0 - x is the present gap. Pull-in is the largest voltage at which force balance k*(g0 - d) = F still has a stable solution, which is the maximum over d of V(d)^2 = 2*k*(g0 - d)*d^2/(eps0*L*(w + alpha*d)). Setting dV/dd = 0 gives the quadratic 2*d^2 - (g0 - 3*w/alpha)*d - 2*g0*w/alpha = 0. Its positive root, written in a form free of cancellation as d* = 4*w*g0/(sqrt(alpha^2*g0^2 + 10*alpha*g0*w + 9*w^2) + 3*w - alpha*g0), is substituted back into V(d). The result is exact for this force law. The force law itself is the standard engineering fringing model, not the full conformal-map field solution.",
+ "fields": [
+  "electromagnetism",
+  "mechanics"
+ ],
+ "plain": "How much voltage it takes to make a tiny spring-held metal plate suddenly slam into the electrode beneath it, counting the extra pull from the field that bulges out around the plate's edges.",
+ "target": {
+  "name": "V_PI",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "pull-in voltage"
+ },
+ "inputs": [
+  {
+   "name": "k",
+   "unit": "kg/s**2",
+   "meaning": "spring stiffness of the suspension",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "g0",
+   "unit": "m",
+   "meaning": "zero-voltage electrode gap",
+   "range": [
+    5e-07,
+    5e-06
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "w",
+   "unit": "m",
+   "meaning": "plate width (the edge dimension across which fringing is counted)",
+   "range": [
+    2e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "plate length",
+   "range": [
+    1e-05,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "alpha",
+   "unit": "1",
+   "meaning": "dimensionless fringing-force coefficient (0.65 in Osterberg and Senturia's beam model; 1/pi from differentiating Palmer's one-edge-pair capacitance correction)",
+   "range": [
+    0.3,
+    0.7
+   ]
+  }
+ ],
+ "constants": [
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(2*k*(g0 - 4*w*g0/(sqrt(alpha**2*g0**2 + 10*alpha*g0*w + 9*w**2) + 3*w - alpha*g0))*(4*w*g0/(sqrt(alpha**2*g0**2 + 10*alpha*g0*w + 9*w**2) + 3*w - alpha*g0))**2/(eps0*L*(w + alpha*4*w*g0/(sqrt(alpha**2*g0**2 + 10*alpha*g0*w + 9*w**2) + 3*w - alpha*g0))))"
+ },
+ "limits": [
+  {
+   "name": "wide plate, fringing negligible (w >> g0): classic one-third-gap pull-in",
+   "at": {
+    "k": 1,
+    "g0": 1e-06,
+    "w": 0.01,
+    "L": 0.0001,
+    "alpha": 0.65
+   },
+   "form": "sqrt(8*k*g0**3/(27*eps0*w*L))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "narrow plate, fringing dominated (w << g0): pull-in at half the gap",
+   "at": {
+    "k": 1,
+    "g0": 1e-06,
+    "w": 1e-11,
+    "L": 0.0001,
+    "alpha": 0.65
+   },
+   "form": "g0*sqrt(k/(2*eps0*alpha*L))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k": 1,
+    "g0": 1e-06,
+    "w": 0.001,
+    "L": 0.001,
+    "alpha": 1e-09
+   },
+   "value": 0.1829316,
+   "tolerance": 1e-05,
+   "source": "Published closed form for zero fringing, V_PI = sqrt(8*k*g0^3/(27*eps0*A)) (Nathanson et al. 1967; S. D. Senturia, Microsystem Design, Kluwer 2001, ch. 6), evaluated at A = 1e-6 m^2, k = 1 N/m, g0 = 1 um, eps0 = 8.8541878128e-12 F/m. The 8/27 coefficient is the outside anchor. A published number for a fringing-corrected case is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "classic parallel-plate pull-in (no fringing)",
+   "expression": "sqrt(8*k*g0**3/(27*eps0*w*L))",
+   "source": "H. C. Nathanson, W. E. Newell, R. A. Wickstrom, J. R. Davis, IEEE Trans. Electron Devices ED-14, 117 (1967); S. D. Senturia, Microsystem Design (Kluwer, 2001)"
+  },
+  {
+   "name": "Osterberg-Senturia fringing-corrected electrostatic force per unit length",
+   "expression": "eps0*w*V**2/(2*(g0 - x)**2)*(1 + 0.65*(g0 - x)/w)",
+   "source": "P. M. Osterberg and S. D. Senturia, J. Microelectromech. Syst. 6, 107 (1997)"
+  },
+  {
+   "name": "Palmer edge-corrected parallel-plate capacitance",
+   "expression": "eps0*w*L/d*(1 + d/(pi*w)*(1 + log(2*pi*w/d)))*(1 + d/(pi*L)*(1 + log(2*pi*L/d)))",
+   "source": "H. B. Palmer, Trans. AIEE 56, 363 (1937)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first statement",
+   "what": "spring-plus-parallel-plate pull-in instability at one third of the gap, V_PI^2 = 8*k*g0^3/(27*eps0*A)",
+   "source": "Nathanson et al., IEEE Trans. Electron Devices ED-14, 117 (1967)"
+  },
+  {
+   "stage": "fringing correction",
+   "what": "edge capacitance from a Schwarz-Christoffel conformal map, which gives the term linear in gap/width",
+   "source": "H. B. Palmer, Trans. AIEE 56, 363 (1937)"
+  },
+  {
+   "stage": "MEMS practice",
+   "what": "fringing factor (1 + 0.65*g/w) used to extract material properties from measured pull-in voltages (M-TEST)",
+   "source": "Osterberg and Senturia, J. Microelectromech. Syst. 6, 107 (1997)"
+  },
+  {
+   "stage": "review",
+   "what": "comparison of fringing models and their effect on pull-in",
+   "source": "R. C. Batra, M. Porfiri, D. Spinello, Smart Mater. Struct. 16, R23 (2007)"
+  }
+ ],
+ "links": [
+  {
+   "to": "circular-disk-capacitor-fringing",
+   "type": "same structure",
+   "note": "edge-fringing correction to the parallel-plate capacitance"
+  },
+  {
+   "to": "paschen-breakdown-voltage",
+   "type": "competes with",
+   "note": "at micrometre gaps, gas breakdown can come before pull-in"
+  },
+  {
+   "to": "cantilever-beam-natural-frequency",
+   "type": "uses",
+   "note": "the lumped stiffness k of a beam suspension"
+  },
+  {
+   "to": "electrowetting-contact-angle",
+   "type": "same structure",
+   "note": "electrostatic force balanced against a restoring force, scaling as eps0*V^2"
+  }
+ ],
+ "sources": [
+  "H. C. Nathanson, W. E. Newell, R. A. Wickstrom, J. R. Davis, IEEE Trans. Electron Devices ED-14, 117 (1967)",
+  "H. B. Palmer, Trans. AIEE 56, 363 (1937)",
+  "P. M. Osterberg and S. D. Senturia, J. Microelectromech. Syst. 6, 107 (1997)",
+  "S. D. Senturia, Microsystem Design (Kluwer, 2001)",
+  "R. C. Batra, M. Porfiri, D. Spinello, Smart Mater. Struct. 16, R23 (2007)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "electrostatic-actuator-pull-in-voltage",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: wide plate, fringing negligible (w >> g0): classic one-third-gap pull-in",
+     "passed": true,
+     "note": "form vs exact 2.17e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: narrow plate, fringing dominated (w << g0): pull-in at half the gap",
+     "passed": true,
+     "note": "form vs exact 1.54e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Published closed form for zero fringing, V_PI = sqrt(8*k*g0^3/(27*eps0*A)) (Nathanson et al. 1967; S. D. Senturia, Microsystem Design, Kluwer 2001, ch. 6), evaluated at A = 1e-6 m^2, k = 1 N/m, g0 = 1 um, eps0 = 8.8541878128e-12 F/m. The 8/27 coefficient is the outside anchor. A published number for a fringing-corrected case is still to trace.)",
+     "passed": true,
+     "note": "exact 0.1829316056 vs published 0.1829316 (3.1e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "For a rigid spring-suspended parallel plate with F = ε0*w*L*V^2/(2*d^2)*(1+α*d/w) and d = g0−x, pull-in is the maximum of V(d)^2 = 2*k*(g0−d)*d^2/(ε0*L*(w+α*d)). Stationarity gives 2*d^2 − (g0 − 3*w/α)*d − 2*g0*w/α = 0, whose physical root is d* = 4*w*g0/(sqrt(α^2*g0^2+10*α*g0*w+9*w^2)+3*w−α*g0) ∈ (g0/2, 2*g0/3); substituting d* is exact for this force law. Wide-plate limit α*g0/w→0 recovers travel g0/3 and V_PI = sqrt(8*k*g0^3/(27*ε0*w*L)) (Nathanson et al., IEEE TED ED-14, 117, 1967; Senturia, Microsystem Design, 2001). Narrow-plate limit w/g0→0 gives travel g0/2 and V_PI = g0*sqrt(k/(2*ε0*α*L)). α = 0.65 is the Osterberg–Senturia local force factor (JMEMS 6, 107, 1997); differentiating Palmer’s strip capacitance (Trans. AIEE 56, 363, 1937) gives α = 1/π."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The only published value sets alpha = 1e-9, which is outside the declared input range [0.3, 0.7]. It is the 8/27 closed form (Nathanson; Senturia) evaluated with fringing switched off. That makes it a valid outside anchor, but it is not a tabulated number and it never exercises the fringing term. I re-derived it independently: 8*1*1e-18/(27*8.8541878128e-12*1e-6) = 0.033464, and its square root is 0.182932, which matches the spec. The spec already says a published fringing-corrected number has not yet been traced. That should be added, for example a pull-in voltage from Osterberg and Senturia's M-TEST tables or from the Batra-Porfiri-Spinello review.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The narrow-plate limit uses w = 1e-11 m, which is below atomic size and far outside the input range (w >= 2e-6). It is a correct mathematical limit: d* -> g0/2 and V^2 -> k*g0^2/(2*eps0*alpha*L). But the label should say it is a formal limit. Fringing models of the form (1 + alpha*d/w) are only valid for d/w of order 1 or smaller, not for w << g0.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The fringing law (1 + alpha*d/w) counts the correction across one dimension only, which is the beam (Osterberg-Senturia) picture. For a plate whose L is comparable to the gap, a second factor (1 + alpha*d/L) would be needed, as in Palmer's two-direction formula in the in_use list. Since L >= 1e-5 >= 2*g0 across the declared ranges, this is a scope note, not an error. The 'computes' text could state that fringing along L is neglected.",
+      "severity": "minor"
+     },
+     {
+      "issue": "There is a small tension in where alpha comes from. The spec says Osterberg-Senturia's 0.65 applies to the force per unit length, and that 1/pi comes from differentiating Palmer's capacitance. I checked the second claim: differentiating eps0*L*(w/d + (1/pi)*(1 + ln(2*pi*w/d))) does give the force factor (1 + d/(pi*w)), so alpha = 1/pi ≈ 0.318 is right. Both 0.318 and 0.65 sit inside the 0.3–0.7 range. No error, wording only.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "I checked the derivation independently. The force balance k*(g0-d) = eps0*L*V^2*(w + alpha*d)/(2*d^2) gives V^2(d) = 2k(g0-d)d^2/(eps0*L*(w+alpha*d)). Taking d/dd of ln V^2 and setting it to zero gives -2*alpha*d^2 + (alpha*g0 - 3w)*d + 2*g0*w = 0, which is the spec's quadratic. Its discriminant is (alpha*g0-3w)^2 + 16*alpha*g0*w = alpha^2*g0^2 + 10*alpha*g0*w + 9*w^2. The rationalized positive root is d* = 4*w*g0/(sqrt(...) + 3w - alpha*g0), which matches the spec. Limits: when w >> g0, d* -> 2g0/3 and V_PI -> sqrt(8*k*g0^3/(27*eps0*w*L)) (Nathanson et al., IEEE Trans. Electron Devices ED-14, 117 (1967); Senturia, Microsystem Design, 2001, ch. 6). When w << g0, d* -> g0/2 and V_PI -> g0*sqrt(k/(2*eps0*alpha*L)). The fringing term follows Osterberg and Senturia, JMEMS 6, 107 (1997) for 0.65, and Palmer, Trans. AIEE 56, 363 (1937) for 1/pi. All five citations are real and correctly attributed, including Batra, Porfiri and Spinello, Smart Mater. Struct. 16, R23 (2007).",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

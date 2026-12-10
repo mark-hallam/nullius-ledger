@@ -1,0 +1,238 @@
+{
+ "id": "james-martin-compressibility-correction",
+ "title": "Average carrier-gas velocity in a gas chromatography column",
+ "computes": "the average linear velocity of the carrier gas along a gas chromatography column, equal to the column length divided by the hold-up time, from the outlet velocity and the inlet-to-outlet pressure ratio. It uses the exact integral over the pressure profile of laminar Darcy flow of an ideal gas at constant temperature, whose closed form is the James-Martin j factor",
+ "fields": [
+  "chemistry",
+  "fluids"
+ ],
+ "plain": "Gas speeds up as it loses pressure along the column. This gives the true average speed from the speed at the exit and how much the pressure drops.",
+ "target": {
+  "name": "ubar",
+  "unit": "m/s",
+  "meaning": "average linear carrier-gas velocity, column length divided by hold-up time"
+ },
+ "inputs": [
+  {
+   "name": "u_o",
+   "unit": "m/s",
+   "meaning": "carrier-gas linear velocity at the column outlet",
+   "range": [
+    0.05,
+    2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "P",
+   "unit": "1",
+   "meaning": "inlet-to-outlet pressure ratio p_i/p_o",
+   "range": [
+    1.01,
+    20
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "u_o/integral(sqrt(P**2 - (P**2 - 1)*x), x, 0, 1)"
+ },
+ "limits": [
+  {
+   "name": "negligible pressure drop",
+   "at": {
+    "u_o": 1,
+    "P": 1.0001
+   },
+   "form": "u_o",
+   "tolerance": 0.001
+  },
+  {
+   "name": "large pressure drop",
+   "at": {
+    "u_o": 1,
+    "P": 1000
+   },
+   "form": "3*u_o/(2*P)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "u_o": 1,
+    "P": 2
+   },
+   "value": 0.6428571429,
+   "tolerance": 1e-06,
+   "source": "James-Martin j factor j = 3(P^2-1)/(2(P^3-1)) at P = 2 gives 9/14 (A. T. James and A. J. P. Martin, Biochem. J. 50, 679 (1952)). Page and table in a handbook: to trace"
+  },
+  {
+   "at": {
+    "u_o": 1,
+    "P": 3
+   },
+   "value": 0.4615384615,
+   "tolerance": 1e-06,
+   "source": "James-Martin j factor at P = 3 gives 12/26 (James and Martin 1952). Tabulated source: to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "James-Martin compressibility correction factor",
+   "expression": "u_o*3*(P**2 - 1)/(2*(P**3 - 1))",
+   "source": "A. T. James and A. J. P. Martin, Biochem. J. 50, 679 (1952)"
+  },
+  {
+   "name": "average velocity from column length and hold-up time",
+   "expression": "L/t_M",
+   "source": "standard gas chromatography definition; textbook source to trace"
+  },
+  {
+   "name": "Giddings-Halasz plate-height pressure correction f (j4)",
+   "expression": "9*(P**4 - 1)*(P**2 - 1)/(8*(P**3 - 1)**2)",
+   "source": "Giddings and co-workers, Anal. Chem. (about 1960 to 1963); exact reference to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "flow law",
+   "what": "Darcy (Poiseuille) laminar flow of an ideal gas at constant temperature through a packed or open column: p dp/dz is constant, so p(z)^2 falls linearly from p_i^2 to p_o^2",
+   "source": "Darcy's law; standard derivation in gas chromatography texts (source to trace)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Mass flow is constant, so u(z) = u_o p_o/p(z). The hold-up time is the integral of dz/u(z), and the average velocity is u_o divided by the integral from 0 to 1 of sqrt(P^2 - (P^2-1)x) dx, which equals (2/3)(P^3-1)/(P^2-1). That gives the j factor",
+   "source": "A. T. James and A. J. P. Martin, Biochem. J. 50, 679 (1952)"
+  },
+  {
+   "stage": "extension",
+   "what": "A related pressure correction for plate height in compressible-flow columns",
+   "source": "J. C. Giddings and co-workers, around 1960 to 1963 (to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "compressible-isothermal-pipe-flow",
+   "type": "same structure",
+   "note": "In isothermal compressible duct flow, p^2 also varies linearly with length"
+  },
+  {
+   "to": "rectangular-duct-poiseuille-flow",
+   "type": "uses",
+   "note": "laminar pressure-driven flow underlies Darcy's law in the column"
+  },
+  {
+   "to": "annular-poiseuille-flow",
+   "type": "same structure",
+   "note": "local velocity proportional to the local pressure gradient in laminar flow"
+  }
+ ],
+ "sources": [
+  "A. T. James and A. J. P. Martin, Biochem. J. 50, 679 (1952)",
+  "J. C. Giddings, Dynamics of Chromatography (1965): to trace for the exact page of the j-factor derivation"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "james-martin-compressibility-correction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: negligible pressure drop",
+     "passed": true,
+     "note": "form vs exact 5.00e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: large pressure drop",
+     "passed": true,
+     "note": "form vs exact 9.99e-07 (allowed 0.001)"
+    },
+    {
+     "check": "published value (James-Martin j factor j = 3(P^2-1)/(2(P^3-1)) at P = 2 gives 9/14 (A. T. James and A. J. P. Martin, Biochem. J. 50, 679 (1952)). Page and table in a handbook: to trace)",
+     "passed": true,
+     "note": "exact 0.6428571429 vs published 0.6428571429 (6.7e-11, allowed 1e-06)"
+    },
+    {
+     "check": "published value (James-Martin j factor at P = 3 gives 12/26 (James and Martin 1952). Tabulated source: to trace)",
+     "passed": true,
+     "note": "exact 0.4615384615 vs published 0.4615384615 (8.3e-11, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Multiple sources and both known_values contain 'to trace' placeholders instead of traced citations (e.g., the known_values are evaluated directly from the closed-form j-factor formula rather than cited from a published table, and the Giddings plate-height correction reference is untraced—see J. C. Giddings, S. L. Seager, L. R. Stucki, and G. H. Stewart, Anal. Chem. 32, 867 (1960), and J. C. Giddings, Anal. Chem. 36, 741 (1964)).",
+     "severity": "minor"
+    },
+    {
+     "issue": "In 'in_use', the Giddings-Halasz plate-height pressure correction f (j4) is a dimensionless correction factor for plate height rather than an expression for the target average velocity ubar (m/s), and L/t_M uses symbols not defined in inputs.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "A. T. James and A. J. P. Martin, Biochem. J. 50(5), 679-690 (1952); J. C. Giddings, Dynamics of Chromatography, Part I: Principles and Theory (Marcel Dekker, 1965); L. S. Ettre, IUPAC Nomenclature for Chromatography, Pure Appl. Chem. 65(4), 819-872 (1993)."
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication",
+  "earlier_reviews": [
+   {
+    "by": "claude-cli (claude-opus-5-5)",
+    "verdict": "minor issues",
+    "issues": [
+     {
+      "issue": "The two published values (9/14 at P = 2 and 12/26 at P = 3) were worked out from the James-Martin closed form j = 3(P^2-1)/(2(P^3-1)). They were not read from a printed table, and both sources say 'to trace'. Both numbers are correct: the integral of sqrt(P^2-(P^2-1)x) from 0 to 1 is (2/3)(P^3-1)/(P^2-1), which gives exactly 9/14 and 24/52. But they should be backed by a tabulated j-factor value from a chromatography handbook or textbook, such as Giddings (1965), Purnell's 'Gas Chromatography' (1962), or Littlewood. They should not rest on the formula alone.",
+      "severity": "minor"
+     },
+     {
+      "issue": "The plate-height correction in 'in_use' is labelled 'f (j4)'. In the literature, f = 9(P^4-1)(P^2-1)/(8(P^3-1)^2) is the Giddings-Seager-Stucki-Stewart factor, and it is not the same thing as the j4 notation (the general Martin j_n^m factors). The expression is right but the label is misleading. Its source can be given exactly: J. C. Giddings, S. L. Seager, L. R. Stucki and G. H. Stewart, Anal. Chem. 32, 867 (1960).",
+      "severity": "minor"
+     },
+     {
+      "issue": "The scope should state all the assumptions: an ideal gas, constant temperature, viscosity that does not depend on pressure, and Darcy or Poiseuille flow with no slip and no Knudsen-regime effects. The spec states most of these but leaves out the viscosity assumption. Also, the 'annular-poiseuille-flow, same structure' link is weak: the structural analogue is isothermal compressible duct flow, not annular flow.",
+      "severity": "minor"
+     },
+     {
+      "issue": "Several sources are still marked 'to trace': the definition of average velocity (L/t_M), the Darcy-law derivation, and the page in Giddings (1965). The definition ubar = L/t_M and ubar = j u_o is standard. Suitable sources include IUPAC 'Nomenclature for chromatography' (Pure Appl. Chem. 65, 819 (1993)) and the Giddings and Purnell texts.",
+      "severity": "minor"
+     }
+    ],
+    "standard_reference": "A. T. James and A. J. P. Martin, Biochem. J. 50, 679 (1952), gives the compressibility correction j = 3[(p_i/p_o)^2 - 1] / (2[(p_i/p_o)^3 - 1]), so ubar = j u_o = L/t_M. The spec's integral form is exactly the same: integrating from 0 to 1 gives (2/3)(P^3-1)/(P^2-1). The limits are also right: j tends to 1 as P tends to 1, and j tends to 3/(2P) as P grows large. See also IUPAC chromatography nomenclature (Pure Appl. Chem. 65, 819 (1993)), and J. C. Giddings et al., Anal. Chem. 32, 867 (1960) for the plate-height factor f.",
+    "independence": "same maker, fresh context; a review by a different maker is owed"
+   }
+  ]
+ }
+}

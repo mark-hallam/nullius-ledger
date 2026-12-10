@@ -57,6 +57,9 @@ jobs:
       - name: Install the pinned referee (never code from the submission)
         run: pip install --quiet "nullius[all] @ git+https://github.com/mark-hallam/nullius@${NULLIUS_REF}"
       - name: Check the referee itself on this runner
+        # on a pull request; a push to main is judged by the same pinned, already-tested referee, and its self-test
+        # downloads outside reference data (NIST), which must not be able to hold publishing hostage
+        if: github.event_name == 'pull_request'
         run: nullius verify --scale quick --out "$RUNNER_TEMP/verify"
       - name: Work out what to re-judge
         id: base

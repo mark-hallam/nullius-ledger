@@ -87,6 +87,7 @@ footer{border-top:1px solid var(--soft);color:var(--mut);font-size:0.8125rem}foo
 footer a{color:var(--mut)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
 .btn:focus-visible{outline:2px solid var(--acc);outline-offset:3px;box-shadow:0 0 0 3px var(--bg)}
+.nav a:focus-visible,.menu .sheet a:focus-visible,.brand:focus-visible,.by:focus-visible{outline-offset:-2px}
 .menu[open]:before{content:"";position:fixed;inset:3.25rem 0 0;background:rgba(0,0,0,.25);z-index:-1}
 @media (max-width:760px){footer .in{gap:0.25rem 1.25rem}footer a{display:inline-flex;align-items:center;min-height:2.75rem}}
 .page{padding-top:3.5rem}.page h1{font-size:clamp(2.125rem,5vw,3.25rem);letter-spacing:-.03em;line-height:1.08;margin:0 0 0.75rem}

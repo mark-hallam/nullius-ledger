@@ -85,6 +85,7 @@ pre{background:var(--card);border-radius:16px;padding:1.125rem 1.25rem;overflow-
 .copies{display:flex;flex-wrap:wrap;gap:0.5rem;margin:0.5rem 0}.copies .copy{float:none}.copyfall{width:100%;font:0.8125rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0.5rem 0;padding:0.5rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 footer{border-top:1px solid var(--soft);color:var(--mut);font-size:0.8125rem}footer .in{max-width:67.5rem;margin:0 auto;padding:1.625rem 1.375rem 3rem;display:flex;flex-wrap:wrap;gap:0.625rem 1.625rem}
 footer a{color:var(--mut)}
+@media (max-width:760px){footer .in{gap:0.25rem 1.25rem}footer a{display:inline-flex;align-items:center;min-height:2.75rem}}
 .page{padding-top:3.5rem}.page h1{font-size:clamp(2.125rem,5vw,3.25rem);letter-spacing:-.03em;line-height:1.08;margin:0 0 0.75rem}
 .prose{max-width:44em}.prose h2{font-size:1.625rem;letter-spacing:-.01em;margin:2.75rem 0 0.5rem}.prose p,.prose li{color:var(--fg)}
 .prose ul{padding-left:1.375rem}.prose li{margin:0 0 0.5rem}
@@ -102,7 +103,7 @@ if(m){const set=()=>{s.setAttribute('aria-expanded',m.open?'true':'false');s.tex
 document.querySelectorAll('.copy').forEach(b=>{const idle=b.textContent;b.addEventListener('click',()=>{
  const code=b.dataset.copy==null?b.nextElementSibling:null,text=code?code.innerText:b.dataset.copy;
  const what=(b.getAttribute('aria-label')||'Copy').replace(/^Copy /,'');
- const show=(t,msg)=>{b.textContent=t;say(msg);clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=idle},3000)};
+ const show=(t,msg)=>{b.textContent=t;say(msg);clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=idle},2000)};
  const fail=()=>{let el=code;if(!el){el=b.parentNode.querySelector('textarea.copyfall');if(!el){el=document.createElement('textarea');
   el.className='copyfall';el.readOnly=true;el.rows=3;el.setAttribute('aria-label',what);b.parentNode.appendChild(el)}el.value=text;el.select()}
   else{const r=document.createRange();r.selectNodeContents(el);const g=getSelection();g.removeAllRanges();g.addRange(r)}

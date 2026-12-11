@@ -11,7 +11,9 @@ import json
 import math
 from pathlib import Path
 
-from safety import DATA_NOTE, E, FIELD, check_id, clean, link, load_json, one_line, sanitize_mathml
+from safety import DATA_NOTE, E, FIELD, check_id, clean, link, load_json, one_line, readable, sanitize_mathml, \
+    spec_files
+from figures import certificate_matches, has_proven_bound, pct, pct_up
 from map_page import map_back, map_page as atlas_page, resting_on
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,41 +26,30 @@ def cap(text):
     return text[:1].upper() + text[1:]
 
 
-def pct_up(x):
-    """A PROVEN bound as a percentage, rounded UP to two significant figures: a page must never print a bound tighter
-    than its certificate."""
-    if x is None or not math.isfinite(x):
-        return ""
-    import decimal
-    p = decimal.Decimal(repr(x)) * 100
-    q = decimal.Decimal(1).scaleb(p.adjusted() - 1)
-    return f"{(p / q).to_integral_value(rounding=decimal.ROUND_CEILING) * q:f}".rstrip("0").rstrip(".") + "%"
+def _load(path: Path):
+    """A tracked data file, parsed and cleaned; one that does not parse stops the build, naming the file and line
+    (a broken file must fail CI, never quietly drop a formula, a pure form or a certificate from the site)."""
+    try:
+        return load_json(path)
+    except ValueError as e:
+        raise SystemExit(f"refused: {Path(path).relative_to(ROOT)} is not valid JSON ({e})") from None
 
 
-def pct(x):
-    if x is None:
-        return None
-    if not math.isfinite(x):
-        return "no value in part of the range"
-    p = 100 * x
-    if p >= 100:
-        return f"{p:,.0f}%"
-    d = 2 if p >= 1 else 3 if p >= 0.01 else 4 if p >= 0.001 else 5 if p >= 1e-4 else 7
-    return f"{p:.{d}f}".rstrip("0").rstrip(".") + "%"
+def _all_passed(checks) -> bool:
+    """Every generated-form check passed, and there was at least one: no checks is not 'all passed'."""
+    return isinstance(checks, list) and bool(checks) and all(isinstance(c, dict) and c.get("passed") is True
+                                                             for c in checks)
 
 
 NOT_CLOSED = ("integral(", "nsum(", "root(", "fermi(", "polylog(", "lambertw(")
 
 
 def spec_entries(lib):
-    """Formulas added as specs (library/specs/**/*.json, checked by the referee on every pull request), in the
+    """Formulas added as specs (library/specs/<field>/<id>.json, checked by the referee on every pull request), in the
     shape of the curated entries of library.json. Curated entries take priority."""
     out, where = {}, {}
-    for p in sorted((ROOT / "library" / "specs").glob("**/*.json")):
-        try:
-            d = load_json(p)
-        except ValueError:
-            continue
+    for p in spec_files(ROOT):
+        d = _load(p)
         rel = p.relative_to(ROOT).as_posix()
         check_id(d.get("id"), "formula id", rel)
         if d["id"] in where:
@@ -93,11 +84,10 @@ def pure_forms():
     """The pure forms written by `nullius pure` (library/pure/<id>.json)."""
     out = {}
     for p in sorted((ROOT / "library" / "pure").glob("*.json")):
-        try:
-            d = load_json(p)
-            out[d["id"]] = d
-        except (ValueError, KeyError):
-            continue
+        d = _load(p)
+        if not isinstance(d, dict) or not isinstance(d.get("id"), str):
+            raise SystemExit(f"refused: {p.relative_to(ROOT)} has no formula id")
+        out[d["id"]] = d
     return out
 
 
@@ -112,7 +102,13 @@ def _pure_summary(pf):
 
 def connections():
     path = ROOT / "library" / "connections.jsonl"
-    rows = [clean(json.loads(l)) for l in path.read_text().splitlines() if l.strip()] if path.exists() else []
+    rows = []
+    for n, l in enumerate(path.read_text().splitlines() if path.exists() else [], 1):
+        if l.strip():
+            try:
+                rows.append(clean(json.loads(l)))
+            except ValueError as e:
+                raise SystemExit(f"refused: library/connections.jsonl line {n} is not valid JSON ({e})") from None
     return [r for r in rows if r.get("verdict") == "holds" and r.get("label") != "trivial"]
 
 
@@ -121,9 +117,9 @@ def entries(meta, by_pack):
     lib = load_json(ROOT / "site" / "library.json")
     lean_ix = load_json(ROOT / "site" / "lean-links.json") if (ROOT / "site" / "lean-links.json").exists() else {}
     spec_checks, spec_known, spec_computes = {}, {}, {}
-    for sp in (ROOT / "library" / "specs").glob("**/*.json"):
-        try:
-            d = load_json(sp)
+    for sp in spec_files(ROOT):
+        d = _load(sp)
+        if isinstance(d, dict) and isinstance(d.get("id"), str):     # spec_entries refuses one without a valid id
             c = d.get("_checked") or {}
             rev = c.get("review") or {}
             spec_known[d["id"]] = d.get("known_values") or []
@@ -132,8 +128,6 @@ def entries(meta, by_pack):
                                     "status": c.get("status"), "cross_check": c.get("cross_check"),
                                     "settled": c.get("settled"),
                                     "spec": REPO + sp.relative_to(ROOT).as_posix()}
-        except (ValueError, KeyError):
-            continue
     specs = spec_entries(lib)
     lib["formulas"].update(specs)
     for v in specs.values():
@@ -169,7 +163,8 @@ def entries(meta, by_pack):
 
         def law(x):
             data = ((x.get("_record") or {}).get("versions") or {}).get("data") or {}
-            return {"id": x["id"], "name": x["name"], "expression": x["expression"], "largest_error": x["error"],
+            return {"id": x["id"], "fingerprint": x["fingerprint"], "name": x["name"], "expression": x["expression"],
+                    "largest_error": x["error"],
                     "data_hash": next(iter(data.values()), None), "survived": x["survived"], "reason": x.get("reason", ""),
                     "error_kind": ("measured: the largest gap from the exact answer over the referee's 400-point grid"
                                    if x["error"] is not None else "agrees with measurements within their uncertainty"),
@@ -193,7 +188,7 @@ def entries(meta, by_pack):
                                   "source": cur["in_use"][0].get("source"), "note": "not yet judged"}
                                  if cur.get("in_use") else None))),
             "times_more_accurate": (use_best["error"] / best["error"] if best and use_best and use_best["error"]
-                                    and math.isfinite(use_best["error"]) and best["error"] > 0 else None),
+                                    and math.isfinite(use_best["error"]) and best["error"] is not None and best["error"] > 0 else None),
             "in_range": ({**p["in_use_in_range"], "times_more_accurate": p["in_use_in_range"]["error"] / best["error"]}
                          if p.get("in_use_in_range") and best and best["error"] else None),
             "every_formula_by_accuracy": [law(x) for x in passed[:8]],
@@ -246,10 +241,6 @@ math{font-size:1.1875rem}.chips{display:flex;gap:0.5rem;flex-wrap:wrap;margin:0.
 table.r{width:100%;border-collapse:collapse;font-size:0.875rem}table.r td,table.r th{text-align:left;padding:0.5rem 0.375rem;border-top:1px solid var(--line);vertical-align:top}
 table.r th{color:var(--mut);font-weight:500;border-top:0}code{font:0.8125rem ui-monospace,SFMono-Regular,Menlo,monospace}
 ul.l{padding-left:1.25rem}ul.l li{margin:0 0 0.5rem}.hide{display:none}
-#map{width:100%;height:auto;background:var(--card);border-radius:18px}
-#map text{font:0.75rem -apple-system,BlinkMacSystemFont,sans-serif;fill:var(--fg)}#map .p text{fill:var(--mut)}
-#map line{stroke:var(--line);stroke-width:1.5}#map line.on{stroke:var(--acc);stroke-width:2.5}
-#map circle{fill:var(--acc)}#map .p circle{fill:var(--mut)}#map g{cursor:pointer}#map g.dim{opacity:.25}
 """
 
 
@@ -271,7 +262,7 @@ def index_page(lib, out, css):
     for fid, v in sorted(out.items(), key=lambda kv: kv[1]["title"]):
         best = v["most_exact_formula"]
         proven = (v.get("proven_error_bound") or {})
-        if best and best["largest_error"] is not None and proven.get("proven") and proven.get("bound"):
+        if has_proven_bound(v):
             err = f'&le; {E(pct_up(proven["bound"]))}<span>proven bound</span>'
         elif best and best["largest_error"] is not None:
             err = f'{E(best["largest_error_text"])}<span>largest error, measured</span>'
@@ -284,7 +275,7 @@ def index_page(lib, out, css):
         else:
             err = '<span>exact definition</span>'
 
-        pr = "1" if best and best["largest_error"] is not None and proven.get("proven") and proven.get("bound") else ""
+        pr = "1" if has_proven_bound(v) else ""
         rows += (f'<a class="row" href="{E(fid)}.html" data-proven="{pr}" data-fields="{E("|".join(v["fields"]))}" data-text="{E((v["title"] + " " + v["computes"]).lower())}">'
                  f'<div class="t"><b>{E(v["title"])}</b><span>{E(cap(v["computes"]))}</span></div>'
                  f'<div class="e">{err}</div><div class="chev" aria-hidden="true">&#x203A;</div></a>')
@@ -326,19 +317,35 @@ def _law_row(x):
             f'</td><td>{E(tuned)}</td><td>{link(x["record"], "record")}</td></tr>')
 
 
-def _marked(pf: dict, tuned: list, title: str = "") -> str:
-    """The typeset formula with its tuned numbers in orange, and its text form as the label screen readers speak."""
+def _marked(pf: dict, tuned: list, title: str = "") -> tuple[str, list[str]]:
+    """The typeset formula with its tuned numbers in orange, and its text form as the label screen readers speak.
+    A decimal (0.705) and a fraction whose denominator is a multiple of 5 (51/5) are tuned wherever they are written,
+    by the counting rule, so every place they appear is marked. A whole number or another fraction counted as tuned
+    by hand (a switch steepness of 5, a centre of 3/2) is marked only where it is the one number of that value in the
+    formula: when it also appears elsewhere (a tuned 5 beside the exact 5 of zeta(5)), the page cannot tell which
+    one is tuned, so none is marked and it is returned in the second value, to be named in words instead."""
     m = sanitize_mathml((pf.get("mathml") or {}).get("target", ""), title)
+    unmarked = []
     for t in tuned:
         p, _, q = str(t).partition("/")
+        if not p.replace(".", "", 1).replace("-", "", 1).isdigit() or (q and not q.isdigit()):
+            continue                                     # a declared constant is a symbol, not a written number
+        mn = f"<mn>{p}</mn>"
         if q:
-            m = m.replace(f"<mfrac><mn>{p}</mn><mn>{q}</mn></mfrac>",
-                          f'<mfrac class="tn"><mn>{p}</mn><mn>{q}</mn></mfrac>')
+            find, put = f"<mfrac>{mn}<mn>{q}</mn></mfrac>", f'<mfrac class="tn">{mn}<mn>{q}</mn></mfrac>'
+            everywhere = int(q) % 5 == 0
+            alone = m.count(find) == 1 and m.count(mn) == 1 and m.count(f"<mn>{q}</mn>") == 1
         else:
-            m = m.replace(f"<mn>{p}</mn>", f'<mn class="tn">{p}</mn>')
+            find, put = mn, f'<mn class="tn">{p}</mn>'
+            everywhere = "." in p
+            alone = m.count(find) == 1
+        if find in m and (everywhere or alone):
+            m = m.replace(find, put)
+        elif find in m:
+            unmarked.append(str(t))
     t = (pf.get("text") or {}).get("target", "")
     label = E(f"{title} = {t}" if title and t else t)
-    return m.replace("<math ", f'<math aria-label="{label}" ', 1)
+    return m.replace("<math ", f'<math aria-label="{label}" ', 1), unmarked
 
 
 def _friendly(k, a, b) -> str:
@@ -353,15 +360,15 @@ def _proof(v) -> str:
     c = v.get("proven_error_bound")
     if not c:
         return ""
-    if c.get("proven") and c.get("bound"):
+    if has_proven_bound(v):
         over = c.get("covers") or c.get("range") or {}
         where = "; ".join(_friendly(k, a, b) for k, (a, b) in over.items())
         return (f'<p><b>Proven bound:</b> never more than {pct_up(c["bound"])} off anywhere for {E(where)}, '
-                f'a mathematical guarantee from ball arithmetic over {c.get("pieces", 0):,} pieces of the range, not '
+                f'a mathematical guarantee from ball arithmetic over {c.get("pieces") or 0:,} pieces of the range, not '
                 f'a sample.</p>')
-    if c.get("proven"):
+    if c.get("proven") is True:
         return '<p><b>Proven:</b> the formula is the exact definition itself.</p>'
-    return f'<p class="note">Error bound not yet proven: {E(c.get("reason") or "")}. The largest error above is measured.</p>'
+    return f'<p class="note">Error bound not yet proven: {E(readable(c.get("reason") or ""))}. The largest error above is measured.</p>'
 
 
 KIND_WORDS = {"derived": "derived from the definitions it rests on", "limits": "its limits proved",
@@ -490,8 +497,9 @@ def formula_page(lib, v, css):
         if ir:
             more = (f'<p><b>At least {ir["times_more_accurate"]:,.0f} times</b> more accurate in the range the formula in use '
                     f'was made for ({E(ir["range"])}): its error there is {pct(ir["error"])} ({E(ir["source"])}); this '
-                    f'formula&rsquo;s is {pct(best["largest_error"])} over the whole range. Over the whole range the '
-                    f'formula in use is off by {E(use.get("largest_error_text") or "")}, outside what it was made for.</p>')
+                    f'formula&rsquo;s is {pct(best["largest_error"])} over the whole range.'
+                    + (f' Over the whole range the formula in use is off by {E(use["largest_error_text"])}, outside what '
+                       'it was made for.' if use and use.get("largest_error_text") else "") + '</p>')
         elif v["times_more_accurate"] and v["times_more_accurate"] >= 1.5:
             same = use and use.get("data_hash") and use.get("data_hash") == best.get("data_hash")
             more = (f'<p><b>{v["times_more_accurate"]:,.0f} times</b> more accurate than the formula in use, both measured '
@@ -499,10 +507,11 @@ def formula_page(lib, v, css):
                        if same else 'by the referee on the same problem.') + '</p>')
         else:
             more = ""
+        typeset, unmarked = _marked((v.get("pure") or {}).get("most_exact_formula") or {}, best["tuned_numbers"], v["title"])
         top = (f'<div class="box"><h3>Most exact formula on record</h3>'
                + ((f'<div class="nums"><div class="num"><b>&le; {E(pct_up(v["proven_error_bound"]["bound"]))}</b><span>{_proven_where(v)}</span></div>'
                    f'<div class="num"><b>{E(best["largest_error_text"])}</b><span>largest error, measured at 400 points</span></div>')
-                  if best["largest_error"] is not None and (v.get("proven_error_bound") or {}).get("bound") else
+                  if has_proven_bound(v) else
                   f'<div class="nums"><div class="num"><b>{E(best["largest_error_text"])}</b><span>largest error, measured at 400 points</span></div>'
                   if best["largest_error"] is not None else
                   '<div class="nums"><div class="num"><b>&#x2713;</b><span>agrees with the measurements and the simulation, within their uncertainty</span></div>')
@@ -511,11 +520,13 @@ def formula_page(lib, v, css):
                   f'{len(use.get("tuned_numbers") or [])} tuned numbers</span></div>' if use and use.get("largest_error_text") else "")
                + f'</div>{more}' + (f'<p class="note">{E(v["comparison_note"])}</p>' if v.get("comparison_note") else "") + f'{_proof(v)}'
                + (f'<p class="note">The formula in use, {E(use.get("name") or "")}, did not pass Nullius&rsquo;s checks: '
-                  f'{E(use.get("reason") or "")}.</p>' if use and use.get("survived") is False and use.get("reason") else "")
+                  f'{E(readable(use.get("reason") or ""))}.</p>' if use and use.get("survived") is False and use.get("reason") else "")
                + f'<p class="law">{E(best["name"])}</p>'
                + (f'<p class="kind">{E(best["label"])}</p>' if best["label"] else "")
-               + (f'<div class="eq">{_marked((v.get("pure") or {}).get("most_exact_formula") or {}, best["tuned_numbers"], v["title"])}</div>'
-                  f'<p class="note">Tuned numbers are shown in orange and underlined in the formula.</p>'
+               + (f'<div class="eq">{typeset}</div>'
+                  + (f'<p class="note">Tuned numbers are shown in orange and underlined in the formula.'
+                     + (f' Not marked, because the same number also appears elsewhere in it: {E(", ".join(unmarked))}.'
+                        if unmarked else "") + '</p>' if best["tuned_numbers"] else "")
                   + _copies((v.get("pure") or {}).get("most_exact_formula") or {}, v["title"], "the most exact formula")
                   if (v.get("pure") or {}).get("most_exact_formula") else "")
                + f'<details><summary>The formula as judged, as text</summary><pre>{E(best["expression"])}</pre></details><p class="meta">Judged {E(best["judged"])} by referee {E(best["referee"])} &middot; {link(best["record"], "the verdict, gate by gate (" + E(v["id"]) + "/" + E(best["id"]) + ")")} &middot; replay it: <code>nullius rejudge --ledger nullius-ledger --record {E(v["id"])}/{E(best["id"])}</code></p></div>')
@@ -534,7 +545,7 @@ def formula_page(lib, v, css):
         shown = rows_ + _copies(pd, v["title"], "the exact definition") + _symbols(pd)
         extra = (f'<p class="note">Exact master, fingerprint <code>{E(pd["fingerprint"][:22])}&hellip;</code>. '
                  + ('Text, LaTeX, MathML and Python are all generated from it, and checked to read back to it exactly and '
-                    'to agree with it to 40 digits.</p>' if all(c.get("passed") for c in pd.get("checks", [])) else
+                    'to agree with it to 40 digits.</p>' if _all_passed(pd.get("checks")) else
                     'Text, LaTeX, MathML and Python are generated from it. Not every generated form has passed its '
                     'read-back check yet: use the exact master and the reference code; the failed checks are listed in '
                     f'<a href="pure/{E(v["id"])}.json">its JSON</a>.</p>')
@@ -554,7 +565,7 @@ def formula_page(lib, v, css):
     ranked = "".join(_law_row(x) for x in v["every_formula_by_accuracy"])
     table = (f'<div class="box"><h3>Every formula that passed, most exact first</h3><table class="r"><tr><th>Largest error</th>'
              f'<th>Formula</th><th>Tuned numbers</th><th></th></tr>{ranked}</table></div>') if ranked else ""
-    lineage = "".join(f'<li><b>{E(cap(s["stage"]))}:</b> {E(s["what"])}. <span class="plain">{E(s["source"])}</span></li>'
+    lineage = "".join(f'<li><b>{E(cap(s["stage"]))}:</b> {E(readable(s["what"]))}. <span class="plain">{E(s["source"])}</span></li>'
                       for s in v["lineage"])
     lin = (f'<div class="box"><h3>Where it comes from</h3><ul class="l">{lineage}</ul>'
            f'<p class="note">{E(v["newness"])}</p></div>')
@@ -594,39 +605,10 @@ def formula_page(lib, v, css):
                   f'<link rel="alternate" type="application/json" href="{E(v["id"])}.json">')
 
 
-def map_page(g, css):
-    data = json.dumps(g).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
-    body = f'''<p class="crumbs"><a href="index.html">&#x2039; Formula library</a></p>
-<h1>How formulas connect</h1>
-<p class="sub">Blue: formulas. Grey: the shared mathematical pieces they are built on. Tap a formula to see its links; tap again to open it.</p>
-<svg id="map" viewBox="-130 0 1220 760" role="img" aria-label="Relationship map of the formulas"></svg>
-<p class="note">Machine-readable: <a href="graph.json">graph.json</a>.</p>
-<script>
-const G={data};const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
-const order=Object.keys(G.fields).concat(['shared']);const by={{}};G.nodes.forEach(n=>(by[n.field]=by[n.field]||[]).push(n));
-const used=order.filter(f=>by[f]);const pos={{}};const cx=480,cy=380;
-// shared pieces on an inner ring, formulas on an outer ring grouped by field
-const inner=by['shared']||[];inner.forEach((n,i)=>{{const a=2*Math.PI*i/inner.length-Math.PI/2;pos[n.id]=[cx+150*Math.cos(a),cy+130*Math.sin(a)]}});
-const outer=used.filter(f=>f!=='shared').flatMap(f=>by[f]);outer.forEach((n,i)=>{{const a=2*Math.PI*i/outer.length-Math.PI/2;pos[n.id]=[cx+300*Math.cos(a),cy+320*Math.sin(a)]}});
-const lines=G.links.filter(l=>pos[l.from]&&pos[l.to]).map(l=>{{const e=document.createElementNS(NS,'line');const[a,b]=[pos[l.from],pos[l.to]];
- e.setAttribute('x1',a[0]);e.setAttribute('y1',a[1]);e.setAttribute('x2',b[0]);e.setAttribute('y2',b[1]);const t=document.createElementNS(NS,'title');t.textContent=l.type+(l.note?': '+l.note:'');e.appendChild(t);svg.appendChild(e);return [l,e]}});
-let sel=null;const groups={{}};
-G.nodes.forEach(n=>{{const g=document.createElementNS(NS,'g');g.setAttribute('class',n.kind==='piece'?'p':'f');const[x,y]=pos[n.id];
- const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',n.kind==='piece'?7:9);g.appendChild(c);
- const t=document.createElementNS(NS,'text');t.setAttribute('x',x+(x>=cx?13:-13));t.setAttribute('y',y+4);t.setAttribute('text-anchor',x>=cx?'start':'end');t.textContent=n.title.length>38?n.title.slice(0,36)+'…':n.title;g.appendChild(t);
- const tt=document.createElementNS(NS,'title');tt.textContent=n.title+(n.error?' — largest error '+n.error:'')+(n.about?' — '+n.about:'');g.appendChild(tt);
- g.addEventListener('click',()=>{{if(sel===n.id&&n.kind==='formula'){{location.href=n.id+'.html';return}}sel=sel===n.id?null:n.id;draw()}});groups[n.id]=g;svg.appendChild(g)}});
-function draw(){{const near=new Set(sel?[sel]:[]);lines.forEach(([l,e])=>{{const on=sel&&(l.from===sel||l.to===sel);e.classList.toggle('on',!!on);if(on){{near.add(l.from);near.add(l.to)}}}});
- Object.entries(groups).forEach(([id,g])=>g.classList.toggle('dim',!!sel&&!near.has(id)))}}
-</script>'''
-    return _shell("How formulas connect - Stoodfast", body, css, "Relationship map of the formulas in the Nullius library.",
-                  '<link rel="alternate" type="application/json" href="graph.json">')
-
-
 def error_summary(v) -> dict:
     """One formula's accuracy in a few fields: proven or measured, the value, and how a page shows it."""
     best, pb = v.get("most_exact_formula"), v.get("proven_error_bound") or {}
-    if best and best.get("largest_error") is not None and pb.get("proven") and pb.get("bound"):
+    if has_proven_bound(v):
         return {"kind": "proven", "bound": pb["bound"], "text": f"<= {pct_up(pb['bound'])}",
                 "measured_largest_error": best["largest_error"]}
     if best and best.get("largest_error") is not None:
@@ -670,35 +652,42 @@ def guide(out):
     return "\n".join(lines) + "\n"
 
 
+def certificates() -> dict:
+    """The proven-bound certificates (library/certified/<id>.json), by formula (problem) id. A file that does not
+    parse, or names no formula, stops the build: a certificate is never dropped silently."""
+    certs = {}
+    for p in sorted((ROOT / "library" / "certified").glob("*.json")):
+        c = _load(p)
+        if not isinstance(c, dict) or not isinstance(c.get("id"), str):
+            raise SystemExit(f"refused: {p.relative_to(ROOT)} has no formula id")
+        certs[c["id"]] = c
+    return certs
+
+
 def build(out_dir: Path, meta, by_pack, css):
     lib, out = entries(meta, by_pack)
     d = out_dir / "formulas"
     d.mkdir(parents=True, exist_ok=True)
     pures = pure_forms()
-    certs = {}
-    for p in sorted((ROOT / "library" / "certified").glob("*.json")):
-        try:
-            c = load_json(p)
-            certs[c["id"]] = c
-        except (ValueError, KeyError):
-            continue
+    certs = certificates()
     (d / "pure").mkdir(exist_ok=True)
     for fid, v in out.items():
+        best = v["most_exact_formula"]
+        # A certificate proves one formula, named by its fingerprint. It is shown only on the formula it proves: a
+        # formula rewritten (a new fingerprint) keeps its id but not its proof until it is certified again.
+        cert = certs.get(fid)
+        if cert and best and certificate_matches(cert, best["fingerprint"]):
+            v["proven_error_bound"] = {k: cert.get(k) for k in ("proven", "bound", "range", "covers", "fixed", "method",
+                                                                 "certified", "reason", "pieces")}
         pf = pures.get(fid)
         if not pf:
             v["pure"] = None
             continue
         (d / "pure" / f"{fid}.json").write_text(json.dumps(pf, indent=1, ensure_ascii=False) + "\n")
-        best = v["most_exact_formula"]
-        match = None
-        if best:
-            rec = best["record"].rsplit("/", 1)[-1]
-            match = next((x for x in pf["formulas_on_record"] if x["record"]["id"] == best["id"]
-                          and x["record"]["name"] == best["name"]), None)
-        cert = certs.get(fid)
-        if cert and best and cert.get("formula", {}).get("id") == best["id"]:
-            v["proven_error_bound"] = {k: cert.get(k) for k in ("proven", "bound", "range", "covers", "fixed", "method",
-                                                                 "certified", "reason", "pieces")}
+        # the typeset form of the most exact formula is the pure form of the same fingerprint, never one with the
+        # same id and name (an earlier wording of the formula keeps both)
+        match = next((x for x in pf.get("formulas_on_record") or []
+                      if best and (x.get("record") or {}).get("fingerprint") == best["fingerprint"]), None)
         v["pure"] = {"exact_definition": _pure_summary(pf["exact_definition"]),
                      "most_exact_formula": _pure_summary(match),
                      "all_checks_passed": pf.get("all_checks_passed"),

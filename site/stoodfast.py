@@ -12,7 +12,8 @@ import math
 from datetime import datetime, timezone
 from pathlib import Path
 
-from safety import DATA_NOTE, E, clean, load_json, one_line, safe_url  # noqa: E402
+from safety import DATA_NOTE, E, clean, load_json, one_line, readable, safe_url  # noqa: E402
+from figures import certificate_matches, has_proven_bound, pct, pct_up  # noqa: E402 - shared with every page
 from map_page import resting_on  # noqa: E402 - counts from the graph, never typed in
 from build import NEW_FORMULA_RULE  # noqa: E402 - one definition of "New formula", shared with the findings page
 
@@ -171,25 +172,6 @@ def rebrand(html_: str, active: str, depth: int) -> str:
     return html_
 
 
-def pct_up(x):
-    """A PROVEN bound as a percentage, rounded UP to two significant figures: a page must never print a bound tighter
-    than its certificate."""
-    if x is None or not math.isfinite(x):
-        return ""
-    import decimal
-    p = decimal.Decimal(repr(x)) * 100           # exact: 100 * x in floating point can add a stray last digit
-    q = decimal.Decimal(1).scaleb(p.adjusted() - 1)
-    return f"{(p / q).to_integral_value(rounding=decimal.ROUND_CEILING) * q:f}".rstrip("0").rstrip(".") + "%"
-
-
-def pct(x):
-    if x is None or not math.isfinite(x):
-        return ""
-    p = 100 * x
-    d = 2 if p >= 1 else 3 if p >= 0.01 else 4 if p >= 0.001 else 5
-    return f"{p:.{d}f}".rstrip("0").rstrip(".") + "%"
-
-
 def _short(name: str) -> str:
     """'Kim et al. 2015 (fitted for acoustic scattering), refitted' -> 'Kim et al. 2015'."""
     import re
@@ -219,7 +201,7 @@ def greatest(lib: dict, n: int = 6) -> list[dict]:
                      "checked_lit": fid in {x for x in meta if meta[x].get("literature", {}).get("laws")}
                                     and b.get("id") in meta.get(fid, {}).get("literature", {}).get("laws", []),
                      "label": b.get("label", ""),
-                     "tuned": len(b.get("tuned_numbers") or []), "proven": bool(proof.get("proven") and proof.get("bound")),
+                     "tuned": len(b.get("tuned_numbers") or []), "proven": has_proven_bound(v),
                      "bound": proof.get("bound"), "name": b.get("name")})
     rows.sort(key=lambda r: (-math.log10(r["times"]), not r["proven"]))
     return rows[:n]
@@ -289,11 +271,6 @@ def _ai_list(items, up="", h="h3"):
 
 def cap(t: str) -> str:
     return t[:1].upper() + t[1:]
-
-
-def has_proven_bound(v: dict) -> bool:
-    best, pb = v.get("most_exact_formula") or {}, v.get("proven_error_bound") or {}
-    return best.get("largest_error") is not None and bool(pb.get("proven") and pb.get("bound"))
 
 
 def home(lib: dict, graph: dict, findings: dict, up="") -> str:
@@ -503,29 +480,60 @@ def guide(lib: dict, top: list) -> str:
     return "\n".join(lines) + "\n"
 
 
-def check_bounds():
-    """Refuse to build if any displayed proven bound would be tighter than its certificate."""
-    for p in (ROOT / "library" / "certified").glob("*.json"):
-        c = json.loads(p.read_text())
+def check_bounds(out: Path | None = None):
+    """Refuse to build if any displayed proven bound would be tighter than its certificate, or if a formula page
+    would show a proven bound that its certificate does not prove: a certificate proves the formula of one
+    fingerprint, and the page's most exact formula must be that formula."""
+    import decimal                         # compared exactly: a float division would misreport 0.038% as too small
+    certs = {}
+    for p in sorted((ROOT / "library" / "certified").glob("*.json")):
+        c = load_json(p)
+        certs[c.get("id")] = c
         if c.get("proven") and c.get("bound"):
-            import decimal                     # compared exactly: a float division would misreport 0.038% as too small
             shown = decimal.Decimal(pct_up(c["bound"]).rstrip("%")) / 100
             if shown < decimal.Decimal(repr(c["bound"])):
                 raise SystemExit(f"{p.name}: a page would show {shown} for a proven bound of {c['bound']}")
+    if out is None:
+        return
+    lib = json.loads((out / "formulas" / "all.json").read_text())["formulas"]
+    for fid, v in lib.items():
+        pb, best = v.get("proven_error_bound"), v.get("most_exact_formula") or {}
+        if not pb:
+            continue
+        c = certs.get(fid)
+        if not c or not certificate_matches(c, best.get("fingerprint")):
+            raise SystemExit(f"formulas/{fid}: shows a proven bound for {best.get('id')} "
+                             f"({str(best.get('fingerprint'))[:12]}), but no certificate proves that fingerprint")
+        if pb.get("bound") != c.get("bound") or pb.get("proven") != c.get("proven"):
+            raise SystemExit(f"formulas/{fid}: shows a bound that differs from its certificate")
+
+
+def stale_certificates(laws: list[dict]) -> list[str]:
+    """Certificates whose formula (by fingerprint) is no longer a law on record: they prove an earlier wording, and
+    the formula needs certifying again before a page may call its bound proven."""
+    on_record = {x["fingerprint"] for x in laws}
+    out = []
+    for p in sorted((ROOT / "library" / "certified").glob("*.json")):
+        c = load_json(p)
+        fp = (c.get("formula") or {}).get("fingerprint")
+        if c.get("proven") and fp not in on_record:
+            out.append(f"{p.name} ({(c.get('formula') or {}).get('id')}, {str(fp)[:12]})")
+    return out
 
 
 GATE_NAMES = {"formal": "Units (proved in Lean)", "data": "Data", "simulation": "Exact theory"}
 
 
-def _cert_line(r) -> str:
-    p = Path(__file__).resolve().parent.parent / "library" / "certified" / f'{r.get("pack")}.json'
+def _cert_line(law) -> str:
+    """The proven bound on a verdict's page, only if the certificate proves this very formula (its fingerprint)."""
+    p = ROOT / "library" / "certified" / f'{law["pack"]}.json'
     if not p.exists():
         return ""
     c = load_json(p)
-    if not c.get("proven") or (c.get("formula") or {}).get("id") != r.get("id"):
+    if not (c.get("proven") is True and c.get("bound")) or not certificate_matches(c, law["fingerprint"]):
         return ""
     return (f'<h2>Proven error bound</h2><p>Never off by more than <b>{pct_up(c["bound"])}</b> anywhere in the range, '
-            f'proved piece by piece ({c.get("pieces", 0):,} pieces) with {E(c["method"].split(":")[0])} on {E(c["certified"])}. The data gate '
+            f'proved piece by piece ({c.get("pieces") or 0:,} pieces) with {E(str(c.get("method") or "").split(":")[0])} on {E(c.get("certified") or "")}. The data gate '
             f'above scores the held-out half of the points; the largest error over all 400 points is on the formula page.</p>')
 
 
@@ -534,14 +542,14 @@ def record_page(law: dict, title: str) -> str:
     v = r.get("versions") or {}
     gates = "".join(
         f'<div class="item"><b>{E(GATE_NAMES.get(g.get("gate", ""), g.get("gate", "").capitalize()))}: {"passed" if g.get("passed") else "did not pass"}</b>'
-        f'<span>{E(g.get("summary", ""))}</span></div>' for g in r.get("gates", []))
+        f'<span>{E(readable(g.get("summary", "")))}</span></div>' for g in r.get("gates", []))
     data = "; ".join(f"{E(k)} (sha256 {E(str(h)[:16])}&hellip;)" for k, h in (v.get("data") or {}).items())
-    rid = f'{r.get("pack")}/{r.get("id")}'
+    rid = f'{law["pack"]}/{law["id"]}'                      # the law's id (its first submission's), as everywhere
     body = f'''<div class="page prose"><p class="note"><a href="../../formulas/{E(r.get("pack", ""))}.html">&lsaquo; {E(title)}</a></p>
-<h1>Verdict {E(rid)}</h1><p class="lead">{E(r.get("name", ""))}: <b>{"survived every gate" if r.get("survived") else "rejected"}</b>{(" &mdash; " + E(r.get("reason", ""))) if not r.get("survived") and r.get("reason") else ""}.</p>
+<h1>Verdict {E(rid)}</h1><p class="lead">{E(law["name"])}: <b>{"survived every gate" if r.get("survived") else "rejected"}</b>{(" &mdash; " + E(readable(r.get("reason", "")))) if not r.get("survived") and r.get("reason") else ""}.</p>
 <pre>{E(r.get("expression", ""))}</pre>
 <h2>The gates</h2><div class="list">{gates}</div>
-{_cert_line(r)}<h2>How it was judged</h2><ul><li>Referee: Nullius {E(v.get("nullius", ""))}, code commit {E(v.get("nullius_commit") or "")}; Lean {E((v.get("lean") or "").split(",")[0].replace("Lean (version", "").strip())}.</li>
+{_cert_line(law)}<h2>How it was judged</h2><ul><li>Referee: Nullius {E(v.get("nullius", ""))}, code commit {E(v.get("nullius_commit") or "")}; Lean {E((v.get("lean") or "").split(",")[0].replace("Lean (version", "").strip())}.</li>
 <li>Data: {data or "none"}.</li><li>Units proof certificate: sha256 {E(((r.get("certificate") or {}).get("sha256") or "")[:24])}&hellip;</li>
 <li>Judged {E(r.get("time", ""))}, submitted by {E(r.get("contributor", ""))}, proposed by {E(r.get("proposer", ""))}.</li>
 <li>Fingerprint (the formula, however it is written): {E(r.get("fingerprint", "")[:24])}&hellip;</li></ul>
@@ -552,87 +560,89 @@ def record_page(law: dict, title: str) -> str:
 
 PROOFS = "https://github.com/mark-hallam/nullius/tree/main/docs/findings/published-claims"
 IN_USE_PROVEN = [   # from docs/findings/published-claims (results.json, batch-2a, batch-2b, batch-3), Nullius 0.15.0 (11 December 2026)
-    # (formula, field, range, kind, error, claim quoted, verdict). kind "upper": a proven upper bound, shown "<= X";
+    # (claim, formula, field, range, kind, error, claim quoted, verdict). claim: the path in published-claims.json of the
+    # one result this row shows (the formula's id, then keys or list positions down to the dict that holds its
+    # proven_upper_bound, or witness_lower_bound for a lower bound). kind "upper": a proven upper bound, shown "<= X";
     # kind "lower": only a proven lower bound is known, shown "at least X (proven lower bound)". The error is written
     # without any prefix: the page adds it from the kind, and check_in_use() refuses a row that says otherwise.
-    ("Voigt line width (Olivero and Longbothum)", "spectroscopy", "every width ratio",
+    (('voigt-olivero-longbothum',), "Voigt line width (Olivero and Longbothum)", "spectroscopy", "every width ratio",
      "upper", "0.02368%", "0.02%; also quoted as under 0.01%",
      "Holds only to rounding; the 0.01% figures are too optimistic."),
-    ("Cooper&ndash;Jacob well test", "groundwater", "u &le; 0.05",
+    (('cooper-jacob', 'table', 2), "Cooper&ndash;Jacob well test", "groundwater", "u &le; 0.05",
      "upper", "2.002%", "under 2%",
      "Holds only to rounding."),
-    ("Cooper&ndash;Jacob well test", "groundwater", "u &le; 0.1",
+    (('cooper-jacob', 'table', 3), "Cooper&ndash;Jacob well test", "groundwater", "u &le; 0.1",
      "upper", "5.354%", "under 5%",
      "Too optimistic."),
-    ("One-term heat rule, plane wall, centre", "heat transfer", "Bi 0.01&ndash;100, Fo &ge; 0.2",
+    (('heisler-one-term-plane-wall', 'positions', 'centre (x = 0)'), "One-term heat rule, plane wall, centre", "heat transfer", "Bi 0.01&ndash;100, Fo &ge; 0.2",
      "upper", "1.817%", "under 2%",
      "Holds."),
-    ("One-term heat rule, plane wall, surface", "heat transfer", "Bi 0.01&ndash;100, Fo &ge; 0.2",
+    (('heisler-one-term-plane-wall', 'positions', 'surface (x = L)'), "One-term heat rule, plane wall, surface", "heat transfer", "Bi 0.01&ndash;100, Fo &ge; 0.2",
      "upper", "3.655%", "under 2%",
      "Too optimistic as a share of the temperature; holds as a share of the starting difference."),
-    ("Swamee&ndash;Jain pipe friction", "fluids", "Re 5,000&ndash;10<sup>8</sup>, &epsilon;/D &le; 0.01",
+    (('colebrook-swamee-jain',), "Swamee&ndash;Jain pipe friction", "fluids", "Re 5,000&ndash;10<sup>8</sup>, &epsilon;/D &le; 0.01",
      "upper", "2.83%", "1% (no checkable source)",
      "Too optimistic."),
-    ("Haaland pipe friction", "fluids", "Re 4,000&ndash;10<sup>8</sup>, &epsilon;/D &le; 0.05",
+    (('colebrook-haaland',), "Haaland pipe friction", "fluids", "Re 4,000&ndash;10<sup>8</sup>, &epsilon;/D &le; 0.05",
      "upper", "1.425%", "up to 1.5%",
      "Holds."),
-    ("Shah&ndash;London duct flow (fRe)", "fluids, microchannels", "aspect ratio 0&ndash;1",
+    (('shah-london-rectangular-duct',), "Shah&ndash;London duct flow (fRe)", "fluids, microchannels", "aspect ratio 0&ndash;1",
      "upper", "0.06337%", "0.05% (usually quoted); 0.1%",
      "0.05% is too optimistic; 0.1% holds."),
-    ("Roark rectangle torsion constant", "structures", "b/a 0&ndash;1",
+    (('roark-rectangle-torsion',), "Roark rectangle torsion constant", "structures", "b/a 0&ndash;1",
      "upper", "0.4881%", "not greater than 4%",
      "Holds."),
-    ("Forbes barrier function v(f)", "field emission", "f 0&ndash;1",
+    (('forbes-schottky-nordheim-v',), "Forbes barrier function v(f)", "field emission", "f 0&ndash;1",
      "upper", "0.332%", "within 0.33%",
      "Holds only to rounding."),
-    ("Wheeler single-layer coil", "electronics", "length &gt; 0.8 &times; radius",
+    (('wheeler-single-layer-coil',), "Wheeler single-layer coil", "electronics", "length &gt; 0.8 &times; radius",
      "upper", "0.5851%", "within &plusmn;1%",
      "Holds."),
     # published-claims.json, wheeler-single-layer-coil, ranges["r/l <= 1.5"]: proven upper bound 1.127%, witness 1.126%
-    ("Wheeler single-layer coil", "electronics", "radius/length &lt; 1.5",
+    (('wheeler-single-layer-coil', 'ranges', 'r/l <= 1.5'), "Wheeler single-layer coil", "electronics", "radius/length &lt; 1.5",
      "upper", "1.127%", "within 1%",
      "Too optimistic."),
-    ("Sato&ndash;Ishii cylinder demagnetizing factor", "magnetism", "length/diameter &lt; 100",
+    (('sato-ishii-cylinder-demagnetizing-factor',), "Sato&ndash;Ishii cylinder demagnetizing factor", "magnetism", "length/diameter &lt; 100",
      "upper", "4.255%", "less than 4.25%",
      "Holds only to rounding."),
-    ("Brewe&ndash;Hamrock contact deformation", "bearings, gears", "R<sub>y</sub>/R<sub>x</sub> 1&ndash;34.9",
+    (('hertz-contact-brewe-hamrock',), "Brewe&ndash;Hamrock contact deformation", "bearings, gears", "R<sub>y</sub>/R<sub>x</sub> 1&ndash;34.9",
      "upper", "5.41%", "within 3%",
      "Too optimistic near round contacts; holds from R<sub>y</sub>/R<sub>x</sub> = 2.82."),
-    ("Fenton&ndash;McKee wavelength", "coastal engineering", "all depths",
+    (('water-waves-fenton-mckee',), "Fenton&ndash;McKee wavelength", "coastal engineering", "all depths",
      "upper", "1.66%", "always better than 1.7%",
      "Holds."),
-    ("Guo wavelength (m = 2.4908)", "coastal engineering", "all depths",
+    (('water-waves-guo',), "Guo wavelength (m = 2.4908)", "coastal engineering", "all depths",
      "upper", "0.7575%", "0.75%",
      "Slightly too optimistic."),
-    ("Ciotti&ndash;Bertin S&eacute;rsic b<sub>n</sub> (to n<sup>&minus;2</sup>)", "astronomy", "n &ge; 1",
+    (('sersic-ciotti-bertin', 'results', 'to n^-2, n >= 1'), "Ciotti&ndash;Bertin S&eacute;rsic b<sub>n</sub> (to n<sup>&minus;2</sup>)", "astronomy", "n &ge; 1",
      "upper", "0.000386%", "smaller than about 10<sup>&minus;6</sup> (0.0001%)",
      "Too optimistic."),
-    ("Ciotti&ndash;Bertin S&eacute;rsic b<sub>n</sub> (full printed series)", "astronomy", "n &gt; 0.36",
+    (('sersic-ciotti-bertin', 'results', 'printed series to n^-4, n > 0.36'), "Ciotti&ndash;Bertin S&eacute;rsic b<sub>n</sub> (full printed series)", "astronomy", "n &gt; 0.36",
      "upper", "0.053%", "better than 10<sup>&minus;4</sup> (0.01%)",
      "Too optimistic."),
-    ("MacArthur S&eacute;rsic b<sub>n</sub>", "astronomy", "0.1 &le; n &le; 0.36",
+    (('sersic-macarthur',), "MacArthur S&eacute;rsic b<sub>n</sub>", "astronomy", "0.1 &le; n &le; 0.36",
      "upper", "4.132% (0.00156 absolute)", "better than two parts in 10<sup>3</sup>",
      "Too optimistic as a relative error; holds as an absolute one."),
-    ("Ohshima&rsquo;s Henry function", "colloids, zeta potential", "all &kappa;a",
+    (('henry-ohshima',), "Ohshima&rsquo;s Henry function", "colloids, zeta potential", "all &kappa;a",
      "upper", "0.9662%", "less than 1%",
      "Holds."),
-    ("Paterson log-mean temperature difference", "heat exchangers", "end-gap ratio 1&ndash;10",
+    (('lmtd-approximations', 'results', 'Paterson', 'ratio up to 10'), "Paterson log-mean temperature difference", "heat exchangers", "end-gap ratio 1&ndash;10",
      "upper", "0.8414%", "within 1%",
      "Holds."),
-    ("Underwood log-mean temperature difference", "heat exchangers", "end-gap ratio 1&ndash;27",
+    (('lmtd-approximations', 'results', 'Underwood', 'ratio up to 27'), "Underwood log-mean temperature difference", "heat exchangers", "end-gap ratio 1&ndash;27",
      "upper", "1.412%", "about 1%",
      "Holds only to rounding."),
-    ("Mandel merger time of an eccentric binary", "gravitational waves", "eccentricity 0&ndash;0.99999",
+    (('peters-mandel',), "Mandel merger time of an eccentric binary", "gravitational waves", "eccentricity 0&ndash;0.99999",
      "upper", "2.805%", "within 3%", "Holds."),
-    ("Mandel merger time, as reprinted with e<sup>100</sup>", "gravitational waves", "eccentricity 0&ndash;0.99999",
+    (('peters-mandel-sevn-reprint',), "Mandel merger time, as reprinted with e<sup>100</sup>", "gravitational waves", "eccentricity 0&ndash;0.99999",
      "upper", "6.225%", "within 3%", "The reprint&rsquo;s exponent breaks the claim."),
-    ("Zwick merger-time correction", "gravitational waves", "eccentricity 0&ndash;0.9999",
+    (('peters-zwick',), "Zwick merger-time correction", "gravitational waves", "eccentricity 0&ndash;0.9999",
      "upper", "11.86%", "about 10% or less", "Slightly too optimistic."),
-    ("Marko&ndash;Siggia DNA stretching", "biophysics", "force 0&ndash;100 kT/L<sub>p</sub>",
+    (('wlc-marko-siggia',), "Marko&ndash;Siggia DNA stretching", "biophysics", "force 0&ndash;100 kT/L<sub>p</sub>",
      "upper", "16.67%", "17% at worst; also quoted as about 15%", "17% holds; 15% is too optimistic."),
-    ("Bouchiat DNA stretching", "biophysics", "force 0&ndash;100 kT/L<sub>p</sub>",
+    (('wlc-bouchiat',), "Bouchiat DNA stretching", "biophysics", "force 0&ndash;100 kT/L<sub>p</sub>",
      "upper", "0.3423%", "0.01%", "Too optimistic at low force (34 times); holds from force 10."),
-    ("Turkyilmazoglu epidemic peak time", "epidemiology", "R<sub>0</sub> 1.52&ndash;20",
+    (('sir-mt',), "Turkyilmazoglu epidemic peak time", "epidemiology", "R<sub>0</sub> 1.52&ndash;20",
      "upper", "3.648%", "more accurate than 4.3%", "Holds on this range."),
 ]
 
@@ -647,31 +657,32 @@ def _in_use_error(kind: str, err: str) -> str:
     return f"<b>{fmt.format(err)}</b>{tail}"
 
 
+def _claim(data: dict, path: tuple):
+    """The dict in published-claims.json that one row of the table shows: the formula by id, then keys or positions."""
+    fid, *rest = path
+    x = next((f for f in data.get("formulas", []) if isinstance(f, dict) and f.get("id") == fid), None)
+    for k in rest:
+        try:
+            x = x[k]
+        except (KeyError, IndexError, TypeError):
+            return None
+    return x if isinstance(x, dict) else None
+
+
 def check_in_use():
-    """Refuse to build if a row of the proven-errors table would say the wrong kind of bound: every row names its
-    kind, its error carries no prefix of its own, the rendered cell starts with the kind's prefix and no other, and
-    the number is the one published-claims.json proves (an upper bound never shown tighter than its certificate,
-    a lower bound never shown larger than its witness)."""
+    """Refuse to build if a row of the proven-errors table would say the wrong kind of bound or the wrong number:
+    every row names the one result it shows in published-claims.json and its kind, its error carries no prefix of
+    its own, the rendered cell starts with the kind's prefix and no other, and the number is that result's, compared
+    exactly (an upper bound never shown tighter than its proof, nor more than 2% looser; a lower bound never shown
+    larger than its witness, nor more than 2% smaller)."""
+    import decimal
     import re
     data = json.loads((ROOT / "site" / "published-claims.json").read_text())
-    ups, lows = [], []
-
-    def walk(x):
-        if isinstance(x, dict):
-            for k, v in x.items():
-                if k == "proven_upper_bound" and isinstance(v, (int, float)):
-                    ups.append(v)
-                if k in ("witness_lower_bound", "error_at_least") and isinstance(v, (int, float)):
-                    lows.append(v)
-                walk(v)
-        elif isinstance(x, list):
-            for v in x:
-                walk(v)
-    walk(data)
     for row in IN_USE_PROVEN:
-        if len(row) != 7:
-            raise SystemExit(f"proven-errors row {row[0]!r}: expected 7 fields, kind included")
-        name, _, _, kind, err, _, _ = row
+        if len(row) != 8:
+            raise SystemExit(f"proven-errors row {row[1] if len(row) > 1 else row!r}: expected 8 fields, the claim "
+                             "path and the kind included")
+        path, name, _, _, kind, err, _, _ = row
         if kind not in IN_USE_KINDS:
             raise SystemExit(f"proven-errors row {name!r}: kind {kind!r} is not 'upper' or 'lower'")
         if err.strip().lower().startswith(_PREFIXES):
@@ -684,16 +695,20 @@ def check_in_use():
         m = re.match(r"\s*([0-9]*\.?[0-9]+)%", err)
         if not m:
             raise SystemExit(f"proven-errors row {name!r}: the error {err!r} does not start with a percentage")
-        x = float(m.group(1)) / 100
-        ok = (any(u <= x * (1 + 1e-12) and x <= u * 1.02 for u in ups) if kind == "upper" else
-              any(x <= w * (1 + 1e-12) and x >= w * 0.98 for w in lows))
+        claim = _claim(data, tuple(path)) if isinstance(path, tuple) and path else None
+        key = "proven_upper_bound" if kind == "upper" else "witness_lower_bound"
+        if claim is None or not isinstance(claim.get(key), (int, float)):
+            raise SystemExit(f"proven-errors row {name!r}: published-claims.json has no {key} at {path!r}")
+        x, ref = decimal.Decimal(m.group(1)) / 100, decimal.Decimal(repr(claim[key]))
+        ok = (ref <= x <= ref * decimal.Decimal("1.02")) if kind == "upper" else (ref * decimal.Decimal("0.98") <= x <= ref)
         if not ok:
-            raise SystemExit(f"proven-errors row {name!r}: {err} as a proven {kind} bound is not in published-claims.json")
+            raise SystemExit(f"proven-errors row {name!r}: {err} does not match the proven {kind} bound {claim[key]} "
+                             f"at {path!r} in published-claims.json")
 
 
 def in_use_section() -> str:
     rows = "".join(f'<tr><td><b>{n}</b><br><span class="note">{fld} &middot; {rng}</span></td><td>{_in_use_error(k, e)}</td>'
-                   f'<td>{c}</td><td>{v}</td></tr>' for n, fld, rng, k, e, c, v in IN_USE_PROVEN)
+                   f'<td>{c}</td><td>{v}</td></tr>' for _, n, fld, rng, k, e, c, v in IN_USE_PROVEN)
     return (f'<h2 id="proven-in-use">Proven errors of formulas in everyday use</h2><p class="lead">Formulas other people '
             f'published and engineers use daily, checked against the exact answer on the range their users quote. '
             f'Each upper bound is proven: the error never exceeds the figure shown anywhere in that range, and a named point shows '
@@ -707,7 +722,7 @@ def in_use_section() -> str:
 
 def build(out: Path):
     global BAR_CSS
-    check_bounds()
+    check_bounds(out)
     check_in_use()
     keep = [l for l in CSS.splitlines() if l.startswith((":root", "@media (prefers-color-scheme", ".bar", ".brand", ".by",
                                                          ".nav", ".menu", "@media (max-width:760px)", ".hide", ".card,.gcard",

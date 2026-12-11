@@ -21,7 +21,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from safety import DATA_NOTE, E, one_line  # noqa: E402
+from safety import DATA_NOTE, E, clean, load_json, one_line, spec_files  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://stoodfast.com/"
@@ -93,13 +93,17 @@ def maker(text) -> str:
     return "unknown"
 
 
-def _read_lines(path: Path) -> list[dict]:
+def _read_lines(path: Path, root: Path = ROOT) -> list[dict]:
+    """Every line of a JSONL file, parsed and cleaned (control, zero-width and bidi characters stripped, free text
+    capped) before anything reads it. A line that does not parse stops the build, naming the file and line."""
     out = []
-    for ln in path.read_text().splitlines():
-        try:
-            d = json.loads(ln)
-        except ValueError:
+    for n, ln in enumerate(path.read_text().splitlines(), 1):
+        if not ln.strip():
             continue
+        try:
+            d = clean(json.loads(ln))
+        except ValueError as e:
+            raise SystemExit(f"refused: {path.relative_to(root)} line {n} is not valid JSON ({e})") from None
         if isinstance(d, dict):
             out.append(d)
     return out
@@ -108,29 +112,29 @@ def _read_lines(path: Path) -> list[dict]:
 def load(root: Path = ROOT) -> dict:
     """Specs (with the sha256 of their files), contributed reviews, ledger records, Lean links and proven bounds."""
     specs = {}
-    for f in sorted((root / "library" / "specs").glob("*/*.json")):
-        raw = f.read_bytes()
+    for f in spec_files(root):
+        raw = f.read_bytes()                              # the hash is of the file as published, byte for byte
         try:
-            d = json.loads(raw)
-        except ValueError:
-            continue
+            d = clean(json.loads(raw))
+        except ValueError as e:
+            raise SystemExit(f"refused: {f.relative_to(root)} is not valid JSON ({e})") from None
         if isinstance(d, dict) and ID.match(str(d.get("id", ""))):
             specs[d["id"]] = {"data": d, "path": str(f.relative_to(root)), "sha256": hashlib.sha256(raw).hexdigest()}
     reviews = defaultdict(list)
     for f in sorted((root / "library" / "reviews").glob("*.jsonl")):
-        for r in _read_lines(f):
+        for r in _read_lines(f, root):
             if r.get("spec") == f.stem and LOGIN.match(str(r.get("reviewer", ""))):
                 reviews[f.stem].append(r)
-    records = [r for f in sorted((root / "ledger").glob("*/*.jsonl")) for r in _read_lines(f)]
+    records = [r for f in sorted((root / "ledger").glob("*/*.jsonl")) for r in _read_lines(f, root)]
     lean_path = root / "site" / "lean-links.json"
-    lean = set(json.loads(lean_path.read_text()).get("specs", {})) if lean_path.exists() else set()
+    lean = set(load_json(lean_path).get("specs", {})) if lean_path.exists() else set()
     certified = {f.stem for f in (root / "library" / "certified").glob("*.json")}
     wanted_path = root / "site" / "wanted.json"
-    wanted = json.loads(wanted_path.read_text()).get("formulas", []) if wanted_path.exists() else []
+    wanted = load_json(wanted_path).get("formulas", []) if wanted_path.exists() else []
     probs_path = root / "site" / "problems.json"
-    problems = json.loads(probs_path.read_text()).get("problems", {}) if probs_path.exists() else {}
+    problems = load_json(probs_path).get("problems", {}) if probs_path.exists() else {}
     fields_path = root / "site" / "library.json"
-    fields = json.loads(fields_path.read_text()).get("fields", {}) if fields_path.exists() else {}
+    fields = load_json(fields_path).get("fields", {}) if fields_path.exists() else {}
     return {"specs": specs, "reviews": dict(reviews), "records": records, "lean": lean, "certified": certified,
             "wanted": wanted, "fields": fields,
             "problem_titles": {k: one_line(v.get("title", k)) for k, v in problems.items() if isinstance(v, dict)}}
@@ -152,17 +156,23 @@ def review_state(s: dict, community: list[dict]) -> dict:
     """Who has reviewed a spec, by maker: the maintainers' reviews (in its _checked block) and contributed reviews of
     its current version. Independent means from a different maker than the AI that wrote it."""
     ch = s["data"].get("_checked") or {}
-    author = maker(ch.get("author"))
+    # a maintainer's spec names its author in _checked; a contributed spec has no _checked block and names the AI
+    # that wrote it in its contributor block (nullius.contribute)
+    contributor = s["data"].get("contributor") if isinstance(s["data"].get("contributor"), dict) else {}
+    author = maker(ch.get("author") or contributor.get("model"))
     by = [(ch.get("review") or {}).get("by"), (ch.get("first_review") or {}).get("by")]
     by += [(r or {}).get("by") for r in ch.get("earlier_reviews") or [] if isinstance(r, dict)]
     makers = {maker(b) for b in by if b}
     # a contributed review adds its maker only if Nullius counted something in it (not self-made confirmations alone)
+    # and confirmed nothing wrong: a review whose objections stand, or whose checks Nullius contradicted, shows the
+    # spec needs fixing, so it never counts toward the spec being reviewed
     current = [r for r in community if r.get("spec_sha256") == s["sha256"] and _outcomes(r)["counted"]]
-    makers |= {maker(r.get("model")) for r in current}
+    objections = sum(_outcomes(r)["stands"] + _outcomes(r)["contradicted"] for r in current)
+    makers |= {maker(r.get("model")) for r in current if not (_outcomes(r)["stands"] + _outcomes(r)["contradicted"])}
     indep = sorted(makers - {author, "unknown"})
     return {"author_maker": author, "independent_makers": indep, "reviewed_by": sorted({r["reviewer"] for r in current}),
             "last_verdict": str((ch.get("review") or {}).get("verdict", "")).lower() or None,
-            "confirmed_objections": sum(_outcomes(r)["stands"] + _outcomes(r)["contradicted"] for r in current)}
+            "confirmed_objections": objections}
 
 
 def _page(out: Path | None, sid: str) -> str | None:
@@ -177,11 +187,13 @@ def jobs(d: dict, out: Path | None = None) -> dict:
     state = {sid: review_state(s, d["reviews"].get(sid, [])) for sid, s in specs.items()}
     for sid, s in specs.items():
         st, data = state[sid], s["data"]
-        if len(st["independent_makers"]) >= 2:
+        if len(st["independent_makers"]) >= 2 and not st["confirmed_objections"]:
             continue
         v = st["last_verdict"]
         n_rev = len(st["independent_makers"])
-        why = ("needs a second review by an AI from another maker: its first reviewer's objections were refuted by "
+        why = (f"Nullius confirmed {st['confirmed_objections']} objection(s) to this spec in a contributed review: "
+               "check them, and give a test where the spec is right or the value it should give" if st["confirmed_objections"] else
+               "needs a second review by an AI from another maker: its first reviewer's objections were refuted by "
                "computation or came with no test" if v in ("wrong", "unsure") else
                "needs a second review by an AI from another maker" if n_rev == 1 else
                f"needs {2 - n_rev} reviews by AIs from makers other than its author's")
@@ -189,12 +201,13 @@ def jobs(d: dict, out: Path | None = None) -> dict:
             "id": f"review/{sid}", "kind": "review", "automated": True,
             "title": f"Review: {one_line(data.get('title', sid))}",
             "what": "Your AI checks this formula and gives at least one test Nullius can compute.",
-            "why": why, "_p": (PRIORITY.get(v or "", 2), sid),
+            "why": why, "_p": (0 if st["confirmed_objections"] else PRIORITY.get(v or "", 2), sid),
             "inputs": {"spec": sid, "spec_path": s["path"], "spec_url": RAW + s["path"], "spec_sha256": s["sha256"],
                        "page": _page(out, sid), "author_maker": st["author_maker"],
                        "reviewed_by_makers": st["independent_makers"],
                        "avoid_makers": sorted(set(st["independent_makers"]) | {st["author_maker"]} - {"unknown"}),
-                       "reviewed_by": st["reviewed_by"], "last_verdict": v},
+                       "reviewed_by": st["reviewed_by"], "last_verdict": v,
+                       "confirmed_objections": st["confirmed_objections"]},
             "produces": f"one line appended to library/reviews/{sid}.jsonl",
             "judged": SHORT["review"], "effort": EFFORT["review"], "command": f"nullius contribute --job review/{sid} --dry-run --out my-job"})
     rows["review"].sort(key=lambda j: j.pop("_p"))

@@ -24,7 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from safety import (E, FINGERPRINT, RECORD_ID, DATA_NOTE, check_id, clean, link, load_json,  # noqa: E402
-                    one_line, safe_url)
+                    one_line, readable, safe_url)
+from figures import pct  # noqa: E402 - one way of writing an error, shared by every page
 
 NEW_FORMULA_RULE = "at least twice as accurate as the formula in use, with no more tuned numbers than it"
 LEVEL_NAME = {3: "Literature-checked", 2: "Beats the formula in use", 1: "Passed the checks", 0: "Rejected"}
@@ -41,26 +42,26 @@ def largest_error(rec):
     return None
 
 
-def pct(x):
-    if x is None:
-        return ""
-    if not math.isfinite(x):
-        return "no value in part of the range"
-    p = 100 * x
-    if p >= 100:
-        return f"{p:,.0f}%"
-    digits = 2 if p >= 1 else 3 if p >= 0.01 else 4 if p >= 0.001 else 5
-    return f"{p:.{digits}f}".rstrip("0").rstrip(".") + "%"
+def _when(t) -> datetime:
+    """A record's time, parsed, so records written with different UTC offsets sort in the order they happened."""
+    try:
+        d = datetime.fromisoformat(str(t).replace("Z", "+00:00"))
+    except ValueError:
+        raise SystemExit(f"refused: record time {t!r} is not an ISO 8601 time") from None
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
 
 
 def load():
     meta = load_json(ROOT / "site" / "problems.json")
     by_fp = {}
     for f in sorted((ROOT / "ledger").glob("*/*.jsonl")):
-        for line in f.read_text().splitlines():
+        for n, line in enumerate(f.read_text().splitlines(), 1):
             if not line.strip():
                 continue
-            r = clean(json.loads(line))
+            try:
+                r = clean(json.loads(line))
+            except ValueError as e:
+                raise SystemExit(f"refused: {f.relative_to(ROOT)} line {n} is not valid JSON ({e})") from None
             r["_file"] = f.relative_to(ROOT).as_posix()
             where = r["_file"]                       # pack, id and fingerprint name the record's page
             check_id(r.get("pack"), "problem (pack) id", where)
@@ -72,17 +73,42 @@ def load():
     for (pack, fp), e in by_fp.items():
         if fp in meta.get("replaced", {}):       # an earlier wording of a law, now on record in exact form
             continue
-        recs = sorted(e["records"], key=lambda r: r["time"])
-        r = recs[-1]                                              # the latest judgement of this law
-        laws.append({"pack": pack, "fingerprint": fp, "id": r["id"], "name": r["name"], "expression": r["expression"],
-                                          "tuned_names": reviewed(meta, pack, r["id"], list(r.get("params") or {}) + tuned_numbers(r["expression"])), "survived": bool(r["survived"]), "reason": r.get("reason", ""), "error": largest_error(r),
+        recs = sorted(e["records"], key=lambda r: _when(r["time"]))
+        r, o = recs[-1], recs[0]          # the latest judgement of this law; its first submission names and credits it
+        laws.append({"pack": pack, "fingerprint": fp, "id": o["id"], "name": o["name"], "expression": r["expression"],
+                     "tuned_names": reviewed(meta, pack, o["id"], list(r.get("params") or {}) + tuned_numbers(r["expression"])), "survived": bool(r["survived"]), "reason": r.get("reason", ""), "error": largest_error(r),
                      "contributors": sorted({x["contributor"] for x in recs}),
-                     "proposer": r.get("proposer", ""), "first": recs[0]["time"], "last": r["time"],
+                     "proposer": o.get("proposer", ""), "first": o["time"], "last": r["time"],
                      "replications": len(recs) - 1, "file": r["_file"], "referee": r["versions"].get("nullius", "") + (f' (commit {r["versions"]["nullius_commit"]})' if r["versions"].get("nullius_commit") else ""),
                      "certificate": (r.get("certificate") or {}).get("sha256", ""), "_record": r})
     for law in laws:
         law["tuned"] = len(law["tuned_names"])
+    check_unique_ids(meta, laws)
     return meta, laws
+
+
+def check_unique_ids(meta, laws):
+    """site/problems.json names laws by id (in_use, literature.laws, tuned_review), and certificates and record pages
+    hang off them: refuse to build if two laws on record in one problem share an id, or if problems.json names an
+    id that no law on record has, since either would let a reference land on the wrong formula."""
+    seen = {}
+    for x in laws:
+        k = (x["pack"], x["id"])
+        if k in seen:
+            raise SystemExit(f"refused: two laws on record in {x['pack']} share the id {x['id']!r} (fingerprints "
+                             f"{seen[k][:12]} and {x['fingerprint'][:12]}); give the new one its own id, or list the "
+                             "earlier one under 'replaced' in site/problems.json")
+        seen[k] = x["fingerprint"]
+    named = []
+    for pack, p in meta.get("problems", {}).items():
+        named += [(pack, i, "in_use") for i in p.get("in_use", [])]
+        named += [(pack, i, "literature.laws") for i in p.get("literature", {}).get("laws", [])]
+    for pack, ids in meta.get("tuned_review", {}).items():
+        if isinstance(ids, dict):
+            named += [(pack, i, "tuned_review") for i in ids]
+    missing = [f"{pack}/{i} ({where})" for pack, i, where in named if (pack, i) not in seen]
+    if missing:
+        raise SystemExit("refused: site/problems.json names laws that are not on record: " + ", ".join(missing))
 
 
 def reviewed(meta, pack, law_id, names):
@@ -99,9 +125,11 @@ def classify(meta, laws):
     for pack, items in by_pack.items():
         p = meta["problems"].get(pack, {})
         base = [x for x in items if x["id"] in p.get("in_use", []) and x["error"] is not None]
-        finite = [x["error"] for x in base if math.isfinite(x["error"])]
-        base_err = min(finite) if finite else (math.inf if base else None)
-        base_tuned = min((x["tuned"] for x in base), default=None)
+        # the baseline is ONE formula in use, the most accurate (as the referee picks it): its error and its tuned
+        # numbers are compared together, never the best error of one beside the fewest tuned numbers of another
+        ref = min(base, key=lambda x: (x["error"], x["tuned"]), default=None)
+        base_err = ref["error"] if ref else None
+        base_tuned = ref["tuned"] if ref else None
         checked = set(p.get("literature", {}).get("laws", []))
         for x in items:
             x["baseline"] = base_err
@@ -146,6 +174,8 @@ def _exact(lit):
     if len(mant.rstrip("0")) < 7:
         return False
     x = float(lit)
+    if not math.isfinite(x) or x == 0:          # 1e400 overflows: not an exact constant, and no logarithm to take
+        return False
     tol = 0.6 * 10.0 ** (math.floor(math.log10(abs(x))) - (len(mant) - 1))
     si = any(abs(v - x) <= 0.6 * 10.0 ** (math.floor(math.log10(v)) - (len(mant) - 1)) for v in _SI)
     return si or any(abs(v - x) <= tol for v in _TABLE)
@@ -164,13 +194,9 @@ def tuned_numbers(expression):
             seen.append(lit)
     for m in _FRAC_POWER.finditer(expression):
         p_, q = int(m.group(1)), int(m.group(2))
-        if q % 5 == 0 and p_ % q and f"{p_}/{q}" not in seen:
+        if q and q % 5 == 0 and p_ % q and f"{p_}/{q}" not in seen:     # x**(1/0) is not a power to count
             seen.append(f"{p_}/{q}")
     return seen
-
-
-def tuned_count(expression, params):
-    return len(params or {}) + len(tuned_numbers(expression))
 
 
 def card(law, p, site):
@@ -195,7 +221,7 @@ def card(law, p, site):
 <p class="plain">{E(p.get("plain", ""))}</p>
 <div class="nums">{rows}</div>
 <p class="law">{E(law["name"])}</p>
-{f'<p class="kind">Why it was rejected: {E(law["reason"])}</p>' if law["level"] == 0 and law.get("reason") else ''}
+{f'<p class="kind">Why it was rejected: {E(readable(law["reason"]))}</p>' if law["level"] == 0 and law.get("reason") else ''}
 {f'<p class="kind">{E(law["kind"])}</p>' if law.get("kind") else ''}
 {f'<p class="note">{E(note)}</p>' if note else ''}
 <details><summary>The formula, as judged</summary><pre>{E(law["expression"])}</pre></details>
@@ -347,7 +373,10 @@ def main():
         'padding:0 1.5rem"><h1 style="font-size:2.125rem">That page is not here.</h1><p>The address may have changed.</p>'
         '<p><a href="https://stoodfast.com/formulas/">Open the formula library</a> &middot; '
         '<a href="https://stoodfast.com/">Stoodfast home</a></p></body></html>')
-    from stoodfast import build as build_stoodfast, record_page
+    from stoodfast import build as build_stoodfast, record_page, stale_certificates
+    for c in stale_certificates(laws):
+        print(f"warning: certificate {c} proves an earlier wording of its formula; no page shows it as proven "
+              "until the formula is certified again (nullius certify)", file=sys.stderr)
     for x in laws:                                         # a readable page for every verdict
         d = out / "records" / x["pack"]
         d.mkdir(parents=True, exist_ok=True)

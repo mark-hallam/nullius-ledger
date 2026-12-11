@@ -75,14 +75,17 @@ jobs:
             echo "base=$(git merge-base FETCH_HEAD HEAD)" >> "$GITHUB_OUTPUT"
           elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
                && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
-            # a push to main: what the push adds to ledger/, library/specs/ and library/connections.jsonl.
-            # The base is HEAD with those three paths as they were before the push, so the referee judges exactly
-            # the added records, specs and connections (and the append-only rule), and the maintainer's own changes
-            # to the site, tools and workflows are not mistaken for a submission.
+            # a push to main: what the push adds to every path the referee judges (nullius.ledger._protected):
+            # ledger/, library/specs/, library/connections.jsonl and library/reviews/. The base is HEAD with those
+            # paths as they were before the push, so the referee judges exactly the added records, specs,
+            # connections and contributed reviews (and the append-only rule), and the maintainer's own changes to
+            # the site, tools and workflows are not mistaken for a submission. tools/check_site.py checks this list
+            # against the referee's.
+            JUDGED="ledger library/specs library/connections.jsonl library/reviews"
             export GIT_INDEX_FILE="$RUNNER_TEMP/referee-base.index"
             git read-tree HEAD
-            git rm -r -q --cached --ignore-unmatch -- ledger library/specs library/connections.jsonl
-            git ls-tree -r --full-tree "$BEFORE" -- ledger library/specs library/connections.jsonl \
+            git rm -r -q --cached --ignore-unmatch -- $JUDGED
+            git ls-tree -r --full-tree "$BEFORE" -- $JUDGED \
               | git update-index --index-info
             tree="$(git write-tree)"
             unset GIT_INDEX_FILE

@@ -20,6 +20,7 @@ import unicodedata
 from collections import defaultdict
 
 from safety import E, check_id
+from figures import has_proven_bound, pct_up
 
 BUILT = {"built on", "uses"}          # "this formula is computed from that one"
 TYPE_ORDER = {"built on": 0, "uses": 1, "same structure": 2, "limit of": 3}
@@ -262,8 +263,7 @@ def error_line(v: dict | None, fallback: str) -> str:
     best = v.get("most_exact_formula") or {}
     pb = v.get("proven_error_bound") or {}
     kind = str(best.get("error_kind") or "")
-    if best.get("largest_error") is not None and pb.get("proven") and pb.get("bound"):
-        from library import pct_up            # the same rounding-up the formula pages use for a proven bound
+    if has_proven_bound(v):                   # the same rule and rounding-up as the formula pages
         return f"Proven largest error against the exact answer: at most {pct_up(pb['bound'])}"
     if kind.startswith("agrees with measurements"):
         return "Agrees with measurements within their uncertainty"
@@ -656,7 +656,7 @@ cv.addEventListener('pointerdown',ev=>{cv.setPointerCapture(ev.pointerId);moved0
  else if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),k:cam.k,wx:wx((a[0]+b[0])/2),wy:wy((a[1]+b[1])/2)};drag=null;moved=true}});
 cv.addEventListener('pointermove',ev=>{if(pts.has(ev.pointerId))pts.set(ev.pointerId,[ev.offsetX,ev.offsetY]);
  if(pinch&&pts.size===2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
-  cam.k=Math.max(fitK*.6,Math.min(fitK*14,pinch.k*d/pinch.d));cam.x=pinch.wx-(mx-W/2)/cam.k;cam.y=pinch.wy-(my-H/2)/cam.k;req();return}
+  if(!(pinch.d>0)){if(d>0){pinch.d=d;pinch.k=cam.k}return}cam.k=Math.max(fitK*.6,Math.min(fitK*14,pinch.k*d/pinch.d));cam.x=pinch.wx-(mx-W/2)/cam.k;cam.y=pinch.wy-(my-H/2)/cam.k;req();return}
  if(drag){const dx=ev.offsetX-drag.x,dy=ev.offsetY-drag.y;if(!moved&&Math.hypot(dx,dy)>5){moved=true;cv.classList.add('drag')}
   if(moved){cam.x=drag.cx-dx/cam.k;cam.y=drag.cy-dy/cam.k;req()}return}
  if(ev.pointerType==='mouse'){const n=hit(ev.offsetX,ev.offsetY);cv.classList.toggle('hot',!!n);if(n!==hov){hov=n;req()}}});
@@ -757,9 +757,10 @@ $('a-skipmap').addEventListener('click',ev=>{ev.preventDefault();if(view!=='map'
 // ---------- start
 theme();size();addEventListener('resize',()=>{size();if(!sheet.hidden&&PHONE.matches)setDet(det)});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
 new ResizeObserver(size).observe(stage);cam=home();
-function fromHash(){const id=decodeURIComponent(location.hash.slice(1));const n=byId.get(id);if(n&&n!==sel){ensureStage(false);select(n)}}
+function hashId(){try{return decodeURIComponent(location.hash.slice(1))}catch(e){return ''}}
+function fromHash(){const id=hashId();const n=byId.get(id);if(n&&n!==sel){ensureStage(false);select(n)}}
 addEventListener('hashchange',fromHash);
-if(location.hash&&byId.has(decodeURIComponent(location.hash.slice(1)))){ensureStage(false);setTimeout(fromHash,RM.matches?0:700)}
+if(location.hash&&byId.has(hashId())){ensureStage(false);setTimeout(fromHash,RM.matches?0:700)}
 req();
 })();"""
 

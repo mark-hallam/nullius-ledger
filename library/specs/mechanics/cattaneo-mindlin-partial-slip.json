@@ -1,0 +1,213 @@
+{
+ "id": "cattaneo-mindlin-partial-slip",
+ "title": "Cattaneo-Mindlin partial slip tangential stiffness",
+ "computes": "the incremental tangential contact stiffness of a circular Hertzian contact under a monotonic tangential load below gross sliding, proportional to the inner stick-zone radius",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How stiff a pressed elastic contact is against a sideways force as an outer ring begins to slip while the center stays stuck.",
+ "target": {
+  "name": "k_t",
+  "unit": "kg/s**2",
+  "meaning": "incremental tangential contact stiffness dQ/ddelta_x"
+ },
+ "inputs": [
+  {
+   "name": "G_eff",
+   "unit": "kg/(m*s**2)",
+   "meaning": "effective shear modulus 1/((2 - nu_1)/G_1 + (2 - nu_2)/G_2)",
+   "range": [
+    1000000000.0,
+    100000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "Hertzian contact radius",
+   "range": [
+    1e-05,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "q",
+   "unit": "1",
+   "meaning": "dimensionless tangential load ratio Q/(mu*P) below gross slip",
+   "range": [
+    0.01,
+    0.99
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "8*G_eff*a*(1 - q)**(1/3)"
+ },
+ "limits": [
+  {
+   "name": "no-slip Mindlin limit",
+   "at": {
+    "G_eff": 10000000000.0,
+    "a": 0.001,
+    "q": 0.0001
+   },
+   "form": "8*G_eff*a",
+   "tolerance": 0.001
+  },
+  {
+   "name": "small tangential load linear softening",
+   "at": {
+    "G_eff": 10000000000.0,
+    "a": 0.001,
+    "q": 0.01
+   },
+   "form": "8*G_eff*a*(1 - q/3)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "G_eff": 10000000000.0,
+    "a": 0.001,
+    "q": 0.0
+   },
+   "value": 80000000.0,
+   "tolerance": 1e-06,
+   "source": "Mindlin (1949), initial no-slip tangential stiffness k_t0 = 8*G_eff*a"
+  },
+  {
+   "at": {
+    "G_eff": 10000000000.0,
+    "a": 0.001,
+    "q": 0.875
+   },
+   "value": 40000000.0,
+   "tolerance": 1e-06,
+   "source": "Johnson (1985), Contact Mechanics, Sec. 7.2: stick radius c/a = (1 - Q/(mu*P))^(1/3) = 1/2 at Q/(mu*P) = 7/8"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Mindlin no-slip tangential stiffness",
+   "expression": "8*G_eff*a",
+   "source": "R. D. Mindlin, J. Appl. Mech. 16, 259-268 (1949)"
+  },
+  {
+   "name": "Cattaneo-Mindlin stick radius ratio c/a",
+   "expression": "(1 - q)**(1/3)",
+   "source": "C. Cattaneo, Rend. Accad. Naz. Lincei 27, 342-348 (1938); R. D. Mindlin, J. Appl. Mech. 16, 259-268 (1949)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "partial-slip traction distribution",
+   "what": "derived the shear traction and stick-slip annulus c/a = (1 - Q/(mu*P))^(1/3) for Hertzian spheres under monotonic tangential load",
+   "source": "C. Cattaneo, Rend. Accad. Naz. Lincei 27, 342-348 (1938)"
+  },
+  {
+   "stage": "tangential compliance and stiffness",
+   "what": "independently derived the tangential displacement, compliance, and incremental stiffness k_t = 8*G_eff*a*(1 - Q/(mu*P))^(1/3)",
+   "source": "R. D. Mindlin, J. Appl. Mech. 16, 259-268 (1949)"
+  }
+ ],
+ "links": [
+  {
+   "to": "hertz-elliptical-contact",
+   "type": "built on",
+   "note": "superposes tangential partial slip onto a circular Hertzian normal contact of radius a"
+  },
+  {
+   "to": "hertz-mindlin-effective-moduli",
+   "type": "same structure",
+   "note": "uses the Mindlin no-slip tangential stiffness 8*G_eff*a for granular packings"
+  },
+  {
+   "to": "jkr-adhesive-contact-radius",
+   "type": "same structure",
+   "note": "extends Hertzian elastic contact with surface adhesion rather than tangential friction"
+  }
+ ],
+ "sources": [
+  "C. Cattaneo, Rend. Accad. Naz. Lincei 27, 342-348, 434-436, 474-478 (1938)",
+  "R. D. Mindlin, J. Appl. Mech. 16, 259-268 (1949)",
+  "K. L. Johnson, Contact Mechanics, Cambridge University Press (1985), Ch. 7"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "cattaneo-mindlin-partial-slip",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: no-slip Mindlin limit",
+     "passed": true,
+     "note": "form vs exact 3.33e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: small tangential load linear softening",
+     "passed": true,
+     "note": "form vs exact 1.12e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Mindlin (1949), initial no-slip tangential stiffness k_t0 = 8*G_eff*a)",
+     "passed": true,
+     "note": "exact 80000000.0 vs published 80000000.0 (0.0e+00, allowed 1e-06)"
+    },
+    {
+     "check": "published value (Johnson (1985), Contact Mechanics, Sec. 7.2: stick radius c/a = (1 - Q/(mu*P))^(1/3) = 1/2 at Q/(mu*P) = 7/8)",
+     "passed": true,
+     "note": "exact 40000000.0 vs published 40000000.0 (0.0e+00, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Johnson, Contact Mechanics (Cambridge, 1985) §7.2: with 1/G*=(2-ν1)/G1+(2-ν2)/G2, δ_x=3μP/(16 a G*)[1-(1-Q/(μP))^{2/3}], so k_t=dQ/dδ_x=8 a G*(1-Q/(μP))^{1/3}=8 a G*(c/a); Mindlin, J. Appl. Mech. 16, 259–268 (1949); c/a=(1-Q/(μP))^{1/3} also Cattaneo, Rend. Accad. Naz. Lincei 27, 342–348, 434–436, 474–478 (1938). At Q=0, k_t=8 a G*; (1-7/8)^{1/3}=1/2."
+  },
+  "author": "agy-cli (gemini-4-neon-low)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

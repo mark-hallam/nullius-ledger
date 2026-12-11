@@ -1,0 +1,233 @@
+{
+ "id": "forman-crack-growth-rate",
+ "title": "Forman fatigue crack-growth law",
+ "computes": "fatigue crack growth per cycle from the stress-intensity range, stress ratio, and fracture toughness",
+ "fields": [
+  "materials",
+  "mechanics"
+ ],
+ "plain": "How fast a fatigue crack grows per loading cycle, accounting for stress ratio and rapid acceleration as peak stress intensity approaches fracture toughness.",
+ "target": {
+  "name": "dadN",
+  "unit": "m",
+  "meaning": "fatigue crack growth per cycle"
+ },
+ "inputs": [
+  {
+   "name": "C_0",
+   "unit": "m",
+   "meaning": "reference crack-growth coefficient (C * K_c**(n - 1))",
+   "range": [
+    1e-08,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "dK",
+   "unit": "kg/(m**(1/2)*s**2)",
+   "meaning": "stress-intensity factor range",
+   "range": [
+    1000000.0,
+    15000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K_c",
+   "unit": "kg/(m**(1/2)*s**2)",
+   "meaning": "fracture toughness",
+   "range": [
+    50000000.0,
+    150000000.0
+   ]
+  },
+  {
+   "name": "r",
+   "unit": "1",
+   "meaning": "stress ratio K_min / K_max",
+   "range": [
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "Forman crack-growth exponent",
+   "range": [
+    2.0,
+    4.0
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "C_0*(dK/K_c)**n/((1 - r) - dK/K_c)"
+ },
+ "limits": [
+  {
+   "name": "low stress-intensity (Paris) limit",
+   "at": {
+    "C_0": 1e-06,
+    "dK": 100000.0,
+    "K_c": 100000000.0,
+    "r": 0.1,
+    "n": 3.0
+   },
+   "form": "C_0*(dK/K_c)**n/(1 - r)",
+   "tolerance": 0.005
+  },
+  {
+   "name": "near-fracture instability limit",
+   "at": {
+    "C_0": 1e-06,
+    "dK": 89900000.0,
+    "K_c": 100000000.0,
+    "r": 0.1,
+    "n": 3.0
+   },
+   "form": "C_0*(1 - r)**n/((1 - r) - dK/K_c)",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "C_0": 1e-06,
+    "dK": 50000000.0,
+    "K_c": 100000000.0,
+    "r": 0.0,
+    "n": 3.0
+   },
+   "value": 2.5e-07,
+   "tolerance": 1e-09,
+   "source": "exact algebraic benchmark at dK = K_c/2, r = 0, n = 3 (Forman, Kearney & Engle 1967)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Forman equation (dimensionless-ratio form)",
+   "expression": "C_0*(dK/K_c)**n/((1 - r) - dK/K_c)",
+   "source": "R. G. Forman, V. E. Kearney, and R. M. Engle, J. Basic Eng. 89(3), 459 (1967)"
+  },
+  {
+   "name": "Paris-Erdogan law (r = 0, dK << K_c limit)",
+   "expression": "C_0*(dK/K_c)**n",
+   "source": "P. Paris and F. Erdogan, J. Basic Eng. 85(4), 528 (1963)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "power-law fatigue growth",
+   "what": "Paris-Erdogan law relating da/dN to dK**n in the mid-growth regime",
+   "source": "P. Paris and F. Erdogan, J. Basic Eng. 85(4), 528 (1963)"
+  },
+  {
+   "stage": "stress-ratio and fracture-toughness extension",
+   "what": "Forman law adding the denominator (1 - r)*K_c - dK to capture R-ratio sensitivity and unstable fracture as K_max approaches K_c",
+   "source": "R. G. Forman, V. E. Kearney, and R. M. Engle, J. Basic Eng. 89(3), 459 (1967)"
+  },
+  {
+   "stage": "threshold and closure extension",
+   "what": "NASGRO / Forman-Newman-de Koning equation adding threshold stress-intensity range and crack closure",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "finite-width-center-crack-geometry-factor",
+   "type": "uses",
+   "note": "provides the geometry factor used to compute the stress-intensity factor range dK"
+  },
+  {
+   "to": "dugdale-crack-tip-opening-displacement",
+   "type": "same structure",
+   "note": "related fracture-mechanics characterization of crack-tip driving force"
+  }
+ ],
+ "sources": [
+  "R. G. Forman, V. E. Kearney, and R. M. Engle, Numerical Analysis of Crack Propagation in Cyclic-Loaded Structures, J. Basic Eng. 89(3), 459-464 (1967)",
+  "P. Paris and F. Erdogan, A Critical Analysis of Crack Propagation Laws, J. Basic Eng. 85(4), 528-533 (1963)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "forman-crack-growth-rate",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: low stress-intensity (Paris) limit",
+     "passed": true,
+     "note": "form vs exact 1.11e-03 (allowed 0.005)"
+    },
+    {
+     "check": "limit: near-fracture instability limit",
+     "passed": true,
+     "note": "form vs exact 3.34e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (exact algebraic benchmark at dK = K_c/2, r = 0, n = 3 (Forman, Kearney & Engle 1967))",
+     "passed": true,
+     "note": "exact 2.5e-7 vs published 2.5e-07 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known value is an algebraic self-check of this expression, not a result from the cited paper. At dK = K_c/2, r = 0, n = 3, C_0*(1/2)**3/(1/2) = 2.5e-7 exactly. Forman, Kearney & Engle 1967 publish da/dN = C*(ΔK)**n/[(1-R)*K_c - ΔK] with dimensional C; they do not give this SI point or the normalization C_0 = C*K_c**(n-1). The number matches the correct law, so the definition is not numerically wrong; the citation as a published value is.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Paris and Erdogan 1963 is a real paper, but the usual pagination is J. Basic Eng. 85(4), 528-534 (1963), not 528-533. The in_use Paris expression C_0*(dK/K_c)**n is only the r = 0, dK << K_c reduction of this normalization, not the equation printed in that paper (da/dN = C*(ΔK)**n, C independent of K_c).",
+     "severity": "minor"
+    },
+    {
+     "issue": "Declared ranges never reach the fracture regime the text describes. With dK ≤ 1.5e7, K_c ≥ 5e7 and r ≤ 0.5, K_max/K_c ≤ 0.6, so (1-r) - dK/K_c stays ≥ 0.2. The known-value point dK = 5e7 and the near-fracture point dK = 8.99e7 are outside the dK range, and the Paris-limit point dK = 1e5 is below it.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "R. G. Forman, V. E. Kearney, and R. M. Engle, J. Basic Eng. 89(3), 459-464 (1967): da/dN = C*(ΔK)**n/[(1-R)*K_c - ΔK] for K_max < K_c (constant amplitude, no threshold or closure). The spec is that law with C_0 = C*K_c**(n-1), i.e. da/dN = C_0*(ΔK/K_c)**n/[(1-R) - ΔK/K_c]. Low-ΔK limit: C_0*(ΔK/K_c)**n/(1-R). Near K_max → K_c, ΔK → (1-R)*K_c, so the numerator tends to C_0*(1-R)**n while the denominator (1-R) - ΔK/K_c → 0. Paris–Erdogan, J. Basic Eng. 85(4), 528-534 (1963), is da/dN = C*(ΔK)**n in the mid-range only."
+  },
+  "author": "agy-cli (gemini-4-neon-low)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

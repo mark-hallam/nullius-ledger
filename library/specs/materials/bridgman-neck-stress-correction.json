@@ -1,0 +1,222 @@
+{
+ "id": "bridgman-neck-stress-correction",
+ "title": "Bridgman necking correction for uniaxial flow stress",
+ "computes": "the equivalent uniaxial flow stress of a necked cylindrical tensile specimen from the average true axial stress, neck radius, and longitudinal neck profile radius",
+ "fields": [
+  "materials",
+  "mechanics"
+ ],
+ "plain": "Converts the average true axial stress measured across the minimum section of a necked tensile bar into the equivalent uniaxial flow stress by accounting for the hydrostatic tension induced by neck curvature.",
+ "target": {
+  "name": "sigma_eq",
+  "unit": "kg/(m*s**2)",
+  "meaning": "equivalent uniaxial flow stress"
+ },
+ "inputs": [
+  {
+   "name": "sigma_avg",
+   "unit": "kg/(m*s**2)",
+   "meaning": "average true axial stress across the minimum neck cross-section",
+   "range": [
+    10000000.0,
+    2000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "radius of the minimum neck cross-section",
+   "range": [
+    0.001,
+    0.02
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R_p",
+   "unit": "m",
+   "meaning": "longitudinal radius of curvature of the neck profile",
+   "range": [
+    0.001,
+    0.2
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sigma_avg / ((1 + 2*R_p/a) * log(1 + a/(2*R_p)))"
+ },
+ "limits": [
+  {
+   "name": "uniform cylinder (no necking)",
+   "at": {
+    "sigma_avg": 500000000.0,
+    "a": 0.005,
+    "R_p": 5.0
+   },
+   "form": "sigma_avg",
+   "tolerance": 0.001
+  },
+  {
+   "name": "shallow neck first-order correction",
+   "at": {
+    "sigma_avg": 500000000.0,
+    "a": 0.005,
+    "R_p": 0.5
+   },
+   "form": "sigma_avg * (1 - a/(4*R_p))",
+   "tolerance": 0.001
+  },
+  {
+   "name": "very sharp neck",
+   "at": {
+    "sigma_avg": 500000000.0,
+    "a": 0.01,
+    "R_p": 1e-06
+   },
+   "form": "sigma_avg / log(a/(2*R_p))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "sigma_avg": 1.0,
+    "a": 0.01,
+    "R_p": 0.005
+   },
+   "value": 0.72134752,
+   "tolerance": 1e-06,
+   "source": "P. W. Bridgman, Trans. ASM 32, 553 (1944) (exact analytical value 1/(2*ln(2)) at a/R_p = 2)"
+  },
+  {
+   "at": {
+    "sigma_avg": 1.0,
+    "a": 0.01,
+    "R_p": 0.01
+   },
+   "value": 0.82210115,
+   "tolerance": 1e-06,
+   "source": "P. W. Bridgman, Studies in Large Plastic Flow and Fracture (1952) (exact value 1/(3*ln(3/2)) at a/R_p = 1)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Bridgman correction factor",
+   "expression": "sigma_avg / ((1 + 2*R_p/a) * log(1 + a/(2*R_p)))",
+   "source": "P. W. Bridgman, Trans. ASM 32, 553 (1944)"
+  },
+  {
+   "name": "Shallow-neck linear approximation",
+   "expression": "sigma_avg / (1 + a/(4*R_p))",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "original derivation",
+   "what": "axisymmetric plastic equilibrium analysis of the triaxial stress state at the neck of a cylindrical tension specimen",
+   "source": "P. W. Bridgman, Trans. ASM 32, 553-574 (1944)"
+  },
+  {
+   "stage": "monograph synthesis",
+   "what": "consolidated treatment of necking stress distributions and experimental verification",
+   "source": "P. W. Bridgman, Studies in Large Plastic Flow and Fracture, McGraw-Hill (1952)"
+  }
+ ],
+ "links": [
+  {
+   "to": "von-mises-equivalent-stress",
+   "type": "uses",
+   "note": "Bridgman's solution relates the triaxial stress state in the neck to the equivalent uniaxial flow stress under the von Mises yield criterion"
+  },
+  {
+   "to": "ramberg-osgood-stress-strain",
+   "type": "related",
+   "note": "Bridgman correction is used to extract true uniaxial flow stress beyond necking for fitting plastic stress-strain relations"
+  }
+ ],
+ "sources": [
+  "P. W. Bridgman, 'The stress distribution at the neck of a tension specimen', Trans. ASM 32, 553-574 (1944)",
+  "P. W. Bridgman, Studies in Large Plastic Flow and Fracture, McGraw-Hill, New York (1952)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "bridgman-neck-stress-correction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: uniform cylinder (no necking)",
+     "passed": true,
+     "note": "form vs exact 2.50e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: shallow neck first-order correction",
+     "passed": true,
+     "note": "form vs exact 1.04e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: very sharp neck",
+     "passed": true,
+     "note": "form vs exact 2.23e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (P. W. Bridgman, Trans. ASM 32, 553 (1944) (exact analytical value 1/(2*ln(2)) at a/R_p = 2))",
+     "passed": true,
+     "note": "exact 0.7213475204 vs published 0.72134752 (6.2e-10, allowed 1e-06)"
+    },
+    {
+     "check": "published value (P. W. Bridgman, Studies in Large Plastic Flow and Fracture (1952) (exact value 1/(3*ln(3/2)) at a/R_p = 1))",
+     "passed": true,
+     "note": "exact 0.8221011541 vs published 0.82210115 (5.0e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "P. W. Bridgman, Trans. ASM 32, 553-574 (1944): for a round bar, σ_eq = σ_avg / [(1 + 2R/a) ln(1 + a/(2R))], with a the minimum-section radius and R the meridional neck radius (von Mises and Tresca coincide because σ_r = σ_θ). Series: σ_eq/σ_avg = 1 - a/(4R) + O((a/R)^2); sharp-neck: σ_eq ~ σ_avg / ln(a/(2R))."
+  },
+  "author": "agy-cli (gemini-4-neon-low)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

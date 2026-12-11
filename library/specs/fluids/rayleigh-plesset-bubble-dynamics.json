@@ -1,0 +1,266 @@
+{
+ "id": "rayleigh-plesset-bubble-dynamics",
+ "title": "Rayleigh-Plesset bubble radius history",
+ "computes": "the time for a gas bubble released from rest to reach a smaller radius",
+ "fields": [
+  "fluids",
+  "acoustics"
+ ],
+ "plain": "How long a spherical gas bubble takes to shrink after it is let go, from the inertia of the liquid, the pressure of the gas inside, and surface tension. The full Rayleigh-Plesset equation also has a viscous term; that term has no first integral (to trace).",
+ "target": {
+  "name": "t",
+  "unit": "s",
+  "meaning": "time to reach radius R from rest at R0"
+ },
+ "inputs": [
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "bubble radius reached",
+   "range": [
+    0.0005,
+    0.0006
+   ]
+  },
+  {
+   "name": "R0",
+   "unit": "m",
+   "meaning": "initial bubble radius, released from rest",
+   "range": [
+    0.0008,
+    0.001
+   ]
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "liquid density",
+   "range": [
+    900,
+    1100
+   ]
+  },
+  {
+   "name": "p_g0",
+   "unit": "kg/(m*s**2)",
+   "meaning": "gas pressure at the initial radius",
+   "range": [
+    1000,
+    5000
+   ]
+  },
+  {
+   "name": "p_inf",
+   "unit": "kg/(m*s**2)",
+   "meaning": "constant far-field liquid pressure",
+   "range": [
+    200000,
+    400000
+   ]
+  },
+  {
+   "name": "sigma",
+   "unit": "kg/s**2",
+   "meaning": "surface tension",
+   "range": [
+    0.03,
+    0.08
+   ]
+  },
+  {
+   "name": "kappa",
+   "unit": "1",
+   "meaning": "polytropic exponent of the gas",
+   "range": [
+    1.25,
+    1.55
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*sqrt(R0*(R0-R))*integral(1/sqrt((-2*p_g0/rho)*exp((-2-(3*kappa)/2)*log(1-(1-R/R0)*u**2))*integral(cosh((((-3*(kappa-1))/2)*log(1-(1-R/R0)*u**2))*w), w, 0, 1)/integral(cosh((log(1-(1-R/R0)*u**2)/2)*q), q, 0, 1)+2*p_inf/(3*rho)*(1+(1-(1-R/R0)*u**2)+(1-(1-R/R0)*u**2)**2)/(1-(1-R/R0)*u**2)**3+2*sigma/(rho*R0)*(1+(1-(1-R/R0)*u**2))/(1-(1-R/R0)*u**2)**3), u, 0, 1)"
+ },
+ "limits": [
+  {
+   "name": "empty-cavity collapse",
+   "at": {
+    "R": 1e-06,
+    "R0": 0.001,
+    "rho": 1000,
+    "p_g0": 1e-20,
+    "p_inf": 100000,
+    "sigma": 1e-20,
+    "kappa": 1.4
+   },
+   "form": "R0*sqrt(pi*rho/(6*p_inf))*gamma(5/6)/gamma(4/3)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "first instants of motion",
+   "at": {
+    "R": 0.000999999,
+    "R0": 0.001,
+    "rho": 1000,
+    "p_g0": 1000,
+    "p_inf": 100000,
+    "sigma": 0.07,
+    "kappa": 1.4
+   },
+   "form": "sqrt(2*rho*R0*(R0-R)/(p_inf-p_g0+2*sigma/R0))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "R": 1e-06,
+    "R0": 0.001,
+    "rho": 1000,
+    "p_g0": 0,
+    "p_inf": 100000,
+    "sigma": 0,
+    "kappa": 1.4
+   },
+   "value": 9.1468e-05,
+   "tolerance": 0.0001,
+   "source": "Empty-cavity collapse time 0.91468*R0*sqrt(rho/p_inf): Lord Rayleigh, Phil. Mag. 34, 94 (1917); C. E. Brennen, Cavitation and Bubble Dynamics (1995). At this radius the unfinished tail to R=0 is far below the tolerance."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "inviscid wall-speed squared",
+   "expression": "2*p_g0/(3*rho*(1-kappa))*((R0/R)**(3*kappa)-(R0/R)**3)+2*p_inf/(3*rho)*((R0/R)**3-1)+2*sigma/rho*(R0**2/R**3-1/R)",
+   "source": "M. S. Plesset and A. Prosperetti, Annu. Rev. Fluid Mech. 9, 145 (1977); C. E. Brennen, Cavitation and Bubble Dynamics (1995)"
+  },
+  {
+   "name": "Rayleigh empty-cavity speed",
+   "expression": "sqrt(2*p_inf/(3*rho)*((R0/R)**3-1))",
+   "source": "Lord Rayleigh, Phil. Mag. 34, 94 (1917)"
+  },
+  {
+   "name": "initial acceleration from rest",
+   "expression": "(p_g0-p_inf-2*sigma/R0)/(rho*R0)",
+   "source": "M. S. Plesset and A. Prosperetti, Annu. Rev. Fluid Mech. 9, 145 (1977)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "problem posed",
+   "what": "collapse of an empty spherical cavity in an inviscid incompressible liquid",
+   "source": "W. H. Besant, Hydrostatics and Hydrodynamics (1859)"
+  },
+  {
+   "stage": "exact solution",
+   "what": "the empty-cavity collapse time and the radius-time integral",
+   "source": "Lord Rayleigh, Phil. Mag. 34, 94 (1917)"
+  },
+  {
+   "stage": "gas bubble",
+   "what": "a bubble with internal pressure in a varying external pressure field",
+   "source": "M. S. Plesset, J. Appl. Mech. 16, 277 (1949)"
+  },
+  {
+   "stage": "standard equation",
+   "what": "Rayleigh-Plesset form with surface tension and the viscous term 4*mu*Rdot/R; a closed radius history that keeps viscosity is to trace, so the exact entry is the inviscid first integral",
+   "source": "M. S. Plesset and A. Prosperetti, Annu. Rev. Fluid Mech. 9, 145 (1977)"
+  }
+ ],
+ "links": [
+  {
+   "to": "rayleigh-bubble-collapse-time",
+   "type": "limit of",
+   "note": "empty cavity, no surface tension and no gas, carried all the way to R=0"
+  },
+  {
+   "to": "minnaert-bubble-resonance",
+   "type": "limit of",
+   "note": "small undamped oscillation of the same bubble"
+  },
+  {
+   "to": "wood-bubbly-liquid-sound-speed",
+   "type": "limit of",
+   "note": "quasistatic polytropic stiffness of the gas in the bubble"
+  }
+ ],
+ "sources": [
+  "W. H. Besant, Hydrostatics and Hydrodynamics (1859)",
+  "Lord Rayleigh, Phil. Mag. 34, 94 (1917)",
+  "M. S. Plesset, J. Appl. Mech. 16, 277 (1949)",
+  "M. S. Plesset and A. Prosperetti, Annu. Rev. Fluid Mech. 9, 145 (1977)",
+  "C. E. Brennen, Cavitation and Bubble Dynamics (1995)",
+  "to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rayleigh-plesset-bubble-dynamics",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: empty-cavity collapse",
+     "passed": true,
+     "note": "form vs exact 1.69e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: first instants of motion",
+     "passed": true,
+     "note": "form vs exact 3.30e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Empty-cavity collapse time 0.91468*R0*sqrt(rho/p_inf): Lord Rayleigh, Phil. Mag. 34, 94 (1917); C. E. Brennen, Cavitation and Bubble Dynamics (1995). At this radius the unfinished tail to R=0 is far below the tolerance.)",
+     "passed": true,
+     "note": "exact 9.14681341e-5 vs published 9.1468e-05 (1.5e-06, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The 'sources' array contains a placeholder string 'to trace' instead of a bibliographic citation.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "M. S. Plesset and A. Prosperetti, 'Bubble Dynamics and Cavitation', Annu. Rev. Fluid Mech. 9, 145-185 (1977); C. E. Brennen, Cavitation and Bubble Dynamics, Oxford University Press (1995)."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

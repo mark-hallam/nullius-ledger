@@ -1,0 +1,225 @@
+{
+ "id": "darcy-seepage-flux",
+ "title": "Darcy superficial seepage flux",
+ "computes": "the superficial volume flux of a Newtonian fluid through a porous medium",
+ "fields": [
+  "fluids",
+  "geophysics"
+ ],
+ "plain": "The volume of fluid that crosses a unit area of porous solid in unit time, when the seep is slow enough to stay proportional to the driving gradient.",
+ "target": {
+  "name": "q",
+  "unit": "m/s",
+  "meaning": "superficial volume flux in the drive direction"
+ },
+ "inputs": [
+  {
+   "name": "kappa",
+   "unit": "m**2",
+   "meaning": "intrinsic permeability",
+   "range": [
+    1e-15,
+    1e-11
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu",
+   "unit": "kg/(m*s)",
+   "meaning": "dynamic viscosity of the Newtonian fluid",
+   "range": [
+    0.0002,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "G_p",
+   "unit": "kg/(m**2*s**2)",
+   "meaning": "pressure drop per unit length along the flux",
+   "range": [
+    1,
+    1000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "fluid density",
+   "range": [
+    500,
+    1500
+   ]
+  },
+  {
+   "name": "s",
+   "unit": "1",
+   "meaning": "fraction of gravity along the flux, 0 horizontal to 1 vertically downward",
+   "range": [
+    0,
+    1
+   ]
+  }
+ ],
+ "constants": [
+  "g_n"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "kappa/mu*(G_p+rho*g_n*s)"
+ },
+ "limits": [
+  {
+   "name": "pressure gradient dominates gravity",
+   "at": {
+    "kappa": 1e-12,
+    "mu": 0.001,
+    "G_p": 10000000000.0,
+    "rho": 1000,
+    "s": 1
+   },
+   "form": "kappa*G_p/mu",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "gravity dominates the pressure gradient",
+   "at": {
+    "kappa": 1e-12,
+    "mu": 0.001,
+    "G_p": 0.01,
+    "rho": 1000,
+    "s": 1
+   },
+   "form": "kappa*rho*g_n*s/mu",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "kappa": 9.869233e-13,
+    "mu": 0.001,
+    "G_p": 10132500,
+    "rho": 1000,
+    "s": 0
+   },
+   "value": 0.01,
+   "tolerance": 1e-06,
+   "source": "Defining flux of the darcy: 1 cm/s of a 1 cP fluid under 1 atm/cm, with 1 darcy = 9.869233e-13 m**2 (Wyckoff, Botset, Muskat and Reed, Rev. Sci. Instrum. 4, 394, 1933)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "horizontal reservoir form",
+   "expression": "kappa*G_p/mu",
+   "source": "M. Muskat, The Flow of Homogeneous Fluids through Porous Media, McGraw-Hill, 1937"
+  },
+  {
+   "name": "hydraulic-head form",
+   "expression": "kappa*rho*g_n/mu*(G_p/(rho*g_n)+s)",
+   "source": "M. K. Hubbert, J. Geol. 48, 785 (1940); R. A. Freeze and J. A. Cherry, Groundwater, Prentice-Hall, 1979"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "experiment",
+   "what": "discharge through sand proportional to the head difference across the filter",
+   "source": "H. Darcy, Les Fontaines publiques de la ville de Dijon, Dalmont, Paris, 1856"
+  },
+  {
+   "stage": "potential",
+   "what": "flux proportional to the gradient of pressure plus gravity, with permeability separated from viscosity and density",
+   "source": "M. K. Hubbert, J. Geol. 48, 785 (1940)"
+  },
+  {
+   "stage": "volume average of Stokes flow",
+   "what": "the linear drag law for a Newtonian fluid at vanishing pore Reynolds number",
+   "source": "S. Whitaker, Transp. Porous Media 1, 3 (1986)"
+  }
+ ],
+ "links": [
+  {
+   "to": "ergun-packed-bed-pressure-drop",
+   "type": "limit of",
+   "note": "the linear viscous term of the Ergun equation is this flux; the quadratic term drops out at low pore Reynolds number"
+  },
+  {
+   "to": "happel-sphere-cell-permeability",
+   "type": "uses",
+   "note": "Happel's cell model is one closure for the intrinsic permeability kappa in this flux"
+  }
+ ],
+ "sources": [
+  "H. Darcy, Les Fontaines publiques de la ville de Dijon, Dalmont, Paris (1856)",
+  "M. K. Hubbert, J. Geol. 48, 785 (1940)",
+  "S. Whitaker, Transp. Porous Media 1, 3 (1986)",
+  "Wyckoff, Botset, Muskat and Reed, Rev. Sci. Instrum. 4, 394 (1933)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "darcy-seepage-flux",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: pressure gradient dominates gravity",
+     "passed": true,
+     "note": "form vs exact 9.81e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: gravity dominates the pressure gradient",
+     "passed": true,
+     "note": "form vs exact 1.02e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Defining flux of the darcy: 1 cm/s of a 1 cP fluid under 1 atm/cm, with 1 darcy = 9.869233e-13 m**2 (Wyckoff, Botset, Muskat and Reed, Rev. Sci. Instrum. 4, 394, 1933))",
+     "passed": true,
+     "note": "exact 0.01000000034 vs published 0.01 (3.4e-08, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "M. K. Hubbert, J. Geol. 48, 785 (1940); S. Whitaker, Transp. Porous Media 1, 3 (1986)"
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

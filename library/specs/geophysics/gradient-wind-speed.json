@@ -1,0 +1,205 @@
+{
+ "id": "gradient-wind-speed",
+ "title": "Gradient-wind speed on a curved isobar",
+ "computes": "the regular cyclonic balanced wind speed along a curved isobar from the horizontal pressure gradient, air density, latitude, radius of curvature, and planetary rotation rate",
+ "fields": [
+  "geophysics",
+  "fluids"
+ ],
+ "plain": "How fast wind blows around a curved low-pressure system when pressure gradient, Coriolis, and centrifugal forces balance.",
+ "target": {
+  "name": "V",
+  "unit": "m/s",
+  "meaning": "cyclonic gradient wind speed"
+ },
+ "inputs": [
+  {
+   "name": "G_p",
+   "unit": "kg/(m**2*s**2)",
+   "meaning": "horizontal pressure gradient magnitude",
+   "range": [
+    0.0001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "kg/m**3",
+   "meaning": "air density",
+   "range": [
+    0.3,
+    1.3
+   ]
+  },
+  {
+   "name": "phi",
+   "unit": "1",
+   "meaning": "latitude in radians",
+   "range": [
+    0.1,
+    1.5
+   ]
+  },
+  {
+   "name": "R_c",
+   "unit": "m",
+   "meaning": "cyclonic radius of curvature of the isobar",
+   "range": [
+    10000.0,
+    10000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Omega",
+   "unit": "1/s",
+   "meaning": "planetary angular rotation rate",
+   "range": [
+    5e-05,
+    0.0001
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "-Omega*sin(phi)*R_c + sqrt((Omega*sin(phi)*R_c)**2 + R_c*G_p/rho)"
+ },
+ "limits": [
+  {
+   "name": "geostrophic wind (straight isobars, large radius of curvature)",
+   "at": {
+    "G_p": 0.001,
+    "rho": 1.225,
+    "phi": 0.7853981633974483,
+    "R_c": 100000000.0,
+    "Omega": 7.2921159e-05
+   },
+   "form": "G_p/(2*rho*Omega*sin(phi))",
+   "tolerance": 0.005
+  },
+  {
+   "name": "cyclostrophic wind (small radius of curvature or low latitude)",
+   "at": {
+    "G_p": 0.01,
+    "rho": 1.225,
+    "phi": 0.01,
+    "R_c": 10000.0,
+    "Omega": 7.2921159e-05
+   },
+   "form": "sqrt(R_c*G_p/rho)",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "G_p": 0.001,
+    "rho": 1.0,
+    "phi": 0.5235987755982989,
+    "R_c": 500000.0,
+    "Omega": 7.2921159e-05
+   },
+   "value": 10.6201,
+   "tolerance": 0.0001,
+   "source": "to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Geostrophic wind approximation",
+   "expression": "G_p/(2*rho*Omega*sin(phi))",
+   "source": "J. R. Holton, An Introduction to Dynamic Meteorology, 4th ed. (Academic Press, 2004)"
+  },
+  {
+   "name": "Cyclostrophic wind approximation",
+   "expression": "sqrt(R_c*G_p/rho)",
+   "source": "J. R. Holton, An Introduction to Dynamic Meteorology, 4th ed. (Academic Press, 2004)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "three-way horizontal force balance",
+   "what": "quadratic balance of pressure gradient, Coriolis, and centrifugal accelerations in natural coordinates",
+   "source": "J. R. Holton, An Introduction to Dynamic Meteorology, 4th ed. (Academic Press, 2004)"
+  }
+ ],
+ "links": [
+  {
+   "to": "coriolis-falling-body-deflection",
+   "type": "same structure",
+   "note": "both incorporate the Coriolis acceleration on a rotating planet"
+  }
+ ],
+ "sources": [
+  "J. R. Holton, An Introduction to Dynamic Meteorology, 4th ed. (Academic Press, 2004)",
+  "J. M. Wallace and P. V. Hobbs, Atmospheric Science: An Introductory Survey, 2nd ed. (Academic Press, 2006)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "gradient-wind-speed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: geostrophic wind (straight isobars, large radius of curvature)",
+     "passed": true,
+     "note": "form vs exact 7.67e-04 (allowed 0.005)"
+    },
+    {
+     "check": "limit: cyclostrophic wind (small radius of curvature or low latitude)",
+     "passed": true,
+     "note": "form vs exact 8.07e-04 (allowed 0.005)"
+    },
+    {
+     "check": "published value (to trace)",
+     "passed": true,
+     "note": "exact 10.62007358 vs published 10.6201 (2.5e-06, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Holton, An Introduction to Dynamic Meteorology, 4th ed. (2004): cyclonic gradient wind V = -f R/2 + sqrt((f R/2)^2 + R |dp/dn|/rho) with f = 2 Omega sin(phi), identical to -Omega*sin(phi)*R_c + sqrt((Omega*sin(phi)*R_c)^2 + R_c*G_p/rho). Large-R limit is the geostrophic wind G_p/(rho f) = G_p/(2*rho*Omega*sin(phi)); fR -> 0 limit is the cyclostrophic wind sqrt(R G_p/rho). Same balance in Wallace and Hobbs, Atmospheric Science, 2nd ed. (2006). At the tabulated point the standard solution is 10.62007 m/s."
+  },
+  "author": "agy-cli (gemini-4-neon-low)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

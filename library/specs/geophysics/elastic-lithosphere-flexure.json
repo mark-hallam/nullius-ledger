@@ -1,0 +1,268 @@
+{
+ "id": "elastic-lithosphere-flexure",
+ "title": "Flexure of an elastic plate under a line load",
+ "computes": "the deflection w(x) of a continuous thin elastic plate floating on a dense fluid substrate under a line load V0 at x = 0: w = w0*exp(-x/alpha)*(cos(x/alpha)+sin(x/alpha)), with w0 = V0*alpha^3/(8*D) and flexural parameter alpha = (4*D/(drho*g))^(1/4)",
+ "fields": [
+  "geophysics",
+  "mechanics"
+ ],
+ "plain": "How far the Earth's rigid outer shell sags under a long, narrow load such as a chain of volcanic islands, and how it bulges up again further away.",
+ "target": {
+  "name": "w",
+  "unit": "m",
+  "meaning": "downward deflection of the plate at distance x from the line load (positive down; negative values are the flexural bulge)"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "m",
+   "meaning": "horizontal distance from the line load (x >= 0; the profile is symmetric)",
+   "range": [
+    0,
+    1000000
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "V0",
+   "unit": "kg/s**2",
+   "meaning": "line load: downward force per unit length along the load (N/m)",
+   "range": [
+    100000000000,
+    10000000000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D",
+   "unit": "kg*m**2/s**2",
+   "meaning": "flexural rigidity of the plate, E*h^3/(12*(1-nu^2)) (N m)",
+   "range": [
+    1e+21,
+    1e+25
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "drho",
+   "unit": "kg/m**3",
+   "meaning": "density contrast between the substrate and the material filling the deflection (for example mantle minus water)",
+   "range": [
+    500,
+    3400
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [
+  "g_n"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "V0*(4*D/(drho*g_n))**(3/4)/(8*D)*exp(-x/(4*D/(drho*g_n))**(1/4))*(cos(x/(4*D/(drho*g_n))**(1/4)) + sin(x/(4*D/(drho*g_n))**(1/4)))"
+ },
+ "limits": [
+  {
+   "name": "close to the load (x << alpha): w = w0*(1 - x^2/alpha^2) + O(x^3)",
+   "at": {
+    "x": 100,
+    "V0": 2000000000000,
+    "D": 1e+23,
+    "drho": 2300
+   },
+   "form": "V0*(4*D/(drho*g_n))**(3/4)/(8*D)*(1 - x**2/(4*D/(drho*g_n))**(1/2))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "under the load (x = 0): maximum deflection w0 = V0*alpha^3/(8*D)",
+   "at": {
+    "x": 0,
+    "V0": 5000000000000,
+    "D": 5e+23,
+    "drho": 3000
+   },
+   "form": "V0*(4*D/(drho*g_n))**(3/4)/(8*D)",
+   "tolerance": 1e-12
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 314159.2653589793,
+    "V0": 4903325000000,
+    "D": 6.12915625e+23,
+    "drho": 2500
+   },
+   "value": -43.21391826,
+   "tolerance": 1e-06,
+   "source": "Forebulge of a continuous plate: at x_b = pi*alpha the deflection is w_b = -w0*exp(-pi) (Turcotte & Schubert, Geodynamics, chapter 3, flexure under a line load). Here alpha = 1e5 m exactly and w0 = 1000 m exactly, so w_b = -1000*exp(-pi) = -43.21391826 m"
+  },
+  {
+   "at": {
+    "x": 0,
+    "V0": 4903325000000,
+    "D": 6.12915625e+23,
+    "drho": 2500
+   },
+   "value": 1000,
+   "tolerance": 1e-09,
+   "source": "Deflection under a line load on a continuous plate, w0 = V0*alpha^3/(8*D) (Turcotte & Schubert, Geodynamics, chapter 3; Hetenyi, Beams on Elastic Foundation, 1946, infinite beam under a concentrated load). With alpha = 1e5 m and V0/(8*D) = 1e-12 per m^2, w0 = 1000 m"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "flexural parameter",
+   "expression": "alpha = (4*D/(drho*g_n))**(1/4)",
+   "source": "Turcotte & Schubert, Geodynamics, chapter 3"
+  },
+  {
+   "name": "flexural rigidity from elastic thickness",
+   "expression": "D = E_Y*h**3/(12*(1 - nu**2))",
+   "source": "Turcotte & Schubert, Geodynamics, chapter 3; Watts, Isostasy and Flexure of the Lithosphere (2001)"
+  },
+  {
+   "name": "forebulge position and height, continuous plate",
+   "expression": "x_b = pi*alpha; w_b = -w0*exp(-pi)",
+   "source": "Turcotte & Schubert, Geodynamics, chapter 3"
+  },
+  {
+   "name": "broken plate under a line load at its end",
+   "expression": "V0*(4*D/(drho*g_n))**(3/4)/(4*D)*exp(-x/(4*D/(drho*g_n))**(1/4))*cos(x/(4*D/(drho*g_n))**(1/4))",
+   "source": "Turcotte & Schubert, Geodynamics, chapter 3"
+  },
+  {
+   "name": "universal ocean-trench profile (bulge height w_b at x_b, first zero at x0)",
+   "expression": "w_b*sqrt(2)*exp(pi/4)*sin(pi/4*(x - x0)/(x_b - x0))*exp(-pi/4*(x - x0)/(x_b - x0))",
+   "source": "Caldwell, Haxby, Karig & Turcotte, Earth Planet. Sci. Lett. 31, 239 (1976)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "the infinite beam on an elastic (Winkler) foundation under a concentrated load, solution of D*w'''' + k*w = 0 with k = drho*g",
+   "source": "Hetenyi, Beams on Elastic Foundation, University of Michigan Press, 1946"
+  },
+  {
+   "stage": "application to the lithosphere",
+   "what": "elastic flexure of the lithosphere under island and seamount loads, and estimates of its rigidity",
+   "source": "Walcott, J. Geophys. Res. 75, 3941 (1970); Watts & Cochran, Geophys. J. R. Astron. Soc. 38, 119 (1974) (to trace: exact page)"
+  },
+  {
+   "stage": "application to ocean trenches",
+   "what": "the outer rise as a flexural bulge, giving a universal trench profile",
+   "source": "Caldwell, Haxby, Karig & Turcotte, Earth Planet. Sci. Lett. 31, 239 (1976)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "line-load profiles for continuous and broken plates, flexural parameter, forebulge",
+   "source": "Turcotte & Schubert, Geodynamics, Cambridge University Press (2nd ed. 2002; 3rd ed. 2014), chapter 3"
+  }
+ ],
+ "links": [
+  {
+   "to": "cantilever-beam-natural-frequency",
+   "type": "same structure",
+   "note": "both rest on the fourth-order Euler-Bernoulli bending equation D*w'''' = load"
+  }
+ ],
+ "sources": [
+  "D. L. Turcotte and G. Schubert, Geodynamics, Cambridge University Press (2nd ed. 2002; 3rd ed. 2014), chapter 3",
+  "M. Hetenyi, Beams on Elastic Foundation, University of Michigan Press (1946)",
+  "R. I. Walcott, J. Geophys. Res. 75, 3941 (1970)",
+  "J. G. Caldwell, W. F. Haxby, D. E. Karig and D. L. Turcotte, Earth Planet. Sci. Lett. 31, 239 (1976)",
+  "A. B. Watts, Isostasy and Flexure of the Lithosphere, Cambridge University Press (2001)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "elastic-lithosphere-flexure",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: close to the load (x << alpha): w = w0*(1 - x^2/alpha^2) + O(x^3)",
+     "passed": true,
+     "note": "form vs exact 2.44e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: under the load (x = 0): maximum deflection w0 = V0*alpha^3/(8*D)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-12)"
+    },
+    {
+     "check": "published value (Forebulge of a continuous plate: at x_b = pi*alpha the deflection is w_b = -w0*exp(-pi) (Turcotte & Schubert, Geodynamics, chapter 3, flexure under a line load). Here alpha = 1e5 m exactly and w0 = 1000 m exactly, so w_b = -1000*exp(-pi) = -43.21391826 m)",
+     "passed": true,
+     "note": "exact -43.21391826 vs published -43.21391826 (8.7e-11, allowed 1e-06)"
+    },
+    {
+     "check": "published value (Deflection under a line load on a continuous plate, w0 = V0*alpha^3/(8*D) (Turcotte & Schubert, Geodynamics, chapter 3; Hetenyi, Beams on Elastic Foundation, 1946, infinite beam under a concentrated load). With alpha = 1e5 m and V0/(8*D) = 1e-12 per m^2, w0 = 1000 m)",
+     "passed": true,
+     "note": "exact 1000.0 vs published 1000 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-opus-5-5)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The second limit (x = 0, w = V0*alpha^3/(8*D)) is the exact expression evaluated at x = 0, because exp(0)*(cos 0 + sin 0) = 1. It cannot fail independently of the definition and tests no different law. The first limit (w ≈ w0*(1 - x^2/alpha^2)) is a real independent check; I verified the expansion: exp(-u)(cos u + sin u) = 1 - u^2 + (2/3)u^3 + O(u^4). A stronger second limit would be the slope dw/dx = -2*(w0/alpha)*exp(-x/alpha)*sin(x/alpha), or the first zero crossing at x0 = 3*pi*alpha/4.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The known value w(0) = 1000 m comes from the spec's own definition with alpha = 1e5 m and V0/(8D) = 1e-12 m^-2 chosen to make round numbers. It is not taken from a published table. The forebulge value -w0*exp(-pi) is better: it follows from a separately published textbook result (x_b = pi*alpha, w_b = -0.0432*w0 in Turcotte & Schubert). I checked both numbers: 4*6.12915625e23/(2500*9.80665) = 1e20, alpha = 1e5 m, w0 = 1000 m, and -1000*exp(-pi) = -43.2139183 m.",
+     "severity": "minor"
+    },
+    {
+     "issue": "At the corner of the input ranges where D = 1e21 N m, V0 = 1e13 N/m and drho = 500 kg/m^3, alpha ≈ 3e4 m and w0 ≈ 34 km. That deflection is far beyond the small-deflection, thin-plate regime the formula assumes. Suggestion: narrow the ranges, or state that the formula assumes w0 << alpha.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The lineage cites Watts & Cochran (1974) but marks the page 'to trace'. The reference is Geophys. J. R. Astron. Soc. 38, 119-141 (1974), 'Gravity anomalies and flexure of the lithosphere along the Hawaiian-Emperor seamount chain'.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Turcotte & Schubert, Geodynamics (2nd ed. 2002), section 3.16-3.17, eqs. 3.127-3.131: w = w0*exp(-x/alpha)*(cos(x/alpha) + sin(x/alpha)), w0 = V0*alpha^3/(8D), alpha = [4D/((rho_m - rho_w)*g)]^(1/4); first zero at x0 = 3*pi*alpha/4, forebulge at x_b = pi*alpha with w_b = -w0*exp(-pi). Broken plate (eq. 3.135ff): w = w0*exp(-x/alpha)*cos(x/alpha), w0 = V0*alpha^3/(4D). Universal trench profile: Caldwell et al., EPSL 31, 239-246 (1976). Hetenyi (1946) and Walcott, JGR 75, 3941 (1970) are correctly cited.",
+   "independence": "same maker, fresh context; a review by a different maker is owed"
+  },
+  "author": "claude-cli (claude-opus-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ },
+ "see_also": [
+  "flexural-rigidity (D = E*h^3/(12*(1-nu^2)) links the deflection to the elastic thickness of the plate)",
+  "broken-plate-flexure (the broken-plate solution w0*exp(-x/alpha)*cos(x/alpha), with w0 = V0*alpha^3/(4*D), is the companion case used at trenches)"
+ ]
+}

@@ -1,0 +1,244 @@
+{
+ "id": "greenwood-williamson-asperity-load",
+ "title": "Greenwood-Williamson asperity load",
+ "computes": "the nominal pressure when identical elastic spherical summits, with Gaussian heights, are pressed against a rigid flat",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How hard a rough surface pushes back once its high spots, treated as round elastic bumps, start to touch.",
+ "target": {
+  "name": "p",
+  "unit": "kg/(m*s**2)",
+  "meaning": "load per unit nominal area"
+ },
+ "inputs": [
+  {
+   "name": "d",
+   "unit": "m",
+   "meaning": "gap from the rigid flat to the mean plane of summit heights; negative once the flat passes that plane",
+   "range": [
+    -2e-06,
+    2e-06
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "sig",
+   "unit": "m",
+   "meaning": "standard deviation of summit heights",
+   "range": [
+    1e-06,
+    2e-06
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "radius of each spherical summit",
+   "range": [
+    1e-05,
+    5e-05
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "E_star",
+   "unit": "kg/(m*s**2)",
+   "meaning": "contact modulus, the reciprocal of (1-nu_1^2)/E_1 + (1-nu_2^2)/E_2",
+   "range": [
+    50000000000.0,
+    150000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eta",
+   "unit": "m**(-2)",
+   "meaning": "number of summits per unit nominal area",
+   "range": [
+    1000000000.0,
+    5000000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(4/3)*eta*E_star*sqrt(R)*sig**(3/2)*integral((s - d/sig)**(3/2)*exp(-s**2/2)/sqrt(2*pi), s, d/sig, oo)"
+ },
+ "limits": [
+  {
+   "name": "large separation",
+   "at": {
+    "d": 1.2e-05,
+    "sig": 1e-06,
+    "R": 1e-05,
+    "E_star": 100000000000.0,
+    "eta": 1000000000.0
+   },
+   "form": "(4/3)*eta*E_star*sqrt(R)*sig**(3/2)*(3/(4*sqrt(2)))*(d/sig)**(-5/2)*exp(-((d/sig)**2)/2)",
+   "tolerance": 0.05
+  },
+  {
+   "name": "identical summit heights",
+   "at": {
+    "d": -8e-06,
+    "sig": 1e-06,
+    "R": 1e-05,
+    "E_star": 100000000000.0,
+    "eta": 1000000000.0
+   },
+   "form": "(4/3)*eta*E_star*sqrt(R)*(-d)**(3/2)",
+   "tolerance": 0.02
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "d": 0,
+    "sig": 1,
+    "R": 1,
+    "E_star": 0.75,
+    "eta": 1
+   },
+   "value": 0.43002,
+   "tolerance": 1e-06,
+   "source": "zero-separation Gaussian moment 2**(1/4)*Gamma(5/4)/sqrt(2*pi); Gamma(1/4) = 3.6256099082219083 from Abramowitz and Stegun. A printed Greenwood-Williamson table of this load integral: to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Greenwood and Williamson 1966",
+   "expression": "(4/3)*eta*E_star*sqrt(R)*sig**(3/2)*integrate((s - d/sig)**(3/2)*exp(-s**2/2)/sqrt(2*pi), (s, d/sig, oo))",
+   "source": "J. A. Greenwood and J. B. P. Williamson, Proc. R. Soc. Lond. A 295, 300 (1966)"
+  },
+  {
+   "name": "light-contact tail",
+   "expression": "(4/3)*eta*E_star*sqrt(R)*sig**(3/2)*(3/(4*sqrt(2)))*(d/sig)**(-5/2)*exp(-((d/sig)**2)/2)",
+   "source": "to trace"
+  },
+  {
+   "name": "uniform Hertz array",
+   "expression": "(4/3)*eta*E_star*sqrt(R)*(-d)**(3/2)",
+   "source": "H. Hertz, J. reine angew. Math. 92, 156 (1882), one sphere, multiplied by the summit density"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "single summit",
+   "what": "Hertz load of a sphere on a flat, (4/3)*E_star*sqrt(R)*delta**(3/2), with delta the compression of that summit",
+   "source": "H. Hertz, J. reine angew. Math. 92, 156 (1882)"
+  },
+  {
+   "stage": "rough surface",
+   "what": "expectation of the Hertz load over identical radii and a Gaussian summit-height distribution, giving nominal pressure and real area together",
+   "source": "J. A. Greenwood and J. B. P. Williamson, Proc. R. Soc. Lond. A 295, 300 (1966)"
+  },
+  {
+   "stage": "two rough surfaces",
+   "what": "the same integral, with the gap measured between the two mean summit planes and the variances added",
+   "source": "J. A. Greenwood and J. H. Tripp, Proc. Inst. Mech. Eng. 185, 625 (1970)"
+  }
+ ],
+ "links": [
+  {
+   "to": "hertz-elliptical-contact",
+   "type": "built on",
+   "note": "Each summit uses the circular Hertz load, the equal-curvature case of elliptical Hertz contact."
+  },
+  {
+   "to": "jkr-adhesive-contact-radius",
+   "type": "same structure",
+   "note": "Johnson-Kendall-Roberts adds adhesion to the Hertz summit this pressure integrates."
+  },
+  {
+   "to": "hertz-mindlin-effective-moduli",
+   "type": "same structure",
+   "note": "Mindlin-Hertz also starts from the Hertz sphere, then builds a packed-sphere modulus."
+  }
+ ],
+ "sources": [
+  "J. A. Greenwood and J. B. P. Williamson, Proc. R. Soc. Lond. A 295, 300 (1966)",
+  "H. Hertz, J. reine angew. Math. 92, 156 (1882)",
+  "K. L. Johnson, Contact Mechanics, Cambridge University Press (1985)",
+  "M. Abramowitz and I. A. Stegun, Handbook of Mathematical Functions, Gamma(1/4)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "greenwood-williamson-asperity-load",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: large separation",
+     "passed": true,
+     "note": "form vs exact 3.00e-02 (allowed 0.05)"
+    },
+    {
+     "check": "limit: identical summit heights",
+     "passed": true,
+     "note": "form vs exact 5.84e-03 (allowed 0.02)"
+    },
+    {
+     "check": "published value (zero-separation Gaussian moment 2**(1/4)*Gamma(5/4)/sqrt(2*pi); Gamma(1/4) = 3.6256099082219083 from Abramowitz and Stegun. A printed Greenwood-Williamson table of this load integral: to trace)",
+     "passed": true,
+     "note": "exact 0.4300199937 vs published 0.43002 (1.5e-08, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "known_values[0] is evaluated from the spec's own integral via Gamma(1/4) and leaves a 'to trace' placeholder instead of citing a published table value (e.g., Table 1 of Greenwood and Williamson 1966, where F_{3/2}(0) = 0.4300).",
+     "severity": "minor"
+    },
+    {
+     "issue": "in_use[1] ('light-contact tail') has a 'to trace' placeholder instead of a completed source citation.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. A. Greenwood and J. B. P. Williamson, 'Contact of nominally flat surfaces', Proc. R. Soc. Lond. A 295, 300-319 (1966); K. L. Johnson, Contact Mechanics, Cambridge University Press (1985), Ch. 13."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

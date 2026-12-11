@@ -1,0 +1,220 @@
+{
+ "id": "ramberg-osgood-stress-strain",
+ "title": "Ramberg-Osgood stress-strain curve",
+ "computes": "uniaxial strain as linear elasticity plus a power-law plastic term",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How much a solid stretches in one direction when a power-law plastic stretch is added to Hooke's law.",
+ "target": {
+  "name": "eps",
+  "unit": "1",
+  "meaning": "uniaxial strain"
+ },
+ "inputs": [
+  {
+   "name": "sig",
+   "unit": "kg/(m*s**2)",
+   "meaning": "uniaxial stress",
+   "range": [
+    1000000,
+    2000000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "E_y",
+   "unit": "kg/(m*s**2)",
+   "meaning": "Young's modulus",
+   "range": [
+    10000000000,
+    400000000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sig07",
+   "unit": "kg/(m*s**2)",
+   "meaning": "stress at which the secant modulus is 0.7 E_y",
+   "range": [
+    10000000,
+    2000000000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "n_h",
+   "unit": "1",
+   "meaning": "Ramberg-Osgood exponent",
+   "range": [
+    2,
+    40
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sig/E_y + (3/7)*(sig07/E_y)*(sig/sig07)**n_h"
+ },
+ "limits": [
+  {
+   "name": "low stress",
+   "at": {
+    "sig": 10000,
+    "E_y": 200000000000,
+    "sig07": 500000000,
+    "n_h": 10
+   },
+   "form": "sig/E_y",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "high stress",
+   "at": {
+    "sig": 3000000000,
+    "E_y": 200000000000,
+    "sig07": 100000000,
+    "n_h": 6
+   },
+   "form": "(3/7)*(sig07/E_y)*(sig/sig07)**n_h",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "sig": 70000000,
+    "E_y": 100000000000,
+    "sig07": 70000000,
+    "n_h": 5
+   },
+   "value": 0.001,
+   "tolerance": 1e-12,
+   "source": "W. Ramberg and W. R. Osgood, NACA Technical Note 902 (1943): at sig = sig07 the secant modulus is 0.7*E_y, so eps = (10/7)*sig/E_y"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Ramberg and Osgood 1943",
+   "expression": "sig/E_y + (3/7)*(sig07/E_y)*(sig/sig07)**n_h",
+   "source": "W. Ramberg and W. R. Osgood, NACA Technical Note 902 (1943)"
+  },
+  {
+   "name": "factored elastic strain",
+   "expression": "sig/E_y*(1 + (3/7)*(sig/sig07)**(n_h-1))",
+   "source": "W. Ramberg and W. R. Osgood, NACA Technical Note 902 (1943)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact statement",
+   "what": "e = s/E + K*(s/E)**n, with K fixed so that the secant modulus is 0.7*E at the reference stress, which makes the plastic prefactor 3/7",
+   "source": "W. Ramberg and W. R. Osgood, NACA Technical Note 902 (1943)"
+  },
+  {
+   "stage": "offset-yield form",
+   "what": "plastic term written 0.002*(sig/sig_0.2)**n so the curve passes through the 0.2 percent offset yield stress",
+   "source": "K. J. R. Rasmussen, J. Constr. Steel Res. 59 (2003); earliest code printing: to trace"
+  },
+  {
+   "stage": "cyclic curve",
+   "what": "the same elastic-plus-power split applied to stress and strain amplitudes",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "neo-hookean-uniaxial-stress",
+   "type": "same structure",
+   "note": "another uniaxial stress-strain relation; that one is hyperelastic"
+  },
+  {
+   "to": "arruda-boyce-uniaxial-stress",
+   "type": "same structure",
+   "note": "another uniaxial stress-strain relation; that one is hyperelastic"
+  },
+  {
+   "to": "basquin-coffin-strain-life",
+   "type": "used with",
+   "note": "the cyclic form of this curve supplies the stress amplitude that goes with a strain-life calculation"
+  },
+  {
+   "to": "von-mises-equivalent-stress",
+   "type": "used with",
+   "note": "this uniaxial curve is the hardening function used with a von Mises flow rule"
+  }
+ ],
+ "sources": [
+  "W. Ramberg and W. R. Osgood, Description of stress-strain curves by three parameters, NACA Technical Note 902 (1943)",
+  "K. J. R. Rasmussen, Full-range stress-strain curves for stainless steel alloys, J. Constr. Steel Res. 59 (2003)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "ramberg-osgood-stress-strain",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: low stress",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: high stress",
+     "passed": true,
+     "note": "form vs exact 9.60e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (W. Ramberg and W. R. Osgood, NACA Technical Note 902 (1943): at sig = sig07 the secant modulus is 0.7*E_y, so eps = (10/7)*sig/E_y)",
+     "passed": true,
+     "note": "exact 0.001 vs published 0.001 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "W. Ramberg and W. R. Osgood, Description of stress-strain curves by three parameters, NACA Technical Note 902 (1943)"
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

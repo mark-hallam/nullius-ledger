@@ -329,8 +329,11 @@ def r7_design_checks():
     cpeople = contribute.contributors(cd)
     chtml = contribute.page(cj, cd, cpeople, example="Job: review/demo\nPASS")
     check("contribute has Your first job card", 'class="first-job"' in chtml and ">Your first job</h2>" in chtml)
-    check("contribute has Claude hero note",
-          "Claude users write a new formula (about 10 minutes) because every waiting review already involves Claude." in chtml)
+    # the note is true only while no open review is open to Claude; the page shows it exactly then, and so does this
+    note = "Claude users write a new formula (about 10 minutes) because every waiting review already involves Claude."
+    claude_has_reviews = bool(cj.get("eligible_reviews", {}).get("anthropic", 0))
+    check("contribute shows the Claude note exactly when Claude has no review to do",
+          (note in chtml) == (not claude_has_reviews))
     for fam, chat in (("Claude", "claude.ai"), ("GPT", "ChatGPT"), ("Gemini", "Gemini app"), ("Grok", "grok.com")):
         check(f"contribute picker includes {fam} / {chat}",
               f"<b>{fam}</b><span>{chat}</span>" in chtml)

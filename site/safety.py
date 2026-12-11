@@ -71,11 +71,18 @@ def pretty_math_prose(t: str) -> str:
     s = s.replace("<tau^2><1>/<tau>^2", "⟨τ²⟩⟨1⟩/⟨τ⟩²")
     s = s.replace("<tau^2>/<tau>^2", "⟨τ²⟩/⟨τ⟩²")
     s = s.replace("3F_{1/2}F_{-1/2}/(4F_0^2)", "3 F₁/₂ F₋₁/₂ / (4 F₀²)")
+    s = s.replace("F_{1/2}(eta)", "ℱ₁/₂(η)")
+    s = s.replace("F_{-1/2}(eta)", "ℱ₋₁/₂(η)")
+    s = s.replace("F_1(eta)", "ℱ₁(η)")
+    s = s.replace("F_0(eta)^2", "ℱ₀(η)²")
+    s = s.replace("F_0(eta)", "ℱ₀(η)")
     s = s.replace("F_j(eta)", "Fⱼ(η)")
+    s = s.replace("3*pi/8", "3π/8")
     s = s.replace("3pi/8", "3π/8")
     s = s.replace("tau ~ E^r", "τ ~ Eʳ")
     s = re.sub(r"\btau\(E\)", "τ(E)", s)
     s = re.sub(r"\bE\^\(3/2\)", "E^(3/2)", s)
+    s = re.sub(r"\beta\b", "η", s)
     return s
 
 

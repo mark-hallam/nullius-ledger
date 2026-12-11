@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import html
 import json
+import keyword
 import math
 import re
 from pathlib import Path
@@ -242,7 +243,15 @@ math{font-size:1.125rem}.chips{display:flex;gap:0.5rem;flex-wrap:wrap;margin:0.5
 .chip{font-size:0.8125rem;color:var(--mut);background:var(--card);border-radius:999px;padding:0.1875rem 0.625rem}
 .search{width:100%;font:inherit;font-size:1.0625rem;min-height:2.75rem;padding:0.625rem 0.875rem;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);margin:0 0 0.75rem}
 .fbar{display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin:0 0 0.75rem}
-.fsel{font:inherit;font-size:0.9375rem;min-height:2.75rem;padding:0.5rem 0.875rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;max-width:100%}
+.fsel{font:inherit;font-size:0.9375rem;min-height:2.75rem;padding:0.5rem 2rem 0.5rem 0.875rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;max-width:100%}
+.summary-strip{background:var(--card);border-radius:18px;padding:0.25rem min(1.25rem,4vw);margin:0 0 1.25rem}
+.srow{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:0.25rem 1rem;padding:0.625rem 0;border-top:1px solid var(--line);align-items:baseline;font-size:0.9375rem}
+.srow:first-child{border-top:0}
+.srow dt{color:var(--mut);font-weight:500;font-size:0.8125rem;margin:0}
+.srow dd{margin:0;min-width:0;overflow-wrap:anywhere}
+@media (max-width:40em){.srow{grid-template-columns:1fr;gap:0.125rem}}
+.nums4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.25rem;margin:0.875rem 0 0.75rem}
+@media (max-width:46em){.nums4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .start-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));gap:0.625rem;margin:0 0 1.25rem}
 .start-strip a{display:flex;flex-direction:column;justify-content:center;min-height:2.75rem;background:var(--card);border-radius:14px;padding:0.75rem 1rem;color:var(--fg);text-decoration:none}
 .start-strip a:hover{background:var(--line);text-decoration:none}
@@ -382,6 +391,11 @@ def _law_row(fid: str, x: dict) -> str:
             f'<td data-label="Verdict">{link(x["record"], "Record " + E(rid))}</td></tr>')
 
 
+def _unify_mathml(m: str) -> str:
+    """Use the same Unicode script F (ℱ) in MathML equations as in the symbols table."""
+    return (m or "").replace('<mi mathvariant="script">F</mi>', '<mi>&#x2131;</mi>')
+
+
 def _marked(pf: dict, tuned: list, title: str = "") -> tuple[str, list[str]]:
     """The typeset formula with its tuned numbers in orange, and its text form as the label screen readers speak.
     A decimal (0.705) and a fraction whose denominator is a multiple of 5 (51/5) are tuned wherever they are written,
@@ -389,7 +403,7 @@ def _marked(pf: dict, tuned: list, title: str = "") -> tuple[str, list[str]]:
     by hand (a switch steepness of 5, a centre of 3/2) is marked only where it is the one number of that value in the
     formula: when it also appears elsewhere (a tuned 5 beside the exact 5 of zeta(5)), the page cannot tell which
     one is tuned, so none is marked and it is returned in the second value, to be named in words instead."""
-    m = sanitize_mathml((pf.get("mathml") or {}).get("target", ""), title)
+    m = _unify_mathml(sanitize_mathml((pf.get("mathml") or {}).get("target", ""), title))
     unmarked = []
     for t in tuned:
         p, _, q = str(t).partition("/")
@@ -476,19 +490,64 @@ def _forms(pf: dict, title: str) -> list[tuple[str, str, str, str]]:
     return out
 
 
-def _copies(pf: dict, title: str, what: str) -> str:
-    """Copy the form as LaTeX, Python or plain text."""
+def _latex_sym(name: str) -> str:
+    """Format a symbol name for LaTeX LHS: 'r_H' -> 'r_H', 'Delta' -> '\\Delta', 'S' -> 'S'."""
+    s = (name or "").strip()
+    if not s:
+        return ""
+    if "_" in s:
+        b, sub = s.split("_", 1)
+        b_tex = ("\\" + b) if b in GREEK and b not in ("eps", "lam") else b
+        s_tex = ("\\" + sub) if sub in GREEK and sub not in ("eps", "lam") else sub
+        if len(s_tex) == 1 and not s_tex.startswith("\\"):
+            return f"{b_tex}_{s_tex}"
+        return f"{b_tex}_{{{s_tex}}}"
+    if s in GREEK and s not in ("eps", "lam"):
+        return "\\" + s
+    return s
+
+
+def _py_ident(name: str) -> str:
+    s = (name or "").strip()
+    if s and s.isidentifier() and not keyword.iskeyword(s):
+        return s
+    return "f"
+
+
+def _copies(pf: dict, title: str, what: str, target_name: str = "") -> str:
+    """Copy the form as LaTeX, Python or plain text, matching the rendered equation (including LHS like 'r_H = ')."""
     def joined(field, sep="\n"):
         parts = []
+        uses_mp = False
         for k, val in (pf.get(field) or {}).items():
             if not val:
                 continue
-            name = k.split(":", 1)[1] if k.startswith("input:") else None
+            raw_name = k.split(":", 1)[1] if k.startswith("input:") else target_name
             if field == "python":
-                parts.append((f"# {name}\n" if name else f"# {title}\n") + val)
+                if "mp." in val:
+                    uses_mp = True
+                fn_id = _py_ident(raw_name)
+                code = val
+                if code.startswith("def f(") and fn_id != "f":
+                    code = f"def {fn_id}(" + code[len("def f("):]
+                hdr = f"# {raw_name}\n" if k.startswith("input:") else (f"# {title} ({raw_name})\n" if raw_name else f"# {title}\n")
+                parts.append(hdr + code.rstrip())
+            elif field == "latex":
+                lhs = _latex_sym(raw_name)
+                if lhs and not val.lstrip().startswith(lhs + " ="):
+                    parts.append(f"{lhs} = {val}")
+                else:
+                    parts.append(val)
             else:
-                parts.append(f"{name} = {val}" if name else val)
-        return ("\n\n" if field == "python" else sep).join(parts)
+                lhs = (raw_name or "").strip()
+                if lhs and not val.lstrip().startswith(lhs + " ="):
+                    parts.append(f"{lhs} = {val}")
+                else:
+                    parts.append(val)
+        body = ("\n\n" if field == "python" else sep).join(parts)
+        if field == "python" and uses_mp and body:
+            body = "import mpmath as mp\n\n" + body
+        return body
     btns = [(f"Copy {what} as LaTeX", joined("latex"), "Copy LaTeX"),
             (f"Copy {what} as Python", joined("python"), "Copy Python"),
             (f"Copy {what} as text", joined("text"), "Copy text")]
@@ -542,7 +601,7 @@ def _unit_html(u: str) -> str:
     pretty = _unit(raw)
     derived = DERIVED_UNITS.get(raw.replace(" ", ""))
     if derived:
-        return f'{E(derived)}<br><small class="plain">{E(pretty)}</small>'
+        return f'{E(derived)}<br><small class="plain">base SI: {E(pretty)}</small>'
     return E(pretty)
 
 
@@ -581,13 +640,13 @@ def _sym_html(name: str) -> str:
 # (html symbol, html meaning, html SI unit)
 CONSTANT_INFO = {
     "k_B": ("<i>k</i><sub>B</sub>", "Boltzmann constant (1.380649 &times; 10<sup>&minus;23</sup>)",
-            'J/K<br><small class="plain">kg&middot;m&sup2;/(s&sup2;&middot;K)</small>'),
+            'J/K<br><small class="plain">base SI: kg&middot;m&sup2;/(s&sup2;&middot;K)</small>'),
     "e": ("<i>e</i>", "elementary charge (1.602176634 &times; 10<sup>&minus;19</sup>)",
-          'C<br><small class="plain">A&middot;s</small>'),
+          'C<br><small class="plain">base SI: A&middot;s</small>'),
     "h": ("<i>h</i>", "Planck constant (6.62607015 &times; 10<sup>&minus;34</sup>)",
-          'J&middot;s<br><small class="plain">kg&middot;m&sup2;/s</small>'),
+          'J&middot;s<br><small class="plain">base SI: kg&middot;m&sup2;/s</small>'),
     "hbar": ("<i>&#x210F;</i>", "reduced Planck constant, <i>h</i>/(2&pi;) (1.054571817 &times; 10<sup>&minus;34</sup>)",
-             'J&middot;s<br><small class="plain">kg&middot;m&sup2;/s</small>'),
+             'J&middot;s<br><small class="plain">base SI: kg&middot;m&sup2;/s</small>'),
     "c": ("<i>c</i>", "speed of light in vacuum (299,792,458)", "m/s"),
     "N_A": ("<i>N</i><sub>A</sub>", "Avogadro constant (6.02214076 &times; 10<sup>23</sup>)", "mol<sup>&minus;1</sup>"),
     "R": ("<i>R</i>", "molar gas constant (8.314462618)",
@@ -653,8 +712,8 @@ CONSTANT_NAMES = {k: v[1] for k, v in CONSTANT_INFO.items()}
 def _fn_row(k: str, desc: str) -> str:
     """Format a function row in the symbols table cleanly, matching typeset equations (no raw 'fermi' or 'oo')."""
     if k == "fermi":
-        sym = "<i>&#x2131;</i><sub><i>j</i></sub>(<i>&eta;</i>)"
-        meaning = ("&#x222B;<sub>0</sub><sup>&infin;</sup> <i>x</i><sup><i>j</i></sup> / (1 + e<sup><i>x</i> &minus; <i>&eta;</i></sup>) d<i>x</i> "
+        sym = "&#x2131;<sub><i>j</i></sub>(<i>&eta;</i>)"
+        meaning = ("&#x222B;<sub>0</sub><sup>&infin;</sup> <i>x</i><sup><i>j</i></sup> / (1 + exp(<i>x</i> &minus; <i>&eta;</i>)) d<i>x</i> "
                    "(complete Fermi&ndash;Dirac integral, without the 1/&Gamma;(<i>j</i>+1) normalisation)")
         return (f'<tr><td class="sym" data-label="Symbol">{sym}</td>'
                 f'<td data-label="Meaning">{meaning}</td>'
@@ -688,7 +747,7 @@ def _fn_row(k: str, desc: str) -> str:
             f'<td data-label="Unit (SI)">dimensionless</td></tr>')
 
 
-def _symbols(pf: dict, target: dict | None = None, notes: str = "") -> str:
+def _symbols(pf: dict, target: dict | None = None, notes: str = "", has_exp: bool = False) -> str:
     """A symbols-and-units table built from the pure form: output target, inputs/parameters, constants and functions."""
     rows = ""
     seen = set()
@@ -701,7 +760,16 @@ def _symbols(pf: dict, target: dict | None = None, notes: str = "") -> str:
                  f'<td data-label="Meaning">{E(tmean)}</td>'
                  f'<td data-label="Unit (SI)">{tunit}</td></tr>')
     funcs = pf.get("functions") or {}
-    for k, sym in (pf.get("symbols") or {}).items():
+    consts = pf.get("constants") or []
+    syms = pf.get("symbols") or {}
+    uses_charge_e = "e" in consts or "e" in syms
+    uses_euler_e = (
+        has_exp
+        or "fermi" in funcs
+        or "exp(" in " ".join((pf.get("text") or {}).values())
+        or 'mathvariant="normal">e<' in " ".join((pf.get("mathml") or {}).values())
+    )
+    for k, sym in syms.items():
         if k in seen:
             continue
         seen.add(k)
@@ -721,18 +789,24 @@ def _symbols(pf: dict, target: dict | None = None, notes: str = "") -> str:
         rows += (f'<tr><td class="sym" data-label="Symbol">{_sym_html(k)}</td>'
                  f'<td data-label="Meaning">{meaning_html}</td>'
                  f'<td data-label="Unit (SI)">{_unit_html(sym.get("unit") or "")}</td></tr>')
-    for k in pf.get("constants") or []:
+    for k in consts:
         if k in seen:
             continue
         seen.add(k)
         info = CONSTANT_INFO.get(k)
         if info:
             csym, cmean, cunit = info
+            if k == "e" and uses_euler_e:
+                cmean = cmean + "; italic <i>e</i> is the elementary charge, not Euler&rsquo;s number"
         else:
             csym, cmean, cunit = _sym_html(k), "named constant", "dimensionless"
         rows += (f'<tr><td class="sym" data-label="Symbol">{csym}</td>'
                  f'<td data-label="Meaning">{cmean}</td>'
                  f'<td data-label="Unit (SI)">{cunit}</td></tr>')
+    if uses_charge_e and uses_euler_e and "e_math" not in seen and "E_euler" not in seen:
+        rows += ('<tr><td class="sym" data-label="Symbol">exp(&middot;) / <span style="font-style:normal">e</span></td>'
+                 '<td data-label="Meaning">Euler&rsquo;s number (2.71828183&hellip;), written as <code>exp(&hellip;)</code> or upright e to distinguish it from the elementary charge <i>e</i></td>'
+                 '<td data-label="Unit (SI)">dimensionless</td></tr>')
     for k, d in funcs.items():
         rows += _fn_row(k, d)
     if not rows:
@@ -804,7 +878,7 @@ def _is_tuned_frac(p_node, q_node, tuned_set: set[str], tuned_counts: dict[str, 
     return None
 
 
-def _ast_to_mml(node, tuned_set: set[str], tuned_counts: dict[str, int], prec: int = 0) -> str:
+def _ast_to_mml(node, tuned_set: set[str], tuned_counts: dict[str, int], prec: int = 0, use_exp_fn: bool = False) -> str:
     """Render a Python math AST node to clean presentation MathML, keeping tuned numbers highlighted."""
     if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
         s = _num_token(node.value)
@@ -828,22 +902,25 @@ def _ast_to_mml(node, tuned_set: set[str], tuned_counts: dict[str, int], prec: i
             return f"<mi>{E(GREEK[n])}</mi>"
         return f"<mi>{E(n)}</mi>"
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
-        inner = _ast_to_mml(node.operand, tuned_set, tuned_counts, 3)
+        inner = _ast_to_mml(node.operand, tuned_set, tuned_counts, 3, use_exp_fn)
         return f"<mrow><mo>&#x2212;</mo>{inner}</mrow>"
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and len(node.args) == 1:
         fn = node.func.id
         arg = node.args[0]
         if fn == "sqrt":
-            return f"<msqrt>{_ast_to_mml(arg, tuned_set, tuned_counts, 0)}</msqrt>"
+            return f"<msqrt>{_ast_to_mml(arg, tuned_set, tuned_counts, 0, use_exp_fn)}</msqrt>"
         if fn == "exp":
-            return f'<msup><mi mathvariant="normal">e</mi>{_ast_to_mml(arg, tuned_set, tuned_counts, 0)}</msup>'
+            arg_mml = _ast_to_mml(arg, tuned_set, tuned_counts, 0, use_exp_fn)
+            if use_exp_fn:
+                return f'<mrow><mi mathvariant="normal">exp</mi><mo>(</mo>{arg_mml}<mo>)</mo></mrow>'
+            return f'<msup><mi mathvariant="normal">e</mi>{arg_mml}</msup>'
         if fn == "besselk0":
-            return f"<mrow><msub><mi>K</mi><mn>0</mn></msub><mo>(</mo>{_ast_to_mml(arg, tuned_set, tuned_counts, 0)}<mo>)</mo></mrow>"
+            return f"<mrow><msub><mi>K</mi><mn>0</mn></msub><mo>(</mo>{_ast_to_mml(arg, tuned_set, tuned_counts, 0, use_exp_fn)}<mo>)</mo></mrow>"
         if fn == "besselk1":
-            return f"<mrow><msub><mi>K</mi><mn>1</mn></msub><mo>(</mo>{_ast_to_mml(arg, tuned_set, tuned_counts, 0)}<mo>)</mo></mrow>"
+            return f"<mrow><msub><mi>K</mi><mn>1</mn></msub><mo>(</mo>{_ast_to_mml(arg, tuned_set, tuned_counts, 0, use_exp_fn)}<mo>)</mo></mrow>"
         if fn == "log":
             fn = "ln"
-        return f'<mrow><mi mathvariant="normal">{E(fn)}</mi><mo>(</mo>{_ast_to_mml(arg, tuned_set, tuned_counts, 0)}<mo>)</mo></mrow>'
+        return f'<mrow><mi mathvariant="normal">{E(fn)}</mi><mo>(</mo>{_ast_to_mml(arg, tuned_set, tuned_counts, 0, use_exp_fn)}<mo>)</mo></mrow>'
     if isinstance(node, ast.BinOp):
         op = node.op
         if isinstance(op, (ast.Add, ast.Sub)):
@@ -858,14 +935,14 @@ def _ast_to_mml(node, tuned_set: set[str], tuned_counts: dict[str, int], prec: i
             out = []
             for sign, t in terms:
                 if sign is None:
-                    out.append(_ast_to_mml(t, tuned_set, tuned_counts, 1))
+                    out.append(_ast_to_mml(t, tuned_set, tuned_counts, 1, use_exp_fn))
                 elif sign == "+":
                     if isinstance(t, ast.UnaryOp) and isinstance(t.op, ast.USub):
-                        out.append("<mo>&#x2212;</mo>" + _ast_to_mml(t.operand, tuned_set, tuned_counts, 2))
+                        out.append("<mo>&#x2212;</mo>" + _ast_to_mml(t.operand, tuned_set, tuned_counts, 2, use_exp_fn))
                     else:
-                        out.append("<mo>+</mo>" + _ast_to_mml(t, tuned_set, tuned_counts, 1))
+                        out.append("<mo>+</mo>" + _ast_to_mml(t, tuned_set, tuned_counts, 1, use_exp_fn))
                 else:
-                    out.append("<mo>&#x2212;</mo>" + _ast_to_mml(t, tuned_set, tuned_counts, 2))
+                    out.append("<mo>&#x2212;</mo>" + _ast_to_mml(t, tuned_set, tuned_counts, 2, use_exp_fn))
             res = "<mrow>" + "".join(out) + "</mrow>"
             return f"<mrow><mo>(</mo>{res}<mo>)</mo></mrow>" if prec > 1 else res
         if isinstance(op, ast.Div):
@@ -873,12 +950,12 @@ def _ast_to_mml(node, tuned_set: set[str], tuned_counts: dict[str, int], prec: i
             if tf:
                 pv, qv = tf.split("/")
                 return f'<mfrac class="tn"><mn>{E(pv)}</mn><mn>{E(qv)}</mn></mfrac>'
-            num = _ast_to_mml(node.left, tuned_set, tuned_counts, 0)
-            den = _ast_to_mml(node.right, tuned_set, tuned_counts, 0)
+            num = _ast_to_mml(node.left, tuned_set, tuned_counts, 0, use_exp_fn)
+            den = _ast_to_mml(node.right, tuned_set, tuned_counts, 0, use_exp_fn)
             return f"<mfrac>{num}{den}</mfrac>"
         if isinstance(op, ast.Mult):
-            a = _ast_to_mml(node.left, tuned_set, tuned_counts, 2)
-            b = _ast_to_mml(node.right, tuned_set, tuned_counts, 2)
+            a = _ast_to_mml(node.left, tuned_set, tuned_counts, 2, use_exp_fn)
+            b = _ast_to_mml(node.right, tuned_set, tuned_counts, 2, use_exp_fn)
             # Use explicit dot between two numbers or fractions; invisible times otherwise
             sep = "<mo>&#xB7;</mo>" if (
                 isinstance(node.left, ast.BinOp) and isinstance(node.left.op, ast.Div)
@@ -887,10 +964,10 @@ def _ast_to_mml(node, tuned_set: set[str], tuned_counts: dict[str, int], prec: i
             res = f"<mrow>{a}{sep}{b}</mrow>"
             return f"<mrow><mo>(</mo>{res}<mo>)</mo></mrow>" if prec > 2 else res
         if isinstance(op, ast.Pow):
-            base = _ast_to_mml(node.left, tuned_set, tuned_counts, 4)
+            base = _ast_to_mml(node.left, tuned_set, tuned_counts, 4, use_exp_fn)
             if isinstance(node.left, (ast.BinOp, ast.UnaryOp)):
-                base = f"<mrow><mo>(</mo>{_ast_to_mml(node.left, tuned_set, tuned_counts, 0)}<mo>)</mo></mrow>"
-            exp_ = _ast_to_mml(node.right, tuned_set, tuned_counts, 0)
+                base = f"<mrow><mo>(</mo>{_ast_to_mml(node.left, tuned_set, tuned_counts, 0, use_exp_fn)}<mo>)</mo></mrow>"
+            exp_ = _ast_to_mml(node.right, tuned_set, tuned_counts, 0, use_exp_fn)
             return f"<msup>{base}{exp_}</msup>"
     return f"<mtext>{E(ast.unparse(node))}</mtext>"
 
@@ -973,6 +1050,8 @@ def _named_parts(expr: str, target_name: str, tuned: list[str], title: str) -> t
         tree = ast.parse(expr, mode="eval").body
     except SyntaxError:
         return None
+    # If the formula uses 'e' as a symbol (elementary charge), render exp(...) as exp(...) so it is never confused with e
+    use_exp_fn = any(isinstance(nd, ast.Name) and nd.id == "e" for nd in ast.walk(tree))
 
     # Substitute common repeated dimensionless combinations
     sub_var = None
@@ -1031,13 +1110,13 @@ def _named_parts(expr: str, target_name: str, tuned: list[str], title: str) -> t
         if sub_var:
             sn, sast, smean = sub_var
             parts.append(f'<div class="part"><div class="part-lbl">Dimensionless variable ({E(smean)})</div>'
-                         f'{_mml_block(f"<mi>{E(sn)}</mi>", _ast_to_mml(sast, set(), {}), f"{sn} = {ast.unparse(sast)}")}</div>')
+                         f'{_mml_block(f"<mi>{E(sn)}</mi>", _ast_to_mml(sast, set(), {}, 0, use_exp_fn), f"{sn} = {ast.unparse(sast)}")}</div>')
         parts.append(f'<div class="part"><div class="part-lbl">{E(label_a)}</div>'
-                     f'{_mml_block(a_call, _ast_to_mml(A, tuned_set, counts), f"A({vname}) = {ast.unparse(A)}")}</div>')
+                     f'{_mml_block(a_call, _ast_to_mml(A, tuned_set, counts, 0, use_exp_fn), f"A({vname}) = {ast.unparse(A)}")}</div>')
         parts.append(f'<div class="part"><div class="part-lbl">{E(label_b)}</div>'
-                     f'{_mml_block(b_call, _ast_to_mml(B, tuned_set, counts), f"B({vname}) = {ast.unparse(B)}")}</div>')
+                     f'{_mml_block(b_call, _ast_to_mml(B, tuned_set, counts, 0, use_exp_fn), f"B({vname}) = {ast.unparse(B)}")}</div>')
         parts.append(f'<div class="part"><div class="part-lbl">Switch (0 to 1)</div>'
-                     f'{_mml_block(w_call, _ast_to_mml(w, tuned_set, counts), f"w({vname}) = {ast.unparse(w)}")}</div>')
+                     f'{_mml_block(w_call, _ast_to_mml(w, tuned_set, counts, 0, use_exp_fn), f"w({vname}) = {ast.unparse(w)}")}</div>')
         return '<div class="parts">' + "".join(parts) + '</div>'
 
     # Try direct blend: B + (A-B)/(1+D) or w*A + (1-w)*B
@@ -1050,18 +1129,18 @@ def _named_parts(expr: str, target_name: str, tuned: list[str], title: str) -> t
         pref, body = tree.left, tree.right
         m = _match_blend(body)
         if m:
-            pref_mml = _ast_to_mml(pref, tuned_set, counts, 2)
+            pref_mml = _ast_to_mml(pref, tuned_set, counts, 2, use_exp_fn)
             return render_blend_parts(f"<mrow>{pref_mml}<mo>&#xB7;</mo><mo>[</mo>{blend_mml}<mo>]</mo></mrow>", *m), unmarked
         if isinstance(body, ast.Call) and isinstance(body.func, ast.Name) and body.func.id == "sqrt" and len(body.args) == 1:
             m = _match_blend(body.args[0])
             if m:
-                pref_mml = _ast_to_mml(pref, tuned_set, counts, 2)
+                pref_mml = _ast_to_mml(pref, tuned_set, counts, 2, use_exp_fn)
                 return render_blend_parts(f"<mrow>{pref_mml}<mo>&#x2062;</mo><msqrt>{blend_mml}</msqrt></mrow>", *m), unmarked
         if isinstance(body, ast.BinOp) and isinstance(body.op, ast.Pow):
             m = _match_blend(body.left)
             if m:
-                pref_mml = _ast_to_mml(pref, tuned_set, counts, 2)
-                pow_mml = _ast_to_mml(body.right, tuned_set, counts, 0)
+                pref_mml = _ast_to_mml(pref, tuned_set, counts, 2, use_exp_fn)
+                pow_mml = _ast_to_mml(body.right, tuned_set, counts, 0, use_exp_fn)
                 return render_blend_parts(
                     f"<mrow>{pref_mml}<mo>&#xB7;</mo><msup><mrow><mo>[</mo>{blend_mml}<mo>]</mo></mrow>{pow_mml}</msup></mrow>",
                     *m,
@@ -1075,18 +1154,18 @@ def _named_parts(expr: str, target_name: str, tuned: list[str], title: str) -> t
             b_sym = dl.right.id
             g_call = f"<mrow><mi>g</mi><mo>(</mo>{v_mml}<mo>)</mo></mrow>"
             l_call = f"<mrow><mi>L</mi><mo>(</mo>{v_mml}<mo>)</mo></mrow>"
-            num_m = _ast_to_mml(tree.left, tuned_set, counts, 0)
-            b_m = _ast_to_mml(dl.right, set(), {})
+            num_m = _ast_to_mml(tree.left, tuned_set, counts, 0, use_exp_fn)
+            b_m = _ast_to_mml(dl.right, set(), {}, 0, use_exp_fn)
             rhs = f"<mfrac>{num_m}<mrow><mfrac>{g_call}{b_m}</mfrac><mo>+</mo>{l_call}</mrow></mfrac>"
             parts = [f'<div class="part"><div class="part-lbl">Joined form</div>{_mml_block(lhs, rhs, f"{title} joined form")}</div>']
             if sub_var:
                 sn, sast, smean = sub_var
                 parts.append(f'<div class="part"><div class="part-lbl">Dimensionless variable ({E(smean)})</div>'
-                             f'{_mml_block(f"<mi>{E(sn)}</mi>", _ast_to_mml(sast, set(), {}), f"{sn} = {ast.unparse(sast)}")}</div>')
+                             f'{_mml_block(f"<mi>{E(sn)}</mi>", _ast_to_mml(sast, set(), {}, 0, use_exp_fn), f"{sn} = {ast.unparse(sast)}")}</div>')
             parts.append(f'<div class="part"><div class="part-lbl">Weighted-mobility factor</div>'
-                         f'{_mml_block(g_call, _ast_to_mml(dl.left, tuned_set, counts), f"g({vname}) = {ast.unparse(dl.left)}")}</div>')
+                         f'{_mml_block(g_call, _ast_to_mml(dl.left, tuned_set, counts, 0, use_exp_fn), f"g({vname}) = {ast.unparse(dl.left)}")}</div>')
             parts.append(f'<div class="part"><div class="part-lbl">Reduced Lorenz number</div>'
-                         f'{_mml_block(l_call, _ast_to_mml(dr, tuned_set, counts), f"L({vname}) = {ast.unparse(dr)}")}</div>')
+                         f'{_mml_block(l_call, _ast_to_mml(dr, tuned_set, counts, 0, use_exp_fn), f"L({vname}) = {ast.unparse(dr)}")}</div>')
             return '<div class="parts">' + "".join(parts) + '</div>', unmarked
 
     return None
@@ -1114,28 +1193,92 @@ def _proven_where(v) -> str:
     return f"proven for {E(where)}" if where else "proven over the whole range"
 
 
+def _human_agent(text: str) -> str:
+    """Make internal tool labels readable: 'codex-cli (gpt-6-luna)' -> 'GPT-6 Luna', 'Claude (Opus 5.5), by hand' -> 'Claude Opus 5.5'."""
+    s = (text or "").strip()
+    if not s:
+        return ""
+    s = re.sub(r",?\s*by hand\b", "", s, flags=re.I).strip()
+    m = re.match(r"^(?:claude-cli|codex-cli|cursor-cli|agy-cli|antigravity-cli)\s*\(([^)]+)\)$", s, flags=re.I)
+    if m:
+        s = m.group(1).strip()
+    s = re.sub(r"^Claude\s*\(([^)]+)\)$", r"Claude \1", s)
+    s = re.sub(r"\bgpt-(\d+(?:\.\d+)?)-([a-z]+)\b", lambda x: f"GPT-{x.group(1)} {x.group(2).capitalize()}", s, flags=re.I)
+    return s
+
+
+def _summary_strip(v: dict, target_info: dict) -> str:
+    """Four-line lookup summary directly under the formula title: exact definition, everyday formula,
+    proven bound + measured error (labelled separately), tuned numbers, and verdict record link."""
+    best = v.get("most_exact_formula")
+    if not best:
+        return ""
+    use = v.get("formula_in_use")
+    ex_raw = pretty_math_prose((v.get("exact_definition") or {}).get("text") or "")
+    if len(ex_raw) > 150:
+        head = ex_raw.split(";")[0].strip()
+        if 30 <= len(head) <= 150:
+            ex_text = head
+        else:
+            ex_text = ex_raw[:147].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    else:
+        ex_text = ex_raw
+    rid = f'{v["id"]}/{best["id"]}'
+    rec_href = best["record"].replace(SITE, "../", 1) if str(best.get("record") or "").startswith(SITE) else ""
+    rec_link = (f'<a href="{E(rec_href)}">Verdict record {E(rid)} &rsaquo;</a>' if rec_href
+                else link(best["record"], "Verdict record " + E(rid) + " &rsaquo;"))
+    acc_bits = []
+    if has_proven_bound(v):
+        acc_bits.append(f'<b>Proven bound:</b> &le; {E(pct_up(v["proven_error_bound"]["bound"]))} ({_proven_where(v)})')
+    if best.get("largest_error") is not None:
+        acc_bits.append(f'<b>Measured:</b> {E(best["largest_error_text"])} on 400 points')
+    elif not acc_bits:
+        acc_bits.append("Agrees with measurements within their uncertainty")
+    ir = v.get("in_range")
+    if ir and ir.get("times_more_accurate") and ir["times_more_accurate"] >= 1.5:
+        acc_bits.append(f'at least {ir["times_more_accurate"]:,.0f}&times; vs formula in use ({E(ir["range"])}, unrounded errors)')
+    elif v.get("times_more_accurate") and v["times_more_accurate"] >= 1.5 and use and use.get("largest_error_text"):
+        acc_bits.append(f'{v["times_more_accurate"]:,.0f}&times; vs formula in use ({E(use["largest_error_text"])}, unrounded errors)')
+    n_tuned = len(best.get("tuned_numbers") or [])
+    tuned_list = (": " + E(", ".join(best["tuned_numbers"]))) if best.get("tuned_numbers") else ""
+    base_tuned = ""
+    if use and use.get("tuned_numbers") is not None:
+        base_tuned = f' (formula in use: {len(use["tuned_numbers"])})'
+    tuned_str = f'<b>{n_tuned} tuned number{"" if n_tuned == 1 else "s"}</b>{tuned_list}{base_tuned}'
+    return (
+        '<dl class="summary-strip" aria-label="Formula summary">'
+        f'<div class="srow"><dt>Exact definition</dt><dd>{E(ex_text)} <a href="#exact">Definition &amp; symbols &darr;</a></dd></div>'
+        f'<div class="srow"><dt>Most exact everyday formula</dt><dd><b>{E(best["name"])}</b> &mdash; <a href="#most-exact">Jump to equation &darr;</a></dd></div>'
+        f'<div class="srow"><dt>Accuracy</dt><dd>{" &middot; ".join(acc_bits)}</dd></div>'
+        f'<div class="srow"><dt>Tuned numbers &amp; record</dt><dd>{tuned_str} &middot; {rec_link}</dd></div>'
+        '</dl>'
+    )
+
+
 def formula_page(lib, v, css):
     best, use = v["most_exact_formula"], v["formula_in_use"]
     chips = "".join(f'<span class="chip">{E(lib["fields"][f])}</span>' for f in v["fields"])
     target_info = v.get("_target") or {}
+    tname = target_info.get("name") or ""
     notes_str = v.get("_notes") or ""
+    summary = _summary_strip(v, target_info)
     if best:
         ir = v.get("in_range")
         if ir:
-            more = (f'<p><b>At least {ir["times_more_accurate"]:,.0f} times</b> more accurate in the range the formula in use '
+            more = (f'<p><b>At least {ir["times_more_accurate"]:,.0f} times</b> more accurate (computed from unrounded errors) in the range the formula in use '
                     f'was made for ({E(ir["range"])}): its error there is {pct(ir["error"])} ({E(ir["source"])}); this '
                     f'formula&rsquo;s is {pct(best["largest_error"])} over the whole range.'
                     + (f' Over the whole range the formula in use is off by {E(use["largest_error_text"])}, outside what '
                        'it was made for.' if use and use.get("largest_error_text") else "") + '</p>')
         elif v["times_more_accurate"] and v["times_more_accurate"] >= 1.5:
             same = use and use.get("data_hash") and use.get("data_hash") == best.get("data_hash")
-            more = (f'<p><b>{v["times_more_accurate"]:,.0f} times</b> more accurate than the formula in use, both measured '
+            more = (f'<p><b>{v["times_more_accurate"]:,.0f} times</b> more accurate (computed from unrounded errors) than the formula in use, both measured '
                     + (f'on the same 400-point grid (the same data file, sha256 {E(best["data_hash"][:12])}&hellip;).'
                        if same else 'by the referee on the same problem.') + '</p>')
         else:
             more = ""
         pf_best = (v.get("pure") or {}).get("most_exact_formula") or {}
-        parts_res = _named_parts(best["expression"], target_info.get("name") or "", best["tuned_numbers"], v["title"])
+        parts_res = _named_parts(best["expression"], tname, best["tuned_numbers"], v["title"])
         if parts_res:
             eq_block, unmarked = parts_res
             parts_note = '<p class="note">Shown as named parts for reading; the copy buttons and &ldquo;as text&rdquo; below give the single expanded equation.</p>'
@@ -1150,38 +1293,48 @@ def formula_page(lib, v, css):
                       + (f' Not marked, because the same number also appears elsewhere in it: {E(", ".join(unmarked))}.'
                          if unmarked else "") + '</p>' if best["tuned_numbers"] and (pf_best or parts_res) else "")
         rid = f'{v["id"]}/{best["id"]}'
-        top = (f'<div class="box"><h2>Most exact formula on record</h2>'
-               + ((f'<div class="nums"><div class="num"><b>&le; {E(pct_up(v["proven_error_bound"]["bound"]))}</b><span>{_proven_where(v)}</span></div>'
+        stat_count = (2 if has_proven_bound(v) else 1) + 1 + (1 if use and use.get("largest_error_text") else 0)
+        nums_cls = "nums4" if stat_count == 4 else "nums"
+        replay_cmd = f"nullius rejudge --ledger nullius-ledger --record {rid}"
+        replay_box = (f'<div class="code"><div class="codebar"><span>Replay this verdict '
+                      f'(<a href="../verify/#audit">install &amp; clone steps</a>)</span>'
+                      f'{_copy("Copy replay command", replay_cmd, "Copy")}</div>'
+                      f'<pre><code>{E(replay_cmd)}</code></pre></div>')
+        top = (f'<div class="box" id="most-exact"><h2>Most exact formula on record</h2>'
+               + ((f'<div class="{nums_cls}"><div class="num"><b>&le; {E(pct_up(v["proven_error_bound"]["bound"]))}</b><span>{_proven_where(v)}</span></div>'
                    f'<div class="num"><b>{E(best["largest_error_text"])}</b><span>largest error, measured at 400 points</span></div>')
                   if has_proven_bound(v) else
-                  f'<div class="nums"><div class="num"><b>{E(best["largest_error_text"])}</b><span>largest error, measured at 400 points</span></div>'
+                  f'<div class="{nums_cls}"><div class="num"><b>{E(best["largest_error_text"])}</b><span>largest error, measured at 400 points</span></div>'
                   if best["largest_error"] is not None else
-                  '<div class="nums"><div class="num"><b>&#x2713;</b><span>agrees with the measurements and the simulation, within their uncertainty</span></div>')
+                  f'<div class="{nums_cls}"><div class="num"><b>&#x2713;</b><span>agrees with the measurements and the simulation, within their uncertainty</span></div>')
                + f'<div class="num"><b>{len(best["tuned_numbers"])}</b><span>tuned numbers{": " + E(", ".join(best["tuned_numbers"])) if best["tuned_numbers"] else ""}</span></div>'
                + (f'<div class="num old"><b>{E(use["largest_error_text"])}</b><span>the formula in use, same grid; '
                   f'{len(use.get("tuned_numbers") or [])} tuned numbers</span></div>' if use and use.get("largest_error_text") else "")
                + f'</div>{more}' + (f'<p class="note">{E(v["comparison_note"])}</p>' if v.get("comparison_note") else "") + f'{_proof(v)}'
                + f'<p class="note">Verdict record: {link(best["record"], "gate-by-gate verdict (" + E(rid) + ")")}.</p>'
-               + (f'<p class="note">The formula in use, {E(use.get("name") or "")}, did not pass Nullius&rsquo;s checks: '
+               + (f'<p class="note">Outside Nullius&rsquo;s 0.1% accuracy budget ({E(use.get("name") or "the formula in use")} was not designed for that bar): '
                   f'{E(plain_stats(use.get("reason") or ""))}.</p>' if use and use.get("survived") is False and use.get("reason") else "")
                + f'<p class="law">{E(best["name"])}</p>'
                + (f'<p class="kind">{E(best["label"])}</p>' if best["label"] else "")
                + eq_block + parts_note + tuned_note
-               + (_copies(pf_best, v["title"], "the most exact formula") if pf_best else "")
-               + f'<details><summary>The formula as judged, as text (single expanded equation)</summary><pre>{E(best["expression"])}</pre></details><p class="meta">Judged {E(best["judged"])} by referee {E(best["referee"])} &middot; {link(best["record"], "verdict " + E(rid))} &middot; replay it: <code>nullius rejudge --ledger nullius-ledger --record {E(rid)}</code></p></div>')
+               + (_copies(pf_best, v["title"], "the most exact formula", tname) if pf_best else "")
+               + f'<details><summary>The formula as judged, as text (single expanded equation)</summary><pre>{E(best["expression"])}</pre></details>'
+               + f'<p class="meta">Judged {E(best["judged"])} by referee {E(best["referee"])} &middot; {link(best["record"], "verdict " + E(rid))}</p>'
+               + replay_box + '</div>')
     else:
-        top = '<div class="box"><h2>Most exact formula on record</h2><p>None has passed the checks yet. It is an open question.</p></div>'
+        top = '<div class="box" id="most-exact"><h2>Most exact formula on record</h2><p>None has passed the checks yet. It is an open question.</p></div>'
     ex = v["exact_definition"]
     pure_ = v.get("pure") or {}
     pd = pure_.get("exact_definition")
     shown, extra = "", ""
     if pd:
-        rows_ = "".join(f'<div class="eq">{sanitize_mathml(m, v["id"]).replace("<math ", f"<math aria-label=" + chr(34) + E(lab) + chr(34) + " ", 1)}</div>'
+        rows_ = "".join(f'<div class="eq">{_unify_mathml(sanitize_mathml(m, v["id"])).replace("<math ", f"<math aria-label=" + chr(34) + E(lab) + chr(34) + " ", 1)}</div>'
                         for _, lab, m, _ in _forms(pd, v["title"]))
         tv = pd.get("test_values") or []
         tvr = "".join(f'<tr><td data-label="At"><code>{E(", ".join(f"{a}={b}" for a, b in {**(t.get("inputs") or {}), **t["at"]}.items()))}</code></td>'
                       f'<td data-label="Value"><code>{E(t["value"])}</code></td></tr>' for t in tv[:5])
-        shown = rows_ + _copies(pd, v["title"], "the exact definition") + _symbols(pd, target_info, notes_str)
+        best_has_exp = bool(best and "exp(" in (best.get("expression") or ""))
+        shown = rows_ + _copies(pd, v["title"], "the exact definition", tname) + _symbols(pd, target_info, notes_str, has_exp=best_has_exp)
         extra = (f'<p class="note">Exact master, fingerprint <code>{E(pd["fingerprint"][:22])}&hellip;</code>. '
                  + ('Text, LaTeX, MathML and Python are all generated from it, and checked to read back to it exactly and '
                     'to agree with it to 40 digits.</p>' if _all_passed(pd.get("checks")) else
@@ -1192,7 +1345,7 @@ def formula_page(lib, v, css):
                     f'<thead><tr class="hd"><th>at (inputs in SI units, then the internal variable)</th><th>value</th></tr></thead><tbody>{tvr}</tbody></table><p class="note">5 shown; all {len(tv)}: '
                     f'<a href="pure/{E(v["id"])}.json">pure/{E(v["id"])}.json</a></p></details>' if tv else ""))
     dfor = v.get("defined_for") or ""
-    exact = (f'<div class="box"><h2>Exact definition</h2>'
+    exact = (f'<div class="box" id="exact"><h2>Exact definition</h2>'
              + (f'<p><b>What it assumes:</b> this is {E(dfor)}.</p>' if dfor and dfor != v["computes"] else "")
              + (shown or f'<p>{E(ex["text"])}</p>')
              + ('<p class="note">It has a closed form: the formula above is exact.</p>' if ex.get("closed_form_exists")
@@ -1223,9 +1376,11 @@ def formula_page(lib, v, css):
         if use and use.get("expression") and not use.get("largest_error_text"):
             inuse = (f'<p>Formula in use: {E(use.get("name") or "")}: <code>{E(use["expression"])}</code> '
                      f'<span class="plain">{E(use.get("source") or "")}</span> (not yet judged by the referee)</p>')
-        con_ = (f'<div class="box"><h2>How this entry was checked</h2><p>Written by {E(chk["author"])}; checked by '
+        author_h = _human_agent(chk["author"])
+        reviewer_h = _human_agent(chk.get("reviewer") or "")
+        con_ = (f'<div class="box"><h2>How this entry was checked</h2><p>Drafted with {E(author_h)}; checked by '
                 'Nullius (units, the same value at 30 and 50 digits, every limit, every published value, anchored '
-                f'to outside sources); reviewed by {E(chk.get("reviewer") or "")}, verdict: {E(chk.get("review") or "")}.'
+                f'to outside sources); independently reviewed with {E(reviewer_h)}, verdict: {E(chk.get("review") or "")}.'
                 + (f' Standard reference: {E(chk["reference"].rstrip("."))}.' if chk.get("reference") else "")
                 + '</p>' + (f'<p><b>Settled {E(chk["settled"].get("date", ""))}:</b> {E(chk["settled"].get("outcome", ""))} '
                             f'{E(chk["settled"].get("note", ""))} {link(chk["settled"].get("lean_file"), "The Lean proof")}.</p>'
@@ -1236,12 +1391,15 @@ def formula_page(lib, v, css):
         con_ = ""
     body = (f'<p class="crumbs"><a href="index.html">&#x2039; Formula library</a></p>{map_back(v["id"])}<h1>{E(v["title"])}</h1>'
             f'<p class="sub">{E(v["plain"] or cap(v["computes"]))}</p><div class="chips">{chips}</div>'
-            f'{exact}{_lean_box(v)}{top}{table}{con_}{lin}{con}'
+            f'{summary}{exact}{_lean_box(v)}{top}{table}{con_}{lin}{con}'
             f'<p class="note">For agents: <a href="{E(v["id"])}.json">{E(v["id"])}.json</a> &middot; <code>nullius lookup {E(v["id"])}</code></p>'
-            '<script>document.querySelectorAll(".eq").forEach(e=>{if(e.scrollWidth>e.clientWidth+4){e.classList.add("wide");e.tabIndex=0;'
-            'e.setAttribute("role","region");e.setAttribute("aria-label","Formula, wider than the screen: scroll sideways");'
-            'const p=document.createElement("p");p.className="note";p.textContent="Wider than the screen: scroll the formula sideways →";'
-            'e.after(p)}})</script>')
+            '<script>(()=>{const markEq=()=>document.querySelectorAll(".eq").forEach(e=>{const over=e.scrollWidth>e.clientWidth+4;'
+            'const next=e.nextElementSibling&&e.nextElementSibling.classList.contains("scroll-hint")?e.nextElementSibling:null;'
+            'e.classList.toggle("wide",over);if(over){e.tabIndex=0;e.setAttribute("role","region");'
+            'e.setAttribute("aria-label","Formula, wider than the screen: scroll sideways");'
+            'if(!next){const p=document.createElement("p");p.className="note scroll-hint";p.textContent="Wider than the screen: scroll the formula sideways →";e.after(p)}}'
+            'else{e.removeAttribute("tabindex");e.removeAttribute("role");if(next)next.remove()}});'
+            'markEq();addEventListener("resize",markEq)})()</script>')
     return _shell(f'{v["title"]} - Stoodfast', body, css, v["computes"],
                   f'<link rel="alternate" type="application/json" href="{E(v["id"])}.json">')
 
@@ -1269,7 +1427,7 @@ def _field_slug(f: str) -> str:
 
 
 def compact_index(lib, out) -> dict:
-    """formulas/compact.json: a lightweight id/title/field lookup index (<80 KB) for agents and web-fetch tools."""
+    """formulas/compact.json: a lightweight id/title/field lookup index for agents and web-fetch tools."""
     used = sorted({f for v in out.values() for f in v["fields"]})
     return {
         "about": "Compact lookup index of every Stoodfast formula: id -> [title, fields, error_summary]. "

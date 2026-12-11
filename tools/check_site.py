@@ -219,6 +219,16 @@ def r7_design_checks():
         switch_html = parts_html.split("Switch (0 to 1)", 1)[-1]
         check("named parts switch does not split 2**(29/5) into 32 and 4/5",
               "<mn>32</mn>" not in switch_html and "<mn>4</mn><mn>5</mn>" not in switch_html, switch_html)
+        check("named parts renders exp(2 - x) when e is elementary charge",
+              '<mi mathvariant="normal">exp</mi>' in parts_html, parts_html)
+
+    # Hall factor exact definition Copy LaTeX/Python/text and 4-line summary strip
+    hf_pure = library.pure_forms().get("hall-factor")
+    if hf_pure:
+        copies_html = library._copies(hf_pure["exact_definition"], "Hall factor", "the exact definition", "r_H")
+        check("hall-factor Copy LaTeX starts with r_H =", "r_H = " in copies_html, copies_html[:220])
+        check("hall-factor Copy Python defines r_H and S", "def r_H(" in copies_html and "def S(" in copies_html, copies_html)
+        check("hall-factor Copy text includes r_H = and S =", "r_H = (3/4)*fermi" in copies_html and "S = k_B*" in copies_html, copies_html)
 
     # Every constant across all pure forms has an explicit SI unit in CONSTANT_INFO
     missing_consts = set()
@@ -230,19 +240,23 @@ def r7_design_checks():
     check("all pure-form constants have SI units in CONSTANT_INFO", not missing_consts,
           f"missing: {sorted(missing_consts)}")
 
-    # Agent llms.txt size (<10 KB) and shared lookup file with paste prompt
+    # Agent llms.txt size (<10 KB), accurate compact.json size, and shared lookup file with paste prompt
     lib, lib_entries = library.entries(meta, by_pack)
     findings_feed = build.feed(meta, laws)
     graph = library.graph(lib, lib_entries)
     counts = stoodfast.site_counts(lib_entries, graph, findings_feed)
     top = stoodfast.greatest(lib_entries)
-    llms_txt = stoodfast.guide(lib_entries, top, counts)
+    llms_txt = stoodfast.guide(lib_entries, top, counts, compact_bytes=133429)
     check("site llms.txt is under 10 KB", len(llms_txt.encode("utf-8")) < 10_000, f"{len(llms_txt.encode('utf-8'))} bytes")
-    check("site llms.txt names formulas/compact.json", "formulas/compact.json" in llms_txt)
-    agents_html = stoodfast.agents_page(lib_entries)
-    check("agents paste prompt names formulas/compact.json", "formulas/compact.json" in agents_html)
+    check("site llms.txt names formulas/compact.json with real size",
+          "formulas/compact.json" in llms_txt and "about 134 KB" in llms_txt and "under 80 KB" not in llms_txt)
+    agents_html = stoodfast.agents_page(lib_entries, compact_bytes=133429)
+    check("agents paste prompt names formulas/compact.json and real size",
+          "formulas/compact.json" in agents_html and "about 134 KB" in agents_html and "under 80 KB" not in agents_html)
+    check("agents uses slim codebar, no floating has-copy",
+          'class="codebar"' in agents_html and "has-copy" not in agents_html)
 
-    # Home: single BETA badge, distinct proven counts, Start here
+    # Home: single BETA badge, distinct proven counts, Start here, no floating copy buttons
     home_html = stoodfast.home(lib_entries, graph, findings_feed)
     beta_count = home_html.count('class="beta"')
     check("home shows BETA once", beta_count == 1, f"count={beta_count}")
@@ -250,39 +264,57 @@ def r7_design_checks():
     check("home distinguishes the two proven counts",
           "library formulas with a proven error bound" in home_html
           and "published everyday formulas whose quoted accuracy was audited" in home_html)
+    check("home uses codebar for agent quickstart", 'class="codebar"' in home_html)
 
-    # How we verify: linked overview cards, no skipped heading levels, computed vs lab
+    # How we verify: all 7 numbered overview cards, version explanation, no skipped heading levels
     v_html = stoodfast.verify_page()
-    check("verify overview cards link to sections", v_html.count('class="step"') == 4 and 'href="#sec-1"' in v_html)
+    check("verify overview cards cover sections 1 to 7 without gaps",
+          v_html.count('class="step"') == 7 and all(f'href="#sec-{i}"' in v_html for i in range(1, 8)))
+    check("verify explains package version vs recorded referee version",
+          "About the two version numbers:" in v_html and "Referee 0.4.2" in v_html)
+    check("verify uses slim codebar, no floating has-copy",
+          'class="codebar"' in v_html and "has-copy" not in v_html)
     levels = [int(m) for m in re.findall(r"<h([1-6])\b", v_html)]
     skipped = [(a, b) for a, b in zip(levels, levels[1:]) if b > a + 1]
     check("verify page has no skipped heading levels", not skipped, str(skipped))
     check("verify page states computed exact values vs lab measurements",
           "computed exact values" in v_html and "lab measurements" in v_html)
 
-    # Get involved: truthful hunt disclosure before command + phone-friendly path
+    # Get involved: truthful hunt disclosure before command, other-AI flags, phone path, no floating copy
     inv_html = stoodfast.involved_page()
     hunt_idx = inv_html.find("nullius hunt --ledger")
     sub_idx = inv_html.find("your own AI subscription")
     pub_idx = inv_html.find("without <code>--submit</code>")
     check("get-involved explains own AI subscription and publishing before hunt command",
           0 < sub_idx < hunt_idx and 0 < pub_idx < hunt_idx)
+    check("get-involved explains other AIs and true CLI flags",
+          "--proposer" in inv_html and "--auditors" in inv_html and "--ai" in inv_html)
     check("get-involved offers phone path and notes computer requirement",
           "On a phone?" in inv_html and "Needs a computer" in inv_html)
+    check("get-involved uses slim codebar, no floating has-copy",
+          'class="codebar"' in inv_html and "has-copy" not in inv_html)
 
-    # AI in science: single link per card
+    # AI in science: single link per card, no doubled Preprint
     ai_html = stoodfast.ai_page()
     cards = re.findall(r'<article class="item ai"[^>]*>.*?</article>', ai_html, re.S)
     check("ai-science renders cards", len(cards) > 0)
     bad_cards = [i for i, c in enumerate(cards) if c.count("<a ") != 1]
     check("ai-science has exactly one link per card", not bad_cards, f"cards with !=1 link: {bad_cards}")
+    doubled_preprint = [i for i, c in enumerate(cards) if re.sub(r"<[^>]+>", " ", c).lower().count("preprint") > 1]
+    check("ai-science cards never say Preprint twice", not doubled_preprint, f"cards: {doubled_preprint}")
 
-    # Proven-claims table: every row has a link and expandable worst point & source
+    # Proven-claims table: every row has a specific link (not generic folder) and filters
     inuse_html = stoodfast.in_use_section(set(lib_entries))
-    inuse_rows = re.findall(r"<tr>.*?</tr>", inuse_html, re.S)
+    inuse_rows = re.findall(r"<tr data-field=.*?</tr>", inuse_html, re.S)
     check("proven-claims table has rows for all IN_USE_PROVEN entries", len(inuse_rows) == len(stoodfast.IN_USE_PROVEN))
-    check("every proven-claims row links out and expands details",
-          all("<a " in r and 'class="inuse-detail"' in r for r in inuse_rows))
+    check("every proven-claims row links to specific library entry or proof script",
+          all("<a " in r and 'class="inuse-detail"' in r and f'href="{stoodfast.PROOFS}"' not in r for r in inuse_rows))
+    check("proven-claims table has field and verdict filters",
+          'id="inuse-field"' in inuse_html and 'id="inuse-verdict"' in inuse_html)
+
+    # Findings explainer states unrounded errors
+    check("findings explainer notes unrounded errors", "unrounded" in stoodfast.greatest_explainer().lower())
+    check("disclosure chevrons use proper CSS escape", r'content:"\203A"' in stoodfast.CSS)
 
     # No forbidden negative status lines
     forbidden = ("no users yet", "0 reviews", "not finished")

@@ -199,7 +199,7 @@ def tuned_numbers(expression):
     return seen
 
 
-def card(law, p, site):
+def card(law, p, site, default_who: tuple[str, str] | None = None):
     err, base = law["error"], law["baseline"]
     rows = ""
     if err is not None:
@@ -215,7 +215,14 @@ def card(law, p, site):
     who = ", ".join(law["contributors"])
     links = [link(p["writeup"], "Write-up and proof")] if p.get("writeup") else []
     links.append(link(f'{site["ledger"]}/blob/main/{law["file"]}', "Ledger record"))
-    return f'''<article class="card" data-level="{law["level"]}">
+    meta_bits = []
+    if not default_who or (who, law["proposer"]) != default_who:
+        meta_bits.append(f'Submitted by {E(who)} &middot; proposed by {E(law["proposer"])}')
+    meta_bits.append(E(law["last"][:10]))
+    meta_bits.append(f'referee {E(law["referee"])}')
+    if law["replications"]:
+        meta_bits.append(f'{law["replications"]} replication(s)')
+    return f'''<article class="card" data-level="{law["level"]}" data-pack="{E(law["pack"])}">
 <div class="tag l{law["level"]}">{LEVEL_NAME[law["level"]]}</div>
 <h3><a href="../formulas/{E(law["pack"])}.html" style="color:inherit">{E(p.get("title", law["pack"]))} &rsaquo;</a></h3>
 <p class="plain">{E(p.get("plain", ""))}</p>
@@ -225,7 +232,7 @@ def card(law, p, site):
 {f'<p class="kind">{E(law["kind"])}</p>' if law.get("kind") else ''}
 {f'<p class="note">{E(note)}</p>' if note else ''}
 <details><summary>The formula, as judged</summary><pre>{E(law["expression"])}</pre></details>
-<p class="meta">Submitted by {E(who)} · proposed by {E(law["proposer"])} · {E(law["last"][:10])} · referee {E(law["referee"])}{f' · {law["replications"]} replication(s)' if law["replications"] else ''}</p>
+<p class="meta">{" &middot; ".join(meta_bits)}</p>
 <p class="links">{" ".join(links)}</p>
 </article>'''
 
@@ -259,10 +266,14 @@ code{font:0.875rem ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--
 """
 
 JS = """
-const btns=[...document.querySelectorAll('.seg button')],cards=[...document.querySelectorAll('.card')],empty=document.getElementById('empty');
-function show(min,max){let n=0;cards.forEach(c=>{const l=+c.dataset.level,on=l>=min&&l<=max;c.classList.toggle('hide',!on);n+=on});empty.classList.toggle('hide',n>0)}
+const btns=[...document.querySelectorAll('.seg button')],cards=[...document.querySelectorAll('.card')],empty=document.getElementById('empty'),packSel=document.getElementById('pack-filter'),det=document.getElementById('judged-section');
+let curMin=3,curMax=3;
+function show(min,max){curMin=min;curMax=max;const pk=packSel?packSel.value:'';let n=0;cards.forEach(c=>{const l=+c.dataset.level,on=l>=min&&l<=max&&(!pk||c.dataset.pack===pk);c.classList.toggle('hide',!on);n+=on});empty.classList.toggle('hide',n>0)}
 btns.forEach(b=>b.addEventListener('click',()=>{btns.forEach(x=>x.setAttribute('aria-pressed',x===b));show(+b.dataset.min,+b.dataset.max)}));
-document.querySelectorAll('.stats a[data-jump]').forEach(a=>a.addEventListener('click',()=>{const[lo,hi]=a.dataset.jump.split(',').map(Number);show(lo,hi);btns.forEach(x=>x.setAttribute('aria-pressed',+x.dataset.min>=lo&&+x.dataset.max<=hi))}));
+if(packSel)packSel.addEventListener('change',()=>show(curMin,curMax));
+document.querySelectorAll('.stats a[data-jump]').forEach(a=>a.addEventListener('click',()=>{if(det)det.open=true;const[lo,hi]=a.dataset.jump.split(',').map(Number);show(lo,hi);btns.forEach(x=>x.setAttribute('aria-pressed',+x.dataset.min>=lo&&+x.dataset.max<=hi))}));
+document.querySelectorAll('a[href="#judged-section"]').forEach(a=>a.addEventListener('click',()=>{if(det)det.open=true}));
+if(location.hash==='#judged'||location.hash==='#judged-section'){if(det)det.open=true}
 show(3,3);
 """
 
@@ -275,7 +286,18 @@ def page(meta, laws, by_pack):
     records = sum(1 + x["replications"] for x in laws)
     solved = len({x["pack"] for x in laws if x["level"] == 3})
     crowd = f'<div><b>{len(people)}</b><span>contributors</span></div>' if len(people) >= 3 else ""
-    cards = "\n".join(card(x, probs.get(x["pack"], {}), site) for x in order)
+    who_counts = defaultdict(int)
+    for x in order:
+        who_counts[(", ".join(x["contributors"]), x["proposer"])] += 1
+    default_who = max(who_counts, key=who_counts.get) if who_counts else None
+    if default_who and who_counts[default_who] < 3:
+        default_who = None
+    shared_note = (f'<p class="note" style="margin:0 0 0.75rem">Unless noted on a card, candidates below were submitted by '
+                   f'{E(default_who[0])} (proposed by {E(default_who[1])}).</p>') if default_who else ""
+    cards = "\n".join(card(x, probs.get(x["pack"], {}), site, default_who=default_who) for x in order)
+    pack_opts = '<option value="">All problems</option>' + "".join(
+        f'<option value="{E(pk)}">{E(probs.get(pk, {}).get("title", pk))} ({len(by_pack[pk])})</option>'
+        for pk in sorted(by_pack, key=lambda k: probs.get(k, {}).get("title", k)))
     rows = ""
     for pack in sorted(by_pack, key=lambda k: (bool(probs.get(k, {}).get("test")), probs.get(k, {}).get("title", k))):
         items, p = by_pack[pack], probs.get(pack, {})
@@ -283,22 +305,30 @@ def page(meta, laws, by_pack):
         rows += (f'<tr><td class="prob-name"><b>{E(p.get("title", pack))}</b><br><span class="plain">{E(p.get("plain", ""))}</span></td>'
                  f'<td data-label="Formulas judged">{len(items)}</td><td data-label="Passed">{sum(x["survived"] for x in items)}</td><td data-label="Best error">{pct(best) if best is not None else "&ndash;"}</td></tr>')
     updated = datetime.now(timezone.utc).strftime("%d %B %Y, %H:%M UTC").lstrip("0")
+    add_cmds = (f'pip install "nullius[all] @ git+{site["repo"]}@v0.17.1"\n'
+                f'git clone {site["ledger"]}\n'
+                f'nullius loop bcs-gap --rounds 3                      # your own AI proposes, the referee judges\n'
+                f'nullius submit runs/bcs-gap/<run> --ledger nullius-ledger --contributor <you> --open-pr')
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(site["title"])}</title><meta name="description" content="{E(site["tagline"])}">
 <link rel="alternate" type="application/json" href="findings.json" title="Findings, machine-readable">
 <style>{CSS}</style></head><body><main>
 <h1>{E(site["title"])}</h1>
 <p class="sub">Every candidate formula Nullius, Stoodfast&rsquo;s open referee, has judged: what passed, what did not and why, straight from the public ledger. Each formula&rsquo;s own page has its exact form and proof.</p>
-<details style="margin:0 0 1.5rem"><summary>What the labels mean</summary><p class="note" style="margin-top:0.5rem">A formula <b>passed the checks</b> if its units are proved and it holds on data and exact theory; it <b>beats the formula in use</b> if it is also more accurate than what people use today; it is <b>literature-checked</b> once a search did not find it in print. Separately, a result is a <b>new formula</b> if it is {NEW_FORMULA_RULE}, and a <b>better fit</b> if it is more accurate only by using more tuned numbers.</p></details>
+<details style="margin:0 0 1.5rem"><summary class="disclose-sum">What the labels mean</summary><p class="note" style="margin-top:0.5rem">A formula <b>passed the checks</b> if its units are proved and it holds on data and exact theory; it <b>beats the formula in use</b> if it is also more accurate than what people use today; it is <b>literature-checked</b> once a search did not find it in print. Separately, a result is a <b>new formula</b> if it is {NEW_FORMULA_RULE}, and a <b>better fit</b> if it is more accurate only by using more tuned numbers.</p></details>
 
-<div class="stats"><a href="#judged" data-jump="3,3"><div><b>{count[3]}</b><span>literature-checked formulas, for {solved} problems</span></div></a><a href="#judged" data-jump="1,3"><div><b>{count[3] + count[2] + count[1]}</b><span>formulas that passed the checks</span></div></a><a href="#judged" data-jump="0,0"><div><b>{count[0]}</b><span>formulas rejected, with the reason kept</span></div></a><a href="#problems"><div><b>{len(by_pack)}</b><span>problems open to anyone</span></div></a>{crowd}</div>
+<div class="stats"><a href="#judged-section" data-jump="3,3"><div><b>{count[3]}</b><span>literature-checked formulas, for {solved} problems</span></div></a><a href="#judged-section" data-jump="1,3"><div><b>{count[3] + count[2] + count[1]}</b><span>formulas that passed the checks</span></div></a><a href="#judged-section" data-jump="0,0"><div><b>{count[0]}</b><span>formulas rejected, with the reason kept</span></div></a><a href="#problems"><div><b>{len(by_pack)}</b><span>problems open to anyone</span></div></a>{crowd}</div>
 <h2>Latest findings</h2>
-<div class="seg one" id="judged" role="group" aria-label="Which formulas to show">
+<div class="inuse-filters" style="margin-bottom:0.5rem">
+<div class="seg one" id="judged" role="group" aria-label="Which formulas to show" style="margin:0">
 <button data-min="3" data-max="3" aria-pressed="true">Literature-checked ({count[3]})</button>
 <button data-min="2" data-max="2" aria-pressed="false">Beats in use ({count[2]})</button>
 <button data-min="1" data-max="1" aria-pressed="false">Passed ({count[1]})</button>
 <button data-min="0" data-max="0" aria-pressed="false">Rejected ({count[0]})</button>
 </div>
+<select id="pack-filter" aria-label="Filter judged candidates by problem">{pack_opts}</select>
+</div>
+{shared_note}
 {cards}
 <p id="empty" class="note hide">Nothing at this level yet.</p>
 <h2>What the levels mean</h2>
@@ -313,10 +343,7 @@ def page(meta, laws, by_pack):
 <table class="probs-tbl"><thead><tr><th>Problem</th><th>Formulas judged</th><th>Passed</th><th>Best error</th></tr></thead><tbody>{rows}</tbody></table>
 <h2>Add yours</h2>
 <p>Run the referee on your own computer and your own AI account. Everything you judge, pass or fail, can be added here under your name. Each record is re-judged automatically before it is accepted.</p>
-<pre>pip install "nullius[all] @ git+{E(site["repo"])}@v0.17.1"
-git clone {E(site["ledger"])}
-nullius loop bcs-gap --rounds 3                      # your own AI proposes, the referee judges
-nullius submit runs/bcs-gap/&lt;run&gt; --ledger nullius-ledger --contributor &lt;you&gt; --open-pr</pre>
+<div class="code"><div class="codebar"><span>Terminal</span><button class="copy" type="button" aria-label="Copy submit commands" data-copy="{E(add_cmds)}">Copy</button></div><pre><code>{E(add_cmds)}</code></pre></div>
 <p>{link(site["article"], "The story, in plain words")} &nbsp; {link(site["repo"], "The referee")} &nbsp; {link(site["ledger"], "The ledger")} &nbsp; <a href="findings.json">This page as data</a></p>
 <p class="foot">{records} records in the ledger. Built from them on {updated}. For AI agents: <a href="llms.txt">llms.txt</a> and <a href="findings.json">findings.json</a> carry the same content.</p>
 </main><script>{JS}</script></body></html>'''

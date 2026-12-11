@@ -337,8 +337,10 @@ def r7_design_checks():
     for fam, chat in (("Claude", "claude.ai"), ("GPT", "ChatGPT"), ("Gemini", "Gemini app"), ("Grok", "grok.com")):
         check(f"contribute picker includes {fam} / {chat}",
               f"<b>{fam}</b><span>{chat}</span>" in chtml)
-    check("contribute picker sets Claude to spec and others to review",
-          'data-maker="anthropic"' in chtml and '--ai claude-cli --kind spec' in chtml
+    # Claude's row does reviews when some are open to it, a new formula when none are; the others always review
+    claude_kind = "review" if claude_has_reviews else "spec"
+    check("contribute picker gives each AI the right kind of job",
+          'data-maker="anthropic"' in chtml and f'--ai claude-cli --kind {claude_kind}' in chtml
           and '--ai codex-cli --kind review' in chtml
           and '--ai agy-cli --kind review' in chtml
           and '--ai cursor-cli --kind review' in chtml)

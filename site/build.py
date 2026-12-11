@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from safety import (E, FINGERPRINT, RECORD_ID, DATA_NOTE, check_id, clean, link, load_json,  # noqa: E402
-                    one_line, readable, safe_url)
+                    one_line, plain_stats, readable, safe_url)
 from figures import pct  # noqa: E402 - one way of writing an error, shared by every page
 
 NEW_FORMULA_RULE = "at least twice as accurate as the formula in use, with no more tuned numbers than it"
@@ -221,7 +221,7 @@ def card(law, p, site):
 <p class="plain">{E(p.get("plain", ""))}</p>
 <div class="nums">{rows}</div>
 <p class="law">{E(law["name"])}</p>
-{f'<p class="kind">Why it was rejected: {E(readable(law["reason"]))}</p>' if law["level"] == 0 and law.get("reason") else ''}
+{f'<p class="kind">Why it was rejected: {E(plain_stats(law["reason"]))}</p>' if law["level"] == 0 and law.get("reason") else ''}
 {f'<p class="kind">{E(law["kind"])}</p>' if law.get("kind") else ''}
 {f'<p class="note">{E(note)}</p>' if note else ''}
 <details><summary>The formula, as judged</summary><pre>{E(law["expression"])}</pre></details>
@@ -234,32 +234,35 @@ CSS = """
 :root{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73;--line:#e5e5ea;--card:#f5f5f7;--acc:#0071e3;--ok:#248a3d;--warn:#b25000}
 @media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f5f7;--mut:#a1a1a6;--line:#2c2c2e;--card:#1c1c1e;--acc:#2997ff;--ok:#30d158;--warn:#ff9f0a}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1.0625rem/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
-main{max-width:53.75rem;margin:0 auto;padding:3rem 1.375rem 5.625rem}h1{font-size:2.5rem;line-height:1.1;letter-spacing:-.02em;margin:0 0 0.625rem}
-h2{font-size:1.5rem;letter-spacing:-.01em;margin:3.25rem 0 0.75rem}h3{font-size:1.25rem;margin:0.375rem 0 0.25rem;letter-spacing:-.01em}p{margin:0 0 0.75rem}
+main{max-width:53.75rem;margin:0 auto;padding:min(3rem,8vw) min(1.375rem,4vw) 5.625rem}h1{font-size:clamp(1.75rem,6vw,2.5rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 0.625rem;overflow-wrap:anywhere}
+h2{font-size:1.5rem;letter-spacing:-.01em;margin:3.25rem 0 0.75rem;overflow-wrap:anywhere}h3{font-size:1.25rem;margin:0.375rem 0 0.25rem;letter-spacing:-.01em;overflow-wrap:anywhere}p,li,td,th,summary{margin:0 0 0.75rem;overflow-wrap:anywhere}li,td,th,summary{margin:0}
 .sub{color:var(--mut);font-size:1.25rem;margin-bottom:1.75rem;max-width:40em}a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
 .stats{display:flex;gap:0.875rem;flex-wrap:wrap;margin:0 0 1.875rem}.stats div{flex:1 1 9.375rem;background:var(--card);border-radius:16px;padding:1rem 1.125rem}
+.stats a{flex:1 1 9.375rem;color:inherit;text-decoration:none}.stats a div{height:100%}.stats a:hover div{background:var(--line)}
 .stats b{display:block;font-size:1.875rem;letter-spacing:-.02em}.stats span{color:var(--mut);font-size:0.875rem}
 .seg{display:inline-flex;background:var(--card);border-radius:10px;padding:0.1875rem;margin:0.375rem 0 1.25rem;flex-wrap:wrap}
-.seg button{font:inherit;font-size:0.875rem;border:0;background:transparent;color:var(--fg);padding:0.4375rem 0.875rem;border-radius:8px;cursor:pointer}
-.seg.one{flex-wrap:nowrap;max-width:100%}.seg.one button{white-space:nowrap;padding:0.4375rem 0.75rem}@media (max-width:560px){.seg.one{display:grid;grid-template-columns:1fr 1fr;width:100%}}
+.seg button{font:inherit;font-size:0.875rem;border:0;background:transparent;color:var(--fg);padding:0.4375rem 0.875rem;min-height:2.75rem;border-radius:8px;cursor:pointer}
+.seg.one{flex-wrap:nowrap;max-width:100%}.seg.one button{white-space:nowrap;padding:0.4375rem 0.75rem}@media (max-width:40em){.seg.one{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:0.1875rem}.seg.one button{white-space:normal;text-align:center;padding:0.4375rem 0.5rem;min-width:0}}
 .seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:600}
 .card{background:var(--card);border-radius:18px;padding:1.375rem 1.5rem;margin:0 0 1rem}.plain{color:var(--mut)}
 .tag{display:inline-block;font-size:0.75rem;font-weight:600;letter-spacing:.02em;padding:0.1875rem 0.5625rem;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
 .tag.l3{color:var(--ok);border-color:var(--ok)}.tag.l2{color:var(--acc);border-color:var(--acc)}.tag.l0{color:var(--warn);border-color:var(--warn)}
-.nums{display:flex;gap:1.625rem;flex-wrap:wrap;margin:0.875rem 0 0.75rem}.num b{display:block;font-size:1.75rem;letter-spacing:-.02em;color:var(--acc)}
+.nums{display:flex;gap:1.25rem 1.625rem;flex-wrap:wrap;margin:0.875rem 0 0.75rem}.num{min-width:0;max-width:100%}.num b{display:block;font-size:1.75rem;letter-spacing:-.02em;color:var(--acc);overflow-wrap:anywhere}
 .num span{color:var(--mut);font-size:0.875rem}.num.old b{color:var(--mut)}.law{font-weight:600;margin-bottom:0.375rem}.kind{font-size:0.9375rem;margin:0 0 0.5rem}.note{font-size:0.9375rem;color:var(--mut)}
 details{margin:0.5rem 0 0.625rem}summary{cursor:pointer;color:var(--acc);font-size:0.9375rem}
 pre{font:0.8125rem/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0.75rem 0.875rem;margin:0.625rem 0 0}
 .meta{font-size:0.8125rem;color:var(--mut);margin:0 0 0.375rem}.links{font-size:0.9375rem;margin:0}.links a{margin-right:1.125rem}
 table{width:100%;border-collapse:collapse;font-size:0.9375rem}th,td{text-align:left;padding:0.5625rem 0.5rem;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
+@media (max-width:40em){table.probs-tbl thead{display:none}table.probs-tbl,table.probs-tbl tbody,table.probs-tbl tr,table.probs-tbl td{display:block;width:100%}table.probs-tbl tr{background:var(--card);border-radius:14px;padding:0.75rem 0.875rem;margin:0 0 0.625rem;border:0}table.probs-tbl td{border:0;padding:0.1875rem 0}table.probs-tbl td[data-label]:before{content:attr(data-label) ": ";font-weight:600;color:var(--mut);font-size:0.8125rem}table.probs-tbl td.prob-name:before{display:none}}
 ol,ul{padding-left:1.375rem}li{margin:0.375rem 0}.foot{color:var(--mut);font-size:0.875rem;margin-top:3.125rem}.hide{display:none}
-code{font:0.875rem ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);padding:1px 0.3125rem;border-radius:5px}
+code{font:0.875rem ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);padding:1px 0.3125rem;border-radius:5px;overflow-wrap:anywhere}
 """
 
 JS = """
 const btns=[...document.querySelectorAll('.seg button')],cards=[...document.querySelectorAll('.card')],empty=document.getElementById('empty');
 function show(min,max){let n=0;cards.forEach(c=>{const l=+c.dataset.level,on=l>=min&&l<=max;c.classList.toggle('hide',!on);n+=on});empty.classList.toggle('hide',n>0)}
 btns.forEach(b=>b.addEventListener('click',()=>{btns.forEach(x=>x.setAttribute('aria-pressed',x===b));show(+b.dataset.min,+b.dataset.max)}));
+document.querySelectorAll('.stats a[data-jump]').forEach(a=>a.addEventListener('click',()=>{const[lo,hi]=a.dataset.jump.split(',').map(Number);show(lo,hi);btns.forEach(x=>x.setAttribute('aria-pressed',+x.dataset.min>=lo&&+x.dataset.max<=hi))}));
 show(3,3);
 """
 
@@ -277,8 +280,8 @@ def page(meta, laws, by_pack):
     for pack in sorted(by_pack, key=lambda k: (bool(probs.get(k, {}).get("test")), probs.get(k, {}).get("title", k))):
         items, p = by_pack[pack], probs.get(pack, {})
         best = min((x["error"] for x in items if x["survived"] and x["error"] is not None), default=None)
-        rows += (f'<tr><td><b>{E(p.get("title", pack))}</b><br><span class="plain">{E(p.get("plain", ""))}</span></td>'
-                 f'<td>{len(items)}</td><td>{sum(x["survived"] for x in items)}</td><td>{pct(best) if best is not None else "&ndash;"}</td></tr>')
+        rows += (f'<tr><td class="prob-name"><b>{E(p.get("title", pack))}</b><br><span class="plain">{E(p.get("plain", ""))}</span></td>'
+                 f'<td data-label="Formulas judged">{len(items)}</td><td data-label="Passed">{sum(x["survived"] for x in items)}</td><td data-label="Best error">{pct(best) if best is not None else "&ndash;"}</td></tr>')
     updated = datetime.now(timezone.utc).strftime("%d %B %Y, %H:%M UTC").lstrip("0")
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(site["title"])}</title><meta name="description" content="{E(site["tagline"])}">
@@ -286,11 +289,11 @@ def page(meta, laws, by_pack):
 <style>{CSS}</style></head><body><main>
 <h1>{E(site["title"])}</h1>
 <p class="sub">Every candidate formula Nullius, Stoodfast&rsquo;s open referee, has judged: what passed, what did not and why, straight from the public ledger. Each formula&rsquo;s own page has its exact form and proof.</p>
-<p class="note">How the labels fit together: a formula <b>passed the checks</b> if its units are proved and it holds on data and exact theory; it <b>beats the formula in use</b> if it is also more accurate than what people use today; it is <b>literature-checked</b> once a search did not find it in print. Separately, a result is a <b>new formula</b> if it is {NEW_FORMULA_RULE}, and a <b>better fit</b> if it is more accurate only by using more tuned numbers.</p>
+<details style="margin:0 0 1.5rem"><summary>What the labels mean</summary><p class="note" style="margin-top:0.5rem">A formula <b>passed the checks</b> if its units are proved and it holds on data and exact theory; it <b>beats the formula in use</b> if it is also more accurate than what people use today; it is <b>literature-checked</b> once a search did not find it in print. Separately, a result is a <b>new formula</b> if it is {NEW_FORMULA_RULE}, and a <b>better fit</b> if it is more accurate only by using more tuned numbers.</p></details>
 
-<div class="stats"><div><b>{count[3]}</b><span>literature-checked formulas, for {solved} problems</span></div><div><b>{count[3] + count[2] + count[1]}</b><span>formulas that passed the checks</span></div><div><b>{count[0]}</b><span>formulas rejected, with the reason kept</span></div><div><b>{len(by_pack)}</b><span>problems open to anyone</span></div>{crowd}</div>
+<div class="stats"><a href="#judged" data-jump="3,3"><div><b>{count[3]}</b><span>literature-checked formulas, for {solved} problems</span></div></a><a href="#judged" data-jump="1,3"><div><b>{count[3] + count[2] + count[1]}</b><span>formulas that passed the checks</span></div></a><a href="#judged" data-jump="0,0"><div><b>{count[0]}</b><span>formulas rejected, with the reason kept</span></div></a><a href="#problems"><div><b>{len(by_pack)}</b><span>problems open to anyone</span></div></a>{crowd}</div>
 <h2>Latest findings</h2>
-<div class="seg one" role="group" aria-label="Which formulas to show">
+<div class="seg one" id="judged" role="group" aria-label="Which formulas to show">
 <button data-min="3" data-max="3" aria-pressed="true">Literature-checked ({count[3]})</button>
 <button data-min="2" data-max="2" aria-pressed="false">Beats in use ({count[2]})</button>
 <button data-min="1" data-max="1" aria-pressed="false">Passed ({count[1]})</button>
@@ -306,14 +309,14 @@ def page(meta, laws, by_pack):
 <li><b>Literature-checked.</b> A search of the published literature did not find the formula, and the note on the card says what was not read. This is "not found in the sources checked". It is never a claim to be first.</li>
 </ol>
 <p>Errors are the largest gap between the formula and the exact answer over the referee's whole test grid, which is wider than the range some published formulas were made for.</p>
-<h2>Every problem</h2>
-<table><tr><th>Problem</th><th>Formulas judged</th><th>Passed</th><th>Best error</th></tr>{rows}</table>
+<h2 id="problems">Every problem</h2>
+<table class="probs-tbl"><thead><tr><th>Problem</th><th>Formulas judged</th><th>Passed</th><th>Best error</th></tr></thead><tbody>{rows}</tbody></table>
 <h2>Add yours</h2>
 <p>Run the referee on your own computer and your own AI account. Everything you judge, pass or fail, can be added here under your name. Each record is re-judged automatically before it is accepted.</p>
-<pre>git clone {E(site["repo"])} &amp;&amp; cd nullius
-pip install -e ".[all]"
-nullius loop bcs-gap --rounds 3                      # your own Claude proposes, the referee judges
-nullius submit runs/bcs-gap/&lt;run&gt; --ledger ../nullius-ledger --contributor &lt;you&gt; --open-pr</pre>
+<pre>pip install "nullius[all] @ git+{E(site["repo"])}@v0.17.1"
+git clone {E(site["ledger"])}
+nullius loop bcs-gap --rounds 3                      # your own AI proposes, the referee judges
+nullius submit runs/bcs-gap/&lt;run&gt; --ledger nullius-ledger --contributor &lt;you&gt; --open-pr</pre>
 <p>{link(site["article"], "The story, in plain words")} &nbsp; {link(site["repo"], "The referee")} &nbsp; {link(site["ledger"], "The ledger")} &nbsp; <a href="findings.json">This page as data</a></p>
 <p class="foot">{records} records in the ledger. Built from them on {updated}. For AI agents: <a href="llms.txt">llms.txt</a> and <a href="findings.json">findings.json</a> carry the same content.</p>
 </main><script>{JS}</script></body></html>'''
@@ -327,8 +330,13 @@ def feed(meta, laws):
         out.append({"level": x["level"], "level_name": LEVEL_NAME[x["level"]], "problem": x["pack"], "title": p.get("title", x["pack"]),
                     "plain": p.get("plain", ""), "law_id": x["id"], "law": x["name"], "expression": x["expression"],
                     "largest_error": None if x["error"] is None or not math.isfinite(x["error"]) else x["error"],
+                    "largest_error_text": pct(x["error"]) if x["error"] is not None else "",
+                    "error_status": "measured",
+                    "error_unit": "relative fraction (multiply by 100 for percent)",
                     "formula_in_use_error": None if x["baseline"] is None or not math.isfinite(x["baseline"]) else x["baseline"],
-                    "formula_in_use": p.get("in_use_name"), "tuned_numbers": x["tuned"], "tuned": x["tuned_names"], "label": x.get("kind", ""), "literature_note": p.get("literature", {}).get("note") if x["level"] == 3 else None,
+                    "formula_in_use_error_text": pct(x["baseline"]) if x["baseline"] is not None else "",
+                    "formula_in_use": p.get("in_use_name"), "tuned_numbers": x["tuned"], "tuned": x["tuned_names"],
+                    "reason": readable(x.get("reason", "")), "label": x.get("kind", ""), "literature_note": p.get("literature", {}).get("note") if x["level"] == 3 else None,
                     "contributors": x["contributors"], "proposer": x["proposer"], "judged": x["last"], "replications": x["replications"],
                     "fingerprint": x["fingerprint"], "record": f'{meta["site"]["ledger"]}/blob/main/{x["file"]}', "writeup": safe_url(p.get("writeup"))})
     return {"about": "Every law in the Nullius ledger with its level. Level 3 means 'not found in the sources checked', never 'first'. "

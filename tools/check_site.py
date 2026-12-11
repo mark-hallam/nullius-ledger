@@ -23,7 +23,7 @@ import contribute  # noqa: E402
 import library  # noqa: E402
 import stoodfast  # noqa: E402
 from figures import certificate_matches, has_proven_bound, pct, pct_up  # noqa: E402
-from safety import E, readable  # noqa: E402
+from safety import E, plain_stats, pretty_math_prose, readable  # noqa: E402
 
 FAILED = []
 
@@ -195,9 +195,106 @@ def map_script():
     check("map: a pinch from one point cannot divide by zero", "if(!(pinch.d>0))" in src)
 
 
+def r7_design_checks():
+    """Checks for round-7 design, honesty, accessibility, and agent-readiness fixes."""
+    # Plain-English statistics + math prose
+    ps = plain_stats("rejected by the data: chi2/dof = 33.4 (p = 0); worst point S = 1200 uV/K off by -0.687%")
+    check("plain_stats leads with plain words", ps.startswith("its errors on the test data"), ps)
+    check("plain_stats never prints p = 0", "(p = 0)" not in ps and "p < 0.001" in ps, ps)
+    check("pretty_math_prose keeps r_H uppercase H", "r_H" in pretty_math_prose("r_H = <tau^2>/<tau>^2") and "rₕ" not in pretty_math_prose("r_H"))
+
+    # Named-parts rendering for long everyday formulas (Hall factor R8)
+    meta, laws = build.load()
+    by_pack = build.classify(meta, laws)
+    r8 = next(x for x in by_pack["hall-factor"] if x["id"] == "R8")
+    res = library._named_parts(r8["expression"], "r_H", r8["tuned_names"], "Hall factor")
+    check("hall-factor R8 renders as named parts", res is not None)
+    if res:
+        parts_html, unmarked = res
+        check("named parts include Joined form, Branch A, Branch B, Switch",
+              all(k in parts_html for k in ("Joined form", "Branch A", "Branch B", "Switch")), parts_html[:200])
+        check("named parts mark tuned 0.7 and 29/5",
+              '<mn class="tn">0.7</mn>' in parts_html and '<mfrac class="tn"><mn>29</mn><mn>5</mn></mfrac>' in parts_html,
+              parts_html)
+        switch_html = parts_html.split("Switch (0 to 1)", 1)[-1]
+        check("named parts switch does not split 2**(29/5) into 32 and 4/5",
+              "<mn>32</mn>" not in switch_html and "<mn>4</mn><mn>5</mn>" not in switch_html, switch_html)
+
+    # Every constant across all pure forms has an explicit SI unit in CONSTANT_INFO
+    missing_consts = set()
+    for p in sorted((ROOT / "library" / "pure").glob("*.json")):
+        d = json.loads(p.read_text())
+        for k in d.get("constants") or []:
+            if k not in library.CONSTANT_INFO:
+                missing_consts.add(k)
+    check("all pure-form constants have SI units in CONSTANT_INFO", not missing_consts,
+          f"missing: {sorted(missing_consts)}")
+
+    # Agent llms.txt size (<10 KB) and shared lookup file with paste prompt
+    lib, lib_entries = library.entries(meta, by_pack)
+    findings_feed = build.feed(meta, laws)
+    graph = library.graph(lib, lib_entries)
+    counts = stoodfast.site_counts(lib_entries, graph, findings_feed)
+    top = stoodfast.greatest(lib_entries)
+    llms_txt = stoodfast.guide(lib_entries, top, counts)
+    check("site llms.txt is under 10 KB", len(llms_txt.encode("utf-8")) < 10_000, f"{len(llms_txt.encode('utf-8'))} bytes")
+    check("site llms.txt names formulas/compact.json", "formulas/compact.json" in llms_txt)
+    agents_html = stoodfast.agents_page(lib_entries)
+    check("agents paste prompt names formulas/compact.json", "formulas/compact.json" in agents_html)
+
+    # Home: single BETA badge, distinct proven counts, Start here
+    home_html = stoodfast.home(lib_entries, graph, findings_feed)
+    beta_count = home_html.count('class="beta"')
+    check("home shows BETA once", beta_count == 1, f"count={beta_count}")
+    check("home has Start here section", 'id="start-here"' in home_html)
+    check("home distinguishes the two proven counts",
+          "library formulas with a proven error bound" in home_html
+          and "published everyday formulas whose quoted accuracy was audited" in home_html)
+
+    # How we verify: linked overview cards, no skipped heading levels, computed vs lab
+    v_html = stoodfast.verify_page()
+    check("verify overview cards link to sections", v_html.count('class="step"') == 4 and 'href="#sec-1"' in v_html)
+    levels = [int(m) for m in re.findall(r"<h([1-6])\b", v_html)]
+    skipped = [(a, b) for a, b in zip(levels, levels[1:]) if b > a + 1]
+    check("verify page has no skipped heading levels", not skipped, str(skipped))
+    check("verify page states computed exact values vs lab measurements",
+          "computed exact values" in v_html and "lab measurements" in v_html)
+
+    # Get involved: truthful hunt disclosure before command + phone-friendly path
+    inv_html = stoodfast.involved_page()
+    hunt_idx = inv_html.find("nullius hunt --ledger")
+    sub_idx = inv_html.find("your own AI subscription")
+    pub_idx = inv_html.find("without <code>--submit</code>")
+    check("get-involved explains own AI subscription and publishing before hunt command",
+          0 < sub_idx < hunt_idx and 0 < pub_idx < hunt_idx)
+    check("get-involved offers phone path and notes computer requirement",
+          "On a phone?" in inv_html and "Needs a computer" in inv_html)
+
+    # AI in science: single link per card
+    ai_html = stoodfast.ai_page()
+    cards = re.findall(r'<article class="item ai"[^>]*>.*?</article>', ai_html, re.S)
+    check("ai-science renders cards", len(cards) > 0)
+    bad_cards = [i for i, c in enumerate(cards) if c.count("<a ") != 1]
+    check("ai-science has exactly one link per card", not bad_cards, f"cards with !=1 link: {bad_cards}")
+
+    # Proven-claims table: every row has a link and expandable worst point & source
+    inuse_html = stoodfast.in_use_section(set(lib_entries))
+    inuse_rows = re.findall(r"<tr>.*?</tr>", inuse_html, re.S)
+    check("proven-claims table has rows for all IN_USE_PROVEN entries", len(inuse_rows) == len(stoodfast.IN_USE_PROVEN))
+    check("every proven-claims row links out and expands details",
+          all("<a " in r and 'class="inuse-detail"' in r for r in inuse_rows))
+
+    # No forbidden negative status lines
+    forbidden = ("no users yet", "0 reviews", "not finished")
+    for name, txt in (("home", home_html), ("verify", v_html), ("agents", agents_html), ("get-involved", inv_html), ("ai", ai_html)):
+        low = txt.lower()
+        for bad in forbidden:
+            check(f"{name} has no forbidden line {bad!r}", bad not in low)
+
+
 def main():
     for f in (proven_bounds, certificates, referee_text, pure_form_checks, tuned_marks, tuned_numbers, baselines,
-              unique_ids, record_times, reviews, in_use_table, workflow, map_script, live_certificates):
+              unique_ids, record_times, reviews, in_use_table, workflow, map_script, live_certificates, r7_design_checks):
         f()
     if FAILED:
         print("site checks failed:\n  " + "\n  ".join(FAILED))

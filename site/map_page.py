@@ -869,11 +869,14 @@ def map_page(g: dict, css: str, shell, reverse: dict, out: dict | None = None) -
               f'<span>{n_piece}</span></h3><ul class="a-rows">{prow}</ul></section>') + groups
 
     n_fields = len(order)
+    n_all_fields = len({f for v in out.values() for f in v.get("fields", [])}) or n_fields
+    field_phrase = (f"{n_all_fields} fields (grouped into {n_fields} primary regions)"
+                    if n_all_fields != n_fields else f"{n_fields} fields")
     body = f'''<a class="a-skip" id="a-skipmap" href="#a-stage">Skip to the map</a>
 <div class="a-head">
 <p class="crumbs"><a href="index.html">&#x2039; Formula library</a></p>
 <h1 class="a-h1">The map of how science&rsquo;s formulas connect</h1>
-<p class="a-sub">{_num(n_form)} formulas from {n_fields} fields and every link between them. Blue arcs cross between fields: the same mathematics, turning up in different sciences.</p>
+<p class="a-sub">{_num(n_form)} formulas from {field_phrase} and every link between them. Blue arcs cross between fields: the same mathematics, turning up in different sciences.</p>
 <div class="a-stats"><div><b>{_num(n_form)}</b><span>formulas</span></div><div><b>{_num(n_piece)}</b><span>shared building blocks</span></div><div><b>{_num(n_cross)}</b><span>links between fields</span></div></div>
 </div>
 <div class="a-tools">

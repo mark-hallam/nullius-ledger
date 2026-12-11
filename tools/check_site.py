@@ -317,11 +317,51 @@ def r7_design_checks():
     check("disclosure chevrons use proper CSS escape", r'content:"\203A"' in stoodfast.CSS)
 
     # No forbidden negative status lines
-    forbidden = ("no users yet", "0 reviews", "not finished")
+    forbidden = ("no users yet", "0 reviews", "not finished", "no contributions yet")
     for name, txt in (("home", home_html), ("verify", v_html), ("agents", agents_html), ("get-involved", inv_html), ("ai", ai_html)):
         low = txt.lower()
         for bad in forbidden:
             check(f"{name} has no forbidden line {bad!r}", bad not in low)
+
+    # Simplified /contribute/ page checks
+    cd = contribute.load()
+    cj = contribute.jobs(cd)
+    cpeople = contribute.contributors(cd)
+    chtml = contribute.page(cj, cd, cpeople, example="Job: review/demo\nPASS")
+    check("contribute has Your first job card", 'class="first-job"' in chtml and ">Your first job</h2>" in chtml)
+    check("contribute has Claude hero note",
+          "Claude users write a new formula (about 10 minutes) because every waiting review already involves Claude." in chtml)
+    for fam, chat in (("Claude", "claude.ai"), ("GPT", "ChatGPT"), ("Gemini", "Gemini app"), ("Grok", "grok.com")):
+        check(f"contribute picker includes {fam} / {chat}",
+              f"<b>{fam}</b><span>{chat}</span>" in chtml)
+    check("contribute picker sets Claude to spec and others to review",
+          'data-maker="anthropic"' in chtml and '--ai claude-cli --kind spec' in chtml
+          and '--ai codex-cli --kind review' in chtml
+          and '--ai agy-cli --kind review' in chtml
+          and '--ai cursor-cli --kind review' in chtml)
+    want_folds = ["With an agent", "With a chat app", "Windows install", "What Nullius checks",
+                  "Jobs", "By hand for specialists", "Contributors", "Data not instructions"]
+    got_folds = re.findall(r'<h2 class="fold-h">([^<]+)</h2>', chtml)
+    check("contribute has all 8 disclosure rows in exact order", got_folds == want_folds, f"got {got_folds}")
+    for link in ("llms.txt", "AGENTS.txt", "AGENTS.md", "next.json", "jobs.json",
+                 "jobs-prove-error.json", "jobs-lean.json", "contributors.json"):
+        check(f"contribute links to {link}", f'href="{link}"' in chtml)
+    cvisible = re.sub(r"<[^>]+>", " ", chtml)
+    check("contribute lists the four AI tools once", cvisible.count("cursor-agent") == 1,
+          f"count={cvisible.count('cursor-agent')}")
+    job_cards = re.findall(r'<div class="job">.*?</div></div>', chtml, re.S)
+    bad_job_btns = [i for i, jc in enumerate(job_cards) if jc.count('class="copy"') > 1]
+    check("contribute job rows have at most one Copy button", not bad_job_btns, str(bad_job_btns))
+    for phrase in ("your own AI provider", "nothing goes to Stoodfast or GitHub until you say yes",
+                   "What yes does", "public pull request", "After you send it"):
+        check(f"contribute keeps honesty phrase {phrase!r}", phrase in chtml)
+    clow = chtml.lower()
+    for bad in forbidden:
+        check(f"contribute has no forbidden line {bad!r}", bad not in clow)
+    clevels = [int(m) for m in re.findall(r"<h([1-6])\b", chtml)]
+    cskipped = [(a, b) for a, b in zip(clevels, clevels[1:]) if b > a + 1]
+    check("contribute has no skipped heading levels", not cskipped, str(cskipped))
+    check("contribute has On this page jump list", 'class="toc"' in chtml and 'class="disclose toc-phone"' in chtml)
 
 
 def main():

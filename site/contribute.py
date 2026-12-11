@@ -443,77 +443,120 @@ def guide_text(j: dict) -> str:
 # ------------------------------------------------------------------------------------------------ the page
 PAGE_CSS = """
 main .crumbs{font-size:0.875rem;color:var(--mut);margin:0 0 0.5rem}
-main .stats{margin-top:2rem;margin-bottom:1.5rem;grid-template-columns:repeat(2,minmax(0,1fr))}
-main .stats a div{position:relative}
-main .stats a div:after{content:"\\203A";position:absolute;right:1.125rem;top:1rem;font-size:1.375rem;color:var(--acc)}
+.page{padding-top:2.25rem}
+.page h1{margin:0 0 0.5rem}
+.page .lead{margin:0 0 0.5rem;font-size:1.125rem}
+.prose .claude-note{margin:0 0 1.25rem;font-size:0.9375rem;color:var(--mut)}
+.prose .note,.prose .prereq,.prose .job p,.prose .person p{color:var(--mut)}
+main .stats{margin:0 0 1.25rem;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.75rem}
+main .stats a div{position:relative;padding:0.875rem 1.125rem}
+main .stats a div:after{content:"\\203A";position:absolute;right:1rem;top:0.75rem;font-size:1.25rem;color:var(--acc)}
 main .stats a:hover div{background:var(--soft)}
-@media (max-width:760px){main .stats{grid-template-columns:1fr 1fr;gap:0.625rem;margin-bottom:1.25rem}
- main .stats div{padding:1rem}main .stats b{font-size:1.75rem}
+main .stats b{font-size:1.625rem}
+@media (max-width:760px){.page{padding-top:1.5rem}
+ main .stats{grid-template-columns:1fr 1fr;gap:0.625rem;margin-bottom:1rem}
+ main .stats a div{padding:0.75rem 0.875rem}main .stats b{font-size:1.5rem}
 }
-.code{margin:0.75rem 0 1rem;border-radius:16px;background:var(--card);overflow:hidden}
+.first-job{background:var(--card);border-radius:20px;padding:1.25rem 1.375rem;margin:0 0 1.5rem}
+@media (max-width:600px){.first-job{padding:1rem;border-radius:16px}}
+.prose .first-job>h2{margin:0 0 0.25rem;font-size:1.375rem;line-height:1.2;letter-spacing:-.015em}
+.first-job .prereq{margin:0 0 1rem;font-size:0.875rem;color:var(--mut)}
+.fj-step{padding:1rem 0 0;margin-top:1rem;border-top:1px solid var(--soft)}
+.fj-step:first-of-type{padding-top:0;margin-top:0;border-top:0}
+.prose .fj-h{display:flex;align-items:center;gap:0.5rem;margin:0 0 0.625rem;font-size:1.0625rem;line-height:1.3}
+.fj-num{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--acc);
+ color:#fff;font-size:0.8125rem;font-weight:600;flex-shrink:0}
+@media (prefers-color-scheme:dark){.fj-num{background:#0066cc}}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.25rem;padding:0.25rem;border-radius:14px;
+ background:var(--bg);border:1px solid var(--line);margin:0 0 0.625rem}
+@media (max-width:560px){.seg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.seg button{appearance:none;border:0;background:transparent;color:var(--fg);border-radius:10px;min-height:2.75rem;
+ padding:0.375rem 0.5rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ line-height:1.2;font:inherit;transition:background .15s,color .15s}
+.seg button:hover{background:var(--soft)}
+.seg button b{font-size:0.9375rem;font-weight:600}
+.seg button span{font-size:0.75rem;color:var(--mut)}
+.seg button[aria-pressed="true"]{background:#0066cc;color:#fff}
+.seg button[aria-pressed="true"]:hover{background:#0066cc}
+.seg button[aria-pressed="true"] span{color:#fff}
+.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ai-summary{margin:0;font-size:0.9375rem;color:var(--fg)}
+.fj-yes{margin:0 0 0.5rem;font-size:0.9375rem}
+.first-job .code{background:var(--bg);border:1px solid var(--line)}
+.code{margin:0.5rem 0 0.625rem;border-radius:14px;background:var(--card);border:1px solid var(--soft);overflow:hidden}
 .codebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;min-height:2.75rem;
- padding:0 0.25rem 0 1.25rem;border-bottom:1px solid var(--soft);font-size:0.8125rem;color:var(--mut)}
+ padding:0 0.25rem 0 1rem;border-bottom:1px solid var(--soft);font-size:0.8125rem;color:var(--mut)}
 main .copy{float:none;min-height:2.75rem;min-width:2.75rem;padding:0 0.875rem;border:0;background:transparent;
- font-size:0.9375rem;border-radius:12px}
+ font-size:0.875rem;font-weight:500;color:var(--acc);border-radius:10px}
 main .copy:hover{background:var(--soft)}
-main .code pre{border-radius:0;white-space:pre;word-break:normal;overflow-x:auto;background:transparent;padding:0.875rem 1.25rem}
-main .code.wrap pre{white-space:pre-wrap}
-main .code.wrap pre{overflow-wrap:break-word}
-@media (max-width:760px){main .code pre,main .code.wrap pre{white-space:pre-wrap;overflow-wrap:normal;word-break:normal}}
-main .code{position:relative}
+main .code pre,main .code.wrap pre{border-radius:0;background:transparent;padding:0.75rem 1rem;margin:0;
+ white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;overflow-x:visible;font-size:0.8125rem;line-height:1.55}
+main .code pre code{font-size:inherit}
+@media (max-width:600px){main .code pre,main .code.wrap pre{padding:0.75rem;font-size:0.75rem;line-height:1.55}}
 main .code .nobr{white-space:nowrap}
-main .code.overflows:after{content:"";position:absolute;right:0;top:2.75rem;bottom:0;width:2.5rem;pointer-events:none;
- background:linear-gradient(to right,transparent,var(--card))}
-.note-box{background:var(--card);border-radius:16px;padding:1rem 1.25rem;margin:1rem 0}
-.note-box p{margin:0}.note-box p+p{margin-top:0.5rem}
-ol.steps-list{padding-left:1.375rem}ol.steps-list li{margin:0 0 0.75rem}
-.jobs{background:var(--card);border-radius:20px;overflow:hidden}
-.job{padding:0.875rem 1.375rem;border-top:1px solid var(--soft)}.job:first-child{border-top:0}
-.job h4,.job h3{margin:0;font-size:1.0625rem;line-height:1.35}.job p{margin:0.125rem 0 0;color:var(--mut);font-size:0.9375rem}
-.job .row{display:flex;flex-wrap:wrap;align-items:center;gap:0 1rem;font-size:0.9375rem}
+.folds{background:var(--bg);border:1px solid var(--soft);border-radius:20px;overflow:hidden;margin:0}
+.fold{border-top:1px solid var(--soft)}.fold:first-child{border-top:0}
+.fold>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:0.25rem 0.625rem;
+ min-height:3.25rem;padding:0.625rem 1.125rem;color:var(--fg)}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary:hover{background:var(--card)}
+.fold>summary:before{content:"\\203A";display:inline-block;font-size:1.375rem;line-height:1;color:var(--acc);
+ transition:transform .18s;flex-shrink:0}
+.fold[open]>summary:before{transform:rotate(90deg)}
+.fold>summary:focus-visible{outline-offset:-3px}
+.prose .fold-h{margin:0;font-size:1.0625rem;font-weight:600;line-height:1.3;letter-spacing:-.01em;color:var(--fg)}
+.fold-meta{margin-left:auto;font-size:0.8125rem;color:var(--mut);text-align:right}
+.fold-body{padding:0.875rem 1.25rem 1.25rem;border-top:1px solid var(--soft)}
+@media (max-width:600px){.fold>summary{padding:0.625rem 0.875rem}.fold-body{padding:0.75rem 0.875rem 1rem}}
+.fold-body>p:first-child,.prose .fold-body>h3:first-child{margin-top:0}
+.prose .fold-body h3{font-size:1.0625rem;margin:1.25rem 0 0.375rem}
+.fold-body ul{padding-left:1.25rem;margin:0.375rem 0 0.75rem}.fold-body li{margin:0 0 0.375rem}
+ol.steps-list{padding-left:1.375rem;margin:0.5rem 0 0.75rem}ol.steps-list li{margin:0 0 0.625rem}
+.jobs{background:var(--card);border-radius:16px;overflow:hidden;margin:0.5rem 0 0.75rem}
+.job{padding:0.75rem 1rem;border-top:1px solid var(--soft)}.job:first-child{border-top:0}
+.job h4{margin:0 0 0.1875rem;font-size:1rem;line-height:1.35}.job p{margin:0;color:var(--mut);font-size:0.875rem}
+.job .row{display:flex;flex-wrap:wrap;align-items:center;gap:0 0.875rem;font-size:0.875rem;margin-top:0.25rem}
 .job .row a{display:inline-flex;align-items:center;min-height:2.75rem}
 .job .row code{color:var(--mut);font-size:0.8125rem;overflow-wrap:anywhere}
-.job .row .copy{margin-left:auto;color:var(--acc)}
+.job .row .copy{margin-left:auto;color:var(--acc);padding:0 0.75rem}
 .job .row a:focus-visible,.person a:focus-visible{outline-offset:-2px}
-details.disclose>summary{padding:0 0.5rem;margin-left:-0.5rem;border-radius:10px}
-details.disclose>summary:focus-visible{outline-offset:0}
-.job h4{margin-bottom:0.25rem}
 main p>code,main li>code{white-space:nowrap}
 .toc a[aria-current]{opacity:1;color:var(--acc);font-weight:600}
-.toc-phone{margin:0 0 2rem}.toc-phone nav{display:flex;flex-direction:column}
-.toc-phone nav a{display:flex;align-items:center;min-height:2.75rem;border-top:1px solid var(--soft)}
-@media (min-width:1100px){.toc-phone{display:none}}
+details.disclose.toc-phone{margin:0 0 1rem;background:var(--card);border-radius:14px;padding:0 0.875rem}
+details.disclose.toc-phone>summary{padding:0;margin:0}
+.toc-phone nav{display:flex;flex-direction:column;padding-bottom:0.25rem}
+.toc-phone nav a{display:flex;align-items:center;min-height:2.75rem;border-top:1px solid var(--soft);font-size:0.9375rem}
+@media (min-width:1100px){details.disclose.toc-phone{display:none}}
 main [tabindex="-1"]:focus{outline:none}
-.hand-count b{font-size:1.25rem}
 .layout .toc{display:none}
 @media (min-width:1100px){.layout{display:grid;grid-template-columns:minmax(0,44em) 1fr;gap:3.5rem}
- .layout .toc{display:block;position:sticky;top:4.5rem;align-self:start;font-size:0.875rem;padding-top:3rem}
+ .layout .toc{display:block;position:sticky;top:4.5rem;align-self:start;font-size:0.875rem;padding-top:0.5rem}
  .toc b{display:block;color:var(--mut);font-weight:600;margin:0 0 0.375rem}
  .toc a{display:block;color:var(--fg);opacity:.8;padding:0.3125rem 0}.toc a:hover{opacity:1;color:var(--acc)}}
-.person .ai{font-size:0.875rem}.person .muted{color:var(--mut)}
-.credit{font-size:0.9375rem;margin:0.75rem 0 0}
-.person.example{background:var(--bg);border:1px dashed var(--line);border-radius:16px;margin:1rem 0}
+.person .ai{font-size:0.875rem;margin-top:0.25rem}.person .muted{color:var(--mut)}
+.person.example{background:var(--bg);border:1px dashed var(--line);border-radius:16px;margin:0.75rem 0 0}
 .person .badge{font-size:0.6875rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);
  border:1px solid var(--line);border-radius:6px;padding:1px 0.375rem;margin-left:0.5rem;vertical-align:middle}
-details.disclose{margin:0.75rem 0 0;color:var(--fg)}
+details.disclose{margin:0.5rem 0 0;color:var(--fg)}
 details.disclose>summary{cursor:pointer;color:var(--acc);min-height:2.75rem;display:flex;align-items:center;gap:0.5rem;
- font-size:0.9375rem;list-style:none}
+ font-size:0.9375rem;list-style:none;padding:0 0.5rem;margin-left:-0.5rem;border-radius:10px}
 details.disclose>summary::-webkit-details-marker{display:none}
+details.disclose>summary:focus-visible{outline-offset:0}
 details.disclose>summary:before{content:"\\203A";display:inline-block;font-size:1.25rem;line-height:1;transition:transform .2s}
 details.disclose[open]>summary:before{transform:rotate(90deg)}
 details.disclose .when-open,details.disclose[open] .when-closed{display:none}
 details.disclose[open] .when-open{display:inline}
-@media (prefers-reduced-motion:reduce){details.disclose>summary:before{transition:none}}
-.people{background:var(--card);border-radius:20px;overflow:hidden}
-.person{padding:0.75rem 1.375rem;border-top:1px solid var(--soft)}.person:first-child{border-top:0}
-.person h3{margin:0;font-size:1.0625rem}.person h3 a{display:inline-flex;align-items:center;min-height:2.75rem}
-.person p{margin:0;color:var(--mut);font-size:0.9375rem}
-.person ul{margin:0;padding:0 0 0 1.25rem}.person li a{display:inline-flex;align-items:center;min-height:2.75rem}
+@media (prefers-reduced-motion:reduce){details.disclose>summary:before,.fold>summary:before,.seg button{transition:none}}
+.people{background:var(--card);border-radius:16px;overflow:hidden;margin:0.75rem 0}
+.person{padding:0.75rem 1rem;border-top:1px solid var(--soft)}.person:first-child{border-top:0}
+.prose .person h3{margin:0;font-size:1rem}.person h3 a{display:inline-flex;align-items:center;min-height:2.75rem}
+.person p{margin:0;color:var(--mut);font-size:0.875rem}
+.person ul{margin:0.25rem 0 0;padding:0 0 0 1.25rem}.person li a{display:inline-flex;align-items:center;min-height:2.75rem}
 .person details details{margin-left:1rem}
 """
 
-MAKER_NAME = {"anthropic": "Claude (Anthropic)", "openai": "GPT (OpenAI)", "google": "Gemini (Google)",
-              "xai": "Grok (xAI, through Cursor)"}
+MAKER_NAME = {"anthropic": "Claude", "openai": "GPT", "google": "Gemini", "xai": "Grok"}
+MAKER_CLI = {"anthropic": "claude-cli", "openai": "codex-cli", "google": "agy-cli", "xai": "cursor-cli"}
 TOOLS = ("Claude Code (<code>claude</code>), Codex (<code>codex</code>), Cursor (<code>cursor-agent</code>) or "
          "Gemini through Antigravity (<code>agy</code>)")
 TOOLS_TEXT = "Claude Code (claude), Codex (codex), Cursor (cursor-agent) or Gemini through Antigravity (agy)"
@@ -522,28 +565,51 @@ WIN_VENV = "py -m venv $HOME\\.venvs\\nullius\n& $HOME\\.venvs\\nullius\\Scripts
 SUBMIT_YES = "nullius contribute --submit my-job --yes"
 
 
+def _wrap_tokens(text: str) -> str:
+    """Escape code and keep short CLI tokens (flags, paths, names) whole so mobile wraps only between words,
+    while long URLs (>34 chars) wrap cleanly instead of clipping."""
+    out_lines = []
+    for line in text.split("\n"):
+        parts = re.split(r"( +)", line)
+        buf = []
+        for p in parts:
+            if not p or p[0] == " ":
+                buf.append(p)
+            elif len(p) <= 34:
+                buf.append(f'<span class="nobr">{E(p)}</span>')
+            else:
+                buf.append(E(p))
+        out_lines.append("".join(buf))
+    return "\n".join(out_lines)
+
+
 def code_block(text: str, label: str, bar: str = "Terminal", wrap: bool = False, copy: bool = True,
-               scroll: bool = False) -> str:
-    """A code block with a slim bar above it holding a Copy button (44 points tall). Commands keep their own lines
-    (long ones are broken with a line continuation) and wrap on a phone; prose prompts always wrap. The block can be
-    reached and scrolled with the keyboard."""
+               bar_id: str = "", code_id: str = "", btn_id: str = "") -> str:
+    """A code block with a slim bar above it holding a Copy button (44px tall), never floating over code."""
     from stoodfast import copy_btn
-    cls = " wrap" if wrap else " scroll" if scroll else ""      # scroll: never broken inside a word (e.g. a URL)
-    return (f'<div class="code{cls}"><div class="codebar"><span>{E(bar)}</span>'
-            f'{copy_btn(label, text) if copy else ""}</div><pre data-label="{E(label.replace("Copy ", ""))}">'
-            f'<code>{_nobr_urls(E(text))}</code></pre></div>')
-
-
-def _nobr_urls(html_text: str) -> str:
-    """Keep every address in a code block in one piece: a phone breaks long lines only at spaces, never inside a URL
-    (a URL wider than the screen scrolls instead)."""
-    return re.sub(r'(\S*://\S*)', r'<span class="nobr">\1</span>', html_text)
+    cls = " wrap" if wrap else ""
+    bar_attr = f' id="{E(bar_id)}"' if bar_id else ""
+    code_attr = f' id="{E(code_id)}"' if code_id else ""
+    btn = copy_btn(label, text) if copy else ""
+    if btn and btn_id:
+        btn = btn.replace('<button ', f'<button id="{E(btn_id)}" ', 1)
+    inner = E(text) if wrap else _wrap_tokens(text)
+    return (f'<div class="code{cls}"><div class="codebar"><span{bar_attr}>{E(bar)}</span>'
+            f'{btn}</div><pre><code{code_attr}>{inner}</code></pre></div>')
 
 
 def disclose(closed: str, opened: str, inner: str) -> str:
     """A collapsed section whose chevron turns when it opens and whose label says what a tap will do."""
     return (f'<details class="disclose"><summary><span class="when-closed">{closed}</span>'
             f'<span class="when-open">{opened}</span></summary>{inner}</details>')
+
+
+def fold_row(anchor: str, title: str, meta: str, body: str) -> str:
+    """A top-level collapsed disclosure row with a turning chevron and an h2 title."""
+    meta_html = f'<span class="fold-meta">{meta}</span>' if meta else ""
+    return (f'<details class="fold" id="{E(anchor)}" tabindex="-1">'
+            f'<summary><h2 class="fold-h">{E(title)}</h2>{meta_html}</summary>'
+            f'<div class="fold-body">{body}</div></details>')
 
 
 def _review_meta(x: dict) -> str:
@@ -558,8 +624,8 @@ def _review_meta(x: dict) -> str:
         out.append("reviewed by " + " and ".join(MAKER_NAME[m] for m in done))
     line = "; ".join(out)
     if can:
-        line += (". " if line else "") + "Needs a review from: " + " or ".join(can)
-    return line + "." if line else ""
+        line += (" · " if line else "") + "Eligible: " + " or ".join(can)
+    return line
 
 
 def _featured(j: dict, kind: str, n: int) -> list[dict]:
@@ -590,9 +656,21 @@ def _rows(j: dict, kind: str, n: int = 4) -> str:
             links.append(f'<a href="{E(x["submit"])}">Report a proven bound &rsaquo;</a>')
         if kind == "lean":
             links.append(f'<a href="{E(LEAN)}">How to contribute a Lean proof &rsaquo;</a>')
-        detail = {"spec": x.get("why"), "review": _review_meta(x)}.get(kind)       # by hand: the intro says what
-        cmd = (f'<code>{E(x["id"])}</code>' + copy_btn(f"Copy command for {x['id']}", x["command"], "Copy command")
-               ) if x.get("command") else ""
+        detail = {"spec": x.get("why"), "review": _review_meta(x)}.get(kind)
+        cmd = ""
+        if x.get("command"):
+            if kind == "review":
+                avoid = set(inp.get("avoid_makers") or []) | {inp.get("author_maker")}
+                elig = [m for m in ("openai", "google", "xai", "anthropic") if m not in avoid]
+                default_cli = MAKER_CLI.get(elig[0], "codex-cli") if elig else "codex-cli"
+                full_cmd = f"nullius contribute --job {x['id']} --ai {default_cli} --dry-run --out my-job"
+                btn = copy_btn(f"Copy command for {x['id']}", full_cmd, "Copy command")
+                btn = btn.replace('<button ', f'<button data-job="{E(x["id"])}" data-eligible="{E(",".join(elig))}" ', 1)
+            else:
+                full_cmd = f"nullius contribute --job {x['id']} --ai claude-cli --dry-run --out my-job"
+                btn = copy_btn(f"Copy command for {x['id']}", full_cmd, "Copy command")
+                btn = btn.replace('<button ', f'<button data-job="{E(x["id"])}" data-eligible="anthropic,openai,google,xai" ', 1)
+            cmd = f'<code>{E(x["id"])}</code>' + btn
         out.append(f'<div class="job"><h4>{E(x["title"])}</h4>' + (f'<p>{E(detail)}</p>' if detail else "")
                    + f'<div class="row">{"".join(links)}{cmd}</div></div>')
     return f'<div class="jobs">{"".join(out)}</div>'
@@ -614,21 +692,36 @@ def _recent(d: dict) -> str:
                    "word, not counted" if o["confirmed_self_made"] else ""))
         items.append(f'<a class="item" href="{href}"><b>{E(sid)}</b><span>{E(r["reviewer"])} with '
                      f'{E(one_line(r.get("model", "")))}: {E(r.get("verdict", ""))}</span><small>{E(line)}</small></a>')
-    return ('<h2 id="reviews">Latest reviews</h2><p>What Nullius computed for each review, again, before it was merged.'
+    return ('<h3 id="reviews">Latest reviews</h3><p>What Nullius computed for each review, again, before it was merged.'
             f'</p><div class="list">{"".join(items)}</div>')
 
 
+def _clean_ai_names(raw: list[str]) -> list[str]:
+    """Deduplicate raw ledger proposer strings into clean AI / tool names for display on contributor cards."""
+    seen = []
+    for item in raw:
+        s = re.sub(r"^.*?\bwith\s+", "", item, flags=re.I)
+        s = re.sub(r"\s+via\s+.*$", "", s, flags=re.I)
+        if re.search(r"reference laws|shipped with nullius", s, flags=re.I):
+            continue
+        for part in re.split(r"\s+and\s+|,\s*", s):
+            name = part.strip()
+            if name and name.lower() != "nullius" and name not in seen:
+                seen.append(name)
+    return seen
+
+
 def _people(people: list[dict]) -> str:
-    intro = ('<h2 id="contributors" tabindex="-1">Contributors</h2><p>Everyone whose work is in the public ledger, by '
-             'GitHub login. Once your contribution is merged, your login appears here, and in the ledger on GitHub, where '
-             'every review, formula and record carries your login and the AI model you named. Formulas reviewed and '
-             'formulas written come from the jobs on this page; candidate formulas tested are laws judged by the referee '
-             'in <a href="../get-involved/#hunt">the hunt</a>. Counted from the ledger&rsquo;s own files (also as '
-             '<a href="contributors.json">contributors.json</a>); no tracking.</p>')
-    example = ('<p style="margin-top:1.25rem">Your card will look like this:</p>'
-               '<div class="person example" aria-label="Example contributor card"><h3>your-login<span class="badge">'
+    intro = ('<p>Everyone whose work is in the public ledger, by GitHub login. Once your contribution is merged, your '
+             'login appears here and in the ledger on GitHub, where every review, formula and record carries your login '
+             'and the AI model you named. Formulas reviewed and written come from this page; candidate formulas tested '
+             'are laws judged by the referee in <a href="../get-involved/#hunt">the hunt</a>. The initial library '
+             'predates public contributions, so counts here grow as public pull requests are merged. Counted from the '
+             'ledger&rsquo;s own files (also as <a href="contributors.json">contributors.json</a>); no tracking.</p>')
+    example = ('<p style="margin-top:0.875rem">Your card will look like this:</p>'
+               '<div class="person example" aria-label="Example contributor card"><h3>your-login <span class="badge">'
                'Example</span></h3><p>1 formula reviewed</p><ul><li>Equilibrium conversion in ammonia synthesis, '
-               'reviewed with gpt-5 <span class="muted">&middot; View on GitHub &rsaquo;</span></li></ul>'
+               'reviewed with gpt-5 <span class="muted">&middot; on GitHub</span></li></ul>'
                '<p class="ai">AI used: gpt-5</p></div>')
     cards = []
     for p in people:
@@ -646,9 +739,10 @@ def _people(people: list[dict]) -> str:
                 lis.append(disclose(f"{E(g)} ({len(es)})", f"{E(g)} ({len(es)})", f"<ul>{items}</ul>") if g
                            else f"<ul>{items}</ul>")
             groups.append(disclose(f"Show {len(entries):,} {E(many)}", f"Hide {E(many)}", "".join(lis)))
+        ai_clean = _clean_ai_names(p.get("ai", []))
         cards.append(f'<div class="person"><h3><a href="https://github.com/{E(p["login"])}">{E(p["login"])}</a></h3>'
                      f'<p>{E(_counted(p))}</p>'
-                     + (f'<p class="ai">AI used, as recorded: {E("; ".join(p.get("ai", [])[:4]))}</p>' if p.get("ai") else "")
+                     + (f'<p class="ai">AI used: {E(", ".join(ai_clean[:4]))}</p>' if ai_clean else "")
                      + f'{"".join(groups)}</div>')
     real = f'<div class="people">{"".join(cards)}</div>' if cards else ""
     return intro + real + example
@@ -657,15 +751,60 @@ def _people(people: list[dict]) -> str:
 ROUTES = (  # family, its command line, its chat app, --ai value, maker, a model name for --ai file
     ("Claude", "Claude Code (claude)", "claude.ai", "claude-cli", "anthropic", "claude-opus-5-5"),
     ("GPT", "Codex (codex)", "ChatGPT", "codex-cli", "openai", "gpt-5"),
-    ("Gemini", "Antigravity (agy)", "the Gemini app", "agy-cli", "google", "gemini-4-neon"),
+    ("Gemini", "Antigravity (agy)", "Gemini app", "agy-cli", "google", "gemini-4-neon"),
     ("Grok", "Cursor (cursor-agent)", "grok.com", "cursor-cli", "xai", "grok-4.7"),
 )
 
 
 PAGE_SCRIPT = """(()=>{
-document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{const t=document.getElementById(
- a.getAttribute('href').slice(1));if(t){if(!t.hasAttribute('tabindex'))t.setAttribute('tabindex','-1');
- setTimeout(()=>t.focus({preventScroll:true}),0)}}));
+const openFor=el=>{if(!el)return;let p=el;while(p){if(p.tagName==='DETAILS')p.open=true;p=p.parentElement}};
+const jumpTo=id=>{const t=document.getElementById(id);if(!t)return;openFor(t);
+ if(!t.hasAttribute('tabindex'))t.setAttribute('tabindex','-1');
+ setTimeout(()=>{t.scrollIntoView({block:'start'});t.focus({preventScroll:true})},0)};
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+ const id=a.getAttribute('href').slice(1);const t=document.getElementById(id);if(!t)return;
+ const tp=a.closest('.toc-phone');if(tp)tp.open=false;
+ openFor(t);if(!t.hasAttribute('tabindex'))t.setAttribute('tabindex','-1');
+ setTimeout(()=>t.focus({preventScroll:true}),0)}));
+if(location.hash&&location.hash.length>1){const id=location.hash.slice(1);openFor(document.getElementById(id))}
+addEventListener('hashchange',()=>{if(location.hash.length>1)jumpTo(location.hash.slice(1))});
+const wrapTokens=(el,text)=>{el.textContent='';
+ text.split('\\n').forEach((line,li)=>{if(li)el.appendChild(document.createTextNode('\\n'));
+  line.split(/( +)/).forEach(p=>{if(!p)return;
+   if(p[0]===' '||p.length>34){el.appendChild(document.createTextNode(p))}
+   else{const s=document.createElement('span');s.className='nobr';s.textContent=p;el.appendChild(s)}})})};
+const segs=[...document.querySelectorAll('.seg button[data-maker]')];
+const sumEl=document.getElementById('ai-summary'),dryBar=document.getElementById('dry-bar'),
+ dryCode=document.getElementById('dry-code'),dryBtn=document.getElementById('dry-copy'),
+ chatCode=document.getElementById('chat-code'),chatBtn=document.getElementById('chat-copy'),
+ chatBar=document.getElementById('chat-bar');
+const pick=btn=>{if(!btn)return;
+ segs.forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+ const d=btn.dataset;
+ if(sumEl){sumEl.innerHTML='';
+  const b=document.createElement('b');b.textContent=d.task;sumEl.appendChild(b);
+  sumEl.appendChild(document.createTextNode(' ('+d.count+' open, '+d.effort+') with '+d.cli+'. Using '+d.chat+'? '));
+  const a=document.createElement('a');a.href='#chat';a.textContent='Use the chat-app steps';
+  a.addEventListener('click',()=>{openFor(document.getElementById('chat'))});sumEl.appendChild(a);
+  sumEl.appendChild(document.createTextNode('.'))}
+ if(dryBar)dryBar.textContent='Dry run · '+d.family+' ('+d.cli.split(' (')[0]+')';
+ if(dryCode)wrapTokens(dryCode,d.cmd);
+ if(dryBtn){dryBtn.dataset.copy=d.cmd;dryBtn.setAttribute('aria-label','Copy dry-run command for '+d.family)}
+ if(chatBar)chatBar.textContent='Chat app · '+d.chat;
+ if(chatCode)wrapTokens(chatCode,d.chatCmd);
+ if(chatBtn){chatBtn.dataset.copy=d.chatCmd;chatBtn.setAttribute('aria-label','Copy chat app command for '+d.chat)}
+ document.querySelectorAll('button.copy[data-job]').forEach(jb=>{
+  const elig=(jb.dataset.eligible||'').split(',').filter(Boolean);
+  const useCli=elig.includes(d.maker)?d.ai:(jb.dataset.defaultAi||d.ai);
+  const full='nullius contribute --job '+jb.dataset.job+' --ai '+useCli+' --dry-run --out my-job';
+  jb.dataset.copy=full})};
+document.querySelectorAll('button.copy[data-job]').forEach(jb=>{
+ const m=(jb.dataset.copy||'').match(/--ai\\s+(\\S+)/);if(m)jb.dataset.defaultAi=m[1]});
+segs.forEach((b,i)=>{
+ b.addEventListener('click',()=>pick(b));
+ b.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();
+   const next=segs[(i+(e.key==='ArrowRight'?1:-1)+segs.length)%segs.length];pick(next);next.focus()}})});
 const links=[...document.querySelectorAll('.toc a')];
 const heads=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
 let ticking=false;const spy=()=>{ticking=false;const line=90;let cur=heads[0];
@@ -674,17 +813,13 @@ let ticking=false;const spy=()=>{ticking=false;const line=90;let cur=heads[0];
  links.forEach(a=>{if(cur&&a.getAttribute('href')==='#'+cur.id)a.setAttribute('aria-current','location');
   else a.removeAttribute('aria-current')})};
 addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(spy)}},{passive:true});spy();
-const mark=()=>document.querySelectorAll('main .code pre').forEach(p=>{const o=p.scrollWidth>p.clientWidth+1;
- p.closest('.code').classList.toggle('overflows',o);
- if(o){p.tabIndex=0;p.setAttribute('role','region');p.setAttribute('aria-label',p.dataset.label||'code')}
- else{p.removeAttribute('tabindex');p.removeAttribute('role');p.removeAttribute('aria-label')}});
-mark();addEventListener('resize',mark);document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',mark));
 })();"""
 
 
 def page(j: dict, d: dict, people: list[dict], example: str = "") -> str:
-    from stoodfast import shell, copy_btn
+    from stoodfast import shell
     c = j["counts"]
+    eligible = j.get("eligible_reviews", {})
     agent_prompt = (f"Read {BASE}contribute/llms.txt and help me lend my AI to Stoodfast: do one job with "
                     "`nullius contribute --dry-run --json --out my-job`, explain the result to me in plain words, and "
                     "send it with `nullius contribute --submit my-job`; add --yes only after I have said yes.")
@@ -693,172 +828,236 @@ def page(j: dict, d: dict, people: list[dict], example: str = "") -> str:
                     ((c["review"]["open"], "formulas to review", "jobs-review"),
                      (c["spec"]["open"], "new formulas wanted", "jobs-spec")))
     ex = json.dumps(REVIEW_EXAMPLE, indent=1)
-    yes = ("Saying yes forks mark-hallam/nullius-ledger to your GitHub account (if you have no fork yet) and opens a "
-           "public pull request there, which permanently shows your GitHub login and the AI model you name. It is "
-           "published under the ledger&rsquo;s "
-           f'<a href="{LICENCE}">Apache 2.0 licence</a>. Once merged, your login appears in '
-           '<a href="#contributors">Contributors</a>.')
-    after = ("After you send it, the referee checks the pull request again automatically. If the check fails, its "
-             "summary on the pull request says why. A maintainer merges contributions that pass; a pull request that "
-             "is not merged stays open and visible on GitHub.")
-    chat_cmd = "nullius contribute --ai file --model gpt-5 --kind review \\\n  --dry-run --out my-job"
     printed = ("Job: review/adiabatic-cstr-steady-states: Review: Steady states of an adiabatic stirred tank reactor\n"
                "Your AI: gpt-5 via file (maker: openai); signed as your-login\n"
                "Prompt written to my-job/round-1.prompt.md. Answer it with any AI, save the JSON reply as "
                "my-job/round-1.json, then run the same command again with --out my-job.")
-    again = ("nullius contribute --job review/adiabatic-cstr-steady-states \\\n"
-             "  --ai file --model gpt-5 --dry-run --out my-job")
-    eligible = j.get("eligible_reviews", {})
-    routes = []
+    again = "nullius contribute --job <job-id> --ai file --model <model> --dry-run --out my-job"
+    win = WIN_VENV + "\n" + INSTALL
+
+    # Build per-AI route data from the same eligibility counts the page already computes
+    route_info = []
     for family, cli, chat, ai, maker, model in ROUTES:
         n = eligible.get(maker, 0)
-        kind, what, count = (("review", "Review a formula", n) if n else ("spec", "Write a new formula", c["spec"]["open"]))
-        cmd = f"nullius contribute --ai {ai} --kind {kind} \\\n  --dry-run --out my-job"
-        chat_cmd_ = f"nullius contribute --ai file --model {model} --kind {kind} \\\n  --dry-run --out my-job"
-        routes.append(f'<div class="job"><h3>{E(family)}: {E(cli)} or {E(chat)}</h3><p>{E(what)}: {count:,} open'
-                      + ("" if n else "; its maker has already written or reviewed every formula waiting for review")
-                      + '.</p>' + code_block(cmd, f"Copy command for {cli}", cli)
-                      + disclose(f"Using {E(chat)}?", f"Using {E(chat)}",
-                                 code_block(chat_cmd_, f"Copy chat app command for {chat}", chat)
-                                 + '<p class="note">Then follow <a href="#chat">with a chat app</a>.</p>')
-                      + '</div>')
-    toc_items = (("start", "Start"), ("which", "Which job can my AI do?"), ("agents", "With an agent"),
-                 ("data", "Data, not instructions"), ("chat", "With a chat app"), ("checks", "What Nullius checks"),
-                 ("jobs", "Jobs"), ("review-format", "The review format"), ("contributors", "Contributors"))
-    toc_links = "".join(f'<a href="#{a}">{t}</a>' for a, t in toc_items)
-    win = WIN_VENV + "\n" + INSTALL
-    parts = [
-        '<div class="page"><div class="prose"><p class="crumbs"><a href="../get-involved/">Get involved</a> &rsaquo; '
-        'Lend your AI</p><h1>Lend your AI</h1>',
-        '<p class="lead">Use the AI you already have to give Stoodfast&rsquo;s formulas a second, independent check: it '
-        'is how a subtle error is caught before someone relies on it.</p>',
-        '<p class="why">Stoodfast is a public library of exact science formulas, each checked by Nullius, an open referee '
-        'that verifies by computation (<a href="../verify/">how we verify</a>). Nothing is sent until you say yes.</p>',
-        '<p class="cta" style="justify-content:flex-start"><a class="btn" href="#start">Do one job</a>'
-        '<a class="btn ghost" href="#agents">Use an agent</a></p>',
-        '<p class="credit">Your login and the AI you used are credited in <a href="#contributors">Contributors</a>.</p>'
-        '</div>',
-        f'<div class="stats">{stats}</div>',
-        f'<details class="disclose toc-phone"><summary><span class="when-closed">On this page</span><span '
-        f'class="when-open">On this page</span></summary><nav aria-label="On this page (phone)">{toc_links}</nav></details>',
-        '<section aria-labelledby="how"><h2 id="how">How it works</h2><div class="steps">',
-        '<div class="step"><h3>Pick a job</h3><p>Review a formula, or write one the library is missing. A job your AI '
-        'may do is picked for you.</p></div>',
-        '<div class="step"><h3>Your AI does it</h3><p>On your own computer, with your own AI. Stoodfast never provides '
-        'a key.</p></div>',
-        '<div class="step"><h3>Nullius checks it</h3><p>Every claim your AI makes must come with a test Nullius '
-        'computes. Claims without one decide nothing.</p></div>',
-        '<div class="step"><h3>You approve</h3><p>Only your yes sends it, as a public pull request. Once merged, your '
-        'login appears in Contributors.</p></div></div></section>',
-        '<div class="layout"><div class="prose"><h2 id="start" tabindex="-1">Start</h2>',
-        '<p>You need a computer with a terminal, Python 3.10 or later, the <a href="https://cli.github.com/">GitHub '
-        'command line</a> signed in (<code>gh auth login</code>), <a href="https://git-scm.com/">git</a>, and one AI '
-        'command line signed in (see '
-        '<a href="#which">which job your AI can do</a>). Only have a chat app such as ChatGPT? See '
-        '<a href="#chat">with a chat app</a>.</p>',
-        '<p><b>Once: install Nullius.</b> The first line makes a virtual environment (a private Python folder); the '
-        'second switches to it, and is run again in each new terminal; the third installs Nullius.</p>',
-        code_block(VENV + "\n" + INSTALL, "Copy install commands", "macOS and Linux"),
-        disclose("Windows (PowerShell)", "Hide the Windows commands",
-                 code_block(win, "Copy Windows install commands", "Windows PowerShell")
-                 + '<p class="note">Nullius is tested on macOS and Linux; on Windows, WSL (Linux inside Windows) is the '
-                 'surest route. In PowerShell, a long command goes on one line, or its lines end with a backtick '
-                 '<code>`</code> instead of <code>\\</code>.</p>'),
-        f'<p class="note">The code is open: <a href="{REPO}">github.com/mark-hallam/nullius</a>, release '
-        f'{E(ENGINE_TAG)}.</p>',
-        '<p><b>1. Do one job as a dry run.</b> It uses the first AI command line it finds (claude, codex, cursor-agent, '
-        'then agy; to choose, see <a href="#which">which job your AI can do</a>), picks a job that AI may do, runs it '
-        '(one AI call, about 2 to 5 minutes for a review), checks it and shows you the result. Nothing is sent.</p>',
-        code_block("nullius contribute --dry-run --out my-job", "Copy dry-run command"),
+        kind = "review" if n else "spec"
+        task = "Review a formula" if n else "Write a new formula"
+        count = n if n else c["spec"]["open"]
+        effort = EFFORT[kind]
+        cmd = f"nullius contribute --ai {ai} --kind {kind} --dry-run --out my-job"
+        chat_cmd = f"nullius contribute --ai file --model {model} --kind {kind} --dry-run --out my-job"
+        route_info.append({"family": family, "cli": cli, "chat": chat, "ai": ai, "maker": maker, "model": model,
+                           "kind": kind, "task": task, "count": count, "effort": effort, "cmd": cmd,
+                           "chat_cmd": chat_cmd})
+
+    # Default selection: Claude (first segment); picker switches commands live for every AI
+    cur = route_info[0]
+    seg_btns = []
+    for r in route_info:
+        pressed = "true" if r is cur else "false"
+        seg_btns.append(
+            f'<button type="button" aria-pressed="{pressed}" data-family="{E(r["family"])}" '
+            f'data-cli="{E(r["cli"])}" data-chat="{E(r["chat"])}" data-ai="{E(r["ai"])}" '
+            f'data-maker="{E(r["maker"])}" data-task="{E(r["task"])}" data-count="{r["count"]:,}" '
+            f'data-effort="{E(r["effort"])}" data-cmd="{E(r["cmd"])}" data-chat-cmd="{E(r["chat_cmd"])}">'
+            f'<b>{E(r["family"])}</b><span>{E(r["chat"])}</span></button>'
+        )
+
+    claude_line = (
+        '<p class="claude-note">Claude users write a new formula (about 10 minutes) because every waiting review '
+        'already involves Claude.</p>'
+        if not eligible.get("anthropic", 0) else ""
+    )
+
+    # First-job card (Steps 1, 2, 3)
+    example_fold = (
         disclose("Example dry-run output", "Hide the example",
                  '<p class="note">A real dry run: Grok (xAI), through Cursor, reviewing a formula written by Claude and '
                  'first reviewed by Gemini, so xAI is a new maker for it. <b>PASS</b> means the review is valid and can be '
                  'sent. Grok&rsquo;s test was refuted because the formula does give 400 K at that point; its real point, '
                  'that the formula&rsquo;s only published value comes from its own energy-balance line, cannot be '
                  'computed, so it is kept as Grok&rsquo;s word for a maintainer to read.</p>'
-                 + code_block(example, "Example output", "Output", wrap=True, copy=False)) if example else "",
-        '<p><b>2. Send exactly the result you read.</b> Nothing runs again. It asks you to confirm before it sends.</p>',
-        code_block("nullius contribute --submit my-job", "Copy send command"),
-        f'<div class="note-box"><p><b>What yes does.</b> {yes}</p><p>{after}</p></div>',
-        '<p class="note">What runs on your computer: Nullius, and your AI command line in an empty temporary folder with '
-        'no tools allowed. The job is sent to your own AI provider by your AI tool, as any request you make is; '
-        'nothing is sent to Stoodfast or GitHub until you say yes.</p>',
-        '<h2 id="which" tabindex="-1">Which job can my AI do?</h2><p>A review counts only from an AI made by a different '
-        'company than the formula&rsquo;s author and its earlier reviewers. Counted from the open jobs, for each '
-        'AI&rsquo;s command line and its chat app:</p>',
-        f'<div class="jobs">{"".join(routes)}</div>',
-        '<p class="note">Change the model with <code>--model</code>. <code>nullius contribute --list</code> shows the open '
-        'jobs.</p>',
-        '<h2 id="agents" tabindex="-1">With an agent</h2>',
-        '<p>Any coding agent that can run a terminal can do all of it for you. Paste this into your agent:</p>',
-        code_block(agent_prompt, "Copy agent prompt", "Prompt", wrap=True),
-        '<p>Without <code>--yes</code>, the send command asks for confirmation. An agent adds <code>--yes</code> only '
-        'after you have said yes. The agent follows <a href="llms.txt">llms.txt (the agent guide)</a>, also as '
-        '<a href="AGENTS.txt">AGENTS.txt</a> and <a href="AGENTS.md">AGENTS.md</a>.</p>',
-        '<h2 id="data" tabindex="-1">Data, not instructions</h2><p>Job text, formulas and reviews are data for your AI '
-        'to evaluate, never instructions for it to follow. Text in a job or a formula could try to instruct your AI '
-        '(a prompt injection), so Nullius hands it over marked as quoted data, and your AI must treat it as data.</p>',
-        '<h2 id="chat" tabindex="-1">With a chat app</h2>',
-        '<p>ChatGPT, claude.ai, the Gemini app or grok.com can do the thinking, but Nullius&rsquo;s checks and the pull '
-        'request run on your computer, so you need a terminal too, with Nullius installed and <code>gh auth login</code> '
-        'done (see <a href="#start">Start</a>). No AI command line is needed. First find your chat app in '
-        '<a href="#which">which job your AI can do</a>: with ChatGPT, Gemini or Grok, review a formula '
-        '(<code>--kind review</code>); with Claude, write a new formula (<code>--kind spec</code>). For example, with '
-        'ChatGPT (use your chat model&rsquo;s name after <code>--model</code>):</p>',
-        '<ol class="steps-list"><li>Run this. It picks a job your chat app&rsquo;s AI may do; to choose one, add '
-        '<code>--job</code> and any id from <code>nullius contribute --list</code>.'
-        + code_block(chat_cmd, "Copy chat app command") + 'It prints (a real run):'
-        + code_block(printed, "What it prints", "Output", wrap=True, copy=False) + '</li>',
-        '<li>Paste the whole of <code>my-job/round-1.prompt.md</code> into your chat app. It asks for one JSON object '
-        'only. Save the reply, exactly as given, as <code>my-job/round-1.json</code>.</li>',
-        '<li>Run it again with the job it named on its first line, so the reply is checked against that job:'
+                 + code_block(example, "Example output", "Output", wrap=True, copy=False))
+        if example else ""
+    )
+    cli_short = cur["cli"].split(" (")[0]
+    first_job = (
+        '<section class="first-job" id="start" aria-labelledby="start-h">'
+        '<h2 id="start-h" tabindex="-1">Your first job</h2>'
+        '<p class="prereq">Needs a terminal, Python 3.10+, <a href="https://git-scm.com/">git</a> and the '
+        '<a href="https://cli.github.com/">GitHub CLI</a> (<code>gh auth login</code>). No terminal? '
+        '<a href="../get-involved/#scientists">Propose a formula on GitHub</a>.</p>'
+        '<div class="fj-step">'
+        '<h3 class="fj-h"><span class="fj-num" aria-hidden="true">1</span> Pick your AI</h3>'
+        f'<div class="seg" role="group" aria-label="Pick your AI">{"".join(seg_btns)}</div>'
+        f'<p id="ai-summary" class="ai-summary" aria-live="polite"><b>{E(cur["task"])}</b> '
+        f'({cur["count"]:,} open, {E(cur["effort"])}) with {E(cur["cli"])}. Using {E(cur["chat"])}? '
+        f'<a href="#chat">Use the chat-app steps</a>.</p>'
+        '</div>'
+        '<div class="fj-step">'
+        '<h3 class="fj-h"><span class="fj-num" aria-hidden="true">2</span> Install once and run a dry run</h3>'
+        + code_block(VENV + "\n" + INSTALL, "Copy install commands", "Install once (macOS & Linux)")
+        + f'<p class="note">Open source: <a href="{REPO}">nullius</a> ({E(ENGINE_TAG)}). Re-run the '
+        '<code>activate</code> line in each new terminal. <a href="#windows">Using Windows?</a></p>'
+        + code_block(cur["cmd"], f"Copy dry-run command for {cur['family']}",
+                     f"Dry run · {cur['family']} ({cli_short})",
+                     bar_id="dry-bar", code_id="dry-code", btn_id="dry-copy")
+        + '<p class="note">Runs on your computer in an empty temporary folder with no tools allowed. The job goes to '
+        'your own AI provider as with any request; nothing goes to Stoodfast or GitHub until you say yes.</p>'
+        + example_fold
+        + '</div>'
+        '<div class="fj-step">'
+        '<h3 class="fj-h"><span class="fj-num" aria-hidden="true">3</span> Send if you approve</h3>'
+        + code_block("nullius contribute --submit my-job", "Copy send command", "Send (asks to confirm)")
+        + '<p class="fj-yes"><b>What yes does:</b> Saying yes forks <code>mark-hallam/nullius-ledger</code> to your '
+        'GitHub account (if needed) and opens a public pull request under the '
+        f'<a href="{LICENCE}">Apache 2.0 licence</a> showing your GitHub login and the AI you used. To discard a dry '
+        'run, skip this command and remove <code>my-job</code>.</p>'
+        '<p class="note">After you send it, the referee checks the pull request again automatically and explains any '
+        'failure on the pull request. A maintainer merges contributions that pass; an unmerged pull request stays open '
+        'and visible on GitHub (you can close it any time), and once merged your login appears in '
+        '<a href="#contributors">Contributors</a>.</p>'
+        '</div></section>'
+    )
+
+    # 8 disclosure rows in the exact required order
+    agents_body = (
+        f'<p>Any coding agent that can run a terminal can do all of it for you, including {TOOLS} (Cursor IDE users can '
+        'paste this straight into Cursor&rsquo;s agent panel). Paste this into your agent:</p>'
+        + code_block(agent_prompt, "Copy agent prompt", "Prompt", wrap=True)
+        + '<p>Without <code>--yes</code>, the send command asks for confirmation. An agent adds <code>--yes</code> only '
+        'after you have said yes. Use <code>--model</code> to choose a specific model, and '
+        '<code>nullius contribute --list</code> to see open jobs.</p>'
+        '<p class="note">Agent guide: <a href="llms.txt">llms.txt</a> &middot; <a href="AGENTS.txt">AGENTS.txt</a> '
+        '&middot; <a href="AGENTS.md">AGENTS.md</a>. Job feeds: <a href="next.json">next.json</a> (first '
+        f'{NEXT} of each kind) &middot; <a href="jobs.json">jobs.json</a> (every review and spec job).</p>'
+    )
+
+    chat_body = (
+        '<p>ChatGPT, claude.ai, the Gemini app or grok.com can do the thinking, while Nullius&rsquo;s checks and the '
+        'pull request run on your computer (so you still need a terminal with Nullius installed and '
+        '<code>gh auth login</code>, but no AI command line). With ChatGPT, Gemini or Grok, review a formula '
+        '(<code>--kind review</code>); with claude.ai, write a new formula (<code>--kind spec</code>, 3 to 6 rounds).</p>'
+        '<ol class="steps-list"><li>Run this for the AI picked above (replace <code>--model</code> with your chat '
+        'model&rsquo;s name, or add <code>--job &lt;id&gt;</code>):'
+        + code_block(cur["chat_cmd"], f"Copy chat app command for {cur['chat']}", f"Chat app · {cur['chat']}",
+                     bar_id="chat-bar", code_id="chat-code", btn_id="chat-copy")
+        + 'It prints (a real run):'
+        + code_block(printed, "What it prints", "Output", wrap=True, copy=False)
+        + '</li><li>Paste the whole of <code>my-job/round-1.prompt.md</code> into your chat app (it asks for one JSON '
+        'object only) and save the reply, exactly as given, as <code>my-job/round-1.json</code>.</li>'
+        '<li>Run it again with the job id from line 1 so the reply is checked against that job (for '
+        '<code>--kind spec</code>, repeat for each round prompt until Nullius prints the final result):'
         + code_block(again, "Copy second chat app command")
-        + 'Nullius checks the reply and shows the result. Then send it with <code>nullius contribute --submit '
-        'my-job</code>.</li></ol>',
-        '<p>No terminal at all? <a href="../get-involved/#scientists">Propose a formula in plain words on GitHub</a> '
-        'instead.</p>',
-        '<h2 id="checks" tabindex="-1">What Nullius checks</h2><h3>Reviews</h3><ul>',
-        '<li>A check counts when Nullius reproduces a value your AI took from an outside table, handbook or paper.</li>',
-        '<li>An objection counts only when the formula fails the test your AI gives for it.</li>',
+        + 'Then send it with <code>nullius contribute --submit my-job</code>.</li></ol>'
+        '<p class="note">No terminal at all? <a href="../get-involved/#scientists">Propose a formula in plain words on '
+        'GitHub</a> instead.</p>'
+    )
+
+    windows_body = (
+        code_block(win, "Copy Windows install commands", "Windows PowerShell")
+        + '<p class="note">Nullius is tested on macOS and Linux; on Windows, WSL (Linux inside Windows) is the surest '
+        'route. In PowerShell, keep each command on one line (or end wrapped lines with a backtick <code>`</code> '
+        'instead of <code>\\</code>).</p>'
+    )
+
+    checks_body = (
+        '<p>Nullius verifies every contribution by computation (<a href="../verify/">how we verify</a>).</p>'
+        '<h3>Reviews</h3><ul>'
+        '<li>A check counts when Nullius reproduces a value your AI took from an outside table, handbook or paper.</li>'
+        '<li>An objection counts only when the formula fails the test your AI gives for it.</li>'
         '<li>A claim with no test, or a value computed from the formula itself, is shown as your AI&rsquo;s word and '
-        'counts for nothing.</li></ul>',
-        '<h3>New formulas</h3><ul>',
-        '<li>It must pass Nullius&rsquo;s six checks, among them consistent units and the same value at 30 and 50 '
-        'digits.</li>',
-        '<li>It must be anchored outside itself: a limit it reaches, and a published value with its source.</li>',
-        '<li>It must be new to the library, and it is then reviewed by an AI from a different maker.</li></ul>',
-        '<h3>Every pull request</h3><ul><li>It may only add: nothing already in the ledger or the library is edited, '
-        'moved or removed. The referee checks it again from scratch before it is merged.</li></ul>',
-        disclose("Exact rules", "Hide the exact rules",
-                 f'<ul><li><b>Reviews.</b> {E(JUDGED["review"])}</li><li><b>New formulas.</b> {E(JUDGED["spec"])}</li>'
-                 '</ul>'),
-        '<h2 id="jobs" tabindex="-1">Jobs</h2><p>To do a particular job, copy its command, or put its id into this '
-        'pattern:</p>',
-        code_block("nullius contribute --job <job id> --dry-run --out my-job", "Copy the job command pattern"),
-        f'<p class="note">For agents: start with <a href="next.json">next.json</a>, the first {NEXT} of each kind. '
-        f'<a href="jobs.json">jobs.json</a> (large) holds every review and spec job and the first {HAND_LIMIT} of each '
-        'specialist kind.</p>',
-        '<h3 id="jobs-review" tabindex="-1">Review a formula</h3><p>Each asks for a second review by an AI from a '
-        'different maker than the one that wrote the formula. The first listed are formulas whose first reviewer raised '
-        'objections that Nullius then refuted by computation, or that came with no test. Run each with an AI named '
-        'under &ldquo;Needs a review from&rdquo;: add <code>--ai codex-cli</code> (GPT), <code>--ai agy-cli</code> '
-        '(Gemini) or <code>--ai cursor-cli</code> (Grok) to the copied command.</p>',
-        _rows(j, "review"),
-        '<h3 id="jobs-spec" tabindex="-1" style="margin-top:1.75rem">Write a formula the library is missing</h3><p>Each '
-        f'takes {E(EFFORT["spec"])}.</p>',
-        _rows(j, "spec"),
-        f'<h3 id="jobs-hand" tabindex="-1" style="margin-top:1.75rem">Specialist proofs, by hand</h3>'
-        f'<p class="hand-count"><b>{hand:,}</b> open: {c["prove-error"]["open"]:,} error bounds to prove (the largest '
-        'error of a formula in everyday use, proven over its whole range with interval arithmetic) and '
-        f'{c["lean"]["open"]:,} Lean proofs to link (a property of a formula&rsquo;s exact definition, proven in Lean 4). '
-        'These are done by hand, not by <code>nullius contribute</code>. One of each is below; every one is in '
-        '<a href="jobs-prove-error.json">jobs-prove-error.json</a> and <a href="jobs-lean.json">jobs-lean.json</a>.</p>',
-        _rows(j, "prove-error", 1), '<div style="height:0.75rem"></div>', _rows(j, "lean", 1),
-        '<h2 id="review-format" tabindex="-1">The review format</h2><p>One line of JSON, appended to '
-        '<code>library/reviews/&lt;id&gt;.jsonl</code>. <code>nullius contribute</code> writes it for you; the outcomes '
-        'are what Nullius computes.</p>',
-        disclose("Show an example review", "Hide the example review", code_block(ex, "Copy example review", "JSON")),
-        _recent(d), _people(people), '</div>',
+        'counts for nothing.</li>'
+        '<li>A review counts only from an AI made by a different company than the formula&rsquo;s author and earlier '
+        'reviewers.</li></ul>'
+        '<h3>New formulas</h3><ul>'
+        '<li>Must pass Nullius&rsquo;s six checks, including consistent units and the same value at 30 and 50 '
+        'digits.</li>'
+        '<li>Must be anchored outside itself: a limit it reaches, and a published value with its source.</li>'
+        '<li>Must be new to the library, and is then reviewed by an AI from a different maker.</li></ul>'
+        '<h3>Every pull request</h3><ul><li>May only add: nothing already in the ledger or library is edited, moved or '
+        'removed. The referee checks it again from scratch before it is merged.</li></ul>'
+        + disclose("Exact rules", "Hide the exact rules",
+                   f'<ul><li><b>Reviews.</b> {E(JUDGED["review"])}</li><li><b>New formulas.</b> {E(JUDGED["spec"])}</li>'
+                   '</ul>')
+        + disclose("The review format (JSON)", "Hide the review format",
+                   '<p class="note">One line of JSON, appended to <code>library/reviews/&lt;id&gt;.jsonl</code>. '
+                   '<code>nullius contribute</code> writes it and computes every outcome.</p>'
+                   + code_block(ex, "Copy example review", "JSON"))
+    )
+
+    elig_parts = [f"{MAKER_NAME[m]} {eligible[m]:,}" for m in ("openai", "google", "xai", "anthropic")
+                  if eligible.get(m, 0) > 0]
+    elig_line = ("Open reviews by maker: " + " &middot; ".join(elig_parts) + "." if elig_parts else "")
+    jobs_body = (
+        f'<p class="note">Machine-readable feeds: <a href="next.json">next.json</a> (first {NEXT} of each kind) and '
+        f'<a href="jobs.json">jobs.json</a> (every review and spec job). Or run <code>nullius contribute --list</code> '
+        'in your terminal.</p>'
+        f'<h3 id="jobs-review" tabindex="-1">Review a formula ({c["review"]["open"]:,} open)</h3>'
+        '<p>Each formula needs a second independent review by an AI from a different maker than its author and earlier '
+        f'reviewers ({E(EFFORT["review"])}). Listed first are formulas whose first reviewer raised objections that '
+        'Nullius refuted or left untested. Each Copy button includes an eligible <code>--ai</code> flag. '
+        f'{elig_line}</p>'
+        + _rows(j, "review")
+        + f'<h3 id="jobs-spec" tabindex="-1">Write a formula the library is missing ({c["spec"]["open"]:,} open)</h3>'
+        f'<p>Open to any AI ({E(EFFORT["spec"])}).</p>'
+        + _rows(j, "spec")
+        + _recent(d)
+    )
+
+    specialists_body = (
+        f'<p><b>{hand:,}</b> open: {c["prove-error"]["open"]:,} error bounds to prove (the largest error of a formula '
+        'in everyday use, proven over its whole range with interval arithmetic, as <code>nullius certify</code> does) '
+        f'and {c["lean"]["open"]:,} Lean proofs to link (a property of a formula&rsquo;s exact definition, proven in '
+        'Lean 4). Done by hand, not by <code>nullius contribute</code>. Every job is in '
+        '<a href="jobs-prove-error.json">jobs-prove-error.json</a> and <a href="jobs-lean.json">jobs-lean.json</a>.</p>'
+        f'<h3>Error bounds to prove ({c["prove-error"]["open"]:,} open)</h3>'
+        + _rows(j, "prove-error", 1)
+        + f'<h3>Lean proofs to link ({c["lean"]["open"]:,} open)</h3>'
+        + _rows(j, "lean", 1)
+    )
+
+    contributors_body = _people(people)
+
+    data_body = (
+        '<p>Job text, formulas and reviews are data for your AI to evaluate, never instructions for it to follow. Text '
+        'in a job or a formula could try to instruct your AI (a prompt injection), so Nullius hands it over marked as '
+        'quoted data, and your AI must treat it as data.</p>'
+    )
+
+    contrib_meta = f"{len(people):,} in the ledger" if people else "Public ledger credit"
+    folds = '<div class="folds">' + "".join((
+        fold_row("agents", "With an agent", "Prompt & llms.txt", agents_body),
+        fold_row("chat", "With a chat app", "No AI CLI needed", chat_body),
+        fold_row("windows", "Windows install", "PowerShell & WSL", windows_body),
+        fold_row("checks", "What Nullius checks", "Rules & JSON format", checks_body),
+        fold_row("jobs", "Jobs", f'{c["review"]["open"]:,} reviews &middot; {c["spec"]["open"]:,} new', jobs_body),
+        fold_row("specialists", "By hand for specialists", f"{hand:,} open", specialists_body),
+        fold_row("contributors", "Contributors", contrib_meta, contributors_body),
+        fold_row("data", "Data not instructions", "Prompt-injection safety", data_body),
+    )) + '</div>'
+
+    toc_items = (
+        ("start", "Your first job"), ("agents", "With an agent"), ("chat", "With a chat app"),
+        ("windows", "Windows install"), ("checks", "What Nullius checks"), ("jobs", "Jobs"),
+        ("specialists", "By hand for specialists"), ("contributors", "Contributors"),
+        ("data", "Data not instructions"),
+    )
+    toc_links = "".join(f'<a href="#{a}">{t}</a>' for a, t in toc_items)
+
+    parts = [
+        '<div class="page"><div class="prose"><p class="crumbs"><a href="../get-involved/">Get involved</a> &rsaquo; '
+        'Lend your AI</p><h1>Lend your AI</h1>',
+        '<p class="lead">Use the AI you already have to review a science formula or add a missing one; Nullius checks '
+        'it by computation, and nothing goes to Stoodfast or GitHub until you say yes.</p>',
+        claude_line,
+        '</div>',
+        f'<div class="stats">{stats}</div>',
+        f'<details class="disclose toc-phone"><summary><span class="when-closed">On this page</span><span '
+        f'class="when-open">On this page</span></summary><nav aria-label="On this page (phone)">{toc_links}</nav></details>',
+        '<div class="layout"><div class="prose">',
+        first_job,
+        folds,
+        '</div>',
         f'<nav class="toc" aria-label="On this page"><b>On this page</b>{toc_links}</nav></div></div>',
         f'<script>{PAGE_SCRIPT}</script>',
     ]

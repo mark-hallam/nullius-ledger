@@ -77,7 +77,7 @@ section{margin:0 0 4rem}section>h2,.h2{font-size:clamp(1.625rem,4vw,2.5rem);lett
 a.step:hover{background:var(--soft);text-decoration:none}
 .step .sec-num{display:inline-block;font-size:0.75rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--acc);margin-bottom:0.375rem}
 .step h3{margin:0 0 0.375rem;font-size:1.1875rem}.step p{margin:0;color:var(--mut);font-size:1rem}
-pre,code{font:0.875rem/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre,code{font:0.875rem/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 pre{background:var(--card);border-radius:16px;padding:1.125rem 1.25rem;overflow-x:auto;margin:0;white-space:pre-wrap;word-break:break-word;position:relative}
 pre.cmd{white-space:pre;word-break:normal;overflow-x:auto}
 .code{margin:0.75rem 0 1rem;border-radius:16px;background:var(--card);border:1px solid var(--soft);overflow:hidden;min-width:0;max-width:100%}

@@ -1,0 +1,196 @@
+{
+ "id": "rkky-indirect-exchange",
+ "title": "RKKY indirect exchange between two localized spins in a metal",
+ "computes": "the conduction-electron-mediated exchange coupling J(r) between two localized spins a distance r apart in a free-electron metal (3D), for a contact s-d coupling H_sd = Jsd*delta(r)*S.s with conduction-electron spin s = psi^dagger (sigma/2) psi; the cos(2 k_F r)/r^3 form is its long-range limit",
+ "fields": [
+  "materials",
+  "quantum"
+ ],
+ "plain": "Two magnetic atoms in a metal talk to each other through the conduction electrons. The coupling flips between ferromagnetic and antiferromagnetic as the distance grows, and it fades like 1/r^3.",
+ "target": {
+  "name": "J",
+  "unit": "kg*m**2/s**2",
+  "meaning": "RKKY exchange constant in H = J S1.S2 (negative = ferromagnetic)"
+ },
+ "inputs": [
+  {
+   "name": "Jsd",
+   "unit": "kg*m**5/s**2",
+   "meaning": "contact s-d exchange strength (energy times volume)",
+   "range": [
+    1e-49,
+    1e-47
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k_F",
+   "unit": "1/m",
+   "meaning": "Fermi wavevector",
+   "range": [
+    5000000000.0,
+    20000000000.0
+   ]
+  },
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "spin-spin distance",
+   "range": [
+    1e-10,
+    2e-09
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "m_e",
+  "hbar"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "Jsd^2*m_e*k_F^4/(2*pi^3*hbar^2)*(2*k_F*r*cos(2*k_F*r) - sin(2*k_F*r))/(2*k_F*r)^4"
+ },
+ "limits": [
+  {
+   "name": "long range (oscillating 1/r^3 tail)",
+   "at": {
+    "Jsd": 1e-48,
+    "k_F": 10000000000.0,
+    "r": 3.14159265358979e-08
+   },
+   "form": "Jsd^2*m_e*k_F^4/(2*pi^3*hbar^2)*cos(2*k_F*r)/(2*k_F*r)^3",
+   "tolerance": 0.001
+  },
+  {
+   "name": "short range (k_F r much less than 1, ferromagnetic 1/r divergence)",
+   "at": {
+    "Jsd": 1e-48,
+    "k_F": 10000000000.0,
+    "r": 1e-13
+   },
+   "form": "-Jsd^2*m_e*k_F^4/(2*pi^3*hbar^2)/(3*(2*k_F*r))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Jsd": 1e-48,
+    "k_F": 10000000000.0,
+    "r": 1.5707963267949e-10
+   },
+   "value": -4.259979e-22,
+   "tolerance": 0.001,
+   "source": "J = m_e Jsd^2 k_F^4 F(2 k_F r)/(2 pi^3 hbar^2) with F(x) = (x cos x - sin x)/x^4 (Yosida, Phys. Rev. 106, 893 (1957); Kasuya, Prog. Theor. Phys. 16, 45 (1956)); at x = pi, F = -1/pi^3, so J = -m_e Jsd^2 k_F^4/(2 pi^6 hbar^2) with CODATA m_e and hbar. The prefactor is checked by the sum rule: the integral of the kernel over all space must reproduce the Pauli (q to 0) susceptibility, with s = sigma/2 giving a factor 1/4 on the charge response."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "RKKY kernel for oscillatory interlayer exchange in magnetic multilayers",
+   "expression": "J = A*(x*cos(x) - sin(x))/x**4 with x = 2*k_F*r",
+   "source": "Ruderman and Kittel, Phys. Rev. 96, 99 (1954); Kasuya, Prog. Theor. Phys. 16, 45 (1956); Yosida, Phys. Rev. 106, 893 (1957)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "nuclear-spin coupling through conduction electrons",
+   "what": "second-order perturbation theory for nuclear moments coupled through a free-electron gas",
+   "source": "Ruderman and Kittel, Phys. Rev. 96, 99 (1954)"
+  },
+  {
+   "stage": "extension to localized d and f moments",
+   "what": "s-d exchange model giving the same oscillating kernel",
+   "source": "Kasuya, Prog. Theor. Phys. 16, 45 (1956); Yosida, Phys. Rev. 106, 893 (1957)"
+  }
+ ],
+ "links": [
+  {
+   "to": "pauli-paramagnetic-susceptibility-temperature",
+   "type": "same structure",
+   "note": "J(r) is the real-space transform of the free-electron static spin susceptibility chi(q), whose q to 0 limit is the Pauli susceptibility"
+  },
+  {
+   "to": "thomas-fermi-screening-length",
+   "type": "same structure",
+   "note": "the same free-electron-gas linear response (Lindhard function) gives screening; its kink at q = 2 k_F produces the cos(2 k_F r) oscillation"
+  },
+  {
+   "to": "free-electron-heat-capacity",
+   "type": "built on",
+   "note": "both rest on the free-electron Fermi gas with Fermi wavevector k_F"
+  }
+ ],
+ "sources": [
+  "M. A. Ruderman and C. Kittel, Phys. Rev. 96, 99 (1954)",
+  "T. Kasuya, Prog. Theor. Phys. 16, 45 (1956)",
+  "K. Yosida, Phys. Rev. 106, 893 (1957)"
+ ],
+ "_rebuttal": "No rebuttal: the reviewer is right. I checked the prefactor with a sum rule. The integral of F(2 k_F r) over all space is -pi/(2 k_F^3), and it must reproduce the free-electron charge response -m k_F/(pi^2 hbar^2). That fixes the charge kernel as 2 m k_F^4 F/(pi^3 hbar^2). With s = sigma/2 the spin response is a quarter of that, giving m k_F^4 F/(2 pi^3 hbar^2), so the denominator is 2 pi^3, not 4 pi^3. I corrected the exact expression, both limits and the known value, which is now -4.259979e-22.",
+ "_checked": {
+  "checks": {
+   "id": "rkky-indirect-exchange",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: long range (oscillating 1/r^3 tail)",
+     "passed": true,
+     "note": "form vs exact 1.10e-15 (allowed 0.001)"
+    },
+    {
+     "check": "limit: short range (k_F r much less than 1, ferromagnetic 1/r divergence)",
+     "passed": true,
+     "note": "form vs exact 4.00e-07 (allowed 0.001)"
+    },
+    {
+     "check": "published value (J = m_e Jsd^2 k_F^4 F(2 k_F r)/(2 pi^3 hbar^2) with F(x) = (x cos x - sin x)/x^4 (Yosida, Phys. Rev. 106, 893 (1957); Kasuya, Prog. Theor. Phys. 16, 45 (1956)); at x = pi, F = -1/pi^3, so J = -m_e Jsd^2 k_F^4/(2 pi^6 hbar^2) with CODATA m_e and hbar. The prefactor is checked by the sum rule: the integral of the kernel over all space must reproduce the Pauli (q to 0) susceptibility, with s = sigma/2 giving a factor 1/4 on the charge response.)",
+     "passed": true,
+     "note": "exact -4.259978843e-22 vs published -4.259979e-22 (3.7e-08, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "For H_sd = J_sd δ(r) S·s with s = ψ†(σ/2)ψ and H = J S1·S2, J(r) = [m J_sd² k_F⁴ / (2 π³ ℏ²)] (x cos x − sin x)/x⁴, x = 2 k_F r. This is J_sd² χ_spin(r) with χ_spin = −χ_nn/4 and χ_nn the 3D Lindhard function, χ_nn(q→0) = −m k_F/(π² ℏ²), whose Fourier transform is exactly [2 m k_F⁴/(π³ ℏ²)] F(2 k_F r). Equivalent prefactor: 4 m k_F⁴ J_sd²/((2π)³ ℏ²). Sum rule: ∫ J(r) d³r = −J_sd² m k_F/(4 π² ℏ²). Short distance F ∼ −1/(3x) (ferromagnetic, ∼1/r); large x, F ∼ cos(x)/x³. Kernel: Ruderman and Kittel, Phys. Rev. 96, 99 (1954); Kasuya, Prog. Theor. Phys. 16, 45 (1956); Yosida, Phys. Rev. 106, 893 (1957). At x=π, F=−1/π³ so J = −m J_sd² k_F⁴/(2 π⁶ ℏ²) = −4.259979×10⁻²² J for the stated inputs (CODATA m_e, ℏ)."
+  },
+  "author": "claude-cli (claude-sonnet-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

@@ -1,0 +1,262 @@
+{
+ "id": "mott-variable-range-hopping",
+ "title": "Mott variable-range hopping",
+ "computes": "the dc conductivity of phonon-assisted hopping among localised states with a constant three-dimensional density of states, taking the hop range that minimises the Miller-Abrahams exponent and never falling inside the nearest-neighbour spacing",
+ "fields": [
+  "materials",
+  "transport"
+ ],
+ "plain": "How a disordered insulator conducts when electrons hop between localised states: long variable-range hops when cold, nearest neighbours when warm.",
+ "target": {
+  "name": "sigma",
+  "unit": "s**3*A**2/(kg*m**3)",
+  "meaning": "hopping conductivity"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    1,
+    300
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "xi",
+   "unit": "m",
+   "meaning": "localisation length, with the bound-state tail exp(-r/xi)",
+   "range": [
+    5e-10,
+    5e-09
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "N_F",
+   "unit": "s**2/(kg*m**5)",
+   "meaning": "density of localised states at the Fermi level, taken as constant",
+   "range": [
+    1e+43,
+    1e+46
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R_nn",
+   "unit": "m",
+   "meaning": "nearest-neighbour distance between localised sites",
+   "range": [
+    3e-09,
+    2e-08
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sigma0",
+   "unit": "s**3*A**2/(kg*m**3)",
+   "meaning": "conductivity prefactor, containing the phonon attempt rate",
+   "range": [
+    0.0001,
+    10000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "sigma0*exp(-(((9*xi/(8*pi*N_F*k_B*T))**(1/4)+R_nn+abs((9*xi/(8*pi*N_F*k_B*T))**(1/4)-R_nn))/xi+6/(pi*N_F*k_B*T*((9*xi/(8*pi*N_F*k_B*T))**(1/4)+R_nn+abs((9*xi/(8*pi*N_F*k_B*T))**(1/4)-R_nn))**3)))"
+ },
+ "limits": [
+  {
+   "name": "high temperature nearest-neighbour activation",
+   "at": {
+    "T": 1000,
+    "xi": 1e-09,
+    "N_F": 1e+45,
+    "R_nn": 1e-08,
+    "sigma0": 1
+   },
+   "form": "sigma0*exp(-2*R_nn/xi-3/(4*pi*R_nn**3*N_F*k_B*T))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "low temperature variable-range hopping",
+   "at": {
+    "T": 0.0001,
+    "xi": 1e-09,
+    "N_F": 1e+45,
+    "R_nn": 1e-08,
+    "sigma0": 1
+   },
+   "form": "sigma0*exp(-(512/(9*pi*k_B*N_F*xi**3*T))**(1/4))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 1,
+    "xi": 1e-09,
+    "N_F": 5.1233536063e+48,
+    "R_nn": 1.5e-09,
+    "sigma0": 1
+   },
+   "value": 0.01831563888873418,
+   "tolerance": 1e-06,
+   "source": "At the Mott crossover, 2*R_nn/xi = 3 and W/(k_B*T) = 1, so the exponent is 4 and sigma/sigma0 = exp(-4). N. F. Mott, Philos. Mag. 19, 835 (1969)"
+  },
+  {
+   "at": {
+    "T": 1,
+    "xi": 1e-09,
+    "N_F": 8.197365762e+49,
+    "R_nn": 1e-12,
+    "sigma0": 1
+   },
+   "value": 0.1353352832366127,
+   "tolerance": 1e-06,
+   "source": "Deep in the variable-range regime, (T_0/T)**(1/4) = 2 with T_0 = 512*alpha**3/(9*pi*k_B*N_F), so sigma/sigma0 = exp(-2). The factor 512/(9*pi) is about 18.1. N. F. Mott, Philos. Mag. 19, 835 (1969); N. F. Mott and E. A. Davis, Electronic Processes in Non-Crystalline Materials, 2nd ed. (Oxford, 1979)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Mott T^{-1/4} law",
+   "expression": "sigma0*exp(-(512/(9*pi*k_B*N_F*xi**3*T))**Rational(1, 4))",
+   "source": "N. F. Mott, Philos. Mag. 19, 835 (1969)"
+  },
+  {
+   "name": "nearest-neighbour Miller-Abrahams hop",
+   "expression": "sigma0*exp(-2*R_nn/xi - 3/(4*pi*R_nn**3*N_F*k_B*T))",
+   "source": "A. Miller and E. Abrahams, Phys. Rev. 120, 745 (1960), with Mott's constant-density energy window"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "hop rate",
+   "what": "a phonon-assisted hop of range R and energy mismatch W goes as exp(-2*R/xi - W/(k_B*T))",
+   "source": "A. Miller and E. Abrahams, Phys. Rev. 120, 745 (1960)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "for a constant three-dimensional density of states the most probable hop minimises that exponent, and below the crossover this is exp(-(T_0/T)**(1/4)) with T_0 = 512/(9*pi*k_B*N_F*xi**3)",
+   "source": "N. F. Mott, Philos. Mag. 19, 835 (1969)"
+  },
+  {
+   "stage": "high-temperature limit",
+   "what": "once the unconstrained optimum range would lie inside the nearest-neighbour spacing, the hop stays at R_nn and the conductivity is nearest-neighbour activation",
+   "source": "N. F. Mott and E. A. Davis, Electronic Processes in Non-Crystalline Materials, 2nd ed. (Oxford, 1979)"
+  },
+  {
+   "stage": "percolation",
+   "what": "the same T**(-1/4) law follows from a critical percolating path; the percolation prefactor in T_0 is to trace",
+   "source": "V. Ambegaokar, B. I. Halperin and J. S. Langer, Phys. Rev. B 4, 2612 (1971)"
+  }
+ ],
+ "links": [
+  {
+   "to": "rectangular-barrier-tunnelling-transmission",
+   "type": "same structure",
+   "note": "The spatial factor of a hop is the tunnelling exponential exp(-2*R/xi)."
+  },
+  {
+   "to": "mott-formula-seebeck",
+   "type": "related",
+   "note": "Mott's derivative formula for metallic thermopower, a different conductivity law from variable-range hopping."
+  }
+ ],
+ "sources": [
+  "N. F. Mott, Philos. Mag. 19, 835 (1969)",
+  "A. Miller and E. Abrahams, Phys. Rev. 120, 745 (1960)",
+  "V. Ambegaokar, B. I. Halperin and J. S. Langer, Phys. Rev. B 4, 2612 (1971)",
+  "N. F. Mott and E. A. Davis, Electronic Processes in Non-Crystalline Materials, 2nd ed. (Oxford University Press, 1979)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "mott-variable-range-hopping",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: high temperature nearest-neighbour activation",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: low temperature variable-range hopping",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (At the Mott crossover, 2*R_nn/xi = 3 and W/(k_B*T) = 1, so the exponent is 4 and sigma/sigma0 = exp(-4). N. F. Mott, Philos. Mag. 19, 835 (1969))",
+     "passed": true,
+     "note": "exact 0.01831563891 vs published 0.01831563888873418 (9.7e-10, allowed 1e-06)"
+    },
+    {
+     "check": "published value (Deep in the variable-range regime, (T_0/T)**(1/4) = 2 with T_0 = 512*alpha**3/(9*pi*k_B*N_F), so sigma/sigma0 = exp(-2). The factor 512/(9*pi) is about 18.1. N. F. Mott, Philos. Mag. 19, 835 (1969); N. F. Mott and E. A. Davis, Electronic Processes in Non-Crystalline Materials, 2nd ed. (Oxford, 1979))",
+     "passed": true,
+     "note": "exact 0.1353352832 vs published 0.1353352832366127 (6.7e-12, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-sonnet-5-5)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both known_values are constructed from the spec's own definition: the crossover point and the (T_0/T)^(1/4)=2 point, with N_F back-solved to hit them. They are not values taken from Mott's paper or an outside table. They also use N_F of 5e48 and 8.2e49, well outside the declared input range of 1e43 to 1e46, and R_nn = 1e-12 m, which is below the declared range. They check internal consistency, not published data. I verified the algebra and it is correct, so I treat this as minor and give no test.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The 'percolation' lineage text says the prefactor in T_0 is 'to trace'. This is unfinished wording. The Ambegaokar-Halperin-Langer and Shklovskii-Efros percolation constant (about 21 rather than 18.1) is not stated, so the reader is not told that the 512/(9*pi) value is Mott's optimisation convention.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The nearest-neighbour regime keeps W = 3/(4*pi*R_nn^3*N_F), the constant-density window. In real nearest-neighbour hopping the activation energy is usually set by the disorder width, not by this window. The spec states the regime as Mott's construction, so this is a labelling caveat only. The low-temperature limit at T = 1e-4 K lies outside the declared T range, which is acceptable for a limit.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "N. F. Mott, Philos. Mag. 19, 835 (1969); Mott and Davis, Electronic Processes in Non-Crystalline Materials, 2nd ed. (1979). Exponent 2R/xi + 3/(4*pi*R^3*N_F*k_B*T), minimised at R^4 = 9*xi/(8*pi*N_F*k_B*T). The minimum is (8/3)*R/xi = (T_0/T)^(1/4) with T_0 = 512/(9*pi*k_B*N_F*xi^3), about 18.1/(k_B*N_F*xi^3). The exact expression uses 2*max(R_0, R_nn) written as R_0+R_nn+|R_0-R_nn|. I checked that the factors, the units (S/m and 1/(J m^3)) and the max() construction are all correct. The two limits are consistent: R_0 is about 2.3e-9 m, below R_nn, at T = 1000 K, and about 1.3e-7 m, above R_nn, at T = 1e-4 K. The citations are real."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

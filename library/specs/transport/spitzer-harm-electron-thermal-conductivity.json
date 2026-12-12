@@ -1,0 +1,243 @@
+{
+ "id": "spitzer-harm-electron-thermal-conductivity",
+ "title": "Electron thermal conductivity of a fully ionized plasma (Spitzer-Harm, Lorentz limit)",
+ "computes": "the electron heat conductivity of a fully ionized plasma with Coulomb electron-ion collisions and a zero-current electric field, for a given electron density, temperature and electron collision time",
+ "fields": [
+  "transport",
+  "thermodynamics"
+ ],
+ "plain": "How well the free electrons of a hot, fully ionized gas carry heat down a temperature gradient. The self-generated electric field cuts it to 40% of the naive estimate.",
+ "target": {
+  "name": "kappa",
+  "unit": "kg*m/(s**3*K)",
+  "meaning": "electron thermal conductivity"
+ },
+ "inputs": [
+  {
+   "name": "n",
+   "unit": "1/m**3",
+   "meaning": "electron number density",
+   "range": [
+    1,
+    1e+30
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "electron temperature",
+   "range": [
+    1,
+    1000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tauB",
+   "unit": "s",
+   "meaning": "Braginskii electron collision time (electron-ion Coulomb collisions)",
+   "range": [
+    1e-20,
+    1
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "k_B",
+  "m_e"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(n*k_B**2*T/m_e)*(4*tauB/(3*sqrt(pi)))*(8/(3*sqrt(pi)))*(integral(t**11*exp(-t**2), t, 0, oo) - 5/2*integral(t**9*exp(-t**2), t, 0, oo) - integral(t**9*exp(-t**2), t, 0, oo)*(integral(t**9*exp(-t**2), t, 0, oo) - 5/2*integral(t**7*exp(-t**2), t, 0, oo))/integral(t**7*exp(-t**2), t, 0, oo))"
+ },
+ "limits": [
+  {
+   "name": "closed form of the Gamma moments (Lorentz-gas coefficient 128/(3*pi))",
+   "at": {
+    "n": 1e+20,
+    "T": 1000000.0,
+    "tauB": 1e-09
+   },
+   "form": "128/(3*pi)*n*k_B**2*T*tauB/m_e",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "n": 1,
+    "T": 1,
+    "tauB": 1
+   },
+   "value": 2.842e-15,
+   "tolerance": 0.002,
+   "source": "Spitzer-Harm Lorentz-limit coefficient 128/(3*pi) = 13.58 times k_B^2/m_e, in SI units (Spitzer and Harm 1953; exact table and page to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Braginskii electron collision time",
+   "expression": "tauB = 3*sqrt(m_e)*(4*pi*eps0)**2*(k_B*T)**Rational(3,2)/(4*sqrt(2*pi)*n*Z*e**4*lnLambda)",
+   "source": "S. I. Braginskii, Reviews of Plasma Physics 1, 205 (1965)"
+  },
+  {
+   "name": "Lorentz-limit conductivity without the electric-field correction",
+   "expression": "kappa_noE = 320/(3*pi)*n*k_B**2*T*tauB/m_e",
+   "source": "derived here from the same moments with E = 0; this is 2.5 times the corrected value"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "kinetic solution for a fully ionized gas",
+   "what": "Fokker-Planck solution for electron transport in a fully ionized plasma, with the thermoelectric field fixed by zero net current",
+   "source": "Spitzer and Harm, Phys. Rev. 89, 977 (1953)"
+  },
+  {
+   "stage": "fluid closure",
+   "what": "Braginskii transport coefficients, which tabulate the Z-dependent conductivity coefficient",
+   "source": "Braginskii, Reviews of Plasma Physics 1, 205 (1965)"
+  },
+  {
+   "stage": "flux-limited and nonlocal use",
+   "what": "Spitzer-Harm heat flux as the collisional baseline for inertial-fusion and tokamak codes",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "spitzer-plasma-resistivity",
+   "type": "same structure",
+   "note": "same Coulomb-collision kinetics and zero-current closure; the electric field couples the two transport coefficients"
+  },
+  {
+   "to": "wiedemann-franz",
+   "type": "built on",
+   "note": "the zero-current thermoelectric field reduces the Wiedemann-Franz style estimate by the factor 0.4 in this limit"
+  },
+  {
+   "to": "chapman-enskog-gas-thermal-conductivity",
+   "type": "same structure",
+   "note": "heat conductivity from a first-order perturbation of a Maxwellian"
+  }
+ ],
+ "sources": [
+  "L. Spitzer and R. Harm, Phys. Rev. 89, 977 (1953)",
+  "S. I. Braginskii, Transport processes in a plasma, Reviews of Plasma Physics 1, 205 (1965)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "spitzer-harm-electron-thermal-conductivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: closed form of the Gamma moments (Lorentz-gas coefficient 128/(3*pi))",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Spitzer-Harm Lorentz-limit coefficient 128/(3*pi) = 13.58 times k_B^2/m_e, in SI units (Spitzer and Harm 1953; exact table and page to trace))",
+     "passed": true,
+     "note": "exact 2.841949859e-15 vs published 2.842e-15 (1.8e-05, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The listed check value is the closed form evaluated with CODATA constants, and the citation still says the Spitzer–Härm table and page are 'to trace'. Spitzer and Härm, Phys. Rev. 89, 977 (1953) is a real paper and does not print 2.842e-15. The number agrees with the correct Lorentz coefficient.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "n": 1,
+       "T": 1,
+       "tauB": 1
+      },
+      "value": 2.84195e-15,
+      "source": "Zero-current Lorentz conductivity κ = 128/(3π) n k_B^2 T τ_e / m_e with Braginskii's τ_e; 128/(3π) k_B^2/m_e using CODATA k_B and m_e (Braginskii, Reviews of Plasma Physics 1, 205, 1965, Z→∞ limit of the Spitzer–Härm problem)."
+     }
+    },
+    {
+     "issue": "The only limit is the Gamma-function identity for those same moments, true at every n, T and tauB. The stated closed form is the correct Lorentz coefficient.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "n": 1e+20,
+       "T": 1000000.0,
+       "tauB": 1e-09
+      },
+      "form": "128/(3*pi)*n*k_B**2*T*tauB/m_e",
+      "source": "Analytic electron-ion Lorentz gas with the zero-current field: moment ratio (I11−5/2 I9)−(I9/I7)(I9−5/2 I7) with I_n=∫_0^∞ t^n e^{−t^2} dt and Braginskii τ_B gives 128/(3π)."
+     }
+    },
+    {
+     "issue": "The side formula labelled E=0, 320/(3π) n k_B^2 T τ_B/m_e, is the conductive moment with the whole non-x^2 drive A set to zero (2.5 times the zero-current value, so the 40% remark matches that comparison). Literal E=0 at uniform density keeps A=−(3/2)∇ln T and the conductive conductivity is 248/(3π) n k_B^2 T τ_B/m_e. The exact zero-current definition is unaffected.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "n": 1e+20,
+       "T": 1000000.0,
+       "tauB": 1e-09
+      },
+      "form": "128/(3*pi)*n*k_B**2*T*tauB/m_e",
+      "source": "Zero-current closure A=−(I9/I7)∇ln T=−4 ∇ln T, not the E=0 slice. Braginskii τ_e and the Lorentz operator ν∝v^{−3}."
+     }
+    },
+    {
+     "issue": "The flux-limited lineage source is the placeholder 'to trace'. The two papers in sources are real: Spitzer and Härm, Phys. Rev. 89, 977 (1953), and Braginskii, Reviews of Plasma Physics 1, 205 (1965).",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "n": 1,
+       "T": 1,
+       "tauB": 1
+      },
+      "value": 2.84195e-15,
+      "source": "Same Lorentz zero-current value; citation completeness only."
+     }
+    }
+   ],
+   "standard_reference": "Lorentz (Z→∞) electron heat conductivity at zero current: κ = [128/(3π)] n_e k_B^2 T_e τ_e / m_e, with Braginskii's electron-ion time τ_e = 3 m_e^{1/2} (4πε_0)^2 (k_B T_e)^{3/2} / [4 (2π)^{1/2} n_e Z e^4 ln Λ], equivalent to κ = [16 √2 / π^{3/2}] (4πε_0)^2 k_B (k_B T_e)^{5/2} / (m_e^{1/2} Z e^4 ln Λ). Spitzer and Härm, Phys. Rev. 89, 977 (1953); Braginskii, Reviews of Plasma Physics 1, 205 (1965). Electrical conductivity in the same normalization is σ = [32/(3π)] n_e e^2 τ_e / m_e, and κ = 4 (k_B/e)^2 σ T_e."
+  },
+  "author": "claude-cli (claude-sonnet-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

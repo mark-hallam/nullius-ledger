@@ -1,0 +1,167 @@
+{
+ "id": "thin-dipole-induced-emf-impedance",
+ "title": "Thin-dipole induced-EMF input resistance",
+ "computes": "The center-feed resistance of a thin dipole of electrical length x = k*l in free space, for a sinusoidal current. This is the real part of the induced-EMF input impedance after the reaction integral is reduced to sine and cosine integrals. The companion reactance, which depends on the wire radius, is the formula in in_use.",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "The resistance at the center of a thin dipole, for any length.",
+ "target": {
+  "name": "R",
+  "unit": "kg*m**2/(s**3*A**2)",
+  "meaning": "input resistance, the real part of the feed impedance"
+ },
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "1",
+   "meaning": "electrical length k*l of the whole dipole, in radians",
+   "range": [
+    0.4,
+    5.6
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [
+  "mu0",
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(mu0/eps0)/(2*pi*sin(x/2)**2)*(integral(integral(sin(p*q), p, 0, 1), q, 0, x)*(1+cos(x))+sin(x)/2*integral(integral(cos(r*s), r, 0, 1), s, 0, 2*x)-sin(x)*integral(integral(cos(u*v), u, 0, 1), v, 0, x)-cos(x)/2*integral(integral(sin(g*h), g, 0, 1), h, 0, 2*x))"
+ },
+ "limits": [
+  {
+   "name": "electrically short",
+   "at": {
+    "x": 0.02
+   },
+   "form": "sqrt(mu0/eps0)*x**2/(24*pi)",
+   "tolerance": 0.002
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x": 3.141592653589793
+   },
+   "value": 73.13,
+   "tolerance": 0.002,
+   "source": "C. A. Balanis, Antenna Theory: Analysis and Design, 4th ed., Wiley, 2016: a thin half-wave dipole has input resistance 73.13 ohm when the impedance of free space is taken as 120*pi ohm. sqrt(mu0/eps0) lies 0.069 percent lower, inside this tolerance."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Balanis input resistance",
+   "expression": "sqrt(mu0/eps0)/(2*pi*sin(x/2)**2)*(euler_gamma+log(x)-Ci(x)+sin(x)/2*(Si(2*x)-2*Si(x))+cos(x)/2*(euler_gamma+log(x/2)+Ci(2*x)-2*Ci(x)))",
+   "source": "C. A. Balanis, Antenna Theory, 4th ed., Wiley, 2016, induced-EMF dipole resistance. Ci and Si are the cosine and sine integrals."
+  },
+  {
+   "name": "Balanis input reactance",
+   "expression": "sqrt(mu0/eps0)/(4*pi*sin(x/2)**2)*(2*Si(x)+cos(x)*(2*Si(x)-Si(2*x))-sin(x)*(2*Ci(x)-Ci(2*x)-Ci(2*x*alpha**2)))",
+   "source": "Balanis, Antenna Theory, 4th ed., the companion induced-EMF reactance. alpha = a/l is the radius-to-length ratio and is not an input of the resistance. At x = pi the radius term drops out and the reactance is sqrt(mu0/eps0)*Si(2*pi)/(4*pi), which is 42.5 ohm for a free-space impedance of 120*pi ohm."
+  },
+  {
+   "name": "short-dipole handbook forms",
+   "expression": "20*pi**2*(x/(2*pi))**2",
+   "source": "Balanis, Antenna Theory: electrically short triangular-current resistance 20*pi**2*(l/lambda)**2 ohm and reactance -(240/x)*(log(l/(2*a))-1) ohm, both with a free-space impedance of 120*pi ohm. The exact short-dipole limits of the induced-EMF formulas are sqrt(mu0/eps0)*x**2/(24*pi) and -(2*sqrt(mu0/eps0)/(pi*x))*(log(l/(2*a))-1)."
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "assumption",
+   "what": "A center-fed dipole of length l carries the sinusoidal current I_m*sin(k*(l/2-abs(z))). The feed current is I_m*sin(k*l/2), so the input resistance is singular at integer wavelengths, where that current vanishes. This is exact for that current, not the exact current on a tube of finite radius.",
+   "source": "Hallén's integral equation for the true current: to trace"
+  },
+  {
+   "stage": "induced emf",
+   "what": "The input impedance is the reaction of the field of that current back on the current, evaluated on the wire surface.",
+   "source": "P. S. Carter, Proc. IRE 20, 1004 (1932). The earliest statement of the method: to trace"
+  },
+  {
+   "stage": "sine and cosine integrals",
+   "what": "For a thin wire the reaction integral reduces to Si and Ci. The resistance above is that real part, written as nested integrals so the integrands stay smooth at the origin: Si(y) = integral of cos and Cin(y) = integral of sin, with Ci(y) = euler_gamma+log(y)-Cin(y). The radius enters only the reactance, through Ci(2*k*a**2/l).",
+   "source": "A. A. Pistolkors, Proc. IRE 17 (1929), to trace the pages; P. S. Carter, Proc. IRE 20, 1004 (1932); C. A. Balanis, Antenna Theory, 4th ed., Wiley, 2016"
+  },
+  {
+   "stage": "checks",
+   "what": "At x = pi the resistance collapses to sqrt(mu0/eps0)*Cin(2*pi)/(4*pi) and the reactance to sqrt(mu0/eps0)*Si(2*pi)/(4*pi). With a free-space impedance of 120*pi ohm those are 73.13 ohm and 42.5 ohm. As x goes to 0 the same resistance is sqrt(mu0/eps0)*x**2/(24*pi), one quarter of the Hertzian value because the current is triangular.",
+   "source": "Balanis, Antenna Theory, 4th ed."
+  }
+ ],
+ "links": [
+  {
+   "to": "dipole-antenna-radiation-resistance",
+   "type": "limit of",
+   "note": "At x = pi the feed current equals the current maximum, so this input resistance is the thin half-wave dipole radiation resistance."
+  }
+ ],
+ "sources": [
+  "A. A. Pistolkors, The radiation resistance of beam antennas, Proc. IRE 17 (1929), to trace the pages",
+  "P. S. Carter, Circuit relations in radiating systems and applications to antenna problems, Proc. IRE 20, 1004 (1932)",
+  "C. A. Balanis, Antenna Theory: Analysis and Design, 4th ed., Wiley, 2016",
+  "E. C. Jordan and K. G. Balmain, Electromagnetic Waves and Radiating Systems, 2nd ed., Prentice-Hall, 1968"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "thin-dipole-induced-emf-impedance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: electrically short",
+     "passed": true,
+     "note": "form vs exact 1.33e-05 (allowed 0.002)"
+    },
+    {
+     "check": "published value (C. A. Balanis, Antenna Theory: Analysis and Design, 4th ed., Wiley, 2016: a thin half-wave dipole has input resistance 73.13 ohm when the impedance of free space is taken as 120*pi ohm. sqrt(mu0/eps0) lies 0.069 percent lower, inside this tolerance.)",
+     "passed": true,
+     "note": "exact 73.07901024 vs published 73.13 (7.0e-04, allowed 0.002)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "C. A. Balanis, Antenna Theory: Analysis and Design, 4th ed., Wiley, 2016 (Section 8.5, induced-EMF method for a center-fed thin dipole); P. S. Carter, Proc. IRE 20, 1004-1041 (1932)."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

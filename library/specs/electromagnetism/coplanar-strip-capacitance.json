@@ -1,0 +1,220 @@
+{
+ "id": "coplanar-strip-capacitance",
+ "title": "Coplanar-strip capacitance",
+ "computes": "the exact capacitance per unit length between two infinitely thin, equal-width coplanar strips embedded in a uniform dielectric that fills all space",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "How much capacitance per unit length two flat side-by-side strips have when the surrounding dielectric is the same everywhere.",
+ "target": {
+  "name": "C",
+  "unit": "s**4*A**2/(kg*m**3)",
+  "meaning": "capacitance per unit length"
+ },
+ "inputs": [
+  {
+   "name": "w",
+   "unit": "m",
+   "meaning": "width of each strip",
+   "range": [
+    0.0001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "s",
+   "unit": "m",
+   "meaning": "gap between the facing edges of the strips",
+   "range": [
+    0.0001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eps_r",
+   "unit": "1",
+   "meaning": "relative permittivity of the uniform surrounding dielectric",
+   "range": [
+    1,
+    20
+   ]
+  }
+ ],
+ "constants": [
+  "eps0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "eps0*eps_r*integral(1/sqrt(cos(t)**2+(s/(s+2*w))**2*sin(t)**2), t, 0, pi/2)/integral(1/sqrt(1-(s/(s+2*w))**2*sin(u)**2), u, 0, pi/2)"
+ },
+ "limits": [
+  {
+   "name": "narrow gap",
+   "at": {
+    "w": 0.01,
+    "s": 0.0001,
+    "eps_r": 1
+   },
+   "form": "2*eps0*eps_r/pi*log(4*(s+2*w)/s)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "wide separation",
+   "at": {
+    "w": 1e-05,
+    "s": 0.05,
+    "eps_r": 1
+   },
+   "form": "pi*eps0*eps_r/(2*log(2*(s+2*w)/sqrt(w*(s+w))))",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "w": 0.001,
+    "s": 0.002,
+    "eps_r": 1
+   },
+   "value": 1.132682222e-11,
+   "tolerance": 1e-05,
+   "source": "k=s/(s+2*w)=1/2, so C=eps0*K(sqrt(3)/2)/K(1/2) with K(1/2)=1.68575035481 and K(sqrt(3)/2)=2.15651564745 (Abramowitz and Stegun, Handbook of Mathematical Functions, Table 17.1 and 17.3.11), times the conventional vacuum permittivity 8.85418781762e-12 F/m"
+  },
+  {
+   "at": {
+    "w": 0.001,
+    "s": 0.00482842712475,
+    "eps_r": 1
+   },
+   "value": 8.85418781762e-12,
+   "tolerance": 1e-06,
+   "source": "k=s/(s+2*w)=1/sqrt(2), where K(k)=K(k') exactly, so C equals the permittivity; Abramowitz and Stegun 17.3.11, K(1/sqrt(2))=Gamma(1/4)**2/(4*sqrt(pi)), and the conventional eps0=1/(mu0*c**2)=8.85418781762e-12 F/m"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "uniform dielectric",
+   "expression": "eps0*eps_r*elliptic_k(1-(s/(s+2*w))**2)/elliptic_k((s/(s+2*w))**2)",
+   "source": "Gupta, Garg, Bahl, and Bhartia, Microstrip Lines and Slotlines, 2nd ed. (Artech House, 1996); SymPy and SciPy elliptic_k take the parameter m=k**2"
+  },
+  {
+   "name": "infinitely thick substrate, air above",
+   "expression": "eps0*(eps_r+1)/2*elliptic_k(1-(s/(s+2*w))**2)/elliptic_k((s/(s+2*w))**2)",
+   "source": "Gupta, Garg, Bahl, and Bhartia, Microstrip Lines and Slotlines, 2nd ed. (Artech House, 1996); eps_r here is the substrate permittivity"
+  },
+  {
+   "name": "Hilberg approximation",
+   "expression": "eps0*eps_r*log(2*(1+sqrt(sqrt(1-(s/(s+2*w))**2)))/(1-sqrt(sqrt(1-(s/(s+2*w))**2))))/pi if (s/(s+2*w))**2<=0.5 else eps0*eps_r*pi/log(2*(1+sqrt(s/(s+2*w)))/(1-sqrt(s/(s+2*w))))",
+   "source": "W. Hilberg, IEEE Trans. Microwave Theory Tech. 17 (1969), to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact solution",
+   "what": "A Schwarz-Christoffel map sends the four edges of two collinear zero-thickness strips to the plates of a parallel-plate capacitor. The modulus is the cross ratio k=s/(s+2*w), and the capacitance per unit length is epsilon*K(k')/K(k) with k'=sqrt(1-k**2).",
+   "source": "to trace"
+  },
+  {
+   "stage": "transmission-line form",
+   "what": "The same ratio is the vacuum coplanar-strip impedance Z0=eta0*K(k)/K(k'), so C=eps0*eps_r*K(k')/K(k) in a uniform dielectric.",
+   "source": "Gupta, Garg, and Bahl, Microstrip Lines and Slotlines (Artech House, 1979)"
+  }
+ ],
+ "links": [
+  {
+   "to": "agm-complete-elliptic-integral",
+   "type": "uses",
+   "note": "Each complete elliptic integral of the first kind is K(k)=pi/(2*agm(1, sqrt(1-k**2)))."
+  },
+  {
+   "to": "coplanar-waveguide-impedance",
+   "type": "same structure",
+   "note": "Coplanar waveguide uses the same elliptic ratio; its impedance is one quarter of the intrinsic impedance times K(k')/K(k), with the center-strip modulus."
+  },
+  {
+   "to": "two-wire-line-capacitance",
+   "type": "same structure",
+   "note": "Both are exact capacitances per unit length of a two-conductor line from a two-dimensional conformal map."
+  }
+ ],
+ "sources": [
+  "Abramowitz and Stegun, Handbook of Mathematical Functions, Table 17.1 and section 17.3",
+  "Gupta, Garg, and Bahl, Microstrip Lines and Slotlines (Artech House, 1979)",
+  "Gupta, Garg, Bahl, and Bhartia, Microstrip Lines and Slotlines, 2nd ed. (Artech House, 1996)",
+  "W. Hilberg, IEEE Trans. Microwave Theory Tech. 17 (1969), to trace",
+  "primary conformal-mapping source, to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "coplanar-strip-capacitance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: narrow gap",
+     "passed": true,
+     "note": "form vs exact 9.25e-07 (allowed 0.001)"
+    },
+    {
+     "check": "limit: wide separation",
+     "passed": true,
+     "note": "form vs exact 4.04e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (k=s/(s+2*w)=1/2, so C=eps0*K(sqrt(3)/2)/K(1/2) with K(1/2)=1.68575035481 and K(sqrt(3)/2)=2.15651564745 (Abramowitz and Stegun, Handbook of Mathematical Functions, Table 17.1 and 17.3.11), times the conventional vacuum permittivity 8.85418781762e-12 F/m)",
+     "passed": true,
+     "note": "exact 1.132682222e-11 vs published 1.132682222e-11 (4.6e-11, allowed 1e-05)"
+    },
+    {
+     "check": "published value (k=s/(s+2*w)=1/sqrt(2), where K(k)=K(k') exactly, so C equals the permittivity; Abramowitz and Stegun 17.3.11, K(1/sqrt(2))=Gamma(1/4)**2/(4*sqrt(pi)), and the conventional eps0=1/(mu0*c**2)=8.85418781762e-12 F/m)",
+     "passed": true,
+     "note": "exact 8.854187819e-12 vs published 8.85418781762e-12 (1.3e-10, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "K. C. Gupta, R. Garg, I. Bahl, and P. Bhartia, Microstrip Lines and Slotlines, 2nd ed. (Artech House, 1996); W. Hilberg, 'From Approximations to Exact Relations for Characteristic Impedances', IEEE Trans. Microwave Theory Tech. 17(5), 259–265 (1969)"
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

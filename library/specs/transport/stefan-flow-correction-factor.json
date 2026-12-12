@@ -1,0 +1,212 @@
+{
+ "id": "stefan-flow-correction-factor",
+ "title": "Stefan flow correction factor for high-flux mass transfer",
+ "computes": "the ratio of the mass-transfer coefficient at a finite net interfacial flux (blowing or suction) to its zero-flux value, from film theory",
+ "fields": [
+  "transport",
+  "fluids"
+ ],
+ "plain": "How much a strong net flow through the interface (blowing out, as in an evaporating droplet, or suction in) changes the mass-transfer coefficient compared with the low-flux value. Blowing thins out the coefficient and suction raises it.",
+ "target": {
+  "name": "Xi",
+  "unit": "1",
+  "meaning": "ratio of the high-flux mass-transfer coefficient to the low-flux coefficient"
+ },
+ "inputs": [
+  {
+   "name": "Phi",
+   "unit": "1",
+   "meaning": "net transfer-rate parameter N_total/(c*k0), positive for blowing away from the interface and negative for suction",
+   "range": [
+    -5,
+    5
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1/integral(exp(Phi*s), s, 0, 1)"
+ },
+ "limits": [
+  {
+   "name": "strong blowing",
+   "at": {
+    "Phi": 40
+   },
+   "form": "Phi*exp(-Phi)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "strong suction",
+   "at": {
+    "Phi": -40
+   },
+   "form": "-Phi",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "vanishing net flux",
+   "at": {
+    "Phi": 0.0001
+   },
+   "form": "1-Phi/2",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Phi": 0.6931471805599453
+   },
+   "value": 0.6931471805599453,
+   "tolerance": 1e-09,
+   "source": "Closed form Phi/(exp(Phi)-1) at Phi = ln 2 equals ln 2, i.e. Spalding transfer number B = 1 gives ln(1+B)/B = ln 2 (Spalding 1953; Bird, Stewart and Lightfoot, film-theory correction factor). Printed table value to trace."
+  },
+  {
+   "at": {
+    "Phi": 1
+   },
+   "value": 0.5819767068693265,
+   "tolerance": 1e-09,
+   "source": "Closed form 1/(e-1) of the film-theory factor Phi/(exp(Phi)-1) (Bird, Stewart and Lightfoot, Transport Phenomena, film theory for high mass-transfer rates). Printed table value to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Film-theory correction factor (Ackermann / Bird-Stewart-Lightfoot form)",
+   "expression": "Phi/(sympy.exp(Phi)-1)",
+   "source": "Bird, Stewart and Lightfoot, Transport Phenomena, 2nd ed., chapter 22 (film model at high net mass-transfer rates); section number to trace"
+  },
+  {
+   "name": "Spalding transfer-number form",
+   "expression": "sympy.log(1+B)/B, with B = sympy.exp(Phi)-1",
+   "source": "D. B. Spalding, Fourth Symposium (International) on Combustion, 1953, p. 847 (The combustion of liquid fuels)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "film-theory derivation",
+   "what": "Steady one-dimensional convection plus diffusion across a stagnant film gives a flux that depends exponentially on the net transfer rate, so the coefficient is k = k0*Phi/(exp(Phi)-1)",
+   "source": "Bird, Stewart and Lightfoot, Transport Phenomena (film model); Ackermann 1937 for the heat-transfer analogue (VDI Forschungsheft 382, to trace)"
+  },
+  {
+   "stage": "droplet evaporation application",
+   "what": "Expressed through the Spalding transfer number B, giving ln(1+B)/B",
+   "source": "Spalding, 1953"
+  }
+ ],
+ "links": [
+  {
+   "to": "stefan-tube-evaporation",
+   "type": "same structure",
+   "note": "Stefan flow in a stagnant tube is the same exponential film solution"
+  },
+  {
+   "to": "spalding-droplet-evaporation-time",
+   "type": "built on",
+   "note": "the Spalding transfer number B = exp(Phi)-1 enters the droplet evaporation rate through ln(1+B)"
+  },
+  {
+   "to": "stefan-maxwell-diffusion",
+   "type": "built on",
+   "note": "net bulk flow relative to the interface comes from the Stefan-Maxwell framework"
+  },
+  {
+   "to": "higbie-penetration-mass-transfer",
+   "type": "same structure",
+   "note": "another model for the low-flux coefficient k0 that this factor corrects"
+  },
+  {
+   "to": "toor-marchello-film-penetration",
+   "type": "same structure",
+   "note": "film-penetration model that also describes mass transfer with finite flux"
+  },
+  {
+   "to": "ranz-marshall-sherwood-number",
+   "type": "uses",
+   "note": "supplies the low-flux Sherwood number that the correction multiplies"
+  }
+ ],
+ "sources": [
+  "R. B. Bird, W. E. Stewart, E. N. Lightfoot, Transport Phenomena, 2nd ed., Wiley (2002), chapter 22",
+  "D. B. Spalding, Fourth Symposium (International) on Combustion, Williams and Wilkins (1953), p. 847"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "stefan-flow-correction-factor",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "1 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: strong blowing",
+     "passed": true,
+     "note": "form vs exact 4.25e-18 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: strong suction",
+     "passed": true,
+     "note": "form vs exact 4.25e-18 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: vanishing net flux",
+     "passed": true,
+     "note": "form vs exact 8.33e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Closed form Phi/(exp(Phi)-1) at Phi = ln 2 equals ln 2, i.e. Spalding transfer number B = 1 gives ln(1+B)/B = ln 2 (Spalding 1953; Bird, Stewart and Lightfoot, film-theory correction factor). Printed table value to trace.)",
+     "passed": true,
+     "note": "exact 0.6931471806 vs published 0.6931471805599453 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Closed form 1/(e-1) of the film-theory factor Phi/(exp(Phi)-1) (Bird, Stewart and Lightfoot, Transport Phenomena, film theory for high mass-transfer rates). Printed table value to trace.)",
+     "passed": true,
+     "note": "exact 0.5819767069 vs published 0.5819767068693265 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Film theory: steady unidirectional diffusion plus constant total flux across a stagnant film gives k/k0 = Phi/(exp(Phi)-1) = 1/∫_0^1 exp(Phi*s) ds, with Phi = N_total/(c*k0) > 0 for blowing; equivalently ln(1+B)/B with B = exp(Phi)-1. Bird, Stewart & Lightfoot, Transport Phenomena, 2nd ed., Wiley (2002), Ch. 22 (high-flux film model); the heat-transfer analogue is Ackermann, VDI-Forschungsheft 382 (1937). Spalding, Fourth Symposium (International) on Combustion, Williams & Wilkins (1953), p. 847: droplet rate through ln(1+B), so the coefficient factor is ln(1+B)/B. Asymptotics: Phi→+∞ gives Phi*exp(-Phi); Phi→−∞ gives −Phi; Phi→0 gives 1−Phi/2. At Phi=ln 2, the factor is ln 2; at Phi=1 it is 1/(e−1)."
+  },
+  "author": "claude-cli (claude-sonnet-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

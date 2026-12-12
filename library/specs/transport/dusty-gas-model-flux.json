@@ -1,0 +1,300 @@
+{
+ "id": "dusty-gas-model-flux",
+ "title": "Dusty-gas model flux of a gas through a porous medium",
+ "computes": "the steady molar flux of a single gas through a porous layer when Knudsen diffusion and viscous (Poiseuille) flow act together, integrated across the layer thickness for given upstream and downstream pressures",
+ "fields": [
+  "transport",
+  "fluids",
+  "chemistry"
+ ],
+ "plain": "How much gas crosses a porous plug or membrane per second and per square metre when the pores are narrow enough for molecules to hit the walls, while the pressure difference also pushes the gas through as a viscous stream.",
+ "target": {
+  "name": "N",
+  "unit": "mol/(m**2*s)",
+  "meaning": "molar flux through the layer, per unit external area"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "gas temperature",
+   "range": [
+    200,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "M",
+   "unit": "kg/mol",
+   "meaning": "molar mass of the gas",
+   "range": [
+    0.002,
+    0.2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "P1",
+   "unit": "kg/(m*s**2)",
+   "meaning": "upstream pressure",
+   "range": [
+    0.001,
+    1000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "P2",
+   "unit": "kg/(m*s**2)",
+   "meaning": "downstream pressure",
+   "range": [
+    0,
+    500000.0
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "thickness of the porous layer",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "K0",
+   "unit": "m",
+   "meaning": "Knudsen geometric parameter of the medium (porosity over tortuosity times pore size; r/2 for a straight cylindrical pore)",
+   "range": [
+    1e-09,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "B0",
+   "unit": "m**2",
+   "meaning": "viscous permeability of the medium (r^2/8 for a straight cylindrical pore)",
+   "range": [
+    1e-18,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "mu",
+   "unit": "kg/(m*s)",
+   "meaning": "gas dynamic viscosity",
+   "range": [
+    5e-06,
+    5e-05
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "(4/3*K0*sqrt(8*R*T/(pi*M))*(P1-P2) + B0*(P1^2-P2^2)/(2*mu))/(R*T*L)"
+ },
+ "limits": [
+  {
+   "name": "free-molecular (Knudsen) limit at low pressure",
+   "at": {
+    "T": 300,
+    "M": 0.029,
+    "P1": 0.001,
+    "P2": 0,
+    "L": 0.1,
+    "K0": 1e-06,
+    "B0": 1e-18,
+    "mu": 1.8e-05
+   },
+   "form": "4/3*K0*sqrt(8*R*T/(pi*M))*(P1-P2)/(R*T*L)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "viscous (Poiseuille) limit at high pressure",
+   "at": {
+    "T": 300,
+    "M": 0.029,
+    "P1": 1000000.0,
+    "P2": 500000.0,
+    "L": 0.1,
+    "K0": 1e-09,
+    "B0": 1e-10,
+    "mu": 1.8e-05
+   },
+   "form": "B0*(P1^2-P2^2)/(2*mu*R*T*L)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 293.15,
+    "M": 0.02896,
+    "P1": 0.01,
+    "P2": 0,
+    "L": 1,
+    "K0": 0.0025,
+    "B0": 3.125e-06,
+    "mu": 1.8e-05
+   },
+   "value": 6.32e-06,
+   "tolerance": 0.01,
+   "source": "Molecular-flow conductance of a long round tube for air at 20 C, C = 12.1 D^3/L litres/s (D, L in cm), i.e. 3.81*sqrt(T/M) D^3/L (M in g/mol), O'Hanlon, A User's Guide to Vacuum Technology. Here D = 1 cm, L = 100 cm, so C = 0.121 l/s; converted to molar flux by N = C*(P1-P2)/(R*T*A) with A = pi*(0.5 cm)^2. The pore (K0 = r/2, B0 = r^2/8) is a straight cylinder, and the pressure is low enough that the viscous term is negligible."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Single-component dusty-gas flux with Knudsen and viscous terms",
+   "expression": "N = -(D_K/(R*T) + B0*P/(mu*R*T))*dP/dz, with D_K = 4/3*K0*sqrt(8*R*T/(pi*M))",
+   "source": "Mason and Malinauskas, Gas Transport in Porous Media: The Dusty-Gas Model, Elsevier, Amsterdam, 1983"
+  },
+  {
+   "name": "Knudsen diffusivity of a cylindrical pore",
+   "expression": "D_K = 2/3*r*sqrt(8*R*T/(pi*M))",
+   "source": "Knudsen, Ann. Phys. 28, 75 (1909)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "free-molecular flow in tubes",
+   "what": "Knudsen's law for gas flow through long tubes at low pressure, with flux set by wall collisions",
+   "source": "Knudsen, Ann. Phys. 28, 75 (1909)"
+  },
+  {
+   "stage": "dusty-gas model, uniform pressure",
+   "what": "treats the porous solid as giant, motionless gas molecules ('dust') in a Stefan-Maxwell mixture, giving the combined Knudsen and molecular diffusion law",
+   "source": "Evans, Watson and Mason, J. Chem. Phys. 35, 2076 (1961)"
+  },
+  {
+   "stage": "dusty-gas model, pressure gradients",
+   "what": "extends the model to include viscous flow driven by a total-pressure gradient",
+   "source": "Mason, Evans and Watson, J. Chem. Phys. (1962-1963); volume and page to trace"
+  },
+  {
+   "stage": "monograph",
+   "what": "full multicomponent form: Stefan-Maxwell coupling between species plus Knudsen and viscous terms; for a single gas the Stefan-Maxwell terms drop out, leaving the form used here",
+   "source": "Mason and Malinauskas, 1983"
+  }
+ ],
+ "links": [
+  {
+   "to": "stefan-maxwell-diffusion",
+   "type": "built on",
+   "note": "the multicomponent dusty-gas model adds the solid as an extra stationary species to the Stefan-Maxwell equations; it drops out for one gas"
+  },
+  {
+   "to": "knudsen-pore-diffusivity",
+   "type": "uses",
+   "note": "the Knudsen term uses D_K = 4/3*K0*mean molecular speed"
+  },
+  {
+   "to": "hagen-poiseuille-volume-flow",
+   "type": "limit of",
+   "note": "the high-pressure limit is Poiseuille-type viscous flow with B0 = r^2/8 for a cylindrical pore"
+  },
+  {
+   "to": "darcy-seepage-flux",
+   "type": "same structure",
+   "note": "the viscous term is Darcy's law with permeability B0"
+  },
+  {
+   "to": "bosanquet-transition-pore-diffusivity",
+   "type": "related",
+   "note": "Bosanquet's formula combines Knudsen and molecular diffusion resistances in series"
+  }
+ ],
+ "sources": [
+  "E. A. Mason and A. P. Malinauskas, Gas Transport in Porous Media: The Dusty-Gas Model, Elsevier, 1983",
+  "R. B. Evans III, G. M. Watson and E. A. Mason, J. Chem. Phys. 35, 2076 (1961)",
+  "M. Knudsen, Ann. Phys. 28, 75 (1909)",
+  "J. F. O'Hanlon, A User's Guide to Vacuum Technology (molecular-flow conductance of a long tube)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "dusty-gas-model-flux",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "9 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: free-molecular (Knudsen) limit at low pressure",
+     "passed": true,
+     "note": "form vs exact 4.45e-14 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: viscous (Poiseuille) limit at high pressure",
+     "passed": true,
+     "note": "form vs exact 1.50e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Molecular-flow conductance of a long round tube for air at 20 C, C = 12.1 D^3/L litres/s (D, L in cm), i.e. 3.81*sqrt(T/M) D^3/L (M in g/mol), O'Hanlon, A User's Guide to Vacuum Technology. Here D = 1 cm, L = 100 cm, so C = 0.121 l/s; converted to molar flux by N = C*(P1-P2)/(R*T*A) with A = pi*(0.5 cm)^2. The pore (K0 = r/2, B0 = r^2/8) is a straight cylinder, and the pressure is low enough that the viscous term is negligible.)",
+     "passed": true,
+     "note": "exact 6.334782545e-6 vs published 6.32e-06 (2.3e-03, allowed 0.01)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The pressure-gradient lineage entry is not a finished citation: it reads 'Mason, Evans and Watson, J. Chem. Phys. (1962-1963); volume and page to trace'. The paper that adds viscous flow under a total-pressure gradient is R. B. Evans III, G. M. Watson and E. A. Mason, J. Chem. Phys. 36, 1894 (1962). Mason, Evans and Watson, J. Chem. Phys. 38, 1808 (1963) is the thermal-transpiration follow-up.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The known value 6.32e-6 is not a flux printed in O'Hanlon. It is his long-tube air conductance C = 12.1 D^3/L L/s (D = 1 cm, L = 100 cm gives C = 0.121 L/s) converted by N = C*(P1-P2)/(R*T*A). That conductance is the same law as the Knudsen term, because C = D_K*A/L with D_K = (2/3)*r*v_bar, K0 = r/2 and B0 = r^2/8. The figure is numerically right: with R = 8.314 J/(mol*K) the exact expression gives about 6.335e-6 mol/(m^2*s), inside the stated tolerance, and the viscous piece is only about 3.6e-9.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The K0 gloss 'porosity over tortuosity times pore size' reads as (epsilon/tau)*r. The geometric factor that belongs there is (epsilon/tau)*(r/2). The cylindrical clause 'r/2' and the inputs used in the known value (K0 = 0.0025 m, B0 = 3.125e-6 m^2 for r = 5 mm) are the standard ones.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Mason and Malinauskas, Gas Transport in Porous Media: The Dusty-Gas Model (Elsevier, 1983): for a single gas, N = -(D_K/(R*T) + B0*P/(mu*R*T))*dP/dz with D_K = (4/3)*K0*sqrt(8*R*T/(pi*M)). For a straight cylinder K0 = r/2 so D_K = (2/3)*r*v_bar, and B0 = r^2/8. Isothermal integration gives [D_K*(P1-P2) + B0*(P1^2-P2^2)/(2*mu)]/(R*T*L). This matches Knudsen's long-tube conductance C = pi*d^3*v_bar/(12*L) = 3.81*sqrt(T/M)*D^3/L L/s (D, L in cm, M in g/mol), as in Knudsen, Ann. Phys. 28, 75 (1909) and O'Hanlon, and the compressible Poiseuille result n_dot = pi*r^4*(P1^2-P2^2)/(16*mu*R*T*L). Uniform-pressure dusty-gas foundation: Evans, Watson and Mason, J. Chem. Phys. 35, 2076 (1961); pressure-gradient extension: Evans, Watson and Mason, J. Chem. Phys. 36, 1894 (1962)."
+  },
+  "author": "claude-cli (claude-sonnet-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

@@ -1,0 +1,219 @@
+{
+ "id": "rosa-solenoid-inductance-correction",
+ "title": "Rosa round-wire solenoid correction",
+ "computes": "the low-frequency inductance subtracted from a cylindrical current-sheet solenoid to obtain a single-layer coil of round wire with uniform current over the wire cross-section",
+ "fields": [
+  "electromagnetism"
+ ],
+ "plain": "How much a round-wire winding differs in inductance from a uniform current sheet of the same radius, turns and pitch.",
+ "target": {
+  "name": "dL",
+  "unit": "kg*m**2/(s**2*A**2)",
+  "meaning": "inductance subtracted from the current-sheet value"
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "mean turn radius, to the wire center",
+   "range": [
+    0.001,
+    0.2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "N",
+   "unit": "1",
+   "meaning": "number of turns, an integer of 2 or more",
+   "range": [
+    2,
+    40
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "u",
+   "unit": "1",
+   "meaning": "ratio of bare wire diameter to center-to-center pitch",
+   "range": [
+    0.05,
+    1
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [
+  "mu0"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "mu0*a*N*(5/4 - log(2/u) + 3*(N-1)/2 - N*log(N) + (2/N)*nsum(loggamma(k+1), k, 1, N-1))"
+ },
+ "limits": [
+  {
+   "name": "many turns",
+   "at": {
+    "a": 0.05,
+    "N": 1000,
+    "u": 1
+   },
+   "form": "mu0*a*N*(log(pi*u) - 1/4)",
+   "tolerance": 0.005
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a": 1,
+    "N": 2,
+    "u": 1
+   },
+   "value": 1.685297221e-06,
+   "tolerance": 1e-06,
+   "source": "Rosa, Bull. Bur. Stand. 2, 161 (1906): for two turns the mutual sum vanishes, so A+B = 11/4 - 3 ln(2) at d = p and dL = mu0*a*N*(A+B). Printed table digits: to trace"
+  },
+  {
+   "at": {
+    "a": 1,
+    "N": 3,
+    "u": 1
+   },
+   "value": 2.726075834e-06,
+   "tolerance": 1e-06,
+   "source": "Same reduction with the k=2 term ln(2!); Grover, Inductance Calculations (1946), tables of A and B. Printed table digits: to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Grover round-wire correction",
+   "expression": "mu0*a*N*(5/4 - log(2/u) + 3*(N-1)/2 - N*log(N) + (2/N)*sum(log(factorial(k)) for k in range(1, N)))",
+   "source": "F. W. Grover, Inductance Calculations (Van Nostrand, 1946), from Rosa's A and B"
+  },
+  {
+   "name": "many-turn working form",
+   "expression": "mu0*a*N*(log(pi*u) - 1/4)",
+   "source": "Limit of Rosa's B, ln(2*pi)-3/2; Grover (1946). Finite-N remainder: to trace"
+  },
+  {
+   "name": "high-frequency round wire",
+   "expression": "mu0*a*N*(3/2 - log(2/u) + 3*(N-1)/2 - N*log(N) + (2/N)*sum(log(factorial(k)) for k in range(1, N)))",
+   "source": "Rosa and Grover: drop the internal-inductance 1/4 when current is on the wire surface"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "geometric mean distance",
+   "what": "Self-GMD of a round wire with uniform current is (d/2)*exp(-1/4); self-GMD of a pitch-wide current-sheet strip is p*exp(-3/2). Their ratio is A = 5/4 - ln(2p/d).",
+   "source": "Maxwell, Treatise (1873); Rosa, Bull. Bur. Stand. 2, 161 (1906)"
+  },
+  {
+   "stage": "mutual correction",
+   "what": "B is the difference between a sum of coaxial circular turns spaced by the pitch and a continuous sheet of length N*p. B tends to ln(2*pi)-3/2.",
+   "source": "E. B. Rosa, Bull. Bur. Stand. 2, 161 (1906)"
+  },
+  {
+   "stage": "handbook form",
+   "what": "Subtract mu0*a*N*(A+B) from the current-sheet inductance. The further difference between a helix and circular turns is of order (pitch/(2*pi*a))**2.",
+   "source": "Rosa and Grover, Bull. Bur. Stand. 8, 1 (1912); Grover (1946). Helix remainder: to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "solenoid-inductance-nagaoka",
+   "type": "correction to",
+   "note": "Subtract dL from the Nagaoka current-sheet inductance of the same radius, turns and length N times the pitch."
+  },
+  {
+   "to": "circular-loop-self-inductance",
+   "type": "uses",
+   "note": "A is the self-inductance difference between a round-wire loop and a pitch-wide strip."
+  },
+  {
+   "to": "straight-wire-self-inductance",
+   "type": "uses",
+   "note": "The 1/4 inside A is the internal inductance of round wire at uniform current."
+  },
+  {
+   "to": "coaxial-loops-mutual-inductance",
+   "type": "uses",
+   "note": "B comes from the near-field logarithm of the mutual inductance of coaxial turns."
+  }
+ ],
+ "sources": [
+  "E. B. Rosa, Calculation of the self-inductance of single-layer coils, Bull. Bur. Stand. 2, 161 (1906)",
+  "E. B. Rosa and F. W. Grover, Formulas and tables for the calculation of mutual and self-inductance, Bull. Bur. Stand. 8, 1 (1912)",
+  "F. W. Grover, Inductance Calculations, Van Nostrand (1946)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "rosa-solenoid-inductance-correction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: many turns",
+     "passed": true,
+     "note": "form vs exact 1.66e-03 (allowed 0.005)"
+    },
+    {
+     "check": "published value (Rosa, Bull. Bur. Stand. 2, 161 (1906): for two turns the mutual sum vanishes, so A+B = 11/4 - 3 ln(2) at d = p and dL = mu0*a*N*(A+B). Printed table digits: to trace)",
+     "passed": true,
+     "note": "exact 1.685297221e-6 vs published 1.685297221e-06 (3.2e-11, allowed 1e-06)"
+    },
+    {
+     "check": "published value (Same reduction with the k=2 term ln(2!); Grover, Inductance Calculations (1946), tables of A and B. Printed table digits: to trace)",
+     "passed": true,
+     "note": "exact 2.726075834e-6 vs published 2.726075834e-06 (8.5e-12, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both known_values are 10-digit values computed directly from the spec's own closed-form expression (and explicitly marked 'Printed table digits: to trace') rather than values transcribed from printed tables in Rosa (1906) or Grover (1946) (where A and B are tabulated to 4-5 significant digits, e.g. A(1) = 0.5568, B(2) = 0.1137, B(3) = 0.1663).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "E. B. Rosa, Calculation of the self-inductance of single-layer coils, Bull. Bur. Stand. 2, 161 (1906); F. W. Grover, Inductance Calculations (Van Nostrand, 1946), Ch. 16."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

@@ -1,0 +1,248 @@
+{
+ "id": "monin-obukhov-stability-profile",
+ "title": "Monin-Obukhov unstable surface-layer wind profile",
+ "computes": "the mean horizontal wind speed at height z in an unstably stratified atmospheric surface layer using the Businger-Dyer-Paulson stability correction",
+ "fields": [
+  "geophysics",
+  "fluids"
+ ],
+ "plain": "How wind speed increases with height above the ground when surface heating drives buoyant mixing and modifies the neutral logarithmic wind profile.",
+ "target": {
+  "name": "U",
+  "unit": "m/s",
+  "meaning": "mean wind speed at height z"
+ },
+ "inputs": [
+  {
+   "name": "u_star",
+   "unit": "m/s",
+   "meaning": "friction velocity",
+   "range": [
+    0.05,
+    1.0
+   ]
+  },
+  {
+   "name": "kappa",
+   "unit": "1",
+   "meaning": "von Karman constant",
+   "range": [
+    0.38,
+    0.42
+   ]
+  },
+  {
+   "name": "z",
+   "unit": "m",
+   "meaning": "height above the surface",
+   "range": [
+    1.0,
+    100.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "z_0",
+   "unit": "m",
+   "meaning": "aerodynamic roughness length",
+   "range": [
+    0.001,
+    0.5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "Obukhov length (negative in unstable stratification)",
+   "range": [
+    -1000.0,
+    -5.0
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "u_star/kappa*(log(z/z_0) - 2*log((1 + (1 - 16*z/L)**(1/4))/(1 + (1 - 16*z_0/L)**(1/4))) - log((1 + sqrt(1 - 16*z/L))/(1 + sqrt(1 - 16*z_0/L))) + 2*atan((1 - 16*z/L)**(1/4)) - 2*atan((1 - 16*z_0/L)**(1/4)))"
+ },
+ "limits": [
+  {
+   "name": "neutral stratification",
+   "at": {
+    "u_star": 0.4,
+    "kappa": 0.4,
+    "z": 10.0,
+    "z_0": 0.1,
+    "L": -100000.0
+   },
+   "form": "u_star/kappa*log(z/z_0)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "weakly unstable linear correction",
+   "at": {
+    "u_star": 0.4,
+    "kappa": 0.4,
+    "z": 10.0,
+    "z_0": 0.1,
+    "L": -1000.0
+   },
+   "form": "u_star/kappa*(log(z/z_0) + 4*(z - z_0)/L)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "u_star": 0.4,
+    "kappa": 0.4,
+    "z": 10.0,
+    "z_0": 0.1,
+    "L": -100000000.0
+   },
+   "value": 4.605170186,
+   "tolerance": 1e-05,
+   "source": "Neutral logarithmic wind profile U = (u_star/kappa)*ln(z/z_0) = ln(100) (Monin & Obukhov 1954; Paulson 1970)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Neutral logarithmic wind profile",
+   "expression": "u_star/kappa*log(z/z_0)",
+   "source": "Monin & Obukhov, 1954"
+  },
+  {
+   "name": "Paulson 1970 unstable wind profile (neglecting z_0/L term)",
+   "expression": "u_star/kappa*(log(z/z_0) - 2*log((1 + (1 - 16*z/L)**(1/4))/2) - log((1 + sqrt(1 - 16*z/L))/2) + 2*atan((1 - 16*z/L)**(1/4)) - pi/2)",
+   "source": "Paulson, J. Appl. Meteorol. 9, 857 (1970)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "similarity hypothesis",
+   "what": "Monin-Obukhov similarity theory introducing the Obukhov length L and universal stability functions",
+   "source": "A. S. Monin & A. M. Obukhov, Tr. Geofiz. Inst. Akad. Nauk SSSR 24(151), 163 (1954)"
+  },
+  {
+   "stage": "empirical gradient function",
+   "what": "Businger-Dyer unstable dimensionless wind shear phi_m = (1 - 16*z/L)**(-1/4)",
+   "source": "J. A. Businger et al., J. Atmos. Sci. 28, 181 (1971); A. J. Dyer, Bound.-Layer Meteorol. 7, 363 (1974)"
+  },
+  {
+   "stage": "exact integration",
+   "what": "closed-form integrated stability function psi_m(z/L) for the unstable surface layer",
+   "source": "C. A. Paulson, J. Appl. Meteorol. 9, 857 (1970)"
+  }
+ ],
+ "links": [
+  {
+   "to": "log-law-of-the-wall",
+   "type": "built on",
+   "note": "reduces to the neutral logarithmic wind profile as |L| -> oo"
+  },
+  {
+   "to": "ekman-spiral-velocity",
+   "type": "related",
+   "note": "surface-layer wind profile underlying the Coriolis-dominated Ekman layer"
+  },
+  {
+   "to": "penman-monteith-evapotranspiration",
+   "type": "used by",
+   "note": "aerodynamic resistance in surface flux models derives from the stability-corrected wind profile"
+  }
+ ],
+ "sources": [
+  "A. S. Monin and A. M. Obukhov, Tr. Geofiz. Inst. Akad. Nauk SSSR 24(151), 163-187 (1954)",
+  "C. A. Paulson, J. Appl. Meteorol. 9, 857-858 (1970)",
+  "J. A. Businger, J. C. Wyngaard, Y. Izumi, and E. F. Bradley, J. Atmos. Sci. 28, 181-189 (1971)",
+  "A. J. Dyer, Bound.-Layer Meteorol. 7, 363-372 (1974)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "monin-obukhov-stability-profile",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: neutral stratification",
+     "passed": true,
+     "note": "form vs exact 8.60e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: weakly unstable linear correction",
+     "passed": true,
+     "note": "form vs exact 4.06e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Neutral logarithmic wind profile U = (u_star/kappa)*ln(z/z_0) = ln(100) (Monin & Obukhov 1954; Paulson 1970))",
+     "passed": true,
+     "note": "exact 4.60516979 vs published 4.605170186 (8.6e-08, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-sonnet-5-5)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact expression is the standard Paulson (1970) integral of the Businger-Dyer form phi_m = (1 - 16 z/L)^(-1/4), written as U = (u*/kappa)[ln(z/z0) - psi_m(z/L) + psi_m(z0/L)]. I checked the signs and factors: psi_m = 2 ln((1+x)/2) + ln((1+x^2)/2) - 2 atan(x) + pi/2 with x = (1 - 16 z/L)^(1/4), and the spec's difference of the z and z0 terms matches it. The 'in_use' Paulson variant (psi_m(z0) neglected) is also consistent. The neutral and weak-instability limits are correct to first order: psi_m ≈ -4 z/L gives +4(z - z0)/L. No error found in the definition.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The L range extends to -5 m with z up to 100 m, so |z/L| reaches 20. That is deep in free convection, outside the validity of the Businger-Dyer/Paulson form (roughly -z/L < 1 to 2) and often above the surface layer. The input ranges should be restricted or the regime noted.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The lineage attributes the coefficient 16 to Businger et al. (1971), but their fit used 15 with kappa ≈ 0.35. The 16 with kappa = 0.4 is the Dyer (1974) / Paulson form. The wording should say 'Businger-Dyer form with Dyer's coefficient 16'.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Paulson (1970) spans pp. 857-861 in J. Appl. Meteorol. 9, not 857-858.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The weakly unstable limit at z/L = -0.01 differs from the exact formula by about 0.002 m/s (second-order term 20 (z/L)^2), so the 0.001 tolerance only passes if it is relative. The known value at L = -1e8 duplicates the neutral limit, though it is an analytic result, ln(100).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Paulson (1970), J. Appl. Meteorol. 9, 857-861: U(z) = (u*/kappa)[ln(z/z0) - psi_m(z/L) + psi_m(z0/L)], psi_m = 2 ln((1+x)/2) + ln((1+x^2)/2) - 2 atan(x) + pi/2, x = (1 - 16 z/L)^(1/4), following the Businger-Dyer form phi_m = (1 - 16 z/L)^(-1/4)."
+  },
+  "author": "agy-cli (gemini-4-neon-low)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

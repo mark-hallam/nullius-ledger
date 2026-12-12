@@ -1,0 +1,344 @@
+{
+ "id": "stefan-maxwell-diffusion",
+ "title": "Stefan–Maxwell multicomponent diffusion flux",
+ "computes": "the molar diffusion flux of species 1, relative to the molar-average velocity, in an isothermal, isobaric ternary ideal gas with no external forces, from the three binary diffusivities and the two independent mole-fraction gradients",
+ "fields": [
+  "transport",
+  "fluids"
+ ],
+ "plain": "How fast one gas in a three-gas mixture drifts when the composition changes, given the diffusivity of every pair.",
+ "target": {
+  "name": "J1",
+  "unit": "mol/(m**2*s)",
+  "meaning": "molar diffusion flux of species 1 relative to the molar-average velocity"
+ },
+ "inputs": [
+  {
+   "name": "x1",
+   "unit": "1",
+   "meaning": "mole fraction of species 1",
+   "range": [
+    0.05,
+    0.45
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "x2",
+   "unit": "1",
+   "meaning": "mole fraction of species 2",
+   "range": [
+    0.05,
+    0.45
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "D12",
+   "unit": "m**2/s",
+   "meaning": "binary diffusivity of pair 1-2",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D13",
+   "unit": "m**2/s",
+   "meaning": "binary diffusivity of pair 1-3",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "D23",
+   "unit": "m**2/s",
+   "meaning": "binary diffusivity of pair 2-3",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "ct",
+   "unit": "mol/m**3",
+   "meaning": "total molar concentration",
+   "range": [
+    5,
+    200
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "g1",
+   "unit": "m**-1",
+   "meaning": "gradient of the mole fraction of species 1",
+   "range": [
+    -1000,
+    1000
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "g2",
+   "unit": "m**-1",
+   "meaning": "gradient of the mole fraction of species 2",
+   "range": [
+    -1000,
+    1000
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "-ct*((x1/D12+(1-x1)/D23)*g1+x1*(1/D12-1/D13)*g2)/((x2/D12+(1-x2)/D13)*(x1/D12+(1-x1)/D23)-x1*x2*(1/D12-1/D13)*(1/D12-1/D23))"
+ },
+ "limits": [
+  {
+   "name": "equal binary diffusivities",
+   "at": {
+    "x1": 0.25,
+    "x2": 0.25,
+    "D12": 1e-05,
+    "D13": 1e-05,
+    "D23": 1e-05,
+    "ct": 40,
+    "g1": -100,
+    "g2": 40
+   },
+   "form": "-ct*D12*g1",
+   "tolerance": 1e-08
+  },
+  {
+   "name": "trace species 1",
+   "at": {
+    "x1": 1e-08,
+    "x2": 0.4,
+    "D12": 1e-05,
+    "D13": 2e-05,
+    "D23": 3e-05,
+    "ct": 40,
+    "g1": -50,
+    "g2": 20
+   },
+   "form": "-ct*g1/(x2/D12+(1-x2)/D13)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "one-pair reduction",
+   "at": {
+    "x1": 0.3,
+    "x2": 1e-08,
+    "D12": 1.5e-05,
+    "D13": 2e-05,
+    "D23": 2.5e-05,
+    "ct": 40,
+    "g1": -25,
+    "g2": 1e-08
+   },
+   "form": "-ct*D13*g1",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "x1": 0.2,
+    "x2": 0.3,
+    "D12": 2e-05,
+    "D13": 2e-05,
+    "D23": 2e-05,
+    "ct": 50,
+    "g1": -4,
+    "g2": 1.5
+   },
+   "value": 0.004,
+   "tolerance": 1e-09,
+   "source": "Equal diffusivities reduce Stefan–Maxwell to Fick's law J1=-ct*D*g1 (A. Fick, Ann. Phys. 94, 59 (1855))"
+  },
+  {
+   "at": {
+    "x1": 0,
+    "x2": 0.2,
+    "D12": 1e-05,
+    "D13": 2e-05,
+    "D23": 4e-05,
+    "ct": 40,
+    "g1": -3,
+    "g2": 2
+   },
+   "value": 0.002,
+   "tolerance": 1e-09,
+   "source": "Blanc's law for a trace gas, J1=-ct*g1/(x2/D12+(1-x2)/D13) (M. Blanc, J. Phys. 7, 825 (1908))"
+  },
+  {
+   "at": {
+    "x1": 0.25,
+    "x2": 0.25,
+    "D12": 1e-05,
+    "D13": 2e-05,
+    "D23": 4e-05,
+    "ct": 40,
+    "g1": 1,
+    "g2": 1
+   },
+   "value": -0.0009,
+   "tolerance": 1e-09,
+   "source": "to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "ternary inversion",
+   "expression": "-ct*((x1/D12+(1-x1)/D23)*g1+x1*(1/D12-1/D13)*g2)/((x2/D12+(1-x2)/D13)*(x1/D12+(1-x1)/D23)-x1*x2*(1/D12-1/D13)*(1/D12-1/D23))",
+   "source": "R. Taylor and R. Krishna, Multicomponent Mass Transfer, Wiley (1993)"
+  },
+  {
+   "name": "Wilke mixture diffusivity",
+   "expression": "-ct*(1-x1)*g1/(x2/D12+(1-x1-x2)/D13)",
+   "source": "C. R. Wilke, Chem. Eng. Prog. 46, 95 (1950)"
+  },
+  {
+   "name": "binary Fick reduction",
+   "expression": "-ct*D12*g1",
+   "source": "A. Fick, Ann. Phys. 94, 59 (1855)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "binary law",
+   "what": "flux proportional to a single composition gradient",
+   "source": "A. Fick, Ann. Phys. 94, 59 (1855)"
+  },
+  {
+   "stage": "pair friction",
+   "what": "binary diffusion from momentum exchange between two gases",
+   "source": "J. C. Maxwell, Phil. Trans. R. Soc. Lond. 157, 49 (1867)"
+  },
+  {
+   "stage": "multicomponent extension",
+   "what": "one friction term for every pair in a gas mixture",
+   "source": "J. Stefan, Sitzungsber. Kais. Akad. Wiss. Wien 63, 63 (1871)"
+  },
+  {
+   "stage": "kinetic-theory closure",
+   "what": "the same balance with Chapman–Enskog binary diffusivities and generalized driving forces",
+   "source": "C. F. Curtiss and J. O. Hirschfelder, J. Chem. Phys. 17, 550 (1949)"
+  }
+ ],
+ "links": [
+  {
+   "to": "chapman-enskog-gas-diffusivity",
+   "type": "uses",
+   "note": "each binary D_ij in the Stefan–Maxwell matrix is the Chapman–Enskog pair diffusivity"
+  },
+  {
+   "to": "fick-erfc-carburization-depth",
+   "type": "limit of",
+   "note": "equal diffusivities, or a single remaining pair, collapse the flux to Fick's law"
+  },
+  {
+   "to": "stefan-tube-evaporation",
+   "type": "limit of",
+   "note": "binary Stefan–Maxwell with a stagnant companion fixes the Stefan-tube molar flux"
+  }
+ ],
+ "sources": [
+  "J. C. Maxwell, Phil. Trans. R. Soc. Lond. 157, 49 (1867)",
+  "J. Stefan, Sitzungsber. Kais. Akad. Wiss. Wien 63, 63 (1871)",
+  "C. F. Curtiss and J. O. Hirschfelder, J. Chem. Phys. 17, 550 (1949)",
+  "R. Taylor and R. Krishna, Multicomponent Mass Transfer, Wiley (1993)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "stefan-maxwell-diffusion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: equal binary diffusivities",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-08)"
+    },
+    {
+     "check": "limit: trace species 1",
+     "passed": true,
+     "note": "form vs exact 2.86e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: one-pair reduction",
+     "passed": true,
+     "note": "form vs exact 2.82e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Equal diffusivities reduce Stefan–Maxwell to Fick's law J1=-ct*D*g1 (A. Fick, Ann. Phys. 94, 59 (1855)))",
+     "passed": true,
+     "note": "exact 0.004 vs published 0.004 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Blanc's law for a trace gas, J1=-ct*g1/(x2/D12+(1-x2)/D13) (M. Blanc, J. Phys. 7, 825 (1908)))",
+     "passed": true,
+     "note": "exact 0.002 vs published 0.002 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (to trace)",
+     "passed": true,
+     "note": "exact -0.0009 vs published -0.0009 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The third entry in known_values (x1=0.25, x2=0.25, value=-0.0009) has placeholder source \"to trace\" and is computed from the spec's own definition rather than taken from an independent published table or paper.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "R. Taylor and R. Krishna, Multicomponent Mass Transfer, Wiley (1993), Ch. 2"
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

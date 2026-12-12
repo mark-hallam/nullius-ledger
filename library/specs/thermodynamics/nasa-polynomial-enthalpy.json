@@ -1,0 +1,228 @@
+{
+ "id": "nasa-polynomial-enthalpy",
+ "title": "Ideal-gas enthalpy from the NASA seven-coefficient polynomial",
+ "computes": "the molar enthalpy of an ideal gas at temperature T, from the integral of the NASA heat-capacity polynomial Cp/R = a1 + a2 T + a3 T^2 + a4 T^3 + a5 T^4, including the enthalpy integration constant a6 (the a7 entropy constant is not needed)",
+ "fields": [
+  "thermodynamics",
+  "chemistry"
+ ],
+ "plain": "How much energy a mole of gas holds as it is heated, computed from the standard polynomial curve fit used in combustion and chemical-kinetics software.",
+ "target": {
+  "name": "H",
+  "unit": "kg*m**2/(s**2*mol)",
+  "meaning": "molar enthalpy, including the heat of formation at the reference state"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    200,
+    3000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a1",
+   "unit": "1",
+   "meaning": "coefficient of T^0 in Cp/R",
+   "range": [
+    1.5,
+    8
+   ]
+  },
+  {
+   "name": "a2",
+   "unit": "1/K",
+   "meaning": "coefficient of T^1 in Cp/R",
+   "range": [
+    -0.001,
+    0.03
+   ]
+  },
+  {
+   "name": "a3",
+   "unit": "1/K**2",
+   "meaning": "coefficient of T^2 in Cp/R",
+   "range": [
+    -1e-05,
+    1e-05
+   ]
+  },
+  {
+   "name": "a4",
+   "unit": "1/K**3",
+   "meaning": "coefficient of T^3 in Cp/R",
+   "range": [
+    -1e-08,
+    1e-08
+   ]
+  },
+  {
+   "name": "a5",
+   "unit": "1/K**4",
+   "meaning": "coefficient of T^4 in Cp/R",
+   "range": [
+    -1e-11,
+    1e-11
+   ]
+  },
+  {
+   "name": "a6",
+   "unit": "K",
+   "meaning": "enthalpy integration constant (H/R at T = 0 of the polynomial)",
+   "range": [
+    -50000,
+    5000
+   ]
+  }
+ ],
+ "constants": [
+  "R"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "R*(a1*T + a2*T^2/2 + a3*T^3/3 + a4*T^4/4 + a5*T^5/5 + a6)"
+ },
+ "limits": [
+  {
+   "name": "high temperature, quartic Cp term dominates",
+   "at": {
+    "T": 1000000,
+    "a1": 3,
+    "a2": 0.001,
+    "a3": -1e-06,
+    "a4": 1e-10,
+    "a5": 1e-13,
+    "a6": -1000
+   },
+   "form": "R*a5*T^5/5",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 1000,
+    "a1": 2.5,
+    "a2": 0,
+    "a3": 0,
+    "a4": 0,
+    "a5": 0,
+    "a6": -745.375
+   },
+   "value": 14589,
+   "tolerance": 0.0001,
+   "source": "Argon with the GRI-Mech 3.0 thermo-file coefficients (a1 = 2.5, a6 = -745.375 K, H = 0 at 298.15 K); H(1000 K) - H(298.15 K) = 14.589 kJ/mol agrees with the JANAF table for Ar (to trace: exact JANAF table edition)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "GRI-Mech 3.0 thermodynamic data file (Chemkin/Cantera format)",
+   "expression": "H/(R*T) = a1 + a2*T/2 + a3*T^2/3 + a4*T^3/4 + a5*T^4/5 + a6/T, with separate coefficient sets for low and high temperature ranges",
+   "source": "GRI-Mech 3.0 (Smith et al., Gas Research Institute), thermo.dat"
+  },
+  {
+   "name": "Chemkin thermodynamic database format",
+   "expression": "H/(R*T) = a1 + a2*T/2 + a3*T^2/3 + a4*T^3/4 + a5*T^4/5 + a6/T",
+   "source": "Kee, Rupley, Miller, Sandia report SAND87-8215 (Chemkin thermodynamic data base)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "polynomial fit of heat capacity",
+   "what": "Seven-coefficient NASA polynomials for Cp, H and S of individual species, from the Gordon-McBride thermodynamic data program",
+   "source": "Gordon and McBride, NASA SP-273 (1971); McBride, Gordon and Reno, NASA TM-4513 (1993)"
+  },
+  {
+   "stage": "extension",
+   "what": "Nine-coefficient form adding T^-2 and T^-1 terms and a log term in the enthalpy",
+   "source": "McBride, Zehe and Gordon, NASA/TP-2002-211556 (2002)"
+  }
+ ],
+ "links": [
+  {
+   "to": "kirchhoff-reaction-enthalpy",
+   "type": "built on",
+   "note": "reaction enthalpy at T follows from differences of these species enthalpies, which is Kirchhoff's integral of the Cp polynomial"
+  },
+  {
+   "to": "residual-enthalpy-departure",
+   "type": "same structure",
+   "note": "this is the ideal-gas reference enthalpy to which a real-gas departure is added"
+  },
+  {
+   "to": "adiabatic-flame-temperature",
+   "type": "uses",
+   "note": "flame temperature solves a sum of such polynomial enthalpies for reactants and products"
+  }
+ ],
+ "sources": [
+  "B. J. McBride, S. Gordon, M. A. Reno, NASA Technical Memorandum 4513 (1993)",
+  "S. Gordon, B. J. McBride, NASA SP-273 (1971)",
+  "B. J. McBride, M. J. Zehe, S. Gordon, NASA/TP-2002-211556 (2002)",
+  "R. J. Kee, F. M. Rupley, J. A. Miller, Sandia report SAND87-8215"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "nasa-polynomial-enthalpy",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: high temperature, quartic Cp term dominates",
+     "passed": true,
+     "note": "form vs exact 1.23e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Argon with the GRI-Mech 3.0 thermo-file coefficients (a1 = 2.5, a6 = -745.375 K, H = 0 at 298.15 K); H(1000 K) - H(298.15 K) = 14.589 kJ/mol agrees with the JANAF table for Ar (to trace: exact JANAF table edition))",
+     "passed": true,
+     "note": "exact 14588.76397 vs published 14589 (1.6e-05, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "McBride, Gordon, and Reno, NASA TM-4513 (1993): Cp°/R = a1 + a2 T + a3 T^2 + a4 T^3 + a5 T^4 and H°/(R T) = a1 + a2 T/2 + a3 T^2/3 + a4 T^3/4 + a5 T^4/5 + a6/T, so H° = R (a1 T + a2 T^2/2 + a3 T^3/3 + a4 T^4/4 + a5 T^5/5 + a6) with a6 in kelvin (heat of formation at 298.15 K is inside a6). Same relation in Kee, Rupley, and Miller, The Chemkin Thermodynamic Data Base, SAND87-8215. For Ar, a1=5/2 and a6=-2.5×298.15 give H°(1000 K)= (5/2) R (1000−298.15) = 14.589 kJ/mol, the NIST-JANAF sensible enthalpy (Chase, 4th ed., 1998)."
+  },
+  "author": "claude-cli (claude-sonnet-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

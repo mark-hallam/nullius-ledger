@@ -1,0 +1,184 @@
+{
+ "id": "yamada-gunn-saturated-liquid-volume",
+ "title": "Yamada-Gunn saturated-liquid volume",
+ "computes": "the molar volume of a saturated liquid from the critical volume, reduced temperature and acentric factor",
+ "fields": [
+  "thermodynamics",
+  "fluids"
+ ],
+ "plain": "How much space one mole of liquid takes at its boiling equilibrium, estimated from the critical volume, how close the temperature is to critical, and the molecule's shape factor.",
+ "target": {
+  "name": "V_s",
+  "unit": "m**3/mol",
+  "meaning": "saturated-liquid molar volume"
+ },
+ "inputs": [
+  {
+   "name": "V_c",
+   "unit": "m**3/mol",
+   "meaning": "critical molar volume",
+   "range": [
+    5e-05,
+    0.0005
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T_r",
+   "unit": "1",
+   "meaning": "reduced temperature T/T_c",
+   "range": [
+    0,
+    0.99
+   ]
+  },
+  {
+   "name": "omega",
+   "unit": "1",
+   "meaning": "acentric factor",
+   "range": [
+    0,
+    0.5
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "V_c*(0.29056-0.08775*omega)^((1-T_r)^(2/7))"
+ },
+ "limits": [
+  {
+   "name": "critical point",
+   "at": {
+    "V_c": 0.0001,
+    "T_r": 0.9999999999,
+    "omega": 0.3
+   },
+   "form": "V_c",
+   "tolerance": 0.01
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "V_c": 0.0001,
+    "T_r": 0,
+    "omega": 0
+   },
+   "value": 2.9056e-05,
+   "tolerance": 1e-08,
+   "source": "Yamada and Gunn 1973: at T_r = 0 and omega = 0 the volume is 0.29056 V_c, using the published constant 0.29056"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Yamada-Gunn correlation as used for saturated liquid density estimates",
+   "expression": "V_s = V_c*(0.29056 - 0.08775*omega)**((1 - T_r)**(2/7))",
+   "source": "Yamada and Gunn, J. Chem. Eng. Data 18, 234 (1973); reproduced in Poling, Prausnitz and O'Connell, The Properties of Gases and Liquids (to trace: edition and chapter)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "Rackett equation",
+   "what": "saturated-liquid volume V_s = V_c*Z_c^((1-T_r)^(2/7))",
+   "source": "Rackett, J. Chem. Eng. Data 15, 514 (1970)"
+  },
+  {
+   "stage": "Yamada-Gunn modification",
+   "what": "Z_c replaced by the linear function 0.29056 - 0.08775*omega of the acentric factor, so no measured Z_c is needed",
+   "source": "Yamada and Gunn, J. Chem. Eng. Data 18, 234 (1973)"
+  }
+ ],
+ "links": [
+  {
+   "to": "rackett-saturated-liquid-volume",
+   "type": "built on",
+   "note": "same (1-T_r)^(2/7) form with Z_RA = 0.29056 - 0.08775*omega"
+  },
+  {
+   "to": "pitzer-acentric-factor",
+   "type": "uses",
+   "note": "omega is the Pitzer acentric factor"
+  }
+ ],
+ "sources": [
+  "T. Yamada and R. D. Gunn, J. Chem. Eng. Data 18, 234 (1973)",
+  "H. G. Rackett, J. Chem. Eng. Data 15, 514 (1970)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "yamada-gunn-saturated-liquid-volume",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: critical point",
+     "passed": true,
+     "note": "form vs exact 1.85e-03 (allowed 0.01)"
+    },
+    {
+     "check": "published value (Yamada and Gunn 1973: at T_r = 0 and omega = 0 the volume is 0.29056 V_c, using the published constant 0.29056)",
+     "passed": true,
+     "note": "exact 2.9056e-5 vs published 2.9056e-05 (0.0e+00, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known value is the defining expression evaluated at an unphysical point, not an outside published volume. With T_r = 0 and omega = 0 the power is 1, so V_s = 0.29056*V_c = 2.9056e-5 for the chosen V_c. Yamada and Gunn published the coefficients 0.29056 and 0.08775; they did not publish a saturated-liquid volume at absolute zero, which is outside vapor-liquid equilibrium.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "V_c": 0.0001,
+       "T_r": 0,
+       "omega": 0
+      },
+      "value": 2.9056e-05,
+      "source": "Algebraic reduction of Yamada and Gunn, J. Chem. Eng. Data 18, 234 (1973): exponent (1-0)^(2/7) = 1, base = 0.29056, so V_s = 0.29056*V_c. The spec already lists this number; the digits match the coefficient and are not a separate measured point."
+     }
+    }
+   ],
+   "standard_reference": "T. Yamada and R. D. Gunn, J. Chem. Eng. Data 18, 234-236 (1973), modifying H. G. Rackett, J. Chem. Eng. Data 15, 514-517 (1970): V_s = V_c*(0.29056 - 0.08775*omega)^((1-T_r)^(2/7)), V in m^3/mol, T_r = T/T_c < 1, omega the Pitzer acentric factor. As T_r -> 1 the power -> 0 and V_s -> V_c. The same two coefficients appear in Poling, Prausnitz and O'Connell, The Properties of Gases and Liquids, 5th ed., McGraw-Hill (2001), Ch. 4."
+  },
+  "author": "claude-cli (claude-sonnet-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

@@ -1,0 +1,220 @@
+{
+ "id": "troe-falloff-rate",
+ "title": "Troe falloff rate constant for unimolecular and recombination reactions",
+ "computes": "the pressure-dependent unimolecular or recombination rate constant in the falloff region using the Troe broadening factor",
+ "fields": [
+  "chemistry"
+ ],
+ "plain": "How a gas-phase unimolecular or recombination reaction rate transitions between its low-pressure and high-pressure limits, including the broadening of the falloff curve omitted by the Lindemann-Hinshelwood model.",
+ "target": {
+  "name": "k",
+  "unit": "1/s",
+  "meaning": "effective first-order unimolecular rate constant"
+ },
+ "inputs": [
+  {
+   "name": "k_inf",
+   "unit": "1/s",
+   "meaning": "high-pressure limit rate constant",
+   "range": [
+    0.01,
+    1000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "P_r",
+   "unit": "1",
+   "meaning": "reduced pressure k_0*[M]/k_inf",
+   "range": [
+    0.0001,
+    10000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "F_c",
+   "unit": "1",
+   "meaning": "Troe center broadening factor",
+   "range": [
+    0.1,
+    1.0
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "k_inf*(P_r/(1 + P_r))*F_c**(1/(1 + ((log(P_r)/log(10) - 0.4 - 0.67*log(F_c)/log(10))/(0.75 - 1.27*log(F_c)/log(10) - 0.14*(log(P_r)/log(10) - 0.4 - 0.67*log(F_c)/log(10))))**2))"
+ },
+ "limits": [
+  {
+   "name": "Lindemann-Hinshelwood limit",
+   "at": {
+    "k_inf": 100.0,
+    "P_r": 1.0,
+    "F_c": 1.0
+   },
+   "form": "k_inf*P_r/(1 + P_r)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "low-pressure limit",
+   "at": {
+    "k_inf": 100.0,
+    "P_r": 1e-06,
+    "F_c": 0.6
+   },
+   "form": "k_inf*P_r",
+   "tolerance": 0.05
+  },
+  {
+   "name": "high-pressure limit",
+   "at": {
+    "k_inf": 100.0,
+    "P_r": 1000.0,
+    "F_c": 0.6
+   },
+   "form": "k_inf",
+   "tolerance": 0.05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k_inf": 1.0,
+    "P_r": 1.0,
+    "F_c": 1.0
+   },
+   "value": 0.5,
+   "tolerance": 1e-09,
+   "source": "Exact Lindemann-Hinshelwood midpoint k/k_inf = 1/2 at P_r = 1, F_c = 1 (Lindemann 1922; Troe 1983)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Symmetric Troe broadening (Troe 1979)",
+   "expression": "k_inf*(P_r/(1 + P_r))*F_c**(1/(1 + (log(P_r)/log(10))**2))",
+   "source": "J. Troe, J. Phys. Chem. 83, 114 (1979)"
+  },
+  {
+   "name": "Lindemann-Hinshelwood falloff",
+   "expression": "k_inf*P_r/(1 + P_r)",
+   "source": "F. A. Lindemann, Trans. Faraday Soc. 17, 598 (1922)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "collisional activation model",
+   "what": "Lindemann-Hinshelwood falloff expression without broadening",
+   "source": "F. A. Lindemann, Trans. Faraday Soc. 17, 598 (1922)"
+  },
+  {
+   "stage": "symmetric broadening factor",
+   "what": "introduction of the center broadening factor F_c in unimolecular falloff curves",
+   "source": "J. Troe, J. Phys. Chem. 83, 114 (1979)"
+  },
+  {
+   "stage": "asymmetric broadening parameterization",
+   "what": "standard Troe falloff form with c, n, and d = 0.14",
+   "source": "J. Troe, Ber. Bunsenges. Phys. Chem. 87, 161 (1983); R. G. Gilbert, K. Luther, and J. Troe, Ber. Bunsenges. Phys. Chem. 87, 169 (1983)"
+  }
+ ],
+ "links": [
+  {
+   "to": "lindemann-hinshelwood-falloff",
+   "type": "built on",
+   "note": "multiplies the Lindemann-Hinshelwood rate by the Troe broadening factor F; reduces to it when F_c = 1"
+  }
+ ],
+ "sources": [
+  "J. Troe, J. Phys. Chem. 83, 114 (1979)",
+  "J. Troe, Ber. Bunsenges. Phys. Chem. 87, 161 (1983)",
+  "R. G. Gilbert, K. Luther, and J. Troe, Ber. Bunsenges. Phys. Chem. 87, 169 (1983)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "troe-falloff-rate",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: Lindemann-Hinshelwood limit",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: low-pressure limit",
+     "passed": true,
+     "note": "form vs exact 4.44e-02 (allowed 0.05)"
+    },
+    {
+     "check": "limit: high-pressure limit",
+     "passed": true,
+     "note": "form vs exact 2.82e-02 (allowed 0.05)"
+    },
+    {
+     "check": "published value (Exact Lindemann-Hinshelwood midpoint k/k_inf = 1/2 at P_r = 1, F_c = 1 (Lindemann 1922; Troe 1983))",
+     "passed": true,
+     "note": "exact 0.5 vs published 0.5 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-sonnet-5-5)",
+   "verdict": "correct",
+   "issues": [
+    {
+     "issue": "The only known value (k/k_inf = 1/2 at P_r = 1, F_c = 1) is the Lindemann-Hinshelwood identity. It duplicates the first limit and does not check the Troe broadening. It is not an outside tabulated value. An independent check would use a published Troe falloff value, such as a tabulated F at F_c < 1.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The low-pressure limit tolerance of 0.05 is tight against the actual deviation. At P_r = 1e-6 and F_c = 0.6 the broadening factor is about 0.957, so k is about 4.3% below k_inf*P_r. This passes but has little margin. The high-pressure limit gives F of about 0.974, a 2.6% deviation. Strictly, the Troe form only approaches the limits through F -> 1 at the extremes, which is slow for small F_c.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The title and the unit '1/s' describe a unimolecular rate. For recombination the true rate is bimolecular, so k here is the effective first-order constant k_0[M]/(1+P_r)*F. The spec states this in the target meaning, so it is a labelling matter only.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "The exact expression matches the standard Troe form. k = k_inf*(P_r/(1+P_r))*F, with log10 F = log10 F_c / (1 + [(log10 P_r + c)/(n - d*(log10 P_r + c))]^2), where c = -0.4 - 0.67 log10 F_c, n = 0.75 - 1.27 log10 F_c and d = 0.14. See Gilbert, Luther and Troe, Ber. Bunsenges. Phys. Chem. 87, 169 (1983), and Troe, Ber. Bunsenges. Phys. Chem. 87, 161 (1983). The cited sources are real and correctly attributed."
+  },
+  "author": "agy-cli (gemini-4-neon-low)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

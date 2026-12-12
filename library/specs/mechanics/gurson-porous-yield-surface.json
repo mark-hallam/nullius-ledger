@@ -1,0 +1,191 @@
+{
+ "id": "gurson-porous-yield-surface",
+ "title": "Gurson yield surface of a porous metal",
+ "computes": "the equivalent (von Mises) macroscopic stress at which a von Mises matrix containing a spherical void fraction yields, against the mean stress",
+ "fields": [
+  "mechanics",
+  "materials"
+ ],
+ "plain": "How much a metal full of tiny round holes weakens: the more holes and the more all-round tension, the less shear-type stress it takes to make it flow.",
+ "target": {
+  "name": "Sigma_eq",
+  "unit": "kg/(m*s**2)",
+  "meaning": "macroscopic equivalent (von Mises) stress on the yield surface"
+ },
+ "inputs": [
+  {
+   "name": "Sm",
+   "unit": "kg/(m*s**2)",
+   "meaning": "macroscopic mean (hydrostatic) stress",
+   "range": [
+    0,
+    200000000
+   ]
+  },
+  {
+   "name": "f",
+   "unit": "1",
+   "meaning": "void volume fraction (porosity)",
+   "range": [
+    1e-06,
+    0.2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sigma0",
+   "unit": "kg/(m*s**2)",
+   "meaning": "flow stress of the fully dense matrix",
+   "range": [
+    200000000,
+    1000000000
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sigma0*sqrt(1 + f^2 - 2*f*cosh(3*Sm/(2*sigma0)))"
+ },
+ "limits": [
+  {
+   "name": "vanishing porosity (von Mises matrix)",
+   "at": {
+    "Sm": 100000000,
+    "f": 1e-06,
+    "sigma0": 500000000
+   },
+   "form": "sigma0",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "zero mean stress",
+   "at": {
+    "Sm": 0,
+    "f": 0.1,
+    "sigma0": 300000000
+   },
+   "form": "sigma0*(1 - f)",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Sm": 0,
+    "f": 0.1,
+    "sigma0": 100000000
+   },
+   "value": 90000000,
+   "tolerance": 1e-09,
+   "source": "Gurson (1977): with q1=q2=q3=1 the yield function (Sigma_eq/sigma0)^2 + 2f cosh(3Sigma_m/(2sigma0)) - 1 - f^2 = 0 gives Sigma_eq = (1 - f) sigma0 at Sigma_m = 0"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Tvergaard-modified Gurson (GTN) yield function, solved for Sigma_eq",
+   "expression": "sigma0*sqrt(1 + q3*f**2 - 2*q1*f*cosh(3*q2*Sm/(2*sigma0)))",
+   "source": "Tvergaard, Int. J. Fract. 17, 389 (1981); Tvergaard, Int. J. Fract. 18, 237 (1982); q1 = 1.5, q2 = 1, q3 = q1^2 are the usual fitted values"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "void growth in a rigid-plastic matrix",
+   "what": "growth of a single spherical void in a remote strain field",
+   "source": "Rice and Tracey, J. Mech. Phys. Solids 17, 201 (1969)"
+  },
+  {
+   "stage": "upper-bound yield function",
+   "what": "the cosh yield function from a rigid-plastic hollow sphere with a Mises matrix",
+   "source": "Gurson, J. Eng. Mater. Technol. 99, 2 (1977)"
+  },
+  {
+   "stage": "fitted modification",
+   "what": "adjustable factors q1, q2, q3 added to match unit-cell calculations",
+   "source": "Tvergaard, Int. J. Fract. 17, 389 (1981)"
+  }
+ ],
+ "links": [
+  {
+   "to": "von-mises-equivalent-stress",
+   "type": "built on",
+   "note": "the equivalent stress Sigma_eq is the von Mises measure; f -> 0 recovers von Mises yield"
+  },
+  {
+   "to": "hill-orthotropic-yield-criterion",
+   "type": "same structure",
+   "note": "both are yield surfaces written as a scalar function of the stress state"
+  }
+ ],
+ "sources": [
+  "A. L. Gurson, J. Eng. Mater. Technol. 99, 2-15 (1977)",
+  "V. Tvergaard, Int. J. Fract. 17, 389-407 (1981)",
+  "J. R. Rice and D. M. Tracey, J. Mech. Phys. Solids 17, 201-217 (1969)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "gurson-porous-yield-surface",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: vanishing porosity (von Mises matrix)",
+     "passed": true,
+     "note": "form vs exact 1.05e-06 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: zero mean stress",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Gurson (1977): with q1=q2=q3=1 the yield function (Sigma_eq/sigma0)^2 + 2f cosh(3Sigma_m/(2sigma0)) - 1 - f^2 = 0 gives Sigma_eq = (1 - f) sigma0 at Sigma_m = 0)",
+     "passed": true,
+     "note": "exact 90000000.0 vs published 90000000 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "A. L. Gurson, J. Eng. Mater. Technol. 99, 2–15 (1977): spherical-void upper-bound approximation (Σ_eq/σ_0)^2 + 2f cosh(Σ_kk/(2σ_0)) − 1 − f^2 = 0. With mean stress Σ_m = Σ_kk/3 this is Σ_eq = σ_0 sqrt(1 + f^2 − 2f cosh(3Σ_m/(2σ_0))). At Σ_m = 0 it is exactly (1 − f)σ_0; as f → 0 it is the von Mises limit Σ_eq = σ_0. V. Tvergaard, Int. J. Fract. 17, 389–407 (1981) and 18, 237–252 (1982): the same surface with q1, q2, q3 (usual fit q1 = 1.5, q2 = 1, q3 = q1^2)."
+  },
+  "author": "claude-cli (claude-sonnet-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

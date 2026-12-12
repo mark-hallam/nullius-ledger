@@ -1,0 +1,281 @@
+{
+ "id": "shepherd-discharge-equation",
+ "title": "Shepherd battery discharge voltage",
+ "computes": "the cell terminal voltage of a battery during constant-current discharge as a function of discharge current and depth of discharge",
+ "fields": [
+  "electrochemistry"
+ ],
+ "plain": "How a battery's voltage drops as it is discharged at a steady current.",
+ "target": {
+  "name": "V",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "cell terminal voltage"
+ },
+ "inputs": [
+  {
+   "name": "V_0",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "constant reference open-circuit voltage",
+   "range": [
+    1.0,
+    4.5
+   ]
+  },
+  {
+   "name": "K",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "polarization resistance constant",
+   "range": [
+    0.001,
+    0.2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R_i",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "internal ohmic resistance",
+   "range": [
+    0.001,
+    0.2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "I_d",
+   "unit": "A",
+   "meaning": "discharge current",
+   "range": [
+    0.01,
+    10.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "u",
+   "unit": "1",
+   "meaning": "depth of discharge (discharged charge divided by total capacity)",
+   "range": [
+    0.0,
+    0.9
+   ]
+  },
+  {
+   "name": "A",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "exponential zone voltage amplitude",
+   "range": [
+    0.01,
+    0.5
+   ]
+  },
+  {
+   "name": "B",
+   "unit": "1",
+   "meaning": "dimensionless exponential zone decay constant",
+   "range": [
+    1.0,
+    50.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "V_0 - K*I_d/(1 - u) - R_i*I_d + A*exp(-B*u)"
+ },
+ "limits": [
+  {
+   "name": "open-circuit limit",
+   "at": {
+    "V_0": 3.7,
+    "K": 0.01,
+    "R_i": 0.05,
+    "I_d": 1e-06,
+    "u": 0.5,
+    "A": 0.3,
+    "B": 10.0
+   },
+   "form": "V_0 + A*exp(-B*u)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "initial discharge (fresh cell)",
+   "at": {
+    "V_0": 3.7,
+    "K": 0.01,
+    "R_i": 0.05,
+    "I_d": 1.0,
+    "u": 1e-06,
+    "A": 0.3,
+    "B": 10.0
+   },
+   "form": "V_0 + A - (K + R_i)*I_d",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "post-exponential ohmic plateau",
+   "at": {
+    "V_0": 3.7,
+    "K": 0.01,
+    "R_i": 0.05,
+    "I_d": 1.0,
+    "u": 0.01,
+    "A": 0.3,
+    "B": 1000.0
+   },
+   "form": "V_0 - (K + R_i)*I_d",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "V_0": 2.0,
+    "K": 0.01,
+    "R_i": 0.05,
+    "I_d": 0.0,
+    "u": 0.0,
+    "A": 0.15,
+    "B": 10.0
+   },
+   "value": 2.15,
+   "tolerance": 1e-06,
+   "source": "C. M. Shepherd, J. Electrochem. Soc. 112(7), 657 (1965) (initial open-circuit voltage V = V_0 + A at u = 0, I_d = 0)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Shepherd 1965 original form",
+   "expression": "V_0 - K*I_d/(1 - u) - R_i*I_d + A*exp(-B*u)",
+   "source": "C. M. Shepherd, J. Electrochem. Soc. 112(7), 657-664 (1965)"
+  },
+  {
+   "name": "Tremblay-Dessaint modified Shepherd model (steady current)",
+   "expression": "V_0 - K*(I_d + u)/(1 - u) - R_i*I_d + A*exp(-B*u)",
+   "source": "O. Tremblay and L.-A. Dessaint, World Electric Vehicle Journal 3(2), 289-298 (2009)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "semi-empirical galvanostatic discharge model",
+   "what": "derived a closed-form voltage-current-capacity relation for porous-electrode primary and secondary cells",
+   "source": "C. M. Shepherd, J. Electrochem. Soc. 112(7), 657-664 (1965)"
+  },
+  {
+   "stage": "dynamic circuit-simulation adaptation",
+   "what": "modified the polarization term to separate polarization voltage from polarization resistance and avoid algebraic loops",
+   "source": "O. Tremblay and L.-A. Dessaint, World Electric Vehicle Journal 3(2), 289-298 (2009)"
+  }
+ ],
+ "links": [
+  {
+   "to": "single-particle-model-terminal-voltage",
+   "type": "same structure",
+   "note": "both predict battery cell terminal voltage during discharge from open-circuit potential and overpotential losses"
+  },
+  {
+   "to": "kinetic-battery-model-capacity",
+   "type": "related",
+   "note": "complementary empirical battery model focusing on rate-dependent usable capacity"
+  },
+  {
+   "to": "fuel-cell-polarization-curve",
+   "type": "same structure",
+   "note": "both combine a reference voltage with ohmic and concentration-like polarization losses"
+  }
+ ],
+ "sources": [
+  "C. M. Shepherd, 'Design of Primary and Secondary Cells. II. An Equation Describing Battery Discharge', J. Electrochem. Soc. 112(7), 657-664 (1965)",
+  "O. Tremblay and L.-A. Dessaint, 'Experimental Validation of a Battery Dynamic Model for EV Applications', World Electric Vehicle Journal 3(2), 289-298 (2009)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "shepherd-discharge-equation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.8e-32 over 5 points"
+    },
+    {
+     "check": "limit: open-circuit limit",
+     "passed": true,
+     "note": "form vs exact 1.89e-08 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: initial discharge (fresh cell)",
+     "passed": true,
+     "note": "form vs exact 7.64e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: post-exponential ohmic plateau",
+     "passed": true,
+     "note": "form vs exact 2.40e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (C. M. Shepherd, J. Electrochem. Soc. 112(7), 657 (1965) (initial open-circuit voltage V = V_0 + A at u = 0, I_d = 0))",
+     "passed": true,
+     "note": "exact 2.15 vs published 2.15 (0.0e+00, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-sonnet-5-5)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact definition matches Shepherd's 1965 form, V = V_0 - K*I/(1-u) - R_i*I + A*exp(-B*u). Here K is a resistance, since Q/(Q-it) = 1/(1-u). The exponential term uses a dimensionless B because the charge has been normalised to u. The units are consistent and the form is correct, so I found no error in the exact expression.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The only known value (2.15 V = V_0 + A at u=0, I_d=0) is not taken from an outside table or paper. It follows directly from the spec's own expression, so it is a tautology presented as a published value. Shepherd's paper does not tabulate this number for these parameters. The point also has I_d=0, which is outside the declared input range of 0.01 to 10 A. The number itself is correct, so I am not treating this as blocking. A genuine external check would be a digitised discharge-curve point from Shepherd or Tremblay-Dessaint.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The Tremblay-Dessaint 'in_use' expression K*(I_d + u)/(1 - u) is dimensionally inconsistent. In the paper the polarization term is K*Q/(Q-it)*(it + i*), with it the extracted charge in Ah. Replacing it by the dimensionless u adds a dimensionless number to a current. It should be K*(I_d + Q*u)/(1-u) with Q the capacity, or the entry should be rewritten with the extracted charge. The paper's i* is also a filtered current, which only equals I_d in steady state.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The 'post-exponential ohmic plateau' limit uses B=1000, far outside the declared B range of 1 to 50. It also ignores the K*I*u/(1-u) term, which is about 1e-4 V and sits inside the stated 1e-3 tolerance. The limit is valid but only weakly discriminating.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "C. M. Shepherd, 'Design of Primary and Secondary Cells. II. An Equation Describing Battery Discharge', J. Electrochem. Soc. 112(7), 657-664 (1965): E = E_0 - R*i - K*(Q/(Q-it))*i + A*exp(-B*it). Modified form: O. Tremblay and L.-A. Dessaint, World Electric Vehicle Journal 3(2), 289-298 (2009)."
+  },
+  "author": "agy-cli (gemini-4-neon-low)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

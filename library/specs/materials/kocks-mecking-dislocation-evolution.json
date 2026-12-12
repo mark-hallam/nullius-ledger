@@ -1,0 +1,213 @@
+{
+ "id": "kocks-mecking-dislocation-evolution",
+ "title": "Dislocation density against plastic strain (Kocks-Mecking)",
+ "computes": "the dislocation density after a plastic strain eps, from storage against forest obstacles (rate k1*sqrt(rho)) and dynamic recovery (rate k2*rho), integrated exactly from drho/deps = k1*sqrt(rho) - k2*rho",
+ "fields": [
+  "materials",
+  "mechanics"
+ ],
+ "plain": "How the number of line defects in a metal grows as it is bent or stretched, and levels off as defects annihilate each other.",
+ "target": {
+  "name": "rho",
+  "unit": "1/m**2",
+  "meaning": "total dislocation density (dislocation line length per unit volume)"
+ },
+ "inputs": [
+  {
+   "name": "eps",
+   "unit": "1",
+   "meaning": "plastic strain (shear strain in the single-crystal form)",
+   "range": [
+    0.001,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "k1",
+   "unit": "1/m",
+   "meaning": "storage (athermal hardening) coefficient: stored density per unit strain is k1*sqrt(rho)",
+   "range": [
+    100000000,
+    1000000000
+   ]
+  },
+  {
+   "name": "k2",
+   "unit": "1",
+   "meaning": "dynamic recovery coefficient: density lost per unit strain is k2*rho",
+   "range": [
+    1,
+    20
+   ]
+  },
+  {
+   "name": "rho0",
+   "unit": "1/m**2",
+   "meaning": "initial dislocation density at eps = 0",
+   "range": [
+    10000000000,
+    10000000000000
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(k1/k2 + (sqrt(rho0) - k1/k2)*exp(-k2*eps/2))^2"
+ },
+ "limits": [
+  {
+   "name": "saturation at large strain",
+   "at": {
+    "eps": 100,
+    "k1": 400000000,
+    "k2": 10,
+    "rho0": 1000000000000
+   },
+   "form": "(k1/k2)^2",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "no dynamic recovery (k2 -> 0), pure storage",
+   "at": {
+    "eps": 1,
+    "k1": 400000000,
+    "k2": 1e-08,
+    "rho0": 1000000000000
+   },
+   "form": "(sqrt(rho0) + k1*eps/2)^2",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "eps": 0.5,
+    "k1": 400000000,
+    "k2": 10,
+    "rho0": 1600000000000000
+   },
+   "value": 1600000000000000.0,
+   "tolerance": 1e-09,
+   "source": "Stationary solution of the Kocks-Mecking equation: when sqrt(rho0) = k1/k2 the storage and recovery rates cancel and rho stays at (k1/k2)^2 for all strain (analytic fixed point of Mecking and Kocks 1981; this is a derived identity, no tabulated experimental value is claimed; to trace: a published numerical table)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Taylor flow stress from the evolved density",
+   "expression": "sigma = sigma0 + alpha*M*mu*b*sqrt(rho)",
+   "source": "G. I. Taylor, Proc. R. Soc. A 145, 362 (1934); used with the Kocks-Mecking density in Kocks and Mecking, Prog. Mater. Sci. 48, 171 (2003)"
+  },
+  {
+   "name": "Voce-type saturating hardening (the stress form of the same exact solution)",
+   "expression": "sigma = sigma_s - (sigma_s - sigma_0)*exp(-k2*eps/2)",
+   "source": "Voce, J. Inst. Metals 74, 537 (1948); link to the Kocks-Mecking form discussed in Kocks and Mecking, Prog. Mater. Sci. 48, 171 (2003)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "phenomenological storage and recovery law",
+   "what": "dislocation storage by forest obstacles with mean free path proportional to 1/sqrt(rho), minus a recovery term linear in rho",
+   "source": "Kocks, J. Eng. Mater. Technol. 98, 76 (1976)"
+  },
+  {
+   "stage": "extension with thermal and rate dependence of recovery",
+   "what": "k2 made a function of temperature and strain rate, giving stage III hardening behaviour",
+   "source": "Mecking and Kocks, Acta Metall. 29, 1865 (1981)"
+  },
+  {
+   "stage": "review",
+   "what": "unified account of the dislocation-density framework for stage III and beyond",
+   "source": "Kocks and Mecking, Prog. Mater. Sci. 48, 171 (2003)"
+  }
+ ],
+ "links": [
+  {
+   "to": "ashby-orowan-bypass-stress",
+   "type": "same structure",
+   "note": "both rest on Taylor-type dislocation strengthening, stress proportional to mu*b/length scale"
+  },
+  {
+   "to": "ramberg-osgood-stress-strain",
+   "type": "same structure",
+   "note": "both are empirical-to-semi-physical stress-strain hardening laws"
+  },
+  {
+   "to": "garofalo-sinh-creep-rate",
+   "type": "same structure",
+   "note": "dislocation storage and recovery competition also underlies steady-state creep"
+  }
+ ],
+ "sources": [
+  "U. F. Kocks, J. Eng. Mater. Technol. 98, 76 (1976)",
+  "H. Mecking and U. F. Kocks, Acta Metall. 29, 1865 (1981)",
+  "U. F. Kocks and H. Mecking, Prog. Mater. Sci. 48, 171 (2003)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "kocks-mecking-dislocation-evolution",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: saturation at large strain",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: no dynamic recovery (k2 -> 0), pure storage",
+     "passed": true,
+     "note": "form vs exact 5.02e-09 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Stationary solution of the Kocks-Mecking equation: when sqrt(rho0) = k1/k2 the storage and recovery rates cancel and rho stays at (k1/k2)^2 for all strain (analytic fixed point of Mecking and Kocks 1981; this is a derived identity, no tabulated experimental value is claimed; to trace: a published numerical table))",
+     "passed": true,
+     "note": "exact 1.6e+15 vs published 1600000000000000.0 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "H. Mecking and U. F. Kocks, Acta Metall. 29, 1865 (1981), and U. F. Kocks and H. Mecking, Prog. Mater. Sci. 48, 171 (2003): for constant coefficients, dρ/dε = k1 ρ^{1/2} − k2 ρ (ε shear strain) integrates to ρ = [k1/k2 + (ρ0^{1/2} − k1/k2) exp(−k2 ε/2)]^2. Large-strain saturation is (k1/k2)^2; k2→0 is (ρ0^{1/2} + k1 ε/2)^2. The listed fixed point ρ=(k1/k2)^2 is that steady state, not a separate measured table."
+  },
+  "author": "claude-cli (claude-sonnet-5-5)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

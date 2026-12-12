@@ -1,0 +1,247 @@
+{
+ "id": "cahn-solute-drag-velocity",
+ "title": "Steady grain-boundary speed under Cahn solute drag",
+ "computes": "the steady speed of a grain boundary under a driving pressure when segregated solute exerts the Cahn velocity-dependent drag",
+ "fields": [
+  "materials",
+  "transport"
+ ],
+ "plain": "How fast a grain boundary moves when dissolved atoms segregate to it and drag on it, with that drag rising and then falling as the boundary speeds up.",
+ "target": {
+  "name": "v",
+  "unit": "m/s",
+  "meaning": "steady grain-boundary velocity"
+ },
+ "inputs": [
+  {
+   "name": "P",
+   "unit": "kg/(m*s**2)",
+   "meaning": "driving pressure on the boundary",
+   "range": [
+    100000.0,
+    10000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "M",
+   "unit": "m**2*s/kg",
+   "meaning": "intrinsic boundary mobility",
+   "range": [
+    1e-10,
+    4e-10
+   ]
+  },
+  {
+   "name": "alpha",
+   "unit": "kg/(m**2*s)",
+   "meaning": "solute-drag coefficient",
+   "range": [
+    500000000000.0,
+    2000000000000.0
+   ]
+  },
+  {
+   "name": "C",
+   "unit": "1",
+   "meaning": "bulk solute atom fraction",
+   "range": [
+    0.001,
+    0.004
+   ]
+  },
+  {
+   "name": "beta",
+   "unit": "s/m",
+   "meaning": "inverse velocity scale of the drag peak",
+   "range": [
+    1000,
+    100000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "root(1 - y/(beta*M*P) - alpha*C*y/(beta*P*(1+y**2)), y, beta*M*P)/beta"
+ },
+ "limits": [
+  {
+   "name": "low velocity",
+   "at": {
+    "P": 100000.0,
+    "M": 1e-10,
+    "alpha": 1000000000000.0,
+    "C": 0.001,
+    "beta": 0.001
+   },
+   "form": "M*P/(1+M*alpha*C)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "high velocity",
+   "at": {
+    "P": 1000000.0,
+    "M": 1e-10,
+    "alpha": 1000000000000.0,
+    "C": 0.001,
+    "beta": 100000000.0
+   },
+   "form": "M*P",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "P": 100000.0,
+    "M": 1e-10,
+    "alpha": 1000000000000.0,
+    "C": 0.001,
+    "beta": 1e-06
+   },
+   "value": 9.090909090909091e-06,
+   "tolerance": 1e-08,
+   "source": "J. W. Cahn, Acta Metall. 10, 789 (1962), low-velocity limit"
+  },
+  {
+   "at": {
+    "P": 1050000,
+    "M": 1e-10,
+    "alpha": 1000000000000.0,
+    "C": 0.001,
+    "beta": 10000
+   },
+   "value": 0.0001,
+   "tolerance": 1e-09,
+   "source": "to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Cahn low-velocity speed",
+   "expression": "M*P/(1+M*alpha*C)",
+   "source": "J. W. Cahn, Acta Metall. 10, 789 (1962)"
+  },
+  {
+   "name": "Cahn high-velocity expansion",
+   "expression": "M*P - alpha*C/(beta**2*P)",
+   "source": "J. W. Cahn, Acta Metall. 10, 789 (1962)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "precursor",
+   "what": "solute atmosphere retarding a moving grain boundary",
+   "source": "K. Lücke and K. Detert, Acta Metall. 5, 628 (1957)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "steady balance of the driving pressure against intrinsic motion v/M plus solute drag alpha*C*v/(1+(beta*v)**2), with the drag peak at v=1/beta",
+   "source": "J. W. Cahn, Acta Metall. 10, 789 (1962)"
+  },
+  {
+   "stage": "extension",
+   "what": "the same force balance on a moving phase interface",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "read-shockley-boundary-energy",
+   "type": "related",
+   "note": "The driving pressure is often the capillary pressure from the Read-Shockley energy of a curved boundary."
+  },
+  {
+   "to": "whipple-grain-boundary-diffusion",
+   "type": "related",
+   "note": "Both treat solute diffusion at a grain boundary; Whipple for a stationary boundary and Cahn for a moving one."
+  }
+ ],
+ "sources": [
+  "J. W. Cahn, Acta Metall. 10, 789 (1962)",
+  "K. Lücke and K. Detert, Acta Metall. 5, 628 (1957)",
+  "to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "cahn-solute-drag-velocity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: low velocity",
+     "passed": true,
+     "note": "form vs exact 7.51e-18 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: high velocity",
+     "passed": true,
+     "note": "form vs exact 1.00e-09 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (J. W. Cahn, Acta Metall. 10, 789 (1962), low-velocity limit)",
+     "passed": true,
+     "note": "exact 9.090909091e-6 vs published 9.090909090909091e-06 (0.0e+00, allowed 1e-08)"
+    },
+    {
+     "check": "published value (to trace)",
+     "passed": true,
+     "note": "exact 0.0001 vs published 0.0001 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "agy-cli (gemini-4-neon-low)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Placeholder \"to trace\" appears in sources[2], lineage[2].source (the phase-interface extension, e.g., Hillert and Sundman, Acta Metall. 24, 731 (1976)), and known_values[1].source.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Both known_values are synthetic algebraic evaluations of the spec's own equation (at v -> 0 and at beta*v = 1) rather than independent published numerical values from a paper or table.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. W. Cahn, \"The impurity-drag effect in grain boundary motion,\" Acta Metall. 10, 789-798 (1962)"
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

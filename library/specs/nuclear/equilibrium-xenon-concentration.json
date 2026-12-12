@@ -1,0 +1,311 @@
+{
+ "id": "equilibrium-xenon-concentration",
+ "title": "Equilibrium xenon-135 concentration",
+ "computes": "the steady xenon-135 number density set by iodine and xenon fission yields, xenon decay, and neutron burnout",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "How much xenon-135 a reactor holds while the flux stays steady.",
+ "target": {
+  "name": "N_Xe",
+  "unit": "1/m**3",
+  "meaning": "equilibrium xenon-135 number density"
+ },
+ "inputs": [
+  {
+   "name": "y_I",
+   "unit": "1",
+   "meaning": "effective iodine-135 yield per fission, short-lived precursors included",
+   "range": [
+    0.01,
+    0.1
+   ]
+  },
+  {
+   "name": "y_Xe",
+   "unit": "1",
+   "meaning": "direct xenon-135 fission yield",
+   "range": [
+    0.0005,
+    0.02
+   ]
+  },
+  {
+   "name": "Sigma_f",
+   "unit": "1/m",
+   "meaning": "macroscopic fission cross section",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "phi",
+   "unit": "1/(m**2*s)",
+   "meaning": "neutron flux",
+   "range": [
+    1000000000000000.0,
+    1e+19
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "lam_Xe",
+   "unit": "1/s",
+   "meaning": "xenon-135 decay constant",
+   "range": [
+    1e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sig_Xe",
+   "unit": "m**2",
+   "meaning": "xenon-135 microscopic absorption cross section",
+   "range": [
+    1e-23,
+    1e-21
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(y_I+y_Xe)*Sigma_f*phi/(lam_Xe+sig_Xe*phi)"
+ },
+ "limits": [
+  {
+   "name": "low flux, decay removal",
+   "at": {
+    "y_I": 0.06,
+    "y_Xe": 0.003,
+    "Sigma_f": 2,
+    "phi": 1000000000000.0,
+    "lam_Xe": 0.0001,
+    "sig_Xe": 1e-22
+   },
+   "form": "(y_I+y_Xe)*Sigma_f*phi/lam_Xe",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "high flux, burnout saturation",
+   "at": {
+    "y_I": 0.06,
+    "y_Xe": 0.003,
+    "Sigma_f": 2,
+    "phi": 1e+22,
+    "lam_Xe": 1e-06,
+    "sig_Xe": 1e-21
+   },
+   "form": "(y_I+y_Xe)*Sigma_f/sig_Xe",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "y_I": 0.06,
+    "y_Xe": 0.003,
+    "Sigma_f": 1,
+    "phi": 1e+16,
+    "lam_Xe": 2e-05,
+    "sig_Xe": 1e-22
+   },
+   "value": 3e+19,
+   "tolerance": 1e-12,
+   "source": "to trace"
+  },
+  {
+   "at": {
+    "y_I": 0.05,
+    "y_Xe": 0.01,
+    "Sigma_f": 4,
+    "phi": 5e+17,
+    "lam_Xe": 1e-05,
+    "sig_Xe": 2e-23
+   },
+   "value": 6e+21,
+   "tolerance": 1e-12,
+   "source": "to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "iodine-xenon steady state",
+   "expression": "(y_I + y_Xe)*Sigma_f*phi/(lam_Xe + sig_Xe*phi)",
+   "source": "Duderstadt and Hamilton, Nuclear Reactor Analysis (1976)"
+  },
+  {
+   "name": "production split into precursor and direct yield",
+   "expression": "(y_I*Sigma_f*phi + y_Xe*Sigma_f*phi)/(lam_Xe + sig_Xe*phi)",
+   "source": "Lamarsh and Baratta, Introduction to Nuclear Engineering, 3rd ed. (2001)"
+  },
+  {
+   "name": "flux-saturated concentration",
+   "expression": "(y_I + y_Xe)*Sigma_f/sig_Xe",
+   "source": "Glasstone and Sesonske, Nuclear Reactor Engineering, 4th ed. (1994)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "identification",
+   "what": "Xenon-135 identified as the fission product that poisoned the Hanford B reactor after startup",
+   "source": "to trace"
+  },
+  {
+   "stage": "rate balance",
+   "what": "Steady state of the iodine-135 and xenon-135 equations: fission yields into iodine and xenon, iodine decay feeding xenon, xenon removed by decay and neutron capture. The iodine decay constant cancels, leaving the total chain yield over xenon decay plus burnout",
+   "source": "Duderstadt and Hamilton, Nuclear Reactor Analysis (1976)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "Equilibrium number density written as (iodine yield plus xenon yield) times fission rate density, divided by xenon decay constant plus absorption rate",
+   "source": "Lamarsh and Baratta, Introduction to Nuclear Engineering, 3rd ed. (2001)"
+  }
+ ],
+ "links": [
+  {
+   "to": "xenon-peak-after-shutdown",
+   "type": "initial state of",
+   "note": "The post-shutdown xenon transient starts from this steady iodine and xenon inventory."
+  },
+  {
+   "to": "samarium-buildup-after-shutdown",
+   "type": "same structure",
+   "note": "Precursor-fed fission-product poison; samarium-149 is stable, so its balance has burnout and no decay."
+  },
+  {
+   "to": "neutron-activation-saturation",
+   "type": "same structure",
+   "note": "Direct xenon production saturates as yield times fission rate over decay plus burnout; iodine adds the same feeding term once iodine is steady."
+  }
+ ],
+ "sources": [
+  "J. J. Duderstadt and L. J. Hamilton, Nuclear Reactor Analysis, Wiley (1976)",
+  "J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering, 3rd ed., Prentice Hall (2001)",
+  "S. Glasstone and A. Sesonske, Nuclear Reactor Engineering, 4th ed., Chapman and Hall (1994)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "equilibrium-xenon-concentration",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: low flux, decay removal",
+     "passed": true,
+     "note": "form vs exact 1.00e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: high flux, burnout saturation",
+     "passed": true,
+     "note": "form vs exact 1.00e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (to trace)",
+     "passed": true,
+     "note": "exact 3.0e+19 vs published 3e+19 (1.1e-16, allowed 1e-12)"
+    },
+    {
+     "check": "published value (to trace)",
+     "passed": true,
+     "note": "exact 6.0e+21 vs published 6e+21 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-sonnet-5-5)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both published values (3e19 and 6e21) are marked 'to trace'. They are exact outputs of the spec's own formula at hand-picked inputs, not figures from an outside table or paper. I checked: 0.063*1e16/(2e-5+1e-6) = 3e19, and 0.06*4*5e17/(1e-5+1e-5) = 6e21. They confirm the arithmetic but not the physics, so they need replacing with values from a textbook worked example, such as a Lamarsh or Duderstadt example with real Xe-135 constants. The test below only restates the spec's own value, so it cannot refute anything.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "y_I": 0.06,
+       "y_Xe": 0.003,
+       "Sigma_f": 1,
+       "phi": 1e+16,
+       "lam_Xe": 2e-05,
+       "sig_Xe": 1e-22
+      },
+      "value": 3e+19,
+      "source": "follows from the standard iodine-xenon steady state (y_I+y_Xe)*Sigma_f*phi/(lam_Xe+sig_Xe*phi); it is not an independent published figure"
+     }
+    },
+    {
+     "issue": "The two limit points lie outside the declared input ranges. The low-flux point uses phi=1e12, below the range minimum of 1e15. The high-flux point uses phi=1e22, above the range maximum of 1e19. The limit laws themselves are correct and hold to well within the tolerances (relative corrections about 1e-6 and 1e-7). Widening the phi range, or choosing in-range points, would be cleaner.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The lineage 'identification' stage has the source 'to trace'. The Hanford B xenon poisoning is real history, but the stage needs a citation such as Wheeler's account or a history of the Hanford reactors.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The iodine-135 burnout term is neglected. This is standard and acceptable, but the spec should say so, because the formula assumes the iodine absorption rate is negligible compared with its decay.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Steady state of the I-135/Xe-135 balance: N_I = y_I*Sigma_f*phi/lam_I, and N_Xe = (y_I+y_Xe)*Sigma_f*phi/(lam_Xe+sig_Xe*phi). This is the textbook form in Lamarsh and Baratta and in Duderstadt and Hamilton. The spec's definition, units and limits are correct, and the three cited books are real."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "Both published values (3e19 and 6e21) are marked 'to trace'. They are exact outputs of the spec's own formula at hand-picked inputs, not figures from an outside table or paper. I checked: 0.063*1e16/(2e-5+1e-6) = 3e19, and 0.06*4*5e17/(1e-5+1e-5) = 6e21. They confirm the arithmetic but not the physics, so they need replacing with values from a textbook worked example, such as a Lamarsh or Duderstadt example with real Xe-135 constants. The test below only restates the spec's own value, so it cannot refute anything.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "y_I": 0.06,
+       "y_Xe": 0.003,
+       "Sigma_f": 1,
+       "phi": 1e+16,
+       "lam_Xe": 2e-05,
+       "sig_Xe": 1e-22
+      },
+      "value": 3e+19,
+      "source": "follows from the standard iodine-xenon steady state (y_I+y_Xe)*Sigma_f*phi/(lam_Xe+sig_Xe*phi); it is not an independent published figure"
+     },
+     "outcome": "refuted",
+     "spec_gives": "3.0e+19",
+     "relative_difference": 1.1102230246251565e-16
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

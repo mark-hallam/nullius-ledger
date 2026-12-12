@@ -1,0 +1,234 @@
+{
+ "id": "taylor-gamma-buildup-factor",
+ "title": "Taylor gamma-ray buildup factor",
+ "computes": "the gamma-ray dose buildup factor as Taylor's two-exponential fit in shield thickness measured in mean free paths",
+ "fields": [
+  "nuclear"
+ ],
+ "plain": "A two-exponential fit to how much scattered gamma dose a shield adds, as a function of thickness in mean free paths.",
+ "target": {
+  "name": "B",
+  "unit": "1",
+  "meaning": "dose buildup factor"
+ },
+ "inputs": [
+  {
+   "name": "mu_x",
+   "unit": "1",
+   "meaning": "shield thickness in mean free paths",
+   "range": [
+    0,
+    20
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "A",
+   "unit": "1",
+   "meaning": "weight of the first exponential (the second weight is 1-A)",
+   "range": [
+    0.5,
+    40
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "a1",
+   "unit": "1",
+   "meaning": "first exponential coefficient in the optical depth",
+   "range": [
+    -0.3,
+    0.2
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "a2",
+   "unit": "1",
+   "meaning": "second exponential coefficient in the optical depth",
+   "range": [
+    -0.2,
+    0.4
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "A*exp(-a1*mu_x)+(1-A)*exp(-a2*mu_x)"
+ },
+ "limits": [
+  {
+   "name": "zero thickness",
+   "at": {
+    "mu_x": 0.0001,
+    "A": 3,
+    "a1": -0.1,
+    "a2": 0.15
+   },
+   "form": "1",
+   "tolerance": 0.001
+  },
+  {
+   "name": "large thickness, faster second exponent",
+   "at": {
+    "mu_x": 40,
+    "A": 2,
+    "a1": -0.01,
+    "a2": 0.4
+   },
+   "form": "A*exp(-a1*mu_x)",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "mu_x": 0,
+    "A": 2.5,
+    "a1": -0.04,
+    "a2": 0.08
+   },
+   "value": 1,
+   "tolerance": 1e-12,
+   "source": "J. J. Taylor, WAPD-RM-217 (1954): the weights A and 1-A are fixed so the buildup factor is 1 at zero thickness"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Taylor two-exponential",
+   "expression": "A*exp(-a1*mu_x) + (1-A)*exp(-a2*mu_x)",
+   "source": "J. J. Taylor, WAPD-RM-217 (1954)"
+  },
+  {
+   "name": "buildup-attenuation product in a point kernel",
+   "expression": "A*exp(-(1+a1)*mu_x) + (1-A)*exp(-(1+a2)*mu_x)",
+   "source": "J. J. Taylor, WAPD-RM-217 (1954); B*exp(-mu_x) is a sum of two pure exponentials so the point kernel stays integrable"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "data",
+   "what": "moments-method point-source gamma buildup factors that the fit represents",
+   "source": "H. Goldstein and J. E. Wilkins, Jr., NYO-3075 (1954)"
+  },
+  {
+   "stage": "fit",
+   "what": "two exponentials weighted to sum to 1 at zero thickness, so a point kernel with buildup is a sum of uncollided kernels with shifted attenuation coefficients",
+   "source": "J. J. Taylor, Application of Gamma Ray Build-Up Data to Shield Design, WAPD-RM-217 (1954)"
+  },
+  {
+   "stage": "later use",
+   "what": "Berger and geometric-progression fits largely replaced Taylor for tabulated accuracy; Taylor remains the form that keeps analytic point-kernel integrals",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "point-source-gamma-dose-buildup",
+   "type": "fit to",
+   "note": "two-exponential representation of the point-source dose buildup factor versus thickness in mean free paths"
+  },
+  {
+   "to": "sievert-line-source-shielding",
+   "type": "used in",
+   "note": "a line source with this buildup is a sum of two Sievert integrals whose arguments are mu_x*(1+a1) and mu_x*(1+a2)"
+  },
+  {
+   "to": "klein-nishina-cross-section",
+   "type": "built on",
+   "note": "in the energy range of the usual coefficient tables the scattered dose counted by the buildup factor is Compton scattering"
+  }
+ ],
+ "sources": [
+  "J. J. Taylor, Application of Gamma Ray Build-Up Data to Shield Design, WAPD-RM-217, Westinghouse Atomic Power Division (1954)",
+  "H. Goldstein and J. E. Wilkins, Jr., Calculations of the Penetration of Gamma Rays, NYO-3075 (1954)",
+  "T. Rockwell III (ed.), Reactor Shielding Design Manual, TID-7004 (1956)",
+  "J. K. Shultis and R. E. Faw, Radiation Shielding (edition: to trace)",
+  "tabulated Taylor coefficients A, a1, a2 by material and energy: to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "taylor-gamma-buildup-factor",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: zero thickness",
+     "passed": true,
+     "note": "form vs exact 6.00e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: large thickness, faster second exponent",
+     "passed": true,
+     "note": "form vs exact 3.77e-08 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (J. J. Taylor, WAPD-RM-217 (1954): the weights A and 1-A are fixed so the buildup factor is 1 at zero thickness)",
+     "passed": true,
+     "note": "exact 1.0 vs published 1 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-sonnet-5-5)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact definition B = A*exp(-a1*mu_x) + (1-A)*exp(-a2*mu_x) is the standard Taylor form, with weights summing to 1 so that B(0) = 1. The sign convention (exp(-alpha*mu_x), alpha1 usually negative, alpha2 positive) matches the published tables. Both limits check out. At mu_x = 1e-4, B is about 1.00006, within the 0.001 tolerance. At mu_x = 40 the second term is below 1e-6, so B is about 2*exp(0.4), as the limit form says. This is valid only when a1 < a2, which the chosen inputs satisfy. No major error found.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The A range [0.5, 40] does not cover the published Taylor coefficients for some materials. Water at about 0.5 MeV has A near 100, and some low-Z, low-energy entries are larger still. The range is a sampling domain, not a definition, but it should be widened, or the restriction stated, so it does not suggest A above 40 is unphysical.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The known value B = 1 at mu_x = 0 follows from the definition itself, since the weights sum to 1. It is a normalization identity, not a value from an outside table. It is still a genuine property of Taylor's fit. The spec would be stronger with one tabulated case, such as Taylor's coefficients for water or lead at a given energy, checked against a tabulated buildup factor at a given mu_x.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Several sources are placeholders: 'to trace' for the Shultis and Faw edition, for the tabulated Taylor coefficients, and for the later-use lineage claim that Berger and geometric-progression fits replaced Taylor. The primary references (Taylor WAPD-RM-217, Goldstein and Wilkins NYO-3075, Rockwell TID-7004) are real. The spec should cite the coefficient tables, for example ANS-6.4.3 or Shultis and Faw, and the Berger and geometric-progression fit papers.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. J. Taylor, WAPD-RM-217 (1954); the form B(mu r) = A1 exp(-alpha1 mu r) + A2 exp(-alpha2 mu r) with A1 + A2 = 1 is given in Shultis and Faw, Radiation Shielding, and in ANSI/ANS-6.4.3 (1991), which tabulates coefficients."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

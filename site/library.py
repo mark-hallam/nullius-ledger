@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 from safety import DATA_NOTE, E, FIELD, check_id, clean, link, load_json, one_line, plain_stats, \
-    pretty_math_prose, readable, sanitize_mathml, spec_files
+    pretty_math_prose, readable, safe_url, sanitize_mathml, spec_files
 from figures import certificate_matches, has_proven_bound, pct, pct_up
 from map_page import map_back, map_page as atlas_page, resting_on
 
@@ -45,6 +45,74 @@ def _all_passed(checks) -> bool:
 
 
 NOT_CLOSED = ("integral(", "nsum(", "root(", "fermi(", "polylog(", "lambertw(")
+
+# A formula whose equality or sharpness is a laboratory's own report, not a result the field has confirmed, says so
+# wherever it appears: a banner at the top of its page, a label on its row, a field in its JSON. The spec carries it as
+# "provenance": {"claim_status": ..., "lab": ..., "source": ..., "lean": {"present": ..., "covers": ...}, "note": ...}.
+UNCONFIRMED = "reported by the authors, not independently confirmed"
+CLAIM_STATUSES = ("classical", UNCONFIRMED)
+
+
+def provenance(spec) -> dict | None:
+    """The spec's provenance block, reduced to the fields the site shows, or None if it has none. A claim_status the
+    site does not know stops the build: an unconfirmed claim must never be shown as an ordinary entry by a typo."""
+    pv = spec.get("provenance") if isinstance(spec, dict) else None
+    if pv is None:
+        return None
+    if not isinstance(pv, dict) or pv.get("claim_status") not in CLAIM_STATUSES:
+        raise SystemExit(f"refused: formula {str(spec.get('id'))[:60]!r} has a provenance block whose claim_status is "
+                         f"not one of {CLAIM_STATUSES}")
+    lean = pv.get("lean") if isinstance(pv.get("lean"), dict) else {}
+    out = {"claim_status": pv["claim_status"], "lab": one_line(clean(str(pv.get("lab") or "")))[:80],
+           "source": safe_url(pv.get("source")), "note": one_line(clean(str(pv.get("note") or "")))[:600],
+           "lean": {"present": lean.get("present") is True,
+                    "covers": one_line(clean(str(lean.get("covers") or "")))[:400],
+                    "statement_file": safe_url(lean.get("statement_file")),
+                    # what Stoodfast itself compiled, if anything: said in full, never as "confirmed"
+                    "compiled_by_stoodfast": one_line(clean(str(lean.get("compiled_by_stoodfast") or "")))[:700]}}
+    if out["claim_status"] == UNCONFIRMED and not out["lab"]:
+        raise SystemExit(f"refused: formula {str(spec.get('id'))[:60]!r} is marked as an unconfirmed report but names "
+                         "no lab")
+    return out
+
+
+def is_unconfirmed(v) -> bool:
+    return ((v or {}).get("provenance") or {}).get("claim_status") == UNCONFIRMED
+
+
+def claim_banner(v) -> str:
+    """The banner at the top of the page of a formula whose claim is reported, not confirmed; empty otherwise."""
+    if not is_unconfirmed(v):
+        return ""
+    pv = v["provenance"]
+    lean = pv.get("lean") or {}
+    covers = f' ({E(lean["covers"])})' if lean.get("covers") else ""
+    if lean.get("present") and lean.get("compiled_by_stoodfast"):
+        lean_text = (f'The lab published Lean code for it{covers}. {E(lean["compiled_by_stoodfast"])} No mathematician '
+                     "outside the lab has confirmed the result yet.")
+    elif lean.get("present"):
+        lean_text = (f"The lab published Lean code for it{covers}; Stoodfast has not compiled it and nobody outside the "
+                     "lab has confirmed the result.")
+    else:
+        lean_text = "The lab published no machine-checked proof for it."
+    note = f'<p>{E(pv["note"])}</p>' if pv.get("note") else ""
+    return ('<div class="claim" role="note" data-claim="unconfirmed">'
+            f'<b>Reported by {E(pv["lab"])}, not independently confirmed</b>{note}'
+            f'<p>{lean_text} {link(pv.get("source"), "The lab&rsquo;s source &#x203A;")}</p></div>')
+
+
+def claim_label(v) -> str:
+    """The label on the library-list row of such a formula; empty otherwise."""
+    return (f'<span class="claimtag">Reported by {E(v["provenance"]["lab"])}, not independently confirmed</span>'
+            if is_unconfirmed(v) else "")
+
+
+def require_banner(page: str, v) -> str:
+    """The page, unless it is the page of an unconfirmed claim and does not carry the banner: then the build stops."""
+    if is_unconfirmed(v) and claim_banner(v) not in page:
+        raise SystemExit(f"refused: the page of {str(v.get('id'))[:60]!r} is an unconfirmed report by a lab and was "
+                         "rendered without its banner")
+    return page
 
 
 def spec_entries(lib):
@@ -119,7 +187,7 @@ def entries(meta, by_pack):
     """The library entries, judged numbers filled in from the ledger."""
     lib = load_json(ROOT / "site" / "library.json")
     lean_ix = load_json(ROOT / "site" / "lean-links.json") if (ROOT / "site" / "lean-links.json").exists() else {}
-    spec_checks, spec_known, spec_computes, spec_target, spec_notes = {}, {}, {}, {}, {}
+    spec_checks, spec_known, spec_computes, spec_target, spec_notes, spec_prov = {}, {}, {}, {}, {}, {}
     for sp in spec_files(ROOT):
         d = _load(sp)
         if isinstance(d, dict) and isinstance(d.get("id"), str):     # spec_entries refuses one without a valid id
@@ -129,6 +197,7 @@ def entries(meta, by_pack):
             spec_computes[d["id"]] = d.get("computes") or ""
             spec_target[d["id"]] = d.get("target") or {}
             spec_notes[d["id"]] = d.get("notes") or ""
+            spec_prov[d["id"]] = provenance(d)
             spec_checks[d["id"]] = {"author": c.get("author"), "reviewer": rev.get("by"), "review": rev.get("verdict"),
                                     "status": c.get("status"), "cross_check": c.get("cross_check"),
                                     "settled": c.get("settled"),
@@ -214,6 +283,8 @@ def entries(meta, by_pack):
                         "is claimed as new, only as more accurate."),
             "links": [], "page": f"{SITE}formulas/{fid}.html", "json": f"{SITE}formulas/{fid}.json",
         }
+        if spec_prov.get(fid):          # classical, or a lab's report that nobody has confirmed: said in the JSON too
+            out[fid]["provenance"] = spec_prov[fid]
     lib["links"] = [l_ for l_ in lib["links"] if (l_["from"] in out or l_["from"] in lib["pieces"])
                     and (l_["to"] in out or l_["to"] in lib["pieces"])]
     for l_ in lib["links"]:
@@ -235,6 +306,10 @@ def graph(lib, out):
 
 
 CSS_EXTRA = """
+.claim{border:1px solid #ecd9a6;background:#fff8e6;border-radius:12px;padding:0.75rem 1rem;margin:0 0 1.125rem}
+.claim b{display:block}.claim p{margin:0.25rem 0 0;font-size:0.9375rem}
+.claimtag{display:inline-block;width:fit-content;margin-top:0.25rem;font-size:0.75rem;color:#7c4a03;background:#fdf0cf;border-radius:999px;padding:0.0625rem 0.5rem}
+@media (prefers-color-scheme:dark){.claim{background:#33290f;border-color:#6b5420}.claimtag{color:#fcd88a;background:#4a3a14}}
 .crumbs{font-size:0.9375rem;margin:0 0 1.125rem}.eq{overflow-x:auto;margin:0.625rem 0;padding:0.5rem 0;max-width:100%}
 .eq.wide{-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
 .eq .tn{color:#c2410c;text-decoration:underline}@media (prefers-color-scheme:dark){.eq .tn{color:#fdba74}}
@@ -325,11 +400,15 @@ def index_page(lib, out, css):
             err = '<span>exact definition</span>'
 
         pr = "1" if has_proven_bound(v) else ""
-        rows += (f'<a class="row" href="{E(fid)}.html" data-proven="{pr}" data-fields="{E("|".join(v["fields"]))}" data-text="{E((v["title"] + " " + v["computes"]).lower())}">'
-                 f'<div class="t"><b>{E(v["title"])}</b><span>{E(cap(v["computes"]))}</span></div>'
+        cl = "1" if is_unconfirmed(v) else ""
+        rows += (f'<a class="row" href="{E(fid)}.html" data-proven="{pr}" data-claim="{cl}" data-fields="{E("|".join(v["fields"]))}" data-text="{E((v["title"] + " " + v["computes"]).lower())}">'
+                 f'<div class="t"><b>{E(v["title"])}</b><span>{E(cap(v["computes"]))}</span>{claim_label(v)}</div>'
                  f'<div class="e">{err}</div><div class="chev" aria-hidden="true">&#x203A;</div></a>')
     n_total = len(out)
     n_proven = rows.count('data-proven="1"')
+    n_claim = rows.count('data-claim="1"')
+    claim_chip = (f'\n<button type="button" class="chipf" id="cf" aria-pressed="false">Reported, not confirmed '
+                  f'({n_claim})</button>' if n_claim else "")
     used = sorted({f for v in out.values() for f in v["fields"]}, key=lambda f: lib["fields"][f].lower())
     found = [l_["connection"] for l_ in lib["links"] if l_.get("connection")]
     items = "".join(f'<li><b>{E(c.get("label", ""))}</b>: <a href="{E(c["a"])}.html">{E(out[c["a"]]["title"])}</a> and '
@@ -351,7 +430,7 @@ def index_page(lib, out, css):
 <input class="search" id="q" type="search" placeholder="Search {n_total:,} formulas (try: Hall factor, pipe friction)" aria-label="Search formulas">
 <div class="fbar">
 <select id="field" class="fsel" aria-label="Filter by field">{opts}</select>
-<button type="button" class="chipf" id="pf" aria-pressed="false">Proven error bound ({n_proven})</button>
+<button type="button" class="chipf" id="pf" aria-pressed="false">Proven error bound ({n_proven})</button>{claim_chip}
 </div>
 <p id="count" class="note" aria-live="polite" style="margin:0 0 0.5rem"></p>
 <p class="note" style="margin:0 0 0.75rem">Tags: <b>proven bound</b> = worst error proved over the whole range; <b>measured</b> = largest error on the 400-point test grid; <b>exact closed form</b> = exact single equation; <b>exact definition</b> = defined by an integral, sum or root.</p>
@@ -363,14 +442,15 @@ def index_page(lib, out, css):
 <p class="note">How to read an error: the largest gap between the formula and the exact answer anywhere on the referee&rsquo;s test grid. A tuned number is one chosen to fit rather than derived; each is listed. &ldquo;More accurate&rdquo; is never a claim to be new: a formula is called new only after it is traced back to the original derivations.</p>
 <script>
 const q=document.getElementById('q'),rows=[...document.querySelectorAll('.row')],sel=document.getElementById('field'),pf=document.getElementById('pf'),cnt=document.getElementById('count'),pager=document.getElementById('pager'),moreBtn=document.getElementById('more'),allBtn=document.getElementById('all'),none=document.getElementById('none');
-const PAGE=50,TOTAL=rows.length;let f='',p=new URLSearchParams(location.search).get('proven')==='1',limit=PAGE,matched=[];
-function show(){{const term=q.value.toLowerCase().trim();matched=[];rows.forEach(r=>{{const ok=(!f||r.dataset.fields.split('|').includes(f))&&(!p||r.dataset.proven==='1')&&(!term||r.dataset.text.includes(term));if(ok)matched.push(r);r.classList.add('hide')}});
+const cf=document.getElementById('cf');const PAGE=50,TOTAL=rows.length;let f='',c=false,p=new URLSearchParams(location.search).get('proven')==='1',limit=PAGE,matched=[];
+function show(){{const term=q.value.toLowerCase().trim();matched=[];rows.forEach(r=>{{const ok=(!f||r.dataset.fields.split('|').includes(f))&&(!p||r.dataset.proven==='1')&&(!c||r.dataset.claim==='1')&&(!term||r.dataset.text.includes(term));if(ok)matched.push(r);r.classList.add('hide')}});
 const shown=Math.min(matched.length,limit);for(let i=0;i<shown;i++)matched[i].classList.remove('hide');
-none.classList.toggle('hide',matched.length>0);pf.setAttribute('aria-pressed',p);
+none.classList.toggle('hide',matched.length>0);pf.setAttribute('aria-pressed',p);if(cf)cf.setAttribute('aria-pressed',c);
 const rem=matched.length-shown;pager.classList.toggle('hide',rem<=0);
 if(rem>0){{moreBtn.textContent='Show '+Math.min(PAGE,rem)+' more ('+rem.toLocaleString()+' remaining)';allBtn.textContent='Show all '+matched.length.toLocaleString()}}
 cnt.textContent=matched.length===0?'0 of '+TOTAL.toLocaleString()+' formulas':(shown<matched.length?'Showing '+shown.toLocaleString()+' of '+matched.length.toLocaleString()+(matched.length<TOTAL?' matching':'')+' formulas':(matched.length<TOTAL?matched.length.toLocaleString()+' of '+TOTAL.toLocaleString()+' formulas':TOTAL.toLocaleString()+' formulas'))}}
 pf.addEventListener('click',()=>{{p=!p;limit=PAGE;const u=new URL(location.href);if(p)u.searchParams.set('proven','1');else u.searchParams.delete('proven');history.replaceState(null,'',u);show()}});
+if(cf)cf.addEventListener('click',()=>{{c=!c;limit=PAGE;show()}});
 sel.addEventListener('change',()=>{{f=sel.value;limit=PAGE;show()}});
 q.addEventListener('input',()=>{{limit=PAGE;show()}});
 q.addEventListener('keydown',e=>{{if(e.key==='Enter'&&matched.length===1){{e.preventDefault();location.href=matched[0].getAttribute('href')}}}});
@@ -1348,7 +1428,9 @@ def formula_page(lib, v, css):
     exact = (f'<div class="box" id="exact"><h2>Exact definition</h2>'
              + (f'<p><b>What it assumes:</b> this is {E(dfor)}.</p>' if dfor and dfor != v["computes"] else "")
              + (shown or f'<p>{E(ex["text"])}</p>')
-             + ('<p class="note">It has a closed form: the formula above is exact.</p>' if ex.get("closed_form_exists")
+             + (('<p class="note">The formula above is a closed form, evaluated exactly. Whether it equals the quantity '
+                 'named is the lab&rsquo;s report: see the note at the top of the page.</p>' if is_unconfirmed(v) else
+                 '<p class="note">It has a closed form: the formula above is exact.</p>') if ex.get("closed_form_exists")
                 else '<p class="note">It has no closed form: it is computed numerically, to any precision. The most exact formula below is the closest single equation on record.</p>')
              + (f'<details><summary>As plain text</summary><p>{E(ex["text"])}</p></details>' if shown else "")
              + extra
@@ -1390,7 +1472,7 @@ def formula_page(lib, v, css):
     else:
         con_ = ""
     body = (f'<p class="crumbs"><a href="index.html">&#x2039; Formula library</a></p>{map_back(v["id"])}<h1>{E(v["title"])}</h1>'
-            f'<p class="sub">{E(v["plain"] or cap(v["computes"]))}</p><div class="chips">{chips}</div>'
+            f'<p class="sub">{E(v["plain"] or cap(v["computes"]))}</p>{claim_banner(v)}<div class="chips">{chips}</div>'
             f'{summary}{exact}{_lean_box(v)}{top}{table}{con_}{lin}{con}'
             f'<p class="note">For agents: <a href="{E(v["id"])}.json">{E(v["id"])}.json</a> &middot; <code>nullius lookup {E(v["id"])}</code></p>'
             '<script>(()=>{const markEq=()=>document.querySelectorAll(".eq").forEach(e=>{const over=e.scrollWidth>e.clientWidth+4;'
@@ -1400,8 +1482,8 @@ def formula_page(lib, v, css):
             'if(!next){const p=document.createElement("p");p.className="note scroll-hint";p.textContent="Wider than the screen: scroll the formula sideways →";e.after(p)}}'
             'else{e.removeAttribute("tabindex");e.removeAttribute("role");if(next)next.remove()}});'
             'markEq();addEventListener("resize",markEq)})()</script>')
-    return _shell(f'{v["title"]} - Stoodfast', body, css, v["computes"],
-                  f'<link rel="alternate" type="application/json" href="{E(v["id"])}.json">')
+    return require_banner(_shell(f'{v["title"]} - Stoodfast', body, css, v["computes"],
+                                 f'<link rel="alternate" type="application/json" href="{E(v["id"])}.json">'), v)
 
 
 def error_summary(v) -> dict:
@@ -1451,7 +1533,9 @@ def catalogue(lib, out) -> dict:
             "compact": f"{SITE}formulas/compact.json",
             "full": f"{SITE}formulas/all.json", "fields": lib["fields"],
             "formulas": {fid: {"id": fid, "title": v["title"], "computes": v["computes"], "fields": v["fields"],
-                               "error": error_summary(v), "json": v["json"]} for fid, v in sorted(out.items())}}
+                               "error": error_summary(v), "json": v["json"],
+                               **({"claim_status": v["provenance"]["claim_status"]} if v.get("provenance") else {})}
+                         for fid, v in sorted(out.items())}}
 
 
 def guide(out, lib=None):

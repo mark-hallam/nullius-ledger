@@ -529,10 +529,71 @@ def ai_science_watch():
         check("watch state file holds no local paths", "/Users/" not in A.STATE.read_text())
 
 
+def lab_claims():
+    """A formula whose claim is a lab's own report, not confirmed by anyone else, can never be shown without saying so:
+    a banner on its page, a label on its row, a filter chip, and the same field in its JSON."""
+    status = library.UNCONFIRMED
+    block = {"claim_status": status, "lab": "Some <b>Lab", "source": "https://example.org/paper",
+             "lean": {"present": True, "covers": "the equality for every n"}, "note": "The bound is classical."}
+    pv = library.provenance({"id": "some-claim", "provenance": block})
+    banner = library.claim_banner({"id": "some-claim", "provenance": pv})
+    check("unconfirmed claim: the banner names the lab and the status",
+          "Reported by Some &lt;b&gt;Lab, not independently confirmed" in banner, banner[:200])
+    check("unconfirmed claim: the lab's name cannot carry markup", "<b>Lab" not in banner)
+    check("unconfirmed claim: the banner links to the source", 'href="https://example.org/paper"' in banner)
+    unsafe = library.provenance({"id": "some-claim", "provenance": {**block, "source": "javascript:alert(1)"}})
+    check("unconfirmed claim: an unsafe source is never a link", unsafe["source"] is None
+          and "javascript" not in library.claim_banner({"id": "some-claim", "provenance": unsafe}))
+    built = library.provenance({"id": "some-claim", "provenance": {**block, "lean": {
+        "present": True, "covers": "the equality", "compiled_by_stoodfast": "Stoodfast compiled it: it builds."}}})
+    built_banner = library.claim_banner({"id": "some-claim", "provenance": built})
+    check("unconfirmed claim: a compiled proof is described, and the claim still reads as not confirmed",
+          "Stoodfast compiled it: it builds." in built_banner and "not independently confirmed" in built_banner
+          and "has confirmed the result yet" in built_banner)
+    check("unconfirmed claim: without a compile, the banner says Stoodfast has not compiled it",
+          "Stoodfast has not compiled it" in banner)
+    check("a classical formula has no banner and no label",
+          library.claim_banner({"provenance": {"claim_status": "classical", "lab": ""}}) == ""
+          and library.claim_label({"provenance": {"claim_status": "classical", "lab": ""}}) == ""
+          and library.claim_banner({}) == "")
+    check("an unknown claim_status stops the build",
+          refuses(lambda: library.provenance({"id": "x", "provenance": {**block, "claim_status": "confirmed"}})))
+    check("an unconfirmed claim without a lab stops the build",
+          refuses(lambda: library.provenance({"id": "x", "provenance": {**block, "lab": ""}})))
+    v0 = {"id": "some-claim", "provenance": pv}
+    check("a page of an unconfirmed claim without its banner stops the build",
+          refuses(lambda: library.require_banner("<html><h1>Some claim</h1></html>", v0)))
+    check("a page with its banner passes", library.require_banner("<html>" + banner + "</html>", v0).endswith("</html>"))
+    # the real pages: an existing entry, marked as an unconfirmed report, through the real page and list builders
+    meta, laws = build.load()
+    lib, out = library.entries(meta, build.classify(meta, laws))
+    fid = sorted(out)[0]
+    marked = {**out[fid], "provenance": pv}
+    page = library.formula_page(lib, marked, "")
+    check("the formula page carries the banner", banner in page and page.index(banner) < page.index('class="chips"'))
+    check("the page of an unconfirmed claim never says its formula is exact without the caveat",
+          "the formula above is exact." not in page)
+    listing = library.index_page(lib, {**out, fid: marked}, "")
+    row = listing[listing.index('href="' + fid + '.html"'):]
+    row = row[:row.index("</a>")]
+    check("the library row carries the label", 'data-claim="1"' in row and "not independently confirmed" in row, row[:300])
+    check("the library list has the filter chip", 'id="cf"' in listing and "Reported, not confirmed (" in listing)
+    check("the catalogue entry carries the status",
+          library.catalogue(lib, {**out, fid: marked})["formulas"][fid].get("claim_status") == status)
+    # every spec in the library that is such a report is built with the field, so its page gets the banner or stops
+    for sp in library.spec_files(ROOT):
+        d = json.loads(sp.read_text())
+        if (d.get("provenance") or {}).get("claim_status") == status and d.get("id") in out:
+            v = out[d["id"]]
+            check("spec marked unconfirmed is built unconfirmed: " + str(d["id"]), library.is_unconfirmed(v))
+            check("its page has the banner: " + str(d["id"]),
+                  library.claim_banner(v) != "" and library.claim_banner(v) in library.formula_page(lib, v, ""))
+
+
 def main():
     for f in (proven_bounds, certificates, referee_text, pure_form_checks, tuned_marks, tuned_numbers, baselines,
               unique_ids, record_times, reviews, in_use_table, workflow, map_script, live_certificates, r7_design_checks,
-              ai_science_watch):
+              ai_science_watch, lab_claims):
         f()
     if FAILED:
         print("site checks failed:\n  " + "\n  ".join(FAILED))

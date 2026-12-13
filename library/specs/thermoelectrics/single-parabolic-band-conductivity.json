@@ -1,0 +1,290 @@
+{
+ "id": "single-parabolic-band-conductivity",
+ "title": "Electrical conductivity of a single parabolic band with power-law scattering",
+ "computes": "the electrical conductivity of carriers in one isotropic parabolic band, from the Boltzmann transport integral of a power-law relaxation time tau = tau0*(E/(k_B*T))^r against the Fermi window -df/dE, at any degeneracy",
+ "fields": [
+  "thermoelectrics",
+  "transport",
+  "materials"
+ ],
+ "plain": "How well a simple semiconductor or metal conducts electricity, given where its Fermi level sits, how heavy its carriers are and how their scattering time depends on energy.",
+ "target": {
+  "name": "sigma",
+  "unit": "s**3*A**2/(kg*m**3)",
+  "meaning": "electrical conductivity"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "temperature",
+   "range": [
+    50,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eta",
+   "unit": "1",
+   "meaning": "reduced Fermi level, (E_F - E_band_edge)/(k_B*T)",
+   "range": [
+    -5,
+    20
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "mr",
+   "unit": "1",
+   "meaning": "effective mass of the band in units of the electron mass (isotropic, single valley, spin degeneracy 2)",
+   "range": [
+    0.05,
+    2
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau0",
+   "unit": "s",
+   "meaning": "relaxation time of a carrier with kinetic energy k_B*T",
+   "range": [
+    1e-15,
+    1e-12
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "1",
+   "meaning": "scattering exponent in tau = tau0*(E/(k_B*T))^r (-1/2 acoustic phonons, 0 constant relaxation time, 3/2 ionized impurities)",
+   "range": [
+    -0.5,
+    1.5
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [
+  "e",
+  "k_B",
+  "hbar",
+  "m_e"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "e^2*tau0*(2*mr*m_e*k_B*T)^(3/2)*(r+3/2)*fermi(r+1/2, eta)/(3*pi^2*hbar^3*mr*m_e)"
+ },
+ "limits": [
+  {
+   "name": "non-degenerate (Boltzmann) limit, eta far below the band edge",
+   "at": {
+    "T": 300,
+    "eta": -30,
+    "mr": 1,
+    "tau0": 1e-14,
+    "r": 0
+   },
+   "form": "e^2*tau0*(2*mr*m_e*k_B*T)^(3/2)*gamma(r+5/2)*exp(eta)/(3*pi^2*hbar^3*mr*m_e)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "degenerate (metallic, Drude-Sommerfeld) limit, sigma = n*e^2*tau(E_F)/m",
+   "at": {
+    "T": 300,
+    "eta": 100,
+    "mr": 1,
+    "tau0": 1e-14,
+    "r": 0
+   },
+   "form": "e^2*tau0*(2*mr*m_e*k_B*T)^(3/2)*eta^(r+3/2)/(3*pi^2*hbar^3*mr*m_e)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 300,
+    "eta": 0,
+    "mr": 1,
+    "tau0": 1e-14,
+    "r": 0
+   },
+   "value": 5410.64,
+   "tolerance": 0.0001,
+   "source": "Constant relaxation time: sigma = n*e^2*tau0/m with n = N_c*(2/sqrt(pi))*F_1/2(0); tabulated F_1/2(0) = 0.678094 (McDougall and Stoner 1938; normalised value 0.765147 in Blakemore 1982) and N_c(300 K, m_e) = 2.5094e25 m^-3; converted to S/m by hand arithmetic with CODATA constants"
+  },
+  {
+   "at": {
+    "T": 300,
+    "eta": 0,
+    "mr": 1,
+    "tau0": 1e-14,
+    "r": -0.5
+   },
+   "value": 3687.17,
+   "tolerance": 0.0001,
+   "source": "Acoustic-phonon exponent: the integral reduces to the closed form F_0(eta) = log(1 + exp(eta)), so F_0(0) = log(2) (Blakemore 1982); converted to S/m by hand arithmetic with CODATA constants"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Degenerate Drude-Sommerfeld conductivity (metals, heavily doped semiconductors)",
+   "expression": "e**2*tau0*(2*mr*m_e*k_B*T)**1.5*eta**(r + 1.5)/(3*pi**2*hbar**3*mr*m_e)",
+   "source": "Sommerfeld, Z. Phys. 47, 1 (1928); standard textbook form sigma = n*e^2*tau(E_F)/m"
+  },
+  {
+   "name": "Non-degenerate (Boltzmann statistics) conductivity",
+   "expression": "e**2*tau0*(2*mr*m_e*k_B*T)**1.5*gamma(r + 2.5)*exp(eta)/(3*pi**2*hbar**3*mr*m_e)",
+   "source": "standard semiconductor textbook result; specific first source to trace"
+  },
+  {
+   "name": "Acoustic-phonon (weighted-mobility) form, r = -1/2",
+   "expression": "e**2*tau0*(2*mr*m_e*k_B*T)**1.5*log(1 + exp(eta))/(3*pi**2*hbar**3*mr*m_e)",
+   "source": "Snyder et al., Adv. Mater. 32, 2001537 (2020), rewritten here in terms of tau0 and mr"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "classical model",
+   "what": "constant-mobility conductivity sigma = n*e^2*tau/m for a classical electron gas",
+   "source": "P. Drude, Ann. Phys. 306, 566 (1900)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Fermi-Dirac statistics in the Boltzmann transport integral over the Fermi window -df/dE",
+   "source": "A. Sommerfeld, Z. Phys. 47, 1 (1928)"
+  },
+  {
+   "stage": "tabulation",
+   "what": "numerical tables of the Fermi-Dirac integrals needed at intermediate degeneracy",
+   "source": "J. McDougall and E. C. Stoner, Phil. Trans. R. Soc. A 237, 67 (1938)"
+  },
+  {
+   "stage": "standard use",
+   "what": "single-parabolic-band analysis of thermoelectric semiconductors with a power-law relaxation time",
+   "source": "H. J. Goldsmid, Introduction to Thermoelectricity (Springer, 2010); first use of the power-law form to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "semiconductor-fermi-dirac-carrier-density",
+   "type": "uses",
+   "note": "sigma = n*e*mu with n from the same band and F_1/2(eta); mu = (e*tau0/(mr*m_e))*(2/3)*(r+3/2)*F_(r+1/2)/F_1/2"
+  },
+  {
+   "to": "acoustic-phonon-mobility-fermi-dirac",
+   "type": "same structure",
+   "note": "the r = -1/2 case of the same Fermi-window average"
+  },
+  {
+   "to": "weighted-mobility",
+   "type": "built on",
+   "note": "weighted mobility is the prefactor of F_0(eta) in this conductivity for r = -1/2"
+  },
+  {
+   "to": "pisarenko",
+   "type": "same structure",
+   "note": "Seebeck coefficient from the same band, relaxation-time model and reduced Fermi level"
+  },
+  {
+   "to": "fermi-dirac-lorenz-number",
+   "type": "same structure",
+   "note": "the electronic thermal conductivity of the same band divides by this conductivity"
+  },
+  {
+   "to": "hall-factor",
+   "type": "same structure",
+   "note": "ratio of Fermi-window averages of tau^2 and tau for the same band"
+  },
+  {
+   "to": "brooks-herring-ionized-impurity-mobility",
+   "type": "same structure",
+   "note": "ionized-impurity scattering corresponds approximately to r = 3/2"
+  },
+  {
+   "to": "kane-band-seebeck",
+   "type": "limit of",
+   "note": "the parabolic band is the zero-nonparabolicity limit of the Kane band transport integrals"
+  }
+ ],
+ "sources": [
+  "P. Drude, Ann. Phys. 306, 566 (1900)",
+  "A. Sommerfeld, Z. Phys. 47, 1 (1928)",
+  "J. McDougall and E. C. Stoner, Phil. Trans. R. Soc. A 237, 67 (1938)",
+  "J. S. Blakemore, Solid-State Electron. 25, 1067 (1982)",
+  "H. J. Goldsmid, Introduction to Thermoelectricity (Springer, 2010)",
+  "G. J. Snyder et al., Adv. Mater. 32, 2001537 (2020)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "single-parabolic-band-conductivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "9 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: non-degenerate (Boltzmann) limit, eta far below the band edge",
+     "passed": true,
+     "note": "form vs exact 3.31e-14 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: degenerate (metallic, Drude-Sommerfeld) limit, sigma = n*e^2*tau(E_F)/m",
+     "passed": true,
+     "note": "form vs exact 1.23e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Constant relaxation time: sigma = n*e^2*tau0/m with n = N_c*(2/sqrt(pi))*F_1/2(0); tabulated F_1/2(0) = 0.678094 (McDougall and Stoner 1938; normalised value 0.765147 in Blakemore 1982) and N_c(300 K, m_e) = 2.5094e25 m^-3; converted to S/m by hand arithmetic with CODATA constants)",
+     "passed": true,
+     "note": "exact 5410.640704 vs published 5410.64 (1.3e-07, allowed 0.0001)"
+    },
+    {
+     "check": "published value (Acoustic-phonon exponent: the integral reduces to the closed form F_0(eta) = log(1 + exp(eta)), so F_0(0) = log(2) (Blakemore 1982); converted to S/m by hand arithmetic with CODATA constants)",
+     "passed": true,
+     "note": "exact 3687.169162 vs published 3687.17 (2.3e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Relaxation-time Boltzmann transport for one isotropic parabolic valley (spin 2): σ = e² τ0 (2 m* k_B T)^{3/2} (r+3/2) F_{r+1/2}(η) / (3 π² ℏ³ m*), with τ = τ0 (E/k_B T)^r and unnormalised F_j(η) = ∫_0^∞ x^j /(e^{x-η}+1) dx. This is the Goldsmid prefactor (8π/3)(2/h²)^{3/2} e² (m*)^{1/2} (k_B T)^{3/2} (r+3/2) F_{r+1/2} once τ0 is the reduced-energy coefficient; for r=0 it is exactly σ = n e² τ0/m* with n = (1/(2π²))(2 m* k_B T/ℏ²)^{3/2} F_{1/2}(η) = N_c (2/√π) F_{1/2}(η). Limits: (r+3/2) F_{r+1/2} → Γ(r+5/2) e^η (η→−∞) and → η^{r+3/2} (η→+∞), the latter equal to n(T=0) e² τ(E_F)/m* with τ(E_F)=τ0 η^r. Acoustic r=−1/2 collapses to F_0(η)=ln(1+e^η). F_{1/2}(0)=0.678094 (McDougall & Stoner 1938) and ℱ_{1/2}(0)=0.765147 (Blakemore 1982) reproduce the stated 5410.64 and 3687.17 S/m."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

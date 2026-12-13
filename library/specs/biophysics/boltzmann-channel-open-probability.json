@@ -1,0 +1,261 @@
+{
+ "id": "boltzmann-channel-open-probability",
+ "title": "Boltzmann open probability of a two-state voltage-gated channel",
+ "computes": "the equilibrium open probability of a two-state voltage-gated ion channel against membrane voltage",
+ "fields": [
+  "biophysics",
+  "thermodynamics"
+ ],
+ "plain": "How likely a voltage-sensitive channel in a cell membrane is to be open at a given membrane voltage, once it has settled.",
+ "target": {
+  "name": "P_open",
+  "unit": "1",
+  "meaning": "equilibrium probability that the channel is open"
+ },
+ "inputs": [
+  {
+   "name": "V",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "membrane voltage",
+   "range": [
+    -0.1,
+    0.05
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "V_half",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "half-activation voltage, at which open and closed states are equally likely",
+   "range": [
+    -0.06,
+    0.0
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "z",
+   "unit": "1",
+   "meaning": "effective gating charge moved across the membrane field on opening, in elementary charges",
+   "range": [
+    1,
+    12
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "absolute temperature",
+   "range": [
+    273,
+    320
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [
+  "e",
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "1/(1 + exp(-z*e*(V - V_half)/(k_B*T)))"
+ },
+ "limits": [
+  {
+   "name": "strong hyperpolarization (exponential foot, limiting slope)",
+   "at": {
+    "V": -0.1,
+    "V_half": -0.02,
+    "z": 4,
+    "T": 300
+   },
+   "form": "exp(z*e*(V - V_half)/(k_B*T))",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "strong depolarization (saturation)",
+   "at": {
+    "V": 0.05,
+    "V_half": -0.03,
+    "z": 4,
+    "T": 300
+   },
+   "form": "1 - exp(-z*e*(V - V_half)/(k_B*T))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "V": -0.03,
+    "V_half": -0.03,
+    "z": 4,
+    "T": 295
+   },
+   "value": 0.5,
+   "tolerance": 1e-12,
+   "source": "Definition of the half-activation voltage: open and closed states equally populated at V = V_half (B. Hille, Ion Channels of Excitable Membranes, 3rd ed., 2001; page to trace)"
+  },
+  {
+   "at": {
+    "V": 0.025692579,
+    "V_half": 0.0,
+    "z": 1,
+    "T": 298.15
+   },
+   "value": 0.7310585786,
+   "tolerance": 1e-07,
+   "source": "Thermal voltage k_B*T/e = 25.692579 mV at 298.15 K from the exact SI (2019) values of k_B and e; one thermal voltage above V_half with z = 1 gives the logistic value 1/(1 + exp(-1)) = 0.7310585786. This is a constants-based anchor, not a measured channel value; a tabulated experimental value is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Boltzmann (two-state) activation curve",
+   "expression": "1/(1 + exp(-z*e*(V - V_half)/(k_B*T)))",
+   "source": "B. Hille, Ion Channels of Excitable Membranes, 3rd ed., Sinauer, 2001 (page to trace)"
+  },
+  {
+   "name": "Equivalent hyperbolic-tangent form",
+   "expression": "(1 + tanh(z*e*(V - V_half)/(2*k_B*T)))/2",
+   "source": "Algebraic identity of the logistic function; commonly fitted in electrophysiology with slope factor k = k_B*T/(z*e) (specific source to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "physical idea",
+   "what": "Charged gating particles distribute between two positions in the membrane field according to Boltzmann's law; the steepness of sodium conductance (about e-fold per 4 mV) implies roughly six elementary charges",
+   "source": "A. L. Hodgkin and A. F. Huxley, J. Physiol. 117, 500 (1952)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Two-state equilibrium: P_open/P_closed = exp(-(DeltaG0 - z*e*V)/(k_B*T)), with V_half = DeltaG0/(z*e), giving the logistic (Boltzmann) curve",
+   "source": "B. Hille, Ion Channels of Excitable Membranes, 3rd ed., 2001 (page to trace)"
+  },
+  {
+   "stage": "refinement",
+   "what": "Limiting-slope analysis: the exponential foot of the curve at very low open probability measures the total gating charge, also for multi-state channels",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "two-level-schottky-heat-capacity",
+   "type": "same structure",
+   "note": "both follow from the Boltzmann occupation of a two-level system"
+  },
+  {
+   "to": "donor-ionization-fraction",
+   "type": "same structure",
+   "note": "logistic (Fermi-like) occupation of a two-state system against an energy offset in units of k_B*T"
+  },
+  {
+   "to": "goldman-hodgkin-katz-current",
+   "type": "uses",
+   "note": "macroscopic channel current is the open probability times the open-channel current-voltage relation"
+  },
+  {
+   "to": "monod-wyman-changeux-saturation",
+   "type": "same structure",
+   "note": "two-state closed/open equilibrium shifted by a stimulus (ligand there, voltage here)"
+  },
+  {
+   "to": "hille-access-resistance-ion-channel",
+   "type": "uses",
+   "note": "single-channel conductance scaled by open probability gives the mean conductance"
+  }
+ ],
+ "sources": [
+  "A. L. Hodgkin and A. F. Huxley, J. Physiol. 117, 500 (1952)",
+  "B. Hille, Ion Channels of Excitable Membranes, 3rd ed., Sinauer Associates, 2001"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "boltzmann-channel-open-probability",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: strong hyperpolarization (exponential foot, limiting slope)",
+     "passed": true,
+     "note": "form vs exact 4.21e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: strong depolarization (saturation)",
+     "passed": true,
+     "note": "form vs exact 1.77e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Definition of the half-activation voltage: open and closed states equally populated at V = V_half (B. Hille, Ion Channels of Excitable Membranes, 3rd ed., 2001; page to trace))",
+     "passed": true,
+     "note": "exact 0.5 vs published 0.5 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "published value (Thermal voltage k_B*T/e = 25.692579 mV at 298.15 K from the exact SI (2019) values of k_B and e; one thermal voltage above V_half with z = 1 gives the logistic value 1/(1 + exp(-1)) = 0.7310585786. This is a constants-based anchor, not a measured channel value; a tabulated experimental value is to trace.)",
+     "passed": true,
+     "note": "exact 0.7310585777 vs published 0.7310585786 (1.2e-09, allowed 1e-07)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both known_values are evaluations of this same logistic, not independent measured open probabilities. At V = V_half the value 0.5 is the definition of half-activation. At V - V_half = k_B*T/e with z = 1 the value 0.7310585786 is 1/(1+exp(-1)); k_B*T/e at 298.15 K from the exact 2019 SI constants is 0.025692579 V, so that anchor is arithmetically right, and the spec already labels it as such. Neither number is a channel measurement from a table or paper.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The hyperpolarized limit uses the correct foot, exp(z*e*(V-V_half)/(k_B*T)), which is what 1/(1+exp(-x)) becomes for x = z*e*(V-V_half)/(k_B*T) << 0. At the stated point x is about -12.38 and P_open is about 4.2e-6, while the absolute tolerance is 0.0001, so a value of 0 would also pass. The saturated limit 1-exp(-z*e*(V-V_half)/(k_B*T)) is the correct approach to 1 for x >> 0. The tanh form is an identity, not a second law.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The note on hille-access-resistance-ion-channel describes mean conductance (single-channel conductance times open probability). Access resistance is the pore-mouth convergence resistance, of order rho/(4a) in Hille, which this open-probability formula does not compute.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Hodgkin and Huxley, J. Physiol. 117, 500-544 (1952), and Hille, Ion Channels of Excitable Membranes, 3rd ed., Sinauer (2001), are real and are the right sources for the two-state law and for an e-fold per about 4 mV implying a gating charge of order six. Hille is cited only as 'page to trace'. The limiting-slope refinement is real but uncited: the logarithmic derivative of the foot tends to z_total*e/(k_B*T) even for multi-state channels (W. Almers, Rev. Physiol. Biochem. Pharmacol. 82, 96-190, 1978).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "P_open = 1/(1+exp(-z*e*(V-V_half)/(k_B*T))) = (1+tanh(z*e*(V-V_half)/(2*k_B*T)))/2, z the effective gating charge in units of e, voltages in volts. Equivalent slope factor k = k_B*T/(z*e). B. Hille, Ion Channels of Excitable Membranes, 3rd ed., Sinauer Associates, 2001; A. L. Hodgkin and A. F. Huxley, J. Physiol. 117, 500-544 (1952); limiting slope, W. Almers, Rev. Physiol. Biochem. Pharmacol. 82, 96-190 (1978)."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

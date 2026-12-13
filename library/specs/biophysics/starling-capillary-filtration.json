@@ -1,0 +1,302 @@
+{
+ "id": "starling-capillary-filtration",
+ "title": "Starling capillary filtration",
+ "computes": "the volume flow of fluid across a capillary wall from the hydrostatic and colloid osmotic pressure differences between plasma and interstitium",
+ "fields": [
+  "biophysics",
+  "fluids",
+  "transport"
+ ],
+ "plain": "How fast fluid leaks out of (or is drawn back into) a small blood vessel: blood pressure pushes fluid out, and the proteins in the blood pull it back in.",
+ "target": {
+  "name": "J_v",
+  "unit": "m**3/s",
+  "meaning": "net volume flow across the capillary wall (positive = filtration out of the capillary, negative = absorption)"
+ },
+ "inputs": [
+  {
+   "name": "L_p",
+   "unit": "m**2*s/kg",
+   "meaning": "hydraulic conductivity of the capillary wall (m/(s*Pa))",
+   "range": [
+    1e-12,
+    1e-09
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "S",
+   "unit": "m**2",
+   "meaning": "wall surface area available for exchange",
+   "range": [
+    1e-09,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "P_c",
+   "unit": "kg/(m*s**2)",
+   "meaning": "capillary hydrostatic pressure",
+   "range": [
+    1000,
+    6000
+   ]
+  },
+  {
+   "name": "P_i",
+   "unit": "kg/(m*s**2)",
+   "meaning": "interstitial fluid hydrostatic pressure",
+   "range": [
+    -1000,
+    700
+   ]
+  },
+  {
+   "name": "osm_c",
+   "unit": "kg/(m*s**2)",
+   "meaning": "plasma colloid osmotic (oncotic) pressure",
+   "range": [
+    2500,
+    4500
+   ]
+  },
+  {
+   "name": "osm_i",
+   "unit": "kg/(m*s**2)",
+   "meaning": "interstitial fluid colloid osmotic pressure",
+   "range": [
+    0,
+    2000
+   ]
+  },
+  {
+   "name": "sigma",
+   "unit": "1",
+   "meaning": "Staverman osmotic reflection coefficient of the wall for plasma proteins (0 = freely permeable, 1 = ideal semipermeable)",
+   "range": [
+    0,
+    1
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "L_p*S*((P_c - P_i) - sigma*(osm_c - osm_i))"
+ },
+ "limits": [
+  {
+   "name": "freely permeable wall (sigma -> 0): purely hydraulic flow",
+   "at": {
+    "L_p": 1e-11,
+    "S": 1,
+    "P_c": 4000,
+    "P_i": -400,
+    "osm_c": 3700,
+    "osm_i": 1000,
+    "sigma": 1e-06
+   },
+   "form": "L_p*S*(P_c - P_i)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "ideal semipermeable wall (sigma = 1): classical Starling balance",
+   "at": {
+    "L_p": 1e-11,
+    "S": 1,
+    "P_c": 4000,
+    "P_i": -400,
+    "osm_c": 3700,
+    "osm_i": 1000,
+    "sigma": 1
+   },
+   "form": "L_p*S*(P_c - P_i - osm_c + osm_i)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "hydrostatic pressure dominant",
+   "at": {
+    "L_p": 1e-11,
+    "S": 1,
+    "P_c": 1000000000.0,
+    "P_i": -400,
+    "osm_c": 3700,
+    "osm_i": 1000,
+    "sigma": 0.9
+   },
+   "form": "L_p*S*P_c",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "L_p": 2.7794e-12,
+    "S": 300,
+    "P_c": 2306.47697,
+    "P_i": -399.967104,
+    "osm_c": 3733.0263,
+    "osm_i": 1066.57894,
+    "sigma": 1
+   },
+   "value": 3.3333e-08,
+   "tolerance": 0.01,
+   "source": "Guyton and Hall, Textbook of Medical Physiology, chapter on the microcirculation (edition and page to trace): mean capillary pressure 17.3 mmHg, interstitial pressure -3 mmHg, plasma colloid osmotic pressure 28 mmHg, interstitial colloid osmotic pressure 8 mmHg, net outward pressure 0.3 mmHg, whole-body filtration coefficient 6.67 ml/min per mmHg, net filtration about 2 ml/min (= 3.333e-8 m^3/s). Converted to SI with 1 mmHg = 133.322368 Pa; only the product L_p*S = 8.3382e-10 m^3/(s*Pa) is published, the split into L_p and S = 300 m^2 is arbitrary."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Starling equation with reflection coefficient (Kedem-Katchalsky volume flow)",
+   "expression": "L_p*S*((P_c - P_i) - sigma*(osm_c - osm_i))",
+   "source": "Kedem and Katchalsky, Biochim. Biophys. Acta 27, 229 (1958); Staverman, Rec. Trav. Chim. 70, 344 (1951)"
+  },
+  {
+   "name": "classical Starling balance (sigma = 1, filtration coefficient K_f = L_p*S)",
+   "expression": "L_p*S*((P_c - P_i) - (osm_c - osm_i))",
+   "source": "Starling, J. Physiol. 19, 312 (1896); quantified by Landis, Am. J. Physiol. 82, 217 (1927)"
+  },
+  {
+   "name": "revised (glycocalyx) Starling principle",
+   "expression": "(same form with osm_i replaced by the colloid osmotic pressure of the protected sub-glycocalyx space)",
+   "source": "Levick and Michel, Cardiovasc. Res. 87, 198 (2010)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "physical principle",
+   "what": "fluid exchange across the capillary wall is set by the balance of hydrostatic and plasma-protein osmotic pressures",
+   "source": "Starling, J. Physiol. 19, 312 (1896)"
+  },
+  {
+   "stage": "experimental confirmation",
+   "what": "filtration rate measured in single frog capillaries is linear in capillary pressure",
+   "source": "Landis, Am. J. Physiol. 82, 217 (1927)"
+  },
+  {
+   "stage": "exact formulation",
+   "what": "reflection coefficient sigma and the linear irreversible-thermodynamic volume-flow equation for leaky membranes",
+   "source": "Staverman (1951); Kedem and Katchalsky (1958)"
+  },
+  {
+   "stage": "revision",
+   "what": "the effective osmotic difference acts across the endothelial glycocalyx, not the whole wall; steady-state absorption does not occur in most beds",
+   "source": "Levick and Michel, Cardiovasc. Res. 87, 198 (2010)"
+  }
+ ],
+ "links": [
+  {
+   "to": "osmotic-pressure-exact",
+   "type": "uses",
+   "note": "supplies the colloid osmotic pressures osm_c and osm_i"
+  },
+  {
+   "to": "flory-huggins-osmotic-pressure",
+   "type": "uses",
+   "note": "non-ideal osmotic pressure of macromolecular (protein) solutions"
+  },
+  {
+   "to": "darcy-seepage-flux",
+   "type": "same structure",
+   "note": "flux = conductance times a driving pressure difference; Starling adds the osmotic term"
+  },
+  {
+   "to": "renkin-hindered-pore-diffusion",
+   "type": "related",
+   "note": "pore theory of the capillary wall that underlies L_p and sigma"
+  },
+  {
+   "to": "hagen-poiseuille-volume-flow",
+   "type": "built on",
+   "note": "pore models give L_p from Poiseuille flow through wall pores or clefts"
+  }
+ ],
+ "sources": [
+  "E. H. Starling, J. Physiol. 19, 312 (1896)",
+  "E. M. Landis, Am. J. Physiol. 82, 217 (1927)",
+  "A. J. Staverman, Rec. Trav. Chim. Pays-Bas 70, 344 (1951)",
+  "O. Kedem and A. Katchalsky, Biochim. Biophys. Acta 27, 229 (1958)",
+  "J. R. Levick and C. C. Michel, Cardiovasc. Res. 87, 198 (2010)",
+  "Guyton and Hall, Textbook of Medical Physiology (edition and page: to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "starling-capillary-filtration",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: freely permeable wall (sigma -> 0): purely hydraulic flow",
+     "passed": true,
+     "note": "form vs exact 6.14e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: ideal semipermeable wall (sigma = 1): classical Starling balance",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: hydrostatic pressure dominant",
+     "passed": true,
+     "note": "form vs exact 2.03e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Guyton and Hall, Textbook of Medical Physiology, chapter on the microcirculation (edition and page to trace): mean capillary pressure 17.3 mmHg, interstitial pressure -3 mmHg, plasma colloid osmotic pressure 28 mmHg, interstitial colloid osmotic pressure 8 mmHg, net outward pressure 0.3 mmHg, whole-body filtration coefficient 6.67 ml/min per mmHg, net filtration about 2 ml/min (= 3.333e-8 m^3/s). Converted to SI with 1 mmHg = 133.322368 Pa; only the product L_p*S = 8.3382e-10 m^3/(s*Pa) is published, the split into L_p and S = 300 m^2 is arbitrary.)",
+     "passed": true,
+     "note": "exact 3.335006007e-8 vs published 3.3333e-08 (5.1e-04, allowed 0.01)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The limit 'ideal semipermeable wall (sigma = 1)' is the defining expression with sigma set to 1. At the stated point, L_p*S*((P_c - P_i) - sigma*(osm_c - osm_i)) and L_p*S*(P_c - P_i - osm_c + osm_i) are algebraically the same, so the check does not exercise a distinct regime. The sigma -> 0 reduction to L_p*S*(P_c - P_i) and the large-P_c reduction to L_p*S*P_c are genuine limits.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Guyton and Hall is a real source and the figures match the standard whole-body table (17.3, -3, 28, 8 mmHg, net 0.3 mmHg, K_f = 6.67 ml/min/mmHg, about 2 ml/min), but the citation still has no edition or page. With 1 mmHg = 133.322368 Pa the given inputs produce about 3.335e-8 m^3/s, inside the 1% band of the stated 3.3333e-8 m^3/s (2 ml/min). The split S = 300 m^2 is arbitrary; only L_p*S = 8.3382e-10 m^3/(s*Pa) is fixed by that K_f.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Kedem & Katchalsky, Biochim. Biophys. Acta 27, 229-246 (1958), with Staverman's reflection coefficient, Recl. Trav. Chim. Pays-Bas 70, 344-352 (1951): total transcapillary volume flow J_v = L_p S [(P_c - P_i) - sigma (pi_c - pi_i)], J_v in m^3/s, L_p in m/(s*Pa) = m^2*s/kg, pressures in Pa, sigma multiplying only the oncotic term. Classical sigma = 1 case is Starling, J. Physiol. 19, 312-326 (1896), measured by Landis, Am. J. Physiol. 82, 217-238 (1927). Guyton & Hall whole-body example: net filtration pressure 0.3 mmHg times K_f = 6.67 ml/min/mmHg gives about 2 ml/min. Levick & Michel, Cardiovasc. Res. 87, 198-210 (2010) keep this algebra and replace bulk interstitial oncotic pressure by the sub-glycocalyx value."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

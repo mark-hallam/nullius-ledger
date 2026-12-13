@@ -1,0 +1,280 @@
+{
+ "id": "heremans-resonant-level-density-of-states",
+ "title": "Resonant-level impurity density of states (Lorentzian addition)",
+ "computes": "the Lorentzian addition to the host density of states from a resonant impurity level, the spectrum whose transport integrals give the resonant-level Seebeck coefficient",
+ "fields": [
+  "thermoelectrics",
+  "materials",
+  "transport",
+  "quantum"
+ ],
+ "plain": "An impurity whose energy level sits inside a band of the host crystal adds a narrow bump of extra electron states around that level; this gives the height of the bump at each energy.",
+ "target": {
+  "name": "g_res",
+  "unit": "s**2/(kg*m**5)",
+  "meaning": "extra density of states per unit energy and volume due to the resonant level (states per joule per cubic metre)"
+ },
+ "inputs": [
+  {
+   "name": "En",
+   "unit": "kg*m**2/s**2",
+   "meaning": "electron energy, measured from the same reference as E_r",
+   "range": [
+    -3.2e-20,
+    3.2e-20
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "E_r",
+   "unit": "kg*m**2/s**2",
+   "meaning": "energy of the centre of the resonant level",
+   "range": [
+    -1.6e-20,
+    1.6e-20
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "Gam",
+   "unit": "kg*m**2/s**2",
+   "meaning": "full width at half maximum of the resonant level",
+   "range": [
+    1.6e-22,
+    1.6e-20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "N_i",
+   "unit": "1/m**3",
+   "meaning": "number density of resonant impurity atoms",
+   "range": [
+    1e+24,
+    1e+27
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "g_d",
+   "unit": "1",
+   "meaning": "number of states contributed per impurity (spin and orbital degeneracy of the level)",
+   "range": [
+    1,
+    6
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "g_d*N_i*(Gam/(2*pi))/((En - E_r)^2 + (Gam/2)^2)"
+ },
+ "limits": [
+  {
+   "name": "on resonance (peak height)",
+   "at": {
+    "En": 5e-21,
+    "E_r": 5e-21,
+    "Gam": 1.6e-21,
+    "N_i": 1e+26,
+    "g_d": 2
+   },
+   "form": "2*g_d*N_i/(pi*Gam)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "far wing (energy far from the level compared with its width)",
+   "at": {
+    "En": 1.6e-19,
+    "E_r": 0,
+    "Gam": 1.6e-22,
+    "N_i": 1e+26,
+    "g_d": 2
+   },
+   "form": "g_d*N_i*Gam/(2*pi*(En - E_r)^2)",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "En": 0,
+    "E_r": 0,
+    "Gam": 2,
+    "N_i": 1,
+    "g_d": 1
+   },
+   "value": 0.3183098862,
+   "tolerance": 1e-09,
+   "source": "Centre value 1/pi of the standard Cauchy (Lorentz) density 1/(pi*(1 + x^2)), a standard tabulated result (e.g. NIST/SEMATECH e-Handbook of Statistical Methods, Cauchy distribution). This is a mathematical anchor of the normalised line shape, not a measured material value; a published numerical density-of-states value for a specific resonant dopant is still to trace."
+  },
+  {
+   "at": {
+    "En": 1,
+    "E_r": 0,
+    "Gam": 2,
+    "N_i": 1,
+    "g_d": 1
+   },
+   "value": 0.1591549431,
+   "tolerance": 1e-09,
+   "source": "Half-maximum value 1/(2*pi) of the standard Cauchy (Lorentz) density at x = 1 (one half-width from the centre); same standard result as above."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Lorentzian resonant level, full width at half maximum Gam",
+   "expression": "g_d*N_i*(Gam/(2*pi))/((En - E_r)**2 + (Gam/2)**2)",
+   "source": "Form used in the resonant-level thermoelectrics literature following Heremans et al., Science 321, 554 (2008) and Heremans, Wiendlocha and Chamoire, Energy Environ. Sci. 5, 5510 (2012); the exact equation number and notation in those papers: to trace"
+  },
+  {
+   "name": "Friedel-Anderson virtual bound state, half width Delta = Gam/2",
+   "expression": "g_d*N_i*(Gam/2)/(pi*((En - E_r)**2 + (Gam/2)**2))",
+   "source": "P. W. Anderson, Phys. Rev. 124, 41 (1961), impurity density of states (1/pi)*Delta/((E - E_d)^2 + Delta^2) per spin state"
+  },
+  {
+   "name": "Total density of states with resonant level",
+   "expression": "g_host + g_d*N_i*(Gam/(2*pi))/((En - E_r)**2 + (Gam/2)**2)",
+   "source": "Additive host-plus-resonance picture as described in Heremans, Wiendlocha and Chamoire, Energy Environ. Sci. 5, 5510 (2012); g_host is the host band density of states at En (not an input of this spec)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "origin",
+   "what": "virtual bound state: an impurity level lying inside a host band broadens into a resonance of finite width through mixing with the band states",
+   "source": "J. Friedel, Can. J. Phys. 34, 1190 (1956)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "Lorentzian impurity density of states with half width Delta = pi*V^2*rho_host from the impurity model in the non-interacting (Hartree-Fock) treatment",
+   "source": "P. W. Anderson, Phys. Rev. 124, 41 (1961)"
+  },
+  {
+   "stage": "thermoelectric motivation",
+   "what": "a sharp feature in the density of states near the Fermi level is shown to maximise the thermoelectric figure of merit",
+   "source": "G. D. Mahan and J. O. Sofo, Proc. Natl. Acad. Sci. USA 93, 7436 (1996)"
+  },
+  {
+   "stage": "application",
+   "what": "thallium resonant level in lead telluride distorts the density of states and enhances the Seebeck coefficient above the single-band (Pisarenko) relation",
+   "source": "J. P. Heremans et al., Science 321, 554 (2008)"
+  },
+  {
+   "stage": "review",
+   "what": "systematic account of resonant levels in bulk thermoelectric semiconductors, including the limits of the simple Lorentzian picture",
+   "source": "J. P. Heremans, B. Wiendlocha and A. M. Chamoire, Energy Environ. Sci. 5, 5510 (2012)"
+  }
+ ],
+ "links": [
+  {
+   "to": "mahan-sofo-narrow-band-zt",
+   "type": "limit of",
+   "note": "as Gam goes to zero the Lorentzian becomes the delta-function density of states of the Mahan-Sofo narrow-band optimum"
+  },
+  {
+   "to": "mott-formula-seebeck",
+   "type": "used by",
+   "note": "the energy derivative of the density of states at the Fermi level, sharpened by the resonant bump, enters the Mott expression for the Seebeck coefficient"
+  },
+  {
+   "to": "cutler-mott-seebeck",
+   "type": "used by",
+   "note": "the host-plus-Lorentzian spectrum is the input to the transport integrals that give the resonant-level Seebeck coefficient"
+  },
+  {
+   "to": "pisarenko",
+   "type": "related",
+   "note": "resonant-level doping is identified experimentally by a Seebeck coefficient above the single-parabolic-band Pisarenko line at the same carrier density"
+  },
+  {
+   "to": "voigt-line-profile",
+   "type": "same structure",
+   "note": "the same Lorentzian line shape, which the Voigt profile convolves with a Gaussian"
+  },
+  {
+   "to": "double-barrier-resonant-tunnelling-transmission",
+   "type": "same structure",
+   "note": "Breit-Wigner (Lorentzian) energy dependence of a quasi-bound level coupled to a continuum"
+  }
+ ],
+ "sources": [
+  "J. P. Heremans, V. Jovovic, E. S. Toberer, A. Saramat, K. Kurosaki, A. Charoenphakdee, S. Yamanaka and G. J. Snyder, Science 321, 554 (2008)",
+  "J. P. Heremans, B. Wiendlocha and A. M. Chamoire, Energy Environ. Sci. 5, 5510 (2012)",
+  "P. W. Anderson, Phys. Rev. 124, 41 (1961)",
+  "J. Friedel, Can. J. Phys. 34, 1190 (1956)",
+  "G. D. Mahan and J. O. Sofo, Proc. Natl. Acad. Sci. USA 93, 7436 (1996)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "heremans-resonant-level-density-of-states",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: on resonance (peak height)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: far wing (energy far from the level compared with its width)",
+     "passed": true,
+     "note": "form vs exact 2.50e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Centre value 1/pi of the standard Cauchy (Lorentz) density 1/(pi*(1 + x^2)), a standard tabulated result (e.g. NIST/SEMATECH e-Handbook of Statistical Methods, Cauchy distribution). This is a mathematical anchor of the normalised line shape, not a measured material value; a published numerical density-of-states value for a specific resonant dopant is still to trace.)",
+     "passed": true,
+     "note": "exact 0.3183098862 vs published 0.3183098862 (5.1e-11, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Half-maximum value 1/(2*pi) of the standard Cauchy (Lorentz) density at x = 1 (one half-width from the centre); same standard result as above.)",
+     "passed": true,
+     "note": "exact 0.1591549431 vs published 0.1591549431 (5.1e-11, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "P. W. Anderson, Phys. Rev. 124, 41 (1961): per impurity state the added spectral density is (1/π)Δ/((E−E_d)^2+Δ^2), where Δ is the half-width (HWHM) from Δ=π|V|^2ρ. With FWHM Γ=2Δ and g_d N_i states per volume this is exactly g_d N_i (Γ/(2π))/((E−E_r)^2+(Γ/2)^2). It integrates to g_d N_i, peaks at 2 g_d N_i/(πΓ), and falls as g_d N_i Γ/(2π(E−E_r)^2). The same normalized line shape is the Cauchy density 1/(π(1+x^2)) (center 1/π, half-maximum 1/(2π) at one HWHM). Wide-band, dilute, energy-independent hybridization; net Friedel DOS change in that limit is this Lorentzian added to the host."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

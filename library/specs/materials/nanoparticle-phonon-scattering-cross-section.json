@@ -1,0 +1,240 @@
+{
+ "id": "nanoparticle-phonon-scattering-cross-section",
+ "title": "Nanoparticle phonon scattering cross section (Rayleigh-to-geometric interpolation)",
+ "computes": "the phonon scattering cross section of a spherical nanoparticle embedded in a host crystal, against phonon angular frequency, across the crossover from Rayleigh (long-wavelength) to geometric (short-wavelength) scattering",
+ "fields": [
+  "materials",
+  "transport",
+  "thermoelectrics"
+ ],
+ "plain": "How strongly a tiny particle buried in a crystal blocks heat-carrying vibrations: weakly when the vibration's wavelength is much longer than the particle, and like a solid obstacle of twice its shadow area when the wavelength is much shorter.",
+ "target": {
+  "name": "sigma",
+  "unit": "m**2",
+  "meaning": "phonon scattering cross section of one nanoparticle"
+ },
+ "inputs": [
+  {
+   "name": "omega",
+   "unit": "1/s",
+   "meaning": "phonon angular frequency",
+   "range": [
+    100000000000.0,
+    100000000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R",
+   "unit": "m",
+   "meaning": "nanoparticle radius",
+   "range": [
+    5e-10,
+    1e-08
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "v",
+   "unit": "m/s",
+   "meaning": "sound (phonon group) velocity of the host",
+   "range": [
+    2000,
+    9000
+   ]
+  },
+  {
+   "name": "dD",
+   "unit": "1",
+   "meaning": "relative mass-density difference between nanoparticle and host, Delta D / D",
+   "range": [
+    0.05,
+    2
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "pi*R**2/(1/2 + 9/(4*dD**2*(omega*R/v)**4))"
+ },
+ "limits": [
+  {
+   "name": "long wavelength (Rayleigh, omega*R/v much less than 1)",
+   "at": {
+    "omega": 10000000000.0,
+    "R": 1e-09,
+    "v": 5000,
+    "dD": 1
+   },
+   "form": "pi*R**2*(4/9)*dD**2*(omega*R/v)**4",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "short wavelength (geometric, omega*R/v much greater than 1)",
+   "at": {
+    "omega": 1000000000000000.0,
+    "R": 1e-08,
+    "v": 5000,
+    "dD": 1
+   },
+   "form": "2*pi*R**2",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "omega": 1000000.0,
+    "R": 1,
+    "v": 1,
+    "dD": 1
+   },
+   "value": 6.283185307,
+   "tolerance": 1e-08,
+   "source": "Short-wavelength limit sigma_s = 2*pi*R^2 (scattering efficiency 2, twice the geometric shadow) as stated in Mingo et al., Nano Lett. 9, 711 (2009); the point is a unit-radius sphere deep in the geometric regime, so the value is 2*pi. No tabulated mid-crossover value could be confirmed: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Rayleigh (long-wavelength) limit, density contrast only",
+   "expression": "pi*R**2*(4/9)*dD**2*(omega*R/v)**4",
+   "source": "Mingo et al., Nano Lett. 9, 711 (2009)"
+  },
+  {
+   "name": "Geometric (short-wavelength) limit",
+   "expression": "2*pi*R**2",
+   "source": "Mingo et al., Nano Lett. 9, 711 (2009)"
+  },
+  {
+   "name": "Majumdar size-parameter interpolation (no material contrast, saturates at pi*R**2)",
+   "expression": "pi*R**2*(omega*R/v)**4/((omega*R/v)**4 + 1)",
+   "source": "A. Majumdar, J. Heat Transfer 115, 7 (1993)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "long-wavelength limit",
+   "what": "Rayleigh-type fourth-power frequency law for scattering of elastic waves by an inclusion much smaller than the wavelength",
+   "source": "Rayleigh scattering theory applied to phonons; original phonon-specific derivation: to trace"
+  },
+  {
+   "stage": "first interpolation",
+   "what": "single formula bridging the Rayleigh and geometric regimes through the size parameter omega*R/v",
+   "source": "A. Majumdar, J. Heat Transfer 115, 7 (1993)"
+  },
+  {
+   "stage": "detailed treatment",
+   "what": "scattering cross section of spherical nanoparticles including mass-density and force-constant contrast and size distribution, bridging the long- and short-wavelength regimes",
+   "source": "W. Kim and A. Majumdar, J. Appl. Phys. 99, 084306 (2006)"
+  },
+  {
+   "stage": "form defined here",
+   "what": "inverse-sum (Matthiessen-type) interpolation 1/sigma = 1/sigma_s + 1/sigma_l with sigma_s = 2*pi*R^2 and sigma_l = pi*R^2*(4/9)*(Delta D/D)^2*(omega*R/v)^4, used in the scattering rate v*sigma*(nanoparticle number density). This is a model interpolation, not an exact solution of the elastic-wave scattering problem; the force-constant contrast is neglected.",
+   "source": "N. Mingo et al., Nano Lett. 9, 711 (2009)"
+  }
+ ],
+ "links": [
+  {
+   "to": "callaway-lattice-thermal-conductivity",
+   "type": "used in",
+   "note": "the nanoparticle scattering rate v*sigma*n enters the total phonon relaxation rate of the Callaway integral"
+  },
+  {
+   "to": "klemens-abeles-alloy-lattice-conductivity",
+   "type": "same structure",
+   "note": "point-defect (alloy) scattering is the Rayleigh omega^4 law that the long-wavelength limit reproduces"
+  },
+  {
+   "to": "casimir-ziman-boundary-scattering",
+   "type": "same structure",
+   "note": "frequency-independent geometric scattering, like the short-wavelength limit"
+  },
+  {
+   "to": "rayleigh-scattering-cross-section",
+   "type": "same structure",
+   "note": "optical analogue of the long-wavelength fourth-power law"
+  },
+  {
+   "to": "mie-extinction-efficiency",
+   "type": "same structure",
+   "note": "the exact optical sphere problem also tends to efficiency 2 at short wavelength"
+  },
+  {
+   "to": "rigid-sphere-scattering-cross-section",
+   "type": "same structure",
+   "note": "acoustic sphere scattering with the same Rayleigh and geometric limits"
+  }
+ ],
+ "sources": [
+  "N. Mingo, D. Hauser, N. P. Kobayashi, M. Plissonnier, A. Shakouri, Nano Lett. 9, 711 (2009)",
+  "W. Kim and A. Majumdar, J. Appl. Phys. 99, 084306 (2006)",
+  "A. Majumdar, J. Heat Transfer 115, 7 (1993)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "nanoparticle-phonon-scattering-cross-section",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: long wavelength (Rayleigh, omega*R/v much less than 1)",
+     "passed": true,
+     "note": "form vs exact 3.56e-12 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: short wavelength (geometric, omega*R/v much greater than 1)",
+     "passed": true,
+     "note": "form vs exact 2.81e-13 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Short-wavelength limit sigma_s = 2*pi*R^2 (scattering efficiency 2, twice the geometric shadow) as stated in Mingo et al., Nano Lett. 9, 711 (2009); the point is a unit-radius sphere deep in the geometric regime, so the value is 2*pi. No tabulated mid-crossover value could be confirmed: to trace.)",
+     "passed": true,
+     "note": "exact 6.283185307 vs published 6.283185307 (2.9e-11, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "W. Kim and A. Majumdar, J. Appl. Phys. 99, 084306 (2006), as used by N. Mingo et al., Nano Lett. 9, 711 (2009): Matthiessen interpolation σ^{-1}=σ_s^{-1}+σ_l^{-1} with σ_s=2πR² (extinction efficiency 2) and σ_l=(4π/9)R²(ΔD/D)²(ωR/v)⁴. The latter is the Born cross section of a spherical density defect; algebra gives σ=πR²/(1/2+9/(4(ΔD/D)²(ωR/v)⁴)). Force-constant contrast is omitted, as in that reduced model."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

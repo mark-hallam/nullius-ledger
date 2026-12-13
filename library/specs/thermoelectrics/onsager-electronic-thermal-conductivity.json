@@ -1,0 +1,279 @@
+{
+ "id": "onsager-electronic-thermal-conductivity",
+ "title": "Onsager electronic thermal conductivity (open circuit) from the three transport integrals",
+ "computes": "the electronic thermal conductivity at zero electric current, kappa_e = (L2 - L1^2/L0)/T, where L_n is the integral of sigma_E(E)*(E - mu)^n*(-df/dE) over energy. It is evaluated for a power-law transport function sigma_E proportional to E^r (single parabolic band, relaxation time proportional to E^(r - 3/2)) and expressed through the measured conductivity sigma = e^2*L0.",
+ "fields": [
+  "thermoelectrics",
+  "transport",
+  "materials"
+ ],
+ "plain": "How much heat the charge carriers of a conductor carry when no net electric current flows. For a strongly degenerate metal it reduces to the Wiedemann-Franz law, and it falls below that law as the carrier gas becomes non-degenerate.",
+ "target": {
+  "name": "kappa_e",
+  "unit": "kg*m/(s**3*K)",
+  "meaning": "electronic thermal conductivity at zero electric current (open circuit)"
+ },
+ "inputs": [
+  {
+   "name": "sigma",
+   "unit": "A**2*s**3/(kg*m**3)",
+   "meaning": "electrical conductivity (e^2 times the zeroth transport integral)",
+   "range": [
+    1000.0,
+    1000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "absolute temperature",
+   "range": [
+    50,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "eta",
+   "unit": "1",
+   "meaning": "reduced chemical potential mu/(k_B*T), measured from the band edge",
+   "range": [
+    -10,
+    30
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "r",
+   "unit": "1",
+   "meaning": "energy exponent of the transport function sigma_E ~ E^r (r = 1 acoustic-phonon scattering, r = 3 ionized-impurity scattering in a parabolic band)",
+   "range": [
+    1,
+    3
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [
+  "k_B",
+  "e"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "sigma*T*(k_B/e)^2*((r+2)*fermi(r+1, eta)/(r*fermi(r-1, eta)) - ((r+1)*fermi(r, eta)/(r*fermi(r-1, eta)))^2)"
+ },
+ "limits": [
+  {
+   "name": "degenerate gas (Wiedemann-Franz law with the Sommerfeld Lorenz number)",
+   "at": {
+    "sigma": 1000000.0,
+    "T": 300,
+    "eta": 200,
+    "r": 1
+   },
+   "form": "pi^2/3*(k_B/e)^2*sigma*T",
+   "tolerance": 0.001
+  },
+  {
+   "name": "non-degenerate gas (classical statistics)",
+   "at": {
+    "sigma": 1000.0,
+    "T": 300,
+    "eta": -30,
+    "r": 2
+   },
+   "form": "(r+1)*(k_B/e)^2*sigma*T",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "sigma": 1,
+    "T": 1,
+    "eta": 200,
+    "r": 1
+   },
+   "value": 2.44e-08,
+   "tolerance": 0.003,
+   "source": "Sommerfeld Lorenz number kappa/(sigma*T) = (pi^2/3)(k_B/e)^2 = 2.44e-8 W Ohm/K^2, Ashcroft and Mermin, Solid State Physics (1976), ch. 2"
+  },
+  {
+   "at": {
+    "sigma": 1,
+    "T": 1,
+    "eta": -30,
+    "r": 1
+   },
+   "value": 1.5e-08,
+   "tolerance": 0.015,
+   "source": "Non-degenerate Lorenz number for acoustic-phonon scattering, 1.5e-8 W Ohm/K^2, quoted in Kim, Gibbs, Tang, Wang and Snyder, APL Materials 3, 041506 (2015)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Wiedemann-Franz law with the Sommerfeld value",
+   "expression": "pi**2/3*(k_B/e)**2*sigma*T",
+   "source": "Sommerfeld, 1928; Ashcroft and Mermin, Solid State Physics (1976)"
+  },
+  {
+   "name": "Non-degenerate Lorenz number",
+   "expression": "(r + 1)*(k_B/e)**2*sigma*T",
+   "source": "Goldsmid, Introduction to Thermoelectricity (Springer, 2010)"
+  },
+  {
+   "name": "Kim-Snyder Lorenz number from the measured Seebeck coefficient (S_uV = |S| in microvolts per kelvin, not an input of this spec)",
+   "expression": "(1.5 + exp(-S_uV/116))*1e-8*sigma*T",
+   "source": "Kim, Gibbs, Tang, Wang and Snyder, APL Materials 3, 041506 (2015)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "empirical law",
+   "what": "the ratio of thermal to electrical conductivity is the same for many metals at a given temperature, and proportional to temperature",
+   "source": "Wiedemann and Franz, 1853; Lorenz, 1872"
+  },
+  {
+   "stage": "degenerate-gas theory",
+   "what": "Fermi-Dirac statistics give the Lorenz number (pi^2/3)(k_B/e)^2",
+   "source": "A. Sommerfeld, Z. Phys. 47, 1 (1928)"
+  },
+  {
+   "stage": "exact framework",
+   "what": "reciprocal relations between coupled charge and heat flows; the open-circuit conductivity is the heat coefficient minus the thermoelectric cross term, kappa_e = (L2 - L1^2/L0)/T",
+   "source": "L. Onsager, Phys. Rev. 37, 405 (1931) and 38, 2265 (1931); H. B. Callen, Phys. Rev. 73, 1349 (1948)"
+  },
+  {
+   "stage": "closed form for a parabolic band",
+   "what": "with sigma_E ~ E^r the three integrals reduce to complete Fermi-Dirac integrals of order r-1, r and r+1",
+   "source": "to trace (standard in thermoelectrics texts, e.g. Goldsmid, Introduction to Thermoelectricity)"
+  }
+ ],
+ "links": [
+  {
+   "to": "wiedemann-franz",
+   "type": "limit of",
+   "note": "the degenerate limit (large eta) of this relation is the Wiedemann-Franz law"
+  },
+  {
+   "to": "lorenz-seebeck",
+   "type": "same structure",
+   "note": "the Lorenz number kappa_e/(sigma*T) from the same Fermi-Dirac integrals, parametrised by the Seebeck coefficient"
+  },
+  {
+   "to": "lorenz-impurity",
+   "type": "same structure",
+   "note": "the r = 3 (ionized-impurity scattering) case"
+  },
+  {
+   "to": "mott-formula-seebeck",
+   "type": "built on",
+   "note": "the Seebeck coefficient is the ratio L1/L0 of the same transport integrals"
+  },
+  {
+   "to": "kelvin-relations-peltier-thomson",
+   "type": "built on",
+   "note": "both follow from Onsager reciprocity of the coupled charge and heat flows"
+  },
+  {
+   "to": "bipolar-thermal-conductivity",
+   "type": "uses",
+   "note": "this single-band electronic term is added per band, with the bipolar term on top"
+  }
+ ],
+ "sources": [
+  "L. Onsager, Phys. Rev. 37, 405 (1931)",
+  "L. Onsager, Phys. Rev. 38, 2265 (1931)",
+  "H. B. Callen, Phys. Rev. 73, 1349 (1948)",
+  "N. W. Ashcroft and N. D. Mermin, Solid State Physics (1976), ch. 2 and ch. 13",
+  "H. J. Goldsmid, Introduction to Thermoelectricity (Springer, 2010)",
+  "H.-S. Kim, Z. M. Gibbs, Y. Tang, H. Wang and G. J. Snyder, APL Materials 3, 041506 (2015)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "onsager-electronic-thermal-conductivity",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: degenerate gas (Wiedemann-Franz law with the Sommerfeld Lorenz number)",
+     "passed": true,
+     "note": "form vs exact 8.23e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: non-degenerate gas (classical statistics)",
+     "passed": true,
+     "note": "form vs exact 2.19e-29 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Sommerfeld Lorenz number kappa/(sigma*T) = (pi^2/3)(k_B/e)^2 = 2.44e-8 W Ohm/K^2, Ashcroft and Mermin, Solid State Physics (1976), ch. 2)",
+     "passed": true,
+     "note": "exact 2.44280358e-8 vs published 2.44e-08 (1.1e-03, allowed 0.003)"
+    },
+    {
+     "check": "published value (Non-degenerate Lorenz number for acoustic-phonon scattering, 1.5e-8 W Ohm/K^2, quoted in Kim, Gibbs, Tang, Wang and Snyder, APL Materials 3, 041506 (2015))",
+     "passed": true,
+     "note": "exact 1.485168651e-8 vs published 1.5e-08 (9.9e-03, allowed 0.015)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact open-circuit formula, both limits, and both published Lorenz numbers are right, but the plain-language regime claim is not. Degenerate kappa_e always approaches the Sommerfeld value (pi^2/3)(k_B/e)^2*sigma*T, while the non-degenerate limit is (r+1)(k_B/e)^2*sigma*T. Those meet at r+1=pi^2/3 (r≈2.290). On the spec's own ionized-impurity point r=3, the non-degenerate Lorenz number is 4(k_B/e)^2≈2.970e-8 W Ohm/K^2, about 22% above the Sommerfeld value ≈2.443e-8, so kappa_e lies above the Wiedemann–Franz law rather than below it. Acoustic r=1 does fall (2(k_B/e)^2≈1.485e-8, which is what the 1.5e-8 Kim value is rounding).",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "sigma": 1,
+       "T": 1,
+       "eta": -30,
+       "r": 3
+      },
+      "value": 2.970326231e-08,
+      "source": "Non-degenerate limit (r+1)(k_B/e)^2 at r=3 (parabolic band, tau∝E^{3/2}). CODATA k_B=1.380649e-23 and e=1.602176634e-19 give 4(k_B/e)^2. This is larger than (pi^2/3)(k_B/e)^2=2.443034e-8. Same result as Goldsmid's (5/2+lambda)(k_B/e)^2 with lambda=+3/2."
+     }
+    }
+   ],
+   "standard_reference": "kappa_e=(L_2-L_1^2/L_0)/T at zero current, L_n=∫ sigma_E(E)(E-mu)^n(-df/dE)dE, sigma=e^2 L_0 (Onsager 1931; Callen, Phys. Rev. 73, 1349 (1948)). For sigma_E∝E^r and unnormalized F_j(eta)=∫_0^∞ x^j/(exp(x-eta)+1)dx, kappa_e=sigma*T*(k_B/e)^2*{(r+2)F_{r+1}/(r F_{r-1})-[(r+1)F_r/(r F_{r-1})]^2}. Parabolic band: r=lambda+3/2 if tau∝E^lambda, so acoustic lambda=-1/2 gives r=1 and ionized-impurity lambda=+3/2 gives r=3. eta→+∞ → (pi^2/3)(k_B/e)^2 sigma T (Sommerfeld, Z. Phys. 47, 1 (1928); Ashcroft & Mermin, ch. 2). eta→-∞ → (r+1)(k_B/e)^2 sigma T (Goldsmid, Introduction to Thermoelectricity). Kim, Gibbs, Tang, Wang and Snyder, APL Materials 3, 041506 (2015), is real and does quote the acoustic floor as 1.5e-8 W Ohm/K^2."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

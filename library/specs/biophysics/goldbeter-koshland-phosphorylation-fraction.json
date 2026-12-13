@@ -1,0 +1,263 @@
+{
+ "id": "goldbeter-koshland-phosphorylation-fraction",
+ "title": "Goldbeter-Koshland phosphorylation fraction",
+ "computes": "the steady-state modified (phosphorylated) fraction of a substrate in a covalent modification cycle driven by a Michaelis-Menten kinase and a Michaelis-Menten phosphatase",
+ "fields": [
+  "biophysics",
+  "chemistry"
+ ],
+ "plain": "How much of a protein ends up switched on when one enzyme adds a phosphate group and another removes it, both working near saturation; the response can be switch-like (zero-order ultrasensitivity).",
+ "target": {
+  "name": "W",
+  "unit": "1",
+  "meaning": "steady-state modified fraction of the substrate, W* / W_total"
+ },
+ "inputs": [
+  {
+   "name": "v1",
+   "unit": "mol/(m**3*s)",
+   "meaning": "maximal rate of the modifying enzyme (kinase)",
+   "range": [
+    0.01,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "v2",
+   "unit": "mol/(m**3*s)",
+   "meaning": "maximal rate of the demodifying enzyme (phosphatase)",
+   "range": [
+    0.01,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "J1",
+   "unit": "1",
+   "meaning": "kinase Michaelis constant divided by total substrate concentration",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "J2",
+   "unit": "1",
+   "meaning": "phosphatase Michaelis constant divided by total substrate concentration",
+   "range": [
+    0.001,
+    10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*v1*J2/(v2 - v1 + v2*J1 + v1*J2 + sqrt((v2 - v1 + v2*J1 + v1*J2)^2 - 4*(v2 - v1)*v1*J2))"
+ },
+ "limits": [
+  {
+   "name": "first-order (unsaturated) enzymes, J1 and J2 large: hyperbolic response",
+   "at": {
+    "v1": 2,
+    "v2": 1,
+    "J1": 10000,
+    "J2": 10000
+   },
+   "form": "v1*J2/(v1*J2 + v2*J1)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "zero-order regime with kinase dominant (J1, J2 small, v1 > v2): substrate almost fully modified",
+   "at": {
+    "v1": 2,
+    "v2": 1,
+    "J1": 0.0001,
+    "J2": 0.0001
+   },
+   "form": "1 - J1*v2/(v1 - v2)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "zero-order regime with phosphatase dominant (J1, J2 small, v2 > v1): substrate almost fully unmodified",
+   "at": {
+    "v1": 1,
+    "v2": 2,
+    "J1": 0.0001,
+    "J2": 0.0001
+   },
+   "form": "J2*v1/(v2 - v1)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "v1": 1.8,
+    "v2": 1,
+    "J1": 0.1,
+    "J2": 0.1
+   },
+   "value": 0.9,
+   "tolerance": 1e-09,
+   "source": "Goldbeter and Koshland, PNAS 78, 6840 (1981): 90% modification is reached at v1/v2 = 9*(J1 + 0.1)/(J2 + 0.9), the upper point of their response coefficient R_v = 81*(J1 + 0.1)*(J2 + 0.1)/((J1 + 0.9)*(J2 + 0.9)); equation number to trace"
+  },
+  {
+   "at": {
+    "v1": 1,
+    "v2": 1.8,
+    "J1": 0.1,
+    "J2": 0.1
+   },
+   "value": 0.1,
+   "tolerance": 1e-09,
+   "source": "Goldbeter and Koshland, PNAS 78, 6840 (1981): 10% modification is reached at v1/v2 = (J1 + 0.9)/(9*(J2 + 0.1)), the lower point of the same response coefficient; equation number to trace"
+  },
+  {
+   "at": {
+    "v1": 1,
+    "v2": 1,
+    "J1": 0.01,
+    "J2": 0.01
+   },
+   "value": 0.5,
+   "tolerance": 1e-09,
+   "source": "Goldbeter and Koshland, PNAS 78, 6840 (1981): for equal Michaelis constants the switch midpoint W = 1/2 sits at v1 = v2"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Goldbeter-Koshland function G(v1, v2, J1, J2) as used in cell-cycle and signalling models",
+   "expression": "2*v1*J2/(v2 - v1 + v2*J1 + v1*J2 + sqrt((v2 - v1 + v2*J1 + v1*J2)**2 - 4*(v2 - v1)*v1*J2))",
+   "source": "Tyson, Chen and Novak, Curr. Opin. Cell Biol. 15, 221 (2003)"
+  },
+  {
+   "name": "inverse form: rate ratio needed for a given modified fraction",
+   "expression": "W*(J1 + 1 - W)/((1 - W)*(J2 + W))",
+   "source": "Goldbeter and Koshland, PNAS 78, 6840 (1981); gives v1/v2 as a function of W"
+  },
+  {
+   "name": "first-order (hyperbolic) approximation",
+   "expression": "v1*J2/(v1*J2 + v2*J1)",
+   "source": "unsaturated limit of the cycle; original source to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "building block",
+   "what": "Michaelis-Menten rate law for each converter enzyme, v*S/(K + S)",
+   "source": "Michaelis and Menten, Biochem. Z. 49, 333 (1913)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "steady state of the modification cycle, v1*(1 - W)/(J1 + 1 - W) balanced against v2*W/(J2 + W), solved as a quadratic in W; shows zero-order ultrasensitivity when both enzymes are saturated. Assumes enzyme-substrate complexes hold a negligible share of the substrate.",
+   "source": "Goldbeter and Koshland, PNAS 78, 6840 (1981)"
+  },
+  {
+   "stage": "standard modelling form",
+   "what": "the numerically stable closed form G(v1, v2, J1, J2) with the square root in the denominator, used as a switch element in cell-cycle models",
+   "source": "Tyson, Chen and Novak, Curr. Opin. Cell Biol. 15, 221 (2003)"
+  }
+ ],
+ "links": [
+  {
+   "to": "michaelis-menten-initial-velocity",
+   "type": "built on",
+   "note": "both the kinase and the phosphatase step use the Michaelis-Menten rate law"
+  },
+  {
+   "to": "monod-wyman-changeux-saturation",
+   "type": "same structure",
+   "note": "another sigmoidal, switch-like biochemical response; here the steepness comes from enzyme saturation rather than cooperative binding"
+  }
+ ],
+ "sources": [
+  "A. Goldbeter and D. E. Koshland Jr., Proc. Natl. Acad. Sci. USA 78, 6840 (1981)",
+  "J. J. Tyson, K. C. Chen and B. Novak, Curr. Opin. Cell Biol. 15, 221 (2003)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "goldbeter-koshland-phosphorylation-fraction",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: first-order (unsaturated) enzymes, J1 and J2 large: hyperbolic response",
+     "passed": true,
+     "note": "form vs exact 1.11e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: zero-order regime with kinase dominant (J1, J2 small, v1 > v2): substrate almost fully modified",
+     "passed": true,
+     "note": "form vs exact 2.00e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: zero-order regime with phosphatase dominant (J1, J2 small, v2 > v1): substrate almost fully unmodified",
+     "passed": true,
+     "note": "form vs exact 2.00e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Goldbeter and Koshland, PNAS 78, 6840 (1981): 90% modification is reached at v1/v2 = 9*(J1 + 0.1)/(J2 + 0.9), the upper point of their response coefficient R_v = 81*(J1 + 0.1)*(J2 + 0.1)/((J1 + 0.9)*(J2 + 0.9)); equation number to trace)",
+     "passed": true,
+     "note": "exact 0.9 vs published 0.9 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Goldbeter and Koshland, PNAS 78, 6840 (1981): 10% modification is reached at v1/v2 = (J1 + 0.9)/(9*(J2 + 0.1)), the lower point of the same response coefficient; equation number to trace)",
+     "passed": true,
+     "note": "exact 0.1 vs published 0.1 (1.1e-16, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Goldbeter and Koshland, PNAS 78, 6840 (1981): for equal Michaelis constants the switch midpoint W = 1/2 sits at v1 = v2)",
+     "passed": true,
+     "note": "exact 0.5 vs published 0.5 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Goldbeter & Koshland, PNAS 78, 6840 (1981): steady state V1(1-W)/(J1+1-W)=V2 W/(J2+W) with J=K/W_total (complexes negligible), so V1/V2=W(J1+1-W)/((1-W)(J2+W)), Rv=81(J1+0.1)(J2+0.1)/((J1+0.9)(J2+0.9)), and W=1/2 at V1=V2 when J1=J2. Closed form W=2 v1 J2/(v2-v1+v2 J1+v1 J2+sqrt((v2-v1+v2 J1+v1 J2)^2-4(v2-v1)v1 J2)) as in Tyson, Chen & Novak, Curr. Opin. Cell Biol. 15, 221 (2003). Large-J limit W→v1 J2/(v1 J2+v2 J1); for J≪1, W→1-J1 v2/(v1-v2) if v1>v2 and W→J2 v1/(v2-v1) if v2>v1."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

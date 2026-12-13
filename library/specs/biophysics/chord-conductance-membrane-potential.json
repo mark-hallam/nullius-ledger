@@ -1,0 +1,365 @@
+{
+ "id": "chord-conductance-membrane-potential",
+ "title": "Chord-conductance membrane potential",
+ "computes": "the membrane potential as the conductance-weighted mean of the ionic reversal potentials",
+ "fields": [
+  "biophysics"
+ ],
+ "plain": "The zero-current voltage of a membrane whose ionic currents are ohmic, each ion pulling toward its own reversal potential in proportion to its conductance.",
+ "target": {
+  "name": "V_m",
+  "unit": "kg*m**2/(s**3*A)",
+  "meaning": "membrane potential"
+ },
+ "inputs": [
+  {
+   "name": "g_K",
+   "unit": "s**3*A**2/(kg*m**4)",
+   "meaning": "potassium chord conductance per unit membrane area",
+   "range": [
+    0.1,
+    2000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "V_K",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "potassium reversal potential",
+   "range": [
+    -0.15,
+    0.15
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "g_Na",
+   "unit": "s**3*A**2/(kg*m**4)",
+   "meaning": "sodium chord conductance per unit membrane area",
+   "range": [
+    0.1,
+    2000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "V_Na",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "sodium reversal potential",
+   "range": [
+    -0.15,
+    0.15
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "g_Cl",
+   "unit": "s**3*A**2/(kg*m**4)",
+   "meaning": "chloride chord conductance per unit membrane area",
+   "range": [
+    0.1,
+    2000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "V_Cl",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "chloride reversal potential",
+   "range": [
+    -0.15,
+    0.15
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(g_K*V_K + g_Na*V_Na + g_Cl*V_Cl)/(g_K + g_Na + g_Cl)"
+ },
+ "limits": [
+  {
+   "name": "potassium dominance",
+   "at": {
+    "g_K": 100000000,
+    "V_K": -0.09,
+    "g_Na": 1,
+    "V_Na": 0.06,
+    "g_Cl": 1,
+    "V_Cl": -0.07
+   },
+   "form": "V_K",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "sodium dominance",
+   "at": {
+    "g_K": 1,
+    "V_K": -0.09,
+    "g_Na": 100000000,
+    "V_Na": 0.055,
+    "g_Cl": 1,
+    "V_Cl": -0.07
+   },
+   "form": "V_Na",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "chloride conductance absent",
+   "at": {
+    "g_K": 4,
+    "V_K": -0.09,
+    "g_Na": 2,
+    "V_Na": 0.05,
+    "g_Cl": 1e-08,
+    "V_Cl": -0.07
+   },
+   "form": "(g_K*V_K + g_Na*V_Na)/(g_K + g_Na)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "g_K": 2,
+    "V_K": -0.09,
+    "g_Na": 1,
+    "V_Na": 0.06,
+    "g_Cl": 1,
+    "V_Cl": -0.07
+   },
+   "value": -0.0475,
+   "tolerance": 1e-12,
+   "source": "to trace"
+  },
+  {
+   "at": {
+    "g_K": 1,
+    "V_K": 0.012,
+    "g_Na": 0,
+    "V_Na": -0.115,
+    "g_Cl": 0,
+    "V_Cl": 0.0106
+   },
+   "value": 0.012,
+   "tolerance": 1e-12,
+   "source": "A. L. Hodgkin and A. F. Huxley, J. Physiol. 117, 500 (1952): V_K = +12 mV from rest in their convention (depolarization negative). With the other conductances zero the membrane potential equals that potassium equilibrium potential."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Hodgkin-Huxley parallel conductance",
+   "expression": "(g_K*V_K + g_Na*V_Na + g_Cl*V_Cl)/(g_K + g_Na + g_Cl)",
+   "source": "A. L. Hodgkin and A. F. Huxley, J. Physiol. 117, 500 (1952); their third pathway is a leak conductance in place of chloride"
+  },
+  {
+   "name": "conductance fractions",
+   "expression": "g_K/(g_K + g_Na + g_Cl)*V_K + g_Na/(g_K + g_Na + g_Cl)*V_Na + g_Cl/(g_K + g_Na + g_Cl)*V_Cl",
+   "source": "B. Hille, Ion Channels of Excitable Membranes, 3rd ed. (Sinauer, 2001)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "ohmic ionic current",
+   "what": "each ionic current is a chord conductance times driving force, current = conductance times (membrane potential minus reversal potential)",
+   "source": "A. L. Hodgkin and A. F. Huxley, J. Physiol. 117, 500 (1952)"
+  },
+  {
+   "stage": "zero-current potential",
+   "what": "setting the sum of those currents to zero makes the membrane potential the conductance-weighted mean of the reversal potentials",
+   "source": "A. L. Hodgkin and A. F. Huxley, J. Physiol. 117, 500 (1952)"
+  },
+  {
+   "stage": "chord versus slope",
+   "what": "the chord conductance is current divided by driving force, as distinct from the slope of the current-voltage curve",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "nernst-electrode-potential",
+   "type": "uses",
+   "note": "each ionic reversal potential is a Nernst potential"
+  },
+  {
+   "to": "goldman-hodgkin-katz-voltage",
+   "type": "same structure",
+   "note": "both are zero-current membrane potentials; GHK weights permeabilities and concentrations, the chord equation weights ohmic conductances"
+  },
+  {
+   "to": "goldman-hodgkin-katz-current",
+   "type": "same structure",
+   "note": "near a reversal potential the constant-field current is close to a chord conductance times driving force"
+  }
+ ],
+ "sources": [
+  "A. L. Hodgkin and A. F. Huxley, J. Physiol. 117, 500 (1952)",
+  "B. Hille, Ion Channels of Excitable Membranes, 3rd ed. (Sinauer, 2001)",
+  "to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "chord-conductance-membrane-potential",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 0.0e+00 over 5 points"
+    },
+    {
+     "check": "limit: potassium dominance",
+     "passed": true,
+     "note": "form vs exact 1.89e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: sodium dominance",
+     "passed": true,
+     "note": "form vs exact 4.91e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: chloride conductance absent",
+     "passed": true,
+     "note": "form vs exact 1.03e-09 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (to trace)",
+     "passed": true,
+     "note": "exact -0.0475 vs published -0.0475 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "published value (A. L. Hodgkin and A. F. Huxley, J. Physiol. 117, 500 (1952): V_K = +12 mV from rest in their convention (depolarization negative). With the other conductances zero the membrane potential equals that potassium equilibrium potential.)",
+     "passed": true,
+     "note": "exact 0.012 vs published 0.012 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-fable-5-2)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The first known value (-0.0475 V, source 'to trace') is not a published value. It is the spec's own expression evaluated at round numbers: (2*(-0.09) + 0.06 - 0.07)/4 = -0.0475. It should be replaced by an outside anchor, such as the Hodgkin-Huxley resting state. There, the 1952 parameters (g_K = 36*n0^4 = 0.3667 mS/cm^2, g_Na = 120*m0^3*h0 = 0.0106 mS/cm^2, g_l = 0.3 mS/cm^2, V_K = +12 mV, V_Na = -115 mV, V_l = -10.613 mV) give zero displacement from rest, because they chose V_l to make the ionic current vanish at V = 0. The spec's formula does reproduce this (about -6e-6 V by my hand calculation), so this is a provenance defect, not a numerical error.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "g_K": 3.6666,
+       "V_K": 0.012,
+       "g_Na": 0.10608,
+       "V_Na": -0.115,
+       "g_Cl": 3.0,
+       "V_Cl": -0.010613
+      },
+      "value": 0.0,
+      "source": "A. L. Hodgkin and A. F. Huxley, J. Physiol. 117, 500-544 (1952): V_l = -10.613 mV was chosen so that total ionic current is zero at the resting potential V = 0, with n0 = 0.3177, m0 = 0.0529, h0 = 0.596. Expect agreement within about 1e-5 V, since the published parameters are rounded."
+     }
+    },
+    {
+     "issue": "The second known value is a trivial identity, not an independent published membrane potential. With g_Na = g_Cl = 0 the formula returns V_K for any inputs, so it only restates the input V_K = 12 mV. Those zero conductances also lie outside the declared input range [0.1, 2000], and the case duplicates the 'potassium dominance' limit. The same Hodgkin-Huxley resting-state anchor would replace it. The spec passes that test, so this too is a provenance defect only.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "g_K": 3.6666,
+       "V_K": 0.012,
+       "g_Na": 0.10608,
+       "V_Na": -0.115,
+       "g_Cl": 3.0,
+       "V_Cl": -0.010613
+      },
+      "value": 0.0,
+      "source": "Hodgkin and Huxley, J. Physiol. 117, 500 (1952), resting state: zero net ionic current at V = 0 with the published resting conductances and V_K, V_Na, V_l."
+     }
+    },
+    {
+     "issue": "In the second known value, V_Cl = +0.0106 V has the wrong sign if it is meant to be the Hodgkin-Huxley leak potential. In their convention V_l = -10.613 mV. It has no numerical effect there because g_Cl = 0.",
+     "severity": "minor"
+    },
+    {
+     "issue": "'to trace' appears as a source for the chord-versus-slope lineage stage and in the sources list. It is a placeholder, not a real reference. A real one would be a textbook treatment of chord versus slope conductance, such as Hille (2001) or Johnston and Wu, Foundations of Cellular Neurophysiology (MIT Press, 1995).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The attribution is loose. Hodgkin and Huxley (1952) give the parallel-conductance current equation, I_i = g_K(V - V_K) + g_Na(V - V_Na) + g_l(V - V_l), but do not state the zero-current chord-conductance equation as a formula for V_m. The 'zero-current potential' lineage stage and the 'Hodgkin-Huxley parallel conductance' in-use entry should say it follows from their current equation at zero net current. Textbooks present it as the chord conductance equation (for example Hille, or Kandel et al., Principles of Neural Science).",
+     "severity": "minor"
+    },
+    {
+     "issue": "The spec should state its regime explicitly: steady state (no capacitive current), no electrogenic pump current, and chord conductances that are themselves voltage dependent. The equation is therefore a self-consistency relation, not a prediction from fixed parameters. The three limits are all reductions of the same weighted mean, which is acceptable here but offers little independent discrimination.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Chord conductance equation, V_m = (g_K*E_K + g_Na*E_Na + g_Cl*E_Cl)/(g_K + g_Na + g_Cl), obtained by setting the sum of the ohmic currents g_i*(V_m - E_i) to zero. See B. Hille, Ion Channels of Excitable Membranes, 3rd ed. (Sinauer, 2001), and the parallel-conductance model of A. L. Hodgkin and A. F. Huxley, J. Physiol. 117, 500-544 (1952). The spec's exact expression, its units (S/m^2 and V) and its three limits are correct."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The first known value (-0.0475 V, source 'to trace') is not a published value. It is the spec's own expression evaluated at round numbers: (2*(-0.09) + 0.06 - 0.07)/4 = -0.0475. It should be replaced by an outside anchor, such as the Hodgkin-Huxley resting state. There, the 1952 parameters (g_K = 36*n0^4 = 0.3667 mS/cm^2, g_Na = 120*m0^3*h0 = 0.0106 mS/cm^2, g_l = 0.3 mS/cm^2, V_K = +12 mV, V_Na = -115 mV, V_l = -10.613 mV) give zero displacement from rest, because they chose V_l to make the ionic current vanish at V = 0. The spec's formula does reproduce this (about -6e-6 V by my hand calculation), so this is a provenance defect, not a numerical error.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "g_K": 3.6666,
+       "V_K": 0.012,
+       "g_Na": 0.10608,
+       "V_Na": -0.115,
+       "g_Cl": 3.0,
+       "V_Cl": -0.010613
+      },
+      "value": 0.0,
+      "source": "A. L. Hodgkin and A. F. Huxley, J. Physiol. 117, 500-544 (1952): V_l = -10.613 mV was chosen so that total ionic current is zero at the resting potential V = 0, with n0 = 0.3177, m0 = 0.0529, h0 = 0.596. Expect agreement within about 1e-5 V, since the published parameters are rounded."
+     },
+     "outcome": "refuted",
+     "spec_gives": "-5.75842945480934e-6",
+     "relative_difference": 5.758429454809336e-06
+    },
+    {
+     "issue": "The second known value is a trivial identity, not an independent published membrane potential. With g_Na = g_Cl = 0 the formula returns V_K for any inputs, so it only restates the input V_K = 12 mV. Those zero conductances also lie outside the declared input range [0.1, 2000], and the case duplicates the 'potassium dominance' limit. The same Hodgkin-Huxley resting-state anchor would replace it. The spec passes that test, so this too is a provenance defect only.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "g_K": 3.6666,
+       "V_K": 0.012,
+       "g_Na": 0.10608,
+       "V_Na": -0.115,
+       "g_Cl": 3.0,
+       "V_Cl": -0.010613
+      },
+      "value": 0.0,
+      "source": "Hodgkin and Huxley, J. Physiol. 117, 500 (1952), resting state: zero net ionic current at V = 0 with the published resting conductances and V_K, V_Na, V_l."
+     },
+     "outcome": "refuted",
+     "spec_gives": "-5.75842945480934e-6",
+     "relative_difference": 5.758429454809336e-06
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

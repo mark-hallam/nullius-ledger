@@ -1,0 +1,277 @@
+{
+ "id": "min-rowe-contact-figure-of-merit",
+ "title": "Min–Rowe contact-corrected figure of merit",
+ "computes": "the dimensionless device figure of merit of a thermoelectric leg once the electrical contact resistivity of its two end contacts is added in series to the leg resistance (electrical contacts only; the thermal contact correction of the full Min–Rowe model is not included)",
+ "fields": [
+  "thermoelectrics",
+  "materials"
+ ],
+ "plain": "How much of a thermoelectric material's quality survives in a real device, where the metal contacts at each end of a leg add electrical resistance that matters more the shorter the leg is.",
+ "target": {
+  "name": "ZT_dev",
+  "unit": "1",
+  "meaning": "dimensionless device figure of merit including electrical contact resistance"
+ },
+ "inputs": [
+  {
+   "name": "S",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Seebeck coefficient of the leg material",
+   "range": [
+    5e-05,
+    0.0004
+   ]
+  },
+  {
+   "name": "rho",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "electrical resistivity of the leg material",
+   "range": [
+    2e-06,
+    0.0001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "kappa",
+   "unit": "kg*m/(s**3*K)",
+   "meaning": "thermal conductivity of the leg material",
+   "range": [
+    0.5,
+    5
+   ]
+  },
+  {
+   "name": "rho_c",
+   "unit": "kg*m**4/(s**3*A**2)",
+   "meaning": "specific electrical contact resistivity of one contact (resistance times area)",
+   "range": [
+    1e-11,
+    1e-08
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "m",
+   "meaning": "leg length",
+   "range": [
+    0.0001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "mean absolute temperature",
+   "range": [
+    200,
+    1000
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "S^2*T/(kappa*(rho + 2*rho_c/L))"
+ },
+ "limits": [
+  {
+   "name": "long leg (material zT recovered)",
+   "at": {
+    "S": 0.0002,
+    "rho": 1e-05,
+    "kappa": 1.5,
+    "rho_c": 1e-09,
+    "L": 1,
+    "T": 300
+   },
+   "form": "S^2*T/(rho*kappa)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "short leg (contact dominated, linear in leg length)",
+   "at": {
+    "S": 0.0002,
+    "rho": 1e-05,
+    "kappa": 1.5,
+    "rho_c": 1e-08,
+    "L": 1e-07,
+    "T": 300
+   },
+   "form": "S^2*T*L/(2*rho_c*kappa)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "S": 0.0002,
+    "rho": 1e-05,
+    "kappa": 1.5,
+    "rho_c": 5e-10,
+    "L": 0.001,
+    "T": 300
+   },
+   "value": 0.727273,
+   "tolerance": 1e-05,
+   "source": "Arithmetic check only, not a tabulated published value: material zT = 0.8 reduced by 1/(1 + n/L) = 1/1.1, using the electrical contact parameter n = 2*rho_c/rho = 0.1 mm that Min and Rowe quote as typical of commercial modules (as I recall it, from the references under 'sources') and a 1 mm leg. An independent published number for this exact point: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Contact-parameter form (n = 2*rho_c/rho, a length)",
+   "expression": "S**2*T/(rho*kappa)/(1 + 2*rho_c/(rho*L))",
+   "source": "Min and Rowe, CRC Handbook of Thermoelectrics (1995), chapter on Peltier devices as generators; the same grouping (n + L) appears in their module power formula"
+  },
+  {
+   "name": "Ideal material figure of merit (contacts neglected, long-leg approximation)",
+   "expression": "S**2*T/(rho*kappa)",
+   "source": "Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (1957)"
+  },
+  {
+   "name": "Short-leg contact-dominated approximation",
+   "expression": "S**2*T*L/(2*rho_c*kappa)",
+   "source": "limit of the definition for L much smaller than 2*rho_c/rho; a published statement of this form: to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "ideal definition",
+   "what": "material figure of merit Z = S^2/(rho*kappa) with perfect contacts",
+   "source": "Ioffe, 1957"
+  },
+  {
+   "stage": "contact correction",
+   "what": "module model with an electrical contact parameter n = 2*rho_c/rho and a thermal contact parameter r, showing that power and efficiency depend on leg length",
+   "source": "Min and Rowe, J. Power Sources 38, 253 (1992); Rowe and Min, IEE Proc. Sci. Meas. Technol. 143, 351 (1996)"
+  },
+  {
+   "stage": "this spec",
+   "what": "the electrical-contact part alone: contact resistance 2*rho_c/A in series with the leg resistance rho*L/A, the area cancelling in the figure of merit",
+   "source": "series-resistance derivation; the first statement in exactly this dimensionless form: to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "contact-resistance-teg-power",
+   "type": "same structure",
+   "note": "the same contact term 2*rho_c/L added to rho governs generator power"
+  },
+  {
+   "to": "thermoelectric-generator-max-efficiency",
+   "type": "uses",
+   "note": "inserting ZT_dev in place of the material zT gives the contact-limited efficiency"
+  },
+  {
+   "to": "thermoelectric-cooler-max-cop",
+   "type": "uses",
+   "note": "the contact-corrected figure of merit replaces zT in the cooler performance formula"
+  },
+  {
+   "to": "peltier-max-temperature-difference",
+   "type": "uses",
+   "note": "the maximum temperature difference falls with leg length through the reduced Z"
+  },
+  {
+   "to": "harman-method-zt",
+   "type": "same structure",
+   "note": "the Harman measurement returns a device ZT that includes contact resistance in this way"
+  },
+  {
+   "to": "engineering-figure-of-merit",
+   "type": "same structure",
+   "note": "another device-level replacement for the material zT"
+  }
+ ],
+ "sources": [
+  "G. Min and D. M. Rowe, 'Peltier devices as generators', in CRC Handbook of Thermoelectrics, ed. D. M. Rowe (CRC Press, 1995) (chapter number: to trace)",
+  "G. Min and D. M. Rowe, J. Power Sources 38, 253 (1992)",
+  "D. M. Rowe and G. Min, IEE Proc. Sci. Meas. Technol. 143, 351 (1996)",
+  "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "min-rowe-contact-figure-of-merit",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: long leg (material zT recovered)",
+     "passed": true,
+     "note": "form vs exact 2.00e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: short leg (contact dominated, linear in leg length)",
+     "passed": true,
+     "note": "form vs exact 5.00e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Arithmetic check only, not a tabulated published value: material zT = 0.8 reduced by 1/(1 + n/L) = 1/1.1, using the electrical contact parameter n = 2*rho_c/rho = 0.1 mm that Min and Rowe quote as typical of commercial modules (as I recall it, from the references under 'sources') and a 1 mm leg. An independent published number for this exact point: to trace.)",
+     "passed": true,
+     "note": "exact 0.7272727273 vs published 0.727273 (3.7e-07, allowed 1e-05)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only known value is an evaluation of this same expression: material zT = S^2*T/(rho*kappa) = 0.8 and 2*rho_c/(rho*L) = 0.1, so ZT_dev = 0.8/1.1 = 8/11. The entry says so, and it is not an independent published measurement, so it does not corroborate the formula. The quoted number 0.727273 matches 8/11 within the stated tolerance.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "S": 0.0002,
+       "rho": 1e-05,
+       "kappa": 1.5,
+       "rho_c": 5e-10,
+       "L": 0.001,
+       "T": 300
+      },
+      "value": 0.72727272727,
+      "source": "Substitution of the stated inputs into S^2*T/(kappa*(rho+2*rho_c/L)). S^2*T/(rho*kappa) = 0.8 and 2*rho_c/(rho*L) = 0.1, hence 0.8/1.1 = 8/11. Not an outside table."
+     }
+    }
+   ],
+   "standard_reference": "G. Min and D. M. Rowe, J. Power Sources 38, 253–259 (1992), and G. Min and D. M. Rowe, “Peltier devices as generators,” in CRC Handbook of Thermoelectrics, ed. D. M. Rowe (CRC Press, 1995), pp. 479–488: n = 2*rho_c/rho is the electrical contact parameter (a length). With the thermal contact parameter left out, Z = [S^2/(rho*kappa)]*L/(L+n), so ZT_dev = S^2*T/(kappa*(rho+2*rho_c/L)). Material zT = S^2*T/(rho*kappa): A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957). The two stated limits are the L >> n and L << n limits of that expression."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

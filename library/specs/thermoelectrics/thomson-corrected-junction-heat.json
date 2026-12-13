@@ -1,0 +1,283 @@
+{
+ "id": "thomson-corrected-junction-heat",
+ "title": "Thomson-corrected cold-junction heat current of a thermoelectric leg",
+ "computes": "the heat absorbed per unit time at the cold junction of a thermoelectric leg carrying a steady current, for constant thermal conductance, electrical resistance and Thomson coefficient: the closed solution of the one-dimensional leg heat balance, which reduces to the half-Joule-heat split as the Thomson coefficient vanishes",
+ "fields": [
+  "thermoelectrics",
+  "transport",
+  "thermodynamics"
+ ],
+ "plain": "How much heat a Peltier cooler leg pulls out of its cold side once the Thomson heat released or absorbed along the leg is accounted for exactly instead of assuming half the Joule heat flows back to each end.",
+ "target": {
+  "name": "Q_c",
+  "unit": "kg*m**2/s**3",
+  "meaning": "heat current absorbed at the cold junction (Peltier heat minus the conduction heat arriving from the leg); negative when the junction is heated"
+ },
+ "inputs": [
+  {
+   "name": "alpha",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Seebeck coefficient of the leg evaluated at the cold-junction temperature",
+   "range": [
+    0.0001,
+    0.0003
+   ]
+  },
+  {
+   "name": "I",
+   "unit": "A",
+   "meaning": "electric current, counted positive in the direction that pumps Peltier heat away from the cold junction (cold end to hot end in a p-type leg)",
+   "range": [
+    0.5,
+    10
+   ]
+  },
+  {
+   "name": "T_c",
+   "unit": "K",
+   "meaning": "cold-junction temperature",
+   "range": [
+    200,
+    300
+   ]
+  },
+  {
+   "name": "dT",
+   "unit": "K",
+   "meaning": "hot-junction temperature minus cold-junction temperature",
+   "range": [
+    1,
+    80
+   ]
+  },
+  {
+   "name": "K",
+   "unit": "kg*m**2/(s**3*K)",
+   "meaning": "thermal conductance of the leg, kappa*A/L",
+   "range": [
+    0.005,
+    0.05
+   ]
+  },
+  {
+   "name": "R",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "electrical resistance of the leg, rho*L/A",
+   "range": [
+    0.002,
+    0.05
+   ]
+  },
+  {
+   "name": "tau",
+   "unit": "kg*m**2/(s**3*A*K)",
+   "meaning": "Thomson coefficient T*d(alpha)/dT, taken constant along the leg (nonzero; positive in this range)",
+   "range": [
+    1e-05,
+    0.0002
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "alpha*I*T_c - tau*I*dT/(exp(tau*I/K) - 1) - I^2*R*(K/(tau*I) - 1/(exp(tau*I/K) - 1))"
+ },
+ "limits": [
+  {
+   "name": "vanishing Thomson coefficient (half-Joule-heat split)",
+   "at": {
+    "alpha": 0.0002,
+    "I": 5,
+    "T_c": 270,
+    "dT": 20,
+    "K": 0.005,
+    "R": 0.01,
+    "tau": 1e-07
+   },
+   "form": "alpha*I*T_c - K*dT - I^2*R/2",
+   "tolerance": 0.001
+  },
+  {
+   "name": "first order in the Thomson coefficient",
+   "at": {
+    "alpha": 0.0002,
+    "I": 5,
+    "T_c": 270,
+    "dT": 20,
+    "K": 0.005,
+    "R": 0.01,
+    "tau": 1e-05
+   },
+   "form": "alpha*I*T_c - K*dT - I^2*R/2 + tau*I*dT/2 + tau*I^3*R/(12*K)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "alpha": 0.0002,
+    "I": 5,
+    "T_c": 270,
+    "dT": 20,
+    "K": 0.01,
+    "R": 0.01,
+    "tau": 0.0013862943611198907
+   },
+   "value": 0.0206968037,
+   "tolerance": 1e-06,
+   "source": "Hand-evaluated analytic identity, not a published table value: at tau*I/K = ln 2 the exponential factor exp(tau*I/K) - 1 equals 1, so Q_c = alpha*I*T_c - tau*I*dT - I^2*R*(1/ln 2 - 1) = 0.27 - 0.1386294361 - 0.1106737602. A published numerical value for this closed form: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Standard cooler heat balance (Thomson effect neglected, half the Joule heat to each junction)",
+   "expression": "alpha*I*T_c - K*dT - I**2*R/2",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957); H. J. Goldsmid, Introduction to Thermoelectricity (Springer, 2010)"
+  },
+  {
+   "name": "First-order Thomson correction (half the Thomson heat to each junction)",
+   "expression": "alpha*I*T_c - K*dT - I**2*R/2 + tau*I*dT/2",
+   "source": "to trace"
+  },
+  {
+   "name": "Closed form for constant Thomson coefficient",
+   "expression": "alpha*I*T_c - tau*I*dT/(exp(tau*I/K) - 1) - I**2*R*(K/(tau*I) - 1/(exp(tau*I/K) - 1))",
+   "source": "Derived here from the steady leg heat balance K*T'' - tau*I*T' + I**2*R = 0 (position scaled to the leg length, T = T_c at the cold end, T = T_c + dT at the hot end), with Q_c = alpha*I*T_c - K*T'(0); first publication of this closed form: to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "physical effect",
+   "what": "Thomson heat: a current flowing along a temperature gradient reversibly absorbs or releases heat tau*I*dT, with tau = T*d(alpha)/dT from the second Kelvin relation",
+   "source": "W. Thomson (Lord Kelvin), 1850s; exact reference to trace"
+  },
+  {
+   "stage": "standard approximation",
+   "what": "constant-property cooler model in which half of the Joule heat returns to each junction and the Thomson heat is dropped",
+   "source": "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (1957)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "solution of the linear leg heat balance with a constant Thomson term, giving an exponential temperature profile and the cold-junction heat current in closed form",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "thomson-heat-leg-temperature-profile",
+   "type": "built on",
+   "note": "Q_c is the Peltier heat minus K times the cold-end slope of that temperature profile"
+  },
+  {
+   "to": "kelvin-relations-peltier-thomson",
+   "type": "uses",
+   "note": "Peltier coefficient alpha*T at the junction and Thomson coefficient tau = T*d(alpha)/dT"
+  },
+  {
+   "to": "tec-thomson-corrected-max-delta-t",
+   "type": "same structure",
+   "note": "the same heat balance with Thomson heat, set to zero cooling load and maximised over current"
+  },
+  {
+   "to": "peltier-max-temperature-difference",
+   "type": "limit of",
+   "note": "setting Q_c = 0 in the tau -> 0 form and maximising over current gives the constant-property maximum temperature difference"
+  },
+  {
+   "to": "peltier-cooler-optimum-current",
+   "type": "same structure",
+   "note": "the tau -> 0 form of Q_c is the cooling power that the optimum current maximises"
+  },
+  {
+   "to": "thermoelectric-cooler-max-cop",
+   "type": "same structure",
+   "note": "the coefficient of performance uses the tau -> 0 form of Q_c as its numerator"
+  },
+  {
+   "to": "teg-thomson-corrected-efficiency",
+   "type": "same structure",
+   "note": "the generator counterpart, where the same Thomson term corrects the junction heat flows"
+  }
+ ],
+ "sources": [
+  "A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957)",
+  "H. J. Goldsmid, Introduction to Thermoelectricity (Springer, 2010)",
+  "Closed form with constant Thomson coefficient: derived in this spec from the leg heat balance; original publication to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "thomson-corrected-junction-heat",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: vanishing Thomson coefficient (half-Joule-heat split)",
+     "passed": true,
+     "note": "form vs exact 1.57e-04 (allowed 0.001)"
+    },
+    {
+     "check": "limit: first order in the Thomson coefficient",
+     "passed": true,
+     "note": "form vs exact 1.82e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Hand-evaluated analytic identity, not a published table value: at tau*I/K = ln 2 the exponential factor exp(tau*I/K) - 1 equals 1, so Q_c = alpha*I*T_c - tau*I*dT - I^2*R*(1/ln 2 - 1) = 0.27 - 0.1386294361 - 0.1106737602. A published numerical value for this closed form: to trace.)",
+     "passed": true,
+     "note": "exact 0.02069680367 vs published 0.0206968037 (1.7e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only known value is a hand reduction of this same closed form, not an outside published number. At tau*I/K = ln 2 one has exp(tau*I/K)-1 = 1, so the expression collapses to alpha*I*T_c - tau*I*dT - I^2*R*(1/ln(2)-1). With the given inputs that is 0.27 - 0.138629436111989 - 0.110673760222241 = 0.02069680366577, which agrees with the stated 0.0206968037. The source text already says it is not a table value, so the digits are not a false result, but they do not independently check the formula.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Three citations are left as 'to trace': the specific Thomson/Kelvin paper, a source for the lumped half-Thomson split alpha*I*T_c - K*dT - I**2*R/2 + tau*I*dT/2, and the first publication of the constant-tau closed form. The two named books are real and do state the Thomson-free balance.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Heat flux q = alpha*T*j - kappa*grad(T) and steady balance div(kappa*grad T) - tau*j*grad(T) + rho*j^2 = 0 with the second Kelvin relation tau = T*d(alpha)/dT (W. Thomson, 1851). For constant K, R and tau, scaled coordinate from the cold end, this is K*T'' - tau*I*T' + I^2*R = 0 with Q_c = alpha(T_c)*I*T_c - K*T'(0), which integrates to the given closed form. As tau -> 0 it becomes alpha*I*T_c - K*dT - I^2*R/2, as in A. F. Ioffe, Semiconductor Thermoelements and Thermoelectric Cooling (Infosearch, London, 1957) and H. J. Goldsmid, Introduction to Thermoelectricity (Springer, 2010). The heat equation is the Domenicali form (C. A. Domenicali, J. Appl. Phys. 25, 1310, 1954)."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

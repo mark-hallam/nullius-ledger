@@ -1,0 +1,275 @@
+{
+ "id": "skogestad-half-rule",
+ "title": "Skogestad half-rule",
+ "computes": "the effective lag and dead time when a sum of time constants is reduced to a first-order-plus-delay model",
+ "fields": [
+  "control",
+  "chemical engineering"
+ ],
+ "plain": "Fold a chain of lags into one lag and one delay by giving half of the largest dropped lag to the lag that you keep and the other half, plus every smaller lag, to the dead time.",
+ "target": {
+  "name": "theta",
+  "unit": "s",
+  "meaning": "effective dead time of the first-order-plus-delay model"
+ },
+ "inputs": [
+  {
+   "name": "theta_0",
+   "unit": "s",
+   "meaning": "dead time already present in the original model",
+   "range": [
+    0,
+    1000
+   ]
+  },
+  {
+   "name": "tau_1",
+   "unit": "s",
+   "meaning": "largest time constant; kept, and it does not enter the dead time",
+   "range": [
+    0.001,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau_2",
+   "unit": "s",
+   "meaning": "second-largest time constant; half is added to the dead time and half to the effective lag",
+   "range": [
+    1e-12,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau_rest",
+   "unit": "s",
+   "meaning": "sum of every time constant after the second",
+   "range": [
+    0,
+    1000
+   ]
+  },
+  {
+   "name": "T_num",
+   "unit": "s",
+   "meaning": "signed sum of numerator time constants in factors (-T*s+1): positive for a right-half-plane zero, negative for a left-half-plane zero",
+   "range": [
+    -100,
+    100
+   ]
+  },
+  {
+   "name": "t_s",
+   "unit": "s",
+   "meaning": "sampling period; half of it is added to the dead time, and zero recovers the continuous rule",
+   "range": [
+    0,
+    100
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "theta_0+tau_2/2+tau_rest+T_num+t_s/2"
+ },
+ "limits": [
+  {
+   "name": "secondary lags vanish",
+   "at": {
+    "theta_0": 50,
+    "tau_1": 10,
+    "tau_2": 1e-08,
+    "tau_rest": 1e-08,
+    "T_num": 1e-08,
+    "t_s": 1e-08
+   },
+   "form": "theta_0",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "only half of the second lag",
+   "at": {
+    "theta_0": 1e-08,
+    "tau_1": 20,
+    "tau_2": 8,
+    "tau_rest": 1e-08,
+    "T_num": 1e-08,
+    "t_s": 1e-08
+   },
+   "form": "tau_2/2",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "fast lags vanish, inverse response and sampling remain",
+   "at": {
+    "theta_0": 2,
+    "tau_1": 10,
+    "tau_2": 1e-08,
+    "tau_rest": 1e-08,
+    "T_num": 5,
+    "t_s": 6
+   },
+   "form": "theta_0+T_num+t_s/2",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "theta_0": 0,
+    "tau_1": 2,
+    "tau_2": 1,
+    "tau_rest": 0.75,
+    "T_num": 0.22,
+    "t_s": 0
+   },
+   "value": 1.47,
+   "tolerance": 0.001,
+   "source": "to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "effective dead time",
+   "expression": "theta_0 + tau_2/2 + tau_rest + T_num + t_s/2",
+   "source": "S. Skogestad, J. Process Control 13, 291 (2003)"
+  },
+  {
+   "name": "effective lag",
+   "expression": "tau_1 + tau_2/2",
+   "source": "S. Skogestad, J. Process Control 13, 291 (2003)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "statement",
+   "what": "Order the lags so that the largest is first. The effective lag is the largest time constant plus half the second. The effective dead time is the original dead time, plus half the second lag, plus every smaller lag, plus the signed numerator time constants, plus half a sampling period. The steady-state gain is unchanged.",
+   "source": "S. Skogestad, J. Process Control 13, 291 (2003)"
+  },
+  {
+   "stage": "why the half",
+   "what": "Replacing the second lag by a lag of half its time constant plus a delay of half its time constant leaves the sum of lag and delay unchanged. Smaller lags are then counted entirely as delay.",
+   "source": "to trace"
+  },
+  {
+   "stage": "before the sum",
+   "what": "A large left-half-plane zero is cancelled against a neighboring lag when that leaves a positive time constant. A right-half-plane zero is kept and added to the dead time.",
+   "source": "S. Skogestad, J. Process Control 13, 291 (2003)"
+  },
+  {
+   "stage": "second-order sibling",
+   "what": "The same half split applied one lag further keeps the largest lag intact, adds half of the third lag to the second, and sends the other half of the third plus every still smaller lag into the dead time.",
+   "source": "S. Skogestad, J. Process Control 13, 291 (2003)"
+  },
+  {
+   "stage": "use",
+   "what": "The reduced first-order-plus-delay model is the plant used by the SIMC PID rules in the same paper.",
+   "source": "S. Skogestad, J. Process Control 13, 291 (2003)"
+  }
+ ],
+ "links": [
+  {
+   "to": "pade-delay-approximant",
+   "type": "used with",
+   "note": "The effective dead time is a pure delay, often replaced by a Pade approximant when a rational transfer function is required."
+  }
+ ],
+ "sources": [
+  "S. Skogestad, Simple analytic rules for model reduction and PID controller tuning, J. Process Control 13, 291-309 (2003)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "skogestad-half-rule",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 0.0e+00 over 5 points"
+    },
+    {
+     "check": "limit: secondary lags vanish",
+     "passed": true,
+     "note": "form vs exact 6.00e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: only half of the second lag",
+     "passed": true,
+     "note": "form vs exact 8.75e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: fast lags vanish, inverse response and sampling remain",
+     "passed": true,
+     "note": "form vs exact 1.50e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (to trace)",
+     "passed": true,
+     "note": "exact 1.47 vs published 1.47 (0.0e+00, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-fable-5-2)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The definition matches Skogestad's eq. for the first-order half rule: theta = theta_0 + tau_20/2 + sum_{i>=3} tau_i0 + sum_j T_j0^inv + h/2, with tau_1 = tau_10 + tau_20/2. However, in the paper T_j0^inv covers only inverse-response (right-half-plane) numerator time constants, which are positive. The spec's T_num is a 'signed sum' that goes negative for left-half-plane zeros, which is not part of the published half rule: Skogestad cancels positive numerator time constants against neighbouring lags first (rules T1-T3), as the spec's own 'before the sum' lineage says. Subtracting a left-half-plane zero from the dead time agrees with the paper only when the zero is cancelled against a lag in the 'rest' group with T0 < tau0; it differs if the cancelled lag is tau_1 or tau_2 (only half counts) or under rules T1/T2. T_num should be restricted to >= 0 (right-half-plane zeros only), with the lags entered after cancellation.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The known value 1.47 is the published result of Skogestad's example E3, g0 = (-0.3s+1)(0.08s+1)/((2s+1)(s+1)(0.4s+1)(0.2s+1)(0.05s+1)^3), which gives theta = 1.47 and tau_1 = 2.5. But the paper's decomposition is tau_rest = 0.4 + 0.12 + 3*0.05 = 0.67 (after (0.08s+1)/(0.2s+1) ~ 1/(0.12s+1)) and T_inv = 0.3. The spec instead uses tau_rest = 0.75 and T_num = 0.3 - 0.08 = 0.22; the total is the same but the inputs are not the paper's. The source is also listed as 'to trace' and should cite Skogestad (2003), example E3.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The T_num range down to -100 allows a negative effective dead time, which is unphysical. The ranges also do not enforce the ordering tau_1 >= tau_2 >= each remaining lag that the rule presumes.",
+     "severity": "minor"
+    },
+    {
+     "issue": "All three limits are sub-sums of the same linear expression, so they do not test an independent law; they only confirm the 1/2 coefficients on tau_2 and t_s and the absence of tau_1. This is hard to avoid for a purely additive rule. An independent check would be conservation of total lag plus delay: tau_eff + theta = theta_0 + tau_1 + tau_2 + tau_rest + T_num + t_s/2.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The 'why the half' lineage entry has source 'to trace'. The justification (the worst-case split between treating a neglected lag as delay and as lag, giving an even distribution) is in Section 2 of the same Skogestad 2003 paper and should be cited there.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. Skogestad, 'Simple analytic rules for model reduction and PID controller tuning', J. Process Control 13 (2003) 291-309, Section 2 (half rule: tau_1 = tau_10 + tau_20/2; theta = theta_0 + tau_20/2 + sum_{i>=3} tau_i0 + sum_j T_j0^inv + h/2) and example E3 (theta = 1.47, tau_1 = 2.5)."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

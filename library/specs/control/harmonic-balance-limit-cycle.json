@@ -1,0 +1,238 @@
+{
+ "id": "harmonic-balance-limit-cycle",
+ "title": "Harmonic-balance limit cycle of a saturating feedback loop",
+ "computes": "the amplitude of the self-sustained oscillation predicted by the describing-function balance 1 + N(A)*G(j*omega) = 0 for a saturation nonlinearity in negative feedback around the plant G(s) = K/(s*(1 + T1*s)*(1 + T2*s)); the oscillation frequency is omega = 1/sqrt(T1*T2)",
+ "fields": [
+  "control",
+  "circuits",
+  "mechanics"
+ ],
+ "plain": "How large the steady wobble is when a feedback loop with a limited (saturating) actuator has too much gain to settle.",
+ "target": {
+  "name": "A",
+  "unit": "1",
+  "meaning": "amplitude of the sinusoid at the input of the saturation element (same units as delta)"
+ },
+ "inputs": [
+  {
+   "name": "k",
+   "unit": "1",
+   "meaning": "slope of the saturation element in its linear zone",
+   "range": [
+    1,
+    2
+   ]
+  },
+  {
+   "name": "delta",
+   "unit": "1",
+   "meaning": "input level at which the element saturates (output is limited to k*delta)",
+   "range": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "K",
+   "unit": "1/s",
+   "meaning": "velocity gain of the linear plant",
+   "range": [
+    4,
+    20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T1",
+   "unit": "s",
+   "meaning": "first plant time constant",
+   "range": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "name": "T2",
+   "unit": "s",
+   "meaning": "second plant time constant",
+   "range": [
+    1.5,
+    3
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "delta/sin(root(u + sin(2*u)/2 - pi*(T1 + T2)/(2*k*K*T1*T2), u, 0.5))"
+ },
+ "limits": [
+  {
+   "name": "high loop gain (saturation acts as an ideal relay of output level k*delta)",
+   "at": {
+    "k": 2,
+    "delta": 1,
+    "K": 1000,
+    "T1": 1,
+    "T2": 1
+   },
+   "form": "4*k*delta*K*T1*T2/(pi*(T1 + T2))",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "onset of oscillation (k*K*T1*T2/(T1+T2) just above 1, amplitude just reaches the saturation level)",
+   "at": {
+    "k": 1,
+    "delta": 1,
+    "K": 2.002,
+    "T1": 1,
+    "T2": 1
+   },
+   "form": "delta",
+   "tolerance": 0.02
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k": 1,
+    "delta": 1,
+    "K": 2.5,
+    "T1": 1,
+    "T2": 1
+   },
+   "value": 1.455,
+   "tolerance": 0.001,
+   "source": "H. K. Khalil, Nonlinear Systems, 3rd ed. (2002), Section 7.2, worked example with unit saturation and G(s) = -s/(s^2 + 0.8 s + 8): the balance requires N(a) = 0.8 and gives a = 1.455 (example number to trace). The point here is a different plant chosen to give the same balance condition N(A) = (T1+T2)/(K*T1*T2) = 0.8, so it tests the same saturation describing-function equation, not Khalil's plant."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "saturation describing function (A >= delta)",
+   "expression": "2*k/pi*(asin(delta/A) + (delta/A)*sqrt(1 - (delta/A)**2))",
+   "source": "Gelb and Vander Velde, Multiple-Input Describing Functions and Nonlinear System Design (1968); Slotine and Li, Applied Nonlinear Control (1991), ch. 5"
+  },
+  {
+   "name": "limit-cycle frequency (phase crossover of the plant)",
+   "expression": "1/sqrt(T1*T2)",
+   "source": "follows from Im G(j*omega) = 0 for G(s) = K/(s*(1+T1*s)*(1+T2*s)); standard textbook result"
+  },
+  {
+   "name": "existence condition (limit cycle predicted only if this exceeds 1)",
+   "expression": "k*K*T1*T2/(T1 + T2)",
+   "source": "follows from N(A) <= k and G(j*omega_c) = -K*T1*T2/(T1+T2); standard textbook result"
+  },
+  {
+   "name": "relay (high-gain) approximation of the amplitude",
+   "expression": "4*k*delta*K*T1*T2/(pi*(T1 + T2))",
+   "source": "ideal-relay describing function N = 4*M/(pi*A) with M = k*delta; standard textbook result"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "origin",
+   "what": "harmonic balance / equivalent linearization: keep only the fundamental of the nonlinear element's response to a sinusoid",
+   "source": "N. Krylov and N. Bogoliubov, Introduction to Non-Linear Mechanics (1937; English translation Princeton, 1947)"
+  },
+  {
+   "stage": "engineering form",
+   "what": "describing function and the graphical condition G(j*omega) = -1/N(A) for predicting limit cycles in servomechanisms",
+   "source": "R. J. Kochenburger, Trans. AIEE 69, 270 (1950)"
+  },
+  {
+   "stage": "exact definition used here",
+   "what": "balance N(A)*K*T1*T2/(T1+T2) = 1 with the saturation describing function, written with delta/A = sin(u) so that the equation u + sin(2u)/2 = pi*(T1+T2)/(2*k*K*T1*T2) is smooth and monotonic; this is exact for the describing-function balance, which is itself a first-harmonic approximation of the true limit cycle",
+   "source": "textbook treatment: Khalil, Nonlinear Systems, 3rd ed., Section 7.2; Slotine and Li (1991), ch. 5"
+  }
+ ],
+ "links": [
+  {
+   "to": "relay-describing-function-ultimate-gain",
+   "type": "limit of",
+   "note": "at high loop gain the saturation behaves as an ideal relay with output level k*delta and the amplitude tends to 4*k*delta*|G(j*omega_c)|/pi"
+  },
+  {
+   "to": "duffing-oscillator-frequency",
+   "type": "same structure",
+   "note": "both come from balancing the fundamental harmonic of a nonlinear oscillation"
+  },
+  {
+   "to": "phase-margin-damping-map",
+   "type": "related",
+   "note": "the limit cycle sits at the plant's phase-crossover frequency, where the linear loop with gain k has lost its gain margin"
+  }
+ ],
+ "sources": [
+  "H. K. Khalil, Nonlinear Systems, 3rd ed., Prentice Hall (2002), Section 7.2",
+  "J.-J. E. Slotine and W. Li, Applied Nonlinear Control, Prentice Hall (1991), ch. 5",
+  "A. Gelb and W. E. Vander Velde, Multiple-Input Describing Functions and Nonlinear System Design, McGraw-Hill (1968)",
+  "R. J. Kochenburger, A frequency response method for analyzing and synthesizing contactor servomechanisms, Trans. AIEE 69, 270 (1950)",
+  "N. Krylov and N. Bogoliubov, Introduction to Non-Linear Mechanics, Princeton University Press (1947)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "harmonic-balance-limit-cycle",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: high loop gain (saturation acts as an ideal relay of output level k*delta)",
+     "passed": true,
+     "note": "form vs exact 1.03e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: onset of oscillation (k*K*T1*T2/(T1+T2) just above 1, amplitude just reaches the saturation level)",
+     "passed": true,
+     "note": "form vs exact 8.86e-03 (allowed 0.02)"
+    },
+    {
+     "check": "published value (H. K. Khalil, Nonlinear Systems, 3rd ed. (2002), Section 7.2, worked example with unit saturation and G(s) = -s/(s^2 + 0.8 s + 8): the balance requires N(a) = 0.8 and gives a = 1.455 (example number to trace). The point here is a different plant chosen to give the same balance condition N(A) = (T1+T2)/(K*T1*T2) = 0.8, so it tests the same saturation describing-function equation, not Khalil's plant.)",
+     "passed": true,
+     "note": "exact 1.455500631 vs published 1.455 (3.4e-04, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Saturation DF N(A)=(2k/π)[arcsin(δ/A)+(δ/A)√(1-(δ/A)²)] for A≥δ (Gelb & Vander Velde 1968; Slotine & Li 1991, Ch. 5). For negative feedback around G(s)=K/[s(1+T1 s)(1+T2 s)], Im G(jω)=0 at ω=1/√(T1 T2) and G(jω_c)=−K T1 T2/(T1+T2), so N(A)=(T1+T2)/(K T1 T2). With δ/A=sin u this is u+sin(2u)/2=π(T1+T2)/(2 k K T1 T2) and A=δ/sin u. Onset: that gain ratio →1+ gives A→δ. Deep saturation: N→4 k δ/(π A), so A→4 k δ K T1 T2/[π(T1+T2)]. N(A)=0.8, k=δ=1 gives A≈1.4555."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

@@ -1,0 +1,241 @@
+{
+ "id": "popov-criterion",
+ "title": "Popov criterion: Popov-line margin for a three-pole plant in a sector-nonlinearity loop",
+ "computes": "the Popov function P(w) = 1/k + Re[(1 + j*w*q)*G(j*w)] for the plant G(s) = 1/((s+a)(s+b)(s+c)) in feedback with a time-invariant nonlinearity in the sector [0, k]; the loop is absolutely stable if some q >= 0 makes P positive at every frequency w >= 0",
+ "fields": [
+  "control"
+ ],
+ "plain": "A frequency test that tells you whether a feedback loop containing any memoryless nonlinearity of limited steepness is guaranteed to settle. The loop passes when this number stays above zero at every frequency.",
+ "target": {
+  "name": "P",
+  "unit": "s**3",
+  "meaning": "Popov function (margin of the Popov plot from the Popov line); positive at all frequencies certifies absolute stability"
+ },
+ "inputs": [
+  {
+   "name": "w",
+   "unit": "1/s",
+   "meaning": "angular frequency",
+   "range": [
+    0.01,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "1/s",
+   "meaning": "first plant pole rate (pole at s = -a)",
+   "range": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "b",
+   "unit": "1/s",
+   "meaning": "second plant pole rate (pole at s = -b)",
+   "range": [
+    1,
+    4
+   ]
+  },
+  {
+   "name": "c",
+   "unit": "1/s",
+   "meaning": "third plant pole rate (pole at s = -c)",
+   "range": [
+    2,
+    6
+   ]
+  },
+  {
+   "name": "q",
+   "unit": "s",
+   "meaning": "Popov multiplier (reciprocal slope of the Popov line), q >= 0",
+   "range": [
+    0,
+    5
+   ]
+  },
+  {
+   "name": "k",
+   "unit": "1/s**3",
+   "meaning": "upper sector bound of the nonlinearity, 0 <= u*phi(u) <= k*u^2",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1/k + ((a*b*c - (a+b+c)*w^2) + q*w*((a*b+b*c+c*a)*w - w^3))/((a*b*c - (a+b+c)*w^2)^2 + ((a*b+b*c+c*a)*w - w^3)^2)"
+ },
+ "limits": [
+  {
+   "name": "low frequency (DC gain plus sector term)",
+   "at": {
+    "w": 0.0001,
+    "a": 1,
+    "b": 2,
+    "c": 3,
+    "q": 1,
+    "k": 10
+   },
+   "form": "1/k + 1/(a*b*c)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "high frequency (plant rolls off, only the sector term remains)",
+   "at": {
+    "w": 10000,
+    "a": 1,
+    "b": 2,
+    "c": 3,
+    "q": 1,
+    "k": 10
+   },
+   "form": "1/k",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "w": 3.3166247903554,
+    "a": 1,
+    "b": 2,
+    "c": 3,
+    "q": 1,
+    "k": 30
+   },
+   "value": 0.0166666667,
+   "tolerance": 1e-06,
+   "source": "Standard Routh-Hurwitz textbook result for G(s) = 1/((s+1)(s+2)(s+3)): critical gain 60 with phase crossover at w = sqrt(11), so G(j*sqrt(11)) = -1/60 with zero imaginary part and P = 1/30 - 1/60 = 1/60 for any q. Specific textbook page to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Popov inequality for the three-pole plant",
+   "expression": "1/k + ((a*b*c - (a+b+c)*w**2) + q*w*((a*b+b*c+c*a)*w - w**3))/((a**2+w**2)*(b**2+w**2)*(c**2+w**2))",
+   "source": "V. M. Popov, 1961; H. K. Khalil, Nonlinear Systems, 3rd ed., Sec. 7.1 (Popov criterion), specialised here to G(s) = 1/((s+a)(s+b)(s+c))"
+  },
+  {
+   "name": "Circle criterion for the sector [0, k] (the q = 0 case)",
+   "expression": "1/k + (a*b*c - (a+b+c)*w**2)/((a**2+w**2)*(b**2+w**2)*(c**2+w**2))",
+   "source": "H. K. Khalil, Nonlinear Systems, 3rd ed., Sec. 7.1 (circle criterion)"
+  },
+  {
+   "name": "Popov-plot coordinates (X = Re G, Y = w*Im G), test X - q*Y + 1/k > 0",
+   "expression": "(a*b*c - (a+b+c)*w**2)/((a**2+w**2)*(b**2+w**2)*(c**2+w**2)) - q*(-w*((a*b+b*c+c*a)*w - w**3)/((a**2+w**2)*(b**2+w**2)*(c**2+w**2))) + 1/k",
+   "source": "Graphical form of the Popov criterion; Khalil, Nonlinear Systems, 3rd ed., Sec. 7.1"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "problem statement",
+   "what": "absolute stability of a linear plant in feedback with a sector-bounded nonlinearity (Lur'e problem)",
+   "source": "A. I. Lur'e and V. N. Postnikov, 1944 (exact reference to trace)"
+  },
+  {
+   "stage": "exact criterion",
+   "what": "frequency-domain sufficient condition Re[(1 + j*w*q)*G(j*w)] + 1/k > 0 for all w >= 0",
+   "source": "V. M. Popov, Avtomatika i Telemekhanika 22, 961 (1961)"
+  },
+  {
+   "stage": "state-space equivalence",
+   "what": "equivalence with existence of a Lur'e-type Lyapunov function (Kalman-Yakubovich-Popov lemma)",
+   "source": "Yakubovich 1962; Kalman 1963 (exact references to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "saturation-describing-function",
+   "type": "same structure",
+   "note": "same Lur'e loop (linear plant plus static nonlinearity); the describing function is approximate, the Popov test is a rigorous sufficient condition"
+  },
+  {
+   "to": "relay-describing-function-ultimate-gain",
+   "type": "same structure",
+   "note": "the phase-crossover point G = -1/60 at w = sqrt(11) that sets the ultimate gain is the point where the Popov function vanishes for k = 60"
+  },
+  {
+   "to": "black-feedback-gain",
+   "type": "built on",
+   "note": "negative-feedback loop; with a linear gain k in place of the nonlinearity, the test reduces to the Nyquist/Hurwitz condition"
+  }
+ ],
+ "sources": [
+  "V. M. Popov, Absolute stability of nonlinear systems of automatic control, Avtomatika i Telemekhanika 22, 961-979 (1961); English translation in Automation and Remote Control 22 (1962), pages to trace",
+  "H. K. Khalil, Nonlinear Systems, 3rd ed., Prentice Hall (2002), Section 7.1"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "popov-criterion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "6 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: low frequency (DC gain plus sector term)",
+     "passed": true,
+     "note": "form vs exact 3.30e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: high frequency (plant rolls off, only the sector term remains)",
+     "passed": true,
+     "note": "form vs exact 1.00e-07 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Standard Routh-Hurwitz textbook result for G(s) = 1/((s+1)(s+2)(s+3)): critical gain 60 with phase crossover at w = sqrt(11), so G(j*sqrt(11)) = -1/60 with zero imaginary part and P = 1/30 - 1/60 = 1/60 for any q. Specific textbook page to trace.)",
+     "passed": true,
+     "note": "exact 0.01666666667 vs published 0.0166666667 (2.0e-09, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "V. M. Popov, Absolute stability of nonlinear systems of automatic control, Avtomatika i Telemekhanika 22 (1961), 961–979; H. K. Khalil, Nonlinear Systems, 3rd ed., Prentice Hall (2002), Ch. 7. For G Hurwitz and a time-invariant φ in the sector [0, k], absolute stability holds if some q ≥ 0 makes P(ω) = 1/k + Re[(1 + jωq) G(jω)] > 0 for all ω ≥ 0. For G(s) = 1/((s+a)(s+b)(s+c)), Re[(1+jωq)G(jω)] = [abc − (a+b+c)ω² + qω((ab+bc+ca)ω − ω³)] / [(a²+ω²)(b²+ω²)(c²+ω²)]. The ω→0 limit is 1/k + 1/(abc) and the ω→∞ limit is 1/k. For a=1, b=2, c=3 the Routh–Hurwitz marginal gain is 60 at ω = √11, where G(j√11) = −1/60 is real, so at k=30 one has P = 1/30 − 1/60 = 1/60 for every q."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

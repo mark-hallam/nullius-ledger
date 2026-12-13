@@ -1,0 +1,210 @@
+{
+ "id": "logical-effort-delay",
+ "title": "Logical-effort delay of a CMOS gate",
+ "computes": "the delay of a single static CMOS logic gate, in units of the process delay tau, from its logical effort, its electrical effort (fan-out) and its parasitic delay",
+ "fields": [
+  "circuits"
+ ],
+ "plain": "How slow a logic gate is, counted in units of a basic process delay: the gate's own complexity times the load it drives, plus a fixed delay from its own internal capacitance.",
+ "target": {
+  "name": "d",
+  "unit": "1",
+  "meaning": "gate delay normalized to the process delay unit tau (absolute delay = d*tau)"
+ },
+ "inputs": [
+  {
+   "name": "g",
+   "unit": "1",
+   "meaning": "logical effort of the gate (input capacitance relative to an inverter delivering the same output current; 1 for an inverter)",
+   "range": [
+    1,
+    10
+   ]
+  },
+  {
+   "name": "h",
+   "unit": "1",
+   "meaning": "electrical effort (fan-out), the ratio of load capacitance to the gate's input capacitance, C_out/C_in",
+   "range": [
+    0.1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "p",
+   "unit": "1",
+   "meaning": "parasitic delay of the gate in units of tau (delay with no external load)",
+   "range": [
+    0.5,
+    20
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "g*h + p"
+ },
+ "limits": [
+  {
+   "name": "heavy load (effort delay dominates)",
+   "at": {
+    "g": 1,
+    "h": 1000000.0,
+    "p": 1
+   },
+   "form": "g*h",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "no external load (parasitic delay only)",
+   "at": {
+    "g": 1,
+    "h": 1e-06,
+    "p": 1
+   },
+   "form": "p",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "g": 1,
+    "h": 4,
+    "p": 1
+   },
+   "value": 5,
+   "tolerance": 1e-09,
+   "source": "Fanout-of-4 inverter delay d = 5 (in units of tau, with p_inv = 1): Sutherland, Sproull and Harris, Logical Effort (1999), chapter 1 worked example"
+  },
+  {
+   "at": {
+    "g": 3,
+    "h": 10,
+    "p": 4
+   },
+   "value": 34,
+   "tolerance": 1e-09,
+   "source": "Four-input NOR gate (g = 9/3, p = 4*p_inv) driving ten identical gates, d = 34: Sutherland, Sproull and Harris, Logical Effort (1999), chapter 1 worked example"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "single-stage logical-effort delay",
+   "expression": "g*h + p",
+   "source": "Sutherland, Sproull and Harris, Logical Effort: Designing Fast CMOS Circuits (1999), chapter 1"
+  },
+  {
+   "name": "inverter (g = 1) delay against fan-out",
+   "expression": "h + p",
+   "source": "Sutherland, Sproull and Harris, Logical Effort (1999), chapter 1; Weste and Harris, CMOS VLSI Design, 4th ed. (2011), chapter 4 (section number to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "origin",
+   "what": "the method of logical effort: gate delay split into an effort delay (logical effort times electrical effort) and a parasitic delay, in units of a process delay tau",
+   "source": "I. E. Sutherland and R. F. Sproull, 'Logical effort: designing for speed on the back of an envelope', Advanced Research in VLSI (MIT Press, 1991)"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "d = g*h + p follows exactly from modelling the gate as a switched resistor charging a linear load plus its own parasitic capacitance (an RC delay model); it is exact within that linear model, and a model of real gates",
+   "source": "Sutherland, Sproull and Harris, Logical Effort (1999), chapter 3"
+  },
+  {
+   "stage": "textbook form",
+   "what": "the linear delay model d = f + p with f = g*h, used for sizing multi-stage paths",
+   "source": "Weste and Harris, CMOS VLSI Design, 4th ed. (2011), chapter 4"
+  }
+ ],
+ "links": [
+  {
+   "to": "elmore-delay",
+   "type": "built on",
+   "note": "the linear delay model is the first-order RC (Elmore) delay of a gate driving a capacitive load, normalized to the inverter time constant tau"
+  },
+  {
+   "to": "mosfet-square-law-current",
+   "type": "uses",
+   "note": "the effective switch resistance behind tau and the logical effort comes from the transistor drive current"
+  }
+ ],
+ "sources": [
+  "I. E. Sutherland, R. F. Sproull and D. Harris, Logical Effort: Designing Fast CMOS Circuits, Morgan Kaufmann (1999)",
+  "I. E. Sutherland and R. F. Sproull, 'Logical effort: designing for speed on the back of an envelope', in Advanced Research in VLSI, ed. C. H. Sequin, MIT Press (1991); page numbers to trace",
+  "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley (2011), chapter 4"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "logical-effort-delay",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 0.0e+00 over 5 points"
+    },
+    {
+     "check": "limit: heavy load (effort delay dominates)",
+     "passed": true,
+     "note": "form vs exact 1.00e-06 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: no external load (parasitic delay only)",
+     "passed": true,
+     "note": "form vs exact 1.00e-06 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Fanout-of-4 inverter delay d = 5 (in units of tau, with p_inv = 1): Sutherland, Sproull and Harris, Logical Effort (1999), chapter 1 worked example)",
+     "passed": true,
+     "note": "exact 5.0 vs published 5 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Four-input NOR gate (g = 9/3, p = 4*p_inv) driving ten identical gates, d = 34: Sutherland, Sproull and Harris, Logical Effort (1999), chapter 1 worked example)",
+     "passed": true,
+     "note": "exact 34.0 vs published 34 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Sutherland, Sproull, and Harris, Logical Effort (Morgan Kaufmann, 1999): in units of the process delay τ, a static CMOS gate has d = g h + p. With p_inv = 1 this gives the canonical fanout-of-4 inverter delay d = 5, and a 4-input NOR (g = (2n+1)/3 = 3, p = n p_inv = 4) at electrical effort 10 has d = 34. The same d = g h + p model is the textbook form in Weste and Harris, CMOS VLSI Design, 4th ed., chapter 4; τ absorbs the RC (or ln 2·RC) prefactor."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

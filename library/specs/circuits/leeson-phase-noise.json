@@ -1,0 +1,338 @@
+{
+ "id": "leeson-phase-noise",
+ "title": "Leeson oscillator phase noise",
+ "computes": "the single-sideband phase noise L(fm) of a feedback oscillator, as a linear noise-to-carrier power ratio per hertz, against the offset fm from the carrier (dBc/Hz is 10*log10 of the value)",
+ "fields": [
+  "circuits",
+  "electromagnetism"
+ ],
+ "plain": "How much noise sits next to an oscillator's tone, and how it rises as you look closer to the tone.",
+ "target": {
+  "name": "L",
+  "unit": "s",
+  "meaning": "single-sideband phase noise spectral density relative to the carrier, in 1/Hz (linear, not dB)"
+ },
+ "inputs": [
+  {
+   "name": "fm",
+   "unit": "1/s",
+   "meaning": "offset frequency from the carrier",
+   "range": [
+    100,
+    10000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "f0",
+   "unit": "1/s",
+   "meaning": "carrier (oscillation) frequency",
+   "range": [
+    100000000.0,
+    10000000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Q_L",
+   "unit": "1",
+   "meaning": "loaded quality factor of the resonator",
+   "range": [
+    5,
+    500
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "F",
+   "unit": "1",
+   "meaning": "noise factor of the sustaining amplifier (linear, not dB)",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "absolute temperature",
+   "range": [
+    200,
+    400
+   ]
+  },
+  {
+   "name": "P_s",
+   "unit": "kg*m**2/s**3",
+   "meaning": "signal power at the input of the sustaining amplifier",
+   "range": [
+    0.0001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "f_c",
+   "unit": "1/s",
+   "meaning": "flicker (1/f) corner frequency of the amplifier phase noise",
+   "range": [
+    100,
+    1000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [
+  "k_B"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "F*k_B*T/(2*P_s)*(1 + (f0/(2*Q_L*fm))^2)*(1 + f_c/fm)"
+ },
+ "limits": [
+  {
+   "name": "far from carrier (white phase noise floor)",
+   "at": {
+    "fm": 1000000000000.0,
+    "f0": 1000000000.0,
+    "Q_L": 10,
+    "F": 2,
+    "T": 300,
+    "P_s": 0.001,
+    "f_c": 1000.0
+   },
+   "form": "F*k_B*T/(2*P_s)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "inside the resonator half-bandwidth, above the flicker corner (1/fm^2 region)",
+   "at": {
+    "fm": 1000.0,
+    "f0": 1000000000.0,
+    "Q_L": 10,
+    "F": 2,
+    "T": 300,
+    "P_s": 0.001,
+    "f_c": 1e-06
+   },
+   "form": "F*k_B*T/(2*P_s)*(f0/(2*Q_L*fm))^2",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "close to carrier, below the flicker corner (1/fm^3 region)",
+   "at": {
+    "fm": 0.001,
+    "f0": 1000000000.0,
+    "Q_L": 10,
+    "F": 2,
+    "T": 300,
+    "P_s": 0.001,
+    "f_c": 100000.0
+   },
+   "form": "F*k_B*T/(2*P_s)*(f0/(2*Q_L*fm))^2*f_c/fm",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "fm": 1000000000000.0,
+    "f0": 1000000000.0,
+    "Q_L": 10,
+    "F": 1,
+    "T": 290,
+    "P_s": 0.001,
+    "f_c": 1000.0
+   },
+   "value": 1.995e-18,
+   "tolerance": 0.01,
+   "source": "Standard quoted thermal phase-noise floor of -177 dBc/Hz for a 0 dBm carrier with a noiseless amplifier at 290 K (kT = -174 dBm/Hz, half of it in phase); stated in the phase-noise literature, e.g. E. Rubiola, Phase Noise and Frequency Stability in Oscillators (2009); page to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Leeson formula in dBc/Hz",
+   "expression": "10*log(F*k_B*T/(2*P_s)*(1 + (f0/(2*Q_L*fm))**2)*(1 + f_c/fm))/log(10)",
+   "source": "D. B. Leeson, Proc. IEEE 54, 329 (1966), in the L(fm) = S_phi(fm)/2 convention"
+  },
+  {
+   "name": "Leeson formula as written by Lee and Hajimiri (prefactor 2*F*k_B*T/P_s, with P_s defined as the power dissipated in the tank and F an empirical fitting factor)",
+   "expression": "2*F*k_B*T/P_s*(1 + (f0/(2*Q_L*fm))**2)*(1 + f_c/fm)",
+   "source": "T. H. Lee and A. Hajimiri, IEEE J. Solid-State Circuits 35, 326 (2000)"
+  },
+  {
+   "name": "Leeson frequency (resonator half-bandwidth, where the 1/fm^2 region meets the floor)",
+   "expression": "f0/(2*Q_L)",
+   "source": "E. Rubiola, Phase Noise and Frequency Stability in Oscillators (2009)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "heuristic model",
+   "what": "amplifier phase noise (white floor F*k*T/P_s plus a flicker term) is turned into frequency noise inside the resonator half-bandwidth f0/(2*Q_L) by the feedback loop",
+   "source": "D. B. Leeson, Proc. IEEE 54, 329 (1966)"
+  },
+  {
+   "stage": "circuit-theory derivation",
+   "what": "noise spectrum of a negative-resistance oscillator derived from the device and circuit impedance loci, giving the same 1/fm^2 Lorentzian skirt",
+   "source": "K. Kurokawa, Bell Syst. Tech. J. 48, 1937 (1969)"
+  },
+  {
+   "stage": "refinement",
+   "what": "time-varying (impulse sensitivity function) theory explaining why F is an empirical factor and why the 1/fm^3 corner differs from the device flicker corner",
+   "source": "A. Hajimiri and T. H. Lee, IEEE J. Solid-State Circuits 33, 179 (1998)"
+  },
+  {
+   "stage": "validity",
+   "what": "small-angle form, valid only where L is much less than 1; it diverges as fm goes to 0, where the true spectrum is a finite Lorentzian line",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "series-rlc-half-power-bandwidth",
+   "type": "uses",
+   "note": "the corner f0/(2*Q_L) is the resonator half-bandwidth"
+  },
+  {
+   "to": "quantum-johnson-noise",
+   "type": "built on",
+   "note": "the floor F*k_B*T/P_s is the classical thermal noise density relative to the carrier"
+  },
+  {
+   "to": "henry-schawlow-townes-linewidth",
+   "type": "same structure",
+   "note": "the optical analogue: white noise filtered by a resonator gives a 1/fm^2 skirt and a Lorentzian line"
+  }
+ ],
+ "sources": [
+  "D. B. Leeson, A simple model of feedback oscillator noise spectrum, Proc. IEEE 54(2), 329-330 (1966)",
+  "K. Kurokawa, Some basic characteristics of broadband negative resistance oscillator circuits, Bell Syst. Tech. J. 48, 1937-1955 (1969)",
+  "T. H. Lee and A. Hajimiri, Oscillator phase noise: a tutorial, IEEE J. Solid-State Circuits 35(3), 326-336 (2000)",
+  "E. Rubiola, Phase Noise and Frequency Stability in Oscillators, Cambridge University Press (2009)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "leeson-phase-noise",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "8 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: far from carrier (white phase noise floor)",
+     "passed": true,
+     "note": "form vs exact 3.50e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: inside the resonator half-bandwidth, above the flicker corner (1/fm^2 region)",
+     "passed": true,
+     "note": "form vs exact 1.40e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: close to carrier, below the flicker corner (1/fm^3 region)",
+     "passed": true,
+     "note": "form vs exact 1.00e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Standard quoted thermal phase-noise floor of -177 dBc/Hz for a 0 dBm carrier with a noiseless amplifier at 290 K (kT = -174 dBm/Hz, half of it in phase); stated in the phase-noise literature, e.g. E. Rubiola, Phase Noise and Frequency Stability in Oscillators (2009); page to trace)",
+     "passed": true,
+     "note": "exact 2.001941057e-18 vs published 1.995e-18 (3.5e-03, allowed 0.01)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The quantum-johnson-noise link calls F*k_B*T/P_s the floor. That is the total thermal noise-to-carrier ratio. Single-sideband L keeps only the phase half, so the white floor is F*k_B*T/(2*P_s). The exact expression and the far-from-carrier limit already have the 1/2; only that note drops it.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "fm": 1000000000000.0,
+       "f0": 1000000000.0,
+       "Q_L": 10,
+       "F": 2,
+       "T": 300,
+       "P_s": 0.001,
+       "f_c": 1000.0
+      },
+      "form": "F*k_B*T/(2*P_s)",
+      "source": "Equal split of additive noise between AM and PM: SSB floor L = F*k*T/(2*P_s). This is the −177 dBc/Hz rule (half of kT ≈ −174 dBm/Hz) at F=1, 0 dBm, 290 K."
+     }
+    },
+    {
+     "issue": "The validity lineage says the divergence as fm→0 is replaced by a finite Lorentzian line, cited only as 'to trace'. A Lorentzian carrier is the lineshape of white frequency noise alone. With (1+f_c/fm) the close-in spectrum is flicker-FM, which is not Lorentzian. The small-angle expression and its 1/fm^3 asymptote are still the standard Leeson law.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "fm": 0.001,
+       "f0": 1000000000.0,
+       "Q_L": 10,
+       "F": 2,
+       "T": 300,
+       "P_s": 0.001,
+       "f_c": 100000.0
+      },
+      "form": "F*k_B*T/(2*P_s)*(f0/(2*Q_L*fm))^2*f_c/fm",
+      "source": "Leeson 1/fm^3 region (flicker inside the resonator half-bandwidth). The Lorentzian replacement holds for the white-FM case f_c=0, not once this flicker factor dominates."
+     }
+    },
+    {
+     "issue": "known_values quotes 1.995e-18 as the −177 dBc/Hz floor and points at Rubiola with 'page to trace'. 1.995e-18 is 10^(−17.7), the rounded slogan, not a number read from a table. With CODATA k_B the same point is 2.002e-18 (−176.98 dBc/Hz), inside the stated tolerance 0.01, so the value is not a wrong constant.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "fm": 1000000000000.0,
+       "f0": 1000000000.0,
+       "Q_L": 10,
+       "F": 1,
+       "T": 290,
+       "P_s": 0.001,
+       "f_c": 1000.0
+      },
+      "value": 2.00194105e-18,
+      "source": "k_B = 1.380649e-23 J/K (CODATA): F*k_B*T/(2*P_s) = 1.380649e-23*290/0.002 = 2.00194105e-18. 10*log10 of that is −176.98 dBc/Hz, the quantity the −177 dBc/Hz slogan rounds."
+     }
+    }
+   ],
+   "standard_reference": "D. B. Leeson, Proc. IEEE 54, 329–330 (1966), SSB convention L(fm)=S_φ(fm)/2: L(fm)=F*k*T/(2*P_s)*(1+(f0/(2*Q_L*fm))^2)*(1+f_c/fm), with P_s the amplifier input power and Q_L the loaded Q. Corner f0/(2*Q_L) is the resonator half-bandwidth. The white floor is −177 dBc/Hz for F=1, P_s=0 dBm, T0=290 K. Lee & Hajimiri, IEEE JSSC 35, 326 (2000), quote a different prefactor 2*F*k*T/P_s (6 dB higher) with P_s the tank power and F empirical; that is a literature variant, not this definition. Kurokawa, BSTJ 48, 1937 (1969), and Rubiola, Phase Noise and Frequency Stability in Oscillators, Cambridge (2008/2010), are real."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

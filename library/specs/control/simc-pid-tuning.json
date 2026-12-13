@@ -1,0 +1,245 @@
+{
+ "id": "simc-pid-tuning",
+ "title": "SIMC proportional gain",
+ "computes": "the series-form SIMC proportional gain of a PI or PID controller from the gain, dominant lag and effective delay of a reduced plant model and a chosen IMC closed-loop time constant",
+ "fields": [
+  "control",
+  "chemical engineering"
+ ],
+ "plain": "How large a proportional gain the SIMC rules assign once the desired closed-loop response time is chosen.",
+ "target": {
+  "name": "K_c",
+  "unit": "1",
+  "meaning": "series-form proportional gain"
+ },
+ "inputs": [
+  {
+   "name": "k",
+   "unit": "1",
+   "meaning": "process gain of the reduced model",
+   "range": [
+    0.2,
+    5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau_1",
+   "unit": "s",
+   "meaning": "dominant time constant of the reduced model",
+   "range": [
+    0.5,
+    50
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "theta",
+   "unit": "s",
+   "meaning": "effective time delay of the reduced model",
+   "range": [
+    0.05,
+    20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau_c",
+   "unit": "s",
+   "meaning": "desired closed-loop time constant",
+   "range": [
+    0.05,
+    50
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "tau_1/(k*(tau_c + theta))"
+ },
+ "limits": [
+  {
+   "name": "closed-loop time much larger than the delay",
+   "at": {
+    "k": 1,
+    "tau_1": 4,
+    "theta": 0.01,
+    "tau_c": 1000
+   },
+   "form": "tau_1/(k*tau_c)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "delay much larger than the closed-loop time",
+   "at": {
+    "k": 2,
+    "tau_1": 8,
+    "theta": 500,
+    "tau_c": 0.05
+   },
+   "form": "tau_1/(k*theta)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "k": 1,
+    "tau_1": 1,
+    "theta": 1,
+    "tau_c": 1
+   },
+   "value": 0.5,
+   "tolerance": 1e-09,
+   "source": "S. Skogestad, J. Process Control 13, 291 (2003): the choice tau_c = theta gives K_c = tau_1/(2*k*theta)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "SIMC series proportional gain",
+   "expression": "tau_1/(k*(tau_c + theta))",
+   "source": "S. Skogestad, J. Process Control 13, 291 (2003)"
+  },
+  {
+   "name": "SIMC integral time",
+   "expression": "min(tau_1, 4*(tau_c + theta))",
+   "source": "S. Skogestad, J. Process Control 13, 291 (2003)"
+  },
+  {
+   "name": "tight tuning, closed-loop time equal to the delay",
+   "expression": "tau_1/(2*k*theta)",
+   "source": "S. Skogestad, J. Process Control 13, 291 (2003)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "IMC-PID",
+   "what": "A first-order IMC filter on a first-order-plus-delay plant, with the delay replaced by a first-order Pade factor, gives the ideal PID settings K_c = (tau + theta/2)/(k*(tau_c + theta/2)), integral time tau + theta/2 and derivative time tau*theta/(2*tau + theta).",
+   "source": "D. E. Rivera, M. Morari and S. Skogestad, Ind. Eng. Chem. Process Des. Dev. 25, 252 (1986)"
+  },
+  {
+   "stage": "SIMC rules",
+   "what": "On the reduced model k*exp(-theta*s)/((tau_1*s + 1)*(tau_2*s + 1)), SIMC keeps the series-form gain tau_1/(k*(tau_c + theta)) for both PI and PID, sets the integral time to min(tau_1, 4*(tau_c + theta)), and sets the derivative time to the smaller lag tau_2. With tau_c = theta the integral time is min(tau_1, 8*theta). The series-to-ideal conversion of that PID is left to trace.",
+   "source": "S. Skogestad, J. Process Control 13, 291 (2003)"
+  },
+  {
+   "stage": "half-rule reduction",
+   "what": "The reduced gain, lags and delay are obtained from a higher-order plant by the half rule before the gain above is evaluated.",
+   "source": "S. Skogestad, J. Process Control 13, 291 (2003)"
+  }
+ ],
+ "links": [
+  {
+   "to": "pade-delay-approximant",
+   "type": "built on",
+   "note": "The 1986 IMC-PID rules replace the delay by a first-order Pade factor; SIMC keeps the delay as the term theta added to tau_c."
+  }
+ ],
+ "sources": [
+  "D. E. Rivera, M. Morari and S. Skogestad, Ind. Eng. Chem. Process Des. Dev. 25, 252 (1986)",
+  "S. Skogestad, J. Process Control 13, 291 (2003)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "simc-pid-tuning",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 9.2e-33 over 5 points"
+    },
+    {
+     "check": "limit: closed-loop time much larger than the delay",
+     "passed": true,
+     "note": "form vs exact 1.00e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: delay much larger than the closed-loop time",
+     "passed": true,
+     "note": "form vs exact 1.00e-04 (allowed 0.001)"
+    },
+    {
+     "check": "published value (S. Skogestad, J. Process Control 13, 291 (2003): the choice tau_c = theta gives K_c = tau_1/(2*k*theta))",
+     "passed": true,
+     "note": "exact 0.5 vs published 0.5 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-fable-5-2)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact definition K_c = tau_1/(k*(tau_c + theta)) is the standard SIMC series-form gain (Skogestad 2003). The integral time min(tau_1, 4*(tau_c + theta)), the derivative time tau_2, the tight-tuning case tau_c = theta giving K_c = tau_1/(2*k*theta) with integral time min(tau_1, 8*theta), and the Rivera-Morari-Skogestad 1986 IMC-PID settings in the lineage are all as published. Both citations are real, with correct volume, page and year. No major error found.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The process gain k is declared with unit '1' and K_c with unit '1'. In general k carries units (output units per input unit) and K_c carries the inverse. The spec holds only for a scaled, dimensionless plant gain, and it should say so.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The single known value (0.5 at k = tau_1 = theta = tau_c = 1) is the published coefficient K_c = 0.5*tau_1/(k*theta) evaluated at unit inputs. It is traceable to the paper, but it is a weak independent check. A worked example from the same paper would be stronger: as I recall it (not re-checked against the paper), Example 1 reduces 1/((s+1)(0.2s+1)) by the half rule to k = 1, tau_1 = 1.1, theta = 0.1, and with tau_c = theta gives K_c = 5.5 and integral time 0.8.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "k": 1,
+       "tau_1": 1.1,
+       "theta": 0.1,
+       "tau_c": 0.1
+      },
+      "value": 5.5,
+      "source": "S. Skogestad, J. Process Control 13, 291 (2003), half-rule PI example for 1/((s+1)(0.2s+1)): K_c = 0.5*1.1/0.1 = 5.5, tau_I = min(1.1, 0.8) = 0.8"
+     }
+    },
+    {
+     "issue": "Both limit evaluation points lie outside the declared input ranges (theta = 0.01 is below 0.05, tau_c = 1000 is above 50, theta = 500 is above 20). The limits themselves are correct and test distinct laws.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The declared range lets tau_c go far below theta (for example tau_c = 0.05 with theta = 20). The formula is still defined there, but SIMC recommends tau_c >= theta for robustness (tau_c = theta gives a gain margin of about 3 and Ms of about 1.6). Tuning with tau_c << theta is outside the recommended regime and may be unstable against model error. The spec should note this.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The link note is imprecise. The SIMC derivation uses the first-order Taylor approximation exp(-theta*s) ~ 1 - theta*s in the direct-synthesis controller, which is how theta comes to be added to tau_c. It does not 'keep' the delay, and it does not use a Pade factor. 'Built on' pade-delay-approximant is true only of the 1986 IMC-PID lineage stage, not of the SIMC gain itself.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "S. Skogestad, 'Simple analytic rules for model reduction and PID controller tuning', J. Process Control 13 (2003) 291-309: K_c = (1/k)*tau_1/(tau_c + theta), tau_I = min(tau_1, 4*(tau_c + theta)), tau_D = tau_2 (series form), recommended tau_c = theta. Lineage: D. E. Rivera, M. Morari, S. Skogestad, 'Internal model control. 4. PID controller design', Ind. Eng. Chem. Process Des. Dev. 25 (1986) 252-265."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

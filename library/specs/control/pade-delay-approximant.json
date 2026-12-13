@@ -1,0 +1,254 @@
+{
+ "id": "pade-delay-approximant",
+ "title": "Padé approximant of a pure time delay",
+ "computes": "the diagonal [n/n] Padé rational transfer function that stands in for the pure delay exp(-s*tau), evaluated at a real value of the Laplace variable s",
+ "fields": [
+  "control",
+  "circuits",
+  "mathematics"
+ ],
+ "plain": "A pure time delay cannot be written as a ratio of polynomials, so control engineers replace it with the ratio of two polynomials of a chosen order that agrees with the delay as closely as possible at low frequency. This gives the value of that ratio.",
+ "target": {
+  "name": "H",
+  "unit": "1",
+  "meaning": "value of the [n/n] Padé approximant to exp(-s*tau) at real s"
+ },
+ "inputs": [
+  {
+   "name": "s",
+   "unit": "1/s",
+   "meaning": "Laplace variable, taken real and positive",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau",
+   "unit": "s",
+   "meaning": "delay time",
+   "range": [
+    0.01,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "Padé order, a positive integer (numerator and denominator are both of degree n)",
+   "range": [
+    1,
+    8
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "nsum(gamma(2*n-k+1)*gamma(n+1)/(gamma(2*n+1)*gamma(k+1)*gamma(n-k+1))*(-s*tau)^k, k, 0, n)/nsum(gamma(2*n-k+1)*gamma(n+1)/(gamma(2*n+1)*gamma(k+1)*gamma(n-k+1))*(s*tau)^k, k, 0, n)"
+ },
+ "limits": [
+  {
+   "name": "short delay or low frequency (s*tau much less than 1): the approximant reproduces the pure delay",
+   "at": {
+    "s": 0.1,
+    "tau": 0.1,
+    "n": 3
+   },
+   "form": "exp(-s*tau)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "high order at fixed s*tau: the approximant converges to the pure delay",
+   "at": {
+    "s": 1,
+    "tau": 1,
+    "n": 8
+   },
+   "form": "exp(-s*tau)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "s*tau much greater than 1: the all-pass ratio tends to (-1)^n, with relative deviation 2*n*(n+1)/(s*tau)",
+   "at": {
+    "s": 1000000.0,
+    "tau": 1,
+    "n": 2
+   },
+   "form": "(-1)^n",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "s": 1,
+    "tau": 1,
+    "n": 1
+   },
+   "value": 0.3333333333,
+   "tolerance": 1e-09,
+   "source": "First-order Padé form (1 - tau*s/2)/(1 + tau*s/2) as given in Franklin, Powell and Emami-Naeini, Feedback Control of Dynamic Systems (time-delay section; page to trace); at s*tau = 1 it is 1/3"
+  },
+  {
+   "at": {
+    "s": 1,
+    "tau": 1,
+    "n": 2
+   },
+   "value": 0.3684210526,
+   "tolerance": 1e-09,
+   "source": "Classical [2/2] Padé approximant of the exponential, exp(1) ~ 19/7, so exp(-1) ~ 7/19 (Padé 1892; tabulated in standard texts on Padé approximants, exact table to trace)"
+  },
+  {
+   "at": {
+    "s": 1,
+    "tau": 1,
+    "n": 3
+   },
+   "value": 0.3678756477,
+   "tolerance": 1e-09,
+   "source": "Classical [3/3] Padé approximant of the exponential, exp(1) ~ 193/71, so exp(-1) ~ 71/193 (Padé 1892; exact table to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "first-order Padé delay",
+   "expression": "(1 - s*tau/2)/(1 + s*tau/2)",
+   "source": "Franklin, Powell and Emami-Naeini, Feedback Control of Dynamic Systems (page to trace)"
+  },
+  {
+   "name": "second-order Padé delay",
+   "expression": "(1 - s*tau/2 + (s*tau)**2/12)/(1 + s*tau/2 + (s*tau)**2/12)",
+   "source": "Franklin, Powell and Emami-Naeini, Feedback Control of Dynamic Systems (page to trace)"
+  },
+  {
+   "name": "third-order Padé delay",
+   "expression": "(1 - s*tau/2 + (s*tau)**2/10 - (s*tau)**3/120)/(1 + s*tau/2 + (s*tau)**2/10 + (s*tau)**3/120)",
+   "source": "follows from the general coefficient formula in Moler and Van Loan, SIAM Review 20, 801 (1978); a control-text citation is to trace"
+  },
+  {
+   "name": "general diagonal coefficients c_k of the denominator sum(c_k*(s*tau)**k), numerator with (-s*tau)**k",
+   "expression": "factorial(2*n - k)*factorial(n)/(factorial(2*n)*factorial(k)*factorial(n - k))",
+   "source": "Moler and Van Loan, SIAM Review 20, 801 (1978); also used by the MATLAB Control System Toolbox function pade(T, N)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "rational approximants of the exponential function whose Taylor series agrees with exp to order 2n",
+   "source": "H. Padé, Ann. Sci. Ecole Norm. Sup. 9, 3 (1892)"
+  },
+  {
+   "stage": "general coefficient formula",
+   "what": "closed-form coefficients of the [p/q] approximant to the exponential, as used for the matrix exponential",
+   "source": "C. Moler and C. Van Loan, SIAM Review 20, 801 (1978)"
+  },
+  {
+   "stage": "engineering use",
+   "what": "replacing the dead time exp(-s*tau) by the all-pass [n/n] approximant so that root-locus and state-space methods apply",
+   "source": "to trace (standard in control textbooks, e.g. Franklin, Powell and Emami-Naeini)"
+  }
+ ],
+ "links": [
+  {
+   "to": "bode-gain-phase-relation",
+   "type": "same structure",
+   "note": "the diagonal Padé delay is an all-pass, non-minimum-phase factor: unit gain on the imaginary axis with phase lag not fixed by the gain curve"
+  },
+  {
+   "to": "elmore-delay",
+   "type": "same structure",
+   "note": "both match low-order moments of a transfer function about s = 0 to characterise delay"
+  }
+ ],
+ "sources": [
+  "H. Padé, Sur la représentation approchée d'une fonction par des fractions rationnelles, Ann. Sci. Ecole Norm. Sup. 9, 3 (1892)",
+  "C. Moler and C. Van Loan, Nineteen dubious ways to compute the exponential of a matrix, SIAM Review 20, 801 (1978)",
+  "G. F. Franklin, J. D. Powell and A. Emami-Naeini, Feedback Control of Dynamic Systems (edition and page to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "pade-delay-approximant",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: short delay or low frequency (s*tau much less than 1): the approximant reproduces the pure delay",
+     "passed": true,
+     "note": "form vs exact 9.92e-20 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: high order at fixed s*tau: the approximant converges to the pure delay",
+     "passed": true,
+     "note": "form vs exact 2.22e-19 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: s*tau much greater than 1: the all-pass ratio tends to (-1)^n, with relative deviation 2*n*(n+1)/(s*tau)",
+     "passed": true,
+     "note": "form vs exact 1.20e-05 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (First-order Padé form (1 - tau*s/2)/(1 + tau*s/2) as given in Franklin, Powell and Emami-Naeini, Feedback Control of Dynamic Systems (time-delay section; page to trace); at s*tau = 1 it is 1/3)",
+     "passed": true,
+     "note": "exact 0.3333333333 vs published 0.3333333333 (1.0e-10, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Classical [2/2] Padé approximant of the exponential, exp(1) ~ 19/7, so exp(-1) ~ 7/19 (Padé 1892; tabulated in standard texts on Padé approximants, exact table to trace))",
+     "passed": true,
+     "note": "exact 0.3684210526 vs published 0.3684210526 (8.6e-11, allowed 1e-09)"
+    },
+    {
+     "check": "published value (Classical [3/3] Padé approximant of the exponential, exp(1) ~ 193/71, so exp(-1) ~ 71/193 (Padé 1892; exact table to trace))",
+     "passed": true,
+     "note": "exact 0.3678756477 vs published 0.3678756477 (8.6e-11, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 3 of 3 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Diagonal Padé approximant of exp(z): N_n(z)/N_n(-z) with coefficients (2n-k)! n! / ((2n)! k! (n-k)!), so exp(-θ) ≈ N_n(-θ)/N_n(θ), θ=s·τ (Moler & Van Loan, SIAM Review 20, 801–836 (1978)). Checks: n=1 gives (1-θ/2)/(1+θ/2)=1/3 at θ=1; n=2 gives 7/19; n=3 gives 71/193; large θ → (-1)^n (1 - 2n(n+1)/θ + …)."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

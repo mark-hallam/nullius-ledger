@@ -1,0 +1,160 @@
+{
+ "id": "zoh-half-sample-delay",
+ "title": "Equivalent delay of a zero-order hold",
+ "computes": "the pure time delay whose phase lag equals that of a zero-order hold at a given frequency",
+ "fields": [
+  "control"
+ ],
+ "plain": "A digital controller holds each output value steady until the next sample arrives; to the loop this looks like a delay of half a sample period.",
+ "target": {
+  "name": "tau",
+  "unit": "s",
+  "meaning": "equivalent time delay of the zero-order hold (phase lag divided by angular frequency)"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "s",
+   "meaning": "sample period (hold time)",
+   "range": [
+    0.0001,
+    0.01
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "w",
+   "unit": "1/s",
+   "meaning": "angular frequency at which the phase lag is matched (rad/s); w*T must stay below pi (the Nyquist frequency)",
+   "range": [
+    1,
+    300
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "atan((1 - cos(w*T))/sin(w*T))/w"
+ },
+ "limits": [
+  {
+   "name": "low frequency (far below the sampling rate)",
+   "at": {
+    "T": 0.001,
+    "w": 0.01
+   },
+   "form": "T/2",
+   "tolerance": 1e-09
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 0.01,
+    "w": 100
+   },
+   "value": 0.005,
+   "tolerance": 1e-09,
+   "source": "Half-sample rule: a zero-order hold acts as a delay of T/2 (Franklin, Powell and Emami-Naeini, Feedback Control of Dynamic Systems, digital control chapter; page to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "half-sample delay rule",
+   "expression": "T/2",
+   "source": "Franklin, Powell and Workman, Digital Control of Dynamic Systems; Astrom and Wittenmark, Computer-Controlled Systems (pages to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact derivation",
+   "what": "The hold's frequency response (1 - exp(-j*w*T))/(j*w*T) factors as exp(-j*w*T/2)*sin(w*T/2)/(w*T/2), so its phase lag is exactly w*T/2 for w*T below 2*pi, and the equivalent delay is T/2 at every such frequency. The definition here uses the principal arctangent and is valid for w*T below pi.",
+   "source": "standard sampled-data theory; original source to trace"
+  },
+  {
+   "stage": "design rule",
+   "what": "In continuous-time design of a digital loop, the hold is replaced by a delay of T/2, costing w*T/2 radians of phase margin at the crossover frequency.",
+   "source": "Franklin, Powell and Emami-Naeini, Feedback Control of Dynamic Systems (page to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "pade-delay-approximant",
+   "type": "uses",
+   "note": "the T/2 delay is commonly replaced by a Pade rational approximant for continuous-time design"
+  },
+  {
+   "to": "phase-margin-damping-map",
+   "type": "uses",
+   "note": "the hold removes w*T/2 radians of phase margin at crossover, which lowers the effective damping"
+  }
+ ],
+ "sources": [
+  "G. F. Franklin, J. D. Powell, A. Emami-Naeini, Feedback Control of Dynamic Systems (Pearson), digital control chapter; page to trace",
+  "G. F. Franklin, J. D. Powell, M. L. Workman, Digital Control of Dynamic Systems (Addison-Wesley); page to trace",
+  "K. J. Astrom, B. Wittenmark, Computer-Controlled Systems (Prentice Hall); page to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "zoh-half-sample-delay",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 0.0e+00 over 5 points"
+    },
+    {
+     "check": "limit: low frequency (far below the sampling rate)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "published value (Half-sample rule: a zero-order hold acts as a delay of T/2 (Franklin, Powell and Emami-Naeini, Feedback Control of Dynamic Systems, digital control chapter; page to trace))",
+     "passed": true,
+     "note": "exact 0.005 vs published 0.005 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "The zero-order hold G(s)=(1-e^{-sT})/s has G(jω)=e^{-jωT/2}·sin(ωT/2)/(ω/2) (equivalently the DC-normalized form e^{-jωT/2}·sin(ωT/2)/(ωT/2)), so its phase is exactly −ωT/2 and the phase-equivalent delay is exactly T/2 for 0<ωT<2π (Franklin, Powell & Workman, Digital Control of Dynamic Systems; Åström & Wittenmark, Computer-Controlled Systems). For 0<ωT<π, (1−cos(ωT))/sin(ωT)=tan(ωT/2) and the principal arctangent returns ωT/2, so atan((1−cos(w*T))/sin(w*T))/w = T/2. Nyquist is ωT=π; the half-sample value 0.005 at T=0.01 is T/2."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

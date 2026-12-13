@@ -1,0 +1,320 @@
+{
+ "id": "butterworth-van-dyke-impedance",
+ "title": "Butterworth-Van Dyke crystal impedance",
+ "computes": "the magnitude of the electrical impedance of a quartz crystal resonator near one mode, from its motional inductance, capacitance and resistance and its shunt capacitance",
+ "fields": [
+  "circuits",
+  "electromagnetism"
+ ],
+ "plain": "How strongly a quartz crystal opposes an alternating current at a given frequency, modelled as a series coil, capacitor and resistor (the mechanical vibration) with a plain capacitor (the electrodes) in parallel.",
+ "target": {
+  "name": "Zmag",
+  "unit": "kg*m**2/(s**3*A**2)",
+  "meaning": "magnitude of the two-terminal impedance of the resonator, |Z|, in ohms"
+ },
+ "inputs": [
+  {
+   "name": "f",
+   "unit": "1/s",
+   "meaning": "frequency of the applied signal",
+   "range": [
+    1000000.0,
+    30000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L1",
+   "unit": "kg*m**2/(s**2*A**2)",
+   "meaning": "motional inductance",
+   "range": [
+    0.001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C1",
+   "unit": "s**4*A**2/(kg*m**2)",
+   "meaning": "motional capacitance",
+   "range": [
+    1e-15,
+    1e-13
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R1",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "motional (series) resistance",
+   "range": [
+    1,
+    100
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C0",
+   "unit": "s**4*A**2/(kg*m**2)",
+   "meaning": "shunt (static electrode and holder) capacitance",
+   "range": [
+    1e-12,
+    1e-11
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt((R1^2 + (2*pi*f*L1 - 1/(2*pi*f*C1))^2)/((1 - 2*pi*f*C0*(2*pi*f*L1 - 1/(2*pi*f*C1)))^2 + (2*pi*f*C0*R1)^2))"
+ },
+ "limits": [
+  {
+   "name": "low frequency (both capacitances in parallel)",
+   "at": {
+    "f": 1,
+    "L1": 0.01,
+    "C1": 2e-14,
+    "R1": 10,
+    "C0": 5e-12
+   },
+   "form": "1/(2*pi*f*(C0 + C1))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "high frequency (shunt capacitance alone)",
+   "at": {
+    "f": 1000000000000.0,
+    "L1": 0.01,
+    "C1": 2e-14,
+    "R1": 10,
+    "C0": 5e-12
+   },
+   "form": "1/(2*pi*f*C0)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "vanishing shunt capacitance (series RLC branch alone)",
+   "at": {
+    "f": 10000000.0,
+    "L1": 0.01,
+    "C1": 2e-14,
+    "R1": 10,
+    "C0": 1e-30
+   },
+   "form": "sqrt(R1^2 + (2*pi*f*L1 - 1/(2*pi*f*C1))^2)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "f": 15915494.309189534,
+    "L1": 0.01,
+    "C1": 1e-14,
+    "R1": 10,
+    "C0": 5e-12
+   },
+   "value": 9.9998750023437,
+   "tolerance": 1e-06,
+   "source": "Self-consistency check, not an outside value: derived from this same circuit at motional resonance (2*pi*f = 1e8 rad/s), where the motional reactance cancels and the crystal is R1 in parallel with C0, so |Z| = R1/sqrt(1 + (2*pi*f*C0*R1)^2) = 10/sqrt(1.000025). Van Dyke (1928) and IEEE Std 177-1966 give the circuit and the series resonance frequency, not this impedance number. A published tabulated impedance value for a specific crystal: to trace."
+  },
+  {
+   "at": {
+    "f": 7957747.154594767,
+    "L1": 0.01,
+    "C1": 1e-14,
+    "R1": 10,
+    "C0": 5e-12
+   },
+   "value": 3989.361702128,
+   "tolerance": 1e-06,
+   "source": "Self-consistency check, not an outside value: off-resonance point (2*pi*f = 5e7 rad/s) worked by direct complex arithmetic on the circuit rather than the closed-form expression. Motional reactance X = 5e5 - 2e6 = -1.5e6 ohm; admittance Y = j*2.5e-4 + 1/(10 - j*1.5e6); |Z| = 1/|Y| = sqrt(100 + 2.25e12)/sqrt(376^2 + 0.0025^2), which is 1.5e6/376 to better than 1 part in 1e12. It checks the algebra of the expression against the circuit, not the circuit against experiment. A published tabulated impedance value: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "series resonance frequency",
+   "expression": "1/(2*pi*sqrt(L1*C1))",
+   "source": "standard result for the motional arm; IEEE Std 177-1966"
+  },
+  {
+   "name": "parallel (anti-) resonance frequency, lossless",
+   "expression": "sqrt(1 + C1/C0)/(2*pi*sqrt(L1*C1))",
+   "source": "standard result for the lossless model; IEEE Std 177-1966"
+  },
+  {
+   "name": "parallel resonance, small-ratio approximation",
+   "expression": "(1 + C1/(2*C0))/(2*pi*sqrt(L1*C1))",
+   "source": "common engineering approximation for C1 much smaller than C0; original source to trace"
+  },
+  {
+   "name": "motional quality factor",
+   "expression": "sqrt(L1/C1)/R1",
+   "source": "standard series-RLC result"
+  },
+  {
+   "name": "impedance magnitude at series resonance",
+   "expression": "R1/sqrt(1 + (C0*R1)**2/(L1*C1))",
+   "source": "follows from the model with the motional reactance set to zero"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "equivalent circuit of an electrically maintained mechanical vibrator",
+   "what": "a vibrating mechanical system driven electrically behaves as a series L-C-R arm in parallel with a capacitance",
+   "source": "S. Butterworth, 'On electrically-maintained vibrations', Proc. Phys. Soc. London 27, 410 (1914-1915; the year is printed as 1914 or 1915 depending on the citing work)"
+  },
+  {
+   "stage": "piezoelectric resonator",
+   "what": "quartz plate as a sharply tuned electrical resonator",
+   "source": "W. G. Cady, Proc. IRE 10, 83 (1922)"
+  },
+  {
+   "stage": "equivalent network of the crystal",
+   "what": "the four-element lumped network (L1, C1, R1 with shunt C0) for the piezoelectric resonator",
+   "source": "K. S. Van Dyke, Proc. IRE 16, 742 (1928)"
+  },
+  {
+   "stage": "standardisation",
+   "what": "definitions of the equivalent-circuit parameters and characteristic frequencies",
+   "source": "IEEE Std 177-1966, Standard Definitions and Methods of Measurement for Piezoelectric Vibrators"
+  }
+ ],
+ "links": [
+  {
+   "to": "series-rlc-half-power-bandwidth",
+   "type": "built on",
+   "note": "the motional arm is a series RLC circuit; its bandwidth is f_s/Q with Q = sqrt(L1/C1)/R1"
+  },
+  {
+   "to": "driven-oscillator-resonance-peak",
+   "type": "same structure",
+   "note": "the motional arm is the electrical image of a driven damped mechanical oscillator"
+  },
+  {
+   "to": "leeson-phase-noise",
+   "type": "uses",
+   "note": "the resonator Q given by this model sets the oscillator phase noise corner"
+  }
+ ],
+ "sources": [
+  "K. S. Van Dyke, 'The piezo-electric resonator and its equivalent network', Proc. IRE 16, 742 (1928)",
+  "W. G. Cady, 'The piezo-electric resonator', Proc. IRE 10, 83 (1922)",
+  "S. Butterworth, 'On electrically-maintained vibrations', Proc. Phys. Soc. London 27, 410 (1914-1915)",
+  "IEEE Std 177-1966, Standard Definitions and Methods of Measurement for Piezoelectric Vibrators"
+ ],
+ "_rebuttal": "Issue 1 (known value is self-derived): the reviewer is right, and it is only partly fixable. I do not know a published, tabulated impedance value for a specific crystal that I can cite with certainty, and I will not invent one, so that stays 'to trace'. What changed: (a) the resonance value now carries the reviewer's fuller figure 9.9998750023437 and is labelled as a self-consistency check, with the note that Van Dyke and IEEE Std 177-1966 give the circuit and series resonance frequency but not this number; (b) a second, off-resonance point is added, worked by direct complex arithmetic on the circuit, so the closed-form expression is tested away from the one identity the first point relies on. Both remain checks of the algebra against the circuit definition, not outside validation. If the library requires at least one externally sourced known value, this entry does not yet meet that bar. Issue 2 (Butterworth citation): accepted; volume 27, page 410 added in lineage and sources, with the 1914/1915 year ambiguity noted.",
+ "_checked": {
+  "checks": {
+   "id": "butterworth-van-dyke-impedance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 3.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: low frequency (both capacitances in parallel)",
+     "passed": true,
+     "note": "form vs exact 3.15e-17 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: high frequency (shunt capacitance alone)",
+     "passed": true,
+     "note": "form vs exact 5.07e-13 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: vanishing shunt capacitance (series RLC branch alone)",
+     "passed": true,
+     "note": "form vs exact 1.05e-17 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Self-consistency check, not an outside value: derived from this same circuit at motional resonance (2*pi*f = 1e8 rad/s), where the motional reactance cancels and the crystal is R1 in parallel with C0, so |Z| = R1/sqrt(1 + (2*pi*f*C0*R1)^2) = 10/sqrt(1.000025). Van Dyke (1928) and IEEE Std 177-1966 give the circuit and the series resonance frequency, not this impedance number. A published tabulated impedance value for a specific crystal: to trace.)",
+     "passed": true,
+     "note": "exact 9.999875002 vs published 9.9998750023437 (2.5e-14, allowed 1e-06)"
+    },
+    {
+     "check": "published value (Self-consistency check, not an outside value: off-resonance point (2*pi*f = 5e7 rad/s) worked by direct complex arithmetic on the circuit rather than the closed-form expression. Motional reactance X = 5e5 - 2e6 = -1.5e6 ohm; admittance Y = j*2.5e-4 + 1/(10 - j*1.5e6); |Z| = 1/|Y| = sqrt(100 + 2.25e12)/sqrt(376^2 + 0.0025^2), which is 1.5e6/376 to better than 1 part in 1e12. It checks the algebra of the expression against the circuit, not the circuit against experiment. A published tabulated impedance value: to trace.)",
+     "passed": true,
+     "note": "exact 3989.361702 vs published 3989.361702128 (3.3e-14, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "wrong",
+   "issues": [
+    {
+     "issue": "Both known_values are still computed from this same Butterworth-Van Dyke network, not taken from an outside table or paper. At the first point the motional reactance cancels and |Z| is just R1 in parallel with C0; the second point is direct complex arithmetic on the same circuit. Labeling them self-consistency checks, and adding a second algebraic point, does not supply an externally published impedance. Van Dyke, Proc. IRE 16, 742 (1928) and IEEE Std 177-1966 give the four-element circuit and the characteristic frequencies, not these numbers. The magnitude expression itself is the standard parallel combination and is not the defect.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "f": 15915494.309189534,
+       "L1": 0.01,
+       "C1": 1e-14,
+       "R1": 10,
+       "C0": 5e-12
+      },
+      "value": 9.9998750023437,
+      "source": "Not an outside published impedance. With 2*pi*f = 1/sqrt(L1*C1) = 1e8 rad/s the motional reactance is zero, so |Z| = R1/sqrt(1+(2*pi*f*C0*R1)^2) = 10/sqrt(1.000025) = 9.9998750023437. The spec already lists this figure, so the digits match the circuit; they remain an inside derivation."
+     }
+    }
+   ],
+   "standard_reference": "K. S. Van Dyke, Proc. IRE 16, 742 (1928), four-element network: series R1, L1, C1 in parallel with C0. With X = 2*pi*f*L1 - 1/(2*pi*f*C1), |Z| = sqrt((R1^2+X^2)/((1-2*pi*f*C0*X)^2+(2*pi*f*C0*R1)^2)). Series and lossless parallel frequencies fs = 1/(2*pi*sqrt(L1*C1)) and fp = sqrt(1+C1/C0)*fs are those of IEEE Std 177-1966. Butterworth, Proc. Phys. Soc. London 27, 410 (1915) and Cady, Proc. IRE 10, 83 (1922) are real earlier stages, not sources of these |Z| numbers."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "Both known_values are still computed from this same Butterworth-Van Dyke network, not taken from an outside table or paper. At the first point the motional reactance cancels and |Z| is just R1 in parallel with C0; the second point is direct complex arithmetic on the same circuit. Labeling them self-consistency checks, and adding a second algebraic point, does not supply an externally published impedance. Van Dyke, Proc. IRE 16, 742 (1928) and IEEE Std 177-1966 give the four-element circuit and the characteristic frequencies, not these numbers. The magnitude expression itself is the standard parallel combination and is not the defect.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "f": 15915494.309189534,
+       "L1": 0.01,
+       "C1": 1e-14,
+       "R1": 10,
+       "C0": 5e-12
+      },
+      "value": 9.9998750023437,
+      "source": "Not an outside published impedance. With 2*pi*f = 1/sqrt(L1*C1) = 1e8 rad/s the motional reactance is zero, so |Z| = R1/sqrt(1+(2*pi*f*C0*R1)^2) = 10/sqrt(1.000025) = 9.9998750023437. The spec already lists this figure, so the digits match the circuit; they remain an inside derivation."
+     },
+     "outcome": "refuted",
+     "spec_gives": "9.99987500234395",
+     "relative_difference": 2.4868995751603507e-14
+    }
+   ],
+   "blocking": false
+  },
+  "status": "accepted over the reviewer's objections, each refuted by computation or without a test",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

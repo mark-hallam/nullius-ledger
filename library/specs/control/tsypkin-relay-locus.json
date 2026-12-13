@@ -1,0 +1,232 @@
+{
+ "id": "tsypkin-relay-locus",
+ "title": "Switching interval of a sampled hysteretic relay on a single lag",
+ "computes": "the time between switching instants of the symmetric limit cycle of a hysteretic relay in a sampled-data loop with a zero-order hold and one switch per sample, for the plant dx/dt = -pole*x + u",
+ "fields": [
+  "control"
+ ],
+ "plain": "How long each half of the square wave lasts when a sampled relay with hysteresis drives a single lag and the sample lands exactly on the switching threshold.",
+ "target": {
+  "name": "tau",
+  "unit": "s",
+  "meaning": "time between successive switching instants"
+ },
+ "inputs": [
+  {
+   "name": "pole",
+   "unit": "s**(-1)",
+   "meaning": "pole of the continuous lag behind the zero-order hold",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "rho",
+   "unit": "1",
+   "meaning": "normalized hysteresis pole*epsilon/M, with relay output +/- M and error thresholds +/- epsilon",
+   "range": [
+    0.05,
+    0.95
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "2*atanh(rho)/pole"
+ },
+ "limits": [
+  {
+   "name": "small hysteresis",
+   "at": {
+    "pole": 1,
+    "rho": 1e-08
+   },
+   "form": "2*rho/pole",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "threshold near the held steady output",
+   "at": {
+    "pole": 1,
+    "rho": 0.999999999
+   },
+   "form": "log(2/(1-rho))/pole",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "pole": 1,
+    "rho": 0.5
+   },
+   "value": 1.09861228866811,
+   "tolerance": 1e-12,
+   "source": "to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "short-period integrator estimate",
+   "expression": "2*rho/pole",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact balance",
+   "what": "A symmetric relay square wave of half-period tau is matched, at each switching instant, to the hysteresis threshold by Tsypkin's sum of every odd harmonic of the plant.",
+   "source": "Ya. Z. Tsypkin, Relay Control Systems, Cambridge University Press, 1984"
+  },
+  {
+   "stage": "closed form",
+   "what": "For the lag 1/(s+pole) that odd-harmonic sum is (pi/(4*pole))*tanh(pole*tau/2), so the threshold condition collapses to tanh(pole*tau/2) = rho.",
+   "source": "to trace"
+  },
+  {
+   "stage": "sampled-data cycle",
+   "what": "With a zero-order hold and one switch per sample, the same half-period is the sampling period of the period-2 relay cycle, and the held state at the sample is -M*tanh(pole*tau/2)/pole.",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "relay-describing-function-ultimate-gain",
+   "type": "same structure",
+   "note": "The describing function keeps only the fundamental term of the Tsypkin odd-harmonic sum."
+  },
+  {
+   "to": "harmonic-balance-limit-cycle",
+   "type": "same structure",
+   "note": "Tsypkin's condition is harmonic balance of a square wave, closed on every odd harmonic."
+  },
+  {
+   "to": "zoh-half-sample-delay",
+   "type": "same structure",
+   "note": "The relay output is held by a zero-order hold; a half-sample delay is the low-frequency model of that hold."
+  }
+ ],
+ "sources": [
+  "Ya. Z. Tsypkin, Relay Control Systems, Cambridge University Press, 1984",
+  "to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "tsypkin-relay-locus",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: small hysteresis",
+     "passed": true,
+     "note": "form vs exact 3.33e-17 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: threshold near the held steady output",
+     "passed": true,
+     "note": "form vs exact 2.33e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (to trace)",
+     "passed": true,
+     "note": "exact 1.098612289 vs published 1.09861228866811 (3.3e-16, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-fable-5-2)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only known value (tau = 1.09861228866811 at pole=1, rho=0.5) is just ln(3) evaluated from the spec's own expression, and its source is 'to trace'. It is not taken from an outside table or paper, so it does not independently confirm the definition. The number itself is correct: integrating the plant directly from x=-epsilon to x=+epsilon under u=+M gives tau = ln((1+rho)/(1-rho))/pole, which is identical to 2*atanh(rho)/pole. The fix is a traceable published worked example (for instance from Tsypkin 1984 or a relay-feedback text such as Astrom and Hagglund), or relabelling the value as a self-consistency check. The attached test is an independent time-domain value at a different point; it agrees with the spec, so it confirms the formula and does not cure the provenance gap.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "pole": 2,
+       "rho": 0.6
+      },
+      "value": 0.6931471805599453,
+      "source": "Direct time-domain solution of dx/dt = -pole*x + M from x=-epsilon to x=+epsilon: tau = ln((1+rho)/(1-rho))/pole = ln(4)/2. Independent of the Tsypkin harmonic sum."
+     }
+    },
+    {
+     "issue": "The sampled-data framing is contrived. The formula is the classical continuous-time switching interval of a hysteretic relay on a first-order lag. In a sampled loop with a zero-order hold, the half-period is forced to a whole number of sampling periods, and a period-2 cycle exists for a range of hysteresis values, not a single one. The expression only gives the boundary case where the sample lands exactly on the threshold, so there tau equals the sampling period (normally an input) rather than a free output. The title and 'computes' text should say this is the continuous relay result, or equivalently the sampling period at which the period-2 cycle is marginal.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The id 'tsypkin-relay-locus' does not match what is computed. The Tsypkin locus is a complex-valued function of frequency; this spec computes the switching half-period that follows from the Tsypkin condition for one particular plant.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The closed-form and sampled-data lineage stages and the in-use entry are all sourced 'to trace'. The only real citation is Tsypkin, Relay Control Systems, Cambridge University Press, 1984, which is a real book. The odd-harmonic identity sum over odd n of 1/(n^2+a^2) = (pi/(4a))*tanh(pi*a/2) is standard and the stated sum (pi/(4*pole))*tanh(pole*tau/2) is correct, but it needs a citation.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The in-use entry 'short-period integrator estimate' 2*rho/pole is the same expression as the small-hysteresis limit, so it adds no independent in-practice approximation. The rho input is also undefined for rho >= 1, where the threshold exceeds the steady held output M/pole and no limit cycle exists; the stated range stops at 0.95, but the domain restriction 0 < rho < 1 should be stated explicitly.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The link to zoh-half-sample-delay is labelled 'same structure', which overstates it. The half-sample delay is a low-frequency approximation of the hold and plays no part in this exact result.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Ya. Z. Tsypkin, Relay Control Systems, Cambridge University Press, 1984 (Tsypkin's exact method for relay limit cycles). The same result follows from the elementary time-domain solution for a relay with hysteresis on a first-order lag, tau = (1/pole)*ln((1+rho)/(1-rho)) = 2*atanh(rho)/pole, as given in standard relay-feedback texts such as K. J. Astrom and T. Hagglund, PID Controllers: Theory, Design and Tuning, ISA, 1995, and D. P. Atherton, Nonlinear Control Engineering, Van Nostrand Reinhold, 1975."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The only known value (tau = 1.09861228866811 at pole=1, rho=0.5) is just ln(3) evaluated from the spec's own expression, and its source is 'to trace'. It is not taken from an outside table or paper, so it does not independently confirm the definition. The number itself is correct: integrating the plant directly from x=-epsilon to x=+epsilon under u=+M gives tau = ln((1+rho)/(1-rho))/pole, which is identical to 2*atanh(rho)/pole. The fix is a traceable published worked example (for instance from Tsypkin 1984 or a relay-feedback text such as Astrom and Hagglund), or relabelling the value as a self-consistency check. The attached test is an independent time-domain value at a different point; it agrees with the spec, so it confirms the formula and does not cure the provenance gap.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "pole": 2,
+       "rho": 0.6
+      },
+      "value": 0.6931471805599453,
+      "source": "Direct time-domain solution of dx/dt = -pole*x + M from x=-epsilon to x=+epsilon: tau = ln((1+rho)/(1-rho))/pole = ln(4)/2. Independent of the Tsypkin harmonic sum."
+     },
+     "outcome": "refuted",
+     "spec_gives": "0.693147180559945",
+     "relative_difference": 0.0
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

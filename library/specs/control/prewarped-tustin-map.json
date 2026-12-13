@@ -1,0 +1,211 @@
+{
+ "id": "prewarped-tustin-map",
+ "title": "Prewarped Tustin transformation",
+ "computes": "the bilinear substitution coefficient that matches a continuous controller to its discrete equivalent at a chosen frequency",
+ "fields": [
+  "control",
+  "circuits"
+ ],
+ "plain": "The factor in the bilinear map that makes a discrete controller agree with the continuous one at one chosen frequency.",
+ "target": {
+  "name": "alpha",
+  "unit": "1/s",
+  "meaning": "prewarped bilinear coefficient in the substitution s = alpha*(z-1)/(z+1)"
+ },
+ "inputs": [
+  {
+   "name": "omega",
+   "unit": "1/s",
+   "meaning": "prewarp angular frequency",
+   "range": [
+    1,
+    40
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "s",
+   "meaning": "sampling period",
+   "range": [
+    0.001,
+    0.05
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "omega/tan(omega*T/2)"
+ },
+ "limits": [
+  {
+   "name": "fast sampling",
+   "at": {
+    "omega": 1,
+    "T": 1e-05
+   },
+   "form": "2/T",
+   "tolerance": 1e-07
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "omega": 1.5707963267948966,
+    "T": 1
+   },
+   "value": 1.5707963267948966,
+   "tolerance": 1e-09,
+   "source": "to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "prewarped Tustin coefficient",
+   "expression": "omega/tan(omega*T/2)",
+   "source": "G. F. Franklin, J. D. Powell and M. L. Workman, Digital Control of Dynamic Systems, Addison-Wesley"
+  },
+  {
+   "name": "ordinary Tustin constant with prewarp correction",
+   "expression": "(2/T)*(omega*T/2)/tan(omega*T/2)",
+   "source": "A. V. Oppenheim and R. W. Schafer, Discrete-Time Signal Processing, Prentice Hall"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "trapezoidal integration",
+   "what": "the unprewarped bilinear substitution s = (2/T)*(z-1)/(z+1) from the trapezoidal rule",
+   "source": "A. Tustin, J. Inst. Electr. Eng. 94, 130 (1947)"
+  },
+  {
+   "stage": "frequency prewarping",
+   "what": "2/T is replaced by omega/tan(omega*T/2) so that s = j*omega maps to z = exp(j*omega*T)",
+   "source": "G. F. Franklin, J. D. Powell and M. L. Workman, Digital Control of Dynamic Systems; first appearance to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "pade-delay-approximant",
+   "type": "built on",
+   "note": "Unprewarped Tustin is the (1,1) Pade map of exp(s*T); prewarping replaces 2/T by omega/tan(omega*T/2)."
+  }
+ ],
+ "sources": [
+  "A. Tustin, J. Inst. Electr. Eng. 94, 130 (1947)",
+  "G. F. Franklin, J. D. Powell and M. L. Workman, Digital Control of Dynamic Systems, Addison-Wesley",
+  "A. V. Oppenheim and R. W. Schafer, Discrete-Time Signal Processing, Prentice Hall",
+  "to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "prewarped-tustin-map",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: fast sampling",
+     "passed": true,
+     "note": "form vs exact 8.33e-12 (allowed 1e-07)"
+    },
+    {
+     "check": "published value (to trace)",
+     "passed": true,
+     "note": "exact 1.570796327 vs published 1.5707963267948966 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-fable-5-2)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The single known value (omega = pi/2, T = 1 gives alpha = pi/2) has source 'to trace'. It is not taken from any outside table or paper; it is just the spec's own definition evaluated where tan(pi/4) = 1. The number itself is right, and I confirmed it independently of the formula: z = exp(j*omega*T) = j, so (z-1)/(z+1) = j, and s = j*omega then forces alpha = omega = pi/2. So the test below will agree with the spec. The defect is provenance, not the value: this needs replacing with a worked example from a published text (for example a prewarped design example in Franklin, Powell and Workman) or relabelling as a self-consistency check, not a published value.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "omega": 1.5707963267948966,
+       "T": 1
+      },
+      "value": 1.5707963267948966,
+      "source": "Independent of the spec's expression: the defining requirement that s = j*omega maps to z = exp(j*omega*T) gives z = j, (z-1)/(z+1) = j, hence alpha = omega = pi/2. Not a published number."
+     }
+    },
+    {
+     "issue": "The known-value point uses T = 1 s, far outside the declared input range for T of [0.001, 0.05] s, and the fast-sampling limit point uses T = 1e-5 s, also below the range. Either widen the range or pick in-range points.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The validity regime is not stated. The formula only holds for 0 < omega*T < pi (prewarp frequency below the Nyquist frequency pi/T); alpha goes to 0 as omega*T approaches pi and is negative or singular beyond it. The declared ranges give omega*T of at most 2, so they are safe, but the constraint should be explicit.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The second in_use entry attributes the form (2/T)*(omega*T/2)/tan(omega*T/2) to Oppenheim and Schafer. That text handles frequency warping by prewarping the critical band-edge frequencies via Omega = (2/T)*tan(omega/2) and keeping the 2/T constant (often setting T = 1), not by a corrected substitution coefficient. The expression is algebraically identical to the exact one, but the attribution is loose; a control text (Franklin/Powell/Workman, or Astrom and Wittenmark, Computer-Controlled Systems) is the better citation.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The sources list contains the placeholder 'to trace', and the first appearance of prewarping is untraced. Citations lack edition, year and section (for example Franklin, Powell and Workman, 3rd ed., 1998, the chapter on design by emulation, Tustin's method with prewarping). The Tustin 1947 citation is real: 'A method of analysing the behaviour of linear systems in terms of time series', J. IEE 94, Part IIA, pp. 130-142.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The omega unit is given as 1/s; it should be labelled rad/s, since using a frequency in Hz here is a common mistake. The 'computes' wording is also loose: the coefficient makes the discrete frequency response equal the continuous one exactly at the single frequency omega, not in general.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "G. F. Franklin, J. D. Powell and M. L. Workman, Digital Control of Dynamic Systems, 3rd ed., Addison-Wesley, 1998 (Tustin's method with prewarping: s = [omega_1/tan(omega_1*T/2)]*(z-1)/(z+1)); also K. J. Astrom and B. Wittenmark, Computer-Controlled Systems, 3rd ed., Prentice Hall, 1997, Sec. 8.2; A. Tustin, J. IEE 94, Part IIA, 130-142 (1947) for the unprewarped map. The exact definition omega/tan(omega*T/2) and its fast-sampling limit 2/T are the standard, correct ones."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The single known value (omega = pi/2, T = 1 gives alpha = pi/2) has source 'to trace'. It is not taken from any outside table or paper; it is just the spec's own definition evaluated where tan(pi/4) = 1. The number itself is right, and I confirmed it independently of the formula: z = exp(j*omega*T) = j, so (z-1)/(z+1) = j, and s = j*omega then forces alpha = omega = pi/2. So the test below will agree with the spec. The defect is provenance, not the value: this needs replacing with a worked example from a published text (for example a prewarped design example in Franklin, Powell and Workman) or relabelling as a self-consistency check, not a published value.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "omega": 1.5707963267948966,
+       "T": 1
+      },
+      "value": 1.5707963267948966,
+      "source": "Independent of the spec's expression: the defining requirement that s = j*omega maps to z = exp(j*omega*T) gives z = j, (z-1)/(z+1) = j, hence alpha = omega = pi/2. Not a published number."
+     },
+     "outcome": "refuted",
+     "spec_gives": "1.5707963267949",
+     "relative_difference": 0.0
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

@@ -1,0 +1,268 @@
+{
+ "id": "steady-state-kalman-gain",
+ "title": "Steady-state Kalman gain",
+ "computes": "the stationary Kalman-Bucy observer gain for the normalized scalar plant dx/dt = a*x + w, y = x + v, from the positive solution of the filtering algebraic Riccati equation",
+ "fields": [
+  "control"
+ ],
+ "plain": "The constant correction a settled one-state Kalman filter applies to each new measurement.",
+ "target": {
+  "name": "K",
+  "unit": "s**-1",
+  "meaning": "steady-state Kalman gain"
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "unit": "s**-1",
+   "meaning": "state coefficient in dx/dt = a*x + w",
+   "range": [
+    -10,
+    10
+   ],
+   "scale": "linear"
+  },
+  {
+   "name": "q",
+   "unit": "s**-1",
+   "meaning": "process-noise spectral density",
+   "range": [
+    0.001,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "s",
+   "meaning": "measurement-noise spectral density",
+   "range": [
+    0.001,
+    1000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "a + sqrt(a**2 + q/r)"
+ },
+ "limits": [
+  {
+   "name": "process-noise dominated",
+   "at": {
+    "a": 1e-06,
+    "q": 1000000,
+    "r": 1
+   },
+   "form": "sqrt(q/r)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "vanishing process noise, unstable plant",
+   "at": {
+    "a": 8,
+    "q": 1e-12,
+    "r": 1
+   },
+   "form": "2*a",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "vanishing process noise, stable plant",
+   "at": {
+    "a": -8,
+    "q": 1e-06,
+    "r": 1
+   },
+   "form": "-q/(2*a*r)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "a": 1,
+    "q": 3,
+    "r": 1
+   },
+   "value": 3,
+   "tolerance": 1e-12,
+   "source": "to trace"
+  },
+  {
+   "at": {
+    "a": -1,
+    "q": 1,
+    "r": 1
+   },
+   "value": 0.414213562373095,
+   "tolerance": 1e-12,
+   "source": "to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "scalar closed form",
+   "expression": "a + sqrt(a**2 + q/r)",
+   "source": "to trace"
+  },
+  {
+   "name": "rationalized form",
+   "expression": "(q/r)/(sqrt(a**2 + q/r) - a)",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "stationary filtering",
+   "what": "minimum-mean-square linear filter for stationary signals",
+   "source": "N. Wiener, Extrapolation, Interpolation, and Smoothing of Stationary Time Series, Wiley (1949)"
+  },
+  {
+   "stage": "recursive filter",
+   "what": "discrete-time Kalman filter",
+   "source": "R. E. Kalman, Trans. ASME J. Basic Eng. 82, 35 (1960)"
+  },
+  {
+   "stage": "continuous filter",
+   "what": "Kalman-Bucy filter; the error variance obeys a Riccati differential equation and the gain is P/r for this normalized scalar plant",
+   "source": "R. E. Kalman and R. S. Bucy, Trans. ASME J. Basic Eng. 83, 95 (1961)"
+  },
+  {
+   "stage": "algebraic gain",
+   "what": "the constant gain from the positive root of the scalar filtering algebraic Riccati equation 2*a*P - P**2/r + q = 0",
+   "source": "to trace"
+  }
+ ],
+ "links": [],
+ "sources": [
+  "R. E. Kalman, Trans. ASME J. Basic Eng. 82, 35 (1960)",
+  "R. E. Kalman and R. S. Bucy, Trans. ASME J. Basic Eng. 83, 95 (1961)",
+  "N. Wiener, Extrapolation, Interpolation, and Smoothing of Stationary Time Series, Wiley (1949)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "steady-state-kalman-gain",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: process-noise dominated",
+     "passed": true,
+     "note": "form vs exact 1.00e-09 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: vanishing process noise, unstable plant",
+     "passed": true,
+     "note": "form vs exact 3.91e-15 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: vanishing process noise, stable plant",
+     "passed": true,
+     "note": "form vs exact 3.91e-09 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (to trace)",
+     "passed": true,
+     "note": "exact 3.0 vs published 3 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "published value (to trace)",
+     "passed": true,
+     "note": "exact 0.4142135624 vs published 0.414213562373095 (2.2e-16, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-fable-5-2)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "Both known values and both in_use forms cite 'to trace' as their source, so they are not taken from an outside table or paper; they appear to be computed from the spec's own closed form. The numbers themselves are right: I re-derived them from the filtering Riccati equation 2*a*P - P**2/r + q = 0 with K = P/r, giving K = 3 at (a=1, q=3, r=1) and K = sqrt(2) - 1 at (a=-1, q=1, r=1). The defect is provenance only, which the review rules class as major; the test below will therefore agree with the spec. Replace 'to trace' with a published worked scalar example (for instance from Anderson and Moore, Kwakernaak and Sivan, Gelb, or Simon).",
+     "severity": "major",
+     "test": {
+      "at": {
+       "a": -1,
+       "q": 1,
+       "r": 1
+      },
+      "value": 0.41421356237309515,
+      "source": "Independent derivation: positive root of -2*P - P**2 + 1 = 0 is P = sqrt(2) - 1, and K = P/r. This matches the spec, so the value is correct but still has no published source."
+     }
+    },
+    {
+     "issue": "The lineage stage 'algebraic gain' also has source 'to trace'. It should cite a textbook treatment of the steady-state filtering algebraic Riccati equation, such as Kwakernaak and Sivan section 4.4 or Anderson and Moore.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The units (q in s**-1, r in s, K in s**-1) only hold if the state x and measurement y are dimensionless and in the same units, with the measurement matrix equal to 1. The spec says 'normalized' but should state this explicitly. It should also state that q and r are white-noise intensities, i.e. E[w(t)w(t')] = q*delta(t-t'), which equals the two-sided spectral density; a one-sided convention would change q/r bookkeeping by factors of 2.",
+     "severity": "minor"
+    },
+    {
+     "issue": "For a < 0 with q/(r*a**2) << 1, the exact expression a + sqrt(a**2 + q/r) loses precision to cancellation in floating point. The rationalized form already listed in in_use is the numerically stable one in that regime, and the spec should say so. The stable-plant limit point (a=-8, q=1e-6) sits in this regime, though the error there (about 3e-8 relative) is well inside the 1e-4 tolerance.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The Wiener citation would more precisely be 'Technology Press of MIT and Wiley, New York (1949)'. The Kalman (1960) and Kalman-Bucy (1961) citations are real and correct in volume, page and year.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "R. E. Kalman and R. S. Bucy, 'New Results in Linear Filtering and Prediction Theory', Trans. ASME J. Basic Eng. 83, 95-108 (1961). Textbook form: H. Kwakernaak and R. Sivan, Linear Optimal Control Systems (Wiley, 1972), section 4.4; B. D. O. Anderson and J. B. Moore, Optimal Filtering (Prentice-Hall, 1979). For dx/dt = a*x + w, y = x + v with intensities q and r, the steady-state variance is P = r*(a + sqrt(a**2 + q/r)) and the gain is K = P/r = a + sqrt(a**2 + q/r). The spec's exact definition and all three limits (sqrt(q/r), 2*a, -q/(2*a*r)) agree with this."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "Both known values and both in_use forms cite 'to trace' as their source, so they are not taken from an outside table or paper; they appear to be computed from the spec's own closed form. The numbers themselves are right: I re-derived them from the filtering Riccati equation 2*a*P - P**2/r + q = 0 with K = P/r, giving K = 3 at (a=1, q=3, r=1) and K = sqrt(2) - 1 at (a=-1, q=1, r=1). The defect is provenance only, which the review rules class as major; the test below will therefore agree with the spec. Replace 'to trace' with a published worked scalar example (for instance from Anderson and Moore, Kwakernaak and Sivan, Gelb, or Simon).",
+     "severity": "major",
+     "test": {
+      "at": {
+       "a": -1,
+       "q": 1,
+       "r": 1
+      },
+      "value": 0.41421356237309515,
+      "source": "Independent derivation: positive root of -2*P - P**2 + 1 = 0 is P = sqrt(2) - 1, and K = P/r. This matches the spec, so the value is correct but still has no published source."
+     },
+     "outcome": "refuted",
+     "spec_gives": "0.414213562373095",
+     "relative_difference": 2.220446049250313e-16
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

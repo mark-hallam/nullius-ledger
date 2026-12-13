@@ -1,0 +1,237 @@
+{
+ "id": "ziegler-nichols-reaction-curve-pid",
+ "title": "Ziegler-Nichols reaction-curve PID",
+ "computes": "the magnitude of the ideal PID whose proportional gain, integral time and derivative time are the Ziegler-Nichols reaction-curve settings from the plant gain, lag and apparent dead time",
+ "fields": [
+  "control",
+  "chemical engineering"
+ ],
+ "plain": "How large a PID controller is, at a given frequency, after it is tuned from the step-response gain, lag and apparent dead time.",
+ "target": {
+  "name": "mag",
+  "unit": "1",
+  "meaning": "magnitude of the ideal PID controller"
+ },
+ "inputs": [
+  {
+   "name": "K",
+   "unit": "1",
+   "meaning": "plant gain, steady change in the controlled variable per change in the manipulated variable",
+   "range": [
+    0.2,
+    5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau",
+   "unit": "s",
+   "meaning": "apparent lag read from the reaction-curve tangent",
+   "range": [
+    0.5,
+    40
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "s",
+   "meaning": "apparent dead time, where the reaction-curve tangent meets the initial value",
+   "range": [
+    0.2,
+    20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "w",
+   "unit": "1/s",
+   "meaning": "angular frequency",
+   "range": [
+    0.01,
+    100
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(6/5)*tau/(K*L)*sqrt(1+((L*w)/2-1/(2*L*w))**2)"
+ },
+ "limits": [
+  {
+   "name": "high frequency",
+   "at": {
+    "K": 1,
+    "tau": 5,
+    "L": 1,
+    "w": 100000.0
+   },
+   "form": "(3/5)*tau*w/K",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "low frequency",
+   "at": {
+    "K": 1,
+    "tau": 5,
+    "L": 1,
+    "w": 1e-06
+   },
+   "form": "(3/5)*tau/(K*L**2*w)",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "K": 1,
+    "tau": 1,
+    "L": 1,
+    "w": 1
+   },
+   "value": 1.2,
+   "tolerance": 1e-06,
+   "source": "J. G. Ziegler and N. B. Nichols, Trans. ASME 64, 759 (1942): the PID reaction-curve gain is 1.2/(R*L). For R = K/tau = 1 and L = 1 that printed gain is 1.2, and at angular frequency 1/L the integral and derivative terms cancel so the magnitude equals it."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "proportional gain",
+   "expression": "1.2*tau/(K*L)",
+   "source": "J. G. Ziegler and N. B. Nichols, Trans. ASME 64, 759 (1942)"
+  },
+  {
+   "name": "integral time",
+   "expression": "2*L",
+   "source": "J. G. Ziegler and N. B. Nichols, Trans. ASME 64, 759 (1942)"
+  },
+  {
+   "name": "derivative time",
+   "expression": "0.5*L",
+   "source": "J. G. Ziegler and N. B. Nichols, Trans. ASME 64, 759 (1942)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "reaction-curve experiment",
+   "what": "An open-loop step is summarized by its unit reaction rate and apparent dead time, and the PID settings are chosen to aim at a quarter-amplitude decay.",
+   "source": "J. G. Ziegler and N. B. Nichols, Trans. ASME 64, 759 (1942)"
+  },
+  {
+   "stage": "first-order-plus-dead-time form",
+   "what": "The unit reaction rate of a curve with gain K and lag tau is K/tau, which gives proportional gain (6/5)*tau/(K*L), integral time 2*L and derivative time L/2.",
+   "source": "Ziegler and Nichols, Trans. ASME 64, 759 (1942); D. E. Seborg, T. F. Edgar and D. A. Mellichamp, Process Dynamics and Control"
+  },
+  {
+   "stage": "ideal PID magnitude",
+   "what": "Those three settings in the parallel PID give the magnitude above. Whether the 1942 pneumatic controller used an interacting product form that rescales the three numbers is to trace.",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "relay-describing-function-ultimate-gain",
+   "type": "counterpart",
+   "note": "The same 1942 paper's closed-loop rules use the ultimate gain; a relay experiment measures that gain."
+  },
+  {
+   "to": "log-decrement-damping-ratio",
+   "type": "design criterion",
+   "note": "The rules were chosen to approach a decay ratio of one quarter, a log decrement of ln(4)."
+  }
+ ],
+ "sources": [
+  "J. G. Ziegler and N. B. Nichols, Optimum settings for automatic controllers, Trans. ASME 64, 759-768 (1942)",
+  "D. E. Seborg, T. F. Edgar and D. A. Mellichamp, Process Dynamics and Control",
+  "K. J. Astrom and T. Hagglund, PID Controllers: Theory, Design, and Tuning, ISA (1995)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "ziegler-nichols-reaction-curve-pid",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.6e-32 over 5 points"
+    },
+    {
+     "check": "limit: high frequency",
+     "passed": true,
+     "note": "form vs exact 1.00e-10 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: low frequency",
+     "passed": true,
+     "note": "form vs exact 1.00e-12 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (J. G. Ziegler and N. B. Nichols, Trans. ASME 64, 759 (1942): the PID reaction-curve gain is 1.2/(R*L). For R = K/tau = 1 and L = 1 that printed gain is 1.2, and at angular frequency 1/L the integral and derivative terms cancel so the magnitude equals it.)",
+     "passed": true,
+     "note": "exact 1.2 vs published 1.2 (0.0e+00, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-fable-5-2)",
+   "verdict": "correct",
+   "issues": [
+    {
+     "issue": "The published value is only partly independent. The 1.2 is the printed Ziegler-Nichols coefficient 1.2/(R*L), but the point w = 1/L is chosen so the integral and derivative terms cancel, so it checks only the proportional gain. The integral time 2*L and derivative time L/2 are checked only through the two limits (Kp*Td = (3/5)*tau/K and Kp/Ti = (3/5)*tau/(K*L**2)), which are correct and do test different laws.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The 1942 paper gives the PID sensitivity as a range, 1.2/(R*L) to 2.0/(R*L), with reset rate 0.5/L and pre-act time 0.5*L. The spec uses the lower end, 1.2, which is the textbook convention (Seborg et al.; Astrom and Hagglund). The wording should say this.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The plant gain K is given unit '1' and the magnitude unit '1'. In general K has units of controlled variable per manipulated variable and the controller gain has the inverse units. The dimensionless form holds only when both signals are in the same normalised units, such as percent of span.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The spec applies the settings to the ideal non-interacting PID, Kp*(1 + 1/(Ti*s) + Td*s), which is the standard textbook reading. The original pneumatic controller was closer to an interacting (series) form, as the spec's lineage already notes as 'to trace'. Stating the assumed form in 'computes' would remove the ambiguity.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The Seborg, Edgar and Mellichamp source has no edition, publisher or year (Wiley; for example 2nd ed. 2004). The Ziegler-Nichols citation (Trans. ASME 64, 759-768, 1942) and Astrom and Hagglund (ISA, 1995) are real and correctly cited.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "J. G. Ziegler and N. B. Nichols, Optimum settings for automatic controllers, Trans. ASME 64, 759-768 (1942): open-loop reaction-curve PID settings Kp = 1.2/(R*L), Ti = 2*L, Td = 0.5*L with R = K/tau. Tabulated in K. J. Astrom and T. Hagglund, PID Controllers: Theory, Design, and Tuning, 2nd ed., ISA (1995), ch. 4, and in Seborg, Edgar and Mellichamp, Process Dynamics and Control (Wiley). For the ideal PID, |C(jw)| = Kp*sqrt(1 + (Td*w - 1/(Ti*w))**2) = (6/5)*tau/(K*L)*sqrt(1 + (L*w/2 - 1/(2*L*w))**2), which matches the spec."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

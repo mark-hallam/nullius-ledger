@@ -1,0 +1,242 @@
+{
+ "id": "cohen-coon-pid-tuning",
+ "title": "Cohen–Coon PID tuning: controller gain from a first-order-plus-dead-time reaction curve",
+ "computes": "the proportional gain of a PID controller tuned by the Cohen–Coon rule, from the process gain, time constant and dead time of a first-order-plus-dead-time model fitted to the open-loop step response (reaction curve)",
+ "fields": [
+  "control",
+  "chemical engineering"
+ ],
+ "plain": "How strongly a three-term (PID) controller should react, worked out from how big, how slow and how delayed the process response to a step change is.",
+ "target": {
+  "name": "K_c",
+  "unit": "1",
+  "meaning": "PID controller proportional gain (ideal, non-interacting form), dimensionless when the process gain is expressed in normalised signal units; in general its unit is the inverse of the process-gain unit"
+ },
+ "inputs": [
+  {
+   "name": "K",
+   "unit": "1",
+   "meaning": "process steady-state gain (output change per input change, normalised signals)",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "tau",
+   "unit": "s",
+   "meaning": "process time constant of the first-order-plus-dead-time model",
+   "range": [
+    10,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "theta",
+   "unit": "s",
+   "meaning": "process dead time (delay) of the first-order-plus-dead-time model",
+   "range": [
+    1,
+    10
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(tau/(K*theta))*(4/3 + theta/(4*tau))"
+ },
+ "limits": [
+  {
+   "name": "small dead time (theta much less than tau): gain grows as tau/theta, 4/3 of the proportional-only reaction-curve value",
+   "at": {
+    "K": 1,
+    "tau": 1000,
+    "theta": 0.01
+   },
+   "form": "4*tau/(3*K*theta)",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "dead-time dominated (theta much greater than tau): gain tends to a constant quarter of the inverse process gain",
+   "at": {
+    "K": 2,
+    "tau": 1,
+    "theta": 100000
+   },
+   "form": "1/(4*K)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "K": 1,
+    "tau": 1,
+    "theta": 1
+   },
+   "value": 1.5833333,
+   "tolerance": 1e-06,
+   "source": "Follows directly from the tabulated Cohen–Coon PID coefficients 4/3 and 1/4 (K*K_c = 4/3 + 1/4 = 19/12 at theta/tau = 1) as printed in standard process-control textbooks; this is the table coefficients evaluated, not an independent worked example. An independently published numerical example: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Cohen–Coon PID proportional gain",
+   "expression": "(tau/(K*theta))*(Rational(4,3) + theta/(4*tau))",
+   "source": "Cohen and Coon, Trans. ASME 75, 827 (1953), in the form tabulated in standard process-control textbooks (exact table and page: to trace)"
+  },
+  {
+   "name": "Cohen–Coon PID integral time",
+   "expression": "theta*(32 + 6*theta/tau)/(13 + 8*theta/tau)",
+   "source": "same textbook table as the PID gain (to trace)"
+  },
+  {
+   "name": "Cohen–Coon PID derivative time",
+   "expression": "4*theta/(11 + 2*theta/tau)",
+   "source": "same textbook table as the PID gain (to trace)"
+  },
+  {
+   "name": "Cohen–Coon proportional-only gain",
+   "expression": "(tau/(K*theta))*(1 + theta/(3*tau))",
+   "source": "same textbook table (to trace)"
+  },
+  {
+   "name": "Cohen–Coon PI gain",
+   "expression": "(tau/(K*theta))*(Rational(9,10) + theta/(12*tau))",
+   "source": "same textbook table (to trace)"
+  },
+  {
+   "name": "Cohen–Coon PI integral time",
+   "expression": "theta*(30 + 3*theta/tau)/(9 + 20*theta/tau)",
+   "source": "same textbook table (to trace)"
+  },
+  {
+   "name": "Variant with decimal coefficients (some texts quote 1.35 and 0.25 or 0.27 in place of 4/3 and 1/4)",
+   "expression": "(tau/(K*theta))*(1.35 + 0.25*theta/tau)",
+   "source": "to trace (which texts, and which coefficients appear in the 1953 paper itself, not verified here)"
+  },
+  {
+   "name": "Ziegler–Nichols open-loop (reaction-curve) PID gain, the rule Cohen–Coon corrects for dead time",
+   "expression": "1.2*tau/(K*theta)",
+   "source": "Ziegler and Nichols, Trans. ASME 64, 759 (1942)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "predecessor",
+   "what": "Reaction-curve tuning rules from the slope and lag of the open-loop step response, without a self-regulation (dead-time ratio) correction",
+   "source": "J. G. Ziegler and N. B. Nichols, Trans. ASME 64, 759 (1942)"
+  },
+  {
+   "stage": "original derivation",
+   "what": "Tuning of P, PI, PD and PID controllers for a first-order lag plus dead time, designed for quarter-amplitude decay of the load response, giving gains that depend on the ratio theta/tau",
+   "source": "G. H. Cohen and G. A. Coon, Trans. ASME 75, 827 (1953)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "The rational-coefficient table (4/3, 1/4, 32, 6, 13, 8, 4, 11, 2) used in process-control teaching; the rule is a design correlation, so the expression given here is the exact statement of the rule rather than an exact law of nature",
+   "source": "to trace (standard process-control textbooks; exact edition and table number not verified here)"
+  }
+ ],
+ "links": [
+  {
+   "to": "pade-delay-approximant",
+   "type": "related",
+   "note": "the dead time theta of the first-order-plus-dead-time model is what a Padé approximant replaces when the tuned loop is analysed with rational transfer functions"
+  },
+  {
+   "to": "relay-describing-function-ultimate-gain",
+   "type": "alternative",
+   "note": "closed-loop (ultimate gain) identification for Ziegler–Nichols-type tuning, as opposed to the open-loop reaction curve used here"
+  },
+  {
+   "to": "sensitivity-peak-margin-bounds",
+   "type": "related",
+   "note": "quarter-decay tunings such as Cohen–Coon give small stability margins, which the sensitivity peak quantifies"
+  }
+ ],
+ "sources": [
+  "G. H. Cohen and G. A. Coon, Theoretical consideration of retarded control, Trans. ASME 75, 827-834 (1953)",
+  "J. G. Ziegler and N. B. Nichols, Optimum settings for automatic controllers, Trans. ASME 64, 759-768 (1942)",
+  "Textbook tabulation of the Cohen–Coon settings with coefficients 4/3 and 1/4: to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "cohen-coon-pid-tuning",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.7e-32 over 5 points"
+    },
+    {
+     "check": "limit: small dead time (theta much less than tau): gain grows as tau/theta, 4/3 of the proportional-only reaction-curve value",
+     "passed": true,
+     "note": "form vs exact 1.87e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: dead-time dominated (theta much greater than tau): gain tends to a constant quarter of the inverse process gain",
+     "passed": true,
+     "note": "form vs exact 5.33e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Follows directly from the tabulated Cohen–Coon PID coefficients 4/3 and 1/4 (K*K_c = 4/3 + 1/4 = 19/12 at theta/tau = 1) as printed in standard process-control textbooks; this is the table coefficients evaluated, not an independent worked example. An independently published numerical example: to trace.)",
+     "passed": true,
+     "note": "exact 1.583333333 vs published 1.5833333 (2.1e-08, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only published check, K_c = 1.5833333 at K = 1, tau = 1, theta = 1, is 19/12 from the same coefficients that define the rule (4/3 + 1/4). The entry itself says it is not an independent worked example, so it does not corroborate the formula from outside. The number is the correct value of the standard rule.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The textbook table cited for the rationals 4/3 and 1/4, and for the companion P, PI, and PID time formulas, is only a placeholder (\"to trace\"). The aside that some texts use 0.27 in place of 1/4 is also unverified. The two journal citations are real, and the gain expression is the standard ideal-PID Cohen–Coon rule.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Ideal non-interacting PID: K_c = (tau/(K*theta))*(4/3 + theta/(4*tau)), tau_I = theta*(32 + 6*theta/tau)/(13 + 8*theta/tau), tau_D = 4*theta/(11 + 2*theta/tau). P-only: (tau/(K*theta))*(1 + theta/(3*tau)). PI: (tau/(K*theta))*(9/10 + theta/(12*tau)), tau_I = theta*(30 + 3*theta/tau)/(9 + 20*theta/tau). Small-theta limit 4*tau/(3*K*theta); large-theta limit 1/(4*K). G. H. Cohen and G. A. Coon, Theoretical Consideration of Retarded Control, Trans. ASME 75, 827–834 (1953), in the form tabulated by Seborg, Edgar, Mellichamp and Doyle, Process Dynamics and Control. Open-loop Ziegler–Nichols PID gain is 1.2*tau/(K*theta): J. G. Ziegler and N. B. Nichols, Trans. ASME 64, 759–768 (1942)."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

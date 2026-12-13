@@ -1,0 +1,229 @@
+{
+ "id": "llc-fha-voltage-gain",
+ "title": "LLC fundamental-harmonic voltage gain",
+ "computes": "The normalized DC conversion ratio of an LLC resonant tank (series L_r and C_r, magnetizing L_m across the rectifier) in the first-harmonic approximation: square-wave bridge and capacitor-input rectifier replaced by their fundamentals, load by R_ac = 8 R_L/pi**2. With L_n = L_m/L_r, f_n = f_s/f_r, f_r = 1/(2*pi*sqrt(L_r*C_r)) and Q = sqrt(L_r/C_r)/R_ac, the ratio equals 2*n*V_out/V_in for a half-bridge (n the transformer turns ratio) and is identically 1 at f_n = 1.",
+ "fields": [
+  "circuits"
+ ],
+ "plain": "How the DC voltage gain of an LLC resonant converter depends on load, the magnetizing-to-resonant inductance ratio, and switching frequency, keeping only the fundamental of the square waves.",
+ "target": {
+  "name": "M",
+  "unit": "1",
+  "meaning": "normalized fundamental-harmonic voltage gain, 2*n*V_out/V_in for a half-bridge"
+ },
+ "inputs": [
+  {
+   "name": "fn",
+   "unit": "1",
+   "meaning": "switching frequency divided by the series resonant frequency 1/(2*pi*sqrt(L_r*C_r))",
+   "range": [
+    0.3,
+    2.5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Q",
+   "unit": "1",
+   "meaning": "series-tank quality factor sqrt(L_r/C_r)/R_ac, with R_ac the rectifier fundamental resistance",
+   "range": [
+    0.15,
+    8
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "Ln",
+   "unit": "1",
+   "meaning": "magnetizing inductance divided by the series resonant inductance",
+   "range": [
+    2,
+    10
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "Ln*fn**2/sqrt(((Ln+1)*fn**2-1)**2+(Q*Ln*fn*(fn**2-1))**2)"
+ },
+ "limits": [
+  {
+   "name": "low frequency",
+   "at": {
+    "fn": 0.001,
+    "Q": 0.2,
+    "Ln": 4
+   },
+   "form": "Ln*fn**2",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "high frequency at vanishing load",
+   "at": {
+    "fn": 500,
+    "Q": 1e-06,
+    "Ln": 5
+   },
+   "form": "Ln/(Ln+1)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "series resonant tank, magnetizing branch open",
+   "at": {
+    "fn": 1.5,
+    "Q": 1,
+    "Ln": 10000
+   },
+   "form": "1/sqrt(1+Q**2*(fn-1/fn)**2)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "fn": 1,
+    "Q": 0.5,
+    "Ln": 5
+   },
+   "value": 1,
+   "tolerance": 1e-12,
+   "source": "B. Yang, Ph.D. dissertation, Virginia Tech (2003): the normalized LLC gain is identically 1 at the series resonant frequency for any load and inductance ratio"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Yang modulus",
+   "expression": "Ln*fn**2/sqrt(((Ln+1)*fn**2-1)**2+(Q*Ln*fn*(fn**2-1))**2)",
+   "source": "B. Yang, Topology Investigation of Front End DC/DC Converter for Distributed Power System, Ph.D. dissertation, Virginia Tech, 2003"
+  },
+  {
+   "name": "design-note real form",
+   "expression": "1/sqrt((1+1/Ln-1/(Ln*fn**2))**2+Q**2*(fn-1/fn)**2)",
+   "source": "H. Huang, Designing an LLC Resonant Half-Bridge Power Converter, Texas Instruments seminar SLUP263 (2010); same algebra in Hangseok Choi, Fairchild application note AN-4151, with inductance ratio m = Ln+1"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "method",
+   "what": "First-harmonic analysis: replace the bridge square wave and the rectifier by their fundamental components and a load resistance R_ac",
+   "source": "R. L. Steigerwald, IEEE Trans. Power Electronics 3, 174 (1988), for the SRC, PRC and series-parallel tanks"
+  },
+  {
+   "stage": "LLC tank",
+   "what": "The same approximation applied to the L_r, L_m, C_r tank, giving M(fn, Ln, Q) with unity gain at the series resonance",
+   "source": "B. Yang, F. C. Lee, A. J. Zhang and G. Huang, APEC 2002; B. Yang, Ph.D. dissertation, Virginia Tech, 2003"
+  },
+  {
+   "stage": "design charts",
+   "what": "The three-parameter gain used to pick Ln and Q so the required gain lies between the series resonance and the peak",
+   "source": "H. Huang, Texas Instruments SLUP263 (2010)"
+  }
+ ],
+ "links": [
+  {
+   "to": "series-rlc-half-power-bandwidth",
+   "type": "same structure",
+   "note": "Q = sqrt(L_r/C_r)/R_ac is the series-tank quality factor whose reciprocal is the half-power bandwidth of that series RLC"
+  }
+ ],
+ "sources": [
+  "B. Yang, Topology Investigation of Front End DC/DC Converter for Distributed Power System, Ph.D. dissertation, Virginia Tech (2003)",
+  "R. L. Steigerwald, A Comparison of Half-Bridge Resonant Converter Topologies, IEEE Trans. Power Electronics 3, 174 (1988)",
+  "H. Huang, Designing an LLC Resonant Half-Bridge Power Converter, Texas Instruments Power Supply Design Seminar SLUP263 (2010)",
+  "Hangseok Choi, Half-Bridge LLC Resonant Converter Design Using FSFR-Series Fairchild Power Switch, Fairchild application note AN-4151"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "llc-fha-voltage-gain",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: low frequency",
+     "passed": true,
+     "note": "form vs exact 4.68e-06 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: high frequency at vanishing load",
+     "passed": true,
+     "note": "form vs exact 5.80e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: series resonant tank, magnetizing branch open",
+     "passed": true,
+     "note": "form vs exact 3.28e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (B. Yang, Ph.D. dissertation, Virginia Tech (2003): the normalized LLC gain is identically 1 at the series resonant frequency for any load and inductance ratio)",
+     "passed": true,
+     "note": "exact 1.0 vs published 1 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-fable-5-2)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The load resistance is written as R_ac = 8 R_L/pi**2 while the target uses a transformer turns ratio n. With a transformer, the resistance in Q must be referred to the primary: R_ac = 8 n**2 R_L/pi**2 (as in SLUP263 and AN-4151). The stated form is only right for n = 1 or if R_L is already primary-referred. This is wording in 'computes' and the Q meaning; the exact expression is unaffected.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The only known value is the unity gain at fn = 1, which the expression satisfies for any Q and Ln by construction. It is a genuinely published property (Yang; SLUP263), but it is a weak check: it does not test the Q or Ln dependence. An independent charted point, such as a peak-gain value from the SLUP263 or AN-4151 curves, would be stronger.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Regime caveat missing. The first-harmonic approximation is accurate only near fn = 1. Over the stated input range (fn from 0.3 to 2.5, Q up to 8) it departs noticeably from the true DC gain, especially below resonance (discontinuous rectifier conduction, and the capacitive region below the gain peak) and at light load well above resonance. The spec should say that M is the first-harmonic model's gain, not the exact converter gain, away from resonance.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Link note wording: 1/Q is the fractional half-power bandwidth (delta f / f_r) of the series RLC, not the bandwidth itself.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The in_use label 'Yang modulus' is not a standard name, and Yang's dissertation writes the gain in its own notation. The explicit form given is exactly the magnitude of SLUP263's gain equation, Ln*fn**2/([(Ln+1)*fn**2-1] + j[(fn**2-1)*fn*Qe*Ln]), so SLUP263 is the cleaner attribution for this exact expression. The design-note real form is algebraically identical to it (divide through by Ln*fn**2), and the AN-4151 mapping m = Ln+1 is right.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "H. Huang, Designing an LLC Resonant Half-Bridge Power Converter, Texas Instruments Power Supply Design Seminar SEM1900, SLUP263 (2010): Mg = |Ln*fn^2 / ([(Ln+1)*fn^2 - 1] + j[(fn^2 - 1)*fn*Qe*Ln])|, with Qe = sqrt(Lr/Cr)/Re, Re = 8 n^2 R_L/pi^2 and Vo = Mg*Vin/(2n) for a half-bridge. Equivalent form in H. Choi, Fairchild AN-4151 (m = Ln+1). Method from R. L. Steigerwald, IEEE Trans. Power Electron. 3(2), 174-182 (1988); LLC application in B. Yang, F. C. Lee, A. J. Zhang, G. Huang, APEC 2002, and B. Yang, Ph.D. dissertation, Virginia Tech (2003). I checked the exact expression, the three limits (Ln*fn^2 at low frequency, Ln/(Ln+1) at high frequency and no load, the series-resonant form as Ln goes to infinity), the half-bridge normalization 2*n*V_out/V_in, and the citations from memory, without tools; all are correct and standard."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

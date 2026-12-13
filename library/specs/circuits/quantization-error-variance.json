@@ -1,0 +1,206 @@
+{
+ "id": "quantization-error-variance",
+ "title": "Quantization error variance",
+ "computes": "the mean-square true error of an infinite uniform mid-tread quantizer for a zero-mean Gaussian signal, which is Bennett's busy-signal value of one twelfth of the squared step once the signal covers many levels",
+ "fields": [
+  "circuits",
+  "mathematics"
+ ],
+ "plain": "How much mean-square error you add by rounding a Gaussian signal to evenly spaced levels, and the one-twelfth-of-a-step-squared law that holds when the signal is busy.",
+ "target": {
+  "name": "mse",
+  "unit": "kg**2*m**4/(s**6*A**2)",
+  "meaning": "quantization-error variance"
+ },
+ "inputs": [
+  {
+   "name": "Delta",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "quantization step of a uniform mid-tread quantizer",
+   "range": [
+    0.1,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "sigma",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "standard deviation of a zero-mean Gaussian input",
+   "range": [
+    2,
+    40
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "Delta**2/12 + nsum(((-1)**k)*Delta**2*exp(-2*pi**2*k**2*sigma**2/Delta**2)/(pi**2*k**2), k, 1, oo)"
+ },
+ "limits": [
+  {
+   "name": "busy signal",
+   "at": {
+    "Delta": 0.1,
+    "sigma": 100
+   },
+   "form": "Delta**2/12",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "signal inside the central step",
+   "at": {
+    "Delta": 1,
+    "sigma": 0.05
+   },
+   "form": "sigma**2",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Delta": 1,
+    "sigma": 5
+   },
+   "value": 0.0833333333333333,
+   "tolerance": 1e-06,
+   "source": "W. R. Bennett, Bell Syst. Tech. J. 27, 446 (1948): busy-signal mean-square error is the square of the step divided by twelve"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Bennett busy-signal model",
+   "expression": "Delta**2/12",
+   "source": "W. R. Bennett, Bell Syst. Tech. J. 27, 446 (1948)"
+  },
+  {
+   "name": "uniform error on one step",
+   "expression": "Integral(x**2, (x, -Delta/2, Delta/2))/Delta",
+   "source": "W. R. Bennett, Bell Syst. Tech. J. 27, 446 (1948)"
+  },
+  {
+   "name": "leading Widrow correction",
+   "expression": "Delta**2/12 - Delta**2*exp(-2*pi**2*sigma**2/Delta**2)/pi**2",
+   "source": "to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "grouped-data correction",
+   "what": "Sheppard's correction subtracts one twelfth of the square of the bin width from the grouped second moment",
+   "source": "W. F. Sheppard, Proc. London Math. Soc. 29, 353 (1898)"
+  },
+  {
+   "stage": "busy-signal model",
+   "what": "for a signal that crosses many steps, the true rounding error is treated as uniform on one step, so its mean square is Delta**2/12",
+   "source": "W. R. Bennett, Bell Syst. Tech. J. 27, 446 (1948)"
+  },
+  {
+   "stage": "exact characteristic-function series",
+   "what": "the periodic square of the mid-tread sawtooth has cosine coefficients (-1)**k*Delta**2/(pi**2*k**2), so the mean square is Delta**2/12 plus that series sampled on the Gaussian characteristic function",
+   "source": "B. Widrow, Trans. AIEE Part II, 79, 555 (1961); to trace"
+  }
+ ],
+ "links": [],
+ "sources": [
+  "W. F. Sheppard, Proc. London Math. Soc. 29, 353 (1898)",
+  "W. R. Bennett, Bell Syst. Tech. J. 27, 446 (1948)",
+  "B. Widrow, Trans. AIEE Part II, 79, 555 (1961); to trace",
+  "B. Widrow and I. Kollár, Quantization Noise, Cambridge University Press (2008); to trace",
+  "R. M. Gray and D. L. Neuhoff, IEEE Trans. Inf. Theory 44, 2325 (1998)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "quantization-error-variance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: busy signal",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: signal inside the central step",
+     "passed": true,
+     "note": "form vs exact 5.98e-23 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (W. R. Bennett, Bell Syst. Tech. J. 27, 446 (1948): busy-signal mean-square error is the square of the step divided by twelve)",
+     "passed": true,
+     "note": "exact 0.08333333333 vs published 0.0833333333333333 (4.4e-16, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-fable-5-2)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The exact definition is correct and standard. On one step the squared mid-tread sawtooth is x**2 = Delta**2/12 + sum_k (-1)**k*Delta**2/(pi**2*k**2)*cos(2*pi*k*x/Delta), and the Gaussian average of each cosine is exp(-2*pi**2*k**2*sigma**2/Delta**2). This matches Widrow and Kollár's Gaussian result, the units are volts squared, and both limits are the right laws. However, the declared input range (sigma/Delta from 2 to 400) never exercises the series: the largest correction there is about exp(-79) relative, so the spec is numerically indistinguishable from Delta**2/12 over its whole domain. Both limit points (sigma = 100 and sigma = 0.05) also lie outside the declared sigma range [2, 40]. Suggest extending sigma down to about 0.05 so the non-trivial regime is in range, and adding the attached check point, which I derived two ways by hand: summing the series, and directly as sigma**2 minus the Gaussian tail correction 4*sigma*phi(2.5) - P(|x| > 0.5) = 0.04 - 0.001603.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "Delta": 1,
+       "sigma": 0.2
+      },
+      "value": 0.038397,
+      "source": "Follows from the series (1/12 - 0.046004 + 0.001077 - 0.000009) and independently from direct Gaussian integration of the squared rounding error; agrees with the Gaussian formula in Widrow and Kollár, Quantization Noise (2008). Hand-computed to about 1e-6 absolute."
+     }
+    },
+    {
+     "issue": "The single known value (Delta = 1, sigma = 5, value 1/12) is Bennett's busy-signal law evaluated at a point, so it tests the same law as the 'busy signal' limit and not the series itself (the correction there is about exp(-493)). It is a legitimate outside law and not self-computed, but it is redundant. A published point with sigma/Delta below about 0.5, from Widrow and Kollár's tables, would be a real independent check.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The 'leading Widrow correction' entry has source 'to trace', and two source entries carry 'to trace' tags. The citations themselves are real and correctly given: Sheppard, Proc. London Math. Soc. 29, 353 (1898); Bennett, 'Spectra of Quantized Signals', Bell Syst. Tech. J. 27, 446 (1948); Widrow, 'Statistical analysis of amplitude-quantized sampled-data systems', Trans. AIEE Part II 79, 555 (1961); Widrow and Kollár, Quantization Noise, CUP (2008); Gray and Neuhoff, 'Quantization', IEEE Trans. Inf. Theory 44, 2325 (1998). The k = 1 expression is correct and should be attributed to Widrow and Kollár (2008), Gaussian-input chapter.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Wording: the title says 'variance' while the target is the mean square. They coincide here only because the error mean is zero by symmetry for a zero-mean Gaussian into a mid-tread quantizer, and the spec should say so. The units restrict the signal to volts although the result holds for any quantity.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "B. Widrow and I. Kollár, Quantization Noise: Roundoff Error in Digital Computation, Signal Processing, Control, and Communications, Cambridge University Press (2008), Gaussian-input quantization-noise moments: E[e^2] = (Delta^2/12)*(1 + (12/pi^2)*sum_{k>=1} ((-1)^k/k^2)*exp(-2*pi^2*k^2*sigma^2/Delta^2)); W. R. Bennett, Bell Syst. Tech. J. 27, 446 (1948) for Delta^2/12."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

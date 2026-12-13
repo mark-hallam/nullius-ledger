@@ -1,0 +1,247 @@
+{
+ "id": "ebers-moll-transport-model",
+ "title": "Ebers-Moll transport model: collector current of a bipolar transistor",
+ "computes": "the collector current of an ideal npn bipolar transistor from its base-emitter and base-collector junction voltages, in the transport form of the Ebers-Moll model",
+ "fields": [
+  "circuits",
+  "materials"
+ ],
+ "plain": "How much current flows into the collector of a transistor, given the two voltages across its two junctions.",
+ "target": {
+  "name": "I_C",
+  "unit": "A",
+  "meaning": "collector terminal current (positive into the collector of an npn device)"
+ },
+ "inputs": [
+  {
+   "name": "V_BE",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "base-emitter junction voltage",
+   "range": [
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "name": "V_BC",
+   "unit": "kg*m**2/(s**3*A)",
+   "meaning": "base-collector junction voltage",
+   "range": [
+    -5,
+    0.2
+   ]
+  },
+  {
+   "name": "I_S",
+   "unit": "A",
+   "meaning": "transport saturation current",
+   "range": [
+    1e-17,
+    1e-13
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "beta_R",
+   "unit": "1",
+   "meaning": "reverse common-emitter current gain",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "K",
+   "meaning": "junction temperature",
+   "range": [
+    250,
+    400
+   ]
+  }
+ ],
+ "constants": [
+  "k_B",
+  "e"
+ ],
+ "exact": {
+  "form": "explicit",
+  "expression": "I_S*(exp(e*V_BE/(k_B*T)) - exp(e*V_BC/(k_B*T))) - (I_S/beta_R)*(exp(e*V_BC/(k_B*T)) - 1)"
+ },
+ "limits": [
+  {
+   "name": "forward active (collector junction strongly reverse biased)",
+   "at": {
+    "V_BE": 0.7,
+    "V_BC": -5,
+    "I_S": 1e-15,
+    "beta_R": 1,
+    "T": 300
+   },
+   "form": "I_S*exp(e*V_BE/(k_B*T))",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "cutoff (both junctions strongly reverse biased)",
+   "at": {
+    "V_BE": -5,
+    "V_BC": -5,
+    "I_S": 1e-15,
+    "beta_R": 1,
+    "T": 300
+   },
+   "form": "I_S/beta_R",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "reverse active (emitter junction strongly reverse biased, collector junction forward biased)",
+   "at": {
+    "V_BE": -5,
+    "V_BC": 0.6,
+    "I_S": 1e-15,
+    "beta_R": 1,
+    "T": 300
+   },
+   "form": "-I_S*(1 + 1/beta_R)*exp(e*V_BC/(k_B*T))",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "V_BE": 0.75,
+    "V_BC": -4.25,
+    "I_S": 1e-16,
+    "beta_R": 1,
+    "T": 290.113
+   },
+   "value": 0.00107,
+   "tolerance": 0.005,
+   "source": "R. C. Jaeger and T. N. Blalock, Microelectronic Circuit Design, worked example on the npn transport model (I_S = 1e-16 A, beta_F = 50, beta_R = 1, V_BE = 0.75 V, V_CE = 5 V, V_T = 0.025 V, giving I_C = 1.07 mA); example number and edition to trace. T = 290.113 K reproduces the book's V_T = 0.025 V."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "transport form (as in SPICE, without Early effect or high-injection terms)",
+   "expression": "I_S*(exp(e*V_BE/(k_B*T)) - exp(e*V_BC/(k_B*T))) - (I_S/beta_R)*(exp(e*V_BC/(k_B*T)) - 1)",
+   "source": "I. E. Getreu, Modeling the Bipolar Transistor, Tektronix, 1976; Jaeger and Blalock, Microelectronic Circuit Design"
+  },
+  {
+   "name": "injection form (original Ebers-Moll, with alpha_F*I_ES = alpha_R*I_CS = I_S, so I_CS = I_S*(1 + 1/beta_R))",
+   "expression": "I_S*(exp(e*V_BE/(k_B*T)) - 1) - I_S*(1 + 1/beta_R)*(exp(e*V_BC/(k_B*T)) - 1)",
+   "source": "J. J. Ebers and J. L. Moll, Proc. IRE 42, 1761 (1954)"
+  },
+  {
+   "name": "forward-active hand-analysis form",
+   "expression": "I_S*exp(e*V_BE/(k_B*T))",
+   "source": "standard circuit textbooks, for example Sedra and Smith, Microelectronic Circuits"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "original model",
+   "what": "two coupled ideal diodes with current-controlled sources (injection form) for the large-signal behaviour of a junction transistor",
+   "source": "J. J. Ebers and J. L. Moll, Proc. IRE 42, 1761 (1954)"
+  },
+  {
+   "stage": "transport reformulation",
+   "what": "the same terminal currents rewritten around a single transport current I_S*(exp(V_BE/V_T) - exp(V_BC/V_T)) plus two base-current diodes, the form adopted by circuit simulators",
+   "source": "H. K. Gummel and H. C. Poon, Bell Syst. Tech. J. 49, 827 (1970); I. E. Getreu, Modeling the Bipolar Transistor (1976)"
+  },
+  {
+   "stage": "extension",
+   "what": "base-width modulation (Early effect), high-level injection and non-ideal base current added in the Gummel-Poon integral charge-control model",
+   "source": "H. K. Gummel and H. C. Poon, Bell Syst. Tech. J. 49, 827 (1970)"
+  }
+ ],
+ "links": [
+  {
+   "to": "finite-base-diode-saturation-current",
+   "type": "built on",
+   "note": "the transport saturation current I_S is set by minority-carrier diffusion across the narrow base"
+  },
+  {
+   "to": "diode-series-resistance-current",
+   "type": "same structure",
+   "note": "each junction term is the ideal Shockley diode exponential in V/(k_B*T/e)"
+  }
+ ],
+ "sources": [
+  "J. J. Ebers and J. L. Moll, Large-signal behavior of junction transistors, Proc. IRE 42, 1761 (1954)",
+  "H. K. Gummel and H. C. Poon, An integral charge control model of bipolar transistors, Bell Syst. Tech. J. 49, 827 (1970)",
+  "I. E. Getreu, Modeling the Bipolar Transistor, Tektronix (1976)",
+  "R. C. Jaeger and T. N. Blalock, Microelectronic Circuit Design, McGraw-Hill (chapter on bipolar junction transistors; page to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "ebers-moll-transport-model",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "7 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 7.1e-32 over 5 points"
+    },
+    {
+     "check": "limit: forward active (collector junction strongly reverse biased)",
+     "passed": true,
+     "note": "form vs exact 1.74e-12 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: cutoff (both junctions strongly reverse biased)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: reverse active (emitter junction strongly reverse biased, collector junction forward biased)",
+     "passed": true,
+     "note": "form vs exact 4.16e-11 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (R. C. Jaeger and T. N. Blalock, Microelectronic Circuit Design, worked example on the npn transport model (I_S = 1e-16 A, beta_F = 50, beta_R = 1, V_BE = 0.75 V, V_CE = 5 V, V_T = 0.025 V, giving I_C = 1.07 mA); example number and edition to trace. T = 290.113 K reproduces the book's V_T = 0.025 V.)",
+     "passed": true,
+     "note": "exact 0.001068642269 vs published 0.00107 (1.3e-03, allowed 0.005)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Transport-form terminal collector current of an ideal npn BJT (currents positive into the device): I_C = I_S (exp(V_BE/V_T) - exp(V_BC/V_T)) - (I_S/β_R)(exp(V_BC/V_T) - 1), V_T = kT/q. Equivalent to the Ebers–Moll injection form I_C = I_S (exp(V_BE/V_T) - 1) - I_CS (exp(V_BC/V_T) - 1) with reciprocity α_F I_ES = α_R I_CS = I_S and I_CS = I_S (1 + 1/β_R). J. J. Ebers and J. L. Moll, Proc. IRE 42, 1761 (1954); transport form as in I. E. Getreu, Modeling the Bipolar Transistor (Tektronix, 1976) and SPICE Gummel–Poon with q_b = 1, ideal emission coefficients, and no leakage. Deep cutoff (both exp → 0) gives I_C → I_S/β_R; forward active gives I_C → I_S exp(V_BE/V_T); reverse active gives I_C → -I_S (1 + 1/β_R) exp(V_BC/V_T). With V_T = 0.025 V, I_S exp(0.75/0.025) = 10^{-16} e^{30} = 1.0686 mA, the usual textbook rounding 1.07 mA."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

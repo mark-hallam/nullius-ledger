@@ -1,0 +1,231 @@
+{
+ "id": "delta-sigma-sqnr",
+ "title": "Delta-sigma noise-shaping SQNR",
+ "computes": "the peak in-band signal-to-quantization-noise ratio, in decibels, of an Lth-order delta-sigma modulator with noise transfer function (1 - z^-1)^L and an N-bit quantizer, against oversampling ratio, in the linear white-noise model",
+ "fields": [
+  "circuits"
+ ],
+ "plain": "How clean the output of a noise-shaping (delta-sigma) data converter can be: sampling much faster than needed and pushing the rounding noise up to high frequencies leaves very little noise in the band that is kept.",
+ "target": {
+  "name": "SQNR_dB",
+  "unit": "1",
+  "meaning": "peak signal-to-quantization-noise ratio in the signal band, in decibels (10*log10 of the power ratio), for a full-scale sine input"
+ },
+ "inputs": [
+  {
+   "name": "OSR",
+   "unit": "1",
+   "meaning": "oversampling ratio, sampling frequency divided by twice the signal bandwidth",
+   "range": [
+    8,
+    512
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "L",
+   "unit": "1",
+   "meaning": "modulator order (number of pure differentiations in the noise transfer function)",
+   "range": [
+    1,
+    4
+   ]
+  },
+  {
+   "name": "N",
+   "unit": "1",
+   "meaning": "quantizer resolution in bits (step = full-scale range / 2^N)",
+   "range": [
+    1,
+    5
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "10*log(1.5*2**(2*N)*pi/integral((2*sin(w/2))**(2*L), w, 0, pi/OSR))/log(10)"
+ },
+ "limits": [
+  {
+   "name": "high oversampling ratio (sin(w/2) -> w/2)",
+   "at": {
+    "OSR": 10000,
+    "L": 2,
+    "N": 1
+   },
+   "form": "10*log(1.5*2**(2*N)*(2*L+1)*OSR**(2*L+1)/pi**(2*L))/log(10)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "no oversampling (whole Nyquist band: total noise gain is the central binomial coefficient)",
+   "at": {
+    "OSR": 1,
+    "L": 2,
+    "N": 4
+   },
+   "form": "10*log(1.5*2**(2*N)*gamma(L+1)**2/gamma(2*L+1))/log(10)",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "OSR": 1000,
+    "L": 1,
+    "N": 1
+   },
+   "value": 92.61,
+   "tolerance": 0.001,
+   "source": "First-order textbook formula SQNR_max = 6.02*N + 1.76 - 5.17 + 30*log10(OSR) dB, evaluated at N = 1, OSR = 1000 (Johns and Martin, Analog Integrated Circuit Design, 1997, oversampling converters chapter; equation number to trace)"
+  },
+  {
+   "at": {
+    "OSR": 100,
+    "L": 2,
+    "N": 1
+   },
+   "value": 94.88,
+   "tolerance": 0.001,
+   "source": "Second-order textbook formula SQNR_max = 6.02*N + 1.76 - 12.9 + 50*log10(OSR) dB, evaluated at N = 1, OSR = 100 (Johns and Martin, Analog Integrated Circuit Design, 1997, oversampling converters chapter; equation number to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "general Lth-order design formula (high-OSR approximation)",
+   "expression": "6.02*N + 1.76 + 10*log(2*L + 1, 10) - 9.94*L + (20*L + 10)*log(OSR, 10)",
+   "source": "Standard textbook form, e.g. Schreier and Temes, Understanding Delta-Sigma Data Converters (2005); Johns and Martin (1997); equation numbers to trace"
+  },
+  {
+   "name": "first-order modulator",
+   "expression": "6.02*N + 1.76 - 5.17 + 30*log(OSR, 10)",
+   "source": "Johns and Martin, Analog Integrated Circuit Design (1997)"
+  },
+  {
+   "name": "second-order modulator",
+   "expression": "6.02*N + 1.76 - 12.9 + 50*log(OSR, 10)",
+   "source": "Johns and Martin, Analog Integrated Circuit Design (1997)"
+  },
+  {
+   "name": "power-ratio form",
+   "expression": "1.5*2**(2*N)*(2*L + 1)*OSR**(2*L + 1)/pi**(2*L)",
+   "source": "Standard textbook form (Candy and Temes, 1992; Schreier and Temes, 2005); equation numbers to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "quantization noise model",
+   "what": "quantization error treated as white noise of power step^2/12, uniformly spread over the Nyquist band",
+   "source": "W. R. Bennett, Bell Syst. Tech. J. 27, 446 (1948)"
+  },
+  {
+   "stage": "delta-sigma modulation",
+   "what": "an integrator inside the quantizer feedback loop shapes the quantization noise away from low frequencies",
+   "source": "H. Inose, Y. Yasuda and J. Murakami, IRE Trans. Space Electron. Telemetry SET-8, 204 (1962)"
+  },
+  {
+   "stage": "higher-order noise shaping",
+   "what": "double integration and the OSR^(2L+1) law for the in-band noise of an Lth-order loop with noise transfer function (1 - z^-1)^L",
+   "source": "J. C. Candy, IEEE Trans. Commun. COM-33, 249 (1985); Candy and Temes (1992)"
+  },
+  {
+   "stage": "exact linear-model integral",
+   "what": "in-band noise = (step^2/12)*(1/pi)*integral of (2*sin(w/2))^(2L) from 0 to pi/OSR; the textbook formula replaces sin(w/2) by w/2",
+   "source": "to trace (standard derivation in Schreier and Temes, 2005)"
+  }
+ ],
+ "links": [],
+ "sources": [
+  "R. Schreier and G. C. Temes, Understanding Delta-Sigma Data Converters, IEEE Press / Wiley (2005)",
+  "D. A. Johns and K. Martin, Analog Integrated Circuit Design, Wiley (1997), chapter on oversampling converters",
+  "J. C. Candy and G. C. Temes (eds.), Oversampling Delta-Sigma Data Converters: Theory, Design, and Simulation, IEEE Press (1992)",
+  "J. C. Candy, A use of double integration in sigma delta modulation, IEEE Trans. Commun. COM-33, 249 (1985)",
+  "H. Inose, Y. Yasuda and J. Murakami, A telemetering system by code modulation: delta-sigma modulation, IRE Trans. Space Electron. Telemetry SET-8, 204 (1962)",
+  "W. R. Bennett, Spectra of quantized signals, Bell Syst. Tech. J. 27, 446 (1948)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "delta-sigma-sqnr",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: high oversampling ratio (sin(w/2) -> w/2)",
+     "passed": true,
+     "note": "form vs exact 2.62e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: no oversampling (whole Nyquist band: total noise gain is the central binomial coefficient)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (First-order textbook formula SQNR_max = 6.02*N + 1.76 - 5.17 + 30*log10(OSR) dB, evaluated at N = 1, OSR = 1000 (Johns and Martin, Analog Integrated Circuit Design, 1997, oversampling converters chapter; equation number to trace))",
+     "passed": true,
+     "note": "exact 92.60972974 vs published 92.61 (2.9e-06, allowed 0.001)"
+    },
+    {
+     "check": "published value (Second-order textbook formula SQNR_max = 6.02*N + 1.76 - 12.9 + 50*log10(OSR) dB, evaluated at N = 1, OSR = 100 (Johns and Martin, Analog Integrated Circuit Design, 1997, oversampling converters chapter; equation number to trace))",
+     "passed": true,
+     "note": "exact 94.88572792 vs published 94.88 (6.0e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "At OSR=100, L=2, N=1 the listed anchor 94.88 with tolerance 0.001 is the rounded expression 6.02*N+1.76-12.9+50*log10(OSR), which equals 94.88 exactly. The exact in-band integral equals 94.8857 and the unrounded high-OSR law 10*log10(1.5*2**(2*N)*(2*L+1)*OSR**(2*L+1)/pi**(2*L)) equals 94.8852, both outside that tolerance. Both known values are plug-ins of those rounded high-OSR expressions (the same law as the high-OSR limit); the citations leave the equation numbers untraced. The other anchor, 92.61 at OSR=1000, L=1, N=1, does sit within 0.001 of the exact result 92.610. The exact integral, the pi/OSR small-angle limit, and the OSR=1 binomial/Parseval limit (central coefficient (2L)!/(L!)^2) are the standard linear-model results.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "OSR": 100,
+       "L": 2,
+       "N": 1
+      },
+      "value": 94.8857,
+      "source": "Full-scale sine over white quantization noise shaped by |(1-z^{-1})^L|^2: 10*log10(1.5*2**(2*N)*pi/integral_0^{pi/OSR} (2*sin(w/2))**(2*L) dw). Unrounded high-OSR value is 94.8852; replacing sin(w/2) by w/2 underestimates the SQNR by 0.00051 dB here. Schreier and Temes, Understanding Delta-Sigma Data Converters (2005), ideal NTF (1-z^{-1})^L."
+     }
+    }
+   ],
+   "standard_reference": "R. Schreier and G. C. Temes, Understanding Delta-Sigma Data Converters (Wiley-IEEE Press, 2005): NTF=(1-z^{-1})^L, in-band noise (Delta^2/12)*(1/pi)*int_0^{pi/OSR}[2*sin(w/2)]^{2L} dw, full-scale sine power 1.5*2^{2N}*(Delta^2/12). High-OSR limit 10*log10(1.5*2^{2N}*(2L+1)*OSR^{2L+1}/pi^{2L}); same law in Johns and Martin (1997) and Candy and Temes (1992). Bennett, BSTJ 27, 446 (1948); Inose, Yasuda and Murakami, IRE Trans. SET-8, 204 (1962); Candy, IEEE Trans. Commun. COM-33, 249 (1985)."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

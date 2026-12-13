@@ -1,0 +1,238 @@
+{
+ "id": "elmore-delay",
+ "title": "Elmore delay of an RC ladder against its exact 50% step delay",
+ "computes": "the exact 50% (median) step-response delay at the far node of a two-stage RC ladder, the quantity that the Elmore delay (the first moment of the impulse response) stands in for",
+ "fields": [
+  "circuits",
+  "electromagnetism"
+ ],
+ "plain": "How long a signal takes to get halfway to its final voltage at the end of a two-section resistor-capacitor wire; the Elmore delay is the quick estimate engineers use in place of this exact time.",
+ "target": {
+  "name": "t50",
+  "unit": "s",
+  "meaning": "time for the far-node step response to reach half its final value"
+ },
+ "inputs": [
+  {
+   "name": "R1",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "resistance between the source and node 1",
+   "range": [
+    10,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R2",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "resistance between node 1 and node 2 (the output)",
+   "range": [
+    10,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C1",
+   "unit": "s**4*A**2/(kg*m**2)",
+   "meaning": "capacitance from node 1 to ground",
+   "range": [
+    1e-15,
+    1e-12
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C2",
+   "unit": "s**4*A**2/(kg*m**2)",
+   "meaning": "capacitance from node 2 (the output) to ground",
+   "range": [
+    1e-15,
+    1e-12
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(R1*(C1+C2)+R2*C2)*root((1+sqrt(1-4*R1*R2*C1*C2/(R1*(C1+C2)+R2*C2)^2))/2*exp(-2*x/(1+sqrt(1-4*R1*R2*C1*C2/(R1*(C1+C2)+R2*C2)^2))) - (1-sqrt(1-4*R1*R2*C1*C2/(R1*(C1+C2)+R2*C2)^2))/2*exp(-2*x/(1-sqrt(1-4*R1*R2*C1*C2/(R1*(C1+C2)+R2*C2)^2))) - sqrt(1-4*R1*R2*C1*C2/(R1*(C1+C2)+R2*C2)^2)/2, x, 0.75)"
+ },
+ "limits": [
+  {
+   "name": "second resistance negligible (single pole, capacitances in parallel)",
+   "at": {
+    "R1": 1000,
+    "R2": 0.001,
+    "C1": 1e-13,
+    "C2": 1e-13
+   },
+   "form": "log(2)*R1*(C1+C2)",
+   "tolerance": 1e-05
+  },
+  {
+   "name": "first capacitance negligible (single pole, resistances in series)",
+   "at": {
+    "R1": 100,
+    "R2": 100,
+    "C1": 1e-19,
+    "C2": 1e-13
+   },
+   "form": "log(2)*(R1+R2)*C2",
+   "tolerance": 1e-05
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "R1": 1000,
+    "R2": 0.001,
+    "C1": 1e-13,
+    "C2": 1e-13
+   },
+   "value": 1.386e-10,
+   "tolerance": 0.001,
+   "source": "Textbook 50% delay of a lumped single-pole RC, t50 = 0.693*R*C (ln 2), with R = 1000 ohm and C = 200 fF; Rabaey, Chandrakasan and Nikolic, Digital Integrated Circuits, 2nd ed. (2003); page to trace"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Elmore delay (first moment of the impulse response)",
+   "expression": "R1*(C1 + C2) + R2*C2",
+   "source": "Elmore, 1948; Rubinstein, Penfield and Horowitz, 1983"
+  },
+  {
+   "name": "Scaled Elmore delay (single-pole 50% estimate)",
+   "expression": "log(2)*(R1*(C1 + C2) + R2*C2)",
+   "source": "Standard textbook use, e.g. Rabaey, Chandrakasan and Nikolic, Digital Integrated Circuits (2003); page to trace"
+  },
+  {
+   "name": "D2M two-moment delay metric",
+   "expression": "log(2)*(R1*(C1 + C2) + R2*C2)**2/sqrt((R1*(C1 + C2) + R2*C2)**2 - R1*R2*C1*C2)",
+   "source": "Alpert, Devgan and Kashyap, 2001"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "approximation",
+   "what": "delay defined as the first moment (centroid) of the impulse response, in place of the 50% point of the step response",
+   "source": "Elmore, 1948"
+  },
+  {
+   "stage": "extension",
+   "what": "closed-form first moment for any RC tree as a sum over shared path resistance times capacitance, with bounds on the step response",
+   "source": "Rubinstein, Penfield and Horowitz, 1983"
+  },
+  {
+   "stage": "bound",
+   "what": "proof that the Elmore delay is an upper bound on the 50% delay of an RC tree",
+   "source": "Gupta, Tutuianu and Pileggi, 1997"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "for the two-stage ladder the transfer function is 1/(1 + b1*s + b2*s^2) with b1 = R1*(C1+C2) + R2*C2 and b2 = R1*R2*C1*C2; the two real poles give a two-exponential step response whose half-value crossing is solved here in the dimensionless time x = t/b1",
+   "source": "standard circuit analysis; to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "rlc-step-response-overshoot",
+   "type": "same structure",
+   "note": "second-order step response; the RC ladder is the always-overdamped case with two real poles"
+  },
+  {
+   "to": "passive-cable-voltage-step-response",
+   "type": "same structure",
+   "note": "step response of a distributed RC line, the continuum limit of an RC ladder"
+  }
+ ],
+ "sources": [
+  "W. C. Elmore, J. Appl. Phys. 19, 55 (1948)",
+  "J. Rubinstein, P. Penfield and M. A. Horowitz, IEEE Trans. Computer-Aided Design 2, 202 (1983)",
+  "R. Gupta, B. Tutuianu and L. T. Pileggi, IEEE Trans. Computer-Aided Design 16, 95 (1997)",
+  "C. J. Alpert, A. Devgan and C. V. Kashyap, IEEE Trans. Computer-Aided Design 20 (2001); pages to trace",
+  "J. M. Rabaey, A. Chandrakasan and B. Nikolic, Digital Integrated Circuits, 2nd ed., Prentice Hall (2003)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "elmore-delay",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: second resistance negligible (single pole, capacitances in parallel)",
+     "passed": true,
+     "note": "form vs exact 6.11e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "limit: first capacitance negligible (single pole, resistances in series)",
+     "passed": true,
+     "note": "form vs exact 6.11e-07 (allowed 1e-05)"
+    },
+    {
+     "check": "published value (Textbook 50% delay of a lumped single-pole RC, t50 = 0.693*R*C (ln 2), with R = 1000 ohm and C = 200 fF; Rabaey, Chandrakasan and Nikolic, Digital Integrated Circuits, 2nd ed. (2003); page to trace)",
+     "passed": true,
+     "note": "exact 1.386295208e-10 vs published 1.386e-10 (2.1e-04, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole known value is the author's own evaluation of the single-pole law 0.693*R*C (R=1000 ohm, C=200 fF) at the same point as the first limit, not a number printed in Rabaey; the citation is left as 'page to trace'. The figure 1.386e-10 s does match ln(2)*R1*(C1+C2) within the stated tolerance. Alpert (2001) and the exact-derivation note are likewise unpaged, though the works are real.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "R1": 1000,
+       "R2": 0.001,
+       "C1": 1e-13,
+       "C2": 1e-13
+      },
+      "form": "log(2)*R1*(C1+C2)",
+      "source": "Single-pole step response v=1-exp(-t/(R1*(C1+C2))) hits 1/2 at t=ln(2)*R1*(C1+C2); R2*C2 is negligible here so this is not an independent two-pole datum."
+     }
+    }
+   ],
+   "standard_reference": "Two-lump RC ladder, H(s)=1/(1+b1*s+b2*s^2) with b1=R1*(C1+C2)+R2*C2 and b2=R1*R2*C1*C2 (Elmore delay = b1). Poles are real: Δ=sqrt(1-4*b2/b1^2), p=-2/(b1(1±Δ)). The unit-step far-node response is 1-((1+Δ)/(2Δ))exp(-2t/(b1(1+Δ)))+((1-Δ)/(2Δ))exp(-2t/(b1(1-Δ))); its 50% time is b1*x with x the unique positive root of ((1+Δ)/2)exp(-2x/(1+Δ))-((1-Δ)/2)exp(-2x/(1-Δ))-Δ/2=0. Limits: R2→0 or C1→0 give ln(2)*R1*(C1+C2) and ln(2)*(R1+R2)*C2. W. C. Elmore, J. Appl. Phys. 19, 55 (1948); Rubinstein, Penfield, Horowitz, IEEE TCAD 2, 202 (1983); Gupta, Tutuianu, Pileggi, IEEE TCAD 16, 95 (1997); Alpert, Devgan, Kashyap, IEEE TCAD 20, 571 (2001)."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

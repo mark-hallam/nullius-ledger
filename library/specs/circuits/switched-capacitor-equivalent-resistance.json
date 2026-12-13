@@ -1,0 +1,220 @@
+{
+ "id": "switched-capacitor-equivalent-resistance",
+ "title": "Switched-capacitor equivalent resistance",
+ "computes": "the average (charge-per-cycle) resistance between two voltage nodes of a capacitor commutated between them at a clock frequency with 50 % duty, through switches of finite on-resistance; the ideal-switch limit is 1/(f*C)",
+ "fields": [
+  "circuits"
+ ],
+ "plain": "A capacitor flipped back and forth between two points by a clock carries a small packet of charge each cycle, so on average it behaves like a resistor of value 1/(clock frequency times capacitance), as long as the switches are good enough to let it charge fully.",
+ "target": {
+  "name": "R_eq",
+  "unit": "kg*m**2/(s**3*A**2)",
+  "meaning": "equivalent average resistance between the two nodes (voltage difference divided by cycle-averaged current)"
+ },
+ "inputs": [
+  {
+   "name": "f",
+   "unit": "1/s",
+   "meaning": "clock (switching) frequency",
+   "range": [
+    1000.0,
+    1000000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "C",
+   "unit": "s**4*A**2/(kg*m**2)",
+   "meaning": "switched capacitance",
+   "range": [
+    1e-12,
+    1e-10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "R_on",
+   "unit": "kg*m**2/(s**3*A**2)",
+   "meaning": "series on-resistance of the conducting switch path in each phase (taken equal in both phases)",
+   "range": [
+    10,
+    10000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "1/(f*C*tanh(1/(4*f*R_on*C)))"
+ },
+ "limits": [
+  {
+   "name": "ideal switch (slow switching, complete charge transfer)",
+   "at": {
+    "f": 100000.0,
+    "C": 1e-12,
+    "R_on": 100
+   },
+   "form": "1/(f*C)",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "fast switching (capacitor voltage nearly constant, switches conduct half the time each)",
+   "at": {
+    "f": 1000000000.0,
+    "C": 1e-09,
+    "R_on": 1000
+   },
+   "form": "4*R_on",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "f": 100000.0,
+    "C": 5e-12,
+    "R_on": 10
+   },
+   "value": 2000000.0,
+   "tolerance": 1e-06,
+   "source": "Johns and Martin, Analog Integrated Circuit Design, switched-capacitor chapter worked example: a 5 pF capacitance sampled at 100 kHz is equivalent to 2 MOhm (ideal switches; example number to trace)"
+  },
+  {
+   "at": {
+    "f": 100000.0,
+    "C": 1e-11,
+    "R_on": 10
+   },
+   "value": 1000000.0,
+   "tolerance": 1e-06,
+   "source": "Allen and Holberg, CMOS Analog Circuit Design, switched-capacitor chapter worked example: a 100 kHz clock and 10 pF emulate a 1 MOhm resistor (ideal switches; example number to trace)"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "ideal-switch (slow-switching-limit) equivalent resistance",
+   "expression": "1/(f*C)",
+   "source": "Caves, Copeland, Rahim and Rosenbaum, IEEE J. Solid-State Circuits SC-12, 592 (1977); standard in analog design textbooks"
+  },
+  {
+   "name": "fast-switching-limit resistance, 50 % duty",
+   "expression": "4*R_on",
+   "source": "Seeman and Sanders, IEEE Trans. Power Electron. 23, 841 (2008)"
+  },
+  {
+   "name": "quadrature interpolation between the two limits",
+   "expression": "sqrt((1/(f*C))**2 + (4*R_on)**2)",
+   "source": "approximation used in switched-capacitor converter design following Seeman and Sanders; original statement to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "first statement",
+   "what": "a capacitor commutated periodically between two points passes an average current equal to that of a resistance 1/(f*C); used to compare a capacitance with a resistance",
+   "source": "J. C. Maxwell, A Treatise on Electricity and Magnetism, vol. 2 (1873), intermittent-current method (article number to trace)"
+  },
+  {
+   "stage": "integrated-circuit use",
+   "what": "MOS switches and capacitors replace resistors in sampled-data filters, with time constants set by capacitor ratios and the clock",
+   "source": "Fried, IEEE J. Solid-State Circuits SC-7, 302 (1972); Caves et al. and Hosticka, Brodersen and Gray, IEEE J. Solid-State Circuits SC-12 (1977)"
+  },
+  {
+   "stage": "finite switch resistance",
+   "what": "the periodic steady state of the two RC charging phases gives the tanh (coth) factor joining the slow-switching limit 1/(f*C) to the fast-switching limit 4*R_on",
+   "source": "follows from the steady-state RC solution; slow and fast limits in Makowski and Maksimovic, IEEE PESC 1995, and Seeman and Sanders 2008; first publication of the closed coth form to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "elmore-delay",
+   "type": "same structure",
+   "note": "both rest on first-order RC settling; here the settling factor exp(-1/(2*f*R_on*C)) per phase sets the departure from 1/(f*C)"
+  },
+  {
+   "to": "mosfet-square-law-current",
+   "type": "uses",
+   "note": "the triode-region MOSFET gives the switch on-resistance R_on"
+  }
+ ],
+ "sources": [
+  "J. T. Caves, M. A. Copeland, C. F. Rahim and S. D. Rosenbaum, IEEE J. Solid-State Circuits SC-12, 592 (1977)",
+  "B. J. Hosticka, R. W. Brodersen and P. R. Gray, IEEE J. Solid-State Circuits SC-12, 600 (1977)",
+  "M. D. Seeman and S. R. Sanders, IEEE Trans. Power Electron. 23, 841 (2008)",
+  "M. S. Makowski and D. Maksimovic, IEEE Power Electronics Specialists Conference (1995)",
+  "D. A. Johns and K. Martin, Analog Integrated Circuit Design (Wiley)",
+  "P. E. Allen and D. R. Holberg, CMOS Analog Circuit Design (Oxford University Press)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "switched-capacitor-equivalent-resistance",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.5e-32 over 5 points"
+    },
+    {
+     "check": "limit: ideal switch (slow switching, complete charge transfer)",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: fast switching (capacitor voltage nearly constant, switches conduct half the time each)",
+     "passed": true,
+     "note": "form vs exact 2.08e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Johns and Martin, Analog Integrated Circuit Design, switched-capacitor chapter worked example: a 5 pF capacitance sampled at 100 kHz is equivalent to 2 MOhm (ideal switches; example number to trace))",
+     "passed": true,
+     "note": "exact 2000000.0 vs published 2000000.0 (0.0e+00, allowed 1e-06)"
+    },
+    {
+     "check": "published value (Allen and Holberg, CMOS Analog Circuit Design, switched-capacitor chapter worked example: a 100 kHz clock and 10 pF emulate a 1 MOhm resistor (ideal switches; example number to trace))",
+     "passed": true,
+     "note": "exact 1000000.0 vs published 1000000.0 (0.0e+00, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Two-phase, 50% duty commutation of C between two nodes through equal phase-path resistances R_on: steady-state charge per cycle is C(V1-V2) tanh(1/(4 f R_on C)), so R_eq=(V1-V2)/I_avg=1/(f C tanh(1/(4 f R_on C)))=coth(1/(4 f R_on C))/(f C). Slow-switching limit (argument → ∞) is 1/(f C) (Caves, Copeland, Rahim, Rosenbaum, IEEE JSSC SC-12, 592, 1977; Maxwell's intermittent-current comparison). Fast-switching limit (tanh x ~ x) is 4 R_on, since each path conducts half the period and the capacitor sits at the midpoint (Seeman and Sanders, IEEE TPEL 23, 841, 2008: R_FSL=Σ R_i a_i²/D_i with D_i=1/2). The round checks 1/(1e5·5e-12)=2 MΩ and 1/(1e5·1e-11)=1 MΩ are that ideal-switch law."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

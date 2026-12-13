@@ -1,0 +1,220 @@
+{
+ "id": "symmetrical-optimum",
+ "title": "Symmetrical optimum PI gain",
+ "computes": "the proportional gain of a PI controller, with integral time T_n = a^2*T_sigma, that places the open-loop gain crossover at omega_c = 1/(a*T_sigma), the geometric centre of the symmetrical -20 dB/decade Bode section between 1/T_n and 1/T_sigma, for a plant with one large lag T_1 and one small lag T_sigma",
+ "fields": [
+  "control",
+  "circuits"
+ ],
+ "plain": "How strongly a PI controller should react so that the loop crosses unity gain exactly midway between its two corner frequencies, where the phase margin is largest.",
+ "target": {
+  "name": "K_p",
+  "unit": "1",
+  "meaning": "proportional gain of the PI controller K_p*(1 + s*T_n)/(s*T_n) with T_n = a^2*T_sigma"
+ },
+ "inputs": [
+  {
+   "name": "T_1",
+   "unit": "s",
+   "meaning": "large (dominant) time constant of the plant K_s/((1 + s*T_1)*(1 + s*T_sigma))",
+   "range": [
+    0.1,
+    10
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T_sigma",
+   "unit": "s",
+   "meaning": "small (sum of parasitic) time constant of the plant",
+   "range": [
+    0.001,
+    0.02
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "1",
+   "meaning": "symmetry factor: T_n = a^2*T_sigma and omega_c = 1/(a*T_sigma); the standard setting is a = 2",
+   "range": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "K_s",
+   "unit": "1",
+   "meaning": "static gain of the plant",
+   "range": [
+    0.5,
+    20
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "sqrt(1 + (T_1/(a*T_sigma))^2)/K_s"
+ },
+ "limits": [
+  {
+   "name": "dominant lag acts as an integrator (Kessler's rule), T_1 much larger than a*T_sigma",
+   "at": {
+    "T_1": 1000,
+    "T_sigma": 0.001,
+    "a": 2,
+    "K_s": 1
+   },
+   "form": "T_1/(a*K_s*T_sigma)",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "negligible large lag, T_1 much smaller than a*T_sigma",
+   "at": {
+    "T_1": 0.0001,
+    "T_sigma": 1,
+    "a": 2,
+    "K_s": 2
+   },
+   "form": "1/K_s",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T_1": 1000000.0,
+    "T_sigma": 1,
+    "a": 2,
+    "K_s": 1000000.0
+   },
+   "value": 0.5,
+   "tolerance": 1e-06,
+   "source": "Standard symmetrical-optimum setting for the integrating plant K_s/(s*T_1*(1 + s*T_sigma)): K_p = T_1/(2*K_s*T_sigma), T_n = 4*T_sigma (Kessler 1958; Leonhard, Control of Electrical Drives). Here K_s/T_1 = 1 and T_sigma = 1, so K_p = 1/2; page number to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Kessler symmetrical optimum, general symmetry factor (integrating or strongly dominant lag)",
+   "expression": "T_1/(a*K_s*T_sigma)",
+   "source": "Kessler, 1958; Leonhard, Control of Electrical Drives"
+  },
+  {
+   "name": "Standard setting a = 2 (phase margin atan(2) - atan(1/2), about 36.9 degrees)",
+   "expression": "T_1/(2*K_s*T_sigma)",
+   "source": "Kessler, 1958"
+  },
+  {
+   "name": "Exact unity-gain condition at omega_c = 1/(a*T_sigma) for the two-lag plant",
+   "expression": "sqrt(1 + (T_1/(a*T_sigma))**2)/K_s",
+   "source": "follows from |L(j*omega_c)| = 1 with L = K_p*(1 + s*a**2*T_sigma)/(s*a**2*T_sigma)*K_s/((1 + s*T_1)*(1 + s*T_sigma)); published statement to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "original rule",
+   "what": "PI tuning T_n = 4*T_sigma, K_p = T_1/(2*K_s*T_sigma), giving an open-loop Bode plot symmetrical about the crossover frequency",
+   "source": "C. Kessler, Regelungstechnik 6 (1958)"
+  },
+  {
+   "stage": "generalisation",
+   "what": "free symmetry factor a, with T_n = a^2*T_sigma, crossover 1/(a*T_sigma) and phase margin atan(a) - atan(1/a)",
+   "source": "W. Leonhard, Control of Electrical Drives (Springer); original source of the generalisation to trace"
+  },
+  {
+   "stage": "exact definition used here",
+   "what": "gain that puts the crossover exactly at 1/(a*T_sigma) when the large lag is kept as a lag and not replaced by an integrator; reduces to Kessler's rule for T_1 much larger than a*T_sigma",
+   "source": "to trace"
+  }
+ ],
+ "links": [
+  {
+   "to": "phase-margin-damping-map",
+   "type": "uses",
+   "note": "the resulting phase margin atan(a) - atan(1/a) sets the closed-loop damping"
+  },
+  {
+   "to": "bode-gain-phase-relation",
+   "type": "built on",
+   "note": "the -20 dB/decade section centred on the crossover is what gives the phase its maximum there"
+  },
+  {
+   "to": "second-order-overshoot-damping",
+   "type": "same structure",
+   "note": "for a = 2 the closed loop has a pole pair with damping 0.5 plus a real pole; the step overshoot is about 43 percent without a reference prefilter"
+  }
+ ],
+ "sources": [
+  "C. Kessler, Das symmetrische Optimum, Regelungstechnik 6, 395-400 and 432-436 (1958)",
+  "W. Leonhard, Control of Electrical Drives, Springer",
+  "J. W. Umland and M. Safiuddin, Magnitude and symmetric optimum criterion for the design of linear control systems, IEEE Trans. Ind. Appl. 26, 489-497 (1990)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "symmetrical-optimum",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "4 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 4.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: dominant lag acts as an integrator (Kessler's rule), T_1 much larger than a*T_sigma",
+     "passed": true,
+     "note": "form vs exact 2.00e-12 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: negligible large lag, T_1 much smaller than a*T_sigma",
+     "passed": true,
+     "note": "form vs exact 1.25e-09 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Standard symmetrical-optimum setting for the integrating plant K_s/(s*T_1*(1 + s*T_sigma)): K_p = T_1/(2*K_s*T_sigma), T_n = 4*T_sigma (Kessler 1958; Leonhard, Control of Electrical Drives). Here K_s/T_1 = 1 and T_sigma = 1, so K_p = 1/2; page number to trace.)",
+     "passed": true,
+     "note": "exact 0.5 vs published 0.5 (2.0e-12, allowed 1e-06)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Kessler, Regelungstechnik 6 (1958) 395–400 and 432–436: PI K_p(1+s T_n)/(s T_n) on K_s/((1+s T_1)(1+s T_σ))≈K_s/(s T_1(1+s T_σ)), with T_n=4 T_σ and K_p=T_1/(2 K_s T_σ), so the −20 dB/dec segment is centred at ω_c=1/(2 T_σ) and the phase margin is arctan(2)−arctan(1/2)≈36.87°. General symmetry factor (Leonhard, Control of Electrical Drives): T_n=a^2 T_σ, ω_c=1/(a T_σ), K_p=T_1/(a K_s T_σ), margin arctan(a)−arctan(1/a). Retaining the large lag, |L(jω_c)|=1 gives exactly K_p=sqrt(1+(T_1/(a T_σ))^2)/K_s, because the PI zero and the small pole cancel in magnitude at the geometric centre; this tends to Kessler’s rule for T_1≫a T_σ and to 1/K_s for T_1→0. For a=2 the approximate closed loop factors as a real pole plus a ζ=1/2 pair and the setpoint step overshoot is about 43% without a prefilter (Umland & Safiuddin, IEEE Trans. Ind. Appl. 26 (1990) 489–497)."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

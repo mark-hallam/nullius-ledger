@@ -1,0 +1,237 @@
+{
+ "id": "bode-gain-phase-relation",
+ "title": "Bode gain-phase relation for a minimum-phase lead network",
+ "computes": "the phase shift of a minimum-phase circuit at one frequency, from the integral over all frequencies of the slope of its logarithmic gain weighted by ln coth(|u|/2); evaluated here for a network with one real zero and one real pole",
+ "fields": [
+  "circuits",
+  "control"
+ ],
+ "plain": "For a stable circuit with no hidden delays, the gain curve alone fixes the phase: the phase at a frequency is a weighted average of how steeply the gain is rising or falling on a logarithmic plot, with most weight near that frequency.",
+ "target": {
+  "name": "phi",
+  "unit": "1",
+  "meaning": "phase of the transfer function at angular frequency omega, in radians (positive is phase lead)"
+ },
+ "inputs": [
+  {
+   "name": "omega",
+   "unit": "1/s",
+   "meaning": "angular frequency at which the phase is wanted",
+   "range": [
+    50,
+    50000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "omega_z",
+   "unit": "1/s",
+   "meaning": "corner angular frequency of the real left-half-plane zero",
+   "range": [
+    100,
+    1000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "omega_p",
+   "unit": "1/s",
+   "meaning": "corner angular frequency of the real left-half-plane pole",
+   "range": [
+    3000,
+    30000
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "(1/pi)*integral((1/(1+(omega_z/omega)^2*exp(-2*u)) - 1/(1+(omega_p/omega)^2*exp(-2*u)) + 1/(1+(omega_z/omega)^2*exp(2*u)) - 1/(1+(omega_p/omega)^2*exp(2*u)))*(-log(tanh(u/2))), u, 0, oo)"
+ },
+ "limits": [
+  {
+   "name": "low frequency (far below both corners)",
+   "at": {
+    "omega": 1,
+    "omega_z": 100,
+    "omega_p": 10000
+   },
+   "form": "omega/omega_z - omega/omega_p",
+   "tolerance": 0.001
+  },
+  {
+   "name": "constant unit gain slope (20 dB per decade gives 90 degrees), corners far apart",
+   "at": {
+    "omega": 1000,
+    "omega_z": 1,
+    "omega_p": 1000000
+   },
+   "form": "pi/2",
+   "tolerance": 0.005
+  },
+  {
+   "name": "high frequency (far above both corners)",
+   "at": {
+    "omega": 1000000,
+    "omega_z": 100,
+    "omega_p": 10000
+   },
+   "form": "(omega_p - omega_z)/omega",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "omega": 316.227766,
+    "omega_z": 100,
+    "omega_p": 1000
+   },
+   "value": 0.9582,
+   "tolerance": 0.001,
+   "source": "Maximum phase lead of a lead network with pole-to-zero ratio 10, sin(phi_max) = (1 - alpha)/(1 + alpha) with alpha = 0.1, giving about 54.9 degrees at the geometric mean of the corners; standard control textbooks (for example Ogata, Modern Control Engineering; Franklin, Powell and Emami-Naeini, Feedback Control of Dynamic Systems). Exact edition and page: to trace."
+  },
+  {
+   "at": {
+    "omega": 100,
+    "omega_z": 100,
+    "omega_p": 1000000
+   },
+   "value": 0.7854,
+   "tolerance": 0.001,
+   "source": "Standard Bode-plot rule: a single real zero contributes 45 degrees (pi/4) at its corner frequency; here the pole is four decades away and removes only about 1e-4 rad. Any circuits or control textbook; exact page: to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "closed form for one real zero and one real pole",
+   "expression": "atan(omega/omega_z) - atan(omega/omega_p)",
+   "source": "standard result for G(s) = (1 + s/omega_z)/(1 + s/omega_p); any circuits or control textbook"
+  },
+  {
+   "name": "maximum phase lead of the network (reached at omega = sqrt(omega_z*omega_p))",
+   "expression": "asin((omega_p - omega_z)/(omega_p + omega_z))",
+   "source": "lead-compensator design formula; Ogata, Modern Control Engineering (page to trace)"
+  },
+  {
+   "name": "Bode's local-slope rule of thumb (phase is about 90 degrees times the gain slope in units of 20 dB per decade)",
+   "expression": "(pi/2)*((omega/omega_z)**2/(1 + (omega/omega_z)**2) - (omega/omega_p)**2/(1 + (omega/omega_p)**2))",
+   "source": "H. W. Bode, Network Analysis and Feedback Amplifier Design (1945); approximation, exact only where the slope is constant over a wide band"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "precursor",
+   "what": "dispersion relations linking the real and imaginary parts of a causal response function",
+   "source": "R. de L. Kronig, 1926; H. A. Kramers, 1927"
+  },
+  {
+   "stage": "exact derivation",
+   "what": "the gain-phase integral for minimum-phase networks, phi(omega_0) = (1/pi) * integral over u of (dA/du) * ln coth(|u|/2), with A the natural-log gain and u = ln(omega/omega_0)",
+   "source": "H. W. Bode, Bell System Technical Journal 19, 421 (1940)"
+  },
+  {
+   "stage": "textbook form",
+   "what": "weighting-function form and the rule that a constant slope of n (20n dB per decade) gives a phase of n*pi/2, from the integral of ln coth(|u|/2) over all u equal to pi^2/2",
+   "source": "H. W. Bode, Network Analysis and Feedback Amplifier Design, Van Nostrand (1945)"
+  },
+  {
+   "stage": "specialisation in this spec",
+   "what": "the gain slope of a one-zero, one-pole minimum-phase network inserted in the integral, folded onto u from 0 to infinity; it reproduces atan(omega/omega_z) - atan(omega/omega_p)",
+   "source": "derived for this entry from Bode's relation"
+  }
+ ],
+ "links": [
+  {
+   "to": "kramers-kronig-refractive-index",
+   "type": "same structure",
+   "note": "both are causality (Hilbert-transform) relations; Bode's relation is the Kramers-Kronig relation applied to the logarithm of a minimum-phase transfer function"
+  },
+  {
+   "to": "constant-q-velocity-dispersion",
+   "type": "same structure",
+   "note": "attenuation fixes dispersion through the same causality argument"
+  }
+ ],
+ "sources": [
+  "H. W. Bode, Relations between attenuation and phase in feedback amplifier design, Bell System Technical Journal 19, 421-454 (1940)",
+  "H. W. Bode, Network Analysis and Feedback Amplifier Design, Van Nostrand, New York (1945)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "bode-gain-phase-relation",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: low frequency (far below both corners)",
+     "passed": true,
+     "note": "form vs exact 3.37e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: constant unit gain slope (20 dB per decade gives 90 degrees), corners far apart",
+     "passed": true,
+     "note": "form vs exact 1.27e-03 (allowed 0.005)"
+    },
+    {
+     "check": "limit: high frequency (far above both corners)",
+     "passed": true,
+     "note": "form vs exact 3.37e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Maximum phase lead of a lead network with pole-to-zero ratio 10, sin(phi_max) = (1 - alpha)/(1 + alpha) with alpha = 0.1, giving about 54.9 degrees at the geometric mean of the corners; standard control textbooks (for example Ogata, Modern Control Engineering; Franklin, Powell and Emami-Naeini, Feedback Control of Dynamic Systems). Exact edition and page: to trace.)",
+     "passed": true,
+     "note": "exact 0.9582415885 vs published 0.9582 (4.3e-05, allowed 0.001)"
+    },
+    {
+     "check": "published value (Standard Bode-plot rule: a single real zero contributes 45 degrees (pi/4) at its corner frequency; here the pole is four decades away and removes only about 1e-4 rad. Any circuits or control textbook; exact page: to trace.)",
+     "passed": true,
+     "note": "exact 0.7852981634 vs published 0.7854 (1.3e-04, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "correct",
+   "issues": [],
+   "standard_reference": "Bode, BSTJ 19, 421–454 (1940) and Network Analysis and Feedback Amplifier Design (Van Nostrand, 1945): for minimum-phase A=ln|G| and u=ln(ω/ω0), φ(ω0)=(1/π)∫_{-∞}^{∞}(dA/du) ln coth(|u|/2) du (radians); ∫ ln coth(|u|/2) du=π²/2 so a slope of +1 (20 dB/decade) gives π/2. For G(s)=(1+s/ω_z)/(1+s/ω_p), dA/d ln ω=1/(1+(ω_z/ω)²)−1/(1+(ω_p/ω)²) and φ=atan(ω/ω_z)−atan(ω/ω_p), with φ_max=asin((ω_p−ω_z)/(ω_p+ω_z)) at ω=sqrt(ω_z ω_p) (sin φ_max=(1−α)/(1+α), α=ω_z/ω_p; α=0.1 gives asin(9/11)≈0.95824 rad). Low- and high-frequency limits are ω/ω_z−ω/ω_p and (ω_p−ω_z)/ω."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

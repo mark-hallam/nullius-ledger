@@ -1,0 +1,384 @@
+{
+ "id": "delta-sigma-sqnr",
+ "exact_definition": {
+  "format": "nullius-formula/1",
+  "kind": "exact definition",
+  "symbols": {
+   "OSR": {
+    "unit": "1",
+    "meaning": "oversampling ratio, sampling frequency divided by twice the signal bandwidth",
+    "range": [
+     8,
+     512
+    ]
+   },
+   "L": {
+    "unit": "1",
+    "meaning": "modulator order (number of pure differentiations in the noise transfer function)",
+    "range": [
+     1,
+     4
+    ]
+   },
+   "N": {
+    "unit": "1",
+    "meaning": "quantizer resolution in bits (step = full-scale range / 2^N)",
+    "range": [
+     1,
+     5
+    ]
+   }
+  },
+  "constants": [],
+  "functions": {
+   "integral": "integral(f, t, a, b): the integral of f over t from a to b",
+   "log": "log(x): the natural logarithm",
+   "sin": "sin"
+  },
+  "definition": {
+   "op": "*",
+   "args": [
+    {
+     "num": "10"
+    },
+    {
+     "op": "^",
+     "args": [
+      {
+       "fn": "log",
+       "args": [
+        {
+         "num": "10"
+        }
+       ]
+      },
+      {
+       "num": "-1"
+      }
+     ]
+    },
+    {
+     "fn": "log",
+     "args": [
+      {
+       "op": "*",
+       "args": [
+        {
+         "num": "3/2",
+         "written": "1.5",
+         "tuned": true
+        },
+        {
+         "const": "pi"
+        },
+        {
+         "op": "^",
+         "args": [
+          {
+           "fn": "integral",
+           "var": "_b1",
+           "args": [
+            {
+             "op": "^",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": "2"
+                },
+                {
+                 "fn": "sin",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": "1/2"
+                    },
+                    {
+                     "sym": "_b1"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": "2"
+                },
+                {
+                 "sym": "L"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": "0"
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "const": "pi"
+              },
+              {
+               "op": "^",
+               "args": [
+                {
+                 "sym": "OSR"
+                },
+                {
+                 "num": "-1"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "num": "-1"
+          }
+         ]
+        },
+        {
+         "op": "^",
+         "args": [
+          {
+           "num": "2"
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": "2"
+            },
+            {
+             "sym": "N"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "fingerprint": "nff1:bf37127968c21589b3f4d397290c519e5860dcdff3e9c09ef30e91608828fad5",
+  "text": {
+   "target": "10*log(1.5*pi*2^(2*N)/integral((2*sin((1/2)*_b1))^(2*L), _b1, 0, pi/OSR))/log(10)"
+  },
+  "latex": {
+   "target": "\\frac{10 \\ln\\left(\\frac{1.5 \\pi {2}^{2 N}}{\\int_{0}^{\\frac{\\pi}{\\mathrm{OSR}}} {\\left(2 \\sin\\left(\\frac{u_{1}}{2}\\right)\\right)}^{2 L} \\, du_{1}}\\right)}{\\ln\\left(10\\right)}"
+  },
+  "mathml": {
+   "target": "<math display=\"block\"><mrow><msub><mi>SQNR</mi><mi>dB</mi></msub><mo>=</mo><mfrac><mrow><mn>10</mn><mo>&#x2062;</mo><mrow><mi mathvariant=\"normal\">ln</mi><mrow><mo>(</mo><mrow><mfrac><mrow><mn>1.5</mn><mo>&#x2062;</mo><mi>&#x3C0;</mi><mo>&#x2062;</mo><msup><mn>2</mn><mrow><mn>2</mn><mo>&#x2062;</mo><mi>N</mi></mrow></msup></mrow><mrow><mrow><msubsup><mo>&#x222B;</mo><mn>0</mn><mfrac><mrow><mi>&#x3C0;</mi></mrow><mrow><mi>OSR</mi></mrow></mfrac></msubsup><msup><mrow><mo>(</mo><mrow><mn>2</mn><mo>&#x2062;</mo><mrow><mi mathvariant=\"normal\">sin</mi><mrow><mo>(</mo><mrow><mfrac><mrow><msub><mi>u</mi><mn>1</mn></msub></mrow><mrow><mn>2</mn></mrow></mfrac></mrow><mo>)</mo></mrow></mrow></mrow><mo>)</mo></mrow><mrow><mn>2</mn><mo>&#x2062;</mo><mi>L</mi></mrow></msup><mo>d</mo><msub><mi>u</mi><mn>1</mn></msub></mrow></mrow></mfrac></mrow><mo>)</mo></mrow></mrow></mrow><mrow><mrow><mi mathvariant=\"normal\">ln</mi><mrow><mo>(</mo><mrow><mn>10</mn></mrow><mo>)</mo></mrow></mrow></mrow></mfrac></mrow></math>"
+  },
+  "python": {
+   "target": "def f(L, N, OSR):\n    return (mp.mpf(10) * mp.power(mp.log(mp.mpf(10)), mp.mpf(-1)) * mp.log((mp.mpf(3)/2 * mp.pi * mp.power(mp.quad(lambda _b1: mp.power((mp.mpf(2) * mp.sin((mp.mpf(1)/2 * _b1))), (mp.mpf(2) * L)), [mp.mpf(0), (mp.pi * mp.power(OSR, mp.mpf(-1)))]), mp.mpf(-1)) * mp.power(mp.mpf(2), (mp.mpf(2) * N)))))\n"
+  },
+  "test_values": [
+   {
+    "at": {
+     "OSR": "8.0",
+     "L": "1.0",
+     "N": "1.0"
+    },
+    "value": "29.7359201673250228855401272784"
+   },
+   {
+    "at": {
+     "OSR": "9.957540715712186",
+     "L": "2.0",
+     "N": "2.333333333333333"
+    },
+    "value": "52.8717584458864016847218843609"
+   },
+   {
+    "at": {
+     "OSR": "12.394077138133245",
+     "L": "3.0",
+     "N": "3.6666666666666665"
+    },
+    "value": "79.0376898482853561784946597881"
+   },
+   {
+    "at": {
+     "OSR": "15.42681596707992",
+     "L": "4.0",
+     "N": "5.0"
+    },
+    "value": "108.628339363675093251821775197"
+   },
+   {
+    "at": {
+     "OSR": "19.201643513249646",
+     "L": "1.0",
+     "N": "1.0"
+    },
+    "value": "41.1156925505563755099168652758"
+   },
+   {
+    "at": {
+     "OSR": "23.900143386471772",
+     "L": "2.0",
+     "N": "2.333333333333333"
+    },
+    "value": "71.8416428292216335966560813005"
+   },
+   {
+    "at": {
+     "OSR": "29.748331360269",
+     "L": "3.0",
+     "N": "3.6666666666666665"
+    },
+    "value": "105.610234461347249307523254013"
+   },
+   {
+    "at": {
+     "OSR": "37.02752759304703",
+     "L": "4.0",
+     "N": "5.0"
+    },
+    "value": "142.810098215662549718998921951"
+   },
+   {
+    "at": {
+     "OSR": "46.08788920124029",
+     "L": "1.0",
+     "N": "1.0"
+    },
+    "value": "52.5183411220671178680389337093"
+   },
+   {
+    "at": {
+     "OSR": "57.36525415282277",
+     "L": "2.0",
+     "N": "2.333333333333333"
+    },
+    "value": "90.8466809233707902819205057245"
+   },
+   {
+    "at": {
+     "OSR": "71.4021067367388",
+     "L": "3.0",
+     "N": "3.6666666666666665"
+    },
+    "value": "132.219840238492312072308208802"
+   },
+   {
+    "at": {
+     "OSR": "88.873673127338",
+     "L": "4.0",
+     "N": "5.0"
+    },
+    "value": "177.025409140311265371678365686"
+   },
+   {
+    "at": {
+     "OSR": "110.62040234004557",
+     "L": "1.0",
+     "N": "1.0"
+    },
+    "value": "63.9249597481703778835863982196"
+   },
+   {
+    "at": {
+     "OSR": "137.68839503618338",
+     "L": "2.0",
+     "N": "2.333333333333333"
+    },
+    "value": "109.857820230999557352369685757"
+   },
+   {
+    "at": {
+     "OSR": "171.37972495673236",
+     "L": "3.0",
+     "N": "3.6666666666666665"
+    },
+    "value": "158.835878316257250357933064191"
+   },
+   {
+    "at": {
+     "OSR": "213.31507363802743",
+     "L": "4.0",
+     "N": "5.0"
+    },
+    "value": "211.246543425188161781703082909"
+   },
+   {
+    "at": {
+     "OSR": "265.5116913782253",
+     "L": "1.0",
+     "N": "1.0"
+    },
+    "value": "75.3322674769029017505123882155"
+   },
+   {
+    "at": {
+     "OSR": "330.48043467453573",
+     "L": "2.0",
+     "N": "2.333333333333333"
+    },
+    "value": "128.870018571000510843461138261"
+   },
+   {
+    "at": {
+     "OSR": "411.34654800224365",
+     "L": "3.0",
+     "N": "3.6666666666666665"
+    },
+    "value": "185.453032896688705012367674035"
+   },
+   {
+    "at": {
+     "OSR": "512.0",
+     "L": "4.0",
+     "N": "5.0"
+    },
+    "value": "245.468688517263742769911199398"
+   }
+  ],
+  "checks": [
+   {
+    "check": "text form parses back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "LaTeX form reads back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "MathML form reads back to the same tree",
+    "passed": true
+   },
+   {
+    "check": "canonical vs as written: agree at every test point to 1e-40",
+    "passed": true,
+    "largest_difference": 0.0
+   },
+   {
+    "check": "python vs tree: agree at every test point to 1e-40",
+    "passed": true,
+    "largest_difference": 4.831423417593118e-50
+   }
+  ],
+  "target": {
+   "name": "SQNR_dB",
+   "unit": "1",
+   "meaning": "peak signal-to-quantization-noise ratio in the signal band, in decibels (10*log10 of the power ratio), for a full-scale sine input",
+   "role": "target"
+  },
+  "constant_values": {}
+ },
+ "formulas_on_record": [],
+ "all_checks_passed": true
+}

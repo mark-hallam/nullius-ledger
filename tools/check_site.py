@@ -318,10 +318,14 @@ def r7_design_checks():
 
     # No forbidden negative status lines
     forbidden = ("no users yet", "0 reviews", "not finished", "no contributions yet")
+
+    def has_phrase(text, phrase):
+        # a whole phrase, not the tail of a number: "1,170 reviews" is a count, "0 reviews" on its own is not
+        return re.search(r"(?<![\d,.])" + re.escape(phrase) + r"(?!\w)", text) is not None
     for name, txt in (("home", home_html), ("verify", v_html), ("agents", agents_html), ("get-involved", inv_html), ("ai", ai_html)):
         low = txt.lower()
         for bad in forbidden:
-            check(f"{name} has no forbidden line {bad!r}", bad not in low)
+            check(f"{name} has no forbidden line {bad!r}", not has_phrase(low, bad))
 
     # Simplified /contribute/ page checks
     cd = contribute.load()
@@ -362,7 +366,7 @@ def r7_design_checks():
         check(f"contribute keeps honesty phrase {phrase!r}", phrase in chtml)
     clow = chtml.lower()
     for bad in forbidden:
-        check(f"contribute has no forbidden line {bad!r}", bad not in clow)
+        check(f"contribute has no forbidden line {bad!r}", not has_phrase(clow, bad))
     clevels = [int(m) for m in re.findall(r"<h([1-6])\b", chtml)]
     cskipped = [(a, b) for a, b in zip(clevels, clevels[1:]) if b > a + 1]
     check("contribute has no skipped heading levels", not cskipped, str(cskipped))

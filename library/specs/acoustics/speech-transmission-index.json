@@ -1,0 +1,252 @@
+{
+ "id": "speech-transmission-index",
+ "title": "Speech transmission index for a reverberant, noisy channel",
+ "computes": "the speech transmission index (STI) of a channel with a single exponential reverberation decay and stationary noise, from the modulation transfer ratios at the 14 one-third-octave modulation frequencies",
+ "fields": [
+  "acoustics"
+ ],
+ "plain": "A score from 0 to 1 for how well speech survives a room's echo and background noise: 1 is perfectly clear, 0 is unintelligible.",
+ "target": {
+  "name": "STI",
+  "unit": "1",
+  "meaning": "speech transmission index, between 0 and 1"
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "unit": "s",
+   "meaning": "reverberation time (60 dB decay), taken as the same in all seven octave bands",
+   "range": [
+    0.2,
+    5
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "SNR",
+   "unit": "1",
+   "meaning": "signal-to-noise ratio in decibels, taken as the same in all seven octave bands",
+   "range": [
+    -10,
+    30
+   ]
+  },
+  {
+   "name": "F0",
+   "unit": "1/s",
+   "meaning": "lowest modulation frequency of the 14-step one-third-octave series (0.63 Hz in IEC 60268-16)",
+   "range": [
+    0.5,
+    0.8
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "nsum((abs(15 - 10*log(sqrt(1 + (2*pi*F0*10**(n/10)*T/(6*log(10)))**2)*(1 + 10**(-SNR/10)) - 1)/log(10)) - abs(15 + 10*log(sqrt(1 + (2*pi*F0*10**(n/10)*T/(6*log(10)))**2)*(1 + 10**(-SNR/10)) - 1)/log(10)) + 30)/60, n, 0, 13)/14"
+ },
+ "notes": "Definition: modulation transfer ratio m(F) = 1/(sqrt(1 + (2*pi*F*T/(6 ln 10))^2)*(1 + 10^(-SNR/10))); effective signal-to-noise ratio 10*log10(m/(1-m)), clipped to the interval -15 dB to +15 dB (written here with abs); transmission index TI = (clipped value + 15)/30; modulation transfer index = mean TI over the 14 modulation frequencies F0*10^(n/10), n = 0..13. Because T and SNR are taken as band-independent, the modulation transfer index is the same in every octave band and the IEC 60268-16 band weighting sum(alpha_k*MTI_k) - sum(beta_k*sqrt(MTI_k*MTI_k+1)) reduces to MTI, since sum(alpha) - sum(beta) = 1. The auditory masking and reception-threshold corrections of the standard are not included. The standard writes the decay constant as 13.8; the exact value 6 ln 10 = 13.8155 is used. The series F0*10^(n/10) reproduces the standard's nominal frequencies (0.63 to 12.5 Hz) to within about 1 percent.",
+ "limits": [
+  {
+   "name": "no reverberation, noise only",
+   "at": {
+    "T": 0.0001,
+    "SNR": 3,
+    "F0": 0.63
+   },
+   "form": "(SNR + 15)/30",
+   "tolerance": 0.0001
+  },
+  {
+   "name": "clean, dry channel",
+   "at": {
+    "T": 0.001,
+    "SNR": 60,
+    "F0": 0.63
+   },
+   "form": "1",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "T": 0.0001,
+    "SNR": 0,
+    "F0": 0.63
+   },
+   "value": 0.5,
+   "tolerance": 0.0001,
+   "source": "Noise-only channel at 0 dB signal-to-noise ratio gives STI = 0.5: Steeneken and Houtgast, J. Acoust. Soc. Am. 67, 318 (1980); IEC 60268-16"
+  },
+  {
+   "at": {
+    "T": 0.0001,
+    "SNR": 15,
+    "F0": 0.63
+   },
+   "value": 1.0,
+   "tolerance": 0.0001,
+   "source": "Effective signal-to-noise ratio of +15 dB is the upper end of the transmission index scale (STI = 1): Steeneken and Houtgast, J. Acoust. Soc. Am. 67, 318 (1980); IEC 60268-16"
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Modulation transfer ratio for reverberation and noise (at the lowest modulation frequency)",
+   "expression": "1/(sqrt(1 + (2*pi*F0*T/13.8)**2)*(1 + 10**(-SNR/10)))",
+   "source": "Houtgast, Steeneken and Plomp, Acustica 46, 60 (1980)"
+  },
+  {
+   "name": "Noise-only speech transmission index (for SNR between -15 and +15 dB)",
+   "expression": "(SNR + 15)/30",
+   "source": "Steeneken and Houtgast, J. Acoust. Soc. Am. 67, 318 (1980)"
+  },
+  {
+   "name": "Full band-weighted index",
+   "expression": "(sum over 7 octave bands of alpha_k*MTI_k minus sum of beta_k*sqrt(MTI_k*MTI_k+1), with level-dependent masking and threshold corrections)",
+   "source": "IEC 60268-16"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "concept",
+   "what": "the modulation transfer function of a room proposed as a predictor of speech intelligibility",
+   "source": "Houtgast and Steeneken, Acustica 28, 66 (1973)"
+  },
+  {
+   "stage": "definition",
+   "what": "the speech transmission index: effective signal-to-noise ratio from the modulation transfer ratio, clipped to +/-15 dB and averaged",
+   "source": "Steeneken and Houtgast, J. Acoust. Soc. Am. 67, 318 (1980)"
+  },
+  {
+   "stage": "closed form",
+   "what": "modulation transfer ratio for exponential reverberation decay and stationary noise",
+   "source": "Houtgast, Steeneken and Plomp, Acustica 46, 60 (1980)"
+  },
+  {
+   "stage": "theory",
+   "what": "modulation transfer function as the Fourier transform of the squared impulse response",
+   "source": "Schroeder, Acustica 49, 179 (1981)"
+  },
+  {
+   "stage": "standard",
+   "what": "14 modulation frequencies, 7 octave bands, band weights and redundancy factors",
+   "source": "IEC 60268-16"
+  }
+ ],
+ "links": [
+  {
+   "to": "sabine-reverberation-time",
+   "type": "uses",
+   "note": "supplies the reverberation time T"
+  },
+  {
+   "to": "eyring-reverberation-time",
+   "type": "uses",
+   "note": "alternative source of the reverberation time T"
+  },
+  {
+   "to": "hopkins-stryker-room-level",
+   "type": "uses",
+   "note": "gives the speech level in the room that sets the signal-to-noise ratio"
+  },
+  {
+   "to": "diffraction-limited-circular-mtf",
+   "type": "same structure",
+   "note": "both describe a transmission path by its modulation transfer function"
+  }
+ ],
+ "sources": [
+  "T. Houtgast and H. J. M. Steeneken, Acustica 28, 66 (1973)",
+  "H. J. M. Steeneken and T. Houtgast, J. Acoust. Soc. Am. 67, 318 (1980)",
+  "T. Houtgast, H. J. M. Steeneken and R. Plomp, Acustica 46, 60 (1980)",
+  "M. R. Schroeder, Acustica 49, 179 (1981)",
+  "T. Houtgast and H. J. M. Steeneken, J. Acoust. Soc. Am. 77, 1069 (1985)",
+  "IEC 60268-16, Sound system equipment - Part 16: Objective rating of speech intelligibility by speech transmission index"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "speech-transmission-index",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "3 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.0e-32 over 5 points"
+    },
+    {
+     "check": "limit: no reverberation, noise only",
+     "passed": true,
+     "note": "form vs exact 2.28e-08 (allowed 0.0001)"
+    },
+    {
+     "check": "limit: clean, dry channel",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Noise-only channel at 0 dB signal-to-noise ratio gives STI = 0.5: Steeneken and Houtgast, J. Acoust. Soc. Am. 67, 318 (1980); IEC 60268-16)",
+     "passed": true,
+     "note": "exact 0.4999999909 vs published 0.5 (1.8e-08, allowed 0.0001)"
+    },
+    {
+     "check": "published value (Effective signal-to-noise ratio of +15 dB is the upper end of the transmission index scale (STI = 1): Steeneken and Houtgast, J. Acoust. Soc. Am. 67, 318 (1980); IEC 60268-16)",
+     "passed": true,
+     "note": "exact 0.9999998509 vs published 1.0 (1.5e-07, allowed 0.0001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "2 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "2 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "SNR is declared with unit \"1\" while the value is in decibels. The expression consumes it as a decibel number through 10**(-SNR/10); the unit should be dB.",
+     "severity": "minor"
+    },
+    {
+     "issue": "With F0 = 0.63 the fourteen carriers are the exact grid F0*10**(n/10). IEC 60268-16 uses the rounded nominal set 0.63, 0.8, 1, 1.25, 1.6, 2, 2.5, 3.15, 4, 5, 6.3, 8, 10, 12.5 Hz. The note's bound of about one percent in frequency is right, and the shift in STI is only a few thousandths.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Both published points sit in the noise-only limit (T = 0.0001) and equal the defining map (SNR+15)/30: 0.5 at 0 dB and 1 at +15 dB. Those numbers are right and are how Steeneken and Houtgast defined the scale, but they are not an independent external table, and neither they nor the limits exercise the reverberant factor 2*pi*F*T/(6*ln(10)).",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "IEC 60268-16; H. J. M. Steeneken and T. Houtgast, J. Acoust. Soc. Am. 67, 318-326 (1980); T. Houtgast, H. J. M. Steeneken and R. Plomp, Acustica 46, 60-72 (1980); M. R. Schroeder, Acustica 49, 179-182 (1981). Core relations checked: m(F)=1/(sqrt(1+(2*pi*F*T/(6*ln(10)))^2)*(1+10^(-SNR/10))), SNR_eff=10*log10(m/(1-m)) clipped to [-15,15] dB, TI=(SNR_eff+15)/30, MTI=mean of the 14 TIs; for band-independent MTI the IEC male weights satisfy sum(alpha)-sum(beta)=1.381-0.381=1, so STI reduces to MTI. Clipping identity (abs(15+S)-abs(15-S)+30)/60 equals (clip(S,-15,15)+15)/30."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

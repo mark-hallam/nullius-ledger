@@ -1,0 +1,269 @@
+{
+ "id": "eaton-pore-pressure",
+ "title": "Eaton pore pressure from sonic or resistivity departure off a normal compaction trend",
+ "computes": "the formation pore pressure at a given depth from the overburden stress, the normal (hydrostatic) pore pressure and the ratio of the normal-trend log reading to the observed log reading, raised to the Eaton exponent",
+ "fields": [
+  "geophysics"
+ ],
+ "plain": "How much fluid pressure is trapped in a buried shale, judged by how much slower sound travels through it than it would through normally compacted rock at the same depth.",
+ "target": {
+  "name": "Pp",
+  "unit": "kg/(m*s**2)",
+  "meaning": "formation pore pressure at the depth of interest"
+ },
+ "inputs": [
+  {
+   "name": "S",
+   "unit": "kg/(m*s**2)",
+   "meaning": "overburden (total vertical) stress at the depth of interest",
+   "range": [
+    50000000.0,
+    150000000.0
+   ]
+  },
+  {
+   "name": "Pn",
+   "unit": "kg/(m*s**2)",
+   "meaning": "normal (hydrostatic) pore pressure at the same depth",
+   "range": [
+    10000000.0,
+    45000000.0
+   ]
+  },
+  {
+   "name": "dtn",
+   "unit": "s/m",
+   "meaning": "sonic transit time (slowness) read from the normal compaction trend at the same depth",
+   "range": [
+    0.0002,
+    0.00032
+   ]
+  },
+  {
+   "name": "dt",
+   "unit": "s/m",
+   "meaning": "observed shale sonic transit time (slowness) at the depth of interest",
+   "range": [
+    0.00033,
+    0.00055
+   ]
+  },
+  {
+   "name": "n",
+   "unit": "1",
+   "meaning": "Eaton exponent (3.0 for sonic transit time; 1.2 for resistivity, conductivity and corrected d-exponent ratios)",
+   "range": [
+    1,
+    4
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "S - (S - Pn)*(dtn/dt)**n"
+ },
+ "limits": [
+  {
+   "name": "on the normal compaction trend (observed reading equals the trend reading): pore pressure is hydrostatic",
+   "at": {
+    "S": 100000000.0,
+    "Pn": 45000000.0,
+    "dtn": 0.0003,
+    "dt": 0.0003,
+    "n": 3
+   },
+   "form": "Pn",
+   "tolerance": 1e-09
+  },
+  {
+   "name": "extreme undercompaction (observed transit time far above the trend): effective stress vanishes and pore pressure approaches the overburden",
+   "at": {
+    "S": 100000000.0,
+    "Pn": 45000000.0,
+    "dtn": 0.0003,
+    "dt": 0.3,
+    "n": 3
+   },
+   "form": "S",
+   "tolerance": 1e-06
+  },
+  {
+   "name": "small departure from the trend: excess pressure is linear in the fractional transit-time departure",
+   "at": {
+    "S": 100000000.0,
+    "Pn": 45000000.0,
+    "dtn": 0.0003,
+    "dt": 0.00030003,
+    "n": 3
+   },
+   "form": "Pn + n*(S - Pn)*(dt - dtn)/dtn",
+   "tolerance": 1e-06
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "S": 68947572.93,
+    "Pn": 32060621.41,
+    "dtn": 0.0003,
+    "dt": 0.0003,
+    "n": 3
+   },
+   "value": 32060621.41,
+   "tolerance": 1e-08,
+   "source": "Gulf Coast convention used by Eaton (1975): overburden gradient 1.0 psi/ft and normal pore pressure gradient 0.465 psi/ft, so a shale on the normal trend at 10,000 ft has 4,650 psi (32.06 MPa). This anchors only the on-trend point; a published worked log example with an off-trend reading is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Eaton sonic form (exponent 3.0)",
+   "expression": "S - (S - Pn)*(dtn/dt)**3.0",
+   "source": "B. A. Eaton, 'The Equation for Geopressure Prediction from Well Logs', SPE 5544 (1975)"
+  },
+  {
+   "name": "Eaton resistivity form (exponent 1.2); here the ratio dtn/dt stands for R_observed/R_normal, the observed shale resistivity over the normal-trend resistivity",
+   "expression": "S - (S - Pn)*(dtn/dt)**1.2",
+   "source": "B. A. Eaton, SPE 5544 (1975)"
+  },
+  {
+   "name": "Eaton original resistivity form (exponent 1.5); the ratio dtn/dt again stands for R_observed/R_normal",
+   "expression": "S - (S - Pn)*(dtn/dt)**1.5",
+   "source": "B. A. Eaton, 'The Effect of Overburden Stress on Geopressure Prediction from Well Logs', J. Pet. Technol. (1972), SPE 3719"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "physical basis",
+   "what": "effective stress principle: vertical effective stress equals overburden stress minus pore pressure, and compaction (hence velocity and resistivity) is controlled by effective stress",
+   "source": "K. Terzaghi, Theoretical Soil Mechanics (1943)"
+  },
+  {
+   "stage": "empirical precursor",
+   "what": "pore pressure gradient correlated with the departure of shale sonic and resistivity logs from a normal compaction trend",
+   "source": "C. E. Hottman and R. K. Johnson, 'Estimation of Formation Pressures from Log-Derived Shale Properties', J. Pet. Technol. (1965)"
+  },
+  {
+   "stage": "overburden-dependent form",
+   "what": "pore pressure written as overburden minus normal effective stress scaled by a power of the observed-to-normal resistivity ratio, exponent 1.5",
+   "source": "B. A. Eaton, J. Pet. Technol. (1972), SPE 3719"
+  },
+  {
+   "stage": "standard form",
+   "what": "exponents revised to 1.2 (resistivity, conductivity, corrected d-exponent) and 3.0 (sonic transit time)",
+   "source": "B. A. Eaton, SPE 5544 (1975)"
+  }
+ ],
+ "links": [
+  {
+   "to": "terzaghi-consolidation-degree",
+   "type": "built on",
+   "note": "same Terzaghi effective stress principle: effective stress is total stress minus pore pressure"
+  },
+  {
+   "to": "wyllie-time-average-porosity",
+   "type": "same structure",
+   "note": "both read compaction state (porosity) from sonic transit time"
+  },
+  {
+   "to": "archie-water-saturation",
+   "type": "uses",
+   "note": "the resistivity form relies on shale resistivity tracking porosity, as in Archie-type relations"
+  },
+  {
+   "to": "gardner-density-velocity",
+   "type": "uses",
+   "note": "the overburden stress S is commonly obtained by integrating density, estimated from velocity by Gardner's relation where no density log exists"
+  }
+ ],
+ "sources": [
+  "B. A. Eaton, 'The Equation for Geopressure Prediction from Well Logs', SPE 5544, Fall Meeting of the Society of Petroleum Engineers of AIME, Dallas (1975)",
+  "B. A. Eaton, 'The Effect of Overburden Stress on Geopressure Prediction from Well Logs', J. Pet. Technol. 24 (1972), SPE 3719",
+  "C. E. Hottman and R. K. Johnson, 'Estimation of Formation Pressures from Log-Derived Shale Properties', J. Pet. Technol. 17 (1965)",
+  "Published worked numerical example with an off-trend log reading: to trace"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "eaton-pore-pressure",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 5.4e-32 over 5 points"
+    },
+    {
+     "check": "limit: on the normal compaction trend (observed reading equals the trend reading): pore pressure is hydrostatic",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-09)"
+    },
+    {
+     "check": "limit: extreme undercompaction (observed transit time far above the trend): effective stress vanishes and pore pressure approaches the overburden",
+     "passed": true,
+     "note": "form vs exact 5.50e-10 (allowed 1e-06)"
+    },
+    {
+     "check": "limit: small departure from the trend: excess pressure is linear in the fractional transit-time departure",
+     "passed": true,
+     "note": "form vs exact 7.33e-08 (allowed 1e-06)"
+    },
+    {
+     "check": "published value (Gulf Coast convention used by Eaton (1975): overburden gradient 1.0 psi/ft and normal pore pressure gradient 0.465 psi/ft, so a shale on the normal trend at 10,000 ft has 4,650 psi (32.06 MPa). This anchors only the on-trend point; a published worked log example with an off-trend reading is to trace.)",
+     "passed": true,
+     "note": "exact 32060621.41 vs published 32060621.41 (0.0e+00, allowed 1e-08)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The sole known value is the on-trend identity Pp = Pn. 0.465 psi/ft times 10,000 ft is 4,650 psi = 32060621.41 Pa, and with dt = dtn the expression returns Pn for any exponent, so the ratio and the Eaton exponent are unchecked. Eaton (1975) treated overburden as an integrated, depth-varying bulk-density stress; 1.0 psi/ft is only a round Gulf Coast figure, and at this point S cancels anyway. The off-trend worked log the spec itself marks 'to trace' is still absent, so this anchor is not an independent published evaluation of the power law.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The computes line places the normal-trend reading over the observed reading for a generic log. That factor is right for sonic slowness, (dtn/dt)^n. Resistivity and corrected d-exponent put the observed value over the normal-trend value in that same slot, (R_observed/R_normal)^1.2 and (dc_observed/dc_normal)^1.2; conductivity uses 1.2 only on the flipped ratio C_normal/C_observed. The in_use note states the resistivity mapping correctly, and the exact expression with dtn and dt is the correct sonic equation.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The archie-water-saturation link typed 'uses' overstates the dependence. The resistivity Eaton equation is an empirical effective-stress power law. Shale resistivity falls as porosity rises under lower effective stress; it is not computed from Archie's water saturation.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Eaton, SPE 5544 (1975): Pp = S − (S − Pn)(Δt_normal/Δt_observed)^3.0 (sonic) and Pp = S − (S − Pn)(R_observed/R_normal)^1.2 (resistivity); corrected d-exponent uses (dc_observed/dc_normal)^1.2. Eaton, JPT, SPE 3719 (1972) used resistivity exponent 1.5. S and Pn are overburden stress and normal hydrostatic pore pressure at the same depth (or the same quantities as gradients). Gulf Coast hydrostatic gradient in that work is 0.465 psi/ft. On the trend the ratio is 1 and Pp = Pn; as Δt/Δt_normal → ∞, Pp → S."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

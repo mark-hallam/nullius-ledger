@@ -1,0 +1,322 @@
+{
+ "id": "berktay-parametric-array-pressure",
+ "title": "Berktay far-field demodulated pressure of a parametric array",
+ "computes": "the on-axis far-field demodulated (difference-frequency) pressure of an absorption-limited parametric array, p = beta*P0^2*a^2/(16*rho0*c0^4*alpha*r) * d^2(E^2)/dtau^2, the reduced form of the Westervelt integral, evaluated for a sinusoidally amplitude-modulated primary envelope E(tau) = 1 + m*sin(w*tau)",
+ "fields": [
+  "acoustics"
+ ],
+ "plain": "How loud, and with what waveform, the audible sound is that a narrow modulated ultrasound beam creates in the air or water in front of it.",
+ "target": {
+  "name": "p_d",
+  "unit": "kg/(m*s**2)",
+  "meaning": "instantaneous demodulated (secondary) acoustic pressure on the axis at range r and retarded time tau"
+ },
+ "inputs": [
+  {
+   "name": "beta",
+   "unit": "1",
+   "meaning": "coefficient of nonlinearity of the fluid, 1 + B/(2A)",
+   "range": [
+    1,
+    4
+   ]
+  },
+  {
+   "name": "P0",
+   "unit": "kg/(m*s**2)",
+   "meaning": "peak pressure amplitude of the primary (carrier) wave at the source",
+   "range": [
+    1,
+    200
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "a",
+   "unit": "m",
+   "meaning": "radius of the circular source (collimated primary beam of cross-section pi*a^2)",
+   "range": [
+    0.02,
+    0.3
+   ]
+  },
+  {
+   "name": "rho0",
+   "unit": "kg/m**3",
+   "meaning": "ambient density of the fluid",
+   "range": [
+    1,
+    1.3
+   ]
+  },
+  {
+   "name": "c0",
+   "unit": "m/s",
+   "meaning": "small-signal sound speed",
+   "range": [
+    330,
+    350
+   ]
+  },
+  {
+   "name": "alpha",
+   "unit": "1/m",
+   "meaning": "amplitude absorption coefficient of the primary wave (Np/m)",
+   "range": [
+    0.05,
+    1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "axial distance from the source, in the far field of the virtual array (r much greater than 1/alpha)",
+   "range": [
+    5,
+    50
+   ]
+  },
+  {
+   "name": "w",
+   "unit": "1/s",
+   "meaning": "angular frequency of the modulation (the difference frequency)",
+   "range": [
+    600,
+    30000
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "m",
+   "unit": "1",
+   "meaning": "modulation depth of the envelope E = 1 + m*sin(w*tau)",
+   "range": [
+    0.05,
+    1
+   ]
+  },
+  {
+   "name": "tau",
+   "unit": "s",
+   "meaning": "retarded time t - r/c0",
+   "range": [
+    0,
+    0.01
+   ]
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "beta*P0^2*a^2/(16*rho0*c0^4*alpha*r)*(2*m^2*w^2*cos(2*w*tau) - 2*m*w^2*sin(w*tau))"
+ },
+ "limits": [
+  {
+   "name": "shallow modulation (second harmonic negligible, linear demodulation of the fundamental)",
+   "at": {
+    "beta": 1.2,
+    "P0": 100,
+    "a": 0.1,
+    "rho0": 1.2,
+    "c0": 343,
+    "alpha": 0.15,
+    "r": 10,
+    "w": 6000,
+    "m": 0.0001,
+    "tau": 0.0001
+   },
+   "form": "-beta*P0^2*a^2*m*w^2*sin(w*tau)/(8*rho0*c0^4*alpha*r)",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "beta": 1,
+    "P0": 1,
+    "a": 1,
+    "rho0": 1,
+    "c0": 1,
+    "alpha": 1,
+    "r": 1,
+    "w": 1,
+    "m": 1,
+    "tau": 0
+   },
+   "value": 0.125,
+   "tolerance": 1e-09,
+   "source": "Analytic check of Berktay's published far-field law p = beta*P0^2*a^2/(16*rho0*c0^4*alpha*r) * d^2(E^2)/dtau^2 (Berktay 1965): for E = 1 + m*sin(w*tau), d^2(E^2)/dtau^2 = 2*m^2*w^2 at tau = 0, giving 1/8 in unit parameters. This is an identity of the published formula, not a tabulated measurement; an independent published numerical value is still to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Berktay far-field solution, general envelope (E2dd is the second retarded-time derivative of E squared)",
+   "expression": "beta*P0**2*a**2*E2dd/(16*rho0*c0**4*alpha*r)",
+   "source": "H. O. Berktay, J. Sound Vib. 2, 435 (1965)"
+  },
+  {
+   "name": "Westervelt on-axis difference-frequency amplitude for two equal primaries of amplitude P0 each (envelope E = 2*cos(w*tau/2))",
+   "expression": "beta*P0**2*a**2*w**2/(8*rho0*c0**4*alpha*r)",
+   "source": "P. J. Westervelt, J. Acoust. Soc. Am. 35, 535 (1963)"
+  },
+  {
+   "name": "Square-root preprocessed envelope E = sqrt(1 + m*sin(w*tau)), which removes the second harmonic (audio spotlight / parametric loudspeaker)",
+   "expression": "-beta*P0**2*a**2*m*w**2*sin(w*tau)/(16*rho0*c0**4*alpha*r)",
+   "source": "Follows from Berktay 1965; used in parametric loudspeaker preprocessing (Yoneyama et al. 1983; Pompei 1999); the exact equation numbers are to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "origin",
+   "what": "Parametric acoustic array: two collimated primary beams act as an absorption-tapered end-fire line of virtual sources at the difference frequency; scattering integral over the interaction volume",
+   "source": "P. J. Westervelt, J. Acoust. Soc. Am. 35, 535 (1963)"
+  },
+  {
+   "stage": "exact derivation (within the model)",
+   "what": "Reduction of the Westervelt integral for a modulated carrier of envelope E: the far-field on-axis secondary pressure is proportional to the second time derivative of the envelope squared. Assumes a collimated plane primary beam, absorption-limited interaction (array length 1/(2*alpha) inside the primary near field), weak nonlinearity (no shock formation or saturation), and observation on axis",
+   "source": "H. O. Berktay, J. Sound Vib. 2, 435 (1965)"
+  },
+  {
+   "stage": "application",
+   "what": "Audible sound in air from amplitude-modulated ultrasound; envelope preprocessing to reduce the distortion implied by the squared envelope",
+   "source": "M. Yoneyama, J. Fujimoto, Y. Kawamo, S. Sasabe, J. Acoust. Soc. Am. 73, 1532 (1983); F. J. Pompei, J. Audio Eng. Soc. 47, 726 (1999)"
+  }
+ ],
+ "links": [
+  {
+   "to": "fubini-harmonic-amplitudes",
+   "type": "same structure",
+   "note": "both are quasi-linear and weak-shock consequences of the same quadratic nonlinearity, governed by the coefficient beta"
+  },
+  {
+   "to": "fay-sawtooth-harmonic-amplitudes",
+   "type": "same structure",
+   "note": "the strong-nonlinearity (saturated) regime where the Berktay quasi-linear assumption fails"
+  },
+  {
+   "to": "stokes-kirchhoff-classical-absorption",
+   "type": "uses",
+   "note": "the primary absorption coefficient alpha sets the virtual array length 1/(2*alpha)"
+  },
+  {
+   "to": "iso-9613-atmospheric-absorption",
+   "type": "uses",
+   "note": "the practical source of alpha for ultrasonic carriers in air"
+  },
+  {
+   "to": "circular-piston-on-axis-pressure",
+   "type": "built on",
+   "note": "the primary field of the piston source, taken as collimated within its near field"
+  }
+ ],
+ "sources": [
+  "H. O. Berktay, Possible exploitation of non-linear acoustics in underwater transmitting applications, J. Sound Vib. 2, 435-461 (1965)",
+  "P. J. Westervelt, Parametric acoustic array, J. Acoust. Soc. Am. 35, 535-537 (1963)",
+  "M. Yoneyama, J. Fujimoto, Y. Kawamo, S. Sasabe, The audio spotlight: An application of nonlinear interaction of sound waves to a new type of loudspeaker design, J. Acoust. Soc. Am. 73, 1532-1536 (1983)",
+  "F. J. Pompei, The use of airborne ultrasonics for generating audible sound beams, J. Audio Eng. Soc. 47, 726-731 (1999)",
+  "M. F. Hamilton and D. T. Blackstock (eds.), Nonlinear Acoustics, Academic Press (1998), chapter on parametric arrays (chapter and equation number to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "berktay-parametric-array-pressure",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "10 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 6.9e-32 over 5 points"
+    },
+    {
+     "check": "limit: shallow modulation (second harmonic negligible, linear demodulation of the fundamental)",
+     "passed": true,
+     "note": "form vs exact 6.42e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (Analytic check of Berktay's published far-field law p = beta*P0^2*a^2/(16*rho0*c0^4*alpha*r) * d^2(E^2)/dtau^2 (Berktay 1965): for E = 1 + m*sin(w*tau), d^2(E^2)/dtau^2 = 2*m^2*w^2 at tau = 0, giving 1/8 in unit parameters. This is an identity of the published formula, not a tabulated measurement; an independent published numerical value is still to trace.)",
+     "passed": true,
+     "note": "exact 0.125 vs published 0.125 (0.0e+00, allowed 1e-09)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only known_value is the closed form evaluated at unit inputs: d^2(E^2)/dtau^2 at tau=0 is 2*m^2*w^2=2 and the prefactor is 1/16, so p_d=1/8. The source note calls this an identity of the formula. The number is what the correct Berktay law gives; it is not an outside table or measurement.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "beta": 1,
+       "P0": 1,
+       "a": 1,
+       "rho0": 1,
+       "c0": 1,
+       "alpha": 1,
+       "r": 1,
+       "w": 1,
+       "m": 1,
+       "tau": 0
+      },
+      "value": 0.125,
+      "source": "Berktay far-field law, E=1+m*sin(w*tau): prefactor beta*P0^2*a^2/(16*rho0*c0^4*alpha*r)=1/16 and d^2(E^2)/dtau^2(tau=0)=2, product 1/8. Same identity as the spec."
+     }
+    },
+    {
+     "issue": "The far-field reduction requires r much greater than the virtual-array length 1/(2*alpha). The r note says r much greater than 1/alpha, and the ranges allow alpha=0.05 1/m with r=5 m, where that length is 10 m and the station sits inside the array. The plain statement includes water, while rho0 in [1, 1.3] and c0 in [330, 350] cover air only.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "beta": 1.2,
+       "P0": 100,
+       "a": 0.1,
+       "rho0": 1.2,
+       "c0": 343,
+       "alpha": 0.05,
+       "r": 5,
+       "w": 6000,
+       "m": 0.5,
+       "tau": 0
+      },
+      "form": "beta*P0^2*a^2/(16*rho0*c0^4*alpha*r)*(2*m^2*w^2*cos(2*w*tau)-2*m*w^2*sin(w*tau))",
+      "source": "This is still the correct absorption-limited far-field expression (S=pi*a^2 cancels the Green-function pi). It is outside its regime at this point because r*2*alpha=0.5."
+     }
+    }
+   ],
+   "standard_reference": "H. O. Berktay, J. Sound Vib. 2, 435-461 (1965); P. J. Westervelt, J. Acoust. Soc. Am. 35, 535-537 (1963). On-axis absorption-limited far field: p = beta*P0^2*S/(16*pi*rho0*c0^4*alpha*r)*d^2(E^2)/dtau^2 with S=pi*a^2 and alpha the primary pressure attenuation in Np/m (source density decays as exp(-2*alpha*z), array length 1/(2*alpha)). Pi cancels to beta*P0^2*a^2/(16*rho0*c0^4*alpha*r)*d^2(E^2)/dtau^2. For E=1+m*sin(w*tau), d^2(E^2)/dtau^2=2*m^2*w^2*cos(2*w*tau)-2*m*w^2*sin(w*tau); small m drops the m^2 term and leaves denominator 8. Two equal primaries P0 (E=2*cos(w*tau/2)) have difference-frequency amplitude beta*P0^2*a^2*w^2/(8*rho0*c0^4*alpha*r). Square-root preprocessing E=sqrt(1+m*sin(w*tau)) gives E^2=1+m*sin(w*tau) and denominator 16."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

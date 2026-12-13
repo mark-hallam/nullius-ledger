@@ -1,0 +1,262 @@
+{
+ "id": "cooper-jacob-drawdown",
+ "title": "Cooper-Jacob late-time drawdown around a pumping well",
+ "computes": "the late-time (straight-line) drawdown at distance r from a well pumped at a constant rate in a confined aquifer, the relation used to read transmissivity from the slope and storativity from the zero-drawdown intercept of a semi-log drawdown plot",
+ "fields": [
+  "geophysics",
+  "fluids"
+ ],
+ "plain": "How far the water level has dropped near a pumped well once pumping has gone on long enough that the drop grows in a straight line against the logarithm of time. The slope of that line gives how easily the aquifer passes water, and where it crosses zero gives how much water the aquifer releases from storage.",
+ "target": {
+  "name": "s",
+  "unit": "m",
+  "meaning": "drawdown of hydraulic head at distance r and time t"
+ },
+ "inputs": [
+  {
+   "name": "Q",
+   "unit": "m**3/s",
+   "meaning": "constant pumping rate",
+   "range": [
+    0.001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "T",
+   "unit": "m**2/s",
+   "meaning": "aquifer transmissivity",
+   "range": [
+    0.001,
+    0.1
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "S",
+   "unit": "1",
+   "meaning": "aquifer storativity (dimensionless)",
+   "range": [
+    1e-05,
+    0.001
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "r",
+   "unit": "m",
+   "meaning": "radial distance from the pumping well to the observation point",
+   "range": [
+    1,
+    20
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "meaning": "time since pumping began",
+   "range": [
+    10000.0,
+    1000000.0
+   ],
+   "scale": "log"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "Q/(4*pi*T)*(log(4*T*t/(r^2*S)) - euler_gamma)"
+ },
+ "limits": [
+  {
+   "name": "late time (u = r^2*S/(4*T*t) -> 0): agrees with the full Theis solution, written with the series of the well function",
+   "at": {
+    "Q": 0.01,
+    "T": 0.01,
+    "S": 0.0001,
+    "r": 10,
+    "t": 100000.0
+   },
+   "form": "Q/(4*pi*T)*(-euler_gamma - log(r^2*S/(4*T*t)) + nsum((-1)^(n+1)*(r^2*S/(4*T*t))^n/(n*gamma(n+1)), n, 1, oo))",
+   "tolerance": 0.0001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "Q": 12.566370614359172,
+    "T": 1,
+    "S": 4e-06,
+    "r": 1,
+    "t": 1
+   },
+   "value": 13.24,
+   "tolerance": 0.001,
+   "source": "Tabulated Theis well function W(u = 1e-6) = 13.24 (Wenzel 1942, USGS Water-Supply Paper 887; reproduced in Freeze and Cherry 1979, Table 8.1). Here Q/(4*pi*T) = 1 and u = 1e-6, where the Cooper-Jacob line and W(u) agree to about 1e-6."
+  },
+  {
+   "at": {
+    "Q": 12.566370614359172,
+    "T": 1,
+    "S": 4e-10,
+    "r": 1,
+    "t": 1
+   },
+   "value": 22.45,
+   "tolerance": 0.001,
+   "source": "Tabulated Theis well function W(u = 1e-10) = 22.45 (Wenzel 1942, USGS Water-Supply Paper 887; reproduced in Freeze and Cherry 1979, Table 8.1). Here Q/(4*pi*T) = 1 and u = 1e-10."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "Cooper-Jacob straight-line form (rounded constants 2.303 and 2.25)",
+   "expression": "2.303*Q/(4*pi*T)*log(2.25*T*t/(r**2*S), 10)",
+   "source": "Cooper and Jacob, 1946; Kruseman and de Ridder, 1990"
+  },
+  {
+   "name": "Cooper-Jacob with the lumped coefficient 0.183",
+   "expression": "0.183*Q/T*log(2.25*T*t/(r**2*S), 10)",
+   "source": "Common textbook form (2.303/(4*pi) = 0.1833); specific first printed source to trace"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "exact parent solution",
+   "what": "transient drawdown around a well in a confined aquifer, s = Q/(4*pi*T)*W(u) with u = r^2*S/(4*T*t)",
+   "source": "Theis, 1935"
+  },
+  {
+   "stage": "late-time approximation",
+   "what": "keeping only the first two terms of the series of W(u), -euler_gamma - ln(u), valid for small u (commonly u < 0.01), which gives a straight line of drawdown against log time; transmissivity follows from the drawdown per log cycle, T = 2.303*Q/(4*pi*ds), and storativity from the zero-drawdown intercept time t0, S = 2.25*T*t0/r^2",
+   "source": "Cooper and Jacob, 1946"
+  },
+  {
+   "stage": "handbook practice",
+   "what": "time-drawdown, distance-drawdown and composite straight-line methods for pumping-test analysis",
+   "source": "Kruseman and de Ridder, 1990"
+  }
+ ],
+ "links": [
+  {
+   "to": "theis-well-drawdown",
+   "type": "limit of",
+   "note": "the late-time (small u) limit of the Theis solution: W(u) -> -euler_gamma - ln(u)"
+  },
+  {
+   "to": "hantush-leaky-aquifer-drawdown",
+   "type": "same structure",
+   "note": "the leaky-aquifer well function reduces to the Theis function, and so to this line at late time, when leakage vanishes"
+  },
+  {
+   "to": "papadopulos-cooper-large-diameter-well",
+   "type": "same structure",
+   "note": "the large-diameter well solution tends to the Theis and Cooper-Jacob behaviour once wellbore storage has died out"
+  }
+ ],
+ "sources": [
+  "H. H. Cooper Jr. and C. E. Jacob, A generalized graphical method for evaluating formation constants and summarizing well-field history, Trans. Am. Geophys. Union 27(4), 526-534 (1946)",
+  "C. V. Theis, The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well using ground-water storage, Trans. Am. Geophys. Union 16, 519-524 (1935)",
+  "L. K. Wenzel, Methods for determining permeability of water-bearing materials, U.S. Geological Survey Water-Supply Paper 887 (1942)",
+  "R. A. Freeze and J. A. Cherry, Groundwater, Prentice-Hall (1979), Table 8.1",
+  "G. P. Kruseman and N. A. de Ridder, Analysis and Evaluation of Pumping Test Data, 2nd ed., ILRI Publication 47 (1990)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "cooper-jacob-drawdown",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "5 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.3e-32 over 5 points"
+    },
+    {
+     "check": "limit: late time (u = r^2*S/(4*T*t) -> 0): agrees with the full Theis solution, written with the series of the well function",
+     "passed": true,
+     "note": "form vs exact 2.03e-07 (allowed 0.0001)"
+    },
+    {
+     "check": "published value (Tabulated Theis well function W(u = 1e-6) = 13.24 (Wenzel 1942, USGS Water-Supply Paper 887; reproduced in Freeze and Cherry 1979, Table 8.1). Here Q/(4*pi*T) = 1 and u = 1e-6, where the Cooper-Jacob line and W(u) agree to about 1e-6.)",
+     "passed": true,
+     "note": "exact 13.23829489 vs published 13.24 (1.3e-04, allowed 0.001)"
+    },
+    {
+     "check": "published value (Tabulated Theis well function W(u = 1e-10) = 22.45 (Wenzel 1942, USGS Water-Supply Paper 887; reproduced in Freeze and Cherry 1979, Table 8.1). Here Q/(4*pi*T) = 1 and u = 1e-10.)",
+     "passed": true,
+     "note": "exact 22.44863527 vs published 22.45 (6.1e-05, allowed 0.001)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "1 limit(s), 2 of 2 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "1 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "cursor-cli (grok-4.7-medium)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The known value 13.24 is the correct two-decimal tabulation of W(10^{-6}), but the Cooper–Jacob value -γ - ln(10^{-6}) is 13.23829489 (and W(u) is 13.23829589). The difference 0.00171 lies outside the stated absolute tolerance 0.001, so the acceptance window does not contain the value of the formula.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "Q": 12.566370614359172,
+       "T": 1,
+       "S": 4e-06,
+       "r": 1,
+       "t": 1
+      },
+      "value": 13.238294893,
+      "source": "Two-term well function at u = r^2*S/(4*T*t) = 1e-6: 6*ln(10) - γ = 13.23829489 with γ = 0.5772156649. Wenzel (USGS WSP 887, 1942) and Freeze and Cherry (1979, Table 8.1) round this to 13.24."
+     }
+    },
+    {
+     "issue": "The known value 22.45 is the correct two-decimal tabulation of W(10^{-10}), but -γ - ln(10^{-10}) is 22.44863527. The difference 0.00136 lies outside the stated absolute tolerance 0.001.",
+     "severity": "minor",
+     "test": {
+      "at": {
+       "Q": 12.566370614359172,
+       "T": 1,
+       "S": 4e-10,
+       "r": 1,
+       "t": 1
+      },
+      "value": 22.448635265,
+      "source": "Two-term well function at u = 1e-10: 10*ln(10) - γ = 22.44863527. The same tables round this to 22.45."
+     }
+    }
+   ],
+   "standard_reference": "Theis, Trans. AGU 16, 519–524 (1935): s = Q/(4πT) W(u), u = r^2 S/(4 T t), W(u) = E_1(u) = -γ - ln(u) + sum_{n=1}^∞ (-1)^{n+1} u^n/(n·n!). Cooper and Jacob, Trans. AGU 27(4), 526–534 (1946): for small u (commonly u < 0.01), s = Q/(4πT) [ln(4 T t/(r^2 S)) - γ]; per log10 cycle, T = 2.303 Q/(4π Δs) and S = 2.25 T t_0/r^2. The rounded field form is (2.303 Q)/(4π T) log10(2.25 T t/(r^2 S)), and 2.303/(4π) ≈ 0.183."
+  },
+  "author": "claude-cli (claude-fable-5-2)",
+  "adjudication": {
+   "objections": [],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

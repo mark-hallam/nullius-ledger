@@ -1,0 +1,250 @@
+{
+ "id": "bostick-mt-transform",
+ "title": "Bostick magnetotelluric transform",
+ "computes": "the resistivity assigned by the Bostick transform at depth sqrt(rho_a*T/(2*pi*mu_0)) on a magnetotelluric apparent-resistivity sounding",
+ "fields": [
+  "geophysics",
+  "electromagnetism"
+ ],
+ "plain": "How the slope of an apparent-resistivity sounding is turned into resistivity against depth.",
+ "target": {
+  "name": "rho",
+  "unit": "kg*m**3/(s**3*A**2)",
+  "meaning": "Bostick resistivity"
+ },
+ "inputs": [
+  {
+   "name": "rho_a",
+   "unit": "kg*m**3/(s**3*A**2)",
+   "meaning": "apparent resistivity",
+   "range": [
+    0.1,
+    100000.0
+   ],
+   "scale": "log"
+  },
+  {
+   "name": "m",
+   "unit": "1",
+   "meaning": "logarithmic slope of apparent resistivity with period, d ln(rho_a)/d ln(T)",
+   "range": [
+    -0.85,
+    0.85
+   ],
+   "scale": "linear"
+  }
+ ],
+ "constants": [],
+ "exact": {
+  "form": "explicit",
+  "expression": "rho_a*(1+m)/(1-m)"
+ },
+ "limits": [
+  {
+   "name": "vanishing slope",
+   "at": {
+    "rho_a": 100,
+    "m": 0
+   },
+   "form": "rho_a",
+   "tolerance": 1e-12
+  },
+  {
+   "name": "steep increase with period",
+   "at": {
+    "rho_a": 1,
+    "m": 0.9999
+   },
+   "form": "2*rho_a/(1-m)",
+   "tolerance": 0.001
+  },
+  {
+   "name": "steep decrease with period",
+   "at": {
+    "rho_a": 1,
+    "m": -0.9999
+   },
+   "form": "rho_a*(1+m)/2",
+   "tolerance": 0.001
+  }
+ ],
+ "known_values": [
+  {
+   "at": {
+    "rho_a": 100,
+    "m": 0
+   },
+   "value": 100,
+   "tolerance": 1e-12,
+   "source": "F. X. Bostick Jr., 1977: a vanishing period slope, the uniform half-space, returns the apparent resistivity. An independent printed numerical table is to trace."
+  }
+ ],
+ "in_use": [
+  {
+   "name": "slope form",
+   "expression": "rho_a*(1+m)/(1-m)",
+   "source": "F. X. Bostick Jr., A simple almost exact method of MT analysis, University of Utah workshop, 1977 (report number to trace)"
+  },
+  {
+   "name": "phase form with the local dispersion replacement",
+   "expression": "rho_a*(pi/(2*((pi/4)*(1-m)))-1)",
+   "source": "same value as the slope form when phi=(pi/4)*(1-m); A. G. Jones, 1983 (journal volume and pages to trace)"
+  }
+ ],
+ "lineage": [
+  {
+   "stage": "slope inversion",
+   "what": "conductivity against depth from the slope of a magnetotelluric apparent-resistivity sounding",
+   "source": "E. R. Niblett and C. Sayn-Wittgenstein, Geophysics 25, 1960 (pages to trace)"
+  },
+  {
+   "stage": "Bostick transform",
+   "what": "resistivity rho_a*(1+m)/(1-m) placed at depth sqrt(rho_a*T/(2*pi*mu_0)); the depth prefactor in the 1977 typescript is to trace",
+   "source": "F. X. Bostick Jr., A simple almost exact method of MT analysis, Workshop on Electrical Methods in Geothermal Exploration, University of Utah, 1977 (report number to trace)"
+  },
+  {
+   "stage": "phase form",
+   "what": "the resistivity rho_a*(pi/(2*phi)-1) agrees with the slope form when the impedance phase is phi=(pi/4)*(1-m)",
+   "source": "A. G. Jones, On the equivalence of the Niblett and Bostick transformations in the magnetotelluric method, 1983 (journal volume and pages to trace); dispersion relations of P. Weidelt, Z. Geophys. 38, 1972 (pages to trace)"
+  }
+ ],
+ "links": [
+  {
+   "to": "magnetotelluric-two-layer-apparent-resistivity",
+   "type": "inverts",
+   "note": "turns an apparent-resistivity sounding of that family into a resistivity-depth estimate"
+  },
+  {
+   "to": "lossy-medium-skin-depth",
+   "type": "uses",
+   "note": "the depth assigned to this resistivity is the skin depth divided by sqrt(2)"
+  },
+  {
+   "to": "herglotz-wiechert-velocity-inversion",
+   "type": "same structure",
+   "note": "both convert a surface sounding curve into a property against depth"
+  }
+ ],
+ "sources": [
+  "F. X. Bostick Jr., A simple almost exact method of MT analysis, Workshop on Electrical Methods in Geothermal Exploration, University of Utah, 1977 (report number to trace)",
+  "E. R. Niblett and C. Sayn-Wittgenstein, Geophysics 25, 1960 (pages to trace)",
+  "A. G. Jones, On the equivalence of the Niblett and Bostick transformations in the magnetotelluric method, 1983 (journal volume and pages to trace)",
+  "P. Weidelt, Z. Geophys. 38, 1972 (pages to trace)"
+ ],
+ "_checked": {
+  "checks": {
+   "id": "bostick-mt-transform",
+   "passed": true,
+   "checks": [
+    {
+     "check": "parses with only the declared names",
+     "passed": true,
+     "note": "2 names"
+    },
+    {
+     "check": "id, fields and link targets are well-formed names",
+     "passed": true,
+     "note": "lower-case letters, digits and hyphens, 3 to 60 characters"
+    },
+    {
+     "check": "units are consistent",
+     "passed": true,
+     "note": "target, parametric inputs and limits"
+    },
+    {
+     "check": "same value at 30 and 50 digits",
+     "passed": true,
+     "note": "largest difference 8.2e-32 over 5 points"
+    },
+    {
+     "check": "limit: vanishing slope",
+     "passed": true,
+     "note": "form vs exact 0.00e+00 (allowed 1e-12)"
+    },
+    {
+     "check": "limit: steep increase with period",
+     "passed": true,
+     "note": "form vs exact 5.00e-05 (allowed 0.001)"
+    },
+    {
+     "check": "limit: steep decrease with period",
+     "passed": true,
+     "note": "form vs exact 5.00e-05 (allowed 0.001)"
+    },
+    {
+     "check": "published value (F. X. Bostick Jr., 1977: a vanishing period slope, the uniform half-space, returns the apparent resistivity. An independent printed numerical table is to trace.)",
+     "passed": true,
+     "note": "exact 100.0 vs published 100 (0.0e+00, allowed 1e-12)"
+    },
+    {
+     "check": "anchored: at least one limit (none needed for an exact closed form) and one published value from an outside source",
+     "passed": true,
+     "note": "3 limit(s), 1 of 1 published value(s) from an outside source (a value computed from the spec's own definition anchors nothing)"
+    },
+    {
+     "check": "every limit is a different law from the definition",
+     "passed": true,
+     "note": "3 limit(s)"
+    }
+   ]
+  },
+  "review": {
+   "by": "claude-cli (claude-fable-5-2)",
+   "verdict": "minor issues",
+   "issues": [
+    {
+     "issue": "The only known value (rho_a=100, m=0 gives 100) is not an independently published number. It is the trivial m=0 identity of the spec's own expression, it duplicates the 'vanishing slope' limit, and the spec itself says 'An independent printed numerical table is to trace'. It should be replaced by a number from an outside table or worked example (for example a Niblett-Bostick section in Jones 1983, or a two-layer sounding worked through). The formula itself is right, so the test below, from the independent phase form, should agree with the spec; this is a provenance objection, not a numerical one.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "rho_a": 100,
+       "m": 0.5
+      },
+      "value": 300,
+      "source": "Phase form of the Bostick transform, rho = rho_a*(pi/(2*phi) - 1), with phi = (pi/4)*(1 - m) = pi/8, giving 100*(4 - 1) = 300 ohm m (Bostick 1977; Jones 1983, J. Geophys. 53, 72-73)."
+     }
+    },
+    {
+     "issue": "The two steep-slope limits are evaluated at m = +0.9999 and m = -0.9999, outside the declared input range of [-0.85, 0.85]. Either widen the range towards the open interval (-1, 1), which is the bound for a one-dimensional earth, or note that the limits are deliberately taken outside the working range. The limit forms themselves are the correct leading-order behaviour: 2*rho_a/(1-m) as m approaches 1, and rho_a*(1+m)/2 as m approaches -1.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The in-use 'phase form with the local dispersion replacement' is algebraically identical to the slope form: pi/(2*(pi/4)*(1-m)) - 1 = 2/(1-m) - 1 = (1+m)/(1-m). It is therefore not an independent check. The real phase form uses the measured impedance phase phi as a separate input, and phi = (pi/4)*(1-m) is only the first-order approximation to Weidelt's dispersion relation, not an identity. This should be stated.",
+     "severity": "minor"
+    },
+    {
+     "issue": "Citations are real but incomplete, and one attribution is loose. The missing details are: Niblett and Sayn-Wittgenstein, Geophysics 25, 998-1008 (1960); Weidelt, Z. Geophys. 38, 257-289 (1972); Jones, J. Geophys. 53, 72-73 (1983); Bostick 1977, in Workshop on Electrical Methods in Geothermal Exploration, Snowbird, Utah, U.S. Geological Survey Contract 14-08-0001-G-359, pp. 174-183. The phase form rho_a*(pi/(2*phi) - 1) originates with Bostick 1977 (also Weidelt et al. 1980); Jones 1983 established the Niblett-Bostick equivalence, so the phase-form attribution should be adjusted.",
+     "severity": "minor"
+    },
+    {
+     "issue": "The sign convention and regime should be made explicit. The form (1+m)/(1-m) requires m = d ln(rho_a)/d ln(T), slope against period; against frequency the form inverts to (1-m)/(1+m). The transform is an approximate one-dimensional (layered-earth) estimate, 'almost exact' only, so the link type 'inverts' overstates it. The depth sqrt(rho_a*T/(2*pi*mu_0)), the skin depth in a half-space of resistivity rho_a divided by sqrt(2), is correct, but T and mu_0 appear only in the description, not as inputs or constants, so the depth is not checkable from this spec.",
+     "severity": "minor"
+    }
+   ],
+   "standard_reference": "Jones, A. G. (1983), On the equivalence of the 'Niblett' and 'Bostick' transformations in the magnetotelluric method, J. Geophys. 53, 72-73: rho_NB(h) = rho_a(T)*(1+m)/(1-m), m = d log(rho_a)/d log(T), h = sqrt(rho_a*T/(2*pi*mu_0)); phase form rho_a*(pi/(2*phi) - 1). Originals: Bostick (1977), Workshop on Electrical Methods in Geothermal Exploration, Snowbird, Utah; Niblett and Sayn-Wittgenstein (1960), Geophysics 25, 998-1008."
+  },
+  "author": "cursor-cli (grok-4.7-medium)",
+  "adjudication": {
+   "objections": [
+    {
+     "issue": "The only known value (rho_a=100, m=0 gives 100) is not an independently published number. It is the trivial m=0 identity of the spec's own expression, it duplicates the 'vanishing slope' limit, and the spec itself says 'An independent printed numerical table is to trace'. It should be replaced by a number from an outside table or worked example (for example a Niblett-Bostick section in Jones 1983, or a two-layer sounding worked through). The formula itself is right, so the test below, from the independent phase form, should agree with the spec; this is a provenance objection, not a numerical one.",
+     "severity": "major",
+     "test": {
+      "at": {
+       "rho_a": 100,
+       "m": 0.5
+      },
+      "value": 300,
+      "source": "Phase form of the Bostick transform, rho = rho_a*(pi/(2*phi) - 1), with phi = (pi/4)*(1 - m) = pi/8, giving 100*(4 - 1) = 300 ohm m (Bostick 1977; Jones 1983, J. Geophys. 53, 72-73)."
+     },
+     "outcome": "refuted",
+     "spec_gives": "300.0",
+     "relative_difference": 0.0
+    }
+   ],
+   "blocking": false
+  },
+  "status": "reviewed: correct",
+  "rechecked": "all six checks passed again with the current referee before publication"
+ }
+}

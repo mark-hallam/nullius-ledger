@@ -7,7 +7,9 @@ set -e
 cd "$(dirname "$0")/.."
 git pull --quiet --ff-only
 python3 tools/ai_science.py
-if ! git diff --quiet -- site/ai-science.json; then
+# The watch list's record of what it has already seen is published with the feed, so a fresh clone carries on from it.
+state=tools/ai-science-watch-state.json
+if ! git diff --quiet -- site/ai-science.json || [ -n "$(git status --porcelain -- "$state")" ]; then
   out="$(mktemp -d)"
   trap 'rm -rf "$out"' EXIT
   if ! python3 site/build.py "$out/_site" > "$out/build.log" 2>&1; then
@@ -15,7 +17,7 @@ if ! git diff --quiet -- site/ai-science.json; then
     tail -n 40 "$out/build.log" >&2
     exit 1
   fi
-  git add site/ai-science.json
+  git add site/ai-science.json "$state"
   git commit --quiet -m "AI in science: daily update" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
   git push --quiet
 fi

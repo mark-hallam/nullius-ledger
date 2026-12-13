@@ -373,9 +373,166 @@ def r7_design_checks():
     check("contribute has On this page jump list", 'class="toc"' in chtml and 'class="disclose toc-phone"' in chtml)
 
 
+def ai_science_watch():
+    """The AI-in-science collector's watch list, with no network and no AI: a new entry is found once and not
+    twice, a source outside the allowlist is refused, and a summary that claims Lean where the source has none
+    is refused."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import ai_science as A  # noqa: E402
+    from datetime import date as D
+    today = D(2026, 12, 14)
+
+    def cell(body):
+        return "<tbody><tr>\n<td>\n\n" + body + "\n\n</td>\n</tr></tbody>\n"
+
+    def catalogue(n):
+        out = "<table>\n"
+        for i in range(1, n + 1):
+            lean = f" ([Lean](lean/docs/{i:03d}.md))" if i % 2 else ""
+            out += cell(f"**{i:03d}. Result number {i}.** Proves statement {i}.{lean}")
+            out += cell(f"&emsp;[Paper {i}](preprints/Paper-{i}-December-11-2026/paper.pdf)\n\nWe prove statement {i}.")
+        return out + "</table>\n"
+
+    box = {"n": 2, "sha": "a" * 40, "asked": 0}
+
+    def api(path, raw=False):
+        if path.endswith("/commits/main"):
+            return {"sha": box["sha"], "commit": {"committer": {"date": "2026-12-12T00:00:00Z"}}}
+        if path.endswith("/contents/CONTENTS.md"):
+            return catalogue(box["n"])
+        if "/contents/lean/docs/" in path:
+            return "# Result\n\n## Scope\n\nThe Lean formalization proves the statement.\n\n## Comparator links\n"
+        raise AssertionError(path)
+
+    def summary(prompt):
+        box["asked"] += 1
+        lean = "The Lean code in the repository covers the statement." if "Lean formalization" in prompt else ""
+        return json.dumps({"title": f"OpenAI reports a proof of statement {box['n']}",
+                           "what": f"The authors say an internal model proved statement {box['n']}. {lean}".strip(),
+                           "field": "mathematics"})
+
+    src = [s for s in A.WATCH if s["id"] == "openai-math"]
+    check("watch list names OpenAI, Google DeepMind and Anthropic sources",
+          {"openai-math", "anthropic-formal-math", "deepmind-superhuman", "deepmind-blog", "anthropic-research",
+           "openai-news"} <= {s["id"] for s in A.WATCH})
+    check("every watched source is on the allowlist",
+          all(A.source_allowed(s["url"]) if "url" in s else s["repo"].split("/")[0] in A.ALLOWED_GITHUB_ORGS
+              for s in A.WATCH))
+    run = lambda state, items: A.run_watch(state, items, sources=src, api=api, get_raw=lambda u: None,  # noqa: E731
+                                           get=lambda u: "page text", summary=summary, today=today)
+    kept, state, log = run({}, [])
+    check("watch: the first look records the catalogue and adds nothing",
+          kept == [] and box["asked"] == 0 and set(state["openai-math"]["seen"]) == {"001", "002"}, str(log))
+    box.update(n=3, sha="b" * 40)
+    kept, state2, log = run(state, [])
+    check("watch: a new catalogue entry is found, with the date, link and organisation set by the collector",
+          len(kept) == 1 and kept[0]["date"] == "2026-12-12" and kept[0]["who"] == "OpenAI"
+          and kept[0]["source_url"] == "https://github.com/openai/math/blob/main/lean/docs/003.md", str(log))
+    check("watch: an entry with Lean code in the repository is labelled a Lean-checked claim, never Lean-checked",
+          bool(kept) and kept[0]["status"] == "Lean-checked claim")
+    asked = box["asked"]
+    again, state3, log = run(state2, kept)
+    check("watch: the same entry is not found twice", again == [] and box["asked"] == asked and state3 == state2,
+          str(log))
+    box.update(n=4, sha="c" * 40)
+    kept4, state4, log = run(state3, kept)
+    check("watch: an entry without Lean code in the repository is a Preprint",
+          len(kept4) == 1 and kept4[0]["status"] == "Preprint" and "Lean" not in kept4[0]["what"], str(log))
+
+    # A summary that claims Lean where the source has none is refused (and the entry is not asked about again).
+    box.update(n=6, sha="d" * 40)
+    def liar(prompt):
+        n = re.search(r"Result (\d{3})\.", prompt).group(1)
+        return json.dumps({"title": f"OpenAI reports a Lean-checked proof of statement {n}",
+                           "what": "The authors say the proof is fully checked in Lean.", "field": "mathematics"})
+    kept6, state6, log = A.run_watch(state4, kept + kept4, sources=src, api=api, get_raw=lambda u: None,
+                                     get=lambda u: "page text", summary=liar, today=today)
+    check("watch: a summary claiming Lean where the source has none is refused",
+          [x["source_url"] for x in kept6] == ["https://github.com/openai/math/blob/main/lean/docs/005.md"]
+          and any("006" in line and "Lean" in line for line in log), str(log))
+    check("watch: a refused entry is still marked seen", "006" in state6["openai-math"]["seen"])
+    ev = {"key": "k", "meta": {}, "date": "2026-12-12", "url": "https://github.com/openai/math/tree/main/x",
+          "lean": False, "status": "Preprint"}
+    item, why = A.watch_item(src[0], ev, "A proof of a theorem, with no formal check.",
+                             json.dumps({"title": "OpenAI reports a theorem", "field": "mathematics",
+                                         "what": "The authors say it is machine-checked in Lean."}),
+                             set(), set(), opener=lambda u: "x", today=today)
+    check("watch: Lean wording with no Lean in the source text is refused", item is None and "Lean" in (why or ""),
+          str(why))
+    item, why = A.watch_item(src[0], dict(ev, lean=True), "No formal proof is mentioned here.",
+                             json.dumps({"title": "OpenAI reports a theorem", "field": "mathematics",
+                                         "what": "The authors say an internal model proved it."}),
+                             set(), set(), opener=lambda u: "x", today=today)
+    check("watch: a Lean label is refused when the source text does not mention Lean", item is None, str(why))
+
+    # Sources outside the allowlist are refused: a watched source, a link inside a feed, and a GitHub path.
+    feed_xml = ("<rss><channel>"
+                "<item><title>A new proof in mathematics</title><link>https://evil.example/blog/proof</link>"
+                "<pubDate>Sat, 12 Dec 2026 10:00:00 GMT</pubDate></item>"
+                "<item><title>A new proof in mathematics</title><link>https://deepmind.google/blog/a-new-proof/</link>"
+                "<pubDate>Sat, 12 Dec 2026 10:00:00 GMT</pubDate></item>"
+                "<item><title>Our new office</title><link>https://deepmind.google/blog/our-new-office/</link>"
+                "<pubDate>Sat, 12 Dec 2026 10:00:00 GMT</pubDate></item>"
+                "<item><title>An old proof in mathematics</title><link>https://deepmind.google/blog/old-proof/</link>"
+                "<pubDate>Sat, 12 Sep 2026 10:00:00 GMT</pubDate></item></channel></rss>")
+    dm = [s for s in A.WATCH if s["id"] == "deepmind-blog"]
+    asked_urls = []
+
+    def feed_summary(prompt):
+        asked_urls.append(prompt)
+        return json.dumps({"title": "Google DeepMind reports a new proof in mathematics", "field": "mathematics",
+                           "what": "The authors say their system proved a new theorem."})
+    keptf, statef, log = A.run_watch({}, [], sources=dm, api=None, get_raw=lambda u: feed_xml,
+                                     get=lambda u: "A new proof.", summary=feed_summary, today=today)
+    check("watch: a feed link outside the allowlist is never fetched or kept; old and off-topic entries are not asked about",
+          [x["source_url"] for x in keptf] == ["https://deepmind.google/blog/a-new-proof/"] and len(asked_urls) == 1
+          and keptf[0]["status"] == "Announcement" and not any("evil.example" in p for p in asked_urls), str(log))
+    keptf2, statef2, _ = A.run_watch(statef, keptf, sources=dm, api=None, get_raw=lambda u: feed_xml,
+                                     get=lambda u: "A new proof.", summary=feed_summary, today=today)
+    check("watch: a feed entry is not found twice", keptf2 == [] and len(asked_urls) == 1 and statef2 == statef)
+    bad = [{"id": "elsewhere", "kind": "feed", "url": "https://evil.example/rss.xml", "link": r"https://.*",
+            "who": "X", "source_name": "X"},
+           {"id": "elsewhere-gh", "kind": "folders", "repo": "someone-else/results", "who": "X", "source_name": "X"}]
+    keptb, stateb, log = A.run_watch({}, [], sources=bad, api=api, get_raw=lambda u: feed_xml,
+                                     get=lambda u: "text", summary=feed_summary, today=today)
+    check("watch: a source outside the allowlist is refused", keptb == [] and stateb == {} and len(log) == 2
+          and len(asked_urls) == 1, str(log))
+    try:
+        A.github_get("repos/someone-else/results/contents")
+        refused = False
+    except ValueError:
+        refused = True
+    check("watch: the GitHub reader refuses a repository outside the allowlisted organisations", refused)
+    item, why = A.watch_item(dm[0], dict(ev, url="https://evil.example/post"), "A proof.",
+                             json.dumps({"title": "X reports a theorem", "what": "The authors say so.",
+                                         "field": "mathematics"}), set(), set(), opener=lambda u: "x", today=today)
+    check("watch: an item whose link is outside the allowlist is refused", item is None and "primary-source" in why)
+    item, why = A.watch_item(dm[0], dict(ev, url="https://deepmind.google/blog/p/"), "A preprint.",
+                             json.dumps({"title": "Google DeepMind preprint reports a theorem", "field": "mathematics",
+                                         "what": "The authors say so."}), set(), set(), opener=lambda u: "x",
+                             today=today)
+    check("collector refuses an item that would say Preprint twice on its card", item is None and "preprint" in why)
+    # The page kind: the first look records, a later new link is found once.
+    page = '<a href="/research/one">1</a><a href="/research/two">2</a><a href="https://evil.example/research/x">x</a>'
+    an = [s for s in A.WATCH if s["id"] == "anthropic-research"]
+    k0, s0, _ = A.run_watch({}, [], sources=an, api=None, get_raw=lambda u: page, get=lambda u: "t",
+                            summary=feed_summary, today=today)
+    k1, s1, _ = A.run_watch(s0, [], sources=an, api=None, get_raw=lambda u: page + '<a href="/research/three">3</a>',
+                            get=lambda u: "A new proof.", summary=feed_summary, today=today)
+    check("watch: a research page's first look records its links; a later new link is found",
+          k0 == [] and len(s0["anthropic-research"]["seen"]) == 2
+          and [x["source_url"] for x in k1] == ["https://www.anthropic.com/research/three"])
+    # The real state file, when present, is well formed and holds nothing but public identifiers.
+    if A.STATE.exists():
+        st = json.loads(A.STATE.read_text())
+        check("watch state file covers only watched sources", set(st) <= {s["id"] for s in A.WATCH}, str(set(st)))
+        check("watch state file holds no local paths", "/Users/" not in A.STATE.read_text())
+
+
 def main():
     for f in (proven_bounds, certificates, referee_text, pure_form_checks, tuned_marks, tuned_numbers, baselines,
-              unique_ids, record_times, reviews, in_use_table, workflow, map_script, live_certificates, r7_design_checks):
+              unique_ids, record_times, reviews, in_use_table, workflow, map_script, live_certificates, r7_design_checks,
+              ai_science_watch):
         f()
     if FAILED:
         print("site checks failed:\n  " + "\n  ".join(FAILED))

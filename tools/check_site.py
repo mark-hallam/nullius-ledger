@@ -556,6 +556,15 @@ def lab_claims():
           library.claim_banner({"provenance": {"claim_status": "classical", "lab": ""}}) == ""
           and library.claim_label({"provenance": {"claim_status": "classical", "lab": ""}}) == ""
           and library.claim_banner({}) == "")
+    mc = library.MACHINE_CHECKED
+    compiled = {**block, "claim_status": mc, "lean": {"present": True, "covers": "x", "compiled_by_stoodfast": "It builds."}}
+    check("machine-checked needs a Lean proof Stoodfast compiled",
+          refuses(lambda: library.provenance({"id": "x", "provenance": {**block, "claim_status": mc, "lean": {"present": True}}}))
+          and library.provenance({"id": "x", "provenance": compiled})["claim_status"] == mc)
+    mc_banner = library.claim_banner({"provenance": library.provenance({"id": "x", "provenance": compiled})})
+    check("a machine-checked claim still shows its banner, and says it awaits outside review",
+          "machine-checked by Stoodfast, awaiting outside review" in mc_banner and 'data-claim="unconfirmed"' in mc_banner
+          and "No mathematician" in mc_banner)
     check("an unknown claim_status stops the build",
           refuses(lambda: library.provenance({"id": "x", "provenance": {**block, "claim_status": "confirmed"}})))
     check("an unconfirmed claim without a lab stops the build",

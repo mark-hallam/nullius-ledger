@@ -50,7 +50,10 @@ NOT_CLOSED = ("integral(", "nsum(", "root(", "fermi(", "polylog(", "lambertw(")
 # wherever it appears: a banner at the top of its page, a label on its row, a field in its JSON. The spec carries it as
 # "provenance": {"claim_status": ..., "lab": ..., "source": ..., "lean": {"present": ..., "covers": ...}, "note": ...}.
 UNCONFIRMED = "reported by the authors, not independently confirmed"
-CLAIM_STATUSES = ("classical", UNCONFIRMED)
+# The lab's Lean proof was compiled by Stoodfast itself (it builds, proves the lab's own statement, standard axioms
+# only): stronger than a report, still not a confirmation by mathematicians outside the lab.
+MACHINE_CHECKED = "machine-checked by Stoodfast, awaiting outside review"
+CLAIM_STATUSES = ("classical", UNCONFIRMED, MACHINE_CHECKED)
 
 
 def provenance(spec) -> dict | None:
@@ -70,14 +73,25 @@ def provenance(spec) -> dict | None:
                     "statement_file": safe_url(lean.get("statement_file")),
                     # what Stoodfast itself compiled, if anything: said in full, never as "confirmed"
                     "compiled_by_stoodfast": one_line(clean(str(lean.get("compiled_by_stoodfast") or "")))[:700]}}
-    if out["claim_status"] == UNCONFIRMED and not out["lab"]:
+    if out["claim_status"] == MACHINE_CHECKED and not (out["lean"]["present"] and out["lean"]["compiled_by_stoodfast"]):
+        raise SystemExit(f"refused: formula {str(spec.get('id'))[:60]!r} is marked machine-checked by Stoodfast but "
+                         "records no Lean proof that Stoodfast compiled")
+    if out["claim_status"] in (UNCONFIRMED, MACHINE_CHECKED) and not out["lab"]:
         raise SystemExit(f"refused: formula {str(spec.get('id'))[:60]!r} is marked as an unconfirmed report but names "
                          "no lab")
     return out
 
 
 def is_unconfirmed(v) -> bool:
-    return ((v or {}).get("provenance") or {}).get("claim_status") == UNCONFIRMED
+    return ((v or {}).get("provenance") or {}).get("claim_status") in (UNCONFIRMED, MACHINE_CHECKED)
+
+
+def claim_heading(v) -> str:
+    """The words that name the status of such a formula, on its banner and its list row."""
+    pv = v["provenance"]
+    if pv.get("claim_status") == MACHINE_CHECKED:
+        return f'Reported by {E(pv["lab"])}; machine-checked by Stoodfast, awaiting outside review'
+    return f'Reported by {E(pv["lab"])}, not independently confirmed'
 
 
 def claim_banner(v) -> str:
@@ -97,13 +111,13 @@ def claim_banner(v) -> str:
         lean_text = "The lab published no machine-checked proof for it."
     note = f'<p>{E(pv["note"])}</p>' if pv.get("note") else ""
     return ('<div class="claim" role="note" data-claim="unconfirmed">'
-            f'<b>Reported by {E(pv["lab"])}, not independently confirmed</b>{note}'
+            f'<b>{claim_heading(v)}</b>{note}'
             f'<p>{lean_text} {link(pv.get("source"), "The lab&rsquo;s source &#x203A;")}</p></div>')
 
 
 def claim_label(v) -> str:
     """The label on the library-list row of such a formula; empty otherwise."""
-    return (f'<span class="claimtag">Reported by {E(v["provenance"]["lab"])}, not independently confirmed</span>'
+    return (f'<span class="claimtag">{claim_heading(v)}</span>'
             if is_unconfirmed(v) else "")
 
 

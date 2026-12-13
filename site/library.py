@@ -14,7 +14,7 @@ import math
 import re
 from pathlib import Path
 
-from safety import DATA_NOTE, E, FIELD, check_id, clean, link, load_json, one_line, plain_stats, \
+from safety import DATA_NOTE, E, FIELD, LICENCE, check_id, clean, link, load_json, one_line, plain_stats, \
     pretty_math_prose, readable, safe_url, sanitize_mathml, spec_files
 from figures import certificate_matches, has_proven_bound, pct, pct_up
 from map_page import map_back, map_page as atlas_page, resting_on
@@ -316,7 +316,7 @@ def graph(lib, out):
     nodes += [{"id": k, "title": v["title"], "kind": "piece", "field": "shared", "about": v["about"]}
               for k, v in lib["pieces"].items()]
     return {"about": "Nodes are formulas and the shared mathematical pieces they are built on; links say how they relate.",
-            "fields": lib["fields"], "nodes": nodes, "links": lib["links"]}
+            **LICENCE, "fields": lib["fields"], "nodes": nodes, "links": lib["links"]}
 
 
 CSS_EXTRA = """
@@ -389,7 +389,10 @@ def _shell(title, body, css, desc="", alt=""):
             f'content="width=device-width,initial-scale=1"><title>{E(title)}</title><meta name="description" '
             f'content="{E(desc)}">{alt}<style>{css}{CSS_EXTRA}</style></head><body><main>{body}<p class="note" style="margin-top:2.75rem">Stoodfast is in beta. It is the work of '
             f'Mark Hallam: more at <a href="https://markhallam.com.au" rel="author">markhallam.com.au</a>. A reference, '
-            f'not professional advice.</p></main></body></html>')
+            f'not professional advice. Licence: data <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">'
+            f'CC BY 4.0</a> (credit &ldquo;Stoodfast (stoodfast.com), by Mark Hallam&rdquo;), code Apache 2.0: '
+            f'<a href="../agents/#licence">details</a>. <a href="../changelog/">Changelog</a> &middot; '
+            f'<a href="../errata/">Errata</a>.</p></main></body></html>')
 
 
 def index_page(lib, out, css):
@@ -452,7 +455,7 @@ def index_page(lib, out, css):
 <div class="pager" id="pager"><button type="button" id="more">Show 50 more</button><button type="button" id="all">Show all</button></div>
 <p id="none" class="note hide">No formula matches.</p>
 <div class="box"><h2>How formulas connect</h2><p>Formulas share mathematical pieces: {resting_on(lib["links"], "fermi-dirac-integrals", out)} formulas in the library rest on the same Fermi&ndash;Dirac integrals, and the low-temperature resistance of a metal uses the same integral family as the glow of a hot object. Perfect one piece and every formula built on it can improve.</p><p><a href="map.html#fermi-dirac-integrals">Open the relationship map &#x203A;</a></p></div>
-{news}<div class="box"><h2>For AI agents</h2><p>Everything here is machine-readable: <a href="compact.json">compact.json</a> (lightweight id/title/field index), <a href="catalog.json">catalog.json</a> (full catalogue with error summaries), <a href="all.json">all.json</a> (every formula in full; also at index.json), <code>formulas/&lt;id&gt;.json</code> (one formula), <a href="graph.json">graph.json</a> (the relationships), and <a href="llms.txt">llms.txt</a> (how to use them). From a terminal: <code>nullius lookup hall-factor</code>.</p></div>
+{news}<div class="box"><h2>For AI agents</h2><p>Find a formula with small files: <a href="lookup.json">lookup.json</a> says which to fetch (by title, another name, symbol, word, unit or field; each under 15 KB). Everything here is machine-readable: <a href="compact.json">compact.json</a> (lightweight id/title/field index), <a href="catalog.json">catalog.json</a> (full catalogue with error summaries), <a href="all.json">all.json</a> (every formula in full; also at index.json), <code>formulas/&lt;id&gt;.json</code> (one formula), <a href="graph.json">graph.json</a> (the relationships), and <a href="llms.txt">llms.txt</a> (how to use them). From a terminal: <code>nullius lookup hall-factor</code>.</p></div>
 <p class="note">How to read an error: the largest gap between the formula and the exact answer anywhere on the referee&rsquo;s test grid. A tuned number is one chosen to fit rather than derived; each is listed. &ldquo;More accurate&rdquo; is never a claim to be new: a formula is called new only after it is traced back to the original derivations.</p>
 <script>
 const q=document.getElementById('q'),rows=[...document.querySelectorAll('.row')],sel=document.getElementById('field'),pf=document.getElementById('pf'),cnt=document.getElementById('count'),pager=document.getElementById('pager'),moreBtn=document.getElementById('more'),allBtn=document.getElementById('all'),none=document.getElementById('none');
@@ -1350,7 +1353,9 @@ def _summary_strip(v: dict, target_info: dict) -> str:
 
 
 def formula_page(lib, v, css):
+    import findable                      # here, not at the top: findable imports this module
     best, use = v["most_exact_formula"], v["formula_in_use"]
+    audited = findable.audited_box(v)
     chips = "".join(f'<span class="chip">{E(lib["fields"][f])}</span>' for f in v["fields"])
     target_info = v.get("_target") or {}
     tname = target_info.get("name") or ""
@@ -1471,7 +1476,9 @@ def formula_page(lib, v, css):
         inuse = ""
         if use and use.get("expression") and not use.get("largest_error_text"):
             inuse = (f'<p>Formula in use: {E(use.get("name") or "")}: <code>{E(use["expression"])}</code> '
-                     f'<span class="plain">{E(use.get("source") or "")}</span> (not yet judged by the referee)</p>')
+                     f'<span class="plain">{E(use.get("source") or "")}</span> '
+                     + ('(everyday formulas for this quantity are <a href="#audited">audited by proof</a>)</p>'
+                        if audited else '(not yet judged by the referee)</p>'))
         author_h = _human_agent(chk["author"])
         reviewer_h = _human_agent(chk.get("reviewer") or "")
         con_ = (f'<div class="box"><h2>How this entry was checked</h2><p>Drafted with {E(author_h)}; checked by '
@@ -1487,7 +1494,7 @@ def formula_page(lib, v, css):
         con_ = ""
     body = (f'<p class="crumbs"><a href="index.html">&#x2039; Formula library</a></p>{map_back(v["id"])}<h1>{E(v["title"])}</h1>'
             f'<p class="sub">{E(v["plain"] or cap(v["computes"]))}</p>{claim_banner(v)}<div class="chips">{chips}</div>'
-            f'{summary}{exact}{_lean_box(v)}{top}{table}{con_}{lin}{con}'
+            f'{summary}{exact}{_lean_box(v)}{top}{audited}{table}{con_}{lin}{con}{findable.cite_box(v)}'
             f'<p class="note">For agents: <a href="{E(v["id"])}.json">{E(v["id"])}.json</a> &middot; <code>nullius lookup {E(v["id"])}</code></p>'
             '<script>(()=>{const markEq=()=>document.querySelectorAll(".eq").forEach(e=>{const over=e.scrollWidth>e.clientWidth+4;'
             'const next=e.nextElementSibling&&e.nextElementSibling.classList.contains("scroll-hint")?e.nextElementSibling:null;'
@@ -1496,7 +1503,7 @@ def formula_page(lib, v, css):
             'if(!next){const p=document.createElement("p");p.className="note scroll-hint";p.textContent="Wider than the screen: scroll the formula sideways →";e.after(p)}}'
             'else{e.removeAttribute("tabindex");e.removeAttribute("role");if(next)next.remove()}});'
             'markEq();addEventListener("resize",markEq)})()</script>')
-    return require_banner(_shell(f'{v["title"]} - Stoodfast', body, css, v["computes"],
+    return require_banner(_shell(findable.page_title(lib, v), body, css, findable.page_description(lib, v),
                                  f'<link rel="alternate" type="application/json" href="{E(v["id"])}.json">'), v)
 
 
@@ -1529,7 +1536,7 @@ def compact_index(lib, out) -> dict:
         "about": "Compact lookup index of every Stoodfast formula: id -> [title, fields, error_summary]. "
                  "Fetch one formula at formulas/<id>.json, or one field at formulas/fields/<field>.json. "
                  "Full catalogue with descriptions: formulas/catalog.json.",
-        "count": len(out),
+        "count": len(out), **LICENCE,
         "formula_url": f"{SITE}formulas/{{id}}.json",
         "catalog": f"{SITE}formulas/catalog.json",
         "fields": {f: {"name": lib["fields"][f], "json": f"{SITE}formulas/fields/{_field_slug(f)}.json"} for f in used},
@@ -1544,35 +1551,52 @@ def catalogue(lib, out) -> dict:
                      "has the full entry (exact definition, most exact formula, tuned numbers, proven or measured error, "
                      "pure form, lineage); every full entry at once is formulas/all.json. Errors are relative fractions "
                      "(5.38e-5 = 0.0054%).",
-            "compact": f"{SITE}formulas/compact.json",
+            "compact": f"{SITE}formulas/compact.json", **LICENCE,
             "full": f"{SITE}formulas/all.json", "fields": lib["fields"],
             "formulas": {fid: {"id": fid, "title": v["title"], "computes": v["computes"], "fields": v["fields"],
                                "error": error_summary(v), "json": v["json"],
+                               **({"accuracy_status": v["accuracy"]["status"]} if v.get("accuracy") else {}),
                                **({"claim_status": v["provenance"]["claim_status"]} if v.get("provenance") else {})}
                          for fid, v in sorted(out.items())}}
 
 
 def guide(out, lib=None):
     used = sorted({f for v in out.values() for f in v["fields"]})
+    f = f"{SITE}formulas/"
     lines = ["# Stoodfast formula library", "",
              f"> {len(out)} science formulas in their exact form, with the most exact everyday version on record, "
              "judged by the Nullius referee, with lineage and connections.", "",
-             "Use it like this: look up a formula in formulas/compact.json (lightweight) or by field under "
-             "formulas/fields/<field>.json, then read formulas/<id>.json. If you need the exact answer, compute the "
-             "exact definition (Python path given); if you need one equation, use most_exact_formula and quote its "
-             "largest_error_text (percent) and whether it is proven or measured, plus its tuned_numbers. Never present "
-             "a formula as new unless its 'newness' says the literature was checked.", "",
+             "Use it like this: find the formula's id with one of the lookup files below (each under 15 KB, or split "
+             "into parts it lists), then read formulas/<id>.json. If you need the exact answer, compute the exact "
+             "definition (Python path given); if you need one equation, use most_exact_formula. Quote "
+             "accuracy.percent_text with accuracy.status (proven, measured, reported by a lab, machine-checked, or "
+             "exact), plus its tuned_numbers. Never present a formula as new unless its 'newness' says the literature "
+             "was checked.", "",
              DATA_NOTE, "",
-             f"- Compact lookup index (lightweight, all {len(out)} ids and titles): {SITE}formulas/compact.json",
-             f"- Catalogue (with descriptions and error summaries): {SITE}formulas/catalog.json",
-             f"- Every formula in full (one large file): {SITE}formulas/all.json (also at formulas/index.json)",
-             f"- Relationships: {SITE}formulas/graph.json",
+             "## Lookup", "",
+             "Write a name or word in lower case, without accents, with anything that is not a letter or digit as a space.", "",
+             f"- By title or id: {f}alpha/<first letter or digit>.json (index: {f}alpha/index.json)",
+             f"- By another name (eponym, common name, formula in use, quantity): {f}aliases/<first two letters>.json (how: {f}aliases.json)",
+             f"- By symbol: {f}symbols/<first character, lower case>.json (index: {f}symbols/index.json)",
+             f"- By descriptive words: {f}keywords/<first two letters of each word>.json; intersect (index: {f}keywords/index.json)",
+             f"- By the unit of what it computes: {f}quantities.json",
+             f"- By field: the files listed under Fields below (index: {f}fields/index.json)",
+             f"- The recipe as JSON: {f}lookup.json",
+             f"- One formula: {f}<id>.json; its pure form: {f}pure/<id>.json; its citation: {f}<id>.bib and {f}<id>.csl.json",
+             f"- Audited everyday formulas (proven worst errors of published formulas): {SITE}claims/index.json", "",
+             "## Large files (only if you can read them whole)", "",
+             f"- Compact index (all {len(out)} ids and titles): {f}compact.json",
+             f"- Catalogue (with descriptions and error summaries): {f}catalog.json",
+             f"- Every formula in full (one large file): {f}all.json (also at formulas/index.json)",
+             f"- Relationships: {f}graph.json",
              "- From a terminal: `pip install \"nullius[all] @ git+https://github.com/mark-hallam/nullius@v0.17.1\"` then `nullius lookup <id>`", "",
+             "Licence: data CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), credit \"Stoodfast "
+             "(stoodfast.com), by Mark Hallam\"; code Apache-2.0.", "",
              "## Fields", ""]
-    for f in used:
-        cnt = sum(1 for v in out.values() if f in v["fields"])
-        label = (lib["fields"][f] if lib and f in lib["fields"] else cap(f))
-        lines.append(f"- {label} ({cnt}): {SITE}formulas/fields/{_field_slug(f)}.json")
+    for fld in used:
+        cnt = sum(1 for v in out.values() if fld in v["fields"])
+        label = (lib["fields"][fld] if lib and fld in lib["fields"] else cap(fld))
+        lines.append(f"- {label} ({cnt}): {f}fields/{_field_slug(fld)}.json")
     return "\n".join(lines) + "\n"
 
 
@@ -1622,6 +1646,8 @@ def build(out_dir: Path, meta, by_pack, css):
                      "most_exact_formula": _pure_summary(match),
                      "all_checks_passed": pf.get("all_checks_passed"),
                      "file": f"{SITE}formulas/pure/{fid}.json"}
+    import findable                      # here, not at the top: findable imports this module
+    findable.enrich(lib, out)            # accuracy, audited everyday formulas, licence, identifiers, citation, vocabulary
     g = graph(lib, out)
     # Build HTML first (which uses internal _target and _notes), then strip private keys for JSON outputs
     (d / "index.html").write_text(index_page(lib, out, css))
@@ -1635,17 +1661,12 @@ def build(out_dir: Path, meta, by_pack, css):
             clean_v["target"] = v["_target"]
         pub_out[fid] = clean_v
         (d / f"{fid}.json").write_text(json.dumps(clean_v, indent=1, ensure_ascii=False) + "\n")
-    (d / "all.json").write_text(json.dumps({"about": lib["_about"], "fields": lib["fields"], "formulas": pub_out},
+    (d / "all.json").write_text(json.dumps({"about": lib["_about"], **LICENCE, "fields": lib["fields"], "formulas": pub_out},
                                            indent=1, ensure_ascii=False) + "\n")
     cat = catalogue(lib, pub_out)
     (d / "catalog.json").write_text(json.dumps(cat, indent=1, ensure_ascii=False) + "\n")
     (d / "compact.json").write_text(json.dumps(compact_index(lib, pub_out), ensure_ascii=False, separators=(",", ":")) + "\n")
-    used_fields = sorted({f for v in pub_out.values() for f in v["fields"]})
-    for f in used_fields:
-        shard = {fid: cat["formulas"][fid] for fid, v in sorted(pub_out.items()) if f in v["fields"]}
-        (d / "fields" / f"{_field_slug(f)}.json").write_text(
-            json.dumps({"field": f, "name": lib["fields"][f], "count": len(shard), "formulas": shard},
-                       indent=1, ensure_ascii=False) + "\n")
+    # the per-field files, and every other lookup shard, are written by findable.finish (each under 15 KB)
     (d / "index.json").write_text((d / "all.json").read_text())   # the full library stays at index.json: older engines read it
     (d / "graph.json").write_text(json.dumps(g, indent=1, ensure_ascii=False) + "\n")
     (d / "llms.txt").write_text(guide(pub_out, lib))

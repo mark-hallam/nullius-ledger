@@ -12,7 +12,7 @@ import math
 from datetime import datetime, timezone
 from pathlib import Path
 
-from safety import DATA_NOTE, E, clean, load_json, one_line, plain_stats, readable, safe_url  # noqa: E402
+from safety import DATA_NOTE, E, LICENCE, clean, load_json, one_line, plain_stats, readable, safe_url  # noqa: E402
 from figures import certificate_matches, has_proven_bound, pct, pct_up  # noqa: E402 - shared with every page
 from map_page import resting_on  # noqa: E402 - counts from the graph, never typed in
 from build import NEW_FORMULA_RULE  # noqa: E402 - one definition of "New formula", shared with the findings page
@@ -225,6 +225,10 @@ def shell(title: str, body: str, active: str = "", depth: int = 0, desc: str = "
             f'{LIVE}<footer><div class="in"><span>Stoodfast: the formulas of science, exact and verified.</span>'
             f'<a href="{up}llms.txt">Site llms.txt</a><a href="{up}stoodfast.json">stoodfast.json</a>'
             f'<a href="{REPO}">Nullius, the referee</a><a href="{LEDGER}">The public ledger</a>'
+            f'<a href="{up}changelog/">Changelog</a><a href="{up}errata/">Errata</a>'
+            f'<span>Licence: data <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> '
+            f'(credit &ldquo;Stoodfast (stoodfast.com), by Mark Hallam&rdquo;), code Apache 2.0: '
+            f'<a href="{up}agents/#licence">details</a>.</span>'
             f'<span>A reference, not professional advice.</span>'
             f'<span>Stoodfast is in beta. It is the work of Mark Hallam: more at '
             f'<a href="https://markhallam.com.au" rel="author">markhallam.com.au</a>.</span></div></footer>'
@@ -580,8 +584,42 @@ def agents_json(lib: dict, compact_bytes: int | None = None) -> dict:
             "size_text": _compact_size_label(compact_bytes),
             "field_shards": f"{BASE}formulas/fields/<field>.json",
         },
+        "lookup": {
+            "recipe": f"{BASE}formulas/lookup.json",
+            "by_title_or_id": f"{BASE}formulas/alpha/<first letter or digit>.json",
+            "by_name": f"{BASE}formulas/aliases/<first two letters>.json",
+            "by_symbol": f"{BASE}formulas/symbols/<first character, lower case>.json",
+            "by_word": f"{BASE}formulas/keywords/<first two letters>.json",
+            "by_quantity": f"{BASE}formulas/quantities.json",
+            "by_field": f"{BASE}formulas/fields/index.json",
+            "shard_limit_bytes": 15000,
+        },
+        "accuracy": {
+            "field": "accuracy", "on": "every formulas/<id>.json and every claims/<id>.json",
+            "statuses": ["proven", "measured", "reported by a lab, not independently confirmed",
+                         "machine-checked by Stoodfast, awaiting outside review", "exact"],
+            "unit": "relative fraction", "audited_everyday_formulas": "audited_everyday_formulas",
+        },
+        "identifiers": {
+            "permanent": f"{BASE}formulas/<id>.html and {BASE}formulas/<id>.json: a formula's id never changes",
+            "fingerprint": "identifier.fingerprint names the mathematics, however it is written",
+            "version": "identifier.record_version changes whenever the record changes",
+        },
+        "license": {"data": "CC-BY-4.0", "data_url": "https://creativecommons.org/licenses/by/4.0/",
+                    "attribution": "Stoodfast (stoodfast.com), by Mark Hallam", "code": "Apache-2.0",
+                    "text": f"{BASE}LICENSE-DATA.txt", "note": DATA_LICENCE_LINE},
         "endpoints": {
             "stoodfast": f"{BASE}stoodfast.json",
+            "claims_index": f"{BASE}claims/index.json",
+            "claim": f"{BASE}claims/<id>.json",
+            "citation_bibtex": f"{BASE}formulas/<id>.bib",
+            "citation_csl_json": f"{BASE}formulas/<id>.csl.json",
+            "citation_file": f"{BASE}CITATION.cff",
+            "vocabularies": f"{BASE}vocab.json",
+            "changelog": f"{BASE}changelog.json",
+            "errata": f"{BASE}errata.json",
+            "manifest": f"{BASE}manifest.json",
+            "sitemap": f"{BASE}sitemap.xml",
             "compact": f"{BASE}formulas/compact.json",
             "catalog": f"{BASE}formulas/catalog.json",
             "all": f"{BASE}formulas/all.json",
@@ -629,13 +667,15 @@ def agents_page(lib: dict, compact_bytes: int | None = None) -> str:
             "bound": proof.get("bound"),
             "error_unit": "relative fraction (multiply by 100 for percent)",
         },
+        **({"accuracy": v["accuracy"]} if v.get("accuracy") else {}),
         "pure": {"file": f"{BASE}formulas/pure/{v['id']}.json"},
     }, indent=1, ensure_ascii=False)
-    prompt = (f"For science formulas, check Stoodfast first ({BASE}llms.txt). Look up the formula id in "
-              f"{BASE}formulas/compact.json (or by field in formulas/fields/<field>.json) and read its full entry at "
-              f"{BASE}formulas/<id>.json; if it is listed, use its most exact formula, quote its largest error as a "
-              "percent (for example 0.0055%) and say whether it is proven or measured, name its tuned numbers, and "
-              "check your result against its test values. If it is not listed, say so and do not cite Stoodfast for it.")
+    prompt = (f"For science formulas, check Stoodfast first ({BASE}llms.txt). Find the formula with the lookup files "
+              "it lists (by title, by another name, by symbol or by word; each file is under 15 KB) and read its full "
+              f"entry at {BASE}formulas/<id>.json; if it is listed, use its most exact formula, quote accuracy.percent_text "
+              "(for example 0.0055%) with accuracy.status (proven, measured, reported by a lab, machine-checked, or "
+              "exact), name its tuned numbers, and check your result against its test values. If no lookup finds it, "
+              "say so and do not cite Stoodfast for it.")
     curl_cmd = f"curl {BASE}formulas/{v['id']}.json"
     term_cmds = f"{ENGINE_INSTALL}\nnullius lookup {v['id']}"
     body = f'''<div class="page prose"><h1>For agents</h1>
@@ -644,18 +684,36 @@ def agents_page(lib: dict, compact_bytes: int | None = None) -> str:
 <h2>Start from one link</h2><p>Give your agent <a href="../llms.txt">{E(BASE)}llms.txt</a> (under 10 KB). It links the compact lookup index and every JSON endpoint below in plain words.</p>
 <h2>Try one formula now</h2><p>Example: <a href="../formulas/{E(v["id"])}.json">formulas/{E(v["id"])}.json</a> &middot; <a href="../formulas/pure/{E(v["id"])}.json">its pure form</a>. Shortened preview (fetch the full entry with the curl below):</p>
 {code_block(excerpt, "Copy JSON preview", "JSON (shortened)", wrap=True, copy=False)}
-<p class="note" style="margin-top:0.5rem"><b>Error scale:</b> quote <code>bound_text</code> or <code>largest_error_text</code> (already formatted as percents). Raw numeric fields like <code>5.38e-5</code> are <b>relative fractions</b> (multiply by 100 for percent: <code>5.38e-5 = 0.0054%</code>). Every error object also carries <code>error_status</code> (<code>proven</code> or <code>measured</code>).</p>
+<p class="note" style="margin-top:0.5rem"><b>Error scale:</b> quote <code>accuracy.percent_text</code> (or <code>bound_text</code> and <code>largest_error_text</code>, already formatted as percents). Raw numeric fields like <code>5.38e-5</code> are <b>relative fractions</b> (multiply by 100 for percent: <code>5.38e-5 = 0.0054%</code>). Every error object also carries <code>error_status</code> (<code>proven</code> or <code>measured</code>).</p>
 {code_block(curl_cmd, "Copy curl command", "Terminal")}
+<h2 id="find">Find a formula with web fetch only</h2><p>No server and no search box needed. Every file here is under 15 KB, or lists the parts (each under 15 KB) it is split into. Write a name or word in lower case, without accents, first. The same recipe as JSON: <a href="../formulas/lookup.json">formulas/lookup.json</a>.</p><ul>
+<li><b>By title or id:</b> <code>formulas/alpha/&lt;first letter or digit&gt;.json</code> (<a href="../formulas/alpha/h.json">example: h</a>; index: <a href="../formulas/alpha/index.json">alpha/index.json</a>).</li>
+<li><b>By another name</b> (an eponym, a common name, a formula in use, a quantity): <code>formulas/aliases/&lt;first two letters&gt;.json</code>. &ldquo;moody&rdquo; is in <a href="../formulas/aliases/mo.json">aliases/mo.json</a>, &ldquo;blackbody&rdquo; in <a href="../formulas/aliases/bl.json">aliases/bl.json</a>. How it works: <a href="../formulas/aliases.json">aliases.json</a>.</li>
+<li><b>By symbol</b> (r_H, Re, eta): <code>formulas/symbols/&lt;first character, lower case&gt;.json</code>, with each symbol&rsquo;s meaning and unit (<a href="../formulas/symbols/index.json">symbols/index.json</a>).</li>
+<li><b>By descriptive words:</b> <code>formulas/keywords/&lt;first two letters of each word&gt;.json</code>; keep the ids every word lists (<a href="../formulas/keywords/index.json">keywords/index.json</a>).</li>
+<li><b>By what it computes:</b> <a href="../formulas/quantities.json">formulas/quantities.json</a>, grouped by the unit of the output.</li>
+<li><b>By field:</b> <a href="../formulas/fields/index.json">formulas/fields/index.json</a>, then <code>formulas/fields/&lt;slug&gt;.json</code>. A field with a single formula also says which larger field lists it.</li>
+<li><b>An audited everyday formula:</b> <a href="../claims/index.json">claims/index.json</a>, then <code>claims/&lt;id&gt;.json</code> (<a href="../claims/colebrook-swamee-jain.json">example: Swamee&ndash;Jain</a>).</li></ul>
+<h2 id="accuracy">Proven, measured or reported: one accuracy object</h2><p>Every formula record carries <code>accuracy</code>: <code>status</code>, <code>value</code>, <code>unit</code> (always a relative fraction), <code>percent_text</code>, <code>range</code>, <code>method</code> and <code>evidence_url</code>. The status is exactly one of <code>proven</code>, <code>measured</code>, <code>reported by a lab, not independently confirmed</code>, <code>machine-checked by Stoodfast, awaiting outside review</code> or <code>exact</code>, and the three are never mixed. Where published everyday formulas for the same quantity have been audited by proof, the record lists them under <code>audited_everyday_formulas</code>, each with its proven worst error, the claim quoted for it and the verdict.</p>
+<h2 id="permanent">Permanent addresses and versions</h2><p>A formula&rsquo;s id never changes, so <code>{E(BASE)}formulas/&lt;id&gt;.html</code> and <code>formulas/&lt;id&gt;.json</code> are permanent addresses. Each record carries <code>identifier.fingerprint</code>, which names the mathematics however it is written, and <code>identifier.record_version</code>, which changes whenever the record does: quote both when you need to say exactly what you read.</p>
+<h2 id="cite">Cite a formula</h2><p>Every formula page has a &ldquo;Cite this&rdquo; box, and the same citation as files: <code>formulas/&lt;id&gt;.bib</code> (BibTeX, <a href="../formulas/{E(v["id"])}.bib">example</a>) and <code>formulas/&lt;id&gt;.csl.json</code> (CSL-JSON, <a href="../formulas/{E(v["id"])}.csl.json">example</a>). To cite the whole library: <a href="../CITATION.cff">CITATION.cff</a>. Pages also carry schema.org JSON-LD (a dataset for the library, an article and defined term for each formula, a claim review for each audited claim).</p>
+<h2 id="vocab">Standard vocabularies</h2><p>Each record&rsquo;s <code>vocabulary</code> gives UCUM codes for its units (computed from the unit), a QUDT unit where one is confirmed, the CODATA name, NIST page and Wikidata item of each constant, and the DLMF chapter of each special function. Where a code is not certain there is none. What is covered, in numbers: <a href="../vocab.json">vocab.json</a>.</p>
+<h2 id="integrity">Changes, corrections and integrity</h2><ul>
+<li><a href="../changelog/">Changelog</a> (<a href="../changelog.json">changelog.json</a>): what changed in the library, read from the ledger&rsquo;s public history.</li>
+<li><a href="../errata/">Errata</a> (<a href="../errata.json">errata.json</a>): corrections, each with what happened and how it was fixed.</li>
+<li><a href="../manifest.json">manifest.json</a>: the SHA-256 and size of every data file, to check a copy.</li>
+<li><a href="../sitemap.xml">sitemap.xml</a> and <a href="../robots.txt">robots.txt</a>: every page, open to search engines and AI crawlers.</li></ul>
+<h2 id="licence">Licence</h2><p>The data (formula records, catalogue, indexes, claims, findings, graph and the AI-in-science feed) is licensed <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: use it for anything, with the credit &ldquo;Stoodfast (stoodfast.com), by Mark Hallam&rdquo;. Every record says so in its <code>license</code> field. The code is Apache 2.0. Third-party content keeps its own terms: results from OpenAI&rsquo;s mathematics repository are Apache 2.0 at source, and the records about them are Stoodfast&rsquo;s own summaries; quoted accuracy claims are short quotations with their sources. The notice as text: <a href="../LICENSE-DATA.txt">LICENSE-DATA.txt</a>.</p>
 <h2>Everything, as data</h2><ul>
 <li><a href="../llms.txt">llms.txt</a>: compact plain-text guide (under 10 KB).</li>
 <li><a href="../stoodfast.json">stoodfast.json</a>: every section, count and resource of the site.</li>
-<li><a href="../formulas/compact.json">formulas/compact.json</a>: lightweight lookup index of all {len(lib):,} formula ids, titles, fields and error summaries ({E(compact_sz)}). For smaller payloads, read per-field shards at <code>formulas/fields/&lt;field&gt;.json</code> (just a few KB each).</li>
+<li><a href="../formulas/compact.json">formulas/compact.json</a>: lightweight lookup index of all {len(lib):,} formula ids, titles, fields and error summaries ({E(compact_sz)}). For small payloads, use the lookup files above instead (each under 15 KB).</li>
 <li><a href="../formulas/catalog.json">formulas/catalog.json</a>: full catalogue with descriptions and structured error summaries.</li>
 <li><a href="../formulas/all.json">formulas/all.json</a> (also at <code>formulas/index.json</code>): every formula in full, in one large file.</li>
 <li><code>formulas/&lt;id&gt;.json</code> (<a href="../formulas/{E(v["id"])}.json">example: {E(v["id"])}.json</a>) and <code>formulas/pure/&lt;id&gt;.json</code> (<a href="../formulas/pure/{E(v["id"])}.json">example</a>): one formula, and its pure form (master tree, fingerprint, LaTeX, MathML, Python, 20 test values).</li>
 <li><a href="../formulas/graph.json">formulas/graph.json</a>: how formulas relate.</li>
 <li><a href="../findings.json">findings.json</a>: every candidate formula judged, with its verdict and record.</li>
-<li><a href="../published-claims.json">published-claims.json</a>: proven worst errors of formulas in everyday use, beside the claims quoted for them, with sources and verdicts.</li>
+<li><a href="../published-claims.json">published-claims.json</a>: proven worst errors of formulas in everyday use, beside the claims quoted for them, with sources and verdicts. Its index, and one small file per audit: <a href="../claims/index.json">claims/index.json</a>.</li>
 <li><a href="index.json">agents/index.json</a>, <a href="../verify/index.json">verify/index.json</a> and <a href="../get-involved/index.json">get-involved/index.json</a>: agent endpoints, verification thresholds and contribution paths as JSON.</li>
 <li><a href="../ai-science.json">ai-science.json</a>: the latest AI-driven discoveries, with primary sources.</li></ul>
 <h2>From a terminal</h2><p>The <a href="{REPO}">nullius</a> package (open source, Python 3.10 or later) looks formulas up and replays verdicts. Any MCP fetch tool can also read these static JSON endpoints directly.</p>
@@ -774,10 +832,39 @@ def ai_page() -> str:
                  '<link rel="alternate" type="application/json" href="../ai-science.json">')
 
 
+DATA_LICENCE_LINE = ('Licence: the data (formula records, catalogue, indexes, claims, findings, graph, AI-in-science feed) is '
+                     'CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), credit "Stoodfast (stoodfast.com), by '
+                     'Mark Hallam"; the code is Apache-2.0. Third-party content keeps its own terms: results from '
+                     "OpenAI's mathematics repository are Apache-2.0 at source and the records about them are "
+                     "Stoodfast's own summaries; quoted accuracy claims are short quotations with their sources.")
+
+
+def field_slugs(lib: dict) -> list[tuple[str, int, list[str]]]:
+    """(slug, number of formulas, larger fields that also list it) for every field in use; the third value is given
+    only for a field with a single formula."""
+    import re
+    slug = lambda f: re.sub(r"[^a-z0-9]+", "-", f.lower()).strip("-")  # noqa: E731 - as library._field_slug
+    n = {}
+    for v in lib.values():
+        for f in v.get("fields", []):
+            n[f] = n.get(f, 0) + 1
+    out = []
+    for f in sorted(n):
+        also = []
+        if n[f] == 1:
+            one = next(v for v in lib.values() if f in v.get("fields", []))
+            also = [slug(g) for g in one["fields"] if n.get(g, 0) > 1]
+        out.append((slug(f), n[f], also))
+    return out
+
+
 def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int | None = None) -> str:
     n_audited = counts["audited_everyday_claims"] if counts else len(IN_USE_PROVEN)
     n_proven = counts["proven_library_bounds"] if counts else sum(1 for v in lib.values() if has_proven_bound(v))
     compact_sz = _compact_size_label(compact_bytes)
+    f = BASE + "formulas/"
+    slugs = ", ".join(s if not also else f"{s} (one formula, also under {', '.join(also)})"
+                      for s, _, also in field_slugs(lib))
     lines = ["# Stoodfast", "", f"> The formulas of science in their pure, exact form ({len(lib)} so far, growing), with "
              "the most exact everyday version, verified by Nullius (an open referee: Lean units proofs, data and exact-theory gates, proven error bounds, "
              "a public append-only ledger). Agent first and agent agnostic.", "",
@@ -785,33 +872,55 @@ def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int |
              DATA_NOTE + " Some text is written by contributors, and ai-science.json is collected from other sites.", "",
              f"Two distinct proven counts: {n_proven} library shortcut formulas carry a proven error bound over their whole range; "
              f"separately, {n_audited} published everyday formulas used by engineers (among them Voigt width, Cooper-Jacob, Swamee-Jain, "
-             "Haaland, Shah-London, Fenton-McKee, Sersic b_n, Ohshima, Wheeler) have their quoted accuracy audited with proven worst errors in published-claims.json.", "",
+             "Haaland, Shah-London, Fenton-McKee, Sersic b_n, Ohshima, Wheeler) have their quoted accuracy audited with proven worst errors (claims/index.json).", "",
              "Lean proofs: formulas whose entry has a 'lean' field are machine-checked in the Stoodfast Lean "
              "libraries (https://github.com/mark-hallam/stoodfast-lean); the field says exactly what is proved, "
              "what is assumed and what is not proved, pinned to a commit.", "",
-             "## Lookup and endpoints", "",
-             f"- {BASE}formulas/compact.json: lightweight lookup index of all {len(lib)} formulas (id -> [title, fields, error]; {compact_sz}) — start here to find a formula id",
-             f"- {BASE}formulas/fields/<field>.json: smaller per-field shards (a few KB each) — use these when you know the field",
-             f"- {BASE}formulas/catalog.json: full catalogue with descriptions and structured error summaries",
-             f"- {BASE}formulas/<id>.json and {BASE}formulas/pure/<id>.json: one formula, and its pure form (master tree, fingerprint, LaTeX, MathML, Python, 20 test values)",
-             f"- {BASE}formulas/all.json (also formulas/index.json): every formula in full in one large file",
-             f"- {BASE}formulas/graph.json: relationships between formulas",
+             "## Find a formula", "",
+             "Plain web fetches, no server. Every file below is under 15 KB, or lists the parts (each under 15 KB) it is "
+             "split into: then fetch the part whose from-to range holds your term. First write a name or word in lower "
+             "case, without accents, with anything that is not a letter or digit as a space.", "",
+             f"- You have the id: {f}<id>.json",
+             f"- The title: {f}alpha/<first letter or digit of the title>.json, rows [title, id, accuracy status, accuracy]",
+             f"- Another name (an eponym, a common name, a formula in use, a quantity: moody, blackbody, swamee jain): "
+             f"{f}aliases/<first two letters>.json, names[<name>] gives ids",
+             f"- A symbol (r_H, Re, eta): {f}symbols/<first character, lower case>.json, rows [symbol, id, role, meaning, unit]",
+             f"- Words that describe it: {f}keywords/<first two letters of each word>.json, words[<word>] gives ids; keep the ids every word lists",
+             f"- The unit of what it computes: {f}quantities.json, then {f}quantities/<file>.json",
+             f"- Its field: {f}fields/<slug>.json. Slugs: {slugs}",
+             f"- An audited everyday formula (Swamee-Jain, Haaland, Cooper-Jacob): {BASE}claims/index.json, then {BASE}claims/<id>.json",
+             f"- The same recipe as JSON: {f}lookup.json. The library's own guide: {f}llms.txt",
+             f"- Large files, only if you can read them whole: {f}compact.json (all {len(lib)} ids and titles; {compact_sz}), "
+             f"{f}catalog.json, {f}all.json (also formulas/index.json), {f}graph.json", "",
+             "## What a formula record says", "",
+             "- accuracy: {status, value, unit, percent_text, range, method, evidence_url}. status is exactly one of: "
+             "proven | measured | reported by a lab, not independently confirmed | machine-checked by Stoodfast, "
+             "awaiting outside review | exact. value is a relative fraction (5.38e-5 = 0.0054%); quote percent_text.",
+             f"- audited_everyday_formulas: published formulas for the same quantity whose quoted accuracy was audited by "
+             f"proof, each with its proven worst error, the claim quoted and the verdict; one audit: {BASE}claims/<id>.json",
+             f"- identifier: the id never changes and {f}<id>.html is permanent; fingerprint names the mathematics; "
+             "record_version changes when the record does.",
+             f"- cite: {f}<id>.bib (BibTeX) and {f}<id>.csl.json (CSL-JSON). The whole library: {BASE}CITATION.cff",
+             f"- vocabulary: UCUM and QUDT unit codes, CODATA names and Wikidata items for constants, DLMF chapters for "
+             f"functions; only where certain (coverage: {BASE}vocab.json).",
+             f"- Its pure form (master tree, fingerprint, LaTeX, MathML, Python, 20 test values): {f}pure/<id>.json", "",
+             "## Other data", "",
              f"- {BASE}findings.json: every candidate formula judged by the referee",
-             f"- {BASE}published-claims.json: proven worst errors of published everyday formulas, beside the claims quoted for them",
-             f"- {BASE}agents/index.json: agent guide and endpoint summary as JSON",
-             f"- {BASE}verify/index.json: verification gates and exact thresholds",
-             f"- {BASE}get-involved/index.json: contribution paths",
-             f"- {BASE}ai-science.json: the latest AI-driven discoveries, with primary sources (not checked by Stoodfast)",
-             f"- {BASE}stoodfast.json: site summary, counts and endpoint inventory",
+             f"- {BASE}published-claims.json: every audit in full (index: {BASE}claims/index.json)",
+             f"- {BASE}changelog.json and {BASE}errata.json: what changed, and corrections",
+             f"- {BASE}manifest.json: SHA-256 and size of every data file. {BASE}sitemap.xml: every page",
+             f"- {BASE}agents/index.json, {BASE}verify/index.json, {BASE}get-involved/index.json, {BASE}stoodfast.json",
+             f"- {BASE}ai-science.json: AI-driven discoveries reported by others (not checked by Stoodfast)",
              f"- From a terminal: `{ENGINE_INSTALL}`, then `nullius lookup <id>`", "",
+             DATA_LICENCE_LINE, "",
              "Lend your AI: any agent can help grow and check the library with the person's own AI, and the person "
              "approves before anything is sent: contribute/llms.txt (jobs: contribute/jobs.json).", "",
              "## Rules for agents", "",
-             "- Quote a formula's largest error as a percent (e.g. 0.0055%, from largest_error_text or bound_text) and say whether it is proven or measured.",
+             "- Quote a formula's accuracy as a percent (accuracy.percent_text, e.g. 0.0055%) and say its status in the record's own words: proven, measured, reported by a lab, machine-checked, or exact.",
              "- Raw numeric error fields are relative fractions (multiply by 100 for percent: 5.38e-5 = 0.0054%).",
              "- Name its tuned numbers; never call a formula new unless its entry says the literature was checked.",
              "- Check your calculation against its test values.",
-             "- If a formula is not in formulas/compact.json, say so and do not cite Stoodfast for it.", "",
+             "- If none of the lookups above finds a formula, say so and do not cite Stoodfast for it.", "",
              "## Greatest findings", ""]
     for r in top:
         lines.append(f"- {one_line(r['title'])}: {'at least ' if r['partial'] else ''}{r['times']:,.0f}x vs "
@@ -986,6 +1095,24 @@ IN_USE_LIBRARY = {
     "peters-mandel": "peters-eccentric-inspiral-time",
     "peters-mandel-sevn-reprint": "peters-eccentric-inspiral-time",
     "peters-zwick": "peters-eccentric-inspiral-time",
+    "peters-high-e": "peters-eccentric-inspiral-time",
+    "peters-low-e": "peters-eccentric-inspiral-time",
+    "peters-bare-rule": "peters-eccentric-inspiral-time",
+    "peters-lu": "peters-eccentric-inspiral-time",
+    "water-waves-hunt": "water-wave-dispersion",
+    "sato-ishii-cylinder-demagnetizing-factor": "cylinder-magnetometric-demagnetizing-factor",
+    "wlc-marko-siggia": "marko-siggia-wormlike-chain-force",
+    "randles-sevcik-peak": "randles-sevcik-peak-current",
+    "blasius-fpp0": "blasius-boundary-layer-friction",
+    "thomas-fermi-slope": "thomas-fermi-atom-total-energy",
+}
+# How an audited claim relates to its library formula, where it is not the usual case (an everyday formula for the
+# quantity, audited against the library entry's exact definition). Shown beside the audit on the formula's page and JSON.
+IN_USE_RELATION = {
+    "wlc-marko-siggia": "this formula itself, audited against the exact worm-like chain model",
+    "randles-sevcik-peak": "the constant 0.4463 in this formula's everyday form, certified to many digits",
+    "blasius-fpp0": "the constant f''(0) in this formula, certified to many digits",
+    "thomas-fermi-slope": "the constant phi'(0) in this formula, certified to many digits",
 }
 IN_USE_PROOF_FILE = {
     "voigt-olivero-longbothum": "prove_published.py",
@@ -1215,7 +1342,8 @@ def in_use_section(lib_ids: set[str] | None = None) -> str:
             detail_bits.append(f'<p><b>Source:</b> {E(citation)}</p>')
         proof_label = proof_rel or "Proof script & notes"
         detail_bits.append(f'<p><a href="{E(proof_url)}" target="_blank" rel="noopener">Proof script ({E(proof_label)}) &#x2197;</a> &middot; '
-                           f'<a href="../published-claims.json">JSON entry ({E(fid)})</a></p>')
+                           f'<a href="../claims/{E(fid)}.html">The audit, on its own page</a> &middot; '
+                           f'<a href="../claims/{E(fid)}.json">JSON entry (claims/{E(fid)}.json)</a></p>')
         detail = f'<details class="inuse-detail"><summary>Worst point &amp; source</summary><div class="inuse-meta">{"".join(detail_bits)}</div></details>'
         rows += (f'<tr data-field="{E(primary_field)}" data-verdict="{E("|".join(vtags))}">'
                  f'<td class="inuse-name">{title_link}<br><span class="note">{fld} &middot; {rng}</span>{detail}</td>'
@@ -1251,6 +1379,7 @@ def in_use_section(lib_ids: set[str] | None = None) -> str:
             f'<th>Claim quoted for it</th><th>Verdict</th></tr></thead><tbody>{rows}</tbody></table>'
             f'<p class="note">Every proof, claim, source and witness point, and scripts that re-run them: '
             f'<a href="{PROOFS}" target="_blank" rel="noopener">the proofs &#x2197;</a> &middot; '
+            f'<a href="../claims/index.json">claims/index.json</a> (one small file per audit) &middot; '
             f'<a href="../published-claims.json">published-claims.json</a></p>{inuse_js}')
 
 
@@ -1318,19 +1447,35 @@ def build(out: Path):
     ai = ai_items()
     (out / "ai-science.json").write_text(json.dumps({"about": "AI-driven discoveries in the sciences, collected "
                                                       "automatically with primary sources; reports by others, not "
-                                                      "checked by Stoodfast. " + DATA_NOTE, **ai}, indent=1, ensure_ascii=False) + "\n")
+                                                      "checked by Stoodfast. The summaries are Stoodfast's own and "
+                                                      "are licensed as below; each source keeps its own terms. "
+                                                      + DATA_NOTE, **LICENCE, **ai}, indent=1, ensure_ascii=False) + "\n")
     top = greatest(lib)
     (out / "llms.txt").write_text(guide(lib, top, counts, compact_bytes))
     (out / "stoodfast.json").write_text(json.dumps({
         "name": "Stoodfast", "status": "beta", "by": {"name": "Mark Hallam", "url": "https://markhallam.com.au"},
         "about": f"The formulas of science, exact and verified, for people and agents: {len(lib)} so far, growing.",
         "verified_by": "Nullius", "note_for_agents": DATA_NOTE, "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "resources": {"guide": "llms.txt", "agents": "agents/index.json", "compact_index": "formulas/compact.json", "field_shards": "formulas/fields/",
+        "resources": {"guide": "llms.txt", "agents": "agents/index.json", "lookup_recipe": "formulas/lookup.json",
+                      "by_title_or_id": "formulas/alpha/index.json", "by_field": "formulas/fields/index.json",
+                      "by_symbol": "formulas/symbols/index.json", "by_name": "formulas/aliases.json",
+                      "by_word": "formulas/keywords/index.json", "by_quantity": "formulas/quantities.json",
+                      "one_formula": "formulas/<id>.json", "pure_form": "formulas/pure/<id>.json",
+                      "citation": "formulas/<id>.bib and formulas/<id>.csl.json",
+                      "compact_index": "formulas/compact.json",
                       "catalogue": "formulas/catalog.json", "formulas_in_full": "formulas/all.json",
-                      "pure_forms": "formulas/pure/", "graph": "formulas/graph.json", "findings": "findings.json",
+                      "graph": "formulas/graph.json", "findings": "findings.json",
+                      "audited_claims": "claims/index.json", "one_audited_claim": "claims/<id>.json",
+                      "vocabularies": "vocab.json", "changelog": "changelog.json", "errata": "errata.json",
+                      "integrity_manifest": "manifest.json", "sitemap": "sitemap.xml", "robots": "robots.txt",
+                      "citation_file": "CITATION.cff", "data_licence_text": "LICENSE-DATA.txt",
                       "verify": "verify/index.json", "get_involved": "get-involved/index.json",
                       "contribute": "contribute/llms.txt", "jobs": "contribute/jobs.json",
                       "proven_errors_in_use": "published-claims.json", "ai_in_science": "ai-science.json"},
         "greatest_findings": top, "counts": counts,
+        **LICENCE, "code_license": "Apache-2.0",
+        "permanent_urls": "A formula's id never changes; formulas/<id>.html and formulas/<id>.json are permanent. "
+                          "Each record carries identifier.fingerprint (the mathematics) and identifier.record_version "
+                          "(changes when the record does).",
         "code": REPO, "ledger": LEDGER}, indent=1, ensure_ascii=False) + "\n")
     return len(top)

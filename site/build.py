@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from safety import (E, FINGERPRINT, RECORD_ID, DATA_NOTE, check_id, clean, link, load_json,  # noqa: E402
+from safety import (E, FINGERPRINT, LICENCE, RECORD_ID, DATA_NOTE, check_id, clean, link, load_json,  # noqa: E402
                     one_line, plain_stats, readable, safe_url)
 from figures import pct  # noqa: E402 - one way of writing an error, shared by every page
 
@@ -368,7 +368,7 @@ def feed(meta, laws):
                     "fingerprint": x["fingerprint"], "record": f'{meta["site"]["ledger"]}/blob/main/{x["file"]}', "writeup": safe_url(p.get("writeup"))})
     return {"about": "Every law in the Nullius ledger with its level. Level 3 means 'not found in the sources checked', never 'first'. "
                      + DATA_NOTE,
-            "levels": LEVEL_NAME, "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "laws": out}
+            **LICENCE, "levels": LEVEL_NAME, "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "laws": out}
 
 
 def llms(meta, data):
@@ -420,6 +420,11 @@ def main():
     print(f"stoodfast pages: {build_stoodfast(out)} greatest findings on the home page")
     from contribute import build as build_contribute
     print(f"contribute page: open jobs {build_contribute(out)}")
+    from findable import finish                              # last: it reads every page and file written above
+    f = finish(out, meta, laws)
+    print(f"findable: {f['pages']} pages with canonical links and JSON-LD in {len(f['sitemaps']) - 1} sitemaps, "
+          f"{len(f['files'])} lookup shards, {f['aliases']} names, {f['keywords']} words, {f['symbols']} symbols, "
+          f"{f['claims']} audited claims, {f['manifest_files']} files in manifest.json")
     print(f"{len(laws)} laws from {sum(1 + x['replications'] for x in laws)} records ->", out,
           {LEVEL_NAME[k]: sum(1 for x in laws if x["level"] == k) for k in LEVEL_NAME})
 

@@ -2,7 +2,8 @@
 """Checks of the site builder that would have caught each fault found in the December 2026 code review. Standard
 library only; run before every build (site.yml does):
 
-    python tools/check_site.py
+    python tools/check_site.py            (builds the site into a temporary folder for the whole-site checks)
+    python tools/check_site.py _site      (the same, on a site that is already built)
 
 Each check builds a small case by hand and asserts what a page or a feed must say. The build itself also refuses to
 run when the real data breaks these rules (stoodfast.check_bounds, check_in_use, build.check_unique_ids).
@@ -599,10 +600,125 @@ def lab_claims():
                   library.claim_banner(v) != "" and library.claim_banner(v) in library.formula_page(lib, v, ""))
 
 
+def findable_site():
+    """Findable and canonical (site/findable.py): the small cases by hand, then the whole site, built into a temporary
+    folder (or the built folder given on the command line) and checked page by page and file by file: the sitemap
+    lists every page and only pages that exist; every page has its canonical link, Open Graph tags and JSON-LD that
+    parses; every lookup shard is there and under 15 KB; blackbody, Darcy and Moody resolve by the recipe in llms.txt;
+    a formula with audited everyday formulas shows them and never says 'not yet judged'; every formula record has the
+    unified accuracy object with an allowed status; and every hash in manifest.json matches its file."""
+    import contextlib
+    import io
+    import findable as F
+
+    # units: the UCUM code is computed, and there is none where the unit is not fully understood
+    for unit, want in (("kg*m**2/(s**3*A*K)", "kg.m2.s-3.A-1.K-1"), ("1", "1"), ("1/s", "s-1"), ("A*s**2/kg", "kg-1.s2.A"),
+                       ("s**2*A/kg", "kg-1.s2.A"), ("mol/m**3", "m-3.mol"), ("kg**0.5/(m**0.5*s)", None),
+                       ("furlong/s", None), ("m**x", None), ("__import__('os')", None)):
+        check(f"ucum({unit!r})", F.ucum(unit) == want, f"{F.ucum(unit)!r}, want {want!r}")
+    for code, row in F.QUDT_UNITS.items():           # every key of the QUDT table is a code ucum() can produce
+        expr = "*".join(re.sub(r"^([A-Za-z]+)(-?\d+)$", r"\1**(\2)", tok) for tok in code.split("."))
+        check(f"QUDT table key {code!r} is in canonical form", F.ucum(expr) == code, f"{F.ucum(expr)!r}")
+        check(f"QUDT table row {code!r} is well formed", re.fullmatch(r"[A-Za-z0-9-]+", row[0]) is not None
+              and row[1] in ("same", "equal"))
+    check("a constant that is not in the table gets no identifier", F.constant_vocab("alpha_s") is None)
+    check("a known constant gets its Wikidata item", (F.constant_vocab("k_B") or {}).get("wikidata", "").endswith("/Q5962"))
+    check("every Wikidata id in the table is a QID", all(re.fullmatch(r"Q[1-9][0-9]*", r[2]) for r in F.CONSTANTS.values()))
+
+    # the unified accuracy object: proven, measured, reported and exact are never mixed
+    best = {"largest_error": 1e-4, "largest_error_text": "0.01%", "record": "https://stoodfast.com/records/x/A1-00000000.html"}
+    base = {"id": "some-formula", "exact_definition": {"text": "y = x", "closed_form_exists": True}}
+    acc = F.accuracy({**base, "most_exact_formula": best, "proven_error_bound": {"proven": True, "bound": 2e-4}})
+    check("accuracy: a certified bound is proven", acc["status"] == "proven" and acc["value"] == 2e-4
+          and acc["percent_text"] == "<= 0.02%" and acc["unit"] == "relative fraction")
+    acc = F.accuracy({**base, "most_exact_formula": best, "proven_error_bound": {"proven": False, "bound": 2e-4}})
+    check("accuracy: an unproven bound is measured", acc["status"] == "measured" and acc["value"] == 1e-4)
+    check("accuracy: no everyday formula is exact", F.accuracy(base)["status"] == "exact")
+    for status, want in ((library.UNCONFIRMED, F.REPORTED), (library.MACHINE_CHECKED, library.MACHINE_CHECKED)):
+        lab = {**base, "most_exact_formula": best, "proven_error_bound": {"proven": True, "bound": 2e-4},
+               "provenance": {"claim_status": status, "lab": "Some Lab", "source": "javascript:alert(1)",
+                              "lean": {"present": True, "compiled_by_stoodfast": "It builds."}}}
+        acc = F.accuracy(lab)
+        check(f"accuracy: a lab's report is never proven or exact ({status})", acc["status"] == want and acc["value"] is None)
+        check("accuracy: an unsafe source is never the evidence link", str(acc["evidence_url"]).startswith("https://"))
+    check("accuracy: every status is one of the five allowed", len(F.STATUSES) == 5 and "proven" in F.STATUSES)
+
+    # shards: split when too long, nothing lost, every part under the limit
+    with tempfile.TemporaryDirectory() as t:
+        rows = [[f"name {i:05d}", ["some-formula-id-" + str(i)]] for i in range(900)]
+        files = F.write_shard(Path(t), "x/aa.json", {"about": "test"}, "names", rows, as_dict=True)
+        index = json.loads((Path(t) / "x/aa.json").read_text())
+        got = {}
+        for part in index.get("parts", []):
+            got.update(json.loads((Path(t) / part["url"][len(F.BASE):]).read_text())["names"])
+        check("a long list is split into parts", len(files) > 2 and len(index["parts"]) == len(files) - 1)
+        check("no row is lost when a list is split", got == dict(rows))
+        check("every part is under the limit", all((Path(t) / f).stat().st_size <= F.LIMIT for f in files))
+        check("a short list is one file", F.write_shard(Path(t), "x/bb.json", {"about": "t"}, "names", rows[:5], as_dict=True)
+              == ["x/bb.json"])
+
+    # data in a page head or a citation cannot break out
+    ld = F._ld({"name": "</script><script>alert(1)</script> & <b>"})
+    check("JSON-LD cannot close its script element", ld.count("</script>") == 1 and "<b>" not in ld
+          and json.loads(ld[len('<script type="application/ld+json">'):-len("</script>")])["name"].startswith("</script>"))
+    check("BibTeX special characters are escaped", F._bib("a_b & 50% {x} \\cmd") == "a\\_b \\& 50\\% \\{x\\} \\textbackslash{}cmd")
+    page = '<html><head><title>A &amp; B - Stoodfast</title><meta name="description" content="x &quot;y&quot;"></head><body></body></html>'
+    tagged = F.head_tags("formulas/a-b.html", page, {"@context": "https://schema.org", "@type": "WebPage"})
+    check("head tags: canonical, Open Graph and JSON-LD are added once",
+          tagged.count('rel="canonical" href="https://stoodfast.com/formulas/a-b.html"') == 1
+          and 'og:title" content="A &amp; B"' in tagged and 'content="x &quot;y&quot;"' in tagged
+          and F.head_tags("formulas/a-b.html", tagged, None) == tagged)
+    check("an index page's canonical address is its folder", F.page_url("agents/index.html") == "https://stoodfast.com/agents/"
+          and F.page_url("index.html") == "https://stoodfast.com/")
+    check("names are written one way", F.norm("Grüneisen–Swamee  (Jain)") == "gruneisen swamee jain" and F.prefix("Darcy") == "da")
+
+    # the audited claims: every one names a formula the library holds, and the errata file is well formed
+    meta, laws = build.load()
+    lib, out = library.entries(meta, build.classify(meta, laws))
+    claim_ids = {f["id"] for f in json.loads((ROOT / "site" / "published-claims.json").read_text())["formulas"]}
+    for cid, fid in stoodfast.IN_USE_LIBRARY.items():
+        check(f"audited claim {cid} is in published-claims.json", cid in claim_ids)
+        check(f"audited claim {cid} names a library formula", fid in out, fid)
+    check("every special relation is for a mapped claim", set(stoodfast.IN_USE_RELATION) <= set(stoodfast.IN_USE_LIBRARY))
+    rows = F.audited_for("colebrook-friction-factor")
+    check("Colebrook lists Swamee-Jain and Haaland with their proven worst errors",
+          {r["claim_id"] for r in rows} == {"colebrook-swamee-jain", "colebrook-haaland"}
+          and all(r["proven_worst_error"]["status"] == "proven" and r["proven_worst_error"]["percent_text"].startswith("<= ")
+                  and r["claim_quoted"] and r["verdict"] for r in rows), str(rows)[:300])
+    er = json.loads((ROOT / "site" / "errata.json").read_text())
+    check("errata.json: every correction says what happened, what it affected and how it was fixed",
+          bool(er.get("errata")) and all(e.get(k) for e in er["errata"]
+                                         for k in ("id", "date", "title", "what_happened", "affected", "correction", "commit_url"))
+          and all(str(e["commit_url"]).startswith("https://github.com/mark-hallam/nullius-ledger/commit/") for e in er["errata"]))
+    check("the share image is a 1200 by 630 PNG",
+          (ROOT / "site" / "og.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+          and (ROOT / "site" / "og.png").read_bytes()[16:24] == (1200).to_bytes(4, "big") + (630).to_bytes(4, "big"))
+    check("the data licence is the owner's decision: CC BY 4.0, with the credit line",
+          F.DATA_LICENCE["spdx"] == "CC-BY-4.0" and "Mark Hallam" in F.DATA_LICENCE["attribution"]
+          and "CC BY 4.0" in F.licence_data() and "Apache" in F.licence_data())
+
+    # the whole site
+    given = [a for a in sys.argv[1:] if not a.startswith("-")]
+    with tempfile.TemporaryDirectory() as t:
+        site = Path(given[0]) if given else Path(t)
+        if not given:
+            argv = sys.argv
+            try:
+                sys.argv = ["build.py", t]
+                with contextlib.redirect_stdout(io.StringIO()):
+                    build.main()
+            finally:
+                sys.argv = argv
+        for problem in F.verify(site):
+            check("built site", False, problem)
+        home = (site / "index.html").read_text()
+        check("home page still renders its sections", 'id="start-here"' in home and home.count("</html>") == 1)
+
+
 def main():
     for f in (proven_bounds, certificates, referee_text, pure_form_checks, tuned_marks, tuned_numbers, baselines,
               unique_ids, record_times, reviews, in_use_table, workflow, map_script, live_certificates, r7_design_checks,
-              ai_science_watch, lab_claims):
+              ai_science_watch, lab_claims, findable_site):
         f()
     if FAILED:
         print("site checks failed:\n  " + "\n  ".join(FAILED))

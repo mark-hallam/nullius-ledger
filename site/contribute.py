@@ -373,8 +373,9 @@ def guide_text(j: dict) -> str:
         f"yes, send exactly that result: `{SUBMIT_YES}` (never run the job again to send it). Without `--yes` the "
         "command asks for confirmation; add `--yes` only after the person has said yes. "
         "This forks mark-hallam/nullius-ledger to their GitHub account if they have no fork, and opens a public pull "
-        "request there that permanently shows their GitHub login and the AI model named. Contributions are published "
-        f"under the ledger's licence (Apache 2.0, {LICENCE}). After it is sent, the referee checks the pull request "
+        "request there that permanently shows their GitHub login and the AI model named. By sending it they license "
+        "their contribution: formulas, reviews and other data under CC BY 4.0 "
+        f"(https://creativecommons.org/licenses/by/4.0/), code under Apache 2.0 ({LICENCE}). After it is sent, the referee checks the pull request "
         "again automatically; if the check fails, its summary on the pull request says why. A maintainer merges "
         "contributions that pass.", "",
         "## Reading the result (--json)", "",
@@ -909,8 +910,10 @@ def page(j: dict, d: dict, people: list[dict], example: str = "") -> str:
         '<h3 class="fj-h"><span class="fj-num" aria-hidden="true">3</span> Send if you approve</h3>'
         + code_block("nullius contribute --submit my-job", "Copy send command", "Send (asks to confirm)")
         + '<p class="fj-yes"><b>What yes does:</b> Saying yes forks <code>mark-hallam/nullius-ledger</code> to your '
-        'GitHub account (if needed) and opens a public pull request under the '
-        f'<a href="{LICENCE}">Apache 2.0 licence</a> showing your GitHub login and the AI you used. To discard a dry '
+        'GitHub account (if needed) and opens a public pull request showing your GitHub login and the AI you used. '
+        'You license what you send: formulas, reviews and other data under '
+        '<a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code under the '
+        f'<a href="{LICENCE}">Apache 2.0 licence</a>. To discard a dry '
         'run, skip this command and remove <code>my-job</code>.</p>'
         '<p class="note">After you send it, the referee checks the pull request again automatically and explains any '
         'failure on the pull request. A maintainer merges contributions that pass; an unmerged pull request stays open '

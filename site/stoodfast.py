@@ -724,6 +724,7 @@ def agents_page(lib: dict, compact_bytes: int | None = None) -> str:
 <h2 id="connect">Connect from a program or an agent</h2><p>The same library, with the same accuracy statuses, without fetching files by hand.</p><ul>
 <li><b>MCP connector</b> (read-only, no account): <code>{E(CONNECT['mcp'])}</code>. Seven tools: search, get a formula, evaluate it, get its accuracy, get its audited claims, cite it, find related formulas. Server card: <a href="{BASE}.well-known/mcp.json">.well-known/mcp.json</a>. It keeps no record of queries: <a href="{BASE}privacy/">privacy statement</a>.</li>
 <li><b>Python</b>: <code>pip install stoodfast</code> gives a library and a command line that work offline from a bundled copy. <code>uvx stoodfast-mcp</code> runs the connector on your own machine.</li>
+<li><b>JavaScript and TypeScript</b>: <code>npm install @stoodfast/formulas</code> gives the same seven actions over fetch. <code>npx -y @stoodfast/mcp</code> runs the connector with Node.</li>
 <li><b>Dataset</b>: <a href="{E(CONNECT['dataset'])}">stoodfast/formulas on Hugging Face</a>, in Parquet and JSON Lines.</li>
 <li><b>OpenAPI</b>: <a href="{BASE}openapi.json">openapi.json</a> describes every data file here. Source: <a href="{E(CONNECT['source'])}">stoodfast-connect</a>.</li></ul>
 <h2 id="kinds">Kinds of entry: formulas, and statements of mathematics and statistics</h2><p>A record with no <code>kind</code> is a formula. A record whose <code>kind</code> is <code>identity</code>, <code>inequality</code>, <code>closed-form</code>, <code>distribution</code> or <code>statistic</code> is a statement of mathematics or statistics. In place of <code>exact_definition</code> and <code>most_exact_formula</code> it has <code>statement</code> (its expressions by part, the domain of every input as a set, the constraints, its source) and <code>status</code>, the referee&rsquo;s own object: <code>level</code>, <code>summary</code>, the counts behind it, and <code>not_checked</code>. Its <code>accuracy.status</code> is exactly one of:</p><ul>
@@ -931,6 +932,7 @@ def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int |
              "## Use it from a program or an agent", "",
              f"- MCP connector, read-only, no account: {CONNECT['mcp']} (server card: {BASE}.well-known/mcp.json)",
              f"- Python library and command line, works offline: pip install stoodfast. MCP on your own machine: uvx stoodfast-mcp",
+             "- JavaScript and TypeScript: npm install @stoodfast/formulas. MCP for Node: npx -y @stoodfast/mcp",
              f"- Dataset (Parquet and JSON Lines): {CONNECT['dataset']}",
              f"- OpenAPI description of these files: {BASE}openapi.json. Source: {CONNECT['source']}", "",
              "## What a formula record says", "",

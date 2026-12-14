@@ -1826,6 +1826,10 @@ def finish(out: Path, meta: dict, laws: list) -> dict:
         shutil.copyfile(og, out / OG_IMAGE["file"])
     if (ROOT / "site" / "og.svg").exists():
         shutil.copyfile(ROOT / "site" / "og.svg", out / "og.svg")
+    # files served as they are: the connector's server card (.well-known/), the OpenAPI description, the icons
+    static = ROOT / "site" / "static"
+    if static.is_dir():
+        shutil.copytree(static, out, dirs_exist_ok=True)
 
     # canonical link, Open Graph, Twitter card and JSON-LD on every page; the sitemap lists exactly those pages
     field_names = sorted(lib_fields[f] for f in {f for v in formulas.values() for f in v["fields"]})

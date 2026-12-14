@@ -17,6 +17,8 @@ from figures import certificate_matches, has_proven_bound, pct, pct_up  # noqa: 
 from map_page import resting_on  # noqa: E402 - counts from the graph, never typed in
 from build import NEW_FORMULA_RULE  # noqa: E402 - one definition of "New formula", shared with the findings page
 from contribute import ENGINE_TAG, INSTALL as ENGINE_INSTALL  # noqa: E402 - one unified install command across every page
+CONNECT = {"mcp": "https://mcp.stoodfast.com/mcp", "dataset": "https://huggingface.co/datasets/stoodfast/formulas",
+           "source": "https://github.com/mark-hallam/stoodfast-connect", "pypi": "https://pypi.org/project/stoodfast/"}
 import kinds  # noqa: E402 - the kinds of entry beyond a formula, and their statuses
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -719,6 +721,11 @@ def agents_page(lib: dict, compact_bytes: int | None = None) -> str:
 <li><b>By field:</b> <a href="../formulas/fields/index.json">formulas/fields/index.json</a>, then <code>formulas/fields/&lt;slug&gt;.json</code>. A field with a single formula also says which larger field lists it.</li>
 <li><b>An audited everyday formula:</b> <a href="../claims/index.json">claims/index.json</a>, then <code>claims/&lt;id&gt;.json</code> (<a href="../claims/colebrook-swamee-jain.json">example: Swamee&ndash;Jain</a>).</li></ul>
 <h2 id="accuracy">Proven, measured or reported: one accuracy object</h2><p>Every formula record carries <code>accuracy</code>: <code>status</code>, <code>value</code>, <code>unit</code> (always a relative fraction), <code>percent_text</code>, <code>range</code>, <code>method</code> and <code>evidence_url</code>. The status is exactly one of <code>proven</code>, <code>measured</code>, <code>reported by a lab, not independently confirmed</code>, <code>machine-checked by Stoodfast, awaiting outside review</code> or <code>exact</code>, and the three are never mixed. Where published everyday formulas for the same quantity have been audited by proof, the record lists them under <code>audited_everyday_formulas</code>, each with its proven worst error, the claim quoted for it and the verdict.</p>
+<h2 id="connect">Connect from a program or an agent</h2><p>The same library, with the same accuracy statuses, without fetching files by hand.</p><ul>
+<li><b>MCP connector</b> (read-only, no account): <code>{E(CONNECT['mcp'])}</code>. Seven tools: search, get a formula, evaluate it, get its accuracy, get its audited claims, cite it, find related formulas. Server card: <a href="{BASE}.well-known/mcp.json">.well-known/mcp.json</a>.</li>
+<li><b>Python</b>: <code>pip install stoodfast</code> gives a library and a command line that work offline from a bundled copy. <code>uvx stoodfast-mcp</code> runs the connector on your own machine.</li>
+<li><b>Dataset</b>: <a href="{E(CONNECT['dataset'])}">stoodfast/formulas on Hugging Face</a>, in Parquet and JSON Lines.</li>
+<li><b>OpenAPI</b>: <a href="{BASE}openapi.json">openapi.json</a> describes every data file here. Source: <a href="{E(CONNECT['source'])}">stoodfast-connect</a>.</li></ul>
 <h2 id="kinds">Kinds of entry: formulas, and statements of mathematics and statistics</h2><p>A record with no <code>kind</code> is a formula. A record whose <code>kind</code> is <code>identity</code>, <code>inequality</code>, <code>closed-form</code>, <code>distribution</code> or <code>statistic</code> is a statement of mathematics or statistics. In place of <code>exact_definition</code> and <code>most_exact_formula</code> it has <code>statement</code> (its expressions by part, the domain of every input as a set, the constraints, its source) and <code>status</code>, the referee&rsquo;s own object: <code>level</code>, <code>summary</code>, the counts behind it, and <code>not_checked</code>. Its <code>accuracy.status</code> is exactly one of:</p><ul>
 <li><code>proven identity</code> or <code>proven inequality</code>: Nullius holds a proof it produced itself (<code>accuracy.level</code> is <code>proven</code>).</li>
 <li><code>proven in part</code>: proven for a window of whole numbers, checked beyond it.</li>
@@ -921,6 +928,11 @@ def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int |
              f"- The same recipe as JSON: {f}lookup.json. The library's own guide: {f}llms.txt",
              f"- Large files, only if you can read them whole: {f}compact.json (all {len(lib)} ids and titles; {compact_sz}), "
              f"{f}catalog.json, {f}all.json (also formulas/index.json), {f}graph.json", "",
+             "## Use it from a program or an agent", "",
+             f"- MCP connector, read-only, no account: {CONNECT['mcp']} (server card: {BASE}.well-known/mcp.json)",
+             f"- Python library and command line, works offline: pip install stoodfast. MCP on your own machine: uvx stoodfast-mcp",
+             f"- Dataset (Parquet and JSON Lines): {CONNECT['dataset']}",
+             f"- OpenAPI description of these files: {BASE}openapi.json. Source: {CONNECT['source']}", "",
              "## What a formula record says", "",
              "- accuracy: {status, value, unit, percent_text, range, method, evidence_url}. status is exactly one of: "
              "proven | measured | reported by a lab, not independently confirmed | machine-checked by Stoodfast, "

@@ -704,6 +704,11 @@ def findable_site():
             return False
     not_strict = sorted(k for k, v in out.items() if not strict_json(v))
     check("every formula record is strict JSON (no Infinity or NaN)", not not_strict, ", ".join(not_strict[:5]))
+    card = json.loads((ROOT / "site" / "static" / ".well-known" / "mcp.json").read_text())
+    static_text = "".join(q.read_text() for q in (ROOT / "site" / "static").rglob("*.json"))
+    check("the connector's server card names the address the site names, and no placeholder",
+          card["transport"]["url"] == stoodfast.CONNECT["mcp"] and "YOUR-SUBDOMAIN" not in static_text
+          and "workers.dev" not in static_text, card["transport"]["url"])
     check("the share image is a 1200 by 630 PNG",
           (ROOT / "site" / "og.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
           and (ROOT / "site" / "og.png").read_bytes()[16:24] == (1200).to_bytes(4, "big") + (630).to_bytes(4, "big"))

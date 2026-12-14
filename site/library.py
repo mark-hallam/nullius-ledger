@@ -1670,7 +1670,7 @@ def guide(out, lib=None):
              f"- Catalogue (with descriptions and error summaries): {f}catalog.json",
              f"- Every formula in full (one large file): {f}all.json (also at formulas/index.json)",
              f"- Relationships: {f}graph.json",
-             "- From a terminal: `pip install \"nullius[all] @ git+https://github.com/mark-hallam/nullius@v0.17.1\"` then `nullius lookup <id>`", "",
+             "- From a terminal: `pip install \"nullius[all] @ git+https://github.com/mark-hallam/nullius@v0.18.0\"` then `nullius lookup <id>`", "",
              "Licence: data CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), credit \"Stoodfast "
              "(stoodfast.com), by Mark Hallam\"; code Apache-2.0.", "",
              "## Fields", ""]

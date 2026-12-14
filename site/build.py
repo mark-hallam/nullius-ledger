@@ -305,7 +305,7 @@ def page(meta, laws, by_pack):
         rows += (f'<tr><td class="prob-name"><b>{E(p.get("title", pack))}</b><br><span class="plain">{E(p.get("plain", ""))}</span></td>'
                  f'<td data-label="Formulas judged">{len(items)}</td><td data-label="Passed">{sum(x["survived"] for x in items)}</td><td data-label="Best error">{pct(best) if best is not None else "&ndash;"}</td></tr>')
     updated = datetime.now(timezone.utc).strftime("%d %B %Y, %H:%M UTC").lstrip("0")
-    add_cmds = (f'pip install "nullius[all] @ git+{site["repo"]}@v0.17.1"\n'
+    add_cmds = (f'pip install "nullius[all] @ git+{site["repo"]}@v0.18.0"\n'
                 f'git clone {site["ledger"]}\n'
                 f'nullius loop bcs-gap --rounds 3                      # your own AI proposes, the referee judges\n'
                 f'nullius submit runs/bcs-gap/<run> --ledger nullius-ledger --contributor <you> --open-pr')

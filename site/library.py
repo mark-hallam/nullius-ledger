@@ -252,10 +252,13 @@ def entries(meta, by_pack):
         def law(x):
             data = ((x.get("_record") or {}).get("versions") or {}).get("data") or {}
             return {"id": x["id"], "fingerprint": x["fingerprint"], "name": x["name"], "expression": x["expression"],
-                    "largest_error": x["error"],
+                    # JSON has no infinity: a formula whose predictions are not finite on the data carries no
+                    # number here; its text and reason say what happened.
+                    "largest_error": x["error"] if x["error"] is None or math.isfinite(x["error"]) else None,
                     "data_hash": next(iter(data.values()), None), "survived": x["survived"],
                     "reason": readable(x.get("reason", "")),
-                    "error_status": "measured" if x["error"] is not None else "agrees with measurements",
+                    "error_status": ("measured" if x["error"] is not None and math.isfinite(x["error"]) else
+                                     "not finite on the data" if x["error"] is not None else "agrees with measurements"),
                     "error_unit": "relative fraction (multiply by 100 for percent)",
                     "error_kind": ("measured: the largest gap from the exact answer over the referee's 400-point grid"
                                    if x["error"] is not None else "agrees with measurements within their uncertainty"),

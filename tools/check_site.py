@@ -690,6 +690,14 @@ def findable_site():
           bool(er.get("errata")) and all(e.get(k) for e in er["errata"]
                                          for k in ("id", "date", "title", "what_happened", "affected", "correction", "commit_url"))
           and all(str(e["commit_url"]).startswith("https://github.com/mark-hallam/nullius-ledger/commit/") for e in er["errata"]))
+    def strict_json(o):
+        try:
+            json.dumps(o, allow_nan=False, default=str)
+            return True
+        except ValueError:
+            return False
+    not_strict = sorted(k for k, v in out.items() if not strict_json(v))
+    check("every formula record is strict JSON (no Infinity or NaN)", not not_strict, ", ".join(not_strict[:5]))
     check("the share image is a 1200 by 630 PNG",
           (ROOT / "site" / "og.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
           and (ROOT / "site" / "og.png").read_bytes()[16:24] == (1200).to_bytes(4, "big") + (630).to_bytes(4, "big"))

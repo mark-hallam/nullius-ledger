@@ -228,7 +228,7 @@ def shell(title: str, body: str, active: str = "", depth: int = 0, desc: str = "
             f'{LIVE}<footer><div class="in"><span>Stoodfast: the formulas of science, exact and verified.</span>'
             f'<a href="{up}llms.txt">Site llms.txt</a><a href="{up}stoodfast.json">stoodfast.json</a>'
             f'<a href="{REPO}">Nullius, the referee</a><a href="{LEDGER}">The public ledger</a>'
-            f'<a href="{up}changelog/">Changelog</a><a href="{up}errata/">Errata</a>'
+            f'<a href="{up}changelog/">Changelog</a><a href="{up}errata/">Errata</a><a href="{up}privacy/">Privacy</a>'
             f'<span>Licence: data <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> '
             f'(credit &ldquo;Stoodfast (stoodfast.com), by Mark Hallam&rdquo;), code Apache 2.0: '
             f'<a href="{up}agents/#licence">details</a>.</span>'
@@ -722,7 +722,7 @@ def agents_page(lib: dict, compact_bytes: int | None = None) -> str:
 <li><b>An audited everyday formula:</b> <a href="../claims/index.json">claims/index.json</a>, then <code>claims/&lt;id&gt;.json</code> (<a href="../claims/colebrook-swamee-jain.json">example: Swamee&ndash;Jain</a>).</li></ul>
 <h2 id="accuracy">Proven, measured or reported: one accuracy object</h2><p>Every formula record carries <code>accuracy</code>: <code>status</code>, <code>value</code>, <code>unit</code> (always a relative fraction), <code>percent_text</code>, <code>range</code>, <code>method</code> and <code>evidence_url</code>. The status is exactly one of <code>proven</code>, <code>measured</code>, <code>reported by a lab, not independently confirmed</code>, <code>machine-checked by Stoodfast, awaiting outside review</code> or <code>exact</code>, and the three are never mixed. Where published everyday formulas for the same quantity have been audited by proof, the record lists them under <code>audited_everyday_formulas</code>, each with its proven worst error, the claim quoted for it and the verdict.</p>
 <h2 id="connect">Connect from a program or an agent</h2><p>The same library, with the same accuracy statuses, without fetching files by hand.</p><ul>
-<li><b>MCP connector</b> (read-only, no account): <code>{E(CONNECT['mcp'])}</code>. Seven tools: search, get a formula, evaluate it, get its accuracy, get its audited claims, cite it, find related formulas. Server card: <a href="{BASE}.well-known/mcp.json">.well-known/mcp.json</a>.</li>
+<li><b>MCP connector</b> (read-only, no account): <code>{E(CONNECT['mcp'])}</code>. Seven tools: search, get a formula, evaluate it, get its accuracy, get its audited claims, cite it, find related formulas. Server card: <a href="{BASE}.well-known/mcp.json">.well-known/mcp.json</a>. It keeps no record of queries: <a href="{BASE}privacy/">privacy statement</a>.</li>
 <li><b>Python</b>: <code>pip install stoodfast</code> gives a library and a command line that work offline from a bundled copy. <code>uvx stoodfast-mcp</code> runs the connector on your own machine.</li>
 <li><b>Dataset</b>: <a href="{E(CONNECT['dataset'])}">stoodfast/formulas on Hugging Face</a>, in Parquet and JSON Lines.</li>
 <li><b>OpenAPI</b>: <a href="{BASE}openapi.json">openapi.json</a> describes every data file here. Source: <a href="{E(CONNECT['source'])}">stoodfast-connect</a>.</li></ul>

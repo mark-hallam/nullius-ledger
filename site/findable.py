@@ -1431,6 +1431,52 @@ def errata_page(er: dict) -> str:
                            '<link rel="alternate" type="application/json" href="../errata.json">')
 
 
+def _md_inline(t: str) -> str:
+    """The few inline marks privacy.md uses, on escaped text: **bold**, `code`, and bare https links."""
+    t = E(t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
+    t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+    return re.sub(r"(?<![\w\"=/])(https://[A-Za-z0-9./_-]*[A-Za-z0-9/_-])", r'<a href="\1">\1</a>', t)
+
+
+def privacy_page() -> str:
+    """The connector's privacy statement, from site/privacy.md (approved by the owner; change both together with
+    listings/privacy.md in stoodfast-connect)."""
+    text = (ROOT / "site" / "privacy.md").read_text()
+    title, html_parts, para, items = "Privacy", [], [], []
+
+    def flush():
+        nonlocal para, items
+        if para:
+            html_parts.append(f"<p>{_md_inline(' '.join(para))}</p>")
+        if items:
+            html_parts.append("<ul>" + "".join(f"<li>{_md_inline(i)}</li>" for i in items) + "</ul>")
+        para, items = [], []
+
+    for line in text.splitlines():
+        if line.startswith("# "):
+            title = line[2:].strip()
+        elif line.startswith("## "):
+            flush()
+            html_parts.append(f"<h2>{E(line[3:].strip())}</h2>")
+        elif line.startswith("- "):
+            if para:
+                flush()
+            items.append(line[2:].strip())
+        elif line.startswith("  ") and items:
+            items[-1] += " " + line.strip()
+        elif not line.strip():
+            flush()
+        else:
+            if items:
+                flush()
+            para.append(line.strip())
+    flush()
+    body = f'<div class="page prose"><h1>{E(title)}</h1>{"".join(html_parts)}</div>'
+    return stoodfast.shell("Privacy - Stoodfast", body, "", 1,
+                           "The Stoodfast connector is read-only: no accounts, no cookies, no record of queries.")
+
+
 # ---- citation and licence files ------------------------------------------------------------------------------------------
 
 def citation_cff(n: int) -> str:
@@ -1819,6 +1865,8 @@ def finish(out: Path, meta: dict, laws: list) -> dict:
     (out / "errata.json").write_text(_pretty(er))
     (out / "errata").mkdir(exist_ok=True)
     (out / "errata" / "index.html").write_text(errata_page(er))
+    (out / "privacy").mkdir(exist_ok=True)
+    (out / "privacy" / "index.html").write_text(privacy_page())
     (out / "vocab.json").write_text(_pretty(vocab_file(formulas)))
     og = ROOT / "site" / OG_IMAGE["file"]
     has_image = og.exists()
@@ -2106,7 +2154,7 @@ def verify(out: Path) -> list[str]:
     # the pages and files this module writes say nothing private and carry no negative status line
     forbidden = ("no users yet", "0 reviews", "not finished", "no contributions yet", "no corrections", "no errata",
                  "not yet audited", "/users/", "/private/tmp")
-    mine = [out / n for n in ("changelog/index.html", "errata/index.html", "changelog.json", "errata.json", "vocab.json",
+    mine = [out / n for n in ("changelog/index.html", "errata/index.html", "privacy/index.html", "changelog.json", "errata.json", "vocab.json",
                               "CITATION.cff", "LICENSE-DATA", "robots.txt", "llms.txt", "formulas/lookup.json")]
     mine += sorted((out / "claims").glob("*"))
     for p in mine:

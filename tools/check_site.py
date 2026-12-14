@@ -166,15 +166,14 @@ def reviews():
 
 
 def in_use_table():
-    """Each row of the proven-errors table is checked against its own result, not any bound in the file."""
-    stoodfast.check_in_use()
-    rows = stoodfast.IN_USE_PROVEN
-    i = next(k for k, r in enumerate(rows) if r[0] == ("cooper-jacob", "table", 3))
-    try:
-        stoodfast.IN_USE_PROVEN = rows[:i] + [rows[i][:5] + ("2.002%",) + rows[i][6:]] + rows[i + 1:]
-        check("a row carrying another row's bound is refused", refuses(stoodfast.check_in_use))
-    finally:
-        stoodfast.IN_USE_PROVEN = rows
+    """Each row of the audits table is its own entry's: the build refuses an entry whose printed bound is not its
+    stored one (the guards are exercised in audits_rule)."""
+    stoodfast.check_audits()
+    rows = stoodfast.audit_rows()
+    check("the audits table has one row for each audit", len(rows) == len({r["id"] for r in rows})
+          == len(stoodfast.audit_data()["formulas"]))
+    check("no name, number or verdict of an audit is typed in the site's code",
+          not hasattr(stoodfast, "IN_USE_PROVEN") and not hasattr(stoodfast, "IN_USE_LIBRARY"))
 
 
 def workflow():
@@ -267,7 +266,7 @@ def r7_design_checks():
     check("home has Start here section", 'id="start-here"' in home_html)
     check("home distinguishes the two proven counts",
           "library formulas with a proven error bound" in home_html
-          and "published everyday formulas whose quoted accuracy was audited" in home_html)
+          and "audits of published everyday formulas, each proven" in home_html)
     check("home uses codebar for agent quickstart", 'class="codebar"' in home_html)
 
     # How we verify: all 7 numbered overview cards, version explanation, no skipped heading levels
@@ -310,11 +309,11 @@ def r7_design_checks():
     # Proven-claims table: every row has a specific link (not generic folder) and filters
     inuse_html = stoodfast.in_use_section(set(lib_entries))
     inuse_rows = re.findall(r"<tr data-field=.*?</tr>", inuse_html, re.S)
-    check("proven-claims table has rows for all IN_USE_PROVEN entries", len(inuse_rows) == len(stoodfast.IN_USE_PROVEN))
-    check("every proven-claims row links to specific library entry or proof script",
-          all("<a " in r and 'class="inuse-detail"' in r and f'href="{stoodfast.PROOFS}"' not in r for r in inuse_rows))
-    check("proven-claims table has field and verdict filters",
-          'id="inuse-field"' in inuse_html and 'id="inuse-verdict"' in inuse_html)
+    check("proven-claims table has a row for every audit", len(inuse_rows) == len(stoodfast.audit_rows()))
+    check("every proven-claims row links to its audit's own page and to its proof script",
+          all('<a href="../claims/' in r and 'class="inuse-detail"' in r and f'href="{stoodfast.PROOFS}"' not in r for r in inuse_rows))
+    check("proven-claims table has field and label filters, and shows a first page of rows",
+          'id="inuse-field"' in inuse_html and 'id="inuse-verdict"' in inuse_html and 'id="inuse-more"' in inuse_html)
 
     # Findings explainer states unrounded errors
     check("findings explainer notes unrounded errors", "unrounded" in stoodfast.greatest_explainer().lower())
@@ -682,20 +681,30 @@ def findable_site():
     meta, laws = build.load()
     lib, out = library.entries(meta, build.classify(meta, laws))
     claim_ids = {f["id"] for f in json.loads((ROOT / "site" / "published-claims.json").read_text())["formulas"]}
-    for cid, fid in stoodfast.IN_USE_LIBRARY.items():
-        check(f"audited claim {cid} is in published-claims.json", cid in claim_ids)
-        check(f"audited claim {cid} names a library formula", fid in out, fid)
-    check("every special relation is for a mapped claim", set(stoodfast.IN_USE_RELATION) <= set(stoodfast.IN_USE_LIBRARY))
+    for f in stoodfast.audit_data()["formulas"]:
+        if stoodfast.audit_parent(f):
+            check(f"audited claim {f['id']} names a library formula", stoodfast.audit_parent(f) in out, stoodfast.audit_parent(f))
+        check(f"audited claim {f['id']}: a special relation is for a mapped claim",
+              not f.get("library_relation") or bool(stoodfast.audit_parent(f)))
+    check("the audits are there", len(claim_ids) >= 142)
     rows = F.audited_for("colebrook-friction-factor")
     check("Colebrook lists Swamee-Jain and Haaland with their proven worst errors",
-          {r["claim_id"] for r in rows} == {"colebrook-swamee-jain", "colebrook-haaland"}
+          {r["claim_id"] for r in rows} >= {"colebrook-swamee-jain", "colebrook-haaland"}
           and all(r["proven_worst_error"]["status"] == "proven" and r["proven_worst_error"]["percent_text"].startswith("<= ")
                   and r["claim_quoted"] and r["verdict"] for r in rows), str(rows)[:300])
     er = json.loads((ROOT / "site" / "errata.json").read_text())
+    # A correction names the commit that made it. That commit does not exist while the correction is still being
+    # written, so an entry may leave it empty only while site/errata.json has changes that are not committed yet.
+    try:
+        unsaved = bool(subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", "site/errata.json"],
+                                      capture_output=True, text=True, timeout=60).stdout.strip())
+    except (OSError, subprocess.SubprocessError):
+        unsaved = False
+    linked = [e for e in er.get("errata", []) if e.get("commit_url") or not unsaved]
     check("errata.json: every correction says what happened, what it affected and how it was fixed",
           bool(er.get("errata")) and all(e.get(k) for e in er["errata"]
-                                         for k in ("id", "date", "title", "what_happened", "affected", "correction", "commit_url"))
-          and all(str(e["commit_url"]).startswith("https://github.com/mark-hallam/nullius-ledger/commit/") for e in er["errata"]))
+                                         for k in ("id", "date", "title", "what_happened", "affected", "correction"))
+          and all(str(e.get("commit_url")).startswith("https://github.com/mark-hallam/nullius-ledger/commit/") for e in linked))
     def strict_json(o):
         try:
             json.dumps(o, allow_nan=False, default=str)
@@ -730,8 +739,262 @@ def findable_site():
                 sys.argv = argv
         for problem in F.verify(site):
             check("built site", False, problem)
+        audits_site(site)
         home = (site / "index.html").read_text()
         check("home page still renders its sections", 'id="start-here"' in home and home.count("</html>") == 1)
+
+
+# ---- the audits of published everyday formulas: one labelling rule, recomputed here ----------------------------------
+# The rule as code is tools/audit_rule.py (label_for, label_item, combine, and the wording of a verdict sentence): the
+# same rule the proof script of the latest batch applies, written again in this repository, so that every published
+# label and sentence is recomputed here from the numbers its entry stores.
+sys.path.insert(0, str(ROOT / "tools"))
+import audit_rule  # noqa: E402
+from audit_rule import Undecided, agrees_at_digits, combine, label_for, label_item  # noqa: E402
+
+
+_BETWEEN = re.compile(r"(proven|computed \(not proven\)|computed, not proven) between ([0-9.e+-]+%?) and ([0-9.e+-]+%?)")
+
+
+def audits_rule():
+    """Every audit shown from its own entry carries the label the rule gives its numbers; its printed bounds stand on
+    the right side of the stored ones; nothing computed is called proven; and the wording about the digits quoted is
+    true of the numbers. Then the two earlier audits corrected to the rule, and the guards of the build."""
+    import copy
+    # the rule itself, on hand-made cases (the cap: a one-digit figure overshot by more than a tenth is not rounding)
+    check("rule: a ceiling at the quoted figure holds", label_for(0.02, 0.019, 0.02, 0.01) == "claim holds")
+    check("rule: 2.002% against 'under 2%' holds only to rounding", label_for(0.02, 0.02, 0.02002, 0.01) == "holds only to rounding")
+    check("rule: 1.412% against 'about 1%' rounds to it, but is 41% above: too optimistic",
+          agrees_at_digits(0.01, 0.01412, 0.01) and label_for(0.01, 0.0141, 0.01412, 0.01) == "claim too optimistic")
+    check("rule: 11.86% against 10% is too optimistic", label_for(0.10, 0.1184, 0.1186, 0.01) == "claim too optimistic")
+    check("rule: 0.7575% against 0.75% is slightly too optimistic", label_for(0.0075, 0.00757, 0.007575, 0.0001) == "slightly too optimistic")
+    check("rule: a measured figure may differ by one unit", label_for(0.0095, 0.00953, 0.00954, 0.0001, True) == "holds only to rounding"
+          and label_for(0.0095, 0.00956, 0.00957, 0.0001) == "slightly too optimistic")
+    try:
+        label_for(0.02, 0.0249, 0.0251, 0.01)
+        undecided = False
+    except Undecided:
+        undecided = True
+    check("rule: no label where the limit of agreement lies inside the proven interval", undecided)
+
+    data = json.loads((ROOT / "site" / "published-claims.json").read_text())
+    rule = data.get("label_rule") or {}
+    check("the labelling rule is in the data, with its 10% cap",
+          set(rule.get("labels") or {}) == set(stoodfast.AUDIT_LABELS)
+          and "within 10% of the quoted figure (B <= 1.10 q)" in rule["labels"]["holds only to rounding"])
+    own = [f for f in data["formulas"] if stoodfast.generated(f)]
+    constants = [f for f in data["formulas"] if not stoodfast.generated(f)]
+    check("every audit is shown from its own entry, but the certified constants", len(own) >= 139
+          and all(f.get("kind") == "certified constant" and f.get("title") and "category" not in f for f in constants)
+          and len(own) + len(constants) == len(data["formulas"]), f"{len(own)} + {len(constants)}")
+    stoodfast.check_audits(data)
+    for f in data["formulas"]:
+        if str(f.get("batch")) in (data.get("batches") or {}):
+            check(f"{f['id']}: an entry of the latest batch is independently checked",
+                  f.get("source_check") == "independently checked" and stoodfast.generated(f))
+        check(f"{f['id']}: no sentence carries an unfilled placeholder", not audit_rule.unfilled(f), str(audit_rule.unfilled(f)[:2]))
+        lower, upper = audit_rule.proven_numbers(f)         # every printed bound on the safe side of the stored one
+        for where, text in ([("verdict", f.get("verdict"))]
+                            + [(f"verdict {i + 1}", v.get("why")) for i, v in enumerate(f.get("verdicts") or [])]
+                            + [(f"remark {i + 1}", it.get("detail")) for i, it in enumerate(f.get("judged") or [])]):
+            bad_numbers = audit_rule.unsafe_numbers(text, lower, upper)
+            check(f"{f['id']}: every bound printed in its {where} sentence is on the safe side of the stored one",
+                  not bad_numbers, f"{bad_numbers} in {str(text)[:160]!r}")
+    for f in own:
+        fid, kind = f["id"], f["error_kind"]
+        items = f.get("judged") or []
+        check(f"{fid}: every verdict has its judged numbers", len(items) == len(f["verdicts"]) > 0)
+        for it, v in zip(items, f["verdicts"]):
+            try:
+                lab = label_item(it)
+            except Undecided as e:
+                lab = f"undecided ({e})"
+            check(f"{fid}: the label of {it['claim'][:50]!r} is the rule's", lab == it.get("label") == v.get("verdict"),
+                  f"rule {lab!r}, entry {it.get('label')!r}, verdict {v.get('verdict')!r}")
+            # the sentence is the one the rule's wording gives for the stored numbers, every 'at least' rounded down
+            check(f"{fid}: the verdict sentence of {it['claim'][:50]!r} is written from its numbers",
+                  v.get("why") == audit_rule.explain(it, it.get("kind", kind)), str(v.get("why"))[:160])
+            why = v.get("why") or ""
+            computed = it.get("status", "proven") != "proven"
+            if it.get("q") is not None and "digits" not in it:
+                if agrees_at_digits(it["q"], it["B"], it["unit"], it.get("measured", False)):
+                    check(f"{fid}: a figure that rounds to the quoted one is not said to differ at the digits quoted",
+                          "not equal to it at the digits quoted" not in why, why[:200])
+                elif it.get("label") in ("slightly too optimistic", "claim too optimistic"):
+                    check(f"{fid}: a figure that does not round to the quoted one is not said to round to it",
+                          "Rounded to the digits quoted it gives the quoted figure" not in why, why[:200])
+            for m in _BETWEEN.finditer(why):                # every printed interval: floor at or below, ceiling at or above
+                lo, hi = stoodfast.printed_value(m.group(2).rstrip(".")), stoodfast.printed_value(m.group(3).rstrip(".,:;"))
+                ref = None
+                for cand in ([it] if it.get("W") else []) + ([it["correction"]] if isinstance(it.get("correction"), dict) else []):
+                    if lo is not None and hi is not None and cand["W"] * 0.99 <= lo <= cand["W"] * (1 + 1e-9) \
+                            and cand["B"] * (1 - 1e-9) <= hi <= cand["B"] * 1.01:
+                        ref = cand
+                if it.get("W") and m.start() < 40:          # the first interval of a sentence is the claim's own
+                    check(f"{fid}: a printed interval is its proven one, rounded outward", ref is not None,
+                          f"{m.group(0)!r} against W = {it['W']}, B = {it['B']}")
+                said = m.group(1)
+                if ref is not None and ref.get("status", it.get("status", "proven")) != "proven":
+                    check(f"{fid}: a computed figure is never called proven", said != "proven", m.group(0))
+            if computed:
+                check(f"{fid}: a computed figure says so", "computed (not proven) between" in why
+                      and "proven between" not in why.replace("computed (not proven) between", ""), why[:200])
+        check(f"{fid}: its label is the rule's for its claims", combine(items) == f["category"],
+              f"rule {combine(items)!r}, entry {f['category']!r}")
+        up, down = stoodfast.bound_text(f, "proven_upper_bound"), stoodfast.bound_text(f, "witness_lower_bound")
+        check(f"{fid}: the printed ceiling is at or above the proven bound",
+              stoodfast.printed_value(up) >= f["proven_upper_bound"] * (1 - 1e-12), up)
+        check(f"{fid}: the printed lower bound is at or below the proven witness",
+              stoodfast.printed_value(down) <= f["witness_lower_bound"] * (1 + 1e-12), down)
+        check(f"{fid}: an absolute error is not printed as a percentage, a relative one is",
+              up.endswith("%") == down.endswith("%") == (kind == "relative"), f"{up} {down} {kind}")
+
+    # the guards of the build: an unchecked entry, a ceiling printed below its proof, a label that is not the rule's
+    base = next(f for f in own if f["error_kind"] == "absolute")
+    spoil = lambda **kw: {**data, "formulas": [{**copy.deepcopy(base), **kw}]}     # noqa: E731
+    check("an entry that was not independently checked stops the build",
+          refuses(lambda: stoodfast.check_audits(spoil(source_check="not independently checked"))))
+    check("a ceiling printed below its proof stops the build",
+          refuses(lambda: stoodfast.check_audits(spoil(proven_upper_bound=base["proven_upper_bound"] * 1.001))))
+    check("a lower bound printed above its witness stops the build",
+          refuses(lambda: stoodfast.check_audits(spoil(witness_lower_bound=base["witness_lower_bound"] * 0.999))))
+    check("a label that is not one of the rule's stops the build",
+          refuses(lambda: stoodfast.check_audits(spoil(category="certainly holds"))))
+    check("a batch entry without its fields stops the build",
+          refuses(lambda: stoodfast.check_audits(spoil(title=""))))
+
+    # the labels the coordinator decided on 14 December 2026, now simply what the rule gives
+    by_id = {f["id"]: f for f in data["formulas"]}
+    for fid, i, want in (("lmtd-approximations", 0, "claim too optimistic"), ("peters-zwick", 0, "claim too optimistic"),
+                         ("voigt-olivero-longbothum", 0, "claim too optimistic"), ("cooper-jacob", 1, "holds only to rounding"),
+                         ("peters-bare-rule", 0, "proven error supplied"),
+                         ("peters-mandel-sevn-reprint", 0, "as printed (correction case)")):
+        check(f"{fid}: claim {i + 1} is {want!r}", by_id[fid]["judged"][i]["label"] == want, by_id[fid]["judged"][i]["label"])
+    check("the 0.02% Voigt figure is given as a later source's, not Olivero and Longbothum's",
+          by_id["voigt-olivero-longbothum"]["judged"][0]["origin"] == "later source")
+    sevn, mandel = by_id["peters-mandel-sevn-reprint"], by_id["peters-mandel"]
+    check("the reprint's corrected interval is Mandel's own proven interval",
+          sevn["judged"][0]["correction"]["W"] == mandel["witness_lower_bound"]
+          and sevn["judged"][0]["correction"]["B"] == mandel["proven_upper_bound"] and sevn["category"] == "as printed (correction case)")
+    er = json.loads((ROOT / "site" / "errata.json").read_text())
+    fix = next((e for e in er["errata"] if e.get("id") == "one-labelling-rule"), {})
+    check("the errata list every label that changed, with its numbers, and every lower bound printed again",
+          fix.get("date") == "2026-12-14" and len(fix.get("label_changes") or []) >= 9 and len(fix.get("sentence_changes") or []) >= 22
+          and all(c.get("id") in by_id and c.get("before") and c.get("after") and c.get("numbers") for c in fix["label_changes"])
+          and all(c.get("id") in by_id and c.get("before") != c.get("after") for c in fix["sentence_changes"]))
+    for c in fix.get("sentence_changes") or []:
+        text = json.dumps(by_id[c["id"]], ensure_ascii=False)
+        check(f"{c['id']}: the lower bound printed again is in its entry, and the earlier print is gone",
+              c["after"].lower() in text.lower() and c["before"] not in text, c["after"])
+
+
+def audits_site(site: Path):
+    """On a built site: the count of audits is one number everywhere; every audit shown from its own entry has its
+    page, with its label, its proven interval, its source-check line and its computed figures marked; the rule is on
+    the findings page word for word; and the audits are found by the words of their names."""
+    import html as html_
+    import findable as F
+    data = json.loads((ROOT / "site" / "published-claims.json").read_text())
+    n = len(data["formulas"])
+    index = json.loads((site / "claims" / "index.json").read_text())
+    ids = set(index.get("claims") or {})
+    entries = dict(index.get("claims") or {})
+    for part in index.get("parts") or []:
+        got = json.loads((site / part["url"][len(F.BASE):]).read_text())["claims"]
+        ids |= set(got)
+        entries.update(got)
+    findings = (site / "findings" / "index.html").read_text()
+    text = lambda page: re.sub(r"\s+", " ", html_.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.S))))  # noqa: E731
+    table_ids = re.findall(r'<tr data-field="[^"]*" data-verdict="[^"]*" data-id="([a-z0-9-]+)">', findings)
+    counts = json.loads((site / "stoodfast.json").read_text())["counts"]
+    llms = (site / "llms.txt").read_text()
+    home = (site / "index.html").read_text()
+    check("the count of audits is one number: data, index, table, llms.txt, stoodfast.json, home page",
+          n == len(ids) == index.get("count") == len(set(table_ids)) == counts["audited_everyday_formulas"]
+          == counts["audited_everyday_claims"] and f'data-audits="{n}"' in findings and f"{n} audits of published" in findings
+          and f"separately, {n} audits of published everyday formulas" in llms
+          and f"<b>{n}</b><span>audits of published everyday formulas" in home and len(table_ids) == counts["audit_results"] == n,
+          f"data {n}, index {len(ids)}, table {len(set(table_ids))}, stoodfast.json {counts.get('audited_everyday_formulas')}")
+    check("llms.txt stays under 10 KB", len(llms.encode()) < 10_000, str(len(llms.encode())))
+    rule = data["label_rule"]
+    check("the labelling rule is on the findings page word for word, and in claims/index.json",
+          'id="label-rule"' in findings and all(E(v) in findings for v in rule["labels"].values())
+          and all(E(v) in findings for k, v in rule.items() if isinstance(v, str)) and index.get("label_rule") == rule)
+    check("the audits table filters by area and by label",
+          all(f'<option value="{E(t)}">' in findings for t in {f["category"].split(" (one")[0] for f in data["formulas"] if stoodfast.generated(f)})
+          and all(f'<option value="area:{E(a)}">' in findings for a in data["areas"]))
+    for f in data["formulas"]:
+        fid = f["id"]
+        page_path = site / "claims" / f"{fid}.html"
+        check(f"claims/{fid}: has its page and its file", page_path.is_file() and (site / "claims" / f"{fid}.json").is_file())
+        if not page_path.is_file():
+            continue
+        page = page_path.read_text()
+        check(f"claims/{fid}.html: links the labelling rule", '../findings/#label-rule' in page)
+        if not stoodfast.generated(f):
+            continue
+        rec = json.loads((site / "claims" / f"{fid}.json").read_text())
+        low, up = stoodfast.bound_text(f, "witness_lower_bound"), stoodfast.bound_text(f, "proven_upper_bound")
+        kind = "absolute error" if f["error_kind"] == "absolute" else "relative error"
+        label = f["category"]
+        check(f"claims/{fid}: its label is its entry's, on the page, in its file, in the index and in the table",
+              f"<b>Label: {E(label[:1].upper() + label[1:])}</b>" in page and rec.get("label") == label
+              and entries[fid].get("label") == label and rec["results"][0]["verdict"] == label
+              and f'data-id="{fid}"><td class="inuse-name"><a href="../claims/{fid}.html">' in findings)
+        check(f"claims/{fid}.html: shows the proven interval as the entry prints it, and the kind of error",
+              f"between {E(low)} and {E(up)} ({kind})" in page and E(f["verdict"]) in page and E(f["claim_text"]) in page)
+        if f.get("source_check"):
+            check(f"claims/{fid}.html: says who checked its sources",
+                  "Independently checked against a source opened by a second checker" in page
+                  and f'(class: {E(f["source_check_class"])})' in page)
+        else:
+            check(f"claims/{fid}.html: claims no source check its entry does not have", 'id="source-check"' not in page)
+        check(f"claims/{fid}.html: does not say it was labelled before the rule", "labelled before" not in page)
+        pe = rec["results"][0]["proven_worst_error"]
+        check(f"claims/{fid}.json: the unified accuracy object, with the error's kind",
+              pe["status"] == "proven" and pe["value"] == f["proven_upper_bound"] and pe["error_kind"] == f["error_kind"]
+              and (pe["percent_text"] == "<= " + up and pe["unit"] == F.UNIT if f["error_kind"] == "relative" else
+                   pe["percent_text"] is None and pe["text"] == "<= " + up + " (absolute error)" and pe["unit"] == F.ABSOLUTE)
+              and (rec.get("source_check") or {}).get("status") == f.get("source_check"))
+        for c in f["claims"]:
+            check(f"claims/{fid}.html: quotes each claim with where it was read", E(c["wording"]) in page and E(c["source"]) in page)
+        for v, it in zip(f["verdicts"], f.get("judged") or []):
+            check(f"claims/{fid}.html: gives each verdict sentence in full", E(v["why"]) in page and E(v["claim"]) in page)
+            if it.get("origin") == "later source":
+                check(f"claims/{fid}.html: says a claim was read in a later source", "Read in a later source, not the original" in page)
+        for li in re.findall(r'<li data-status="computed">.*?</li>', page, re.S):
+            t = text(li)
+            check(f"claims/{fid}.html: a computed figure is marked, and never called proven",
+                  "Computed, not proven" in t and not re.search(r"(?<!not )(?<!\(not )\bproven\b", t), t[:200])
+        n_computed = sum(1 for it in f.get("judged") or [] if it.get("status", "proven") != "proven")
+        check(f"claims/{fid}.html: every computed figure of the entry is marked", page.count('<li data-status="computed">') == n_computed)
+        if label.startswith("as printed"):
+            check(f"claims/{fid}.html: the correction case is given in full",
+                  "With one change (" in text(page) and "a probable misprint or rounded coefficient in the copy read, not an over-claim" in text(page))
+        check(f"claims/{fid}.html: says nothing its entry does not about digits", ("not equal to it at the digits quoted" in page)
+              == ("not equal to it at the digits quoted" in json.dumps(f, ensure_ascii=False)))
+        check(f"claims/{fid}.json: under the size promised", (site / "claims" / f"{fid}.json").stat().st_size <= F.LIMIT)
+    parents = {}
+    for f in data["formulas"]:
+        if stoodfast.audit_parent(f):
+            parents.setdefault(stoodfast.audit_parent(f), []).append(f["id"])
+    for lib_id, cids in parents.items():
+        rec = json.loads((site / "formulas" / f"{lib_id}.json").read_text())
+        got = {r["claim_id"] for r in rec.get("audited_everyday_formulas") or []}
+        check(f"formulas/{lib_id}: lists its audited everyday formulas", got == set(cids), f"{sorted(set(cids) - got)}")
+        page = (site / "formulas" / f"{lib_id}.html").read_text()
+        for r in rec.get("audited_everyday_formulas") or []:
+            pe = r["proven_worst_error"]
+            if pe.get("error_kind") == "absolute":
+                check(f"formulas/{lib_id}.html: an absolute error is shown as absolute",
+                      E(pe["text"].replace("<= ", "≤ ")) in page and pe["percent_text"] is None)
+    check("no page says an audit was labelled before the rule", "labelled before" not in findings
+          and "The rule of the latest batch" not in findings and "applied by code" in findings)
+    for query, want in (("abramowitz stegun 26.2.16", "as-26-2-16-normal-cdf"), ("wheeler", "rf-wheeler-1982-coil"),
+                        ("wheeler", "wheeler-single-layer-coil"), ("ramanujan ellipse", "mech-ellipse-ramanujan-1")):
+        if want in ids:
+            check(f"audits are found by the words of their names: {query!r}", want in F.audit_lookup(site, query),
+                  str(F.audit_lookup(site, query)[:5]))
 
 
 FIXTURES = ROOT / "tools" / "fixtures" / "math-kinds"
@@ -1050,7 +1313,7 @@ def math_kinds():
 def main():
     for f in (proven_bounds, certificates, referee_text, pure_form_checks, tuned_marks, tuned_numbers, baselines,
               unique_ids, record_times, reviews, in_use_table, workflow, map_script, live_certificates, r7_design_checks,
-              ai_science_watch, lab_claims, findable_site, math_kinds):
+              ai_science_watch, lab_claims, audits_rule, findable_site, math_kinds):
         f()
     if FAILED:
         print("site checks failed:\n  " + "\n  ".join(FAILED))

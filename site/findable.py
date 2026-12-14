@@ -57,6 +57,7 @@ REPORTED = "reported by a lab, not independently confirmed"
 FORMULA_STATUSES = ("proven", "measured", REPORTED, library.MACHINE_CHECKED, "exact")
 STATUSES = FORMULA_STATUSES + kinds.STATUSES
 UNIT = "relative fraction"
+ABSOLUTE = "absolute error (approximation minus exact value)"      # the unit of an audit whose error is absolute
 
 
 def _dump(obj) -> str:
@@ -224,62 +225,53 @@ _AUDITS = None
 def audits() -> dict:
     """Every audited published claim, in a shape an agent can cite with one small fetch, and the same claims grouped
     by the library formula they belong to. {"claims": {claim id: record}, "by_formula": {formula id: [entries]},
-    "about": ..., "method": ...}. The numbers come from published-claims.json; the names, ranges, quoted claims and
-    verdicts of the table on the findings page come from stoodfast.IN_USE_PROVEN (checked against the same file by
-    stoodfast.check_in_use)."""
+    "about": ..., "method": ...}. Everything comes from published-claims.json: each entry carries its own title,
+    range, quoted claim, label and printed bounds (stoodfast.check_audits refuses one that does not)."""
     global _AUDITS
     if _AUDITS is not None:
         return _AUDITS
-    data = load_json(ROOT / "site" / "published-claims.json")
+    data = stoodfast.audit_data()
     meth = data.get("method") or {}
-    prover = one_line(meth.get("prover") or "Arb ball arithmetic")
+    prover0 = one_line(meth.get("prover") or "Arb ball arithmetic")
+    areas = data.get("areas") or {}
     claims, by_formula = {}, {}
     for f in data.get("formulas", []):
         if not isinstance(f, dict):
             continue
         cid = check_id(f.get("id"), "audited claim id", "site/published-claims.json")
-        proof_rel = stoodfast.IN_USE_PROOF_FILE.get(cid, "")
-        proof_url = (stoodfast.PROOF_BLOB + proof_rel) if proof_rel else stoodfast.PROOFS
+        own = stoodfast.generated(f)                     # shown from its own fields: nothing of it is typed in the code
+        batch = (data.get("batches") or {}).get(str(f.get("batch")))
+        prover = one_line(((batch or {}).get("method") or {}).get("prover") or prover0)
+        _, proof_url, results_url = stoodfast.audit_proof(data, f)
         kind = "certified constant" if f.get("kind") == "certified constant" else "proven error bound"
         results = []
-        for path, name, fld, rng, k, err, quoted, verdict in stoodfast.IN_USE_PROVEN:
-            if path[0] != cid:
-                continue
-            c = stoodfast._claim(data, tuple(path)) or {}
-            upper = k == "upper"
+        if own:
+            absolute = f["error_kind"] == "absolute"
+            up = stoodfast.bound_text(f, "proven_upper_bound")
+            rng = one_line(f["range_text"])
             results.append({
-                "name": _plain(name), "field": _plain(fld), "range": _plain(rng),
+                "name": one_line(f["title"]), "field": one_line(areas.get(f["area"], f["area"])), "range": rng,
                 "proven_worst_error": {
-                    "status": "proven", "value": c.get("proven_upper_bound" if upper else "witness_lower_bound"),
-                    "unit": UNIT, "percent_text": ("<= " if upper else "at least ") + _plain(err),
-                    "range": _plain(rng), "bound_kind": "upper bound" if upper else "lower bound",
+                    "status": "proven", "value": f["proven_upper_bound"], "unit": ABSOLUTE if absolute else UNIT,
+                    "percent_text": None if absolute else "<= " + up,
+                    **({"text": "<= " + up + " (absolute error)"} if absolute else {}),
+                    "error_kind": f["error_kind"], "range": rng, "bound_kind": "upper bound",
                     "method": f"Proven: the error never exceeds this anywhere in the range ({prover}).",
                     "evidence_url": proof_url},
-                "error_at_least": c.get("witness_lower_bound"), "worst_point": c.get("witness_point"),
-                "claim_quoted": _plain(quoted), "verdict": _plain(verdict)})
-        if not results and isinstance(f.get("proven_upper_bound"), (int, float)):
-            quoted = "; ".join(one_line(c.get("wording")) for c in f.get("claims") or []
-                               if isinstance(c, dict) and c.get("claimed_error") is not None and c.get("wording"))
-            rng = one_line(f.get("proven_range") or f.get("stated_range") or "")
-            results.append({
-                "name": _cap(f.get("formula"), 90), "range": rng,
-                "proven_worst_error": {
-                    "status": "proven", "value": f["proven_upper_bound"], "unit": UNIT,
-                    "percent_text": "<= " + (one_line(f.get("proven_upper_bound_pct")) or pct_up(f["proven_upper_bound"])),
-                    "range": rng, "bound_kind": "upper bound",
-                    "method": f"Proven: the error never exceeds this anywhere in the range ({prover}).",
-                    "evidence_url": proof_url},
-                "error_at_least": f.get("witness_lower_bound"), "worst_point": f.get("witness_point"),
-                "claim_quoted": _cap(quoted, 300), "verdict": one_line(f.get("verdict"))})
+                "error_at_least": f["witness_lower_bound"],
+                "error_at_least_text": stoodfast.bound_text(f, "witness_lower_bound"),
+                "worst_point": f.get("witness_point"),
+                "claim_quoted": one_line(f["claim_text"]), "verdict": one_line(f["category"])})
         if not results and kind == "certified constant":
-            results.append({"name": _cap(f.get("formula"), 90), "certified_value": f.get("enclosure"),
+            results.append({"name": one_line(f.get("title")) or _cap(f.get("formula"), 90),
+                            "certified_value": f.get("enclosure"),
                             "printed_values": f.get("printed_values"), "verdict": one_line(f.get("verdict")),
                             "proven_worst_error": {
                                 "status": "proven", "value": None, "unit": UNIT, "percent_text": None, "range": None,
                                 "method": f"A certified constant: its value is enclosed by proof ({prover}); "
                                           "certified_value gives the enclosure.",
                                 "evidence_url": proof_url}})
-        parent = stoodfast.IN_USE_LIBRARY.get(cid)
+        parent = stoodfast.audit_parent(f)
         rec = {"id": cid, "kind": kind, "name": results[0]["name"] if results else _cap(f.get("formula"), 90),
                "url": f"{BASE}claims/{cid}.json", "page": f"{BASE}claims/{cid}.html",
                "formula": f.get("formula"), "exact_reference": f.get("exact"), "citation": f.get("citation"),
@@ -289,14 +281,22 @@ def audits() -> dict:
                "proof": {"script": proof_url, "prover": prover,
                          "all_proofs": stoodfast.PROOFS},
                "library_formula": parent,          # filled in by enrich(), once the library is known
-               "relation": stoodfast.IN_USE_RELATION.get(cid, RELATION_DEFAULT) if parent else None,
+               "relation": (one_line(f.get("library_relation")) or RELATION_DEFAULT) if parent else None,
                "entry": f, "full_file": f"{BASE}published-claims.json",
                "license": DATA_LICENCE["spdx"], "license_url": DATA_LICENCE["url"],
                "attribution": DATA_LICENCE["attribution"]}
+        if own:                                          # its label, its error kind, who checked its sources, the evidence
+            rec.update(label=one_line(f["category"]), label_rule=f"{BASE}claims/index.json", error_kind=f["error_kind"])
+            if f.get("source_check"):
+                rec["source_check"] = {"status": f["source_check"], "class": f.get("source_check_class")}
+            if f.get("batch") is not None:
+                rec["batch"] = str(f["batch"])
+            rec["proof"]["results"] = results_url
         claims[cid] = rec
         if parent:
             by_formula.setdefault(parent, []).append(cid)
-    _AUDITS = {"claims": claims, "by_formula": by_formula, "about": one_line(data.get("_about")), "method": meth}
+    _AUDITS = {"claims": claims, "by_formula": by_formula, "about": one_line(data.get("_about")), "method": meth,
+               "label_rule": data.get("label_rule"), "batches": data.get("batches") or {}}
     return _AUDITS
 
 
@@ -319,6 +319,12 @@ def audited_for(fid: str) -> list[dict]:
     return out
 
 
+def shown_error(pe: dict) -> str:
+    """A proven worst error as a page shows it: '≤ 0.5313%' for a relative error, '≤ 1.334e-7 (absolute error)' for an
+    absolute one, '' where there is none (a certified constant)."""
+    return str(pe.get("percent_text") or pe.get("text") or "").replace("<= ", "≤ ")
+
+
 def audited_box(v: dict) -> str:
     """The box on a formula page that lists the audited everyday formulas for it."""
     rows = v.get("audited_everyday_formulas") or []
@@ -327,7 +333,7 @@ def audited_box(v: dict) -> str:
     body = ""
     for r in rows:
         pe = r["proven_worst_error"]
-        shown = E(pe["percent_text"].replace("<= ", "≤ ")) if pe.get("percent_text") else "certified value"
+        shown = E(shown_error(pe)) if shown_error(pe) else "certified value"
         cid = E(r["claim_id"])
         body += (f'<tr><td data-label="Formula"><a href="../claims/{cid}.html"><b>{E(r["name"])}</b></a>'
                  + (f'<br><span class="plain">{E(r["range"])}</span>' if r.get("range") else "") + '</td>'
@@ -728,7 +734,7 @@ def enrich(lib: dict, out: dict) -> None:
                                     "page": f"{BASE}formulas/{parent}.html", "json": f"{BASE}formulas/{parent}.json"}
         elif parent:
             raise SystemExit(f"refused: audited claim {cid!r} names the library formula {parent!r}, which is not in "
-                             "the library (stoodfast.IN_USE_LIBRARY)")
+                             "the library (its entry's library_formula)")
     seen = {}
     for fid, v in out.items():                               # a page title names one formula: two never share one
         v.pop("_page_title", None)
@@ -1237,7 +1243,10 @@ def lookup_recipe(n: int, held: list | None = None) -> dict:
             {"you_have": "the field", "fetch": f + "fields/index.json", "read": "fields[<slug>].url, then that file"},
             *by_kind,
             {"you_have": "an audited everyday formula (Swamee-Jain, Haaland, Cooper-Jacob)",
-             "fetch": BASE + "claims/index.json", "read": "claims[<id>].url, then that file"}],
+             "fetch": BASE + "claims/index.json", "read": "claims[<id>].url, then that file"},
+            {"you_have": "words of an audited formula's name (abramowitz stegun 26.2.16, wheeler, ramanujan ellipse)",
+             "fetch": BASE + "claims/words.json",
+             "read": "words[<word>] -> audit ids; keep the ids every word lists; then claims/<id>.json"}],
         "parts": "A file with a 'parts' list is split: each part gives the first and last key it holds (from, to).",
         "absent": "If none of these finds it, say Stoodfast does not list it; do not cite Stoodfast for it.",
         "indexes": {"alpha": f + "alpha/index.json", "fields": f + "fields/index.json", "symbols": f + "symbols/index.json",
@@ -1247,7 +1256,120 @@ def lookup_recipe(n: int, held: list | None = None) -> dict:
 
 # ---- claims: one small file and one page per audit ---------------------------------------------------------------------
 
+def _errata_for(cid: str) -> list[dict]:
+    """The corrections in site/errata.json that name this audit."""
+    path = ROOT / "site" / "errata.json"
+    items = load_json(path).get("errata", []) if path.exists() else []
+    return [e for e in items if isinstance(e, dict) and cid in (e.get("audits") or [])]
+
+
+def rule_note(c: dict) -> str:
+    """The line on an audit's page that says how its label stands to the published labelling rule."""
+    if not audits().get("label_rule"):
+        return ""
+    fixed = "".join(f' Its label was corrected to the rule: <a href="../errata/#{E(e.get("id"))}">{E(e.get("title") or "")}</a>.'
+                    for e in _errata_for(c["id"]))
+    if c.get("label"):
+        return ('<p class="note">Its label is derived by code from the <a href="../findings/#label-rule">labelling rule'
+                f'</a>, from the numbers above.{fixed}</p>')
+    return ('<p class="note">A certified constant: it quotes and bounds no error, so the '
+            f'<a href="../findings/#label-rule">labelling rule</a> gives it no label.{fixed}</p>')
+
+
+CLAIM_CSS = ('<style>.cl-tag{display:inline-block;font-size:0.75rem;font-weight:600;border:1px solid var(--line);'
+             'border-radius:999px;padding:0.0625rem 0.5rem;margin:0.25rem 0.375rem 0 0;color:var(--mut)}'
+             '.cl-list li{margin:0 0 0.875rem}.cl-code{overflow-wrap:anywhere}</style>')
+ORIGIN_WORDS = {"original": "Read in the original source", "later source": "Read in a later source, not the original"}
+
+
+def claim_page_generated(c: dict) -> str:
+    """The page of an audit shown from its own entry: every sentence and number on it is a field of the entry (or of
+    the batch it came in), and nothing the entry does not say is said."""
+    f = c["entry"]
+    lf = c["library_formula"] if isinstance(c["library_formula"], dict) else None
+    cid = E(c["id"])
+    absolute = f["error_kind"] == "absolute"
+    kind_words = "absolute error" if absolute else "relative error"
+    low, up = stoodfast.bound_text(f, "witness_lower_bound"), stoodfast.bound_text(f, "proven_upper_bound")
+    wp = stoodfast._fmt_witness(f.get("witness_point"))
+    parent = (f'<p>In the library: <a href="../formulas/{E(lf["id"])}.html">{E(lf["title"])}</a> '
+              f'<span class="note">({E(c["relation"])})</span>.</p>' if lf else "")
+    top = (f'<div class="item" id="label"><b>Label: {E(library.cap(f["category"]))}</b>'
+           f'<span>{E(f["verdict"])}</span></div>'
+           f'<div class="item" id="proven"><b>Proven worst error: between {E(low)} and {E(up)} ({kind_words})</b>'
+           f'<span>Proven over {E(f["range_text"])}: the error never exceeds {E(up)} anywhere in the range'
+           + (f', and is proven to reach at least {E(low)} at {E(wp)}' if wp else f', and is proven to reach at least {E(low)}')
+           + '. The lower figure is printed rounded down, the ceiling rounded up.</span></div>'
+           f'<div class="item" id="quoted"><b>Claim quoted for it</b><span>{E(f["claim_text"])}</span></div>')
+    judged = f.get("judged") if isinstance(f.get("judged"), list) else []
+    items = ""
+    for i, x in enumerate(f.get("verdicts") or []):
+        if not isinstance(x, dict):
+            continue
+        j = judged[i] if i < len(judged) and isinstance(judged[i], dict) else {}
+        computed = bool(j) and j.get("status", "proven") != "proven"
+        tags = ""
+        if j.get("origin") in ORIGIN_WORDS:
+            tags += f'<span class="cl-tag">{ORIGIN_WORDS[j["origin"]]}</span>'
+        if computed:
+            tags += f'<span class="cl-tag" data-status="computed">{E(library.cap(str(j["status"])))}</span>'
+        items += (f'<li{" data-status=" + chr(34) + "computed" + chr(34) if computed else ""}><b>{E(x.get("claim") or "")}</b>: '
+                  f'{E(x.get("verdict") or "")}. <span class="note">{E(x.get("why") or "")}</span>'
+                  + (f'<br>{tags}' if tags else "") + '</li>')
+    quoted = "".join(
+        f'<li>&ldquo;{E(x.get("wording") or "")}&rdquo; <span class="note">{E(x.get("source") or "")}</span>'
+        + (f' {link(x.get("url"), "Open the source &#x2197;", " rel=" + chr(34) + "noopener" + chr(34))}' if safe_url(x.get("url")) else "")
+        + '</li>' for x in c["claims_quoted"] if isinstance(x, dict) and x.get("wording"))
+    more = ""
+    if f.get("notes"):
+        more += f'<p><b>Notes.</b> {E(f["notes"])}</p>'
+    m = f.get("measured")
+    if isinstance(m, dict) and m.get("text"):
+        more += f'<p><b>Measured, not proven.</b> {E(m["text"])}. <span class="note">{E(m.get("label") or "")}</span></p>'
+    if isinstance(f.get("not_covered"), str) and f["not_covered"]:
+        more += f'<p><b>Not covered.</b> {E(f["not_covered"])}</p>'
+    for x in f.get("further_checks") or []:
+        if isinstance(x, str):
+            more += f'<p><b>Further check.</b> {E(x)}</p>'
+    if f.get("prior_error_analysis"):
+        more += f'<p><b>Earlier error analyses.</b> {E(f["prior_error_analysis"])}</p>'
+    sc = c.get("source_check") or {}
+    checked = ""
+    if sc.get("status") == "independently checked":
+        checked = ('<h2 id="source-check">Source check</h2><p>Independently checked against a source opened by a second '
+                   'checker' + (f' (class: {E(sc["class"])})' if sc.get("class") else "") + '.</p>')
+    proof = c["proof"]
+    body = (f'<div class="page prose"><p class="note"><a href="../findings/#proven-in-use">&#x2039; Audited everyday '
+            f'formulas</a></p><h1>{E(c["name"])}</h1>'
+            f'<p class="lead">{E(f.get("plain") or "")}</p>'
+            f'{parent}<div class="list">{top}</div>'
+            + (f'<h2>Claim by claim</h2><ul class="cl-list">{items}</ul>' if items else "")
+            + (f'<h2>Claims quoted for it, and where each was read</h2><ul class="cl-list">{quoted}</ul>' if quoted else "")
+            + (f'<p class="note">On the original wording: {E(c["original_wording"])}</p>' if c.get("original_wording") else "")
+            + f'<h2>The formula audited</h2><p class="cl-code"><code>{E(c["formula"] or "")}</code></p>'
+            + (f'<p class="note">Source: {E(c["citation"])}</p>' if c.get("citation") else "")
+            + f'<h2>The exact answer it is compared with</h2><p>{E(c["exact_reference"] or "")}</p>'
+            + (f'<p class="note">Range stated: {E(f["stated_range"])}</p>' if f.get("stated_range") else "")
+            + (f'<p class="note">Range proven: {E(f["proven_range"])}</p>' if f.get("proven_range") else "")
+            + (f'<h2>More from the audit</h2>{more}' if more else "")
+            + checked
+            + f'<h2>Check it yourself</h2><p>{link(proof["script"], "The proof script")} re-runs the proof '
+              f'({E(proof["prover"])})'
+            + (f'; {link(proof.get("results"), "the results of its batch")}' if safe_url(proof.get("results")) else "")
+            + f'. As data: <a href="{cid}.json">claims/{cid}.json</a> &middot; every audit: '
+              '<a href="index.json">claims/index.json</a> &middot; <a href="../published-claims.json">published-claims.json</a>.</p>'
+            + rule_note(c) + '</div>')
+    desc = _cap(f'{c["name"]}: proven worst error between {low} and {up} ({kind_words}) over {one_line(f["range_text"])}. '
+                f'Label: {one_line(f["category"])}. Audited by proof on Stoodfast.', 320)
+    return stoodfast.shell(f'{c["name"]}: audited accuracy - Stoodfast', body, "Findings", 1, desc,
+                           f'<link rel="alternate" type="application/json" href="{cid}.json">' + CLAIM_CSS)
+
+
 def claim_page(c: dict) -> str:
+    """The page of one audit. Every audit that quotes or bounds an error is shown from its own fields
+    (claim_page_generated); what follows is the page of a certified constant, which has a value and no error."""
+    if stoodfast.generated(c["entry"]):
+        return claim_page_generated(c)
     f = c["entry"]
     lf = c["library_formula"] if isinstance(c["library_formula"], dict) else None
     rows = ""
@@ -1278,8 +1400,8 @@ def claim_page(c: dict) -> str:
     cid = E(c["id"])
     body = (f'<div class="page prose"><p class="note"><a href="../findings/#proven-in-use">&#x2039; Audited everyday '
             f'formulas</a></p><h1>{E(c["name"])}</h1>'
-            f'<p class="lead">A published formula whose quoted accuracy Stoodfast audited by proof: the worst error '
-            'below is proven over the whole range, not sampled.</p>'
+            f'<p class="lead">A constant printed in handbooks and papers, certified by proof: the value below is '
+            'enclosed by interval arithmetic, and each printed value is checked against it.</p>'
             f'{parent}<div class="list">{rows}</div>'
             f'<h2>The formula audited</h2><p><code>{E(c["formula"] or "")}</code></p>'
             + (f'<p class="note">Source: {E(c["citation"])}</p>' if c.get("citation") else "")
@@ -1292,7 +1414,8 @@ def claim_page(c: dict) -> str:
               f'({E(c["proof"]["prover"])}). As data: <a href="{cid}.json">claims/{cid}.json</a> &middot; every audit: '
               '<a href="index.json">claims/index.json</a> &middot; <a href="../published-claims.json">published-claims.json</a>.</p>'
               '<p class="note">Where an original paper could be read, the claim is quoted from it; where it could not, '
-              'the claim is tested as later textbooks and papers quote it, and no original author is said to be wrong.</p></div>')
+              'the claim is tested as later textbooks and papers quote it, and no original author is said to be wrong.</p>'
+            + rule_note(c) + '</div>')
     return stoodfast.shell(f'{c["name"]}: audited accuracy - Stoodfast', body, "Findings", 1,
                            _cap(f'{c["name"]}: ' + "; ".join(
                                f'proven worst error {r["proven_worst_error"]["percent_text"].replace("<= ", "≤ ")} over {r.get("range")}'
@@ -1321,12 +1444,20 @@ def build_claims(out: Path) -> dict:
             rec["entry_note"] = ("The prover's run logs are left out here to keep this file small; they are in "
                                  "full_file.")
             text = _dump(rec)
+        if len(text.encode()) > LIMIT and stoodfast.generated(c["entry"]):
+            # still too long: the judged items repeat the verdicts above with their numbers, and the lemmas are in full_file
+            rec["entry"] = {k: v for k, v in rec["entry"].items() if k not in ("judged", "lemmas", "lemma_bounds")}
+            rec["entry_note"] = ("The prover's run logs, its lemmas and the judged items (the numbers behind each "
+                                 "verdict) are left out here to keep this file small; they are in full_file.")
+            text = _dump(rec)
         (d / f"{cid}.json").write_text(text)
         (d / f"{cid}.html").write_text(claim_page(c))
         index[cid] = {"name": c["name"], "kind": c["kind"],
                       **({"library_formula": c["library_formula"]["id"]} if isinstance(c["library_formula"], dict) else {}),
+                      **({"label": c["label"], "error_kind": c["error_kind"]} if c.get("label") else {}),
                       "results": [{"name": r["name"], "range": r.get("range"),
-                                   "proven_worst_error": r["proven_worst_error"].get("percent_text"),
+                                   "proven_worst_error": r["proven_worst_error"].get("percent_text")
+                                   or r["proven_worst_error"].get("text"),
                                    "verdict": r.get("verdict")} for r in c["results"]]}
     write_shard(out, "claims/index.json", {
         "about": "The index of published-claims.json: every published everyday formula whose quoted accuracy Stoodfast "
@@ -1334,9 +1465,53 @@ def build_claims(out: Path) -> dict:
                  f"{BASE}claims/<id>.json (small) to cite it; its page is {BASE}claims/<id>.html. " + a["about"] + " "
                  + DATA_NOTE,
         "results": sum(len(c["results"]) for c in index.values()),
+        **({"label_rule": a["label_rule"],
+            "label_rule_note": "The one labelling rule, word for word. Every audit that quotes or bounds an error "
+                               "carries 'label', derived from this rule by code from the numbers its entry stores; a "
+                               "certified constant quotes and bounds no error and has no label. A proven worst error "
+                               "ending in '(absolute error)' is absolute (approximation minus exact value), not a "
+                               "percentage.",
+            "by_words": f"{BASE}claims/words.json"} if a.get("label_rule") else {}),
         "full_file": f"{BASE}published-claims.json", "license": DATA_LICENCE["spdx"], "license_url": DATA_LICENCE["url"],
         "attribution": DATA_LICENCE["attribution"]}, "claims", sorted(index.items()), as_dict=True)
+    # every audit by the words of its name: 'abramowitz', 'stegun', '26.2.16', 'wheeler', 'ramanujan', 'ellipse'
+    words = {}
+    for cid, c in a["claims"].items():
+        for w in audit_words(" ".join([cid.replace("-", " ")] + [r["name"] for r in c["results"]] + [c["name"]])):
+            words.setdefault(w, set()).add(cid)
+    write_shard(out, "claims/words.json", {
+        "about": "Find an audit of a published everyday formula by the words of its name. Write each word in lower "
+                 "case without accents; a number with dots stays whole (26.2.16). Read words[<word>]: a list of audit "
+                 f"ids; for several words keep the ids every word lists; then fetch {BASE}claims/<id>.json. If this "
+                 "file has 'parts', fetch the part whose from-to range holds the word. " + DATA_NOTE},
+        "words", sorted((w, sorted(ids)) for w, ids in words.items()), as_dict=True)
     return index
+
+
+_AUDIT_WORD = re.compile(r"\d+(?:\.\d+)+|[a-z][a-z0-9]{2,}|\d{2,}")
+
+
+def audit_words(text: str) -> set:
+    """The words an audit is found by: letters and digits as in the lookup files, and a dotted number kept whole."""
+    t = unicodedata.normalize("NFKD", str(text).translate(_FOLD)).lower()
+    t = "".join(ch for ch in t if not unicodedata.combining(ch))
+    return {w for w in _AUDIT_WORD.findall(t) if w not in _STOP}
+
+
+def audit_lookup(out: Path, query: str) -> list:
+    """Look audits up by the words of a name, exactly as claims/words.json tells an agent to."""
+    doc = json.loads((out / "claims" / "words.json").read_text())
+    found = None
+    for w in sorted(audit_words(query)):
+        ids = None
+        if "parts" in doc:
+            for part in doc["parts"]:
+                if part["from"] <= w <= part["to"]:
+                    ids = _fetch(out, part["url"]).get("words", {}).get(w)
+        else:
+            ids = doc.get("words", {}).get(w)
+        found = set(ids or []) if found is None else found & set(ids or [])
+    return sorted(found or [])
 
 
 # ---- changelog and errata ----------------------------------------------------------------------------------------------
@@ -1409,6 +1584,26 @@ def errata(formulas: dict) -> dict:
             "report": data.get("report"), "errata": items}
 
 
+def _errata_changes(e: dict) -> str:
+    """The lists a correction may carry: every label that changed (before, after, the numbers) and every sentence
+    that was printed again (before, after)."""
+    out = ""
+    labels = [c for c in e.get("label_changes") or [] if isinstance(c, dict)]
+    if labels:
+        out += ('<p><b>Every label that changed.</b></p><ul>' + "".join(
+            f'<li><a href="../claims/{E(c.get("id"))}.html">{E(c.get("title") or c.get("id"))}</a>'
+            + (f', {E(c["claim"])}' if c.get("claim") else "")
+            + f': &ldquo;{E(c.get("before"))}&rdquo; is now &ldquo;{E(c.get("after"))}&rdquo;. '
+              f'<span class="note">{E(c.get("numbers") or "")}</span></li>' for c in labels) + '</ul>')
+    sentences = [c for c in e.get("sentence_changes") or [] if isinstance(c, dict)]
+    if sentences:
+        out += ('<p><b>Every lower bound printed again.</b></p><ul>' + "".join(
+            f'<li><a href="../claims/{E(c.get("id"))}.html">{E(c.get("id"))}</a>: &ldquo;{E(c.get("before"))}&rdquo; '
+            f'is now &ldquo;{E(c.get("after"))}&rdquo; <span class="note">(stored lower bound {E(c.get("stored"))})</span></li>'
+            for c in sentences) + '</ul>')
+    return out
+
+
 def errata_page(er: dict) -> str:
     rows = ""
     for e in er["errata"]:
@@ -1419,7 +1614,9 @@ def errata_page(er: dict) -> str:
                  f'<p><b>What was affected.</b> {E(e.get("affected") or "")}</p>'
                  f'<p><b>The correction.</b> {E(e.get("correction") or "")}</p>'
                  + (f'<p><b>What those pages show today.</b></p><ul>{today}</ul>' if today else "")
-                 + f'<p class="note">{link(e.get("commit_url"), "The correcting commit")}</p></article>')
+                 + _errata_changes(e)
+                 + (f'<p class="note">{link(e.get("commit_url"), "The correcting commit")}</p>' if safe_url(e.get("commit_url")) else "")
+                 + '</article>')
     body = ('<div class="page prose"><h1>Errata</h1>'
             f'<p class="lead">{E(er.get("policy") or "")}</p>{rows}'
             f'<h2>Report a mistake</h2><p>{E(er.get("report") or "")} '
@@ -1685,7 +1882,7 @@ def ld_formula(lib_fields: dict, v: dict, desc: str) -> dict:
     return d
 
 
-_NOT_A_CLAIM = ("no error claimed", "no figure claimed")
+_NOT_A_CLAIM = ("no error claimed", "no figure claimed", "proven error supplied", "not judged")
 
 
 def ld_claim(c: dict, desc: str) -> dict:

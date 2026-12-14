@@ -285,12 +285,16 @@ def site_counts(lib: dict, graph: dict, findings: dict) -> dict:
     """One shared source of truth for every site-wide count (Home, Findings, Map, stoodfast.json, llms.txt)."""
     laws = findings.get("laws", [])
     passed = sum(1 for x in laws if x.get("level", 0) >= 1)
-    claims_data = load_json(ROOT / "site" / "published-claims.json")
+    claims_data = audit_data()
+    n_audits = len(claims_data.get("formulas", []))
     return {
         "formulas": len(lib),
         "proven_library_bounds": sum(1 for v in lib.values() if has_proven_bound(v)),
-        "audited_everyday_claims": len(IN_USE_PROVEN),
-        "audited_everyday_formulas": len(claims_data.get("formulas", [])),
+        # one number for the audits on every page and in every file: the entries of published-claims.json, each with
+        # its own page and file under claims/. audit_results counts the rows of the table (one for each audit).
+        "audited_everyday_claims": n_audits,
+        "audited_everyday_formulas": n_audits,
+        "audit_results": len(audit_rows(claims_data)),
         "candidates_judged": len(laws),
         "candidates_passed": passed,
         "candidates_rejected": len(laws) - passed,
@@ -466,7 +470,7 @@ def home(lib: dict, graph: dict, findings: dict, up="") -> str:
 <div class="stats">
 <a href="formulas/"><div><b>{c["formulas"]:,}</b><span>formulas in the library</span></div></a>
 <a href="formulas/?proven=1"><div><b>{c["proven_library_bounds"]}</b><span>library formulas with a proven error bound</span></div></a>
-<a href="findings/#proven-in-use"><div><b>{c["audited_everyday_claims"]}</b><span>published everyday formulas whose quoted accuracy was audited</span></div></a>
+<a href="findings/#proven-in-use"><div><b>{c["audited_everyday_formulas"]}</b><span>audits of published everyday formulas, each proven</span></div></a>
 <a href="findings/"><div><b>{c["candidates_judged"]}</b><span>candidate formulas judged ({c["candidates_passed"]} passed, {c["candidates_rejected"]} rejected)</span></div></a>
 <a href="formulas/map.html"><div><b>{c["relationships"]:,}</b><span>relationships mapped across {c["fields"]} fields</span></div></a>
 </div>
@@ -474,7 +478,7 @@ def home(lib: dict, graph: dict, findings: dict, up="") -> str:
 <section id="start-here"><h2>Start here</h2><p class="lead">Three places to see what Stoodfast does before browsing all {c["formulas"]:,} entries.</p>
 <div class="grid3">
 <a class="card" href="findings/" style="color:inherit"><h3>Greatest findings</h3><p>New closed-form formulas beating what engineers use today, with each comparison basis and tuned-number count beside its baseline.</p><span class="more">See the findings &rsaquo;</span></a>
-<a class="card" href="findings/#proven-in-use" style="color:inherit"><h3>Proven everyday formulas</h3><p>{c["audited_everyday_claims"]} published approximations from pipe flow, groundwater, heat transfer, optics, astronomy and biophysics, each audited with a proven worst error.</p><span class="more">See the audited claims &rsaquo;</span></a>
+<a class="card" href="findings/#proven-in-use" style="color:inherit"><h3>Proven everyday formulas</h3><p>{c["audited_everyday_formulas"]} audits of published approximations, from handbook functions and pipe friction to heat transfer, coils, astronomy and biophysics, each with a proven result beside the accuracy quoted for it.</p><span class="more">See the audited claims &rsaquo;</span></a>
 <a class="card" href="formulas/map.html" style="color:inherit"><h3>The relationship map</h3><p>Explore how {c["formulas"]:,} formulas across {c["fields"]} fields share mathematical building blocks, and trace paths between them.</p><span class="more">Open the map &rsaquo;</span></a>
 </div></section>
 
@@ -720,7 +724,7 @@ def agents_page(lib: dict, compact_bytes: int | None = None) -> str:
 <li><b>By what it computes:</b> <a href="../formulas/quantities.json">formulas/quantities.json</a>, grouped by the unit of the output.</li>
 <li><b>By field:</b> <a href="../formulas/fields/index.json">formulas/fields/index.json</a>, then <code>formulas/fields/&lt;slug&gt;.json</code>. A field with a single formula also says which larger field lists it.</li>
 <li><b>An audited everyday formula:</b> <a href="../claims/index.json">claims/index.json</a>, then <code>claims/&lt;id&gt;.json</code> (<a href="../claims/colebrook-swamee-jain.json">example: Swamee&ndash;Jain</a>).</li></ul>
-<h2 id="accuracy">Proven, measured or reported: one accuracy object</h2><p>Every formula record carries <code>accuracy</code>: <code>status</code>, <code>value</code>, <code>unit</code> (always a relative fraction), <code>percent_text</code>, <code>range</code>, <code>method</code> and <code>evidence_url</code>. The status is exactly one of <code>proven</code>, <code>measured</code>, <code>reported by a lab, not independently confirmed</code>, <code>machine-checked by Stoodfast, awaiting outside review</code> or <code>exact</code>, and the three are never mixed. Where published everyday formulas for the same quantity have been audited by proof, the record lists them under <code>audited_everyday_formulas</code>, each with its proven worst error, the claim quoted for it and the verdict.</p>
+<h2 id="accuracy">Proven, measured or reported: one accuracy object</h2><p>Every formula record carries <code>accuracy</code>: <code>status</code>, <code>value</code>, <code>unit</code> (always a relative fraction), <code>percent_text</code>, <code>range</code>, <code>method</code> and <code>evidence_url</code>. The status is exactly one of <code>proven</code>, <code>measured</code>, <code>reported by a lab, not independently confirmed</code>, <code>machine-checked by Stoodfast, awaiting outside review</code> or <code>exact</code>, and the three are never mixed. Where published everyday formulas for the same quantity have been audited by proof, the record lists them under <code>audited_everyday_formulas</code>, each with its proven worst error, the claim quoted for it and the verdict. An audit&rsquo;s error is relative or absolute, as its source states it: <code>proven_worst_error.error_kind</code> says which, and an absolute error has <code>text</code> (for example <code>&lt;= 1.334e-7 (absolute error)</code>) and no <code>percent_text</code>. Each audit has its own file, <code>claims/&lt;id&gt;.json</code>, with its <code>label</code>; the rule that gives the labels is <code>label_rule</code> in <a href="../claims/index.json">claims/index.json</a>, and <a href="../claims/words.json">claims/words.json</a> finds an audit by the words of its name.</p>
 <h2 id="connect">Connect from a program or an agent</h2><p>The same library, with the same accuracy statuses, without fetching files by hand.</p><ul>
 <li><b>MCP connector</b> (read-only, no account): <code>{E(CONNECT['mcp'])}</code>. Seven tools: search, get a formula, evaluate it, get its accuracy, get its audited claims, cite it, find related formulas. Server card: <a href="{BASE}.well-known/mcp.json">.well-known/mcp.json</a>. It keeps no record of queries: <a href="{BASE}privacy/">privacy statement</a>.</li>
 <li><b>Python</b>: <code>pip install stoodfast</code> gives a library and a command line that work offline from a bundled copy. <code>uvx stoodfast-mcp</code> runs the connector on your own machine.</li>
@@ -896,7 +900,8 @@ def field_slugs(lib: dict) -> list[tuple[str, int, list[str]]]:
 
 
 def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int | None = None) -> str:
-    n_audited = counts["audited_everyday_claims"] if counts else len(IN_USE_PROVEN)
+    n_audited = counts["audited_everyday_formulas"] if counts else len(audit_data().get("formulas", []))
+    n_const = sum(1 for f in audit_data().get("formulas", []) if isinstance(f, dict) and not generated(f))
     n_proven = counts["proven_library_bounds"] if counts else sum(1 for v in lib.values() if has_proven_bound(v))
     compact_sz = _compact_size_label(compact_bytes)
     f = BASE + "formulas/"
@@ -908,8 +913,11 @@ def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int |
              "Status: beta. Stoodfast is the work of Mark Hallam (https://markhallam.com.au).", "",
              DATA_NOTE + " Some text is written by contributors, and ai-science.json is collected from other sites.", "",
              f"Two distinct proven counts: {n_proven} library shortcut formulas carry a proven error bound over their whole range; "
-             f"separately, {n_audited} published everyday formulas used by engineers (among them Voigt width, Cooper-Jacob, Swamee-Jain, "
-             "Haaland, Shah-London, Fenton-McKee, Sersic b_n, Ohshima, Wheeler) have their quoted accuracy audited with proven worst errors (claims/index.json).", "",
+             f"separately, {n_audited} audits of published everyday formulas (among them handbook formulas of Abramowitz and "
+             "Stegun, Colebrook friction approximations, Swamee-Jain, Haaland, Cooper-Jacob, Ramanujan's ellipse perimeter, "
+             "Wheeler's coil formulas, Stirling) give the proven worst error of each beside the accuracy quoted for it"
+             + (f" ({n_const} certify a printed constant instead)" if n_const else "")
+             + ", labelled by one published rule applied by code (claims/index.json, label_rule).", "",
              "Lean proofs: formulas whose entry has a 'lean' field are machine-checked in the Stoodfast Lean "
              "libraries (https://github.com/mark-hallam/stoodfast-lean); the field says exactly what is proved, "
              "what is assumed and what is not proved, pinned to a commit.", "",
@@ -925,7 +933,8 @@ def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int |
              f"- Words that describe it: {f}keywords/<first two letters of each word>.json, words[<word>] gives ids; keep the ids every word lists",
              f"- The unit of what it computes: {f}quantities.json, then {f}quantities/<file>.json",
              f"- Its field: {f}fields/<slug>.json. Slugs: {slugs}",
-             f"- An audited everyday formula (Swamee-Jain, Haaland, Cooper-Jacob): {BASE}claims/index.json, then {BASE}claims/<id>.json",
+             f"- An audited everyday formula (Swamee-Jain, Haaland, Cooper-Jacob): {BASE}claims/index.json, then "
+             f"{BASE}claims/<id>.json; by the words of its name (abramowitz stegun 26.2.16): {BASE}claims/words.json",
              f"- The same recipe as JSON: {f}lookup.json. The library's own guide: {f}llms.txt",
              f"- Large files, only if you can read them whole: {f}compact.json (all {len(lib)} ids and titles; {compact_sz}), "
              f"{f}catalog.json, {f}all.json (also formulas/index.json), {f}graph.json", "",
@@ -945,7 +954,8 @@ def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int |
              "of: proven identity | proven inequality (Nullius holds its own proof) | proven in part (a window of whole "
              "numbers proven, the rest checked) | checked, not a proof (evidence only); accuracy.value is null.",
              f"- audited_everyday_formulas: published formulas for the same quantity whose quoted accuracy was audited by "
-             f"proof, each with its proven worst error, the claim quoted and the verdict; one audit: {BASE}claims/<id>.json",
+             f"proof, each with its proven worst error (error_kind relative or absolute), the claim quoted and the verdict; "
+             f"one audit: {BASE}claims/<id>.json",
              f"- identifier: the id never changes and {f}<id>.html is permanent; fingerprint names the mathematics; "
              "record_version changes when the record does.",
              f"- cite: {f}<id>.bib (BibTeX) and {f}<id>.csl.json (CSL-JSON). The whole library: {BASE}CITATION.cff",
@@ -1126,213 +1136,10 @@ def record_page(law: dict, title: str) -> str:
 
 PROOFS = "https://github.com/mark-hallam/nullius/tree/main/docs/findings/published-claims"
 PROOF_BLOB = "https://github.com/mark-hallam/nullius/blob/main/docs/findings/published-claims/"
-IN_USE_LIBRARY = {
-    "voigt-olivero-longbothum": "voigt-line-profile",
-    "cooper-jacob": "theis-well-drawdown",
-    "heisler-one-term-plane-wall": "plane-wall-transient-conduction",
-    "colebrook-swamee-jain": "colebrook-friction-factor",
-    "colebrook-haaland": "colebrook-friction-factor",
-    "shah-london-rectangular-duct": "rectangular-duct-poiseuille-flow",
-    "roark-rectangle-torsion": "saint-venant-rectangular-torsion",
-    "forbes-schottky-nordheim-v": "fowler-nordheim-murphy-good-emission",
-    "wheeler-single-layer-coil": "solenoid-inductance-nagaoka",
-    "hertz-contact-brewe-hamrock": "hertz-elliptical-contact",
-    "water-waves-fenton-mckee": "water-wave-dispersion",
-    "water-waves-guo": "water-wave-dispersion",
-    "henry-ohshima": "henry-electrophoretic-mobility",
-    "lmtd-approximations": "log-mean-temperature-difference",
-    "peters-mandel": "peters-eccentric-inspiral-time",
-    "peters-mandel-sevn-reprint": "peters-eccentric-inspiral-time",
-    "peters-zwick": "peters-eccentric-inspiral-time",
-    "peters-high-e": "peters-eccentric-inspiral-time",
-    "peters-low-e": "peters-eccentric-inspiral-time",
-    "peters-bare-rule": "peters-eccentric-inspiral-time",
-    "peters-lu": "peters-eccentric-inspiral-time",
-    "water-waves-hunt": "water-wave-dispersion",
-    "sato-ishii-cylinder-demagnetizing-factor": "cylinder-magnetometric-demagnetizing-factor",
-    "wlc-marko-siggia": "marko-siggia-wormlike-chain-force",
-    "randles-sevcik-peak": "randles-sevcik-peak-current",
-    "blasius-fpp0": "blasius-boundary-layer-friction",
-    "thomas-fermi-slope": "thomas-fermi-atom-total-energy",
-}
-# How an audited claim relates to its library formula, where it is not the usual case (an everyday formula for the
-# quantity, audited against the library entry's exact definition). Shown beside the audit on the formula's page and JSON.
-IN_USE_RELATION = {
-    "wlc-marko-siggia": "this formula itself, audited against the exact worm-like chain model",
-    "randles-sevcik-peak": "the constant 0.4463 in this formula's everyday form, certified to many digits",
-    "blasius-fpp0": "the constant f''(0) in this formula, certified to many digits",
-    "thomas-fermi-slope": "the constant phi'(0) in this formula, certified to many digits",
-}
-IN_USE_PROOF_FILE = {
-    "voigt-olivero-longbothum": "prove_published.py",
-    "cooper-jacob": "prove_published.py",
-    "heisler-one-term-plane-wall": "prove_published.py",
-    "colebrook-swamee-jain": "prove_published.py",
-    "colebrook-haaland": "prove_published.py",
-    "shah-london-rectangular-duct": "batch-2a/prove_published2a.py",
-    "roark-rectangle-torsion": "batch-2a/prove_published2a.py",
-    "forbes-schottky-nordheim-v": "batch-2a/prove_published2a.py",
-    "wheeler-single-layer-coil": "batch-2a/prove_published2a.py",
-    "sato-ishii-cylinder-demagnetizing-factor": "batch-2a/prove_published2a.py",
-    "hertz-contact-brewe-hamrock": "batch-2a/prove_published2a.py",
-    "water-waves-fenton-mckee": "batch-2b/prove_published2b.py",
-    "water-waves-guo": "batch-2b/prove_published2b.py",
-    "sersic-ciotti-bertin": "batch-2b/prove_published2b.py",
-    "sersic-macarthur": "batch-2b/prove_published2b.py",
-    "henry-ohshima": "batch-2b/prove_published2b.py",
-    "lmtd-approximations": "batch-2b/prove_published2b.py",
-    "peters-mandel": "batch-3/prove_published3.py",
-    "peters-mandel-sevn-reprint": "batch-3/prove_published3.py",
-    "peters-zwick": "batch-3/prove_published3.py",
-    "wlc-marko-siggia": "batch-3/prove_published3.py",
-    "wlc-bouchiat": "batch-3/prove_published3.py",
-    "sir-mt": "batch-3/prove_published3.py",
-}
-IN_USE_PROVEN = [   # from docs/findings/published-claims (results.json, batch-2a, batch-2b, batch-3), Nullius 0.15.0 (11 December 2026)
-    # (claim, formula, field, range, kind, error, claim quoted, verdict). claim: the path in published-claims.json of the
-    # one result this row shows (the formula's id, then keys or list positions down to the dict that holds its
-    # proven_upper_bound, or witness_lower_bound for a lower bound). kind "upper": a proven upper bound, shown "<= X";
-    # kind "lower": only a proven lower bound is known, shown "at least X (proven lower bound)". The error is written
-    # without any prefix: the page adds it from the kind, and check_in_use() refuses a row that says otherwise.
-    (('voigt-olivero-longbothum',), "Voigt line width (Olivero and Longbothum)", "spectroscopy", "every width ratio",
-     "upper", "0.02368%", "0.02%; also quoted as under 0.01%",
-     "Holds only to rounding; the 0.01% figures are too optimistic."),
-    (('cooper-jacob', 'table', 2), "Cooper&ndash;Jacob well test", "groundwater", "u &le; 0.05",
-     "upper", "2.002%", "under 2%",
-     "Holds only to rounding."),
-    (('cooper-jacob', 'table', 3), "Cooper&ndash;Jacob well test", "groundwater", "u &le; 0.1",
-     "upper", "5.354%", "under 5%",
-     "Too optimistic."),
-    (('heisler-one-term-plane-wall', 'positions', 'centre (x = 0)'), "One-term heat rule, plane wall, centre", "heat transfer", "Bi 0.01&ndash;100, Fo &ge; 0.2",
-     "upper", "1.817%", "under 2%",
-     "Holds."),
-    (('heisler-one-term-plane-wall', 'positions', 'surface (x = L)'), "One-term heat rule, plane wall, surface", "heat transfer", "Bi 0.01&ndash;100, Fo &ge; 0.2",
-     "upper", "3.655%", "under 2%",
-     "Too optimistic as a share of the temperature; holds as a share of the starting difference."),
-    (('colebrook-swamee-jain',), "Swamee&ndash;Jain pipe friction", "fluids", "Re 5,000&ndash;10<sup>8</sup>, &epsilon;/D &le; 0.01",
-     "upper", "2.83%", "1% (no checkable source)",
-     "Too optimistic."),
-    (('colebrook-haaland',), "Haaland pipe friction", "fluids", "Re 4,000&ndash;10<sup>8</sup>, &epsilon;/D &le; 0.05",
-     "upper", "1.425%", "up to 1.5%",
-     "Holds."),
-    (('shah-london-rectangular-duct',), "Shah&ndash;London duct flow (fRe)", "fluids, microchannels", "aspect ratio 0&ndash;1",
-     "upper", "0.06337%", "0.05% (usually quoted); 0.1%",
-     "0.05% is too optimistic; 0.1% holds."),
-    (('roark-rectangle-torsion',), "Roark rectangle torsion constant", "structures", "b/a 0&ndash;1",
-     "upper", "0.4881%", "not greater than 4%",
-     "Holds."),
-    (('forbes-schottky-nordheim-v',), "Forbes barrier function v(f)", "field emission", "f 0&ndash;1",
-     "upper", "0.332%", "within 0.33%",
-     "Holds only to rounding."),
-    (('wheeler-single-layer-coil',), "Wheeler single-layer coil", "electronics", "length &gt; 0.8 &times; radius",
-     "upper", "0.5851%", "within &plusmn;1%",
-     "Holds."),
-    # published-claims.json, wheeler-single-layer-coil, ranges["r/l <= 1.5"]: proven upper bound 1.127%, witness 1.126%
-    (('wheeler-single-layer-coil', 'ranges', 'r/l <= 1.5'), "Wheeler single-layer coil", "electronics", "radius/length &lt; 1.5",
-     "upper", "1.127%", "within 1%",
-     "Too optimistic."),
-    (('sato-ishii-cylinder-demagnetizing-factor',), "Sato&ndash;Ishii cylinder demagnetizing factor", "magnetism", "length/diameter &lt; 100",
-     "upper", "4.255%", "less than 4.25%",
-     "Holds only to rounding."),
-    (('hertz-contact-brewe-hamrock',), "Brewe&ndash;Hamrock contact deformation", "bearings, gears", "R<sub>y</sub>/R<sub>x</sub> 1&ndash;34.9",
-     "upper", "5.41%", "within 3%",
-     "Too optimistic near round contacts; holds from R<sub>y</sub>/R<sub>x</sub> = 2.82."),
-    (('water-waves-fenton-mckee',), "Fenton&ndash;McKee wavelength", "coastal engineering", "all depths",
-     "upper", "1.66%", "always better than 1.7%",
-     "Holds."),
-    (('water-waves-guo',), "Guo wavelength (m = 2.4908)", "coastal engineering", "all depths",
-     "upper", "0.7575%", "0.75%",
-     "Slightly too optimistic."),
-    (('sersic-ciotti-bertin', 'results', 'to n^-2, n >= 1'), "Ciotti&ndash;Bertin S&eacute;rsic b<sub>n</sub> (to n<sup>&minus;2</sup>)", "astronomy", "n &ge; 1",
-     "upper", "0.000386%", "smaller than about 10<sup>&minus;6</sup> (0.0001%)",
-     "Too optimistic."),
-    (('sersic-ciotti-bertin', 'results', 'printed series to n^-4, n > 0.36'), "Ciotti&ndash;Bertin S&eacute;rsic b<sub>n</sub> (full printed series)", "astronomy", "n &gt; 0.36",
-     "upper", "0.053%", "better than 10<sup>&minus;4</sup> (0.01%)",
-     "Too optimistic."),
-    (('sersic-macarthur',), "MacArthur S&eacute;rsic b<sub>n</sub>", "astronomy", "0.1 &le; n &le; 0.36",
-     "upper", "4.132% (0.00156 absolute)", "better than two parts in 10<sup>3</sup>",
-     "Too optimistic as a relative error; holds as an absolute one."),
-    (('henry-ohshima',), "Ohshima&rsquo;s Henry function", "colloids, zeta potential", "all &kappa;a",
-     "upper", "0.9662%", "less than 1%",
-     "Holds."),
-    (('lmtd-approximations', 'results', 'Paterson', 'ratio up to 10'), "Paterson log-mean temperature difference", "heat exchangers", "end-gap ratio 1&ndash;10",
-     "upper", "0.8414%", "within 1%",
-     "Holds."),
-    (('lmtd-approximations', 'results', 'Underwood', 'ratio up to 27'), "Underwood log-mean temperature difference", "heat exchangers", "end-gap ratio 1&ndash;27",
-     "upper", "1.412%", "about 1%",
-     "Holds only to rounding."),
-    (('peters-mandel',), "Mandel merger time of an eccentric binary", "gravitational waves", "eccentricity 0&ndash;0.99999",
-     "upper", "2.805%", "within 3%", "Holds."),
-    (('peters-mandel-sevn-reprint',), "Mandel merger time, as reprinted with e<sup>100</sup>", "gravitational waves", "eccentricity 0&ndash;0.99999",
-     "upper", "6.225%", "within 3%", "The reprint&rsquo;s exponent breaks the claim."),
-    (('peters-zwick',), "Zwick merger-time correction", "gravitational waves", "eccentricity 0&ndash;0.9999",
-     "upper", "11.86%", "about 10% or less", "Slightly too optimistic."),
-    (('wlc-marko-siggia',), "Marko&ndash;Siggia DNA stretching", "biophysics", "force 0&ndash;100 kT/L<sub>p</sub>",
-     "upper", "16.67%", "17% at worst; also quoted as about 15%", "17% holds; 15% is too optimistic."),
-    (('wlc-bouchiat',), "Bouchiat DNA stretching", "biophysics", "force 0&ndash;100 kT/L<sub>p</sub>",
-     "upper", "0.3423%", "0.01%", "Too optimistic at low force (34 times); holds from force 10."),
-    (('sir-mt',), "Turkyilmazoglu epidemic peak time", "epidemiology", "R<sub>0</sub> 1.52&ndash;20",
-     "upper", "3.648%", "more accurate than 4.3%", "Holds on this range."),
-]
-
-
-IN_USE_KINDS = {"upper": ("&le; {}", ""), "lower": ("at least {}", " (proven lower bound)")}
-_PREFIXES = ("&le;", "\u2264", "<=", "&lt;", "<", "&ge;", "\u2265", ">=", "&gt;", ">", "at least", "at most", "up to",
-             "under", "over", "~", "about")
-
-
-def _in_use_error(kind: str, err: str) -> str:
-    fmt, tail = IN_USE_KINDS[kind]
-    return f"<b>{fmt.format(err)}</b>{tail}"
-
-
-def _claim(data: dict, path: tuple):
-    """The dict in published-claims.json that one row of the table shows: the formula by id, then keys or positions."""
-    fid, *rest = path
-    x = next((f for f in data.get("formulas", []) if isinstance(f, dict) and f.get("id") == fid), None)
-    for k in rest:
-        try:
-            x = x[k]
-        except (KeyError, IndexError, TypeError):
-            return None
-    return x if isinstance(x, dict) else None
-
-
-def check_in_use():
-    """Refuse to build if a row of the proven-errors table would say the wrong kind of bound or the wrong number:
-    every row names the one result it shows in published-claims.json and its kind, its error carries no prefix of
-    its own, the rendered cell starts with the kind's prefix and no other, and the number is that result's, compared
-    exactly (an upper bound never shown tighter than its proof, nor more than 2% looser; a lower bound never shown
-    larger than its witness, nor more than 2% smaller)."""
-    import decimal
-    import re
-    data = json.loads((ROOT / "site" / "published-claims.json").read_text())
-    for row in IN_USE_PROVEN:
-        if len(row) != 8:
-            raise SystemExit(f"proven-errors row {row[1] if len(row) > 1 else row!r}: expected 8 fields, the claim "
-                             "path and the kind included")
-        path, name, _, _, kind, err, _, _ = row
-        if kind not in IN_USE_KINDS:
-            raise SystemExit(f"proven-errors row {name!r}: kind {kind!r} is not 'upper' or 'lower'")
-        if err.strip().lower().startswith(_PREFIXES):
-            raise SystemExit(f"proven-errors row {name!r}: the error {err!r} carries its own prefix; the kind sets it")
-        cell = re.sub(r"<[^>]+>", "", _in_use_error(kind, err))
-        is_upper, is_lower = cell.startswith("&le; "), cell.startswith("at least ")
-        if (kind == "upper") != is_upper or (kind == "lower") != is_lower or (is_upper and "at least" in cell) \
-                or (is_lower and "&le;" in cell):
-            raise SystemExit(f"proven-errors row {name!r}: shown as {cell!r}, which contradicts its kind {kind!r}")
-        m = re.match(r"\s*([0-9]*\.?[0-9]+)%", err)
-        if not m:
-            raise SystemExit(f"proven-errors row {name!r}: the error {err!r} does not start with a percentage")
-        claim = _claim(data, tuple(path)) if isinstance(path, tuple) and path else None
-        key = "proven_upper_bound" if kind == "upper" else "witness_lower_bound"
-        if claim is None or not isinstance(claim.get(key), (int, float)):
-            raise SystemExit(f"proven-errors row {name!r}: published-claims.json has no {key} at {path!r}")
-        x, ref = decimal.Decimal(m.group(1)) / 100, decimal.Decimal(repr(claim[key]))
-        ok = (ref <= x <= ref * decimal.Decimal("1.02")) if kind == "upper" else (ref * decimal.Decimal("0.98") <= x <= ref)
-        if not ok:
-            raise SystemExit(f"proven-errors row {name!r}: {err} does not match the proven {kind} bound {claim[key]} "
-                             f"at {path!r} in published-claims.json")
+# Where the earlier batches keep their proof scripts (docs/findings/published-claims in the engine), by the batch an
+# entry names; a later batch names its own script and results in the data ("batches").
+PROOF_SCRIPT = {None: "prove_published.py", "2a": "batch-2a/prove_published2a.py",
+                "2b": "batch-2b/prove_published2b.py", "3": "batch-3/prove_published3.py"}
 
 
 def _fmt_witness(pt) -> str:
@@ -1341,101 +1148,247 @@ def _fmt_witness(pt) -> str:
     return str(pt or "")
 
 
-def _verdict_tags(verdict: str) -> list[str]:
-    low = verdict.lower()
-    tags = []
-    if "rounding" in low:
-        tags.append("rounding")
-    if "too optimistic" in low or "breaks the claim" in low:
-        tags.append("optimistic")
-    if not tags or low.startswith("holds.") or low.startswith("holds on ") or "; 0.1% holds" in low or "17% holds" in low or "holds from" in low or "holds as" in low:
-        if "holds" in low and "rounding" not in low:
-            tags.append("holds")
-    return sorted(set(tags)) or ["holds"]
+# ---- the audits, read from the data ----------------------------------------------------------------------------------
+# Every entry of published-claims.json carries its own title, area, range, quoted claim, label and printed bounds, and
+# is shown from those fields alone: no name, number or verdict is typed here. A certified constant quotes and bounds
+# no error: it has a title and an area, and no label.
+
+AUDIT_LABELS = ("holds", "holds only to rounding", "slightly too optimistic", "too optimistic",
+                "as printed (correction case)", "proven error supplied")        # the labels of the rule, in its order
+_AUDIT_DATA = None
 
 
-def in_use_section(lib_ids: set[str] | None = None) -> str:
-    data = load_json(ROOT / "site" / "published-claims.json")
-    by_id = {f["id"]: f for f in data.get("formulas", []) if isinstance(f, dict) and f.get("id")}
-    lib_ids = lib_ids or set()
-    rows = ""
-    field_counts: dict[str, int] = {}
-    verdict_counts: dict[str, int] = {"holds": 0, "rounding": 0, "optimistic": 0}
-    for path, n, fld, rng, k, e, c, v in IN_USE_PROVEN:
-        fid = path[0]
-        top_entry = by_id.get(fid, {})
-        claim = _claim(data, tuple(path)) or {}
-        wp = _fmt_witness(claim.get("witness_point") or top_entry.get("witness_point"))
-        wlb = claim.get("witness_lower_bound_pct") or top_entry.get("witness_lower_bound_pct") or ""
-        citation = top_entry.get("citation") or ""
-        formula_txt = top_entry.get("formula") or ""
-        proof_rel = IN_USE_PROOF_FILE.get(fid, "")
-        proof_url = (PROOF_BLOB + proof_rel) if proof_rel else PROOFS
-        lib_fid = fid if fid in lib_ids else (IN_USE_LIBRARY.get(fid) if IN_USE_LIBRARY.get(fid) in lib_ids else None)
-        if lib_fid:
-            title_link = f'<a href="../formulas/{E(lib_fid)}.html"><b>{n}</b></a>'
-        else:
-            title_link = f'<a href="{E(proof_url)}" target="_blank" rel="noopener"><b>{n}</b> &#x2197;</a>'
-        primary_field = fld.split(",")[0].strip()
-        field_counts[primary_field] = field_counts.get(primary_field, 0) + 1
-        vtags = _verdict_tags(v)
-        for vt in vtags:
-            if vt in verdict_counts:
-                verdict_counts[vt] += 1
-        detail_bits = []
-        if wp:
-            detail_bits.append(f'<p><b>Worst point:</b> {E(wp)}' + (f' (proven error at least {E(wlb)})' if wlb else '') + '</p>')
-        if formula_txt:
-            detail_bits.append(f'<p><b>Formula tested:</b> <code>{E(formula_txt)}</code></p>')
-        if citation:
-            detail_bits.append(f'<p><b>Source:</b> {E(citation)}</p>')
-        proof_label = proof_rel or "Proof script & notes"
-        detail_bits.append(f'<p><a href="{E(proof_url)}" target="_blank" rel="noopener">Proof script ({E(proof_label)}) &#x2197;</a> &middot; '
-                           f'<a href="../claims/{E(fid)}.html">The audit, on its own page</a> &middot; '
-                           f'<a href="../claims/{E(fid)}.json">JSON entry (claims/{E(fid)}.json)</a></p>')
-        detail = f'<details class="inuse-detail"><summary>Worst point &amp; source</summary><div class="inuse-meta">{"".join(detail_bits)}</div></details>'
-        rows += (f'<tr data-field="{E(primary_field)}" data-verdict="{E("|".join(vtags))}">'
-                 f'<td class="inuse-name">{title_link}<br><span class="note">{fld} &middot; {rng}</span>{detail}</td>'
-                 f'<td class="inuse-err" data-label="Proven worst error">{_in_use_error(k, e)}</td>'
-                 f'<td data-label="Claim quoted">{c}</td>'
-                 f'<td data-label="Verdict">{v}</td></tr>')
-    fopts = f'<option value="">All fields ({len(IN_USE_PROVEN)})</option>' + "".join(
-        f'<option value="{E(f)}">{E(cap(f))} ({cnt})</option>' for f, cnt in sorted(field_counts.items()))
-    vopts = (f'<option value="">All verdicts ({len(IN_USE_PROVEN)})</option>'
-             f'<option value="holds">Holds ({verdict_counts["holds"]})</option>'
-             f'<option value="rounding">Holds only to rounding ({verdict_counts["rounding"]})</option>'
-             f'<option value="optimistic">Too optimistic / breaks claim ({verdict_counts["optimistic"]})</option>')
-    inuse_js = (
-        "<script>(()=>{const fs=document.getElementById('inuse-field'),vs=document.getElementById('inuse-verdict'),"
-        "cnt=document.getElementById('inuse-count'),rows=[...document.querySelectorAll('table.inuse-tbl tbody tr')];"
-        "if(!fs||!vs)return;const go=()=>{const f=fs.value,v=vs.value;let n=0;"
-        "rows.forEach(r=>{const ok=(!f||r.dataset.field===f)&&(!v||r.dataset.verdict.split('|').includes(v));"
-        "r.classList.toggle('hide',!ok);if(ok)n++});"
-        "cnt.textContent=(f||v)?('Showing '+n+' of '+rows.length+' audited claims'):''};"
-        "fs.addEventListener('change',go);vs.addEventListener('change',go)})()</script>"
-    )
-    return (f'<h2 id="proven-in-use">Proven errors of formulas in everyday use</h2><p class="lead">{len(IN_USE_PROVEN)} audited '
-            f'accuracy claims for published formulas engineers use daily, checked against the exact answer on the range '
-            f'their users quote. Each upper bound is proven: the error never exceeds the figure shown anywhere in that '
-            f'range, and a named point shows it reaches almost exactly that size. Where an original paper could be read, '
-            f'the claim is quoted from it; where it could not, the claim is tested as later textbooks and papers quote it, '
-            f'and no original author is said to be wrong.</p>'
+def audit_data() -> dict:
+    """site/published-claims.json, read once."""
+    global _AUDIT_DATA
+    if _AUDIT_DATA is None:
+        _AUDIT_DATA = load_json(ROOT / "site" / "published-claims.json")
+    return _AUDIT_DATA
+
+
+def generated(f: dict) -> bool:
+    """An entry shown from its own fields: title, area, range, quoted claim, label and printed bounds."""
+    return all(isinstance(f.get(k), str) and f[k] for k in ("title", "area", "range_text", "claim_text", "category",
+                                                           "error_kind"))
+
+
+def audit_parent(f: dict) -> str | None:
+    """The library formula an audit belongs to, as its entry names it."""
+    own = f.get("library_formula")
+    return own if isinstance(own, str) and own else None
+
+
+def audit_proof(data: dict, f: dict) -> tuple[str, str, str | None]:
+    """(what to call the proof script, its address, the address of the batch's results file if the data names one)."""
+    batch = (data.get("batches") or {}).get(str(f.get("batch")))
+    if isinstance(batch, dict) and safe_url(batch.get("script")):
+        return batch["script"].rsplit("published-claims/", 1)[-1], batch["script"], safe_url(batch.get("results"))
+    rel = PROOF_SCRIPT.get(f.get("batch"))
+    return (rel, PROOF_BLOB + rel, None) if rel else ("", PROOFS, None)
+
+
+def bound_text(f: dict, which: str) -> str:
+    """A printed bound of an entry, exactly as the entry prints it: a percentage for a relative error, a plain number
+    for an absolute one. which: "proven_upper_bound" (printed rounded up) or "witness_lower_bound" (rounded down)."""
+    return str(f.get(which + ("_pct" if f.get("error_kind", "relative") == "relative" else "_text")) or "")
+
+
+def printed_value(text: str) -> float | None:
+    """The number a printed bound stands for: '0.5313%' -> 0.005313, '1.334e-7' -> 1.334e-07."""
+    import decimal
+    t = str(text).strip()
+    try:
+        return float(decimal.Decimal(t[:-1]) / 100) if t.endswith("%") else float(decimal.Decimal(t))
+    except decimal.InvalidOperation:
+        return None
+
+
+def check_audits(data: dict | None = None):
+    """Refuse to build if an entry shown from its own fields would be shown wrongly: it must be independently checked,
+    two-sided, of a known label, area and error kind, and its printed bounds must stand on the right side of the
+    stored ones (a ceiling never below its proof, a lower bound never above its witness, neither more than 1% off)."""
+    data = data or audit_data()
+    areas = data.get("areas") or {}
+    for f in data.get("formulas", []):
+        if not isinstance(f, dict) or not generated(f):
+            if not (isinstance(f, dict) and f.get("kind") == "certified constant" and f.get("title")
+                    and f.get("area") in areas and "category" not in f):
+                raise SystemExit(f"audit {f.get('id') if isinstance(f, dict) else f!r}: an entry without its title, "
+                                 "area, range, claim, label or error kind, and not a certified constant")
+            continue
+        fid = f.get("id")
+        if str(f.get("batch")) in (data.get("batches") or {}) and f.get("source_check") != "independently checked":
+            raise SystemExit(f"audit {fid!r}: not independently checked; it is not published")
+        if f["category"].split(" (one")[0] not in AUDIT_LABELS:
+            raise SystemExit(f"audit {fid!r}: its label {f['category']!r} is not one of the rule's")
+        if f["area"] not in areas or f["error_kind"] not in ("relative", "absolute"):
+            raise SystemExit(f"audit {fid!r}: unknown area {f['area']!r} or error kind {f['error_kind']!r}")
+        w, b = f.get("witness_lower_bound"), f.get("proven_upper_bound")
+        if not (isinstance(w, float) and isinstance(b, float) and 0 < w <= b):
+            raise SystemExit(f"audit {fid!r}: not a two-sided result")
+        up, down = printed_value(bound_text(f, "proven_upper_bound")), printed_value(bound_text(f, "witness_lower_bound"))
+        if up is None or not (b * (1 - 1e-12) <= up <= b * 1.01):
+            raise SystemExit(f"audit {fid!r}: the printed ceiling {bound_text(f, 'proven_upper_bound')!r} is not the "
+                             f"proven {b} rounded up")
+        if down is None or not (w * 0.99 <= down <= w * (1 + 1e-12)):
+            raise SystemExit(f"audit {fid!r}: the printed lower bound {bound_text(f, 'witness_lower_bound')!r} is not "
+                             f"the proven {w} rounded down")
+        if not f["verdict"].startswith(f["category"] + ":"):
+            raise SystemExit(f"audit {fid!r}: its verdict sentence does not begin with its label")
+
+
+def audit_rows(data: dict | None = None) -> list[dict]:
+    """Every row of the audits table, one for each audit, from its entry: its title, range, printed ceiling, quoted
+    claim and label. Each row names its audit (id), its area, and the label the label filter finds it by."""
+    data = data or audit_data()
+    areas = data.get("areas") or {}
+    rows = []
+    for f in data.get("formulas", []):
+        if not isinstance(f, dict):
+            continue
+        base = {"id": f["id"], "group": "area:" + str(f.get("area")),
+                "group_name": one_line(areas.get(f.get("area"), f.get("area"))), "name": E(f.get("title") or ""),
+                "entry": f, "witness": _fmt_witness(f.get("witness_point"))}
+        if not generated(f):                                # a certified constant: a value enclosed by proof, no error, no label
+            rows.append({**base, "sub": "", "error": "<b>certified value</b>", "quoted": "",
+                         "verdict": E(one_line(f.get("verdict"))), "tags": [], "at_least": ""})
+            continue
+        absolute = f["error_kind"] == "absolute"
+        rows.append({**base, "sub": E(f["range_text"]),
+                     "error": f'<b>&le; {E(bound_text(f, "proven_upper_bound"))}</b>'
+                     + (' <span class="note">absolute error</span>' if absolute else ""),
+                     "quoted": E(f["claim_text"]), "verdict": E(cap(f["category"])),
+                     "tags": [f["category"].split(" (one")[0]],
+                     "at_least": bound_text(f, "witness_lower_bound") + (" (absolute)" if absolute else "")})
+    order = list(dict.fromkeys(r["group"] for r in rows))
+    return sorted(rows, key=lambda r: order.index(r["group"]))
+
+
+def _cut(text, n: int) -> str:
+    s = one_line(text)
+    return s if len(s) <= n else s[:n - 1].rstrip() + "…"
+
+
+def label_rule_html(data: dict | None = None) -> str:
+    """The labelling rule, word for word as the data carries it (label_rule): the labels in full, the rest of the
+    rule one fold away. Which audits it labels is said from the data too."""
+    data = data or audit_data()
+    rule = data.get("label_rule")
+    if not isinstance(rule, dict) or not isinstance(rule.get("labels"), dict):
+        return ""
+    n_rule = sum(1 for f in data.get("formulas", []) if isinstance(f, dict) and generated(f))
+    n_const = sum(1 for f in data.get("formulas", []) if isinstance(f, dict) and not generated(f))
+    labels = "".join(f"<dt>{E(cap(k))}</dt><dd>{E(v)}</dd>" for k, v in rule["labels"].items())
+    rest = "".join(f"<p><b>{E(cap(k.replace('_', ' ')))}.</b> {E(v)}</p>" for k, v in rule.items()
+                   if k not in ("labels", "applies_to") and isinstance(v, str))
+    return ('<section id="label-rule" class="label-rule"><h3>How verdicts are labelled</h3>'
+            f'<p>One rule, applied by code. It applies to: {E(rule.get("applies_to") or "")}.</p><dl>{labels}</dl>'
+            + (f'<details><summary class="disclose-sum">The rest of the rule</summary>{rest}</details>' if rest else "")
+            + f'<p class="note">The label of each of the {n_rule} audits that quote or bound an error is derived from '
+              'this rule by code, from the numbers its entry stores'
+            + (f'; the {n_const} certified constants quote and bound no error, and carry no label' if n_const else '')
+            + '. The rule as data: <a href="../claims/index.json">claims/index.json</a>, under <code>label_rule</code>. '
+              'Labels corrected to it: <a href="../errata/#one-labelling-rule">errata</a>.</p></section>')
+
+
+AUDIT_PAGE = 25          # rows of the audits table shown at first, and added by each "Show more"
+AUDIT_CSS = (
+    "<style>tr.inuse-grp th{text-align:left;font-size:0.8125rem;font-weight:600;color:var(--mut);padding:1.25rem 0.375rem 0.375rem;"
+    "border-top:0;border-bottom:1px solid var(--line)}tr.inuse-grp th span{font-weight:400}"
+    ".inuse-pager{display:flex;flex-wrap:wrap;gap:0.625rem;margin:0.875rem 0 1.5rem}"
+    ".inuse-pager button{font:inherit;font-size:0.9375rem;min-height:2.75rem;padding:0.5rem 1.125rem;border-radius:999px;"
+    "border:1px solid var(--line);background:var(--bg);color:var(--acc);cursor:pointer}.inuse-pager button:hover{background:var(--card)}"
+    ".label-rule{background:var(--card);border-radius:18px;padding:1.125rem 1.25rem;margin:1.5rem 0}"
+    ".label-rule h3{margin:0 0 0.5rem;font-size:1.1875rem}.label-rule dl{margin:0.5rem 0}"
+    ".label-rule dt{font-weight:600;margin-top:0.625rem}.label-rule dd{margin:0.125rem 0 0;color:var(--fg)}"
+    ".label-rule p{margin:0 0 0.625rem}.inuse-filters select{max-width:min(100%,24rem);text-overflow:ellipsis}"
+    "@media (max-width:760px){table.inuse-tbl tr.inuse-grp{background:transparent;padding:0.5rem 0.125rem 0;margin:0 0 0.375rem;"
+    "border-radius:0}table.inuse-tbl tr.inuse-grp th{display:block;border:0;padding:0}}</style>")
+
+
+def in_use_section(lib=None) -> str:
+    """The audits table of the findings page. lib: the library's formula ids (a set, or the library itself)."""
+    data = audit_data()
+    rows = audit_rows(data)
+    audits = list(dict.fromkeys(r["id"] for r in rows))
+    n_audits, n_const = len(audits), sum(1 for f in data.get("formulas", []) if f.get("kind") == "certified constant")
+    body, groups, label_counts = "", {}, {t: 0 for t in AUDIT_LABELS}
+    for r in rows:
+        groups.setdefault(r["group"], [r["group_name"], 0])[1] += 1
+    seen = set()
+    for r in rows:
+        f, fid = r["entry"], r["id"]
+        if r["group"] not in seen:
+            seen.add(r["group"])
+            gname, gcount = groups[r["group"]]
+            body += (f'<tr class="inuse-grp" data-group="{E(r["group"])}"><th colspan="4" scope="colgroup">{E(gname)} '
+                     f'<span>({gcount})</span></th></tr>')
+        proof_label, proof_url, results_url = audit_proof(data, f)
+        title_link = f'<a href="../claims/{E(fid)}.html"><b>{r["name"]}</b></a>'      # its own page says all the entry says
+        for t in r["tags"]:
+            label_counts[t] += 1
+        bits = []
+        if r["witness"]:
+            bits.append(f'<p><b>Worst point:</b> {E(r["witness"])}'
+                        + (f' (proven error at least {E(r["at_least"])})' if r["at_least"] else '') + '</p>')
+        if f.get("formula"):
+            bits.append(f'<p><b>Formula tested:</b> <code>{E(f["formula"])}</code></p>')
+        if f.get("citation"):
+            bits.append(f'<p><b>Source:</b> {E(f["citation"])}</p>')
+        bits.append(f'<p><a href="{E(proof_url)}" target="_blank" rel="noopener">Proof script ({E(proof_label or "Proof script & notes")}) &#x2197;</a> &middot; '
+                    f'<a href="../claims/{E(fid)}.html">The audit, on its own page</a> &middot; '
+                    f'<a href="../claims/{E(fid)}.json">JSON entry (claims/{E(fid)}.json)</a></p>')
+        detail = f'<details class="inuse-detail"><summary>Worst point &amp; source</summary><div class="inuse-meta">{"".join(bits)}</div></details>'
+        body += (f'<tr data-field="{E(r["group"])}" data-verdict="{E("|".join(r["tags"]))}" data-id="{E(fid)}">'
+                 f'<td class="inuse-name">{title_link}<br><span class="note">{r["sub"]}</span>{detail}</td>'
+                 f'<td class="inuse-err" data-label="Proven worst error">{r["error"]}</td>'
+                 f'<td data-label="Claim quoted">{r["quoted"]}</td>'
+                 f'<td data-label="Verdict">{r["verdict"]}</td></tr>')
+    fopts = f'<option value="">All fields and areas ({len(rows)})</option>' + "".join(
+        f'<option value="{E(g)}">{E(name)} ({cnt})</option>' for g, (name, cnt) in groups.items())
+    vopts = f'<option value="">All labels ({len(rows)})</option>' + "".join(
+        f'<option value="{E(t)}">{E(cap(t))} ({label_counts[t]})</option>' for t in AUDIT_LABELS if label_counts[t])
+    js = ("<script>(()=>{const fs=document.getElementById('inuse-field'),vs=document.getElementById('inuse-verdict'),"
+          "cnt=document.getElementById('inuse-count'),more=document.getElementById('inuse-more'),all=document.getElementById('inuse-all'),"
+          "pager=document.getElementById('inuse-pager'),rows=[...document.querySelectorAll('table.inuse-tbl tbody tr[data-id]')],"
+          "heads=[...document.querySelectorAll('table.inuse-tbl tbody tr.inuse-grp')];"
+          f"if(!fs||!vs)return;const PAGE={AUDIT_PAGE};let limit=PAGE;"
+          "const go=()=>{const f=fs.value,v=vs.value;const on=rows.filter(r=>(!f||r.dataset.field===f)&&(!v||r.dataset.verdict.split('|').includes(v)));"
+          "const shown=new Set(on.slice(0,limit));rows.forEach(r=>r.classList.toggle('hide',!shown.has(r)));"
+          "const g=new Set([...shown].map(r=>r.dataset.field));heads.forEach(h=>h.classList.toggle('hide',!g.has(h.dataset.group)));"
+          "const rem=on.length-shown.size;pager.classList.toggle('hide',rem<=0);"
+          "if(rem>0){more.textContent='Show '+Math.min(PAGE,rem)+' more ('+rem+' remaining)';all.textContent='Show all '+on.length}"
+          "cnt.textContent='Showing '+shown.size+' of '+on.length+((f||v)?' matching':'')+' results'};"
+          "const hit=()=>{const id=location.hash.slice(1),r=id&&rows.find(x=>'audit-'+x.dataset.id===id);if(r){limit=rows.length;go();r.scrollIntoView()}};"
+          "fs.addEventListener('change',()=>{limit=PAGE;go()});vs.addEventListener('change',()=>{limit=PAGE;go()});"
+          "more.addEventListener('click',()=>{limit+=PAGE;go()});all.addEventListener('click',()=>{limit=rows.length;go()});"
+          "go();hit();addEventListener('hashchange',hit)})()</script>")
+    const = (f' {n_const} of them certify a printed constant to many digits instead of bounding an error.' if n_const else '')
+    return (f'<h2 id="proven-in-use">Proven errors of formulas in everyday use</h2><p class="lead">{n_audits} audits of '
+            f'published formulas in everyday use, one row each, each checked against the exact answer on the range '
+            f'its users quote. Each upper bound is proven: the error never exceeds the figure shown anywhere in that '
+            f'range, and a named point shows it reaches almost exactly that size.{const} Where an original source could be '
+            f'read, the claim is quoted from it; where it could not, the claim is tested as later textbooks and papers '
+            f'quote it, and no original author is said to be wrong.</p>'
             f'<div class="inuse-filters">'
-            f'<select id="inuse-field" aria-label="Filter audited formulas by field">{fopts}</select>'
-            f'<select id="inuse-verdict" aria-label="Filter audited formulas by verdict">{vopts}</select>'
+            f'<select id="inuse-field" aria-label="Filter audited formulas by field or area">{fopts}</select>'
+            f'<select id="inuse-verdict" aria-label="Filter audited formulas by label">{vopts}</select>'
             f'</div><p id="inuse-count" class="note" aria-live="polite" style="margin:0 0 0.5rem"></p>'
-            f'<table class="r inuse-tbl"><thead><tr class="hd"><th>Formula</th><th>Proven worst error</th>'
-            f'<th>Claim quoted for it</th><th>Verdict</th></tr></thead><tbody>{rows}</tbody></table>'
+            f'<table class="r inuse-tbl" data-audits="{n_audits}"><thead><tr class="hd"><th>Formula</th><th>Proven worst error</th>'
+            f'<th>Claim quoted for it</th><th>Verdict</th></tr></thead><tbody>{body}</tbody></table>'
+            f'<div class="inuse-pager" id="inuse-pager"><button type="button" id="inuse-more">Show {AUDIT_PAGE} more</button>'
+            f'<button type="button" id="inuse-all">Show all {len(rows)}</button></div>'
+            f'{label_rule_html(data)}'
             f'<p class="note">Every proof, claim, source and witness point, and scripts that re-run them: '
             f'<a href="{PROOFS}" target="_blank" rel="noopener">the proofs &#x2197;</a> &middot; '
             f'<a href="../claims/index.json">claims/index.json</a> (one small file per audit) &middot; '
-            f'<a href="../published-claims.json">published-claims.json</a></p>{inuse_js}')
+            f'<a href="../published-claims.json">published-claims.json</a></p>{AUDIT_CSS}{js}')
 
 
 def build(out: Path):
     global BAR_CSS
     check_bounds(out)
-    check_in_use()
+    check_audits()
     keep = [l for l in CSS.splitlines() if l.startswith((":root", "@media (prefers-color-scheme", ".bar", ".brand", ".by",
                                                          "@media (max-width:74em)", "@media (max-width:64em)", "@media (max-width:54em)",
                                                          ".nav", ".scrim", ".menu",
@@ -1465,7 +1418,7 @@ def build(out: Path):
     fh = fh.replace("<h2>Latest findings</h2>",
                     jump_bar + '<h2 id="greatest">The greatest findings</h2>'
                     + greatest_grid(lib, "../", lit_count=lit_count)
-                    + in_use_section(set(lib))
+                    + in_use_section(lib)
                     + f'<details id="judged-section" class="judged-wrap"><summary>Every formula judged '
                       f'<span class="jcount">{counts["candidates_judged"]} candidates ({lit_count} literature-checked, '
                       f'{counts["candidates_passed"]} passed, {counts["candidates_rejected"]} rejected)</span></summary>'

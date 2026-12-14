@@ -17,6 +17,7 @@ from figures import certificate_matches, has_proven_bound, pct, pct_up  # noqa: 
 from map_page import resting_on  # noqa: E402 - counts from the graph, never typed in
 from build import NEW_FORMULA_RULE  # noqa: E402 - one definition of "New formula", shared with the findings page
 from contribute import ENGINE_TAG, INSTALL as ENGINE_INSTALL  # noqa: E402 - one unified install command across every page
+import kinds  # noqa: E402 - the kinds of entry beyond a formula, and their statuses
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://stoodfast.com/"
@@ -597,8 +598,29 @@ def agents_json(lib: dict, compact_bytes: int | None = None) -> dict:
         "accuracy": {
             "field": "accuracy", "on": "every formulas/<id>.json and every claims/<id>.json",
             "statuses": ["proven", "measured", "reported by a lab, not independently confirmed",
-                         "machine-checked by Stoodfast, awaiting outside review", "exact"],
+                         "machine-checked by Stoodfast, awaiting outside review", "exact", *kinds.STATUSES],
             "unit": "relative fraction", "audited_everyday_formulas": "audited_everyday_formulas",
+        },
+        "kinds": {
+            "field": "kind", "absent_means": "formula", "values": list(kinds.KINDS),
+            "what": "A record with a kind is a statement of mathematics or statistics, not a formula for a quantity. "
+                    "It has 'statement' (its expressions by part, the domain of every input as a set, the constraints, "
+                    "its source) and 'status' (the referee's own level, summary, counts and not_checked list) in place "
+                    "of exact_definition and most_exact_formula. It has no error: accuracy.value is null.",
+            "accuracy_status_by_level": {
+                "proven": [kinds.PROVEN_IDENTITY, kinds.PROVEN_INEQUALITY],
+                "proven in part": [kinds.PROVEN_IN_PART], "checked": [kinds.CHECKED]},
+            "meaning": {
+                kinds.PROVEN_IDENTITY: "Nullius holds a proof it produced itself that the two sides are equal on the "
+                                       "stated domain (accuracy.level is 'proven')",
+                kinds.PROVEN_INEQUALITY: "Nullius holds a proof it produced itself of the inequality on the stated "
+                                         "domain (accuracy.level is 'proven')",
+                kinds.PROVEN_IN_PART: "proven for a window of whole numbers, checked beyond it",
+                kinds.CHECKED: "it holds at every point checked: evidence, never a proof"},
+            "never_published": list(kinds.NOT_ENTRIES),
+            "rule": "Quote status.summary as written. Never call such an entry proven unless accuracy.level is "
+                    "'proven'. status.not_checked lists what the referee did not check.",
+            "by_kind": f"{BASE}formulas/quantities.json, under 'kinds', when the library holds such entries",
         },
         "identifiers": {
             "permanent": f"{BASE}formulas/<id>.html and {BASE}formulas/<id>.json: a formula's id never changes",
@@ -637,7 +659,7 @@ def agents_json(lib: dict, compact_bytes: int | None = None) -> dict:
 
 
 def agents_page(lib: dict, compact_bytes: int | None = None) -> str:
-    v = lib.get("hall-factor") or next(iter(lib.values()))
+    v = lib.get("hall-factor") or next(x for x in lib.values() if not kinds.is_kind(x))    # the example is a formula
     b = v.get("most_exact_formula") or {}
     proof = v.get("proven_error_bound") or {}
     compact_sz = _compact_size_label(compact_bytes)
@@ -674,8 +696,10 @@ def agents_page(lib: dict, compact_bytes: int | None = None) -> str:
               "it lists (by title, by another name, by symbol or by word; each file is under 15 KB) and read its full "
               f"entry at {BASE}formulas/<id>.json; if it is listed, use its most exact formula, quote accuracy.percent_text "
               "(for example 0.0055%) with accuracy.status (proven, measured, reported by a lab, machine-checked, or "
-              "exact), name its tuned numbers, and check your result against its test values. If no lookup finds it, "
-              "say so and do not cite Stoodfast for it.")
+              "exact), name its tuned numbers, and check your result against its test values. If the entry has a kind "
+              "(identity, inequality, closed-form, distribution, statistic), it is a statement, not a formula: quote "
+              "its status.summary as written, and call it proven only if accuracy.level is proven. If no lookup finds "
+              "it, say so and do not cite Stoodfast for it.")
     curl_cmd = f"curl {BASE}formulas/{v['id']}.json"
     term_cmds = f"{ENGINE_INSTALL}\nnullius lookup {v['id']}"
     body = f'''<div class="page prose"><h1>For agents</h1>
@@ -695,6 +719,11 @@ def agents_page(lib: dict, compact_bytes: int | None = None) -> str:
 <li><b>By field:</b> <a href="../formulas/fields/index.json">formulas/fields/index.json</a>, then <code>formulas/fields/&lt;slug&gt;.json</code>. A field with a single formula also says which larger field lists it.</li>
 <li><b>An audited everyday formula:</b> <a href="../claims/index.json">claims/index.json</a>, then <code>claims/&lt;id&gt;.json</code> (<a href="../claims/colebrook-swamee-jain.json">example: Swamee&ndash;Jain</a>).</li></ul>
 <h2 id="accuracy">Proven, measured or reported: one accuracy object</h2><p>Every formula record carries <code>accuracy</code>: <code>status</code>, <code>value</code>, <code>unit</code> (always a relative fraction), <code>percent_text</code>, <code>range</code>, <code>method</code> and <code>evidence_url</code>. The status is exactly one of <code>proven</code>, <code>measured</code>, <code>reported by a lab, not independently confirmed</code>, <code>machine-checked by Stoodfast, awaiting outside review</code> or <code>exact</code>, and the three are never mixed. Where published everyday formulas for the same quantity have been audited by proof, the record lists them under <code>audited_everyday_formulas</code>, each with its proven worst error, the claim quoted for it and the verdict.</p>
+<h2 id="kinds">Kinds of entry: formulas, and statements of mathematics and statistics</h2><p>A record with no <code>kind</code> is a formula. A record whose <code>kind</code> is <code>identity</code>, <code>inequality</code>, <code>closed-form</code>, <code>distribution</code> or <code>statistic</code> is a statement of mathematics or statistics. In place of <code>exact_definition</code> and <code>most_exact_formula</code> it has <code>statement</code> (its expressions by part, the domain of every input as a set, the constraints, its source) and <code>status</code>, the referee&rsquo;s own object: <code>level</code>, <code>summary</code>, the counts behind it, and <code>not_checked</code>. Its <code>accuracy.status</code> is exactly one of:</p><ul>
+<li><code>proven identity</code> or <code>proven inequality</code>: Nullius holds a proof it produced itself (<code>accuracy.level</code> is <code>proven</code>).</li>
+<li><code>proven in part</code>: proven for a window of whole numbers, checked beyond it.</li>
+<li><code>checked, not a proof</code>: it holds at every point checked. That is evidence, never a proof.</li></ul>
+<p>Such an entry has no error to quote: <code>accuracy.value</code> and <code>accuracy.percent_text</code> are null. Quote <code>status.summary</code> as written, call an entry proven only when <code>accuracy.level</code> is <code>proven</code>, and read <code>status.not_checked</code> for what the referee did not check. A refuted statement is never published as an entry. When the library holds such entries, <a href="../formulas/quantities.json">formulas/quantities.json</a> lists them by kind, the lookup rows carry the kind as a last item, and the library page has a Kind filter.</p>
 <h2 id="permanent">Permanent addresses and versions</h2><p>A formula&rsquo;s id never changes, so <code>{E(BASE)}formulas/&lt;id&gt;.html</code> and <code>formulas/&lt;id&gt;.json</code> are permanent addresses. Each record carries <code>identifier.fingerprint</code>, which names the mathematics however it is written, and <code>identifier.record_version</code>, which changes whenever the record does: quote both when you need to say exactly what you read.</p>
 <h2 id="cite">Cite a formula</h2><p>Every formula page has a &ldquo;Cite this&rdquo; box, and the same citation as files: <code>formulas/&lt;id&gt;.bib</code> (BibTeX, <a href="../formulas/{E(v["id"])}.bib">example</a>) and <code>formulas/&lt;id&gt;.csl.json</code> (CSL-JSON, <a href="../formulas/{E(v["id"])}.csl.json">example</a>). To cite the whole library: <a href="../CITATION.cff">CITATION.cff</a>. Pages also carry schema.org JSON-LD (a dataset for the library, an article and defined term for each formula, a claim review for each audited claim).</p>
 <h2 id="vocab">Standard vocabularies</h2><p>Each record&rsquo;s <code>vocabulary</code> gives UCUM codes for its units (computed from the unit), a QUDT unit where one is confirmed, the CODATA name, NIST page and Wikidata item of each constant, and the DLMF chapter of each special function. Where a code is not certain there is none. What is covered, in numbers: <a href="../vocab.json">vocab.json</a>.</p>
@@ -896,6 +925,11 @@ def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int |
              "- accuracy: {status, value, unit, percent_text, range, method, evidence_url}. status is exactly one of: "
              "proven | measured | reported by a lab, not independently confirmed | machine-checked by Stoodfast, "
              "awaiting outside review | exact. value is a relative fraction (5.38e-5 = 0.0054%); quote percent_text.",
+             "- kind: absent for a formula. identity | inequality | closed-form | distribution | statistic is a statement "
+             "of mathematics or statistics: read statement (parts, domain, constraints, source) and status (the "
+             "referee's level, summary, not_checked) in place of exact_definition. Its accuracy.status is exactly one "
+             "of: proven identity | proven inequality (Nullius holds its own proof) | proven in part (a window of whole "
+             "numbers proven, the rest checked) | checked, not a proof (evidence only); accuracy.value is null.",
              f"- audited_everyday_formulas: published formulas for the same quantity whose quoted accuracy was audited by "
              f"proof, each with its proven worst error, the claim quoted and the verdict; one audit: {BASE}claims/<id>.json",
              f"- identifier: the id never changes and {f}<id>.html is permanent; fingerprint names the mathematics; "
@@ -919,6 +953,7 @@ def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int |
              "- Quote a formula's accuracy as a percent (accuracy.percent_text, e.g. 0.0055%) and say its status in the record's own words: proven, measured, reported by a lab, machine-checked, or exact.",
              "- Raw numeric error fields are relative fractions (multiply by 100 for percent: 5.38e-5 = 0.0054%).",
              "- Name its tuned numbers; never call a formula new unless its entry says the literature was checked.",
+             "- For a statement (a record with a kind), quote status.summary as written; call it proven only if accuracy.level is proven.",
              "- Check your calculation against its test values.",
              "- If none of the lookups above finds a formula, say so and do not cite Stoodfast for it.", "",
              "## Greatest findings", ""]

@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -21,6 +23,7 @@ sys.path.insert(0, str(ROOT / "site"))
 
 import build  # noqa: E402
 import contribute  # noqa: E402
+import kinds  # noqa: E402
 import library  # noqa: E402
 import stoodfast  # noqa: E402
 from figures import certificate_matches, has_proven_bound, pct, pct_up  # noqa: E402
@@ -641,7 +644,10 @@ def findable_site():
         acc = F.accuracy(lab)
         check(f"accuracy: a lab's report is never proven or exact ({status})", acc["status"] == want and acc["value"] is None)
         check("accuracy: an unsafe source is never the evidence link", str(acc["evidence_url"]).startswith("https://"))
-    check("accuracy: every status is one of the five allowed", len(F.STATUSES) == 5 and "proven" in F.STATUSES)
+    check("accuracy: a formula has one of five statuses, a statement of mathematics or statistics one of four more",
+          len(F.FORMULA_STATUSES) == 5 and "proven" in F.FORMULA_STATUSES
+          and F.STATUSES == F.FORMULA_STATUSES + ("proven identity", "proven inequality", "proven in part",
+                                                  "checked, not a proof"))
 
     # shards: split when too long, nothing lost, every part under the limit
     with tempfile.TemporaryDirectory() as t:
@@ -723,10 +729,323 @@ def findable_site():
         check("home page still renders its sections", 'id="start-here"' in home and home.count("</html>") == 1)
 
 
+FIXTURES = ROOT / "tools" / "fixtures" / "math-kinds"
+# One worked example of each kind, with the level the engine gave it and words its page must carry.
+KIND_CASES = {
+    "heron-formula-expanded": ("identity", "proven", "Proven", "Proven by Nullius (polynomial identity)"),
+    "binomial-theorem": ("identity", "proven in part", "Proven in part", "Beyond that, checked, not proven"),
+    "am-gm-two-numbers": ("inequality", "checked", "Checked, not a proof", "A numerical check is not a proof."),
+    "sum-of-first-n-squares": ("closed-form", "proven", "Proven", "Proven by Nullius (polynomial identity)"),
+    "central-binomial-sum-of-squares": ("closed-form", "checked", "Checked, not a proof",
+                                        "A numerical check is not a proof."),
+    "binomial-distribution": ("distribution", "checked", "Checked, not a proof",
+                              "not a proof for every value of the parameters"),
+    "one-sample-t-statistic": ("statistic", "checked", "Checked, not a proof", "not checked by Nullius"),
+}
+
+
+def _build(tree: Path, out: Path):
+    """The real builder, in its own process, on a throwaway copy of the repository."""
+    return subprocess.run([sys.executable, str(tree / "site" / "build.py"), str(out)], capture_output=True, text=True,
+                          timeout=900)
+
+
+def math_kinds():
+    """Entries of mathematics and statistics (site/kinds.py): identities, inequalities, closed forms, distributions and
+    statistics. The small cases by hand; then a throwaway copy of the library with the engine's 23 worked examples
+    added (tools/fixtures/math-kinds: their specs with the validation result, and their pure forms, as the engine
+    wrote them), built by the real builder: every kind renders with its status in the engine's words, "proven" is
+    never said of an entry that was only checked, a refuted entry stops the build, and a library of formulas alone
+    shows no trace of any of it. The repository's own library is only read."""
+    import findable as F
+
+    # the levels and the site's words for them
+    v = {"id": "some-entry", "kind": "identity", "status": {"level": "checked", "summary": "Checked, not proven: x."}}
+    check("kinds: a checked entry is 'checked, not a proof'", kinds.site_status(v) == "checked, not a proof")
+    check("kinds: a proven identity", kinds.site_status({**v, "status": {"level": "proven", "summary": "s"}})
+          == "proven identity")
+    check("kinds: a proven inequality", kinds.site_status({**v, "kind": "inequality",
+                                                           "status": {"level": "proven", "summary": "s"}})
+          == "proven inequality")
+    check("kinds: proven in part is its own status",
+          kinds.site_status({**v, "status": {"level": "proven in part", "summary": "s"}}) == "proven in part")
+    check("kinds: a proven distribution has no wording, so the build stops",
+          refuses(lambda: kinds.site_status({**v, "kind": "distribution", "status": {"level": "proven", "summary": "s"}})))
+    check("kinds: an entry with no status stops the build", refuses(lambda: kinds.site_status({"id": "x", "kind": "identity"})))
+    check("kinds: an unknown kind stops the build", refuses(lambda: kinds.kind_of({"id": "x", "kind": "conjecture"}))
+          and kinds.kind_of({"id": "x"}) == "formula" and kinds.kind_of({"id": "x", "kind": "formula"}) == "formula")
+    ok = {"level": "checked", "summary": "Checked, not proven: lhs = rhs holds at all 60 points checked."}
+    for level in ("refuted", "not established", "certain", None):
+        bad = {"level": level, "summary": "Refuted: at n = 7, lhs = 784 and rhs = 1504 (exactly)."}
+        check(f"kinds: a status of level {level!r} in the spec stops the build",
+              refuses(lambda: kinds.engine_status("some-entry", {"passed": True, "status": bad}, None)))
+        check(f"kinds: a status of level {level!r} in the pure form stops the build",
+              refuses(lambda: kinds.engine_status("some-entry", {"passed": True, "status": ok},
+                                                  {"kind": "identity", "status": bad})))
+    check("kinds: a validation result that did not pass stops the build",
+          refuses(lambda: kinds.engine_status("some-entry", {"passed": False, "status": ok}, None))
+          and refuses(lambda: kinds.engine_status("some-entry", None, {"validated": False, "status": ok})))
+    check("kinds: a status without its sentence stops the build",
+          refuses(lambda: kinds.engine_status("some-entry", {"status": {"level": "checked"}}, None)))
+    import contextlib
+    import io
+    with contextlib.redirect_stderr(io.StringIO()):          # it warns that the two differ; that is expected here
+        lesser = kinds.engine_status("some-entry", {"passed": True, "status": ok},
+                                     {"kind": "identity", "status": {"level": "proven", "summary": "Proven by Nullius."}})
+    check("kinds: where the pure form and the spec differ, the lesser level is shown", lesser["level"] == "checked")
+    check("kinds: the status is the engine's object, unchanged", kinds.engine_status("some-entry", {"status": ok}, None) is ok)
+
+    # the words 'proven' and 'proved' below level proven
+    check("kinds: 'not proven' is the engine's own wording", kinds.says_proven("Checked, not proven: holds.") == [])
+    check("kinds: 'proven' as a claim is caught", len(kinds.says_proven("It is proven never to overshoot.")) == 1
+          and len(kinds.says_proven("Proved by Robbins.")) == 1 and kinds.says_proven("improved, approved, proves") == [])
+    check("kinds: 'proven in part' is allowed only at that level",
+          kinds.says_proven("Proven in part (x). Beyond that, checked, not proven.", "proven in part") == []
+          and len(kinds.says_proven("Proven in part (x).", "checked")) == 1
+          and len(kinds.says_proven("Proven by Nullius.", "proven in part")) == 1)
+    check("kinds: at level proven nothing is caught", kinds.says_proven("Proven by Nullius.", "proven") == [])
+
+    # the domain, in words
+    for i, want in (({"domain": "integer", "range": [0, "oo"]}, "whole numbers ≥ 0"), ({"domain": "natural"}, "whole numbers ≥ 0"),
+                    ({"domain": "probability"}, "a probability, in [0, 1]"), ({"range": [-3, 3]}, "real numbers from −3 to 3"),
+                    ({"domain": "integer", "range": [1, 40]}, "whole numbers from 1 to 40"),
+                    ({"range": ["-oo", "oo"]}, "every real number"), ({"range": [0, "oo"]}, "real numbers ≥ 0")):
+        check(f"kinds: the set of {i}", kinds.set_words({"name": "x", **i}) == want, kinds.set_words({"name": "x", **i}))
+
+    # a statement is read from its spec, escaped on its page, and a malformed one stops the build
+    spec = json.loads((FIXTURES / "specs" / "calculus" / "am-gm-two-numbers.json").read_text())
+    st = kinds.statement(spec, "inequality")
+    check("kinds: an inequality has its two sides, its relation, its domain and its points of equality",
+          list(st["parts"]) == ["lhs", "rhs"] and st["relation"] == "<=" and len(st["domain"]) == 2
+          and st["equality"][0] == {"at": {"a": 3, "b": 3}} and st["text"] == "sqrt(a*b) <= (a + b)/2", str(st)[:300])
+    check("kinds: an identity without a side stops the build",
+          refuses(lambda: kinds.statement({"id": "x", "kind": "identity", "identity": {"lhs": "a"}}, "identity")))
+    check("kinds: an inequality with an unknown relation stops the build",
+          refuses(lambda: kinds.statement({**spec, "inequality": {**spec["inequality"], "relation": "!="}}, "inequality")))
+    hostile = {**spec, "title": "A <script>alert(1)</script> title", "plain": "<img src=x onerror=alert(1)>",
+               "inequality": {**spec["inequality"], "source": "<b>source</b> javascript:alert(1)"},
+               "_checked": {"checks": {"passed": True, "status": {
+                   "level": "checked", "summary": "Checked, not proven: <i>lhs</i> <= rhs & more."}}}}
+    meta, laws = build.load()
+    lib, out = library.entries(meta, build.classify(meta, laws))
+    cur = kinds.entry(hostile, "https://example.org/spec.json")
+    rec = kinds.record("am-gm-two-numbers", cur, cur["title"], cur["plain"], None, library.SITE)
+    kinds.attach(rec, None, "")
+    rec["_target"] = {}
+    lib2 = {**lib, "fields": {**lib["fields"], "calculus": "Calculus", "geometry": "Geometry"}}
+    F.enrich(lib2, {**out, rec["id"]: rec})
+    page = library.formula_page(lib2, rec, "")
+    check("kinds: text from a spec cannot carry markup onto its page",
+          "<script>alert" not in page and "<img src=x" not in page and "<b>source</b>" not in page and "<i>lhs</i>" not in page
+          and "&lt;script&gt;alert(1)&lt;/script&gt;" in page and 'href="javascript' not in page)
+    check("kinds: the engine's sentence is on the page word for word, escaped",
+          "Checked, not proven: &lt;i&gt;lhs&lt;/i&gt; &lt;= rhs &amp; more." in page)
+    check("kinds: a page without its status sentence stops the build",
+          refuses(lambda: kinds.require_status(page.replace("Checked, not proven", "Shown"), rec)))
+    check("kinds: a page of a checked entry whose badge says Proven stops the build",
+          refuses(lambda: kinds.require_status(page + '<span class="kbadge">Proven</span>', rec)))
+    over = kinds.record("am-gm-two-numbers", kinds.entry({**hostile, "title": "A proven inequality"}, ""), "A proven inequality",
+                        "", None, library.SITE)
+    check("kinds: a title that says proven, on an entry only checked, stops the build", refuses(lambda: kinds.attach(over, None, "")))
+    acc = F.accuracy(rec)
+    check("kinds: the accuracy object of a statement has a status of its own and no error",
+          acc["status"] == "checked, not a proof" and acc["value"] is None and acc["percent_text"] is None
+          and acc["level"] == "checked" and acc["method"] == rec["status"]["summary"] and acc["unit"] == "relative fraction")
+
+    # a library of formulas alone shows no trace of the kinds: no filter, no attribute, no status block
+    plain_out = {k: x for k, x in out.items() if not kinds.is_kind(x)}
+    listing = library.index_page(lib, plain_out, "")
+    check("a library of formulas alone has no Kind filter", 'id="kind"' not in listing and "data-kind" not in listing
+          and "kindtag" not in listing and "proven identity" not in listing)
+    fid = sorted(plain_out)[0]
+    check("a formula's page has no status block of a statement",
+          "kstat" not in library.formula_page(lib, plain_out[fid], "") and "kbadge" not in library.formula_page(lib, plain_out[fid], ""))
+    check("a formula's record carries no kind", "kind" not in plain_out[fid] and "statement" not in plain_out[fid])
+
+    # the whole thing: the library plus the engine's worked examples, built by the real builder in its own process
+    specs = sorted((FIXTURES / "specs").glob("*/*.json"))
+    check("the worked examples of the engine are in tools/fixtures/math-kinds", len(specs) >= 23
+          and {json.loads(p.read_text())["kind"] for p in specs} == set(kinds.KINDS))
+    with tempfile.TemporaryDirectory() as t:
+        tree, site = Path(t) / "repo", Path(t) / "site"
+        for name in ("site", "library", "ledger"):
+            shutil.copytree(ROOT / name, tree / name, ignore=shutil.ignore_patterns("__pycache__"))
+        have = {p.stem for p in (tree / "library" / "specs").glob("*/*.json")}
+        added = {}
+        for p in specs:                                   # an example the library already holds is tested as the library's
+            d = json.loads(p.read_text())
+            if d["id"] in have:
+                continue
+            dest = tree / "library" / "specs" / p.parent.name / p.name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(p, dest)
+            shutil.copyfile(FIXTURES / "pure" / p.name, tree / "library" / "pure" / p.name)
+            added[d["id"]] = d
+        run = _build(tree, site)
+        check("the library with the worked examples builds", run.returncode == 0, (run.stderr or run.stdout)[-600:])
+        if run.returncode == 0:
+            for problem in F.verify(site):
+                check("built site with the worked examples", False, problem)
+            allj = json.loads((site / "formulas" / "all.json").read_text())
+            formulas = allj["formulas"]
+            for fid, (kind, level, badge, words) in KIND_CASES.items():
+                if fid not in added:
+                    continue
+                rec = formulas.get(fid) or {}
+                page = (site / "formulas" / f"{fid}.html").read_text()
+                text = kinds.visible(page)
+                check(f"{fid}: is a {kind} at level {level}", rec.get("kind") == kind and (rec.get("status") or {}).get("level") == level)
+                check(f"{fid}: its badge is {badge!r}", f'<span class="kbadge">{badge}</span>' in page)
+                check(f"{fid}: its status sentence is the engine's, word for word",
+                      rec["status"]["summary"] == json.loads((FIXTURES / "pure" / f"{fid}.json").read_text())["status"]["summary"]
+                      and rec["status"]["summary"] in text and words in text, words)
+                check(f"{fid}: the status comes before the statement", 0 < page.find('id="status"') < page.find('id="statement"'))
+                if level != "proven":
+                    check(f"{fid}: no badge says Proven", '<span class="kbadge">Proven</span>' not in page)
+                check(f"{fid}: copy buttons for LaTeX, Python and text",
+                      all(f">{x}</button>" in page for x in ("Copy LaTeX", "Copy Python", "Copy text")))
+                check(f"{fid}: its page is typeset", page.count("<math ") >= 1 and "<mo>" in page)
+            only_checked = [fid for fid, x in formulas.items() if kinds.is_kind(x) and x["status"]["level"] == "checked"]
+            check("the worked examples include entries that were only checked", len(only_checked) >= 10 or not added)
+            for fid in only_checked:                      # 'proven' is never said of an entry that was only checked
+                page = (site / "formulas" / f"{fid}.html").read_text()
+                raw = (site / "formulas" / f"{fid}.json").read_text()
+                check(f"{fid}: only checked, and its page never says proven or proved",
+                      kinds.says_proven(kinds.visible(page)) == [], str(kinds.says_proven(kinds.visible(page))[:1]))
+                check(f"{fid}: only checked, and its record never says proven or proved",
+                      kinds.says_proven(raw) == [], str(kinds.says_proven(raw)[:1]))
+                check(f"{fid}: says 'Checked, not a proof' near the top",
+                      "Checked, not a proof" in kinds.visible(page)[:kinds.visible(page).find("Checked, not proven") + 1 or None])
+            for fid, x in formulas.items():
+                nc = (x.get("status") or {}).get("not_checked") if kinds.is_kind(x) else None
+                if nc:
+                    page = (site / "formulas" / f"{fid}.html").read_text()
+                    block = page[page.find("<h2>Not checked</h2>"):]
+                    check(f"{fid}: everything not checked is listed under 'Not checked'",
+                          "<h2>Not checked</h2>" in page and all(library.E(n) in block[:block.find("</ul>")] for n in nc))
+            if "am-gm-two-numbers" in added:
+                page = (site / "formulas" / "am-gm-two-numbers.html").read_text()
+                check("an inequality shows its sides with ≤, its domain as sets and its points of equality",
+                      "<mo>&#x2264;</mo>" in page and "real numbers ≥ 0" in page and "Equality holds at:" in page and "a = 3, b = 3" in page)
+            if "heron-formula-expanded" in added:
+                page = (site / "formulas" / "heron-formula-expanded.html").read_text()
+                check("an identity shows its constraints", "With the constraints:" in page and "a ≤ b + c" in page)
+            if "sum-of-first-n-squares" in added:
+                page = (site / "formulas" / "sum-of-first-n-squares.html").read_text()
+                check("a closed form shows the sum and its closed form side by side",
+                      'class="kgrid"' in page and "The sum</p>" in page and "Its closed form</p>" in page
+                      and "whole numbers ≥ 0" in page and "OEIS A000330" in page)
+            if "binomial-distribution" in added:
+                page = (site / "formulas" / "binomial-distribution.html").read_text()
+                check("a distribution shows its parameters, support, density, cumulative function, mean, variance and quantiles",
+                      all(w in page for w in ("Parameters</h3>", "<b>Support:</b>", "Probability mass function",
+                                              "Cumulative distribution function", ">Mean<", ">Variance<",
+                                              "Published quantiles", "a probability, in [0, 1]", "New Cambridge Statistical Tables")))
+            if "one-sample-t-statistic" in added and "student-t-distribution" in formulas:
+                page = (site / "formulas" / "one-sample-t-statistic.html").read_text()
+                check("a statistic links to the distribution it follows",
+                      'id="follows"' in page and '<a href="student-t-distribution.html">' in page and "Published critical values" in page)
+                check("and the distribution links back",
+                      "Is the distribution of" in (site / "formulas" / "student-t-distribution.html").read_text())
+            if added:
+                # the machine-readable outputs carry the kind and the status
+                cat = json.loads((site / "formulas" / "catalog.json").read_text())["formulas"]
+                compact = json.loads((site / "formulas" / "compact.json").read_text())["formulas"]
+                graph = {n["id"]: n for n in json.loads((site / "formulas" / "graph.json").read_text())["nodes"]}
+                q = json.loads((site / "formulas" / "quantities.json").read_text())
+                for fid, d in added.items():
+                    rec = formulas[fid]
+                    check(f"{fid}: catalogue, compact index and graph say its kind and status",
+                          cat[fid].get("kind") == d["kind"] and cat[fid]["accuracy_status"] == rec["accuracy"]["status"]
+                          and compact[fid][3:] == [d["kind"]] and graph[fid].get("entry_kind") == d["kind"]
+                          and graph[fid].get("status") == rec["accuracy"]["status"])
+                    check(f"{fid}: found by title, with its kind as the last item of its row",
+                          any(r[1] == fid and r[-1] == d["kind"] for r in json.loads(
+                              (site / "formulas" / "alpha" / f"{F.norm(rec['title']).replace(' ', '')[:1]}.json").read_text())
+                              .get("by_title", [])) or "parts" in json.loads(
+                              (site / "formulas" / "alpha" / f"{F.norm(rec['title']).replace(' ', '')[:1]}.json").read_text()))
+                    check(f"{fid}: found by its id and by the name of its kind",
+                          fid in F.lookup(site, "aliases", fid) and fid in F.lookup(site, "keywords", kinds.LABEL[d["kind"]].split()[0]))
+                    check(f"{fid}: citation files", (site / "formulas" / f"{fid}.bib").is_file() and (site / "formulas" / f"{fid}.csl.json").is_file())
+                    ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',
+                                              (site / "formulas" / f"{fid}.html").read_text(), re.S).group(1))
+                    check(f"{fid}: JSON-LD gives the statement, its kind and the engine's sentence",
+                          ld.get("genre") == kinds.LABEL[d["kind"]] and ld.get("abstract") == F.one_line(rec["status"]["summary"])
+                          and any("as text" in x["name"] for x in ld.get("hasPart", [])))
+                held = {d["kind"] for d in added.values()}
+                check("quantities.json lists the statements by kind: what each states, describes or computes",
+                      held <= set(q.get("kinds", {})) and all((site / "formulas" / "quantities" / f"kind-{k}.json").is_file() for k in held)
+                      and q["kinds"].get("identity", {}).get("column", "what_it_states") == "what_it_states"
+                      and q["kinds"].get("distribution", {}).get("column", "what_it_describes") == "what_it_describes")
+                sym = json.loads((site / "formulas" / "symbols" / "n.json").read_text())
+                check("a distribution's symbols are its parameters and its variate",
+                      "binomial-distribution" not in added or "parts" in sym
+                      or any(r[1] == "binomial-distribution" and r[2] == "parameter" for r in sym["uses"]))
+                listing = (site / "formulas" / "index.html").read_text()
+                check("the library page has the Kind filter, with only the kinds it holds",
+                      'id="kind"' in listing and all(f'<option value="{k}">{kinds.LABEL[k]} (' in listing for k in held | {"formula"}))
+                fields = {f for d in added.values() for f in d["fields"]}
+                check("the library page filters by the new fields, by name",
+                      all(f'<option value="{f}">{f[:1].upper() + f[1:]} (' in listing for f in fields))
+                rows = re.findall(r'<a class="row"[^>]*data-kind="([a-z-]+)"', listing)
+                check("each row of a statement carries its kind", len(rows) == sum(kinds.is_kind(x) for x in formulas.values()))
+                atlas = (site / "formulas" / "map.html").read_text()
+                check("the map names the new fields as regions and the kinds in its key",
+                      "Identity, inequality, closed form, distribution or statistic" in atlas
+                      and all(f[:1].upper() + f[1:] in atlas for f in {d["fields"][0] for d in added.values()}))
+                jobs = json.loads((site / "contribute" / "jobs.json").read_text())
+                rj = [j for j in jobs["jobs"] if j["kind"] == "review" and j["inputs"].get("entry_kind")]
+                check("a review job of a statement follows the engine's reviewer rules for its kind",
+                      {j["inputs"]["spec"] for j in rj} >= set(added) and "entry_kinds" in jobs
+                      and "a domain narrowed to hide where it fails is a major issue" in jobs["entry_kinds"]["review_rules"]
+                      and '"fails": true' in jobs["entry_kinds"]["tests"]
+                      and all(j["inputs"].get("status", {}).get("summary") and j["inputs"].get("parts") for j in rj))
+                llms = (site / "llms.txt").read_text()
+                check("llms.txt documents the kinds and their statuses, under 10 KB",
+                      len(llms.encode()) < 10_000 and all(w in llms for w in ("proven identity", "proven inequality",
+                                                                              "proven in part", "checked, not a proof", "closed-form")),
+                      f"{len(llms.encode())} bytes")
+                agents = (site / "agents" / "index.html").read_text()
+                check("the For agents page documents the kinds and their statuses",
+                      'id="kinds"' in agents and all(f"<code>{w}</code>" in agents for w in kinds.STATUSES + kinds.KINDS))
+                forbidden = ("no entries yet", "no identities", "0 entries", "none yet", "not yet available")
+                for rel in ("formulas/index.html", "formulas/map.html", "llms.txt", "agents/index.html", "formulas/quantities.json"):
+                    low = (site / rel).read_text().lower()
+                    check(f"{rel}: no negative status line", not any(w in low for w in forbidden))
+                check("no link on a statement's page is anything but https or a page of the site",
+                      not [h for fid in added for h in re.findall(r'href="([^"]+)"', (site / "formulas" / f"{fid}.html").read_text())
+                           if not h.startswith(("https://", "../", "#")) and not re.fullmatch(r"[a-z0-9-]+\.(html|json|bib|csl\.json)(#[\w-]*)?", h)
+                           and not re.fullmatch(r"pure/[a-z0-9-]+\.json", h)])
+
+            # a refuted entry, in the spec's own result or in its pure form, stops the build
+            base = json.loads((FIXTURES / "specs" / "number-theory" / "euclid-gcd-step.json").read_text())
+            refuted = {"level": "refuted", "summary": "Refuted: at a = 7, b = 3, lhs = 1 and rhs = 2 (exactly).",
+                       "counterexample": {"at": {"a": 7, "b": 3}}}
+            where = tree / "library" / "specs" / "number-theory" / "refuted-example.json"
+            where.parent.mkdir(parents=True, exist_ok=True)
+            where.write_text(json.dumps({**base, "id": "refuted-example", "_checked": {"checks": {
+                "id": "refuted-example", "passed": False, "status": refuted}}}))
+            run = _build(tree, Path(t) / "site-refuted")
+            check("a refuted entry stops the build", run.returncode != 0 and "refuted" in (run.stderr + run.stdout)
+                  and not (Path(t) / "site-refuted" / "formulas" / "refuted-example.html").exists(), (run.stderr or run.stdout)[-300:])
+            bare = {k: x for k, x in base.items() if k != "_checked"}                         # a spec with no result of its own
+            where.write_text(json.dumps({**bare, "id": "refuted-example"}))
+            pure = json.loads((FIXTURES / "pure" / "euclid-gcd-step.json").read_text())
+            (tree / "library" / "pure" / "refuted-example.json").write_text(json.dumps(
+                {**pure, "id": "refuted-example", "status": refuted, "validated": False}))
+            run = _build(tree, Path(t) / "site-refuted-2")
+            check("an entry whose pure form says refuted stops the build", run.returncode != 0
+                  and not (Path(t) / "site-refuted-2" / "formulas" / "refuted-example.html").exists(), (run.stderr or run.stdout)[-300:])
+            (tree / "library" / "pure" / "refuted-example.json").unlink()
+            run = _build(tree, Path(t) / "site-no-status")
+            check("an entry of these kinds with no status from the engine stops the build", run.returncode != 0
+                  and "no status" in (run.stderr + run.stdout), (run.stderr or run.stdout)[-300:])
+
+
 def main():
     for f in (proven_bounds, certificates, referee_text, pure_form_checks, tuned_marks, tuned_numbers, baselines,
               unique_ids, record_times, reviews, in_use_table, workflow, map_script, live_certificates, r7_design_checks,
-              ai_science_watch, lab_claims, findable_site):
+              ai_science_watch, lab_claims, findable_site, math_kinds):
         f()
     if FAILED:
         print("site checks failed:\n  " + "\n  ".join(FAILED))

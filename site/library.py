@@ -18,6 +18,7 @@ from safety import DATA_NOTE, E, FIELD, LICENCE, check_id, clean, link, load_jso
     pretty_math_prose, readable, safe_url, sanitize_mathml, spec_files
 from figures import certificate_matches, has_proven_bound, pct, pct_up
 from map_page import map_back, map_page as atlas_page, resting_on
+import kinds
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/mark-hallam/nullius-ledger/blob/main/"
@@ -143,6 +144,9 @@ def spec_entries(lib):
         where[d["id"]] = rel
         if d["id"] in lib["formulas"]:                   # a curated entry of library.json takes priority, by design
             continue
+        if kinds.kind_of(d, rel) != "formula":           # an identity, inequality, closed form, distribution, statistic
+            out[d["id"]] = kinds.entry(d, REPO + rel)
+            continue
         ex = d.get("exact", {})
         if ex.get("form") == "parametric":
             text = (f"{d['target']['name']} = {ex.get('target')}, with "
@@ -242,6 +246,18 @@ def entries(meta, by_pack):
     out = {}
     for fid, cur in lib["formulas"].items():
         p, items = probs.get(fid, {}), by_pack.get(fid, [])
+        if kinds.is_kind(cur):                           # no exact definition and no candidates: a statement, a status
+            out[fid] = kinds.record(fid, cur, p.get("title") or cur.get("title") or cap(cur["computes"]),
+                                    p.get("plain") or cur.get("plain") or "",
+                                    ({"repository": lean_ix["repository"], "commit": lean_ix["commit"],
+                                      **lean_ix["specs"][fid]} if fid in lean_ix.get("specs", {}) else None), SITE)
+            out[fid]["_target"] = spec_target.get(fid) or {}
+            out[fid]["_notes"] = spec_notes.get(fid, "")
+            if spec_prov.get(fid):
+                out[fid]["provenance"] = spec_prov[fid]
+            pure_path = ROOT / "library" / "pure" / f"{fid}.json"
+            kinds.attach(out[fid], _load(pure_path) if pure_path.exists() else None, f"{SITE}formulas/pure/{fid}.json")
+            continue
         # most exact first; formulas judged against measurements (no exact answer to compare with) come after,
         # fewest tuned numbers first
         passed = sorted((x for x in items if x["survived"] and (x["error"] is None or math.isfinite(x["error"]))),
@@ -302,6 +318,14 @@ def entries(meta, by_pack):
         }
         if spec_prov.get(fid):          # classical, or a lab's report that nobody has confirmed: said in the JSON too
             out[fid]["provenance"] = spec_prov[fid]
+    for fid, v in out.items():                           # a statistic and the distribution it is stated to follow
+        dist = (v.get("statement") or {}).get("distribution") if kinds.is_kind(v) else None
+        ref = dist.get("ref") if isinstance(dist, dict) else None
+        if ref and ref in out and out[ref].get("kind") == "distribution":
+            dist.update(in_library=True, title=out[ref]["title"], page=out[ref]["page"], json=out[ref]["json"])
+            if not any(l_["from"] == fid and l_["to"] == ref for l_ in lib["links"]):
+                lib["links"].append({"from": fid, "to": ref, "type": "follows",
+                                     "note": ("under: " + dist["under"]) if dist.get("under") else ""})
     lib["links"] = [l_ for l_ in lib["links"] if (l_["from"] in out or l_["from"] in lib["pieces"])
                     and (l_["to"] in out or l_["to"] in lib["pieces"])]
     for l_ in lib["links"]:
@@ -315,11 +339,17 @@ def entries(meta, by_pack):
 
 def graph(lib, out):
     nodes = [{"id": k, "title": v["title"], "kind": "formula", "field": v["fields"][0],
-              "error": (v["most_exact_formula"] or {}).get("largest_error_text")} for k, v in out.items()]
+              "error": (v.get("most_exact_formula") or {}).get("largest_error_text"),
+              # an entry that is not a formula says which kind it is and how far it is established
+              **({"entry_kind": v["kind"], "status": kinds.site_status(v), "status_text": kinds.short_status(v)}
+                 if kinds.is_kind(v) else {})} for k, v in out.items()]
     nodes += [{"id": k, "title": v["title"], "kind": "piece", "field": "shared", "about": v["about"]}
               for k, v in lib["pieces"].items()]
-    return {"about": "Nodes are formulas and the shared mathematical pieces they are built on; links say how they relate.",
-            **LICENCE, "fields": lib["fields"], "nodes": nodes, "links": lib["links"]}
+    about = "Nodes are formulas and the shared mathematical pieces they are built on; links say how they relate."
+    if any(kinds.is_kind(v) for v in out.values()):
+        about += (" A node with entry_kind is an entry of mathematics or statistics (" + ", ".join(kinds.KINDS)
+                  + "): its status is one of " + "; ".join(kinds.STATUSES) + ".")
+    return {"about": about, **LICENCE, "fields": lib["fields"], "nodes": nodes, "links": lib["links"]}
 
 
 CSS_EXTRA = """
@@ -384,7 +414,7 @@ ul.l{padding-left:1.25rem}ul.l li{margin:0 0 0.5rem;overflow-wrap:anywhere}.hide
 
 REVERSE = {"verified connection": "verified connection", "uses": "used by", "built on": "underlies", "limit of": "has as a limit", "same structure": "same structure as",
            "shared method": "shared method with", "extends": "extended by", "metal limit": "metal limit of",
-           "semiconductor limit": "semiconductor limit of"}
+           "semiconductor limit": "semiconductor limit of", "follows": "is the distribution of"}
 
 
 def _shell(title, body, css, desc="", alt=""):
@@ -400,13 +430,17 @@ def _shell(title, body, css, desc="", alt=""):
 
 def index_page(lib, out, css):
     rows = ""
-    fcounts = {}
+    fcounts, kcounts = {}, {}
     for fid, v in sorted(out.items(), key=lambda kv: kv[1]["title"]):
         for fld in v["fields"]:
             fcounts[fld] = fcounts.get(fld, 0) + 1
-        best = v["most_exact_formula"]
+        kind = v["kind"] if kinds.is_kind(v) else "formula"
+        kcounts[kind] = kcounts.get(kind, 0) + 1
+        best = v.get("most_exact_formula")
         proven = (v.get("proven_error_bound") or {})
-        if has_proven_bound(v):
+        if kind != "formula":                            # its status, in the site's words for the engine's level
+            err = f'<span>{E(kinds.site_status(v))}</span>'
+        elif has_proven_bound(v):
             err = f'&le; {E(pct_up(proven["bound"]))}<span>proven bound</span>'
         elif best and best["largest_error"] is not None:
             err = f'{E(best["largest_error_text"])}<span>largest error, measured</span>'
@@ -421,10 +455,29 @@ def index_page(lib, out, css):
 
         pr = "1" if has_proven_bound(v) else ""
         cl = "1" if is_unconfirmed(v) else ""
-        rows += (f'<a class="row" href="{E(fid)}.html" data-proven="{pr}" data-claim="{cl}" data-fields="{E("|".join(v["fields"]))}" data-text="{E((v["title"] + " " + v["computes"]).lower())}">'
-                 f'<div class="t"><b>{E(v["title"])}</b><span>{E(cap(v["computes"]))}</span>{claim_label(v)}</div>'
+        # a row that is not a formula says its kind: in an attribute for the Kind filter, in a label, in its search text
+        kattr = f' data-kind="{E(kind)}"' if kind != "formula" else ""
+        ktag = f'<span class="kindtag">{E(kinds.LABEL[kind])}</span>' if kind != "formula" else ""
+        ktext = (" " + kinds.LABEL[kind]) if kind != "formula" else ""
+        rows += (f'<a class="row" href="{E(fid)}.html" data-proven="{pr}" data-claim="{cl}"{kattr} data-fields="{E("|".join(v["fields"]))}" data-text="{E((v["title"] + " " + v["computes"] + ktext).lower())}">'
+                 f'<div class="t"><b>{E(v["title"])}</b><span>{E(cap(v["computes"]))}</span>{ktag}{claim_label(v)}</div>'
                  f'<div class="e">{err}</div><div class="chev" aria-hidden="true">&#x203A;</div></a>')
     n_total = len(out)
+    # The Kind filter, its script and its words are there only when the library holds more than formulas: a kind with
+    # no entry is not offered, and a library of formulas alone reads as it always has.
+    many = len(kcounts) > 1
+    kind_sel = ('\n<select id="kind" class="fsel" aria-label="Filter by kind">'
+                + f'<option value="">All kinds ({n_total:,})</option>'
+                + "".join(f'<option value="{E(k)}">{E(kinds.LABEL[k])} ({kcounts[k]:,})</option>'
+                          for k in kinds.ORDER if kcounts.get(k)) + '</select>') if many else ""
+    kjs_decl = "const ks=document.getElementById('kind');let kd='';" if many else ""
+    kjs_test = "&&(!kd||(r.dataset.kind||'formula')===kd)" if many else ""
+    kjs_on = "ks.addEventListener('change',()=>{kd=ks.value;limit=PAGE;show()});\n" if many else ""
+    kind_tags = ("; <b>proven identity</b> or <b>proven inequality</b> = Nullius holds its own proof of the statement; "
+                 "<b>proven in part</b> = proven for a window of whole numbers, checked beyond it; <b>checked, not a "
+                 "proof</b> = holds at every point checked, which is evidence and not a proof") if many else ""
+    kind_css = ('<style>.kindtag{display:inline-block;width:fit-content;margin-top:0.25rem;font-size:0.75rem;'
+                'color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:0.0625rem 0.5rem}</style>') if many else ""
     n_proven = rows.count('data-proven="1"')
     n_claim = rows.count('data-claim="1"')
     claim_chip = (f'\n<button type="button" class="chipf" id="cf" aria-pressed="false">Reported, not confirmed '
@@ -449,11 +502,11 @@ def index_page(lib, out, css):
 </div>
 <input class="search" id="q" type="search" placeholder="Search {n_total:,} formulas (try: Hall factor, pipe friction)" aria-label="Search formulas">
 <div class="fbar">
-<select id="field" class="fsel" aria-label="Filter by field">{opts}</select>
+<select id="field" class="fsel" aria-label="Filter by field">{opts}</select>{kind_sel}
 <button type="button" class="chipf" id="pf" aria-pressed="false">Proven error bound ({n_proven})</button>{claim_chip}
 </div>
 <p id="count" class="note" aria-live="polite" style="margin:0 0 0.5rem"></p>
-<p class="note" style="margin:0 0 0.75rem">Tags: <b>proven bound</b> = worst error proved over the whole range; <b>measured</b> = largest error on the 400-point test grid; <b>exact closed form</b> = exact single equation; <b>exact definition</b> = defined by an integral, sum or root.</p>
+<p class="note" style="margin:0 0 0.75rem">Tags: <b>proven bound</b> = worst error proved over the whole range; <b>measured</b> = largest error on the 400-point test grid; <b>exact closed form</b> = exact single equation; <b>exact definition</b> = defined by an integral, sum or root{kind_tags}.</p>
 <div class="list" id="list">{rows}</div>
 <div class="pager" id="pager"><button type="button" id="more">Show 50 more</button><button type="button" id="all">Show all</button></div>
 <p id="none" class="note hide">No formula matches.</p>
@@ -462,8 +515,8 @@ def index_page(lib, out, css):
 <p class="note">How to read an error: the largest gap between the formula and the exact answer anywhere on the referee&rsquo;s test grid. A tuned number is one chosen to fit rather than derived; each is listed. &ldquo;More accurate&rdquo; is never a claim to be new: a formula is called new only after it is traced back to the original derivations.</p>
 <script>
 const q=document.getElementById('q'),rows=[...document.querySelectorAll('.row')],sel=document.getElementById('field'),pf=document.getElementById('pf'),cnt=document.getElementById('count'),pager=document.getElementById('pager'),moreBtn=document.getElementById('more'),allBtn=document.getElementById('all'),none=document.getElementById('none');
-const cf=document.getElementById('cf');const PAGE=50,TOTAL=rows.length;let f='',c=false,p=new URLSearchParams(location.search).get('proven')==='1',limit=PAGE,matched=[];
-function show(){{const term=q.value.toLowerCase().trim();matched=[];rows.forEach(r=>{{const ok=(!f||r.dataset.fields.split('|').includes(f))&&(!p||r.dataset.proven==='1')&&(!c||r.dataset.claim==='1')&&(!term||r.dataset.text.includes(term));if(ok)matched.push(r);r.classList.add('hide')}});
+const cf=document.getElementById('cf');{kjs_decl}const PAGE=50,TOTAL=rows.length;let f='',c=false,p=new URLSearchParams(location.search).get('proven')==='1',limit=PAGE,matched=[];
+function show(){{const term=q.value.toLowerCase().trim();matched=[];rows.forEach(r=>{{const ok=(!f||r.dataset.fields.split('|').includes(f))&&(!p||r.dataset.proven==='1')&&(!c||r.dataset.claim==='1'){kjs_test}&&(!term||r.dataset.text.includes(term));if(ok)matched.push(r);r.classList.add('hide')}});
 const shown=Math.min(matched.length,limit);for(let i=0;i<shown;i++)matched[i].classList.remove('hide');
 none.classList.toggle('hide',matched.length>0);pf.setAttribute('aria-pressed',p);if(cf)cf.setAttribute('aria-pressed',c);
 const rem=matched.length-shown;pager.classList.toggle('hide',rem<=0);
@@ -472,14 +525,14 @@ cnt.textContent=matched.length===0?'0 of '+TOTAL.toLocaleString()+' formulas':(s
 pf.addEventListener('click',()=>{{p=!p;limit=PAGE;const u=new URL(location.href);if(p)u.searchParams.set('proven','1');else u.searchParams.delete('proven');history.replaceState(null,'',u);show()}});
 if(cf)cf.addEventListener('click',()=>{{c=!c;limit=PAGE;show()}});
 sel.addEventListener('change',()=>{{f=sel.value;limit=PAGE;show()}});
-q.addEventListener('input',()=>{{limit=PAGE;show()}});
+{kjs_on}q.addEventListener('input',()=>{{limit=PAGE;show()}});
 q.addEventListener('keydown',e=>{{if(e.key==='Enter'&&matched.length===1){{e.preventDefault();location.href=matched[0].getAttribute('href')}}}});
 moreBtn.addEventListener('click',()=>{{limit+=PAGE;show()}});
 allBtn.addEventListener('click',()=>{{limit=TOTAL;show()}});
 show();
 </script>'''
     return _shell("Formula library - Stoodfast", body, css, "The most exact formula on record for each problem, for people and AI agents.",
-                  '<link rel="alternate" type="application/json" href="catalog.json">')
+                  '<link rel="alternate" type="application/json" href="catalog.json">' + kind_css)
 
 
 def _law_row(fid: str, x: dict) -> str:
@@ -1355,8 +1408,20 @@ def _summary_strip(v: dict, target_info: dict) -> str:
     )
 
 
+# On every entry's page: an equation wider than the screen scrolls sideways, and says so.
+EQ_SCRIPT = ('<script>(()=>{const markEq=()=>document.querySelectorAll(".eq").forEach(e=>{const over=e.scrollWidth>e.clientWidth+4;'
+             'const next=e.nextElementSibling&&e.nextElementSibling.classList.contains("scroll-hint")?e.nextElementSibling:null;'
+             'e.classList.toggle("wide",over);if(over){e.tabIndex=0;e.setAttribute("role","region");'
+             'e.setAttribute("aria-label","Formula, wider than the screen: scroll sideways");'
+             'if(!next){const p=document.createElement("p");p.className="note scroll-hint";p.textContent="Wider than the screen: scroll the formula sideways →";e.after(p)}}'
+             'else{e.removeAttribute("tabindex");e.removeAttribute("role");if(next)next.remove()}});'
+             'markEq();addEventListener("resize",markEq)})()</script>')
+
+
 def formula_page(lib, v, css):
     import findable                      # here, not at the top: findable imports this module
+    if kinds.is_kind(v):                 # an identity, inequality, closed form, distribution or statistic: its own page
+        return kinds.page(lib, v, css)
     best, use = v["most_exact_formula"], v["formula_in_use"]
     audited = findable.audited_box(v)
     chips = "".join(f'<span class="chip">{E(lib["fields"][f])}</span>' for f in v["fields"])
@@ -1499,13 +1564,7 @@ def formula_page(lib, v, css):
             f'<p class="sub">{E(v["plain"] or cap(v["computes"]))}</p>{claim_banner(v)}<div class="chips">{chips}</div>'
             f'{summary}{exact}{_lean_box(v)}{top}{audited}{table}{con_}{lin}{con}{findable.cite_box(v)}'
             f'<p class="note">For agents: <a href="{E(v["id"])}.json">{E(v["id"])}.json</a> &middot; <code>nullius lookup {E(v["id"])}</code></p>'
-            '<script>(()=>{const markEq=()=>document.querySelectorAll(".eq").forEach(e=>{const over=e.scrollWidth>e.clientWidth+4;'
-            'const next=e.nextElementSibling&&e.nextElementSibling.classList.contains("scroll-hint")?e.nextElementSibling:null;'
-            'e.classList.toggle("wide",over);if(over){e.tabIndex=0;e.setAttribute("role","region");'
-            'e.setAttribute("aria-label","Formula, wider than the screen: scroll sideways");'
-            'if(!next){const p=document.createElement("p");p.className="note scroll-hint";p.textContent="Wider than the screen: scroll the formula sideways →";e.after(p)}}'
-            'else{e.removeAttribute("tabindex");e.removeAttribute("role");if(next)next.remove()}});'
-            'markEq();addEventListener("resize",markEq)})()</script>')
+            + EQ_SCRIPT)
     return require_banner(_shell(findable.page_title(lib, v), body, css, findable.page_description(lib, v),
                                  f'<link rel="alternate" type="application/json" href="{E(v["id"])}.json">'), v)
 
@@ -1513,6 +1572,8 @@ def formula_page(lib, v, css):
 def error_summary(v) -> dict:
     """One formula's accuracy in a few fields: proven or measured, the value, and how a page shows it."""
     best, pb = v.get("most_exact_formula"), v.get("proven_error_bound") or {}
+    if kinds.is_kind(v):                 # a statement has no error to quote: its status, and the level behind it
+        return {"kind": kinds.site_status(v), "text": kinds.short_status(v), "level": v["status"]["level"]}
     if has_proven_bound(v):
         return {"kind": "proven", "bound": pb["bound"], "text": f"<= {pct_up(pb['bound'])}",
                 "measured_largest_error": best["largest_error"],
@@ -1535,15 +1596,19 @@ def _field_slug(f: str) -> str:
 def compact_index(lib, out) -> dict:
     """formulas/compact.json: a lightweight id/title/field lookup index for agents and web-fetch tools."""
     used = sorted({f for v in out.values() for f in v["fields"]})
+    some = any(kinds.is_kind(v) for v in out.values())
     return {
         "about": "Compact lookup index of every Stoodfast formula: id -> [title, fields, error_summary]. "
                  "Fetch one formula at formulas/<id>.json, or one field at formulas/fields/<field>.json. "
-                 "Full catalogue with descriptions: formulas/catalog.json.",
+                 "Full catalogue with descriptions: formulas/catalog.json."
+                 + (" An entry that is not a formula has a fourth item, its kind (" + ", ".join(kinds.KINDS) + "), and "
+                    "its third item is its status in words, not an error." if some else ""),
         "count": len(out), **LICENCE,
         "formula_url": f"{SITE}formulas/{{id}}.json",
         "catalog": f"{SITE}formulas/catalog.json",
         "fields": {f: {"name": lib["fields"][f], "json": f"{SITE}formulas/fields/{_field_slug(f)}.json"} for f in used},
-        "formulas": {fid: [v["title"], v["fields"], error_summary(v)["text"]] for fid, v in sorted(out.items())},
+        "formulas": {fid: [v["title"], v["fields"], error_summary(v)["text"]] + ([v["kind"]] if kinds.is_kind(v) else [])
+                     for fid, v in sorted(out.items())},
     }
 
 
@@ -1553,11 +1618,16 @@ def catalogue(lib, out) -> dict:
                      "formulas/compact.json or per-field shards at formulas/fields/<field>.json. Each entry's json link "
                      "has the full entry (exact definition, most exact formula, tuned numbers, proven or measured error, "
                      "pure form, lineage); every full entry at once is formulas/all.json. Errors are relative fractions "
-                     "(5.38e-5 = 0.0054%).",
+                     "(5.38e-5 = 0.0054%)."
+                     + (" An entry with a kind (" + ", ".join(kinds.KINDS) + ") is a statement of mathematics or "
+                        "statistics, not a formula for a quantity: it has no error, and its accuracy_status is one of "
+                        + "; ".join(kinds.STATUSES) + " (status_level is the engine's own level)."
+                        if any(kinds.is_kind(v) for v in out.values()) else ""),
             "compact": f"{SITE}formulas/compact.json", **LICENCE,
             "full": f"{SITE}formulas/all.json", "fields": lib["fields"],
             "formulas": {fid: {"id": fid, "title": v["title"], "computes": v["computes"], "fields": v["fields"],
                                "error": error_summary(v), "json": v["json"],
+                               **({"kind": v["kind"], "status_level": v["status"]["level"]} if kinds.is_kind(v) else {}),
                                **({"accuracy_status": v["accuracy"]["status"]} if v.get("accuracy") else {}),
                                **({"claim_status": v["provenance"]["claim_status"]} if v.get("provenance") else {})}
                          for fid, v in sorted(out.items())}}
@@ -1575,6 +1645,14 @@ def guide(out, lib=None):
              "accuracy.percent_text with accuracy.status (proven, measured, reported by a lab, machine-checked, or "
              "exact), plus its tuned_numbers. Never present a formula as new unless its 'newness' says the literature "
              "was checked.", "",
+             "Kinds of entry. A record with no 'kind' is a formula. A record with kind identity, inequality, "
+             "closed-form, distribution or statistic is a statement of mathematics or statistics: read 'statement' "
+             "(its expressions by part, the domain of every input as a set, the constraints, its source) and 'status' "
+             "(the referee's own level, summary and not_checked list) in place of exact_definition and "
+             "most_exact_formula. Its accuracy.status is one of: proven identity | proven inequality (Nullius holds "
+             "its own proof) | proven in part (proven for a window of whole numbers, checked beyond) | checked, not a "
+             "proof (holds at every point checked; evidence only). Quote status.summary as written; never call such "
+             "an entry proven unless accuracy.level is 'proven'.", "",
              DATA_NOTE, "",
              "## Lookup", "",
              "Write a name or word in lower case, without accents, with anything that is not a letter or digit as a space.", "",
@@ -1624,6 +1702,10 @@ def build(out_dir: Path, meta, by_pack, css):
     (d / "pure").mkdir(exist_ok=True)
     (d / "fields").mkdir(exist_ok=True)
     for fid, v in out.items():
+        if kinds.is_kind(v):             # its status and the pure form of its statement were read by entries()
+            if pures.get(fid):
+                (d / "pure" / f"{fid}.json").write_text(json.dumps(pures[fid], indent=1, ensure_ascii=False) + "\n")
+            continue
         best = v["most_exact_formula"]
         # A certificate proves one formula, named by its fingerprint. It is shown only on the formula it proves: a
         # formula rewritten (a new fingerprint) keeps its id but not its proof until it is certified again.
@@ -1640,6 +1722,9 @@ def build(out_dir: Path, meta, by_pack, css):
         if not pf:
             v["pure"] = None
             continue
+        if "exact_definition" not in pf:
+            raise SystemExit(f"refused: library/pure/{fid}.json is not the pure form of a formula (its kind is "
+                             f"{str(pf.get('kind'))[:40]!r}), and the spec of {fid!r} is a formula")
         (d / "pure" / f"{fid}.json").write_text(json.dumps(pf, indent=1, ensure_ascii=False) + "\n")
         # the typeset form of the most exact formula is the pure form of the same fingerprint, never one with the
         # same id and name (an earlier wording of the formula keeps both)

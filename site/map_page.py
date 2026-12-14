@@ -21,6 +21,7 @@ from collections import defaultdict
 
 from safety import E, check_id
 from figures import has_proven_bound, pct_up
+import kinds
 
 BUILT = {"built on", "uses"}          # "this formula is computed from that one"
 TYPE_ORDER = {"built on": 0, "uses": 1, "same structure": 2, "limit of": 3}
@@ -198,7 +199,10 @@ SHORT = {"mechanics": "Mechanics", "thermodynamics": "Thermo", "quantum": "Quant
          "thermoelectrics": "Thermoelec.", "superconductivity": "Supercond.", "transport": "Transport",
          "electromagnetism": "Electromag.", "electrochemistry": "Electrochem.", "astrophysics": "Astro",
          "geophysics": "Geophysics", "mathematics": "Maths", "biophysics": "Biophysics", "condensed matter": "Cond. matter",
-         "atmospheric physics": "Atmos.", "engineering": "Engineering"}
+         "atmospheric physics": "Atmos.", "engineering": "Engineering",
+         "number theory": "Number th.", "combinatorics": "Combinat.", "geometry": "Geometry",
+         "linear algebra": "Linear alg.", "calculus": "Calculus", "special functions": "Special fn.",
+         "probability": "Probability", "statistics": "Statistics", "information theory": "Info. theory"}
 
 
 def plain_sentence(note: str) -> str | None:
@@ -260,6 +264,9 @@ def error_line(v: dict | None, fallback: str) -> str:
     """The accuracy sentence for the side sheet, worded from what the data says the error is measured against."""
     if not v:
         return ""
+    if kinds.is_kind(v):                      # a statement: how far it is established, in the engine's level and counts
+        t = kinds.short_status(v)
+        return t[:1].upper() + t[1:]
     best = v.get("most_exact_formula") or {}
     pb = v.get("proven_error_bound") or {}
     kind = str(best.get("error_kind") or "")
@@ -409,6 +416,7 @@ html body main{max-width:84rem;padding-top:.25rem}
 .a-legend .in{display:flex;flex-direction:column;gap:.375rem;padding:.375rem .9rem .75rem}
 .a-legend i{display:inline-block;vertical-align:middle;margin-right:.5rem}
 .a-legend .dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--fg);opacity:.6}
+.a-legend .dia{width:.5rem;height:.5rem;background:var(--fg);opacity:.6;transform:rotate(45deg)}
 .a-legend .hub{width:.75rem;height:.75rem;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
 .a-legend .arc{width:1.25rem;height:.5rem;border:1.5px solid var(--acc);border-color:var(--acc) transparent transparent;border-radius:50% 50% 0 0;opacity:.8}
 .a-legend .ln{width:1.25rem;height:0;border-top:1.5px solid var(--mut)}
@@ -494,7 +502,7 @@ html body main{max-width:84rem;padding-top:.25rem}
 JS = r"""(()=>{'use strict';
 const D=JSON.parse(document.getElementById('a-data').textContent);
 const $=s=>document.getElementById(s),RM=matchMedia('(prefers-reduced-motion: reduce)'),ID=/^[a-z0-9-]{3,60}$/,PHONE=matchMedia('(max-width: 760px)');
-const N=D.nodes.map((a,i)=>({i,id:a[0],t:a[1],piece:a[2]===1,f:a[3],x:a[4],y:a[5],err:a[6],about:a[7],kq:a[8]||'',adj:[],sx:0,sy:0}));
+const N=D.nodes.map((a,i)=>({i,id:a[0],t:a[1],piece:a[2]===1,f:a[3],x:a[4],y:a[5],err:a[6],about:a[7],kq:a[8]||'',kd:a[9]||'',adj:[],sx:0,sy:0}));
 const F=D.fields.map((a,i)=>({i,key:a[0],label:a[1],x:a[2],y:a[3],r:a[4],n:a[5],short:a[6]}));
 const byId=new Map(N.map(n=>[n.id,n]));
 const L=D.links.map((a,k)=>{const l={k,a:N[a[0]],b:N[a[1]],type:D.types[a[2]],note:a[3]};l.cross=l.a.f>=0&&l.b.f>=0&&l.a.f!==l.b.f;l.piece=l.a.piece||l.b.piece;
@@ -503,6 +511,7 @@ N.forEach(n=>{n.deg=n.adj.length;n.nb=new Set(n.adj.map(l=>l.a===n?l.b:l.a));
  n.rw=n.piece?6+1.9*Math.sqrt(n.adj.filter(l=>!(l.a===n?l.b:l.a).piece).length):2.2+1.0*Math.sqrt(n.deg)});
 const top=new Set();F.forEach(f=>N.filter(n=>n.f===f.i).sort((a,b)=>b.deg-a.deg||a.t.localeCompare(b.t)).slice(0,3).forEach((n,r)=>{n.top=r+1;top.add(n)}));
 const fieldOf=n=>n.f>=0?F[n.f].label:'Shared building block';
+const kindOf=n=>(n.kd?n.kd+' · ':'')+fieldOf(n);
 const shortT=(t,m)=>t.length>m?t.slice(0,m-1).trimEnd()+'…':t;
 const live=$('a-live');const say=t=>{live.textContent='';setTimeout(()=>{live.textContent=t},40)};
 const REV=D.reverse,verbOf=(l,from)=>{const v=l.a===from?l.type:(REV[l.type]||l.type);return v.charAt(0).toUpperCase()+v.slice(1)};
@@ -538,6 +547,8 @@ function fitNodes(ns,pad){if(!ns.length)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9
  const k=Math.min((v.x1-v.x0-2*p)/Math.max(x1-x0,60),(v.y1-v.y0-2*p)/Math.max(y1-y0,60),fitK*5);centreOn((x0+x1)/2,(y0+y1)/2,k,650)}
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,easeOut=t=>1-Math.pow(1-t,3);
 function nbOf(n){const s=new Set([n]);n.nb.forEach(m=>s.add(m));return s}
+// a formula is a dot; an identity, inequality, closed form, distribution or statistic is a diamond
+function mark(n,r){if(n.kd){const q=r*1.3;ctx.moveTo(n.sx,n.sy-q);ctx.lineTo(n.sx+q,n.sy);ctx.lineTo(n.sx,n.sy+q);ctx.lineTo(n.sx-q,n.sy);ctx.closePath()}else{ctx.moveTo(n.sx+r,n.sy);ctx.arc(n.sx,n.sy,r,0,7)}}
 function computeFocus(){const f=hov||sel;if(path){focusSet=new Set(path.nodes);return}
  focusSet=f?nbOf(f):null;if(pinLink&&!hov){focusSet=new Set([pinLink.a,pinLink.b])}}
 function pos(n,e){if(e>=1)return[n.x,n.y];const c=n.f>=0?F[n.f]:{x:0,y:0};const t=.35+.65*e;return[c.x+(n.x-c.x)*t,c.y+(n.y-c.y)*t]}
@@ -565,13 +576,13 @@ function draw(now){need=false;if(!W||stage.hidden)return;now=now||performance.no
   hl.forEach(curve);ctx.strokeStyle=rgba(acc,.9);ctx.lineWidth=Math.max(1.4,lw*2.2);ctx.stroke()}
  const inView=n=>n.sx>-30&&n.sx<W+30&&n.sy>-30&&n.sy<H+30;
  const dimN=n=>(focusSet&&!focusSet.has(n))||(fieldF>=0&&n.f!==fieldF&&!focusSet);
- ctx.beginPath();N.forEach(n=>{if(n.piece||!inView(n)||dimN(n))return;ctx.moveTo(n.sx+n.rs,n.sy);ctx.arc(n.sx,n.sy,n.rs,0,7)});
+ ctx.beginPath();N.forEach(n=>{if(n.piece||!inView(n)||dimN(n))return;mark(n,n.rs)});
  ctx.fillStyle=rgba(fg,(dark?.7:.6)*e);ctx.fill();
- ctx.beginPath();N.forEach(n=>{if(n.piece||!inView(n)||!dimN(n))return;ctx.moveTo(n.sx+n.rs,n.sy);ctx.arc(n.sx,n.sy,n.rs,0,7)});
+ ctx.beginPath();N.forEach(n=>{if(n.piece||!inView(n)||!dimN(n))return;mark(n,n.rs)});
  ctx.fillStyle=rgba(fg,(dark?.16:.13)*e);ctx.fill();
  const gh=fieldF>=0&&!focusSet?(ghosts&&ghosts.f===fieldF?ghosts.s:(ghosts={f:fieldF,s:ghostsOf(fieldF)}).s):null;
- if(gh){ctx.beginPath();gh.forEach(n=>{if(n.piece||!inView(n))return;const r=Math.max(2.5,n.rs*.85);ctx.moveTo(n.sx+r,n.sy);ctx.arc(n.sx,n.sy,r,0,7)});ctx.fillStyle=rgba(col.bg,1);ctx.fill();ctx.lineWidth=1.4;ctx.strokeStyle=rgba(acc,.75);ctx.stroke()}
- if(focusSet){ctx.beginPath();focusSet.forEach(n=>{if(n.piece)return;ctx.moveTo(n.sx+n.rs+.5,n.sy);ctx.arc(n.sx,n.sy,n.rs+.5,0,7)});ctx.fillStyle=rgba(acc,1);ctx.fill()}
+ if(gh){ctx.beginPath();gh.forEach(n=>{if(n.piece||!inView(n))return;mark(n,Math.max(2.5,n.rs*.85))});ctx.fillStyle=rgba(col.bg,1);ctx.fill();ctx.lineWidth=1.4;ctx.strokeStyle=rgba(acc,.75);ctx.stroke()}
+ if(focusSet){ctx.beginPath();focusSet.forEach(n=>{if(n.piece)return;mark(n,n.rs+.5)});ctx.fillStyle=rgba(acc,1);ctx.fill()}
  N.forEach(n=>{if(!n.piece)return;const dim=(focusSet&&!focusSet.has(n))||(fieldF>=0&&!focusSet&&!(gh&&gh.has(n)));const r=n.rs;
   const g=ctx.createRadialGradient(n.sx,n.sy,r*.4,n.sx,n.sy,r*3.2);g.addColorStop(0,rgba(acc,(dim?.08:.38)*e));g.addColorStop(1,rgba(acc,0));
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(n.sx,n.sy,r*3.2,0,7);ctx.fill();
@@ -616,12 +627,12 @@ function select(n,opts={}){sel=n;if(n)hideHint();pinLink=opts.link||null;if(!opt
  renderSheet(n,pinLink);showSheet();
  if(ID.test(n.id))history.replaceState(null,'','#'+n.id);
  if(opts.fit)fitNodes(opts.fit,60);else if(opts.fly!==false)fitNodes([...nbOf(n)],70);else keepInView(n);
- say(`${n.t}. ${fieldOf(n)}. ${n.deg} connection${n.deg===1?'':'s'}.${n.piece?'':' Press Enter to open its page.'}`);req()}
+ say(`${n.t}. ${kindOf(n)}. ${n.deg} connection${n.deg===1?'':'s'}.${n.piece?'':' Press Enter to open its page.'}`);req()}
 function head(kind,title,meta,err,about,open){$('a-skind').textContent=kind;$('a-st').textContent=title;$('a-smeta').textContent=meta;
  const er=$('a-serr');er.hidden=!err;er.textContent=err||'';const ab=$('a-sabout');ab.hidden=!about;ab.textContent=about||'';
  const op=$('a-sopen');if(open&&ID.test(open.id)){op.hidden=false;op.href=open.id+'.html';op.setAttribute('aria-label','Open the formula page: '+open.t)}else op.hidden=true}
 function renderSheet(n,link){const forms=n.adj.map(l=>l.a===n?l.b:l.a).filter(m=>!m.piece),fs=new Set(forms.map(m=>m.f));
- head(n.piece?'Shared building block':fieldOf(n),n.t,n.piece?`${forms.length} formula${forms.length===1?'':'s'} in ${fs.size} field${fs.size===1?'':'s'} rest on it`:`${n.deg} connection${n.deg===1?'':'s'}, ${n.adj.filter(l=>l.cross).length} to other fields`,n.err,n.about,n.piece?null:n);
+ head(n.piece?'Shared building block':kindOf(n),n.t,n.piece?`${forms.length} formula${forms.length===1?'':'s'} in ${fs.size} field${fs.size===1?'':'s'} rest on it`:`${n.deg} connection${n.deg===1?'':'s'}, ${n.adj.filter(l=>l.cross).length} to other fields`,n.err,n.about,n.piece?null:n);
  const box=$('a-scon');box.replaceChildren();
  if(link){const o=link.a===n?link.b:link.a,p=el('div','a-pin');p.append(el('p','k','This connection'));
   const pr=el('p','pair');pr.append(document.createTextNode(link.a.t+' ↔ '+link.b.t));p.append(pr);
@@ -695,7 +706,7 @@ function combo(input,list,onPick,onType,emptyList){let items=[],act=-1;
  const paint=()=>{[...list.children].forEach((li,i)=>li.setAttribute('aria-selected',i===act?'true':'false'));if(act>=0){input.setAttribute('aria-activedescendant',list.children[act].id);list.children[act].scrollIntoView({block:'nearest'})}};
  input.addEventListener('input',()=>{if(onType)onType(input.value);const q=input.value.trim();items=find(q,8);list.replaceChildren();act=-1;
   items.forEach(({n,key},i)=>{const li=el('li');li.id=list.id+'-'+i;li.setAttribute('role','option');
-   const w=key?norm(q).split(/\s+/).find(x=>!n.q.includes(x)):'';li.append(document.createTextNode(n.t),el('span',null,fieldOf(n)+' · '+n.deg+' connections'+(w?` · mentions “${w}”`:'')));
+   const w=key?norm(q).split(/\s+/).find(x=>!n.q.includes(x)):'';li.append(document.createTextNode(n.t),el('span',null,kindOf(n)+' · '+n.deg+' connections'+(w?` · mentions “${w}”`:'')));
    li.addEventListener('pointerdown',ev=>{ev.preventDefault();input.value=n.t;close();onPick(n)});list.append(li)});
   if(!items.length&&q){const li=el('li','none');li.setAttribute('role','option');li.setAttribute('aria-disabled','true');li.id=list.id+'-none';
    li.append(document.createTextNode(`No formula matches “${q}”`));if(emptyList){const b=el('button',null,'Try the List');b.type='button';b.addEventListener('pointerdown',ev=>{ev.preventDefault();close();emptyList()});li.append(b)}list.append(li)}
@@ -793,6 +804,7 @@ def map_page(g: dict, css: str, shell, reverse: dict, out: dict | None = None) -
         "nodes": [[n["id"], n["title"], 0 if n["kind"] == "formula" else 1, fpos.get(n["field"], -1),
                    rr(x), rr(y), error_line(out.get(n["id"]), n.get("error") or "") if n["kind"] == "formula" else "",
                    n.get("about") or "", keywords(out[n["id"]]) if n["id"] in out else ""]
+                  + ([kinds.LABEL[n["entry_kind"]]] if n.get("entry_kind") in kinds.KINDS else [])
                   for n, (x, y) in zip(nodes, lay["xy"])],
         "fields": [[f, labels[f], rr(lay["centre"][f][0]), rr(lay["centre"][f][1]), rr(lay["radius"][f]), count[f], short(f)]
                    for f in order],
@@ -852,9 +864,11 @@ def map_page(g: dict, css: str, shell, reverse: dict, out: dict | None = None) -
         for n in members:
             fid = check_id(n["id"], "formula id", "graph.json")
             err = error_line(out.get(fid), n.get("error") or "")
-            err = f' &middot; {E(err[:1].lower() + err[1:])}' if err and out.get(fid, {}).get("most_exact_formula") else ""
+            err = f' &middot; {E(err[:1].lower() + err[1:])}' if err and (out.get(fid, {}).get("most_exact_formula")
+                                                                         or n.get("entry_kind")) else ""
+            kd = f'{E(kinds.LABEL[n["entry_kind"]])} &middot; ' if n.get("entry_kind") in kinds.KINDS else ""
             rows += (f'<li class="a-row" data-id="{E(fid)}"><a href="{E(fid)}.html"><span>{E(n["title"])}</span>'
-                     f'<small>{deg[fid]} connection{"s" if deg[fid] != 1 else ""}{err}</small></a>'
+                     f'<small>{kd}{deg[fid]} connection{"s" if deg[fid] != 1 else ""}{err}</small></a>'
                      f'<button type="button" data-show="{E(fid)}" aria-label="Show {E(n["title"])} on the map">Map</button></li>')
         gid = "g-" + re.sub(r"[^a-z0-9-]", "-", f)
         groups += (f'<section class="a-group" data-total="{len(members)}" aria-labelledby="{gid}"><h3 id="{gid}">'
@@ -868,6 +882,9 @@ def map_page(g: dict, css: str, shell, reverse: dict, out: dict | None = None) -
     groups = (f'<section class="a-group" data-total="{n_piece}" aria-labelledby="g-shared"><h3 id="g-shared">Shared building blocks '
               f'<span>{n_piece}</span></h3><ul class="a-rows">{prow}</ul></section>') + groups
 
+    some_kinds = any(n.get("entry_kind") in kinds.KINDS for n in nodes)
+    key_kinds = ('<span><i class="dia"></i>Identity, inequality, closed form, distribution or statistic</span>'
+                 if some_kinds else "")
     n_fields = len(order)
     n_all_fields = len({f for v in out.values() for f in v.get("fields", [])}) or n_fields
     field_phrase = (f"{n_all_fields} fields (grouped into {n_fields} primary regions)"
@@ -896,7 +913,7 @@ def map_page(g: dict, css: str, shell, reverse: dict, out: dict | None = None) -
 <div class="a-kb" id="a-kb" tabindex="0" role="application" aria-roledescription="map" aria-label="Map of {_num(n_form)} formulas. Arrow keys move between a formula and its connections; Enter opens the formula; plus and minus zoom; Escape clears. The List view has the same content as text."></div><div class="a-focus"></div>
 <p class="a-hint a-glass" id="a-hint" aria-hidden="true">Drag to move &middot; scroll or pinch to zoom &middot; tap a dot</p>
 <div class="a-zoom a-glass"><button type="button" id="a-zin" aria-label="Zoom in">{ICON_PLUS}</button><button type="button" id="a-zout" aria-label="Zoom out">{ICON_MINUS}</button><button type="button" id="a-zfit" aria-label="Show the whole map">{ICON_FIT}</button></div>
-<details class="a-legend a-glass"><summary>Key</summary><div class="in"><span><i class="dot"></i>Formula (bigger: more links)</span><span><i class="hub"></i>Shared building block</span><span><i class="ln"></i>Link within a field</span><span><i class="arc"></i>Link between fields</span></div></details>
+<details class="a-legend a-glass"><summary>Key</summary><div class="in"><span><i class="dot"></i>Formula (bigger: more links)</span>{key_kinds}<span><i class="hub"></i>Shared building block</span><span><i class="ln"></i>Link within a field</span><span><i class="arc"></i>Link between fields</span></div></details>
 <aside class="a-sheet" id="a-sheet" aria-labelledby="a-st" hidden><button type="button" class="a-grab" id="a-grab" aria-label="Make the panel taller" aria-expanded="false"></button><div class="a-sh">
 <p class="a-kind" id="a-skind"></p><h2 id="a-st"></h2><p class="a-meta" id="a-smeta"></p><p class="a-err" id="a-serr"></p><p class="a-about" id="a-sabout"></p>
 <a class="a-open" id="a-sopen" href="index.html">Open formula &#x203A;</a>

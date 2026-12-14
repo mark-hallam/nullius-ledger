@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from safety import DATA_NOTE, E, clean, load_json, one_line, spec_files  # noqa: E402
+import kinds  # noqa: E402 - the kinds of entry beyond a formula, and the reviewer's rules for them
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://stoodfast.com/"
@@ -35,6 +36,10 @@ LICENCE = "https://github.com/mark-hallam/nullius-ledger/blob/main/LICENSE"
 LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
 ID = re.compile(r"^[a-z0-9-]{3,60}$")
 HAND_LIMIT = 60          # jobs listed per kind done by hand (the rest are counted)
+# Fields that may hold identities, inequalities, closed forms, distributions and statistics as well as formulas (the
+# engine's own list, nullius.library_build.MATH_FIELDS, without "mathematics", whose job reads as it always has).
+KIND_FIELDS = ("number-theory", "combinatorics", "geometry", "linear-algebra", "calculus", "special-functions",
+               "probability", "statistics", "information-theory")
 NEXT = 5                 # jobs per kind in next.json
 
 # The same table as nullius.contribute.MAKERS: which company made an AI, from its model name.
@@ -120,6 +125,11 @@ def load(root: Path = ROOT) -> dict:
             raise SystemExit(f"refused: {f.relative_to(root)} is not valid JSON ({e})") from None
         if isinstance(d, dict) and ID.match(str(d.get("id", ""))):
             specs[d["id"]] = {"data": d, "path": str(f.relative_to(root)), "sha256": hashlib.sha256(raw).hexdigest()}
+            if kinds.kind_of(d, str(f.relative_to(root))) != "formula":
+                pure = root / "library" / "pure" / f"{d['id']}.json"
+                result = (d.get("_checked") or {}).get("checks") if isinstance(d.get("_checked"), dict) else None
+                specs[d["id"]]["status"] = kinds.engine_status(d["id"], result if isinstance(result, dict) else None,
+                                                               load_json(pure) if pure.exists() else None)
     reviews = defaultdict(list)
     for f in sorted((root / "library" / "reviews").glob("*.jsonl")):
         for r in _read_lines(f, root):
@@ -197,19 +207,30 @@ def jobs(d: dict, out: Path | None = None) -> dict:
                "computation or came with no test" if v in ("wrong", "unsure") else
                "needs a second review by an AI from another maker" if n_rev == 1 else
                f"needs {2 - n_rev} reviews by AIs from makers other than its author's")
+        ek = data.get("kind") if kinds.is_kind(data) else None      # an identity, inequality, closed form ...
+        extra, what = {}, "Your AI checks this formula and gives at least one test Nullius can compute."
+        if ek:
+            said = s.get("status") or {}
+            what = (f"Your AI checks this {kinds.LABEL[ek].lower()} by the rules for its kind (entry_kinds.review_rules) "
+                    "and gives at least one test Nullius can compute.")
+            extra = {"entry_kind": ek, "parts": list(kinds.statement(data, ek)["parts"]),
+                     **({"status": {"level": said.get("level"), "summary": said.get("summary")}} if said else {})}
         rows["review"].append({
             "id": f"review/{sid}", "kind": "review", "automated": True,
             "title": f"Review: {one_line(data.get('title', sid))}",
-            "what": "Your AI checks this formula and gives at least one test Nullius can compute.",
+            "what": what,
             "why": why, "_p": (0 if st["confirmed_objections"] else PRIORITY.get(v or "", 2), sid),
             "inputs": {"spec": sid, "spec_path": s["path"], "spec_url": RAW + s["path"], "spec_sha256": s["sha256"],
                        "page": _page(out, sid), "author_maker": st["author_maker"],
                        "reviewed_by_makers": st["independent_makers"],
                        "avoid_makers": sorted(set(st["independent_makers"]) | {st["author_maker"]} - {"unknown"}),
                        "reviewed_by": st["reviewed_by"], "last_verdict": v,
-                       "confirmed_objections": st["confirmed_objections"]},
+                       "confirmed_objections": st["confirmed_objections"], **extra},
             "produces": f"one line appended to library/reviews/{sid}.jsonl",
-            "judged": SHORT["review"], "effort": EFFORT["review"], "command": f"nullius contribute --job review/{sid} --dry-run --out my-job"})
+            "judged": SHORT["review"] + ("; for this kind, a point where the statement is said to fail must lie in "
+                                         "its domain, and a quantile is judged against the cdf (rules: "
+                                         "entry_kinds.review_rules)" if ek else ""),
+            "effort": EFFORT["review"], "command": f"nullius contribute --job review/{sid} --dry-run --out my-job"})
     rows["review"].sort(key=lambda j: j.pop("_p"))
     have = defaultdict(int)
     for s in specs.values():
@@ -232,13 +253,19 @@ def jobs(d: dict, out: Path | None = None) -> dict:
     for key, title in sorted(names.items(), key=lambda kv: (have.get(kv[0], 0), kv[0])):
         if not ID.match(key):
             continue
+        wide = key in KIND_FIELDS               # a field of mathematics or statistics: more kinds of entry than formulas
         rows["spec"].append({
             "id": f"spec/{key}", "kind": "spec", "automated": True,
-            "title": f"{one_line(title)}: a new formula",
-            "what": f"Ask your AI to name a well-known formula of {one_line(title).lower()} that is not in the library yet, "
-                    "and to write its spec: the exact definition in Nullius's language, limits, published values with "
-                    "their sources, and the formula in use.",
-            "why": f"{have.get(key, 0)} {'formula' if have.get(key, 0) == 1 else 'formulas'} so far; add another",
+            "title": f"{one_line(title)}: a new {'entry' if wide else 'formula'}",
+            "what": (f"Ask your AI to name a well-known result of {one_line(title).lower()} that is not in the library "
+                     "yet (a formula, an identity, an inequality, a closed form, a probability distribution or a "
+                     "statistic) and to write its spec in Nullius's language, on the whole domain its source states it "
+                     "for, naming the outside source of every statement and of every table value." if wide else
+                     f"Ask your AI to name a well-known formula of {one_line(title).lower()} that is not in the library yet, "
+                     "and to write its spec: the exact definition in Nullius's language, limits, published values with "
+                     "their sources, and the formula in use."),
+            "why": (f"{have.get(key, 0)} {'entry' if have.get(key, 0) == 1 else 'entries'} so far; add another" if wide else
+                    f"{have.get(key, 0)} {'formula' if have.get(key, 0) == 1 else 'formulas'} so far; add another"),
             "inputs": {"field": key},
             "produces": f"a new file library/specs/{key}/<id>.json", "judged": SHORT["spec"],
             "effort": EFFORT["spec"], "command": f"nullius contribute --job spec/{key} --dry-run --out my-job"})
@@ -260,11 +287,16 @@ def jobs(d: dict, out: Path | None = None) -> dict:
                 "submit": f"{LEDGER}/issues/new?title=Proven%20error%3A%20{sid}",
                 "judged": SHORT["prove-error"], "effort": EFFORT["prove-error"], "command": None})
         if sid not in d["lean"]:
+            ek = data.get("kind") if kinds.is_kind(data) else None
             rows["lean"].append({
                 "id": f"lean/{sid}", "kind": "lean", "automated": False, "optional": True,
                 "title": f"Link a Lean proof: {one_line(data.get('title', sid))}",
-                "what": "Prove in Lean 4 a property of this formula's exact definition (a limit, an identity, that a "
-                        "root exists and is unique) and link it to the spec.",
+                "what": (f"Prove in Lean 4 this {kinds.LABEL[ek].lower()} on its stated domain, or a property of it, and "
+                         "link it to the spec." if ek in ("identity", "inequality", "closed-form") else
+                         "Prove in Lean 4 a property of this entry (that its density totals 1, a moment, a stated "
+                         "value) and link it to the spec." if ek else
+                         "Prove in Lean 4 a property of this formula's exact definition (a limit, an identity, that a "
+                         "root exists and is unique) and link it to the spec."),
                 "inputs": {"spec": sid, "spec_path": s["path"], "spec_url": RAW + s["path"], "page": _page(out, sid),
                            "guide": LEAN},
                 "produces": "a pull request on stoodfast-lean", "judged": SHORT["lean"], "effort": EFFORT["lean"],
@@ -274,6 +306,22 @@ def jobs(d: dict, out: Path | None = None) -> dict:
     counts = {k: {"open": len(v), "listed": len(v) if k in ("review", "spec") else min(len(v), HAND_LIMIT),
                   "all_in": "jobs.json" if k in ("review", "spec") else f"jobs-{k}.json"} for k, v in rows.items()}
     listed = rows["review"] + rows["spec"] + rows["prove-error"][:HAND_LIMIT] + rows["lean"][:HAND_LIMIT]
+    held = sorted({x["inputs"]["entry_kind"] for x in rows["review"] if x["inputs"].get("entry_kind")},
+                  key=kinds.KINDS.index)
+    # the reviewer's rules for an entry of mathematics or statistics, as the engine gives them (only when the library
+    # holds such an entry to review)
+    entry_kinds = {"entry_kinds": {
+        "about": "An entry whose inputs.entry_kind is one of these is a statement of mathematics or statistics, not a "
+                 "formula for a quantity. Its review follows the engine's rules for its kind "
+                 "(nullius.library_build.KIND_REVIEW).",
+        "open_reviews": {k: sum(x["inputs"].get("entry_kind") == k for x in rows["review"]) for k in held},
+        "review_rules": kinds.REVIEW_RULES, "tests": kinds.REVIEW_TESTS,
+        "status": "inputs.status is Nullius's own status of the entry (its level and its sentence): proven, proven in "
+                  "part, or checked, which is evidence and never a proof."}} if held else {}
+    return {**_jobs_head(rows, counts, eligible, specs, listed), **entry_kinds}
+
+
+def _jobs_head(rows, counts, eligible, specs, listed) -> dict:
     return {"format": 1, "about": "Open jobs for Stoodfast, the library of exact science formulas: do one with your own "
             "AI and send it as a pull request; the referee checks it by computation. How: " + BASE + "contribute/llms.txt. "
             f"This file holds every review and spec job, and the first {HAND_LIMIT} of each specialist kind (prove-error, "
@@ -430,6 +478,8 @@ def guide_text(j: dict) -> str:
         "maintainers' `_checked` block.", "",
         "## What the referee checks", "",
         f"- Reviews: {JUDGED['review']}",
+        *([f"- Reviews of an identity, inequality, closed form, distribution or statistic (a job whose inputs.entry_kind "
+           f"is set): {kinds.REVIEW_RULES} {kinds.REVIEW_TESTS}"] if j.get("entry_kinds") else []),
         f"- Specs: {JUDGED['spec']}",
         "- Every pull request: it may only add (nothing in the ledger or library is edited, moved or removed), and it is "
         "re-judged from scratch by the pinned referee before anything is merged.", "",
@@ -658,6 +708,8 @@ def _rows(j: dict, kind: str, n: int = 4) -> str:
         if kind == "lean":
             links.append(f'<a href="{E(LEAN)}">How to contribute a Lean proof &rsaquo;</a>')
         detail = {"spec": x.get("why"), "review": _review_meta(x)}.get(kind)
+        if kind == "review" and inp.get("entry_kind") in kinds.KINDS:      # say what kind of entry is to be reviewed
+            detail = kinds.LABEL[inp["entry_kind"]] + (". " + detail if detail else "")
         cmd = ""
         if x.get("command"):
             if kind == "review":

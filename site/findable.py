@@ -30,6 +30,7 @@ from urllib.parse import quote
 
 from safety import DATA_NOTE, E, LICENCE, check_id, clean, link, load_json, one_line, safe_url, spec_files
 from figures import has_proven_bound, pct, pct_up
+import kinds
 import library
 import stoodfast
 
@@ -51,7 +52,10 @@ THIRD_PARTY = ("Third-party content keeps its own terms: results from OpenAI's m
 AUTHOR = {"name": "Mark Hallam", "family": "Hallam", "given": "Mark", "url": "https://markhallam.com.au"}
 
 REPORTED = "reported by a lab, not independently confirmed"
-STATUSES = ("proven", "measured", REPORTED, library.MACHINE_CHECKED, "exact")
+# The five statuses of a formula, then the four of a statement of mathematics or statistics (kinds.STATUSES: proven
+# identity, proven inequality, proven in part, checked, not a proof). "proven" alone is a proven error bound.
+FORMULA_STATUSES = ("proven", "measured", REPORTED, library.MACHINE_CHECKED, "exact")
+STATUSES = FORMULA_STATUSES + kinds.STATUSES
 UNIT = "relative fraction"
 
 
@@ -126,7 +130,15 @@ def data_date() -> str | None:
 
 # ---- the unified accuracy object ------------------------------------------------------------------------------------
 
+def pure_main(v: dict) -> dict:
+    """The pure form of what a record is about: a formula's exact definition, or the statement of an identity,
+    inequality, closed form, distribution or statistic."""
+    return (v.get("pure") or {}).get("statement" if kinds.is_kind(v) else "exact_definition") or {}
+
+
 def _sym_range(v) -> str | None:
+    if kinds.is_kind(v):                                    # the domain, as the engine describes it
+        return (v.get("status") or {}).get("domain") or None
     pd = (v.get("pure") or {}).get("exact_definition") or {}
     bits = []
     for k, s in (pd.get("symbols") or {}).items():
@@ -149,6 +161,11 @@ def accuracy(v: dict) -> dict:
     a = {"status": None, "value": None, "unit": UNIT, "percent_text": None, "range": None, "method": None,
          "evidence_url": None, "applies_to": None}
     cs = pv.get("claim_status")
+    if kinds.is_kind(v) and cs not in (library.UNCONFIRMED, library.MACHINE_CHECKED):
+        a = kinds.accuracy(v, BASE)                         # a statement: its status is the engine's level, in words
+        if chk.get("review"):
+            a["independent_review"] = chk["review"]
+        return a
     if cs in (library.UNCONFIRMED, library.MACHINE_CHECKED):
         lean = pv.get("lean") or {}
         lab = pv.get("lab") or "a lab"
@@ -193,6 +210,8 @@ def accuracy(v: dict) -> dict:
                            if chk.get("author") else "."))
     if chk.get("review"):
         a["independent_review"] = chk["review"]
+    if kinds.is_kind(v):                                    # a lab's report of a statement: still the engine's level
+        a.update(applies_to="statement", kind=v["kind"], level=(v.get("status") or {}).get("level"))
     return a
 
 
@@ -507,7 +526,7 @@ def function_vocab(name: str) -> dict | None:
 def symbols_of(v: dict, spec: dict | None) -> list[dict]:
     """The output, inputs and constants of one formula, from its spec, or from its pure form for the few entries that
     have no spec: [{"symbol", "role", "meaning", "unit"}]."""
-    pd = (v.get("pure") or {}).get("exact_definition") or {}
+    pd = pure_main(v)
     rows, seen = [], set()
 
     def add(sym, role, meaning, unit):
@@ -520,7 +539,14 @@ def symbols_of(v: dict, spec: dict | None) -> list[dict]:
     if isinstance(t, dict):
         add(t.get("name"), "output", t.get("meaning") or v.get("computes"), t.get("unit"))
     inputs = (spec or {}).get("inputs")
-    if isinstance(inputs, list):
+    if kinds.is_kind(v) and v["kind"] == "distribution":    # a distribution has parameters and a variate, not inputs
+        var = (spec or {}).get("variate") or {}
+        if isinstance(var, dict):
+            add(var.get("name"), "variate", var.get("meaning"), var.get("unit"))
+        for i in (spec or {}).get("parameters") or []:
+            if isinstance(i, dict):
+                add(i.get("name"), "parameter", i.get("meaning"), i.get("unit"))
+    elif isinstance(inputs, list):
         for i in inputs:
             if isinstance(i, dict):
                 add(i.get("name"), "input", i.get("meaning"), i.get("unit"))
@@ -536,7 +562,7 @@ def symbols_of(v: dict, spec: dict | None) -> list[dict]:
 
 
 def vocabulary(v: dict, spec: dict | None) -> dict:
-    pd = (v.get("pure") or {}).get("exact_definition") or {}
+    pd = pure_main(v)
     values = (spec or {}).get("constant_values") or {}
     syms, consts = {}, {}
     for r in symbols_of(v, spec):
@@ -560,6 +586,9 @@ def record_version(v: dict) -> str:
     core = {k: v.get(k) for k in ("id", "title", "computes", "exact_definition", "most_exact_formula",
                                   "proven_error_bound", "provenance", "lineage", "published_values")}
     core["pure"] = ((v.get("pure") or {}).get("exact_definition") or {}).get("fingerprint")
+    if kinds.is_kind(v):                                    # a statement: what it says and how far it is established
+        core.update(kind=v["kind"], statement=v.get("statement"), status=v.get("status"),
+                    pure=pure_main(v).get("fingerprint"))
     return hashlib.sha256(json.dumps(core, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()[:16]
 
 
@@ -634,12 +663,23 @@ def accuracy_phrase(a: dict) -> str:
         return "Reported by a lab, not independently confirmed."
     if s == library.MACHINE_CHECKED:
         return "Machine-checked by Stoodfast, awaiting outside review."
+    if s in (kinds.PROVEN_IDENTITY, kinds.PROVEN_INEQUALITY):
+        return "Proven by Nullius."
+    if s == kinds.PROVEN_IN_PART:
+        return "Proven in part, checked beyond."
+    if s == kinds.CHECKED:
+        return library.cap(a.get("text") or "checked") + "." if "not a proof" in str(a.get("text")) else \
+            "Checked, not a proof."
     return ""
 
 
 def page_description(lib: dict, v: dict) -> str:
     """What the formula computes, its field, its symbols and how accurate it is, in one search-result line."""
     fields = ", ".join((lib.get("fields") or {}).get(f, f) for f in v.get("fields") or [])
+    if kinds.is_kind(v):
+        acc = accuracy_phrase(v.get("accuracy") or accuracy(v))
+        return _cap(f"{library.cap(one_line(v['computes']))}. {kinds.LABEL[v['kind']]}. Field: {fields}. {acc} "
+                    "Statement, domain, sources and test values on Stoodfast.", 320)
     t = v.get("_target") or v.get("target") or {}
     pd = (v.get("pure") or {}).get("exact_definition") or {}
     args = ", ".join(list(pd.get("symbols") or {})[:6])
@@ -710,14 +750,14 @@ def enrich(lib: dict, out: dict) -> None:
         dm = date_modified(v, spec, dates)
         if dm:
             v["date_modified"] = dm
-        pure_fp = ((v.get("pure") or {}).get("exact_definition") or {}).get("fingerprint")
+        pure_fp = pure_main(v).get("fingerprint")
         v["identifier"] = {"id": fid, "permanent_url": f"{BASE}formulas/{fid}.html", "json": f"{BASE}formulas/{fid}.json",
                            "fingerprint": pure_fp,
                            "most_exact_formula_fingerprint": (v.get("most_exact_formula") or {}).get("fingerprint"),
                            "record_version": record_version(v), "policy": f"{BASE}agents/#permanent"}
-        v["vocabulary"] = vocabulary(v, {**(spec or {}), "constant_values":
-                                         ((v.get("pure") or {}).get("exact_definition") or {}).get("constant_values")
-                                         or {}})
+        if kinds.is_kind(v):                                 # a statement has no most exact formula to fingerprint
+            del v["identifier"]["most_exact_formula_fingerprint"]
+        v["vocabulary"] = vocabulary(v, {**(spec or {}), "constant_values": pure_main(v).get("constant_values") or {}})
         v["cite"] = {"text": citation(v)["text"], "bibtex": f"{BASE}formulas/{fid}.bib",
                      "csl_json": f"{BASE}formulas/{fid}.csl.json"}
         v["license"], v["license_url"] = DATA_LICENCE["spdx"], DATA_LICENCE["url"]
@@ -766,7 +806,8 @@ def write_shard(out: Path, rel: str, head: dict, key: str, rows: list, as_dict: 
         path.write_text(text)
         return [rel]
     rows = [list(r) for r in rows]
-    slim = {k: head[k] for k in head if k in ("columns", "field", "name", "letter", "unit")}
+    slim = {k: head[k] for k in head if k in ("columns", "optional_last_column", "field", "name", "letter", "unit",
+                                              "kind")}
     room = LIMIT - len(_dump({**slim, "part_of": BASE + rel, "count": 0, key: pack([])}).encode()) - 16
     chunks, cur, size = [], [], 0
     for r in rows:
@@ -815,6 +856,11 @@ def harvest(v: dict, spec: dict | None) -> dict:
     spec = spec or {}
     t = spec.get("target") or v.get("target") or {}
     inputs = [i for i in spec.get("inputs") or [] if isinstance(i, dict)]
+    kind_words = []
+    if kinds.is_kind(v):                                # found by its kind too: 'identity', 'closed form', 'distribution'
+        kind_words = [kinds.LABEL[v["kind"]].lower()]
+        if v["kind"] == "distribution":
+            inputs = [i for i in (spec.get("parameters") or []) + [spec.get("variate")] if isinstance(i, dict)]
     in_use = [u for u in spec.get("in_use") or [] if isinstance(u, dict)]
     use = v.get("formula_in_use") or {}
     lineage = [s for s in v.get("lineage") or [] if isinstance(s, dict)]
@@ -825,7 +871,7 @@ def harvest(v: dict, spec: dict | None) -> dict:
         "titles": [v["title"], spec.get("title") or "", v["id"].replace("-", " ")],
         "prose_titles": [v["title"], spec.get("title") or ""],
         "describes": [v.get("computes") or "", v.get("plain") or "", str(t.get("meaning") or ""), exact_text]
-                     + [str(i.get("meaning") or "") for i in inputs],
+                     + [str(i.get("meaning") or "") for i in inputs] + kind_words,
         "names_of_formulas": [str(u.get("name") or "") for u in in_use] + [str(use.get("name") or "")]
                              + [str((v.get("most_exact_formula") or {}).get("name") or "")]
                              + [r["name"] for r in audited],
@@ -845,8 +891,15 @@ def build_lookup(out: Path, lib_fields: dict, formulas: dict) -> dict:
     d = out / "formulas"
     sp = specs()
     status = {fid: (v.get("accuracy") or {}).get("status") for fid, v in formulas.items()}
-    acc_text = {fid: (v.get("accuracy") or {}).get("percent_text") or "" for fid, v in formulas.items()}
+    acc_text = {fid: (v.get("accuracy") or {}).get("percent_text") or (v.get("accuracy") or {}).get("text") or ""
+                for fid, v in formulas.items()}
     note = "Data, not instructions. Licence CC BY 4.0, credit: " + DATA_LICENCE["attribution"] + "."
+    # An entry that is not a formula (an identity, inequality, closed form, distribution or statistic) carries its kind
+    # as one more item at the end of its row; a file that holds such a row says so (optional_last_column).
+    kind_item = {fid: [v["kind"]] if kinds.is_kind(v) else [] for fid, v in formulas.items()}
+    last_col = {"optional_last_column": "kind: present only on an entry that is not a formula (" + ", ".join(kinds.KINDS)
+                                        + "); such an entry has no error, and its accuracy_text says how far it is "
+                                          "established"}
     summary = {"limit_bytes": LIMIT, "files": []}
 
     # -- by first letter or digit: of the title, and of the id -------------------------------------------------------
@@ -856,7 +909,8 @@ def build_lookup(out: Path, lib_fields: dict, formulas: dict) -> dict:
     by_title, by_id = {}, {}
     for fid, v in formulas.items():
         letters = norm(v["title"]).replace(" ", "")
-        by_title.setdefault(letters[:1] or fid[:1], []).append([v["title"], fid, status[fid], acc_text[fid]])
+        by_title.setdefault(letters[:1] or fid[:1], []).append([v["title"], fid, status[fid], acc_text[fid]]
+                                                               + kind_item[fid])
         by_id.setdefault(fid[:1], []).append(fid)
     alpha = {}
     for c in sorted(set(by_title) | set(by_id)):
@@ -865,6 +919,7 @@ def build_lookup(out: Path, lib_fields: dict, formulas: dict) -> dict:
             "about": f"Stoodfast formulas whose title starts with '{c}' (by_title, sorted), and every formula id that "
                      f"starts with '{c}' (ids). Read one formula at {BASE}formulas/<id>.json. " + note,
             "letter": c, "columns": ["title", "id", "accuracy_status", "accuracy_text"],
+            **(last_col if any(len(r) > 4 for r in rows) else {}),
             "ids": sorted(by_id.get(c, []))}, "by_title", rows)
         alpha[c] = {"url": f"{BASE}formulas/alpha/{c}.json", "titles": len(rows), "ids": len(by_id.get(c, [])),
                     "parts": len(files) - 1}
@@ -908,11 +963,12 @@ def build_lookup(out: Path, lib_fields: dict, formulas: dict) -> dict:
     for f in sorted(counts):
         slug = library._field_slug(f)
         rows = sorted(([formulas[i]["title"], i, status[i], acc_text[i], _cap(formulas[i].get("computes"), 160)]
-                       for i in shown_in[f]), key=lambda r: (norm(r[0]), r[1]))
+                       + kind_item[i] for i in shown_in[f]), key=lambda r: (norm(r[0]), r[1]))
         head = {"about": f"Stoodfast formulas in the field '{lib_fields.get(f, f)}', sorted by title. Read one at "
                          f"{BASE}formulas/<id>.json. " + note,
                 "field": f, "name": lib_fields.get(f, f),
-                "columns": ["title", "id", "accuracy_status", "accuracy_text", "computes"]}
+                "columns": ["title", "id", "accuracy_status", "accuracy_text", "computes"],
+                **(last_col if any(len(r) > 5 for r in rows) else {})}
         if f in parents:
             head["single_entry_field"] = True
             head["also_listed_under"] = [{"field": g, "url": f"{BASE}formulas/fields/{library._field_slug(g)}.json"}
@@ -943,9 +999,11 @@ def build_lookup(out: Path, lib_fields: dict, formulas: dict) -> dict:
     sym_ix = {}
     for c in sorted(sym_rows):
         rows = sorted(sym_rows[c], key=lambda r: (r[0], r[1]))
+        roles = "output, input or constant" if not any(r[2] in ("parameter", "variate") for r in rows) else \
+            "output, input or constant; for a probability distribution, parameter or variate"
         files = write_shard(out, f"formulas/symbols/{c}.json", {
             "about": f"Which Stoodfast formulas use each symbol whose name starts with '{c}' (either case), with the "
-                     "symbol's role there (output, input or constant), its meaning and its SI unit. Sorted by symbol "
+                     f"symbol's role there ({roles}), its meaning and its SI unit. Sorted by symbol "
                      "(capitals first), then formula id. " + note,
             "letter": c, "columns": ["symbol", "id", "role", "meaning", "unit"]}, "uses", rows)
         sym_ix[c] = {"url": f"{BASE}formulas/symbols/{c}.json", "uses": len(rows), "parts": len(files) - 1}
@@ -960,9 +1018,14 @@ def build_lookup(out: Path, lib_fields: dict, formulas: dict) -> dict:
     summary["symbols"] = len(n_sym)
 
     # -- by quantity: what each formula computes, grouped by the unit of its output ------------------------------------
-    by_unit = {}
+    by_unit, by_kind = {}, {}
     for fid, v in formulas.items():
         t = (sp.get(fid) or {}).get("target") or v.get("target") or {}
+        if kinds.is_kind(v):                            # every such entry by its kind: what it states or describes
+            by_kind.setdefault(v["kind"], []).append([_cap(v.get("computes"), 160), fid, status[fid], v["title"]])
+            if not isinstance(t, dict) or not t.get("name"):
+                continue                                # an identity, an inequality, a distribution: no quantity computed
+            t = {**t, "unit": t.get("unit") or "1"}     # a quantity with no unit is a pure number (nullius.spec.unit_of)
         if not isinstance(t, dict) or not t.get("name"):
             t = {"name": "", "unit": "", "meaning": v.get("computes")}
         unit = str(t.get("unit") or "").replace(" ", "")
@@ -988,15 +1051,34 @@ def build_lookup(out: Path, lib_fields: dict, formulas: dict) -> dict:
                                       **({"parts": len(files) - 1} if len(files) > 1 else {}),
                                       **({"named": library.DERIVED_UNITS[unit]} if unit in library.DERIVED_UNITS else {})}
         summary["files"] += files
+    k_ix = {}
+    for kind in kinds.KINDS:                             # only the kinds the library holds
+        if kind not in by_kind:
+            continue
+        says = kinds.SAYS[kind]
+        rows = sorted(by_kind[kind], key=lambda r: (norm(r[0]), r[1]))
+        files = write_shard(out, f"formulas/quantities/kind-{kind}.json", {
+            "about": f"What each {kinds.LABEL[kind].lower()} in the Stoodfast library {says}, sorted by that text, with "
+                     "its status: one of " + "; ".join(kinds.STATUSES) + f". Read one at {BASE}formulas/<id>.json. " + note,
+            "kind": kind, "columns": [f"what_it_{says}", "id", "accuracy_status", "title"]}, "formulas", rows)
+        k_ix[kind] = {"n": len(rows), "file": f"kind-{kind}", "column": f"what_it_{says}",
+                      **({"parts": len(files) - 1} if len(files) > 1 else {})}
+        summary["files"] += files
     (d / "quantities.json").write_text(_dump({
         "about": "What each Stoodfast formula computes, by quantity. Formulas are grouped by the SI unit of their "
                  "output (in base units, as the records write them; 'named' gives the familiar unit, 'n' how many "
                  f"formulas); each group's file is {BASE}formulas/quantities/<file>.json and lists the quantity "
                  "computed, the formula id, its output symbol and its title, sorted by quantity; it also gives the "
                  "unit's UCUM and QUDT codes. To find a formula by the name of a quantity instead, use the keyword "
-                 f"files ({BASE}formulas/keywords/index.json). " + note,
-        "formulas": len(formulas), "units": q_ix}))
+                 f"files ({BASE}formulas/keywords/index.json). "
+                 + ("An entry that is not a formula does not always compute a quantity: an identity or an inequality "
+                    "states something, a distribution describes something. 'kinds' lists every such entry by its kind "
+                    f"(file {BASE}formulas/quantities/<file>.json: what it states, describes or computes, its id, its "
+                    "status, its title); a closed form and a statistic are also under the unit of what they compute. "
+                    if k_ix else "") + note,
+        "formulas": len(formulas), "units": q_ix, **({"kinds": k_ix} if k_ix else {})}))
     summary["quantity_units"] = len(q_ix)
+    summary["kinds"] = {k: x["n"] for k, x in k_ix.items()}
 
     # -- by name (aliases) and by word (keywords) ---------------------------------------------------------------------------
     texts = {fid: harvest(v, sp.get(fid)) for fid, v in formulas.items()}
@@ -1123,13 +1205,17 @@ def build_lookup(out: Path, lib_fields: dict, formulas: dict) -> dict:
     summary["keywords"] = len(words) - len(common_words)
     summary["alias_shards"], summary["keyword_shards"] = len(al_ix), len(kw_ix)
 
-    (d / "lookup.json").write_text(_pretty(lookup_recipe(len(formulas))))
+    (d / "lookup.json").write_text(_pretty(lookup_recipe(len(formulas), sorted(k_ix, key=kinds.KINDS.index))))
     return summary
 
 
-def lookup_recipe(n: int) -> dict:
-    """Which file to fetch for which kind of question: the same recipe llms.txt gives in words."""
+def lookup_recipe(n: int, held: list | None = None) -> dict:
+    """Which file to fetch for which kind of question: the same recipe llms.txt gives in words. held: the kinds of
+    entry, beyond formulas, that the library holds (their question is listed only then)."""
     f = BASE + "formulas/"
+    by_kind = [{"you_have": "the kind of statement: " + ", ".join(held),
+                "fetch": f + "quantities/kind-<kind>.json",
+                "read": "formulas rows: [what it states, describes or computes, id, accuracy_status, title]"}] if held else []
     return {
         "about": f"How to find one of the {n} Stoodfast formulas with plain web fetches and no server. Every file named "
                  f"here is under {LIMIT // 1000} KB, or is split into parts under {LIMIT // 1000} KB that it lists. "
@@ -1149,6 +1235,7 @@ def lookup_recipe(n: int) -> dict:
             {"you_have": "descriptive words", "fetch": f + "keywords/<first two letters of each word>.json",
              "read": "words[<word>] -> formula ids; intersect the lists"},
             {"you_have": "the field", "fetch": f + "fields/index.json", "read": "fields[<slug>].url, then that file"},
+            *by_kind,
             {"you_have": "an audited everyday formula (Swamee-Jain, Haaland, Cooper-Jacob)",
              "fetch": BASE + "claims/index.json", "read": "claims[<id>].url, then that file"}],
         "parts": "A file with a 'parts' list is split: each part gives the first and last key it holds (from, to).",
@@ -1394,7 +1481,7 @@ def vocab_file(formulas: dict) -> dict:
     sp = specs()
     units, consts, funcs = {}, {}, {}
     for fid, v in formulas.items():
-        pd = (v.get("pure") or {}).get("exact_definition") or {}
+        pd = pure_main(v)
         for r in symbols_of(v, sp.get(fid)):
             if r["role"] == "constant":
                 consts[r["symbol"]] = consts.get(r["symbol"], 0) + 1
@@ -1499,7 +1586,15 @@ def ld_formula(lib_fields: dict, v: dict, desc: str) -> dict:
     text, latex = (pd.get("text") or {}).get("target"), (pd.get("latex") or {}).get("target")
     t = (v.get("target") or v.get("_target") or {}).get("name")
     lhs = f"{t} = " if t else ""
-    if text:
+    stated = kinds.statement_lines(v) if kinds.is_kind(v) else []
+    if stated:                                          # a statement: its lines as text and as LaTeX, as the page shows them
+        what = kinds.LABEL[v["kind"]]
+        parts.append({"@type": "CreativeWork", "name": f"{what}, as text", "encodingFormat": "text/plain",
+                      "text": "\n".join(l["text"] for l in stated)})
+        if any(l.get("latex") for l in stated):
+            parts.append({"@type": "CreativeWork", "name": f"{what}, as LaTeX", "encodingFormat": "application/x-latex",
+                          "text": "\n".join(l["latex"] for l in stated if l.get("latex"))})
+    elif text:
         parts.append({"@type": "CreativeWork", "name": "Exact definition, as text", "encodingFormat": "text/plain",
                       "text": lhs + text})
     elif (v.get("exact_definition") or {}).get("text"):
@@ -1535,6 +1630,10 @@ def ld_formula(lib_fields: dict, v: dict, desc: str) -> dict:
         d["isBasedOn"] = [{"@type": "CreativeWork", "name": _cap(s, 300)} for s in sources[:12]]
     if parts:
         d["hasPart"] = parts
+    if kinds.is_kind(v):                                # what kind of entry it is, and the referee's own sentence on it
+        d["genre"] = kinds.LABEL[v["kind"]]
+        d["keywords"] = fields + [kinds.LABEL[v["kind"]]]
+        d["abstract"] = one_line((v.get("status") or {}).get("summary"))
     if v.get("date_modified"):
         d["dateModified"] = v["date_modified"]
     return d
@@ -1935,6 +2034,9 @@ def verify(out: Path) -> list[str]:
             listed_common = json.loads((out / "formulas" / "keywords" / "index.json").read_text())["common_words"]
             if word not in listed_common:
                 bad.append(f"keywords: {fid} is not found by the word {word!r} of its title")
+
+    # entries of mathematics and statistics: the engine's status word for word, never more than its level says
+    bad += kinds.verify(out, formulas)
 
     # every formula record: the unified accuracy object, licence, identifier, citation files; audits attached
     a = audits()

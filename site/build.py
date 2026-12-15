@@ -427,6 +427,15 @@ def main():
           f"{f['claims']} audited claims, {f['manifest_files']} files in manifest.json")
     print(f"{len(laws)} laws from {sum(1 + x['replications'] for x in laws)} records ->", out,
           {LEVEL_NAME[k]: sum(1 for x in laws if x["level"] == k) for k in LEVEL_NAME})
+    # The contract: every data file must match its schema in openapi.json, which the connector and the packages
+    # read these files by. A change of shape that the contract does not describe stops the build here.
+    import subprocess
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "check_contract.py"), str(out),
+                        "--openapi", str(ROOT / "site" / "static" / "openapi.json"), "--sample", "0"],
+                       capture_output=True, text=True)
+    print("contract:", (r.stdout.strip().splitlines() or ["(no output)"])[-1])
+    if r.returncode != 0:
+        raise SystemExit("the built files do not match openapi.json:\n" + r.stdout[-3000:] + r.stderr[-1000:])
 
 
 if __name__ == "__main__":

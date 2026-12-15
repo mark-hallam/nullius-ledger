@@ -261,8 +261,8 @@ def r7_design_checks():
 
     # Home: single BETA badge, distinct proven counts, Start here, no floating copy buttons
     home_html = stoodfast.home(lib_entries, graph, findings_feed)
-    beta_count = home_html.count('class="beta"')
-    check("home shows BETA once", beta_count == 1, f"count={beta_count}")
+    beta_count = len(re.findall(r'class="beta"|in beta\b|Status: beta|>\s*Beta\s*<', home_html))
+    check("home carries no beta label", beta_count == 0, f"count={beta_count}")
     check("home has Start here section", 'id="start-here"' in home_html)
     check("home distinguishes the two proven counts",
           "library formulas with a proven error bound" in home_html
@@ -1138,6 +1138,8 @@ def math_kinds():
         tree, site = Path(t) / "repo", Path(t) / "site"
         for name in ("site", "library", "ledger"):
             shutil.copytree(ROOT / name, tree / name, ignore=shutil.ignore_patterns("__pycache__"))
+        (tree / "tools").mkdir()                      # the build ends by checking its files against the contract
+        shutil.copyfile(ROOT / "tools" / "check_contract.py", tree / "tools" / "check_contract.py")
         have = {p.stem for p in (tree / "library" / "specs").glob("*/*.json")}
         added = {}
         for p in specs:                                   # an example the library already holds is tested as the library's

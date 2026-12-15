@@ -233,7 +233,7 @@ def shell(title: str, body: str, active: str = "", depth: int = 0, desc: str = "
             f'(credit &ldquo;Stoodfast (stoodfast.com), by Mark Hallam&rdquo;), code Apache 2.0: '
             f'<a href="{up}agents/#licence">details</a>.</span>'
             f'<span>A reference, not professional advice.</span>'
-            f'<span>Stoodfast is in beta. It is the work of Mark Hallam: more at '
+            f'<span>Stoodfast is the work of Mark Hallam: more at '
             f'<a href="https://markhallam.com.au" rel="author">markhallam.com.au</a>.</span></div></footer>'
             f'<script>{SITE_JS}</script></body></html>')
 
@@ -242,7 +242,7 @@ def header(active: str = "", depth: int = 0) -> str:
     up = "../" * depth
     cur = ' aria-current="page"'
     nav = "".join(f'<a href="{up}{href}"{cur if name == active else ""}>{E(name)}</a>' for name, href in NAV)
-    return (f'<header class="bar"><div class="in"><a class="brand" href="{up}./">Stoodfast<span class="beta">Beta</span></a><a class="by" '
+    return (f'<header class="bar"><div class="in"><a class="brand" href="{up}./">Stoodfast</a><a class="by" '
             f'href="{up}verify/">verified by Nullius<span class="by-sub">, an open referee</span></a><nav class="nav" aria-label="Sections">{nav}</nav><details class="menu">'
             f'<summary aria-expanded="false">Menu</summary><nav class="sheet" aria-label="Sections">{nav}</nav></details></div></header>')
 
@@ -910,7 +910,7 @@ def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int |
     lines = ["# Stoodfast", "", f"> The formulas of science in their pure, exact form ({len(lib)} so far, growing), with "
              "the most exact everyday version, verified by Nullius (an open referee: Lean units proofs, data and exact-theory gates, proven error bounds, "
              "a public append-only ledger). Agent first and agent agnostic.", "",
-             "Status: beta. Stoodfast is the work of Mark Hallam (https://markhallam.com.au).", "",
+             "Stoodfast is the work of Mark Hallam (https://markhallam.com.au).", "",
              DATA_NOTE + " Some text is written by contributors, and ai-science.json is collected from other sites.", "",
              f"Two distinct proven counts: {n_proven} library shortcut formulas carry a proven error bound over their whole range; "
              f"separately, {n_audited} audits of published everyday formulas (among them handbook formulas of Abramowitz and "
@@ -954,7 +954,8 @@ def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int |
              "of: proven identity | proven inequality (Nullius holds its own proof) | proven in part (a window of whole "
              "numbers proven, the rest checked) | checked, not a proof (evidence only); accuracy.value is null.",
              f"- audited_everyday_formulas: published formulas for the same quantity whose quoted accuracy was audited by "
-             f"proof, each with its proven worst error (error_kind relative or absolute), the claim quoted and the verdict; "
+             f"proof, each with its proven worst error (error_kind relative or absolute; an absolute error has no percent: "
+             f"quote its text), the claim quoted and the verdict; "
              f"one audit: {BASE}claims/<id>.json",
              f"- identifier: the id never changes and {f}<id>.html is permanent; fingerprint names the mathematics; "
              "record_version changes when the record does.",
@@ -1455,7 +1456,7 @@ def build(out: Path):
     top = greatest(lib)
     (out / "llms.txt").write_text(guide(lib, top, counts, compact_bytes))
     (out / "stoodfast.json").write_text(json.dumps({
-        "name": "Stoodfast", "status": "beta", "by": {"name": "Mark Hallam", "url": "https://markhallam.com.au"},
+        "name": "Stoodfast", "by": {"name": "Mark Hallam", "url": "https://markhallam.com.au"},
         "about": f"The formulas of science, exact and verified, for people and agents: {len(lib)} so far, growing.",
         "verified_by": "Nullius", "note_for_agents": DATA_NOTE, "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "resources": {"guide": "llms.txt", "agents": "agents/index.json", "lookup_recipe": "formulas/lookup.json",

@@ -420,7 +420,7 @@ REVERSE = {"verified connection": "verified connection", "uses": "used by", "bui
 def _shell(title, body, css, desc="", alt=""):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" '
             f'content="width=device-width,initial-scale=1"><title>{E(title)}</title><meta name="description" '
-            f'content="{E(desc)}">{alt}<style>{css}{CSS_EXTRA}</style></head><body><main>{body}<p class="note" style="margin-top:2.75rem">Stoodfast is in beta. It is the work of '
+            f'content="{E(desc)}">{alt}<style>{css}{CSS_EXTRA}</style></head><body><main>{body}<p class="note" style="margin-top:2.75rem">Stoodfast is the work of '
             f'Mark Hallam: more at <a href="https://markhallam.com.au" rel="author">markhallam.com.au</a>. A reference, '
             f'not professional advice. Licence: data <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">'
             f'CC BY 4.0</a> (credit &ldquo;Stoodfast (stoodfast.com), by Mark Hallam&rdquo;), code Apache 2.0: '

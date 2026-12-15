@@ -2350,7 +2350,7 @@ def verify(out: Path) -> list[str]:
 
     # the pages and files this module writes say nothing private and carry no negative status line
     forbidden = ("no users yet", "0 reviews", "not finished", "no contributions yet", "no corrections", "no errata",
-                 "not yet audited", "/users/", "/private/tmp")
+                 "not yet audited", "stoodfast is in beta", "status: beta", "/users/", "/private/tmp")
     mine = [out / n for n in ("changelog/index.html", "errata/index.html", "privacy/index.html", "changelog.json", "errata.json", "vocab.json",
                               "CITATION.cff", "LICENSE-DATA", "robots.txt", "llms.txt", "formulas/lookup.json")]
     mine += sorted((out / "claims").glob("*"))

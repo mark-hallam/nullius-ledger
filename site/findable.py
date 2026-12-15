@@ -1880,6 +1880,11 @@ def _errata_changes(e: dict) -> str:
             f'<li><a href="../claims/{E(c.get("id"))}.html">{E(c.get("id"))}</a>: &ldquo;{E(c.get("before"))}&rdquo; '
             f'is now &ldquo;{E(c.get("after"))}&rdquo; <span class="note">(stored lower bound {E(c.get("stored"))})</span></li>'
             for c in sentences) + '</ul>')
+    values = [c for c in e.get("value_changes") or [] if isinstance(c, dict)]
+    if values:
+        out += ('<p><b>Every formula with a further fault, before and now.</b></p><ul>' + "".join(
+            f'<li><a href="../formulas/{E(c.get("id"))}.html">{E(c.get("title") or c.get("id"))}</a>: {E(c.get("before"))}. '
+            f'Now: {E(c.get("after"))}.</li>' for c in values) + '</ul>')
     return out
 
 

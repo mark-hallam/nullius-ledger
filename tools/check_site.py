@@ -896,6 +896,13 @@ def test_values_site(site: Path, pure_dir: Path):
             check(f"{fid}: says so only where the code gives fewer than the test values", "The Python code gives at least" not in text
                   or min((record["pure"].get(x) or {}).get("python_digits", 30) for x in ("exact_definition", "most_exact_formula")) < 30)
 
+    # a correction that names a formula names one the library holds, by its title
+    titles = {k: x["title"] for k, x in json.loads((site / "formulas" / "all.json").read_text())["formulas"].items()}
+    changed = [(e["id"], c) for e in json.loads((site / "errata.json").read_text())["errata"] for c in e.get("value_changes") or []]
+    check("errata: every formula listed with a changed value is in the library, with what it said and says", all(
+        titles.get(c.get("id")) == c.get("title") and c.get("before") and c.get("after") for _, c in changed),
+        str([c.get("id") for _, c in changed if titles.get(c.get("id")) != c.get("title")]))
+
     # what the rest of the site says of them
     held = {p.stem for p in (site / "formulas").glob("*.html") if "Test values to check any copy against" in p.read_text()}
     check("every page that shows test values has them in library/pure", held == set(raw), str(sorted(held ^ set(raw))[:5]))

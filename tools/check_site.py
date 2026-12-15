@@ -184,10 +184,11 @@ def workflow():
     judged = set(m.group(1).split()) if m else set()
     try:
         from nullius import ledger as referee
-        want = {p.rstrip("/") for p in (referee.LIBRARY_SPECS, referee.LIBRARY_CONNECTIONS, referee.LIBRARY_REVIEWS)}
+        want = {p.rstrip("/") for p in (referee.LIBRARY_SPECS, referee.LIBRARY_CONNECTIONS, referee.LIBRARY_REVIEWS,
+                                         referee.LIBRARY_PURE)}
         want.add("ledger")
     except ImportError:
-        want = {"ledger", "library/specs", "library/connections.jsonl", "library/reviews"}
+        want = {"ledger", "library/specs", "library/connections.jsonl", "library/reviews", "library/pure"}
     check("rejudge.yml push base covers every judged path", want <= judged, f"missing {sorted(want - judged)}")
     check("rejudge.yml uses the list for both steps", yml.count("-- $JUDGED") == 2)
 

@@ -820,6 +820,9 @@ def record_version(v: dict) -> str:
     core = {k: v.get(k) for k in ("id", "title", "computes", "exact_definition", "most_exact_formula",
                                   "proven_error_bound", "provenance", "lineage", "published_values")}
     core["pure"] = ((v.get("pure") or {}).get("exact_definition") or {}).get("fingerprint")
+    tv = {k: f["test_values"] for k, f in (v.get("pure") or {}).items() if isinstance(f, dict) and f.get("test_values")}
+    if tv:                                                  # new test values are a new version: a copy checked against them says which
+        core["test_values"] = tv
     if kinds.is_kind(v):                                    # a statement: what it says and how far it is established
         core.update(kind=v["kind"], statement=v.get("statement"), status=v.get("status"),
                     pure=pure_main(v).get("fingerprint"))
@@ -921,8 +924,8 @@ def page_description(lib: dict, v: dict) -> str:
     args = ", ".join(list(pd.get("symbols") or {})[:6])
     sym = f" Symbols: {t['name']}" + (f"({args})" if args else "") + "." if t.get("name") else ""
     acc = accuracy_phrase(v.get("accuracy") or accuracy(v))
-    return _cap(f"{library.cap(one_line(v['computes']))}. Field: {fields}.{sym} {acc} Exact definition, sources "
-                "and test values on Stoodfast.", 320)
+    return _cap(f"{library.cap(one_line(v['computes']))}. Field: {fields}.{sym} {acc} Exact definition"
+                + (", sources and test values" if pd.get("test_values") else " and sources") + " on Stoodfast.", 320)
 
 
 # ---- enrich: called by library.build before the pages are written -------------------------------------------------------
@@ -2063,8 +2066,10 @@ def _download(name, path):
 def ld_library(n: int, field_names: list[str], modified: str | None, brief: bool = False) -> dict:
     d = {"@type": "Dataset", "@id": DATASET_ID, "name": "Stoodfast formula library",
          "description": f"{n} science formulas in their exact form, each with the most exact everyday version on "
-                        "record, its accuracy stated as proven, measured or reported, its sources, symbols, units and "
-                        "test values. Checked by the open referee Nullius.",
+                        "record, its accuracy stated as proven, measured or reported, and its sources, symbols and units. "
+                        f"{library.value_counts(library.pure_forms())['formulas_with_test_values']} of them carry test "
+                        "values at exact inputs, each with how many digits are known and how. Checked by the open "
+                        "referee Nullius.",
          "url": BASE + "formulas/", "license": DATA_LICENCE["url"], "isAccessibleForFree": True,
          "creator": PERSON, "publisher": ORG_REF}
     if brief:

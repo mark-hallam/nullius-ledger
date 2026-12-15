@@ -18,7 +18,8 @@ rules are enforced here, and the build stops when one would be broken:
   * a refuted entry, or one that is not established, is never published as an entry;
   * the sentence shown is the engine's status.summary, word for word;
   * the word "proven" is the site's own claim only at level "proven" ("proven in part" is shown as exactly that, and
-    "checked" as "checked, not a proof"); whatever the engine did not check is listed under "Not checked".
+    "checked" as "checked, not a proof"); whatever the engine did not check is listed under "Not checked". A single
+    test value is another matter: its digits are proven or computed whatever the level of the statement, and it says so.
 
     kind_of(spec)             "formula" or one of KINDS (an unknown kind stops the build)
     entry(spec, spec_url)     the spec in the shape library.entries() reads
@@ -377,15 +378,18 @@ def short_status(v: dict) -> str:
 
 
 _PROVEN = re.compile(r"\bprov(?:en|ed)\b", re.I)
+# What a test value says about its own digits, on a page and in a record. It is about one number, not the statement.
+_VALUE_PROVEN = re.compile(r'\bproven to \d{1,2} digits?\b|"certainty": "proven"|'
+                           r"\bProven: every step was done in ball arithmetic\b")
 
 
 def says_proven(text, level: str = "checked") -> list[str]:
     """Where a text says "proven" or "proved" as a claim that the level does not carry. Nothing at level "proven".
     Below it, "not proven" is always allowed (the engine's own "Checked, not proven"), and at level "proven in part"
-    so is "proven in part". Returns the offending snippets, each with a few words around it."""
+    so is "proven in part"; so is what a test value says of its own digits ("proven to 30 digits"). Returns the offending snippets, each with a few words around it."""
     if level == "proven":
         return []
-    t = str(text or "")
+    t = _VALUE_PROVEN.sub("", str(text or ""))
     out = []
     for m in _PROVEN.finditer(t):
         before, after = t[max(0, m.start() - 4):m.start()].lower(), t[m.end():m.end() + 8].lower()
@@ -402,7 +406,7 @@ def pure_summary(ps: dict | None) -> dict | None:
     keep = ("fingerprint", "format", "text", "latex", "mathml", "python", "symbols", "constants", "functions", "checks")
     out = {k: ps.get(k) for k in keep}
     out["test_values"] = (ps.get("test_values") or [])[:20]
-    for k in ("relation", "target", "constant_values"):
+    for k in ("relation", "target", "constant_values", "test_values_version", "test_value_checks", "python_digits"):
         if ps.get(k):
             out[k] = ps[k]
     return out
@@ -685,23 +689,29 @@ def _test_values(v: dict) -> str:
     keys = [k for k in v["statement"]["parts"] if any(k in t["values"] for t in tv)]
     name = lambda k: (k.split(":", 1)[1] if k.startswith("parameter:") else k).replace("_", " ")   # noqa: E731
 
+    import library
+    hows = set()
+
     def cell(x):
         if not isinstance(x, dict):
             return ""
         if "exact" in x:
             return f'<code>{E(x["exact"])}</code> <span class="plain">exact</span>'
         if "digits" in x:
-            return f'<code>{E(x["digits"])}</code>'
+            hows.add(x.get("certainty"))
+            return f'<code>{E(x["digits"])}</code>{library.known_html(x, "digits_known")}'
         return '<span class="plain">no value here</span>'
     rows = "".join(
         f'<tr><td data-label="At"><code>{E(", ".join(f"{a}={b}" for a, b in (t.get("at") or {}).items()))}</code></td>'
-        + "".join(f'<td data-label="{E(name(k))}">{cell(t["values"].get(k))}</td>' for k in keys) + '</tr>'
+        + "".join(f'<td{" class=ex" * ("exact" in (t["values"].get(k) or {}))} data-label="{E(name(k))}">'
+                  f'{cell(t["values"].get(k))}</td>' for k in keys) + '</tr>'
         for t in tv[:5])
-    return (f'<details><summary>Test values to check any copy against</summary><table class="r stack"><thead>'
+    return (f'<details><summary>Test values to check any copy against</summary><table class="r stack tvk"><thead>'
             f'<tr class="hd"><th>at</th>' + "".join(f"<th>{E(name(k))}</th>" for k in keys)
             + f'</tr></thead><tbody>{rows}</tbody></table><p class="note">{min(5, len(tv))} shown; all {len(tv)}, '
-              'exact fractions where the expression is exact and 30 digits elsewhere: '
-              f'<a href="pure/{E(v["id"])}.json">pure/{E(v["id"])}.json</a></p></details>')
+              'exact fractions where the expression is exact; elsewhere each value says how many digits are known: '
+              f'<a href="pure/{E(v["id"])}.json">pure/{E(v["id"])}.json</a></p>'
+              f'<p class="note">Each input is the exact number shown. {E(library.means(hows))}</p></details>')
 
 
 def _master_note(v: dict) -> str:
@@ -709,11 +719,7 @@ def _master_note(v: dict) -> str:
     ps = ((v.get("pure") or {}).get("statement") or {})
     if not ps.get("fingerprint"):
         return ""
-    return (f'<p class="note">Exact master, fingerprint <code>{E(str(ps["fingerprint"])[:22])}&hellip;</code>. '
-            + ('Text, LaTeX, MathML and Python are all generated from it, and checked to read back to it exactly and to '
-               'agree with it.</p>' if library._all_passed(ps.get("checks")) else
-               'Text, LaTeX, MathML and Python are generated from it. Not every generated form has passed its read-back '
-               f'check yet: the failed checks are listed in <a href="pure/{E(v["id"])}.json">its JSON</a>.</p>'))
+    return library.master_note(ps, v["id"], "to agree with it")
 
 
 def _symbols_box(v: dict) -> str:

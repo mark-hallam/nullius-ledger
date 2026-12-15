@@ -559,7 +559,7 @@ def verify_page() -> str:
 <a class="step" href="#sec-7"><h3>A public ledger</h3><p>Every verdict is on public record, and anyone can replay it.</p></a>
 </div><p><a class="btn" href="#audit">Check one verdict yourself</a></p>
 <h2 id="sec-1">1. The pure form</h2><p>Each formula has one exact master: an expression tree whose numbers are exact fractions and named constants (&pi;, Euler&rsquo;s &gamma;, the zeta values), whose symbols carry their units, meanings and ranges, and whose functions carry their definitions. A decimal written into a formula is a tuned number: it is kept as written and flagged, and never merges into an exact one. The text, the typeset mathematics and the code are generated from the master, never copied by hand; each is checked to read back to the identical master and to agree with it to 40 digits. A fingerprint identifies the formula however it is written, and 20 test values to 30 digits let anyone check a copy.</p>
-<h2 id="sec-2">2. The exact definition, anchored</h2><p class="note">Applies to every formula in the library.</p><p>Every entry states its exact definition (an integral, a sum, an equation, a closed form) in a small language that Nullius evaluates itself to any precision; nothing an AI writes is ever run as code. It must give the same value at 30 and 50 digits, reproduce its stated limits, and reproduce at least one value published in an outside source. Infinite sums are computed by three independent methods, two of which must agree.</p>
+<h2 id="sec-2">2. The exact definition, anchored</h2><p class="note">Applies to every formula in the library.</p><p>Every entry states its exact definition (an integral, a sum, an equation, a closed form) in a small language that Nullius evaluates itself to any precision; nothing an AI writes is ever run as code. It must give the same value at 30 and 50 digits, reproduce its stated limits, and reproduce at least one value published in an outside source. Infinite sums are computed by three independent methods, two of which must agree.</p><p id="exact-as-written">An entry judged this way has the accuracy status <b>exact as written</b>: the entry&rsquo;s formula is evaluated exactly as it is written, with no approximation error inside its own stated model; this says nothing about how well the model matches nature or another entry. Where the relationship map says an entry approximates another one, its record says so beside the status.</p>
 <h2 id="sec-3">3. Three gates for candidate formulas</h2><p class="note">Applies to candidate shortcut formulas judged on the public ledger.</p><ul><li><b>Units:</b> the Lean proof assistant proves the formula dimensionally consistent.</li><li><b>Data (computed exact grid or lab measurements):</b> fitted constants are fitted on half the points (the even rows) and the formula is scored on the other half; a formula with no fitted constants is scored on every point. For formulas that have an exact mathematical definition (such as the Hall factor or Lorenz number), these points are <b>computed exact values</b> from that definition, not lab measurements; for empirical problems (such as Wiedemann&ndash;Franz), they are published lab measurements. Each verdict record says which kind its data file is. A formula is rejected if its errors exceed a 0.1% <i>model error</i> (the accuracy budget fixed before any fitting), measured by a <i>chi-squared test</i> (sum of squared errors divided by the budget; a small <i>p-value</i> below 0.001 means errors that large would almost never happen by chance within 0.1%).</li><li><b>Exact theory:</b> it must match the exact relation everywhere on a dense grid, and approach every limit the right way.</li></ul>
 <p><b>What makes a formula fail, in practice:</b> its units do not balance; or its errors on the held-out points are far larger than the 0.1% allowed (p below 0.001); or it strays from the exact relation somewhere on the grid, or approaches a limit the wrong way.</p>
 <p>A formula that beats the one in use is judged again with the fitting and scoring points swapped, on three more random splits, and re-checked in 50-digit arithmetic.</p>
@@ -580,6 +580,8 @@ def verify_page() -> str:
 
 def agents_json(lib: dict, compact_bytes: int | None = None) -> dict:
     """Machine-readable twin for /agents/ (agents/index.json)."""
+    import findable                      # here, not at the top: findable imports this module
+    import library
     return {
         "about": "Stoodfast agent guide and JSON endpoint inventory. " + DATA_NOTE,
         "page": f"{BASE}agents/",
@@ -603,8 +605,8 @@ def agents_json(lib: dict, compact_bytes: int | None = None) -> dict:
         },
         "accuracy": {
             "field": "accuracy", "on": "every formulas/<id>.json and every claims/<id>.json",
-            "statuses": ["proven", "measured", "reported by a lab, not independently confirmed",
-                         "machine-checked by Stoodfast, awaiting outside review", "exact", *kinds.STATUSES],
+            "statuses": [*findable.FORMULA_STATUSES, *kinds.STATUSES],
+            "exact_as_written": library.EXACT_MEANS,
             "unit": "relative fraction", "audited_everyday_formulas": "audited_everyday_formulas",
         },
         "kinds": {
@@ -665,6 +667,8 @@ def agents_json(lib: dict, compact_bytes: int | None = None) -> dict:
 
 
 def agents_page(lib: dict, compact_bytes: int | None = None) -> str:
+    import findable                      # here, not at the top: findable imports this module
+    import library
     v = lib.get("hall-factor") or next(x for x in lib.values() if not kinds.is_kind(x))    # the example is a formula
     b = v.get("most_exact_formula") or {}
     proof = v.get("proven_error_bound") or {}
@@ -701,8 +705,8 @@ def agents_page(lib: dict, compact_bytes: int | None = None) -> str:
     prompt = (f"For science formulas, check Stoodfast first ({BASE}llms.txt). Find the formula with the lookup files "
               "it lists (by title, by another name, by symbol or by word; each file is under 15 KB) and read its full "
               f"entry at {BASE}formulas/<id>.json; if it is listed, use its most exact formula, quote accuracy.percent_text "
-              "(for example 0.0055%) with accuracy.status (proven, measured, reported by a lab, machine-checked, or "
-              "exact), name its tuned numbers, and check your result against its test values. If the entry has a kind "
+              "(for example 0.0055%) with accuracy.status (" + " | ".join(findable.FORMULA_STATUSES) + "), name its "
+              "tuned numbers, and check your result against its test values. If the entry has a kind "
               "(identity, inequality, closed-form, distribution, statistic), it is a statement, not a formula: quote "
               "its status.summary as written, and call it proven only if accuracy.level is proven. If no lookup finds "
               "it, say so and do not cite Stoodfast for it.")
@@ -724,7 +728,7 @@ def agents_page(lib: dict, compact_bytes: int | None = None) -> str:
 <li><b>By what it computes:</b> <a href="../formulas/quantities.json">formulas/quantities.json</a>, grouped by the unit of the output.</li>
 <li><b>By field:</b> <a href="../formulas/fields/index.json">formulas/fields/index.json</a>, then <code>formulas/fields/&lt;slug&gt;.json</code>. A field with a single formula also says which larger field lists it.</li>
 <li><b>An audited everyday formula:</b> <a href="../claims/index.json">claims/index.json</a>, then <code>claims/&lt;id&gt;.json</code> (<a href="../claims/colebrook-swamee-jain.json">example: Swamee&ndash;Jain</a>).</li></ul>
-<h2 id="accuracy">Proven, measured or reported: one accuracy object</h2><p>Every formula record carries <code>accuracy</code>: <code>status</code>, <code>value</code>, <code>unit</code> (always a relative fraction), <code>percent_text</code>, <code>range</code>, <code>method</code> and <code>evidence_url</code>. The status is exactly one of <code>proven</code>, <code>measured</code>, <code>reported by a lab, not independently confirmed</code>, <code>machine-checked by Stoodfast, awaiting outside review</code> or <code>exact</code>, and the three are never mixed. <code>exact</code> means exact as written: the formula equals its own definition. A formula that is itself an approximation of, or a fit to, another entry says so in the same object: <code>approximation_of</code> lists each entry it approximates (<code>id</code>, <code>title</code>, <code>relation</code>, <code>note</code>, the relationship map&rsquo;s own words, and <code>audits</code>, the audits of this very formula against that entry), <code>status_note</code> says it in one sentence, and <code>percent_text</code> then reads <code>exact as written; approximates &hellip;</code>, or leads with the audit&rsquo;s proven figure where one exists; quote those, never <code>exact</code> alone. Audits of the record&rsquo;s own formula are listed under <code>audits_of_this_formula</code>. Where published everyday formulas for the same quantity have been audited by proof, the record lists them under <code>audited_everyday_formulas</code>, each with its proven worst error, the claim quoted for it and the verdict. An audit&rsquo;s error is relative or absolute, as its source states it: <code>proven_worst_error.error_kind</code> says which, and an absolute error has <code>text</code> (for example <code>&lt;= 1.334e-7 (absolute error)</code>) and no <code>percent_text</code>. Each audit has its own file, <code>claims/&lt;id&gt;.json</code>, with its <code>label</code>; the rule that gives the labels is <code>label_rule</code> in <a href="../claims/index.json">claims/index.json</a>, and <a href="../claims/words.json">claims/words.json</a> finds an audit by the words of its name.</p>
+<h2 id="accuracy">Proven, measured or reported: one accuracy object</h2><p>Every formula record carries <code>accuracy</code>: <code>status</code>, <code>value</code>, <code>unit</code> (always a relative fraction), <code>percent_text</code>, <code>range</code>, <code>method</code> and <code>evidence_url</code>. The status is exactly one of <code>proven</code>, <code>measured</code>, <code>reported by a lab, not independently confirmed</code>, <code>machine-checked by Stoodfast, awaiting outside review</code> or <code>exact as written</code>, and the three are never mixed. <code>exact as written</code> means: the entry&rsquo;s formula is evaluated exactly as it is written, with no approximation error inside its own stated model; this says nothing about how well the model matches nature or another entry. A formula that is itself an approximation of, or a fit to, another entry says so in the same object: <code>approximation_of</code> lists each entry it approximates (<code>id</code>, <code>title</code>, <code>relation</code>, <code>note</code>, the relationship map&rsquo;s own words, and <code>audits</code>, the audits of this very formula against that entry), <code>status_note</code> says it in one sentence, and <code>percent_text</code> then reads <code>exact as written; approximates &hellip;</code>, or leads with the audit&rsquo;s proven figure where one exists; quote those with the status. Audits of the record&rsquo;s own formula are listed under <code>audits_of_this_formula</code>. Where published everyday formulas for the same quantity have been audited by proof, the record lists them under <code>audited_everyday_formulas</code>, each with its proven worst error, the claim quoted for it and the verdict. An audit&rsquo;s error is relative or absolute, as its source states it: <code>proven_worst_error.error_kind</code> says which, and an absolute error has <code>text</code> (for example <code>&lt;= 1.334e-7 (absolute error)</code>) and no <code>percent_text</code>. Each audit has its own file, <code>claims/&lt;id&gt;.json</code>, with its <code>label</code>; the rule that gives the labels is <code>label_rule</code> in <a href="../claims/index.json">claims/index.json</a>, and <a href="../claims/words.json">claims/words.json</a> finds an audit by the words of its name.</p>
 <h2 id="connect">Connect from a program or an agent</h2><p>The same library, with the same accuracy statuses, without fetching files by hand.</p><ul>
 <li><b>MCP connector</b> (read-only, no account): <code>{E(CONNECT['mcp'])}</code>. Seven tools: search, get a formula, evaluate it, get its accuracy, get its audited claims, cite it, find related formulas. Server card: <a href="{BASE}.well-known/mcp.json">.well-known/mcp.json</a>. It keeps no record of queries: <a href="{BASE}privacy/">privacy statement</a>.</li>
 <li><b>Python</b>: <code>pip install stoodfast</code> gives a library and a command line that work offline from a bundled copy. <code>uvx stoodfast-mcp</code> runs the connector on your own machine.</li>
@@ -900,6 +904,8 @@ def field_slugs(lib: dict) -> list[tuple[str, int, list[str]]]:
 
 
 def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int | None = None) -> str:
+    import findable                      # here, not at the top: findable imports this module
+    import library
     n_audited = counts["audited_everyday_formulas"] if counts else len(audit_data().get("formulas", []))
     n_const = sum(1 for f in audit_data().get("formulas", []) if isinstance(f, dict) and not generated(f))
     n_proven = counts["proven_library_bounds"] if counts else sum(1 for v in lib.values() if has_proven_bound(v))
@@ -913,11 +919,10 @@ def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int |
              "Stoodfast is the work of Mark Hallam (https://markhallam.com.au).", "",
              DATA_NOTE + " Some text is written by contributors, and ai-science.json is collected from other sites.", "",
              f"Two distinct proven counts: {n_proven} library shortcut formulas carry a proven error bound over their whole range; "
-             f"separately, {n_audited} audits of published everyday formulas (among them handbook formulas of Abramowitz and "
-             "Stegun, Colebrook friction approximations, Swamee-Jain, Haaland, Cooper-Jacob, Ramanujan's ellipse perimeter, "
-             "Wheeler's coil formulas, Stirling) give the proven worst error of each beside the accuracy quoted for it"
+             f"separately, {n_audited} audits of published everyday formulas (among them Abramowitz and Stegun "
+             "handbook formulas, Colebrook approximations, Haaland, Stirling) give the proven worst error of each beside the accuracy quoted for it"
              + (f" ({n_const} certify a printed constant instead)" if n_const else "")
-             + ", labelled by one published rule applied by code (claims/index.json, label_rule).", "",
+             + ", labelled by one published rule (claims/index.json, label_rule).", "",
              "Lean proofs: formulas whose entry has a 'lean' field are machine-checked in the Stoodfast Lean "
              "libraries (https://github.com/mark-hallam/stoodfast-lean); the field says exactly what is proved, "
              "what is assumed and what is not proved, pinned to a commit.", "",
@@ -947,17 +952,17 @@ def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int |
              "## What a formula record says", "",
              "- accuracy: {status, value, unit, percent_text, range, method, evidence_url}. status is exactly one of: "
              "proven | measured | reported by a lab, not independently confirmed | machine-checked by Stoodfast, "
-             "awaiting outside review | exact. value is a relative fraction (5.38e-5 = 0.0054%); quote percent_text. "
-             "exact means exact as written: with status_note the formula approximates another entry "
-             "(approximation_of); quote it too, never 'exact' alone.",
+             "awaiting outside review | exact as written. value is a relative fraction (5.38e-5 = 0.0054%); quote "
+             "percent_text. " + library.cap(library.EXACT_MEANS) + ". With status_note it approximates another entry "
+             "(approximation_of): quote that too.",
              "- kind: absent for a formula. identity | inequality | closed-form | distribution | statistic is a statement "
              "of mathematics or statistics: read statement (parts, domain, constraints, source) and status (the "
              "referee's level, summary, not_checked) in place of exact_definition. Its accuracy.status is exactly one "
              "of: proven identity | proven inequality (Nullius holds its own proof) | proven in part (a window of whole "
              "numbers proven, the rest checked) | checked, not a proof (evidence only); accuracy.value is null.",
              f"- audited_everyday_formulas: published formulas for the same quantity whose quoted accuracy was audited by "
-             f"proof, each with its proven worst error (error_kind relative or absolute; an absolute error has no percent: "
-             f"quote its text), the claim quoted and the verdict; "
+             f"proof, each with its proven worst error (error_kind relative or absolute: quote an absolute "
+             f"error's text), the claim quoted and the verdict; "
              f"one audit: {BASE}claims/<id>.json",
              f"- identifier: the id never changes and {f}<id>.html is permanent; fingerprint names the mathematics; "
              "record_version changes when the record does.",
@@ -977,7 +982,7 @@ def guide(lib: dict, top: list, counts: dict | None = None, compact_bytes: int |
              "Lend your AI: any agent can help grow and check the library with the person's own AI, and the person "
              "approves before anything is sent: contribute/llms.txt (jobs: contribute/jobs.json).", "",
              "## Rules for agents", "",
-             "- Quote a formula's accuracy as a percent (accuracy.percent_text, e.g. 0.0055%) and say its status in the record's own words: proven, measured, reported by a lab, machine-checked, or exact.",
+             "- Quote a formula's accuracy as a percent (accuracy.percent_text, e.g. 0.0055%) and say its status in the record's own words (accuracy.status).",
              "- Raw numeric error fields are relative fractions (multiply by 100 for percent: 5.38e-5 = 0.0054%).",
              "- Name its tuned numbers; never call a formula new unless its entry says the literature was checked.",
              "- For a statement (a record with a kind), quote status.summary as written; call it proven only if accuracy.level is proven.",

@@ -13,7 +13,9 @@ changed. The three certified constants quote and bound no error; they get a titl
 
 "same_formula_as" names the library record whose own exact definition is the audited formula itself (the same
 expression with the same constants, as tools/check_site.py compares them): the record then lists this audit as an
-audit of itself, and the audit's page links the record.
+audit of itself, and the audit's page links the record. "same_formula_variant" does the same for a stored result of
+the audit that is not its headline: it names the record, says in what the variant differs from the audited formula,
+and copies each stored result with its range (numbers from the entry, printed with safe rounding).
 """
 import json
 import sys
@@ -51,6 +53,11 @@ EARLIER = {
         "title": "Cooper-Jacob well test", "area": "groundwater", "range_text": "0 < u <= 0.1",
         "claim_text": "error less than 2% for u < 0.05 and less than 5% for u < 0.10 (Kruseman and de Ridder)",
         "headline": "table/3", "library_formula": "theis-well-drawdown",
+        "same_formula_variant": {
+            "record": "cooper-jacob-drawdown", "stored_as": "with_exact_euler_constant",
+            "what": "the same two-term formula with Euler's constant exactly (-euler_gamma - ln u), where the audit's "
+                    "headline formula has the printed 0.5772",
+            "results": [{"at": f"table/{i}/with_exact_euler_constant", "range_from": f"table/{i}/u_max"} for i in range(4)]},
         "judged": [
             {"claim": "error less than 2% for u < 0.05 (Kruseman and de Ridder 1994)", "quoted": "2%", "origin": L,
              "at": "table/2", "detail": "Largest at u = 0.05, the end of the range"},
@@ -427,6 +434,19 @@ def structure(entry: dict, spec: dict, entries: dict) -> dict:
         e["library_relation"] = spec["library_relation"]
     if spec.get("same_formula_as"):                          # the audited formula is itself this library record
         e["same_formula_as"] = spec["same_formula_as"]
+    if spec.get("same_formula_variant"):                     # a stored result of the audit is for a library record's formula
+        sv = spec["same_formula_variant"]
+        rows = []
+        for r in sv["results"]:
+            got = R.lookup(entry, r["at"])                   # {"bound", "error_at_least", "witness"}: both ends proven
+            if not (0 < got["error_at_least"] <= got["bound"]):
+                raise SystemExit(f"{e['id']}: {r['at']} is not a two-sided result")
+            rows.append({"stored_at": r["at"], "range": f"0 < u <= {R.lookup(entry, r['range_from']):g}",
+                         "proven_upper_bound": got["bound"], "witness_lower_bound": got["error_at_least"],
+                         "witness_point": got["witness"], "proven_upper_bound_pct": R.pct_up(got["bound"], 4),
+                         "witness_lower_bound_pct": R.pct_down(got["error_at_least"], 4)})
+        e["same_formula_variant"] = {"record": sv["record"], "stored_as": sv["stored_as"], "what": sv["what"],
+                                     "results": rows}
     if spec.get("headline"):                                 # the result the entry is listed by, copied from where it is stored
         head = R.lookup(entry, spec["headline"])
         for k in ("witness_lower_bound", "proven_upper_bound", "witness_point"):

@@ -282,7 +282,7 @@ def error_line(v: dict | None, fallback: str) -> str:
         return f"Largest error: {best['largest_error_text']}"
     ex = v.get("exact_definition") or {}
     if ex.get("closed_form_exists"):
-        return "Exact closed form"
+        return "Exact as written"
     return "Computed from its exact definition" if ex else (fallback or "")
 
 

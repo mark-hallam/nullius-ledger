@@ -25,6 +25,14 @@ REPO = "https://github.com/mark-hallam/nullius-ledger/blob/main/"
 SITE = "https://stoodfast.com/"
 
 
+# The accuracy status of an entry whose own formula is its definition: one constant, used wherever the status or its
+# text is written, with one definition wherever the statuses are explained.
+EXACT = "exact as written"
+EXACT_MEANS = ("exact as written: the entry's formula is evaluated exactly as it is written, with no approximation "
+               "error inside its own stated model; this says nothing about how well the model matches nature or "
+               "another entry")
+
+
 def cap(text):
     """First letter upper case, the rest as written (str.capitalize would lower 'Seebeck')."""
     return text[:1].upper() + text[1:]
@@ -280,7 +288,7 @@ def entries(meta, by_pack):
                                    if x["error"] is not None else "agrees with measurements within their uncertainty"),
                     "largest_error_text": pct(x["error"]) if x["error"] is not None else
                     "within the measurements' uncertainty", "tuned_numbers": x["tuned_names"],
-                    "label": x.get("kind") or ("exact: no tuned numbers" if not x["tuned_names"] and x["error"] is not None
+                    "label": x.get("kind") or ("matches the exact definition: no tuned numbers" if not x["tuned_names"] and x["error"] is not None
                                                and x["error"] < 1e-9 else ""),
                     "record": f'{SITE}records/{fid}/{x["id"]}-{x["fingerprint"][:8]}.html', "record_raw": REPO + x["file"],
                     "judged": x["last"][:10], "referee": x["referee"]}
@@ -451,11 +459,11 @@ def index_page(lib, out, css):
             head, sep, tail = line.partition(" against ")
             err = (f'{E(head)}<span>against {E(tail)}</span>' if sep and head.startswith("≤ ") else f'<span>{E(line)}</span>')
         elif v["exact_definition"].get("closed_form_exists"):
-            err = '<span>exact closed form</span>'
+            err = f'<span>{E(EXACT)}</span>'
         elif v["exact_definition"].get("text", "").startswith("No exact"):
             err = '<span>open question</span>'
         else:
-            err = '<span>exact definition</span>'
+            err = f'<span>{E(EXACT)}, computed numerically</span>'
 
         pr = "1" if has_proven_bound(v) else ""
         cl = "1" if is_unconfirmed(v) else ""
@@ -467,6 +475,7 @@ def index_page(lib, out, css):
                  f'<div class="t"><b>{E(v["title"])}</b><span>{E(cap(v["computes"]))}</span>{ktag}{claim_label(v)}</div>'
                  f'<div class="e">{err}</div><div class="chev" aria-hidden="true">&#x203A;</div></a>')
     n_total = len(out)
+    exact_means = EXACT_MEANS.split(": ", 1)[1]             # the one definition, as the legend prints it
     # The Kind filter, its script and its words are there only when the library holds more than formulas: a kind with
     # no entry is not offered, and a library of formulas alone reads as it always has.
     many = len(kcounts) > 1
@@ -510,7 +519,7 @@ def index_page(lib, out, css):
 <button type="button" class="chipf" id="pf" aria-pressed="false">Proven error bound ({n_proven})</button>{claim_chip}
 </div>
 <p id="count" class="note" aria-live="polite" style="margin:0 0 0.5rem"></p>
-<p class="note" style="margin:0 0 0.75rem">Tags: <b>proven bound</b> = worst error proved over the whole range; <b>measured</b> = largest error on the 400-point test grid; <b>exact closed form</b> = exact single equation; <b>exact definition</b> = defined by an integral, sum or root{kind_tags}.</p>
+<p class="note" style="margin:0 0 0.75rem">Tags: <b>proven bound</b> = worst error proved over the whole range; <b>measured</b> = largest error on the 400-point test grid; <b>exact as written</b> = {E(exact_means)}; <b>computed numerically</b> = its definition is an integral, a sum or a root{kind_tags}.</p>
 <div class="list" id="list">{rows}</div>
 <div class="pager" id="pager"><button type="button" id="more">Show 50 more</button><button type="button" id="all">Show all</button></div>
 <p id="none" class="note hide">No formula matches.</p>
@@ -1524,7 +1533,7 @@ def formula_page(lib, v, css):
                  'named is the lab&rsquo;s report: see the note at the top of the page.</p>' if is_unconfirmed(v) else
                  '<p class="note">It has a closed form: the formula above is exact as written. What it approximates is '
                  'said in the box at the top of this page.</p>' if approx_box else
-                 '<p class="note">It has a closed form: the formula above is exact.</p>') if ex.get("closed_form_exists")
+                 f'<p class="note">It has a closed form: the formula above is {E(EXACT)}.</p>') if ex.get("closed_form_exists")
                 else '<p class="note">It has no closed form: it is computed numerically, to any precision. The most exact formula below is the closest single equation on record.</p>')
              + (f'<details><summary>As plain text</summary><p>{E(ex["text"])}</p></details>' if shown else "")
              + extra
@@ -1592,9 +1601,9 @@ def error_summary(v) -> dict:
     if best:
         return {"kind": "agrees with measurements", "text": "within the measurements' uncertainty"}
     acc = v.get("accuracy") or {}
-    said = acc.get("percent_text") if acc.get("status") == "exact" and acc.get("status_note") else None
-    if v["exact_definition"].get("closed_form_exists"):      # itself an approximation of another entry: never a bare 'exact'
-        return {"kind": "exact closed form", "text": said or "exact"}
+    said = acc.get("percent_text") if acc.get("status") == EXACT and acc.get("status_note") else None
+    if v["exact_definition"].get("closed_form_exists"):      # exact as written; a record that approximates another says so
+        return {"kind": EXACT + ", closed form", "text": said or EXACT}
     return {"kind": "exact definition only", "text": said or "computed from its exact definition"}
 
 
@@ -1643,6 +1652,7 @@ def catalogue(lib, out) -> dict:
 
 
 def guide(out, lib=None):
+    import findable                      # here, not at the top: findable imports this module
     used = sorted({f for v in out.values() for f in v["fields"]})
     f = f"{SITE}formulas/"
     lines = ["# Stoodfast formula library", "",
@@ -1651,9 +1661,9 @@ def guide(out, lib=None):
              "Use it like this: find the formula's id with one of the lookup files below (each under 15 KB, or split "
              "into parts it lists), then read formulas/<id>.json. If you need the exact answer, compute the exact "
              "definition (Python path given); if you need one equation, use most_exact_formula. Quote "
-             "accuracy.percent_text with accuracy.status (proven, measured, reported by a lab, machine-checked, or "
-             "exact) and accuracy.status_note where there is one (a formula that is exact as written and itself "
-             "approximates another entry), plus its tuned_numbers. Never present a formula as new unless its 'newness' says the literature "
+             "accuracy.percent_text with accuracy.status (" + " | ".join(findable.FORMULA_STATUSES) + ") and "
+             "accuracy.status_note where there is one (a formula that is exact as written and itself approximates "
+             "another entry), plus its tuned_numbers. " + cap(EXACT_MEANS) + ". Never present a formula as new unless its 'newness' says the literature "
              "was checked.", "",
              "Kinds of entry. A record with no 'kind' is a formula. A record with kind identity, inequality, "
              "closed-form, distribution or statistic is a statement of mathematics or statistics: read 'statement' "

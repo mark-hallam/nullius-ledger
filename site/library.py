@@ -446,6 +446,10 @@ def index_page(lib, out, css):
             err = f'{E(best["largest_error_text"])}<span>largest error, measured</span>'
         elif best:
             err = '<span>matches the measurements</span>'
+        elif (v.get("accuracy") or {}).get("status_note"):   # itself an approximation of another entry, or audited itself
+            line = str(v["accuracy"].get("percent_text") or "").replace("<= ", "≤ ")
+            head, sep, tail = line.partition(" against ")
+            err = (f'{E(head)}<span>against {E(tail)}</span>' if sep and head.startswith("≤ ") else f'<span>{E(line)}</span>')
         elif v["exact_definition"].get("closed_form_exists"):
             err = '<span>exact closed form</span>'
         elif v["exact_definition"].get("text", "").startswith("No exact"):
@@ -1423,7 +1427,8 @@ def formula_page(lib, v, css):
     if kinds.is_kind(v):                 # an identity, inequality, closed form, distribution or statistic: its own page
         return kinds.page(lib, v, css)
     best, use = v["most_exact_formula"], v["formula_in_use"]
-    audited = findable.audited_box(v)
+    audited = findable.own_audits_box(v) + findable.audited_box(v)
+    approx_box = findable.approximation_box(v)
     chips = "".join(f'<span class="chip">{E(lib["fields"][f])}</span>' for f in v["fields"])
     target_info = v.get("_target") or {}
     tname = target_info.get("name") or ""
@@ -1517,6 +1522,8 @@ def formula_page(lib, v, css):
              + (shown or f'<p>{E(ex["text"])}</p>')
              + (('<p class="note">The formula above is a closed form, evaluated exactly. Whether it equals the quantity '
                  'named is the lab&rsquo;s report: see the note at the top of the page.</p>' if is_unconfirmed(v) else
+                 '<p class="note">It has a closed form: the formula above is exact as written. What it approximates is '
+                 'said in the box at the top of this page.</p>' if approx_box else
                  '<p class="note">It has a closed form: the formula above is exact.</p>') if ex.get("closed_form_exists")
                 else '<p class="note">It has no closed form: it is computed numerically, to any precision. The most exact formula below is the closest single equation on record.</p>')
              + (f'<details><summary>As plain text</summary><p>{E(ex["text"])}</p></details>' if shown else "")
@@ -1562,7 +1569,7 @@ def formula_page(lib, v, css):
         con_ = ""
     body = (f'<p class="crumbs"><a href="index.html">&#x2039; Formula library</a></p>{map_back(v["id"])}<h1>{E(v["title"])}</h1>'
             f'<p class="sub">{E(v["plain"] or cap(v["computes"]))}</p>{claim_banner(v)}<div class="chips">{chips}</div>'
-            f'{summary}{exact}{_lean_box(v)}{top}{audited}{table}{con_}{lin}{con}{findable.cite_box(v)}'
+            f'{approx_box}{summary}{exact}{_lean_box(v)}{top}{audited}{table}{con_}{lin}{con}{findable.cite_box(v)}'
             f'<p class="note">For agents: <a href="{E(v["id"])}.json">{E(v["id"])}.json</a> &middot; <code>nullius lookup {E(v["id"])}</code></p>'
             + EQ_SCRIPT)
     return require_banner(_shell(findable.page_title(lib, v), body, css, findable.page_description(lib, v),
@@ -1584,9 +1591,11 @@ def error_summary(v) -> dict:
                 "error_unit": "relative fraction (multiply by 100 for percent)"}
     if best:
         return {"kind": "agrees with measurements", "text": "within the measurements' uncertainty"}
-    if v["exact_definition"].get("closed_form_exists"):
-        return {"kind": "exact closed form", "text": "exact"}
-    return {"kind": "exact definition only", "text": "computed from its exact definition"}
+    acc = v.get("accuracy") or {}
+    said = acc.get("percent_text") if acc.get("status") == "exact" and acc.get("status_note") else None
+    if v["exact_definition"].get("closed_form_exists"):      # itself an approximation of another entry: never a bare 'exact'
+        return {"kind": "exact closed form", "text": said or "exact"}
+    return {"kind": "exact definition only", "text": said or "computed from its exact definition"}
 
 
 def _field_slug(f: str) -> str:
@@ -1643,7 +1652,8 @@ def guide(out, lib=None):
              "into parts it lists), then read formulas/<id>.json. If you need the exact answer, compute the exact "
              "definition (Python path given); if you need one equation, use most_exact_formula. Quote "
              "accuracy.percent_text with accuracy.status (proven, measured, reported by a lab, machine-checked, or "
-             "exact), plus its tuned_numbers. Never present a formula as new unless its 'newness' says the literature "
+             "exact) and accuracy.status_note where there is one (a formula that is exact as written and itself "
+             "approximates another entry), plus its tuned_numbers. Never present a formula as new unless its 'newness' says the literature "
              "was checked.", "",
              "Kinds of entry. A record with no 'kind' is a formula. A record with kind identity, inequality, "
              "closed-form, distribution or statistic is a statement of mathematics or statistics: read 'statement' "

@@ -740,6 +740,7 @@ def findable_site():
         for problem in F.verify(site):
             check("built site", False, problem)
         audits_site(site)
+        approximations_site(site)
         home = (site / "index.html").read_text()
         check("home page still renders its sections", 'id="start-here"' in home and home.count("</html>") == 1)
 
@@ -886,6 +887,171 @@ def audits_rule():
         text = json.dumps(by_id[c["id"]], ensure_ascii=False)
         check(f"{c['id']}: the lower bound printed again is in its entry, and the earlier print is gone",
               c["after"].lower() in text.lower() and c["before"] not in text, c["after"])
+
+
+_SIMPLE_FRACTION = re.compile(r"(?<![\w.])(\d+)\s*/\s*(\d+)(?![\w.])")
+_PLAIN_NUMBER = re.compile(r"(?<![\w.])\d+\.\d+(?:[eE]-?\d+)?|(?<![\w.^])\d+(?![\w.])")
+
+
+def expression_numbers(text: str) -> set:
+    """Every constant written in an expression, a simple fraction as its value (18/10 is 1.8): two writings of one
+    formula carry the same constants. One, two and ten are left out: they are how an expression is written (a
+    reciprocal, a square or a square root, the base of log10), and one writing may spell them where another does not."""
+    text = str(text or "")
+    out = {round(int(m.group(1)) / int(m.group(2)), 9) for m in _SIMPLE_FRACTION.finditer(text) if int(m.group(2))}
+    out |= {round(float(m.group(0)), 9) for m in _PLAIN_NUMBER.finditer(_SIMPLE_FRACTION.sub(" ", text))}
+    return out - {1.0, 2.0, 10.0}
+
+
+def approximations_site(site: Path):
+    """On a built site: a record that the relationship map says approximates, or is a fit to, another record never
+    shows a bare 'exact'; its note names every entry it approximates and prints only its audit's own figure, the
+    ceiling rounded up; the map's reverse edges say the same as its forward ones; and an audit whose formula is a
+    library record is linked from that record and links it."""
+    import html as html_
+    import findable as F
+    graph = json.loads((site / "formulas" / "graph.json").read_text())
+    records = json.loads((site / "formulas" / "all.json").read_text())
+    records = records.get("formulas", records) if isinstance(records, dict) else records
+    records = {v["id"]: v for v in records} if isinstance(records, list) else records
+    data = json.loads((ROOT / "site" / "published-claims.json").read_text())
+    audits = {f["id"]: f for f in data["formulas"]}
+    want = {}                                                # record -> the entries the map says it approximates
+    for e in graph["links"]:
+        if e["type"] in F.APPROX_EDGES:
+            src, dst = e["from"], e["to"]
+        elif e["type"] in F.APPROX_EDGES_REVERSE:
+            src, dst = e["to"], e["from"]
+        else:
+            continue
+        if src in records and dst in records:
+            want.setdefault(src, []).append(dst)
+    check("the map marks records that approximate another record", len(want) >= 12 and "haaland-friction-factor" in want
+          and "a-weighting-frequency-response" in want, str(len(want)))
+    check("the map's approximation edges do not run both ways between two records",
+          not [(a, b) for a, bs in want.items() for b in bs if a in want.get(b, [])])
+    same = {}                                                # record -> the audits of its very formula
+    for f in data["formulas"]:
+        if f.get("same_formula_as"):
+            same.setdefault(f["same_formula_as"], []).append(f["id"])
+    check("audits of a library record's own formula are marked", "haaland-friction-factor" in same, str(same))
+    catalog = json.loads((site / "formulas" / "catalog.json").read_text())["formulas"]
+    compact = json.loads((site / "formulas" / "compact.json").read_text())["formulas"]
+    listing = (site / "formulas" / "index.html").read_text()
+    shard_rows = {}                                          # record -> every row of a lookup shard that names it
+    for sub in F.SHARD_DIRS:
+        for path in sorted((site / sub).glob("*.json")) if (site / sub).is_dir() else []:
+            def walk(o):
+                if isinstance(o, list):
+                    if any(isinstance(x, str) and x in want or isinstance(x, str) and x in same for x in o) \
+                            and not any(isinstance(x, (list, dict)) for x in o):
+                        for x in o:
+                            if isinstance(x, str) and (x in want or x in same):
+                                shard_rows.setdefault(x, []).append((path.name, o))
+                    for x in o:
+                        walk(x)
+                elif isinstance(o, dict):
+                    for x in o.values():
+                        walk(x)
+            walk(json.loads(path.read_text()))
+    affected = sorted(set(want) | set(same))
+    for fid in affected:
+        v = records[fid]
+        acc = v["accuracy"]
+        own = json.loads((site / "formulas" / f"{fid}.json").read_text())
+        check(f"{fid}: its own file says what all.json says", own["accuracy"] == acc
+              and own.get("audits_of_this_formula") == v.get("audits_of_this_formula"))
+        note, line = acc.get("status_note") or "", acc.get("percent_text") or ""
+        check(f"{fid}: its accuracy says it is exact as written, never a bare 'exact'",
+              acc["status"] == "exact" and line != "exact" and "exact as written" in line
+              and note.startswith("Exact as written. ") and not re.search(r"not yet|unknown", note + line, re.I), line)
+        targets = acc.get("approximation_of") or []
+        check(f"{fid}: approximation_of names every entry the map says it approximates, in the map's words",
+              [t["id"] for t in targets if t["relation"] != "audited against"] == want.get(fid, [])
+              and all(t["title"] == records[t["id"]]["title"] and f"({t['id']})" in note and t["title"] in note
+                      and t["relation"] in F.APPROX_EDGES + ("audited against",) and isinstance(t["audits"], list)
+                      and sorted(t) == ["audits", "id", "note", "relation", "title"]
+                      for t in targets), json.dumps(targets)[:200])
+        for t in targets:                                    # the map's own edge, stated by this record or by the other
+            edge = [e for e in graph["links"] if (e["type"] in F.APPROX_EDGES and (e["from"], e["to"]) == (fid, t["id"]))
+                    or (e["type"] in F.APPROX_EDGES_REVERSE and (e["to"], e["from"]) == (fid, t["id"]))]
+            if t["relation"] == "audited against":
+                continue
+            reverse = bool(edge) and edge[0]["type"] in F.APPROX_EDGES_REVERSE
+            check(f"{fid}: what it says of {t['id']} is the map's own edge, in the words of the entry that states it",
+                  len(edge) == 1 and t["note"] == " ".join(str(edge[0].get("note") or "").split())
+                  and t["relation"] == ("approximates" if reverse else edge[0]["type"])
+                  and (("is listed by the relationship map as approximating " + t["title"]) in note
+                       and t["note"].rstrip(".") in note if reverse else
+                       ("This formula is itself " + F.APPROX_WORDS[t["relation"]] + " ") in note), note)
+        cited = [c for t in targets for c in t["audits"]]
+        rows = v.get("audits_of_this_formula") or []
+        check(f"{fid}: the audits of its own formula are listed under audits_of_this_formula, and only those",
+              sorted({r["claim_id"] for r in rows}) == sorted(same.get(fid, [])) and set(cited) <= set(same.get(fid, []))
+              and all(audits[c].get("library_formula") == t["id"] for t in targets for c in t["audits"]))
+        for cid in same.get(fid, []):                        # every printed figure is the audit's own, the ceiling rounded up
+            f = audits[cid]
+            up = stoodfast.bound_text(f, "proven_upper_bound")
+            lower, upper = {f["witness_lower_bound"]}, {f["proven_upper_bound"]}
+            check(f"{fid}: its note and its line print the proven ceiling of {cid} as the audit prints it, with its range",
+                  f"at most {up}" in note and f"(claims/{cid})" in note and f["range_text"] in note
+                  and line.startswith("<= " + up + " against ")
+                  and not audit_rule.unsafe_numbers(note, lower, upper, 2)
+                  and not audit_rule.unsafe_numbers(line, lower, upper, 2), note)
+            printed = re.findall(r"(\d[\d.]*)%", note + " " + line)
+            check(f"{fid}: every percent it prints is the audit's stored ceiling, never below it",
+                  printed and all(float(x) / 100 >= f["proven_upper_bound"] and x + "%" == up for x in printed), str(printed))
+            check(f"{cid}: the audited formula and the record's definition carry the same numbers",
+                  expression_numbers(f["formula"]) == expression_numbers(v["exact_definition"]["text"]),
+                  f"{sorted(expression_numbers(f['formula']))} against {sorted(expression_numbers(v['exact_definition']['text']))}")
+            claim = json.loads((site / "claims" / f"{cid}.json").read_text())
+            page = (site / "claims" / f"{cid}.html").read_text()
+            check(f"claims/{cid}: the audit names the record that is its audited formula, and its page links it",
+                  (claim.get("audited_formula_record") or {}).get("id") == fid
+                  and (f'href="../formulas/{fid}.html"' in page))
+        if not same.get(fid):
+            check(f"{fid}: with no audit of its own formula, its note names the entry and points to it, with no figure",
+                  not re.search(r"\d%", note + line) and all(f"formulas/{t['id']}.json" in note for t in targets)
+                  and "audits_of_this_formula" not in v)
+        # everywhere the record is listed: never a bare 'exact'
+        check(f"{fid}: catalog.json and compact.json print its line",
+              catalog[fid]["error"]["text"] == line and compact[fid][2] == line and catalog[fid]["accuracy_status"] == "exact")
+        check(f"{fid}: every lookup row that carries its status carries its line beside it",
+              bool(shard_rows.get(fid)) and all(line in row for _, row in shard_rows[fid] if "exact" in row),
+              str([name for name, row in shard_rows.get(fid, []) if "exact" in row and line not in row]))
+        page = (site / "formulas" / f"{fid}.html").read_text()
+        shown = html_.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", page, flags=re.S)))
+        shown = re.sub(r"\s+", " ", shown)
+        check(f"formulas/{fid}.html: the page says how exact it is in a box at the top, in the record's own sentence",
+              'id="approximates"' in page and note in shown and F.accuracy_line(v)[:1].upper() + F.accuracy_line(v)[1:] in shown
+              and page.index('id="approximates"') < page.index('id="exact"')
+              and all(f'href="{t["id"]}.html"' in page for t in targets))
+        check(f"formulas/{fid}.html: no bare 'exact' (the definition note, the description, the structured data)",
+              "the formula above is exact." not in shown and "Exact form." not in page
+              and ("the formula above is exact as written" in shown
+                   or not v["exact_definition"].get("closed_form_exists")))
+        row = re.search(r'<a class="row" href="' + re.escape(fid) + r'\.html".*?</a>', listing, re.S)
+        check(f"library list: the row of {fid} shows its line, not 'exact closed form'",
+              bool(row) and "exact closed form" not in row.group(0) and "exact definition<" not in row.group(0)
+              and "exact as written" in row.group(0) and ">exact definition<" not in row.group(0),
+              row.group(0)[-260:] if row else "no row")
+        if same.get(fid):
+            check(f"formulas/{fid}.html: lists the audits of this formula", 'id="audits-of-this-formula"' in page
+                  and all(f'href="../claims/{c}.html"' in page for c in same[fid]))
+    plain = [fid for fid, v in records.items() if (v["accuracy"].get("status_note") or v["accuracy"].get("approximation_of"))
+             and fid not in affected]
+    check("no other record carries an approximation note", not plain, str(plain[:5]))
+    bare = sum(1 for v in records.values() if v["accuracy"].get("percent_text") == "exact")
+    exact = sum(1 for v in records.values() if v["accuracy"].get("status") == "exact")
+    check("counts by status stay true: every such record is still counted as exact, and the rest read 'exact'",
+          exact == bare + len(affected), f"{exact} exact, {bare} bare, {len(affected)} with a note")
+    for cid in ("randles-sevcik-peak", "blasius-fpp0", "thomas-fermi-slope"):      # a certified constant bounds no error
+        acc = json.loads((site / "claims" / f"{cid}.json").read_text())["accuracy"]
+        check(f"claims/{cid}.json: a certified constant has a null value and no unit", acc["value"] is None and "unit" not in acc)
+    llms, agents = (site / "llms.txt").read_text(), (site / "agents" / "index.html").read_text()
+    check("llms.txt and the For agents page say what 'exact' means and name the new fields",
+          "exact means exact as written" in llms and "status_note" in llms and "approximation_of" in llms
+          and all(k in agents for k in ("approximation_of", "status_note", "audits_of_this_formula", "exact as written")))
 
 
 def audits_site(site: Path):

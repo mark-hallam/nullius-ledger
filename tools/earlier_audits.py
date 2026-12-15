@@ -10,6 +10,10 @@ read in the original source or in a later one, and which stored result of the en
 from the entry itself (never from here): the proven interval of each claim, the label (tools/audit_rule.py:
 label_item, combine), and the verdict sentence (explain: lower bounds rounded down, ceilings up). No proven number is
 changed. The three certified constants quote and bound no error; they get a title and an area and no label.
+
+"same_formula_as" names the library record whose own exact definition is the audited formula itself (the same
+expression with the same constants, as tools/check_site.py compares them): the record then lists this audit as an
+audit of itself, and the audit's page links the record.
 """
 import json
 import sys
@@ -95,7 +99,7 @@ EARLIER = {
     "colebrook-haaland": {
         "title": "Haaland pipe friction", "area": "fluids", "range_text": "Re 4,000-1e8, e/D 1e-6 to 0.05",
         "claim_text": "relative error up to 1.5% (Praks and Brkic, citing Haaland 1983)",
-        "library_formula": "colebrook-friction-factor",
+        "library_formula": "colebrook-friction-factor", "same_formula_as": "haaland-friction-factor",
         "judged": [
             {"claim": "relative error up to 1.5% (Praks and Brkic, arXiv:1807.04655, citing Haaland 1983 and Wood and "
                       "Haaland 1983)", "quoted": "1.5%", "origin": L},
@@ -339,7 +343,7 @@ EARLIER = {
     "wlc-marko-siggia": {
         "title": "Marko-Siggia DNA stretching", "area": "biophysics", "range_text": "force 0-100 kT/Lp",
         "claim_text": "accurate to 17% at its worst (Flyvbjerg; Petrosyan); also quoted as about 15% (Wikipedia)",
-        "library_formula": "marko-siggia-wormlike-chain-force",
+        "library_formula": "marko-siggia-wormlike-chain-force", "same_formula_as": "marko-siggia-wormlike-chain-force",
         "library_relation": "this formula itself, audited against the exact worm-like chain model",
         "judged": [
             {"claim": "accurate to 17% when at its worst (Flyvbjerg, arXiv:cond-mat/0103417, a measured figure)",
@@ -421,6 +425,8 @@ def structure(entry: dict, spec: dict, entries: dict) -> dict:
     e["library_formula"] = spec.get("library_formula")
     if spec.get("library_relation"):
         e["library_relation"] = spec["library_relation"]
+    if spec.get("same_formula_as"):                          # the audited formula is itself this library record
+        e["same_formula_as"] = spec["same_formula_as"]
     if spec.get("headline"):                                 # the result the entry is listed by, copied from where it is stored
         head = R.lookup(entry, spec["headline"])
         for k in ("witness_lower_bound", "proven_upper_bound", "witness_point"):

@@ -216,6 +216,129 @@ def accuracy(v: dict) -> dict:
     return a
 
 
+# ---- a record that is itself an approximation of, or a fit to, another record ------------------------------------------
+# The relationship map says so, with one of these edge types; the reverse type is the same edge stated by the entry
+# that is approximated. Such a record's own formula is exact as written (it equals its own definition) and is not
+# exact for the quantity: its accuracy object says both, and names the entry it approximates.
+APPROX_EDGES = ("approximation of", "approximates", "fit to")
+APPROX_EDGES_REVERSE = ("approximated by",)
+APPROX_WORDS = {"approximation of": "an approximation of", "approximates": "an approximation of", "fit to": "a fit to"}
+APPROX_SHORT = {"approximation of": "approximates", "approximates": "approximates", "fit to": "a fit to"}
+EXACT_AS_WRITTEN = "exact as written"
+
+
+def approximations(links: list, out: dict) -> dict:
+    """{record id: [{"id", "title", "relation", "audits": [], "note", "stated_by"}]}: every record that the map says
+    approximates, or is a fit to, another record, with the entries it approximates in the map's order. note is the
+    map's own note on the edge; stated_by is the entry whose record states the edge (this record for a forward edge,
+    the approximated entry for a reverse one)."""
+    found = {}
+    for l_ in links or []:
+        t = l_.get("type")
+        if t in APPROX_EDGES:
+            src, dst, rel = l_.get("from"), l_.get("to"), t
+        elif t in APPROX_EDGES_REVERSE:
+            src, dst, rel = l_.get("to"), l_.get("from"), "approximates"
+        else:
+            continue
+        if src in out and dst in out and src != dst:
+            rows = found.setdefault(src, [])
+            if all(r["id"] != dst for r in rows):
+                rows.append({"id": dst, "title": out[dst]["title"], "relation": rel, "audits": [],
+                             "note": one_line(l_.get("note") or ""), "stated_by": l_.get("from")})
+    return found
+
+
+def _figure(c: dict) -> tuple[str, str]:
+    """(the proven ceiling of an audit as it is printed, '<= 1.425%'; its range), both from the audit's own data."""
+    r = c["results"][0]
+    pe = r["proven_worst_error"]
+    return str(pe.get("percent_text") or pe.get("text") or ""), one_line(r.get("range") or "")
+
+
+def _and(items: list) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def describe_approximation(v: dict, targets: list, own: list, claims: dict) -> None:
+    """Add to a record's accuracy object, in place: approximation_of (the entries it approximates, each with the
+    audits of this very formula against that entry), status_note (one sentence that says what 'exact' means here),
+    and a percent_text that never reads as a bare 'exact'. `own` are the ids of the audits whose audited formula is
+    this record's formula. Every number and range is the audit's own printed figure."""
+    acc = v["accuracy"]
+    exact = acc.get("status") == "exact"
+    lead = "Exact as written. This formula" if exact else "This entry's exact definition"
+    parent_of = {cid: (claims[cid]["library_formula"] or {}).get("id") if isinstance(claims[cid]["library_formula"], dict)
+                 else claims[cid]["library_formula"] for cid in own}
+    targets = [dict(t) for t in targets]
+    for cid in own:                                          # an audit against another entry names that entry too
+        pid = parent_of[cid]
+        if pid and pid != v["id"] and all(t["id"] != pid for t in targets):
+            lf = claims[cid]["library_formula"]
+            targets.append({"id": pid, "title": lf["title"] if isinstance(lf, dict) else pid,
+                            "relation": "audited against", "audits": [], "note": "", "stated_by": v["id"]})
+    for t in targets:
+        t["audits"] = [cid for cid in own if parent_of[cid] == t["id"]]
+    elsewhere = [cid for cid in own if parent_of[cid] in (None, v["id"])]      # audited against an exact answer that is no other entry
+    notes, lines, plain = [], [], {}
+    for t in targets:
+        words = APPROX_WORDS.get(t["relation"])
+        said = (f"is itself {words} {t['title']} ({t['id']})" if words else
+                f"is audited against {t['title']} ({t['id']})")
+        if words and t.get("stated_by") not in (None, v["id"]):    # the approximated entry states the edge: its words
+            said = (f"is listed by the relationship map as approximating {t['title']} ({t['id']})"
+                    + (f", in that entry's words: {t['note'].rstrip('.')}" if t.get("note") else ""))
+        elif words and not t["audits"]:                      # several entries approximated the same way: one clause
+            plain.setdefault(words, []).append(t)
+            continue
+        if t["audits"]:
+            proved = []
+            for cid in t["audits"]:
+                fig, rng = _figure(claims[cid])
+                proved.append(f"at most {fig[3:]}" + (f" for {rng}" if rng else "") + f" (claims/{cid})")
+                lines.append(f"{fig} against {t['title']} (proven by audit)")
+            notes.append(f"{said}; an audit proves its error against that entry is " + _and(proved))
+        else:
+            notes.append(f"{said} (see formulas/{t['id']}.json)")
+    for words, ts in plain.items():
+        notes.append(f"is itself {words} " + _and([f"{t['title']} ({t['id']})" for t in ts]) + ": see "
+                     + _and([f"formulas/{t['id']}.json" for t in ts]))
+    for cid in elsewhere:
+        fig, rng = _figure(claims[cid])
+        notes.append(f"is audited against the exact answer named in its audit; the audit proves its error is at most "
+                     f"{fig[3:]}" + (f" for {rng}" if rng else "") + f" (claims/{cid})")
+        lines.append(f"{fig} against the exact answer of its audit (proven by audit)")
+    if targets:                                              # as published: the entry, the relation, the audits, the map's note
+        acc["approximation_of"] = [{k: t[k] for k in ("id", "title", "relation", "audits", "note")} for t in targets]
+    acc["status_note"] = f"{lead} " + "; it ".join(notes) + "."
+    if exact:
+        # 'exact' here means exact as written. A value of 0 would read as "no error", which is not what an entry
+        # that approximates another one is saying: it carries no number, and its text and note say what is known.
+        acc["value"] = None
+        rest = [t for t in targets if not t["audits"]]
+        tail = "; ".join(f"{APPROX_SHORT.get(t['relation'], 'approximates')} {t['title']}" for t in rest)
+        if lines:
+            acc["percent_text"] = "; ".join(lines) + f"; {EXACT_AS_WRITTEN}" + (f"; {tail}" if tail else "")
+        else:
+            by = {}
+            for t in rest:
+                by.setdefault(APPROX_SHORT.get(t["relation"], "approximates"), []).append(t["title"])
+            acc["percent_text"] = f"{EXACT_AS_WRITTEN}; " + "; ".join(f"{k} {_and(ts)}" for k, ts in by.items())
+
+
+def bare_exact(v: dict) -> bool:
+    """Whether a record's accuracy may be shown as the one word 'exact': not when it approximates another entry, or
+    when an audit of its own formula bounds its error."""
+    acc = v.get("accuracy") or {}
+    return acc.get("status") == "exact" and not acc.get("status_note")
+
+
+def accuracy_line(v: dict) -> str:
+    """A record's accuracy in a few words, as a list row or an index shows it: the printed line of its accuracy
+    object, with the page's sign for 'at most'."""
+    return str((v.get("accuracy") or {}).get("percent_text") or "").replace("<= ", "≤ ")
+
+
 # ---- audited claims (published-claims.json), per claim and per parent formula ------------------------------------------
 
 RELATION_DEFAULT = "an everyday formula for this quantity, audited against this entry's exact definition"
@@ -266,8 +389,8 @@ def audits() -> dict:
             results.append({"name": one_line(f.get("title")) or _cap(f.get("formula"), 90),
                             "certified_value": f.get("enclosure"),
                             "printed_values": f.get("printed_values"), "verdict": one_line(f.get("verdict")),
-                            "proven_worst_error": {
-                                "status": "proven", "value": None, "unit": UNIT, "percent_text": None, "range": None,
+                            "proven_worst_error": {      # no error is bounded: a null value, and so no unit
+                                "status": "proven", "value": None, "percent_text": None, "range": None,
                                 "method": f"A certified constant: its value is enclosed by proof ({prover}); "
                                           "certified_value gives the enclosure.",
                                 "evidence_url": proof_url}})
@@ -303,12 +426,18 @@ def audits() -> dict:
 def audited_for(fid: str) -> list[dict]:
     """The audited everyday formulas of one library formula: one entry per audited result, each with its proven worst
     error, the claim quoted for it and the verdict, and links to the claim's own small JSON file and page."""
+    return audit_rows(audits()["by_formula"].get(fid, []))
+
+
+def audit_rows(cids: list, relation: dict | None = None) -> list[dict]:
+    """One row for each result of the audits named; `relation` gives a row's relation in other words than the audit's."""
     a = audits()
     out = []
-    for cid in a["by_formula"].get(fid, []):
+    for cid in cids:
         c = a["claims"][cid]
         for r in c["results"]:
-            out.append({"claim_id": cid, "name": r["name"], "kind": c["kind"], "relation": c["relation"],
+            out.append({"claim_id": cid, "name": r["name"], "kind": c["kind"],
+                        "relation": (relation or {}).get(cid) or c["relation"],
                         "formula": c["formula"], "citation": c["citation"], "range": r.get("range"),
                         "proven_worst_error": r["proven_worst_error"],
                         **({"error_at_least": r["error_at_least"]} if r.get("error_at_least") is not None else {}),
@@ -348,6 +477,46 @@ def audited_box(v: dict) -> str:
             + " &middot; ".join(f'<a href="../claims/{E(c)}.json">claims/{E(c)}.json</a>'
                                 for c in dict.fromkeys(r["claim_id"] for r in rows))
             + '. Every audit: <a href="../findings/#proven-in-use">the audited everyday formulas</a>.</p></div>')
+
+
+def approximation_box(v: dict) -> str:
+    """The box near the top of the page of a record that is itself an approximation of another entry, or whose own
+    formula has been audited: its accuracy line (never a bare 'exact'), the sentence that says what 'exact' means
+    here, and links to the entry it approximates and to the audit."""
+    acc = v.get("accuracy") or {}
+    if not acc.get("status_note"):
+        return ""
+    links = [f'<a href="{E(t["id"])}.html">{E(t["title"])}</a>' for t in acc.get("approximation_of") or []]
+    audits_ = list(dict.fromkeys(r["claim_id"] for r in v.get("audits_of_this_formula") or []))
+    return ('<div class="box" id="approximates"><h2>How exact this formula is</h2>'
+            f'<p class="approx-line"><b>{E(library.cap(accuracy_line(v)))}</b></p><p>{E(acc["status_note"])}</p>'
+            + (f'<p class="note">The entry it approximates: {" &middot; ".join(links)}.</p>' if links else "")
+            + ('<p class="note">The audit: ' + " &middot; ".join(
+                f'<a href="../claims/{E(c)}.html">claims/{E(c)}</a>' for c in audits_) + '.</p>' if audits_ else "")
+            + '</div>')
+
+
+def own_audits_box(v: dict) -> str:
+    """The box on a formula page that lists the audits of this very formula (not of other formulas for the quantity)."""
+    rows = v.get("audits_of_this_formula") or []
+    if not rows:
+        return ""
+    body = ""
+    for r in rows:
+        cid = E(r["claim_id"])
+        body += (f'<tr><td data-label="Audit"><a href="../claims/{cid}.html"><b>{E(r["name"])}</b></a>'
+                 + (f'<br><span class="plain">{E(r["range"])}</span>' if r.get("range") else "") + '</td>'
+                 f'<td data-label="Proven worst error"><b>{E(shown_error(r["proven_worst_error"]))}</b></td>'
+                 f'<td data-label="Audited against">{E(library.cap(r.get("relation") or ""))}</td>'
+                 f'<td data-label="Claim quoted for it">{E(r.get("claim_quoted") or "")}</td>'
+                 f'<td data-label="Verdict">{E(r.get("verdict") or "")}</td></tr>')
+    return ('<div class="box" id="audits-of-this-formula"><h2>Audits of this formula</h2><p>This very formula, audited '
+            'by proof against an exact answer. The worst error is proven over the range shown, not sampled.</p>'
+            '<table class="r stack"><thead><tr class="hd"><th>Audit</th><th>Proven worst error</th><th>Audited against'
+            f'</th><th>Claim quoted for it</th><th>Verdict</th></tr></thead><tbody>{body}</tbody></table>'
+            '<p class="note">As data: '
+            + " &middot; ".join(f'<a href="../claims/{E(c)}.json">claims/{E(c)}.json</a>'
+                                for c in dict.fromkeys(r["claim_id"] for r in rows)) + '.</p></div>')
 
 
 # ---- standard vocabularies: units (UCUM, QUDT), constants (CODATA, Wikidata), functions (DLMF) -----------------------------
@@ -663,6 +832,8 @@ def accuracy_phrase(a: dict) -> str:
         return f"Largest error {a['percent_text']}, measured."
     if s == "measured" and a.get("percent_text"):
         return "Agrees with the measurements within their uncertainty."
+    if s == "exact" and a.get("status_note"):                # an approximation of another entry: never a bare 'exact'
+        return library.cap(str(a.get("percent_text") or "").replace("<= ", "≤ ")) + "."
     if s == "exact":
         return "Exact form."
     if s == REPORTED:
@@ -727,6 +898,14 @@ def date_modified(v: dict, spec: dict | None, dates: dict) -> str | None:
 def enrich(lib: dict, out: dict) -> None:
     """Add to every formula entry, in place, what a page, a JSON record and an agent need to trust and cite it."""
     sp, dates, a = specs(), file_dates(), audits()
+    approx, same = approximations(lib.get("links"), out), {}
+    for cid, c in a["claims"].items():                       # an audit whose audited formula is a library record itself
+        rid = c["entry"].get("same_formula_as")
+        if rid and (rid not in out or not _figure(c)[0]):
+            raise SystemExit(f"refused: audited claim {cid!r} says its formula is the library formula {rid!r}, which "
+                             "is not in the library, or the audit bounds no error")
+        if rid:
+            same.setdefault(rid, []).append(cid)
     for cid, c in a["claims"].items():                       # an audit may name only a formula the library holds
         parent = c["library_formula"] if isinstance(c["library_formula"], str) else (c["library_formula"] or {}).get("id")
         if parent and parent in out:
@@ -751,6 +930,22 @@ def enrich(lib: dict, out: dict) -> None:
             use = v.get("formula_in_use")
             if isinstance(use, dict) and use.get("note") == "not yet judged":
                 use["note"] = "audited by proof: see audited_everyday_formulas"
+        own = same.get(fid, [])
+        if own:                                              # audits of this very formula, under their own key
+            def against(cid):
+                lf = a["claims"][cid]["library_formula"]
+                return (f"this formula itself, audited against the exact definition of {lf['title']} ({lf['id']})"
+                        if isinstance(lf, dict) and lf["id"] != fid else None)
+            v["audits_of_this_formula"] = audit_rows(own, {cid: against(cid) for cid in own})
+            for cid in own:
+                a["claims"][cid]["audited_formula_record"] = {
+                    "id": fid, "title": v["title"], "page": f"{BASE}formulas/{fid}.html",
+                    "json": f"{BASE}formulas/{fid}.json"}
+            use = v.get("formula_in_use")
+            if isinstance(use, dict) and use.get("note") == "not yet judged":
+                use["note"] = "audited by proof: see audits_of_this_formula"
+        if fid in approx or own:
+            describe_approximation(v, approx.get(fid, []), own, a["claims"])
         if spec and isinstance(spec.get("sources"), list):
             v["sources"] = [s for s in spec["sources"] if isinstance(s, str)]
         dm = date_modified(v, spec, dates)
@@ -1294,6 +1489,10 @@ def claim_page_generated(c: dict) -> str:
     wp = stoodfast._fmt_witness(f.get("witness_point"))
     parent = (f'<p>In the library: <a href="../formulas/{E(lf["id"])}.html">{E(lf["title"])}</a> '
               f'<span class="note">({E(c["relation"])})</span>.</p>' if lf else "")
+    rec_ = c.get("audited_formula_record")
+    if rec_ and not (lf and lf["id"] == rec_["id"]):       # the audited formula is itself a library entry
+        parent += (f'<p>The audited formula is itself a library entry: <a href="../formulas/{E(rec_["id"])}.html">'
+                   f'{E(rec_["title"])}</a>.</p>')
     top = (f'<div class="item" id="label"><b>Label: {E(library.cap(f["category"]))}</b>'
            f'<span>{E(f["verdict"])}</span></div>'
            f'<div class="item" id="proven"><b>Proven worst error: between {E(low)} and {E(up)} ({kind_words})</b>'
@@ -1397,6 +1596,10 @@ def claim_page(c: dict) -> str:
                       for x in f.get("printed_values") or [] if isinstance(x, dict))
     parent = (f'<p>In the library: <a href="../formulas/{E(lf["id"])}.html">{E(lf["title"])}</a> '
               f'<span class="note">({E(c["relation"])})</span>.</p>' if lf else "")
+    rec_ = c.get("audited_formula_record")
+    if rec_ and not (lf and lf["id"] == rec_["id"]):       # the audited formula is itself a library entry
+        parent += (f'<p>The audited formula is itself a library entry: <a href="../formulas/{E(rec_["id"])}.html">'
+                   f'{E(rec_["title"])}</a>.</p>')
     cid = E(c["id"])
     body = (f'<div class="page prose"><p class="note"><a href="../findings/#proven-in-use">&#x2039; Audited everyday '
             f'formulas</a></p><h1>{E(c["name"])}</h1>'

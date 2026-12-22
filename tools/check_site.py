@@ -10,6 +10,7 @@ run when the real data breaks these rules (stoodfast.check_bounds, check_in_use,
 """
 from __future__ import annotations
 
+import decimal
 import json
 import re
 from decimal import Decimal
@@ -184,10 +185,11 @@ def workflow():
     judged = set(m.group(1).split()) if m else set()
     try:
         from nullius import ledger as referee
-        want = {p.rstrip("/") for p in (referee.LIBRARY_SPECS, referee.LIBRARY_CONNECTIONS, referee.LIBRARY_REVIEWS)}
+        want = {p.rstrip("/") for p in (referee.LIBRARY_SPECS, referee.LIBRARY_CONNECTIONS, referee.LIBRARY_REVIEWS,
+                                         referee.LIBRARY_PURE)}
         want.add("ledger")
     except ImportError:
-        want = {"ledger", "library/specs", "library/connections.jsonl", "library/reviews"}
+        want = {"ledger", "library/specs", "library/connections.jsonl", "library/reviews", "library/pure"}
     check("rejudge.yml push base covers every judged path", want <= judged, f"missing {sorted(want - judged)}")
     check("rejudge.yml uses the list for both steps", yml.count("-- $JUDGED") == 2)
 
@@ -743,8 +745,216 @@ def findable_site():
             check("built site", False, problem)
         audits_site(site)
         approximations_site(site)
+        test_values_site(site, ROOT / "library" / "pure")
         home = (site / "index.html").read_text()
         check("home page still renders its sections", 'id="start-here"' in home and home.count("</html>") == 1)
+
+
+# ---- test values: what a page says about a digit is what its data says ------------------------------------------------
+# Read here from library/pure/ itself and worded here again, so that a mistake in the builder cannot check itself.
+
+_WIDE = decimal.Context(prec=400, Emax=decimal.MAX_EMAX, Emin=decimal.MIN_EMIN, rounding=decimal.ROUND_HALF_EVEN)
+_TV_TABLE = re.compile(r"<details><summary>Test values to check any copy against</summary>(.*?)</details>", re.S)
+_TV_ROW = re.compile(r"<tr>(.*?)</tr>", re.S)
+_TV_CELL = re.compile(r'<td[^>]* data-label="[^"]*">(.*?)</td>', re.S)
+_STATED = re.compile(r"([\d,]+)(?: formulas carry| formula pages show| of them carry) test values")
+
+
+def _known_words(k: dict, digits: str = "digits") -> str:
+    n = k[digits]
+    return (f"proven to {n} digit{'' if n == 1 else 's'}" if k["certainty"] == "proven" else
+            f"computed, {n} digit{'' if n == 1 else 's'}")
+
+
+def _bounds_words(k: dict) -> str:
+    if k["certainty"] != "proven":
+        return ""
+    return f"exactly {k['lower']}" if k["lower"] == k["upper"] else f"between {k['lower']} and {k['upper']}"
+
+
+def _known_wrong(value: str, k: dict, digits: str = "digits") -> str:
+    """What is wrong with what a value says about its own digits; empty when nothing is. A proven value is the true
+    value rounded, so it is the rounding of both ends of its enclosure that must give it, not its place between them
+    (the enclosure is far narrower than the last digit printed)."""
+    n = k.get(digits)
+    if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= 30:
+        return f"digits {n!r}"
+    d = decimal.Decimal(value)
+    if not d.is_finite() or len("".join(map(str, d.as_tuple().digits)).rstrip("0")) > n:
+        return f"prints more digits than the {n} known"
+    if k.get("certainty") == "computed":
+        return "computed, with the bounds of a proof" if "lower" in k or "upper" in k else ""
+    if k.get("certainty") != "proven":
+        return f"certainty {k.get('certainty')!r}"
+    lo, hi = decimal.Decimal(k["lower"]), decimal.Decimal(k["upper"])
+    to_n = decimal.Context(prec=n, Emax=decimal.MAX_EMAX, Emin=decimal.MIN_EMIN, rounding=decimal.ROUND_HALF_EVEN)
+    if lo > hi:
+        return "its enclosure is empty"
+    return "" if to_n.plus(lo) == d == to_n.plus(hi) else "its enclosure does not round to it"
+
+
+def _cells(page: str) -> list[list[str]] | None:
+    """The rows of a page's test value table, each cell as a reader sees it; None where the page has no table."""
+    import html as html_
+    m = _TV_TABLE.search(page)
+    if not m:
+        return None
+    body = m.group(1).split("<tbody>", 1)[-1]
+    return [[" ".join(html_.unescape(re.sub(r"<[^>]+>", " ", c)).split()) for c in _TV_CELL.findall(r)]
+            for r in _TV_ROW.findall(body)]
+
+
+def test_values_site(site: Path, pure_dir: Path):
+    """Every test value the built site shows or serves is its data's, says how it is known as its data does, and stands
+    on inputs the reader sees; every count and every claim about test values is true of the files; and nothing
+    measured at the earlier test inputs is left anywhere."""
+    import html as html_
+    raw = {p.stem: json.loads(p.read_text()) for p in sorted(pure_dir.glob("*.json"))}
+    count = {"formulas": 0, "values": 0, "proven": 0, "proven_30": 0, "computed": 0}
+    for fid, d in raw.items():
+        served = json.loads((site / "formulas" / "pure" / f"{fid}.json").read_text())
+        record = json.loads((site / "formulas" / f"{fid}.json").read_text())
+        page = (site / "formulas" / f"{fid}.html").read_text()
+        forms = [("exact_definition", d.get("exact_definition"), served.get("exact_definition"))] + [
+            ("statement", d.get("statement"), served.get("statement"))] + [
+            (f"formulas_on_record[{i}]", f, g) for i, (f, g) in enumerate(zip(d.get("formulas_on_record") or [],
+                                                                              served.get("formulas_on_record") or []))]
+        forms = [x for x in forms if x[1] is not None]
+        verdicts = []
+        for where, f, g in forms:
+            tv, name = f.get("test_values") or [], f"{fid} {where}"
+            check(f"{name}: test values of shape 2, at most 20", f.get("test_values_version") == 2 and 1 <= len(tv) <= 20)
+            check(f"{name}: the file served has the library's test values", g.get("test_values") == tv)
+            wrong, worst = [], decimal.Decimal(0)
+            for t in tv:
+                if where == "statement":
+                    facts = [(x["digits"], x, "digits_known") for x in t["values"].values() if "digits" in x]
+                else:
+                    facts = [(t["value"], t, "digits")]
+                    facts += [(x, (t.get("inputs_known") or {}).get(s) or {}, "digits") for s, x in (t.get("inputs") or {}).items()]
+                    facts += [(t["exact"], t.get("exact_known") or {}, "digits")] if "exact" in t else []
+                    count["values"] += 1
+                    count["proven"] += t["certainty"] == "proven"
+                    count["proven_30"] += t["certainty"] == "proven" and t["digits"] == 30
+                    count["computed"] += t["certainty"] == "computed"
+                    if "exact" in t and decimal.Decimal(t["exact"]) != 0:
+                        x, y = decimal.Decimal(t["value"]), decimal.Decimal(t["exact"])
+                        worst = max(worst, abs(_WIDE.divide(_WIDE.subtract(x, y), y)))
+                wrong += [f"{v}: {w}" for v, k, key in facts for w in [_known_wrong(v, k, key)] if w]
+            check(f"{name}: every test value is what it says of itself", not wrong, "; ".join(wrong[:2])[:300])
+            if "largest_error_at_test_values" in f and any("exact" in t for t in tv):
+                said = f["largest_error_at_test_values"]
+                check(f"{name}: its largest error at the test values is the one they show",
+                      abs(said - float(worst)) <= 1e-9 * max(said, float(worst)) + 1e-29, f"{said} against {worst:.6g}")
+            new = {c["check"]: c for c in f.get("test_value_checks") or []}
+            now = [new.get(c["check"], c) for c in f.get("checks") or []]
+            verdicts.append(bool(now) and all(c["passed"] is True for c in now))
+            check(f"{name}: the checks served are those made at the test values served", g.get("checks") == now
+                  and "largest_error_at_test_points" not in json.dumps(g))
+        check(f"{fid}: all_checks_passed follows from the checks served", served.get("all_checks_passed") == all(verdicts)
+              and (record.get("pure") or {}).get("all_checks_passed") == all(verdicts))
+        rows, main = _cells(page), forms[0][1]
+        if rows is None:
+            check(f"{fid}: its page shows its test values", False)
+            continue
+        if "statement" in d:
+            keys = [k for k in record["statement"]["parts"] if any(k in t["values"] for t in main["test_values"])]
+
+            def cell(x):
+                return ([x["exact"], "exact"] if "exact" in x else
+                        [x["digits"], _known_words(x, "digits_known")] + [w for w in [_bounds_words(x)] if w] if "digits" in x
+                        else ["no value here"])
+            want = [[[", ".join(f"{a}={b}" for a, b in t["at"].items())]] + [cell(t["values"].get(k) or {}) for k in keys]
+                    for t in main["test_values"][:5]]
+        else:
+            count["formulas"] += 1
+            check(f"{fid}: its record has its test values", record["pure"]["exact_definition"]["test_values"] == main["test_values"])
+            want = [[[", ".join(f"{a}={b}" for a, b in t["at"].items())]
+                     + [f"gives {s} = {x}, {_known_words(t['inputs_known'][s])}" for s, x in (t.get("inputs") or {}).items()],
+                     [t["value"]], [_known_words(t)] + [w for w in [_bounds_words(t)] if w]] for t in main["test_values"][:5]]
+        want = [[" ".join(c) for c in r] for r in want]
+        check(f"{fid}: its page shows its data's test values, each with how it is known", rows == want,
+              str(next(((a, b) for a, b in zip(rows, want) if a != b), (len(rows), len(want))))[:400])
+        text = html_.unescape(re.sub(r"<[^>]+>", " ", page))
+        table = html_.unescape(re.sub(r"<[^>]+>", " ", _TV_TABLE.search(page).group(0)))
+        claims = [re.search(r"\b30[ -]digits?\b", x) for x in text.split(table)]
+        check(f"{fid}: no claim of 30 digits on its page outside the rows that have them", len(claims) == 2 and not any(claims))
+        hows = {x.get("certainty") for x in (main["test_values"] if "statement" not in d else [
+            y for row in main["test_values"] for y in row["values"].values()])} - {None}
+        check(f"{fid}: says once what its inputs are, and what proven and computed mean where it uses them",
+              table.count("Each input is the exact ") == 1 and table.count("Proven: every step was done in ball") == ("proven" in hows)
+              and table.count("Computed: two separate computations") == ("computed" in hows), str(hows))
+        if "statement" not in d:
+            now = [x for x in served["exact_definition"]["checks"]]
+            good, py = all(c["passed"] is True for c in now), main.get("python_digits", 30)
+            check(f"{fid}: its page says what its checks found", ("to agree with it to 40 digits" in text) == (good and py == 30)
+                  and (f"{sum(c['passed'] is True for c in now)} of the {len(now)} checks on them pass" in text) == (not good))
+            for part in ("exact_definition", "most_exact_formula"):
+                n = ((record["pure"].get(part) or {}).get("python_digits", 30))
+                line = f"The Python code gives at least {n} digit{'' if n == 1 else 's'} at every test value"
+                check(f"{fid}: says how many digits its Python code gives", n == 30 or line in text, part)
+            check(f"{fid}: says so only where the code gives fewer than the test values", "The Python code gives at least" not in text
+                  or min((record["pure"].get(x) or {}).get("python_digits", 30) for x in ("exact_definition", "most_exact_formula")) < 30)
+
+    # a correction that names a formula names one the library holds, by its title
+    titles = {k: x["title"] for k, x in json.loads((site / "formulas" / "all.json").read_text())["formulas"].items()}
+    changed = [(e["id"], c) for e in json.loads((site / "errata.json").read_text())["errata"] for c in e.get("value_changes") or []]
+    check("errata: every formula listed with a changed value is in the library, with what it said and says", all(
+        titles.get(c.get("id")) == c.get("title") and c.get("before") and c.get("after") for _, c in changed),
+        str([c.get("id") for _, c in changed if titles.get(c.get("id")) != c.get("title")]))
+
+    # what the rest of the site says of them
+    held = {p.stem for p in (site / "formulas").glob("*.html") if "Test values to check any copy against" in p.read_text()}
+    check("every page that shows test values has them in library/pure", held == set(raw), str(sorted(held ^ set(raw))[:5]))
+    v = json.loads((site / "verify" / "index.json").read_text())["test_values"]["counts"]
+    check("verify/index.json counts the test values right",
+          (v["formulas_with_test_values"], v["test_values"], v["proven"], v["proven_to_30_digits"], v["computed"])
+          == tuple(count[k] for k in ("formulas", "values", "proven", "proven_30", "computed")), f"{v} against {count}")
+    how = html_.unescape(re.sub(r"<[^>]+>", "", (site / "verify" / "index.html").read_text()))
+    check("How we verify counts the test values right", all(w in how for w in (
+        f"{count['formulas']:,} formulas carry test values", f"{count['values']:,} in all", f"{count['proven']:,} values are proven, "
+        f"{count['proven_30']:,} of them to 30 digits", f"{count['computed']:,} values are computed")), str(count))
+    for p in sorted(q for q in site.rglob("*") if q.suffix in (".html", ".txt", ".json") and q.is_file()):
+        rel = p.relative_to(site).as_posix()
+        body = p.read_text()
+        if rel.startswith(("errata", "changelog")):      # these say what was, in so many words
+            continue
+        check(f"{rel}: carries nothing measured at the earlier test inputs", "largest_error_at_test_points" not in body)
+        check(f"{rel}: never promises 20 test values, which some formulas have fewer of",
+              not re.search(r"(?<!up to )\b20 test values", body))
+        check(f"{rel}: a count of formulas with test values is right",
+              all(int(x.replace(",", "")) == count["formulas"] for x in _STATED.findall(html_.unescape(body))))
+        if p.suffix == ".html" and not rel.startswith("formulas/") and rel != "verify/index.html":
+            check(f"{rel}: makes no claim of 30 digits", not re.search(r"\b(30|thirty)[ -]digits?\b", html_.unescape(body)))
+
+
+def test_value_words():
+    """The wording and the refusals, on small cases."""
+    row = {"at": {"x": "1"}, "value": "0.5", "digits": 30, "certainty": "proven", "lower": "0.5", "upper": "0.5"}
+    comp = {"at": {"x": "1"}, "value": "0.25", "digits": 27, "certainty": "computed"}
+    check("a proven value says so", library.known(row) == "proven to 30 digits" and library.enclosure(row) == "exactly 0.5")
+    check("a computed value says so", library.known(comp) == "computed, 27 digits" and library.enclosure(comp) == "")
+    check("one digit is one digit", library.known({**comp, "digits": 1}) == "computed, 1 digit")
+    for bad in ({**row, "certainty": "sure"}, {**row, "digits": 31}, {**row, "digits": 0}, {**row, "digits": True}, {"value": "1"}):
+        check("a value that does not say how it is known stops the build", refuses(lambda b=bad: library.known(b)), str(bad)[:120])
+    check("a proven value without its bounds stops the build", refuses(lambda: library.enclosure({**row, "upper": None})))
+    check("test values of an earlier shape stop the build",
+          refuses(lambda: library.current({"id": "x", "exact_definition": {"test_values": [{"at": {}, "value": "1"}]}})))
+    old = {"check": "at every test point", "passed": False, "largest_difference": 1.0}
+    pf = library.current({"id": "x", "all_checks_passed": False, "exact_definition": {
+        "test_values": [row], "test_values_version": 2, "checks": [{"check": "reads back", "passed": True}, old],
+        "test_value_checks": [{**old, "passed": True, "largest_difference": 0.0}], "largest_error_at_test_points": 1.0}})
+    f = pf["exact_definition"]
+    check("what was measured at the earlier inputs gives way to what is measured at those printed",
+          pf["all_checks_passed"] is True and f["checks"][1]["largest_difference"] == 0.0 and "largest_error_at_test_points" not in f)
+    hostile = {"fingerprint": "nff1:x", "test_values": [{**comp, "at": {"<b>x</b>": "<script>"}, "value": "<i>1</i>"}]}
+    out = library.test_values_table(hostile, "x")
+    check("a test value cannot carry markup onto a page", "<script>" not in out and "<i>" not in out and "<b>x" not in out)
+    far = {"value": "1.6e-65686426726", "digits": 2, "certainty": "proven", "lower": "1.601e-65686426726", "upper": "1.602e-65686426726"}
+    check("the check itself reads a value far outside float64", _known_wrong(far["value"], far) == "")
+    check("and refuses a wrong digit, a false bound and too many digits",
+          all(_known_wrong(*x) for x in (("1.7e-65686426726", far), ("0.5", {**row, "upper": "0.6"}), ("0.123", {**comp, "digits": 2}),
+                                         ("0.25", {**comp, "lower": "0.2"}))))
 
 
 # ---- the audits of published everyday formulas: one labelling rule, recomputed here ----------------------------------
@@ -1474,6 +1684,7 @@ def math_kinds():
         if run.returncode == 0:
             for problem in F.verify(site):
                 check("built site with the worked examples", False, problem)
+            test_values_site(site, tree / "library" / "pure")
             allj = json.loads((site / "formulas" / "all.json").read_text())
             formulas = allj["formulas"]
             for fid, (kind, level, badge, words) in KIND_CASES.items():
@@ -1633,7 +1844,7 @@ def math_kinds():
 def main():
     for f in (proven_bounds, certificates, referee_text, pure_form_checks, tuned_marks, tuned_numbers, baselines,
               unique_ids, record_times, reviews, in_use_table, workflow, map_script, live_certificates, r7_design_checks,
-              ai_science_watch, lab_claims, audits_rule, findable_site, math_kinds):
+              ai_science_watch, lab_claims, test_value_words, audits_rule, findable_site, math_kinds):
         f()
     if FAILED:
         print("site checks failed:\n  " + "\n  ".join(FAILED))

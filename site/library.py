@@ -177,15 +177,100 @@ def spec_entries(lib):
     return out
 
 
+# ---- test values -----------------------------------------------------------------------------------------------------
+# Shape 2 (Nullius 0.20.0): the value at exactly the inputs printed, with how many of its digits are known and how. All
+# the site says about a test value is worded here, so a page, a count and tools/check_site.py cannot disagree.
+
+TEST_VALUES_VERSION = 2
+MEANS = {"proven": "Proven: every step was done in ball arithmetic, which carries a guaranteed error bound. The true "
+                   "value lies between the two numbers given.",
+         "computed": "Computed: two separate computations, by different methods, agree on every digit shown."}
+
+
+def forms_of(pf: dict) -> list[dict]:
+    """Every form a pure file holds: the exact definition and each formula on record, or the statement."""
+    return [f for f in [pf.get("exact_definition"), pf.get("statement"), *(pf.get("formulas_on_record") or [])]
+            if isinstance(f, dict)]
+
+
+def current(pf: dict, where: str = "") -> dict:
+    """A pure file as the site reads and publishes it: what was measured at the earlier test inputs gives way to what
+    is measured at the ones it prints. Each check in test_value_checks takes the place of the check of the same name,
+    largest_error_at_test_points is dropped for largest_error_at_test_values, and all_checks_passed follows from the
+    checks shown. Test values of any other shape stop the build: their digits belong to inputs nobody is shown."""
+    for f in forms_of(pf):
+        if f.get("test_values") and f.get("test_values_version") != TEST_VALUES_VERSION:
+            raise SystemExit(f"refused: {where or pf.get('id')} has test values of shape "
+                             f"{f.get('test_values_version')!r}; the site reads shape {TEST_VALUES_VERSION} (run "
+                             "`nullius pure --values-only`)")
+        f.pop("largest_error_at_test_points", None)
+        now = {c["check"]: c for c in f.get("test_value_checks") or []}
+        if now:
+            f["checks"] = [now.get(c.get("check"), c) for c in f.get("checks") or []]
+    if "all_checks_passed" in pf:
+        pf["all_checks_passed"] = all(_all_passed(f.get("checks")) for f in forms_of(pf))
+    return pf
+
+
+def known(k: dict, digits: str = "digits") -> str:
+    """How a test value is known, in words: 'proven to 30 digits' or 'computed, 27 digits'."""
+    n, how = k.get(digits), k.get("certainty")
+    if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= 30 or how not in MEANS:
+        raise SystemExit(f"refused: a test value is {str(how)[:40]!r} to {str(n)[:40]!r} digits; the site knows proven "
+                         "and computed, from 1 to 30 digits")
+    s = "" if n == 1 else "s"
+    return f"proven to {n} digit{s}" if how == "proven" else f"computed, {n} digit{s}"
+
+
+def enclosure(k: dict) -> str:
+    """The two numbers the true value of a proven test value lies between, in words; empty for a computed one."""
+    if k.get("certainty") != "proven":
+        return ""
+    lo, hi = k.get("lower"), k.get("upper")
+    if not isinstance(lo, str) or not isinstance(hi, str):
+        raise SystemExit("refused: a proven test value without the two numbers its true value lies between")
+    return f"exactly {lo}" if lo == hi else f"between {lo} and {hi}"
+
+
+def known_html(k: dict, digits: str = "digits") -> str:
+    """How a value is known, and the enclosure of a proven one in small type under it."""
+    enc = E(enclosure(k))
+    if enc.startswith("between "):                       # each of the two numbers on a line of its own, one above the other
+        lo, hi = enc[len("between "):].split(" and ")
+        enc = f"between <span>{lo}</span> and <span>{hi}</span>"
+    return f'<span class="known">{E(known(k, digits))}</span>' + (f'<span class="encl">{enc}</span>' if enc else "")
+
+
+def means(how) -> str:
+    """What the words proven and computed mean, for those of the two a table uses."""
+    how = set(how)
+    return " ".join(MEANS[k] for k in MEANS if k in how)
+
+
+def value_counts(pures: dict) -> dict:
+    """Every count of test values the site states, from the pure files it publishes (never typed by hand)."""
+    forms = [forms_of(pf) for pf in pures.values() if "statement" not in pf]     # statements word their own (kinds.py)
+    held = [t for fs in forms for f in fs for t in f.get("test_values") or []]
+    n = lambda **w: sum(1 for t in held if all(t.get(k) == v for k, v in w.items()))     # noqa: E731
+    comp = [t["digits"] for t in held if t["certainty"] == "computed"]
+    return {"formulas_with_test_values": sum(1 for fs in forms if any(f.get("test_values") for f in fs)),
+            "test_values": len(held), "proven": n(certainty="proven"),
+            "proven_to_30_digits": n(certainty="proven", digits=30), "computed": len(comp),
+            "computed_digits": [min(comp), max(comp)] if comp else None}
+
+
+_PURES: dict = {}
+
+
 def pure_forms():
-    """The pure forms written by `nullius pure` (library/pure/<id>.json)."""
-    out = {}
-    for p in sorted((ROOT / "library" / "pure").glob("*.json")):
-        d = _load(p)
-        if not isinstance(d, dict) or not isinstance(d.get("id"), str):
-            raise SystemExit(f"refused: {p.relative_to(ROOT)} has no formula id")
-        out[d["id"]] = d
-    return out
+    """The pure forms written by `nullius pure` (library/pure/<id>.json), as the site publishes them (current())."""
+    if not _PURES:
+        for p in sorted((ROOT / "library" / "pure").glob("*.json")):
+            d = _load(p)
+            if not isinstance(d, dict) or not isinstance(d.get("id"), str):
+                raise SystemExit(f"refused: {p.relative_to(ROOT)} has no formula id")
+            _PURES[d["id"]] = current(d, p.relative_to(ROOT).as_posix())
+    return _PURES
 
 
 def _pure_summary(pf):
@@ -194,7 +279,8 @@ def _pure_summary(pf):
         return None
     return {"fingerprint": pf["fingerprint"], "format": pf["format"], "text": pf["text"], "latex": pf["latex"],
             "mathml": pf["mathml"], "python": pf["python"], "symbols": pf["symbols"], "constants": pf["constants"],
-            "functions": pf["functions"], "checks": pf.get("checks"), "test_values": (pf.get("test_values") or [])[:20]}
+            "functions": pf["functions"], "checks": pf.get("checks"), "test_values": (pf.get("test_values") or [])[:20],
+            **{k: pf[k] for k in ("test_values_version", "test_value_checks", "python_digits") if k in pf}}
 
 
 def connections():
@@ -263,8 +349,7 @@ def entries(meta, by_pack):
             out[fid]["_notes"] = spec_notes.get(fid, "")
             if spec_prov.get(fid):
                 out[fid]["provenance"] = spec_prov[fid]
-            pure_path = ROOT / "library" / "pure" / f"{fid}.json"
-            kinds.attach(out[fid], _load(pure_path) if pure_path.exists() else None, f"{SITE}formulas/pure/{fid}.json")
+            kinds.attach(out[fid], pure_forms().get(fid), f"{SITE}formulas/pure/{fid}.json")
             continue
         # most exact first; formulas judged against measurements (no exact answer to compare with) come after,
         # fewest tuned numbers first
@@ -403,6 +488,9 @@ math{font-size:1.125rem}.chips{display:flex;gap:0.5rem;flex-wrap:wrap;margin:0.5
 table.r{width:100%;border-collapse:collapse;font-size:0.875rem}table.r td,table.r th{text-align:left;padding:0.5rem 0.375rem;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
 table.r th{color:var(--mut);font-weight:500;border-top:0}
 table.r td.sym{white-space:nowrap;font-size:1rem}
+.known{display:block}.encl{display:block;color:var(--mut);font-size:0.6875rem;line-height:1.45;margin-top:0.125rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.encl span{display:block}
+@media (min-width:40.01em){table.tv{table-layout:fixed}table.tv th:first-child{width:23%}table.tv th:last-child{width:41%}table.tvk th{white-space:nowrap;overflow-wrap:normal}table.tvk td.ex code{white-space:nowrap}}
+@media (max-width:40em){table.tv .known{display:inline}}
 @media (max-width:40em){
  table.r.stack thead,table.r.stack tr.hd{display:none}
  table.r.stack,table.r.stack tbody,table.r.stack tr,table.r.stack td{display:block;width:100%}
@@ -717,7 +805,53 @@ def _copies(pf: dict, title: str, what: str, target_name: str = "") -> str:
     btns = [(f"Copy {what} as LaTeX", joined("latex"), "Copy LaTeX"),
             (f"Copy {what} as Python", joined("python"), "Copy Python"),
             (f"Copy {what} as text", joined("text"), "Copy text")]
-    return '<div class="copies">' + "".join(_copy(a, b, c) for a, b, c in btns if b) + '</div>'
+    n = pf.get("python_digits")
+    note = (f'<p class="note">The Python code gives at least {n} digit{"" if n == 1 else "s"} at every test value; the '
+            'test values give more.</p>') if isinstance(n, int) and n < 30 else ""
+    return '<div class="copies">' + "".join(_copy(a, b, c) for a, b, c in btns if b) + '</div>' + note
+
+
+def master_note(pd: dict, fid: str, agree: str = "to agree with it to 40 digits") -> str:
+    """The exact master's fingerprint, and what the checks of the forms generated from it found."""
+    checks = pd.get("checks") or []
+    own = f'<a href="pure/{E(fid)}.json">its JSON</a>'
+    if not _all_passed(checks):
+        k = sum(1 for c in checks if c.get("passed") is True)
+        said = (f'Text, LaTeX, MathML and Python are generated from it, and {k} of the {len(checks)} checks on them pass: '
+                f'{own} lists each check with its result. To copy the formula exactly, use the master in that file or '
+                'the reference code.')
+    elif (pd.get("python_digits") or 30) < 30:          # its code and its master share one routine: their agreement says little
+        said = 'Text, LaTeX, MathML and Python are all generated from it, and checked to read back to it exactly.'
+    else:
+        said = ('Text, LaTeX, MathML and Python are all generated from it, and checked to read back to it exactly and '
+                f'{agree}.')
+    return (f'<p class="note">Exact master, fingerprint <code>{E(str(pd["fingerprint"])[:22])}&hellip;</code>. {said}</p>')
+
+
+def test_values_table(pd: dict, fid: str) -> str:
+    """The first test values of an exact definition: the inputs, the value, and how it is known."""
+    tv = pd.get("test_values") or []
+    if not tv:
+        return ""
+    rows, follows = "", []
+    for t in tv[:5]:
+        gives = ""
+        for s, x in (t.get("inputs") or {}).items():     # an input given by the internal variable: known, not chosen
+            if s not in follows:
+                follows.append(s)
+            k = t["inputs_known"][s]
+            gives += f'<span class="encl" title="{E(enclosure(k))}">gives {E(s)} = {E(x)}, {E(known(k))}</span>'
+        rows += (f'<tr><td data-label="At"><code>{E(", ".join(f"{a}={b}" for a, b in t["at"].items()))}</code>{gives}</td>'
+                 f'<td data-label="Value"><code>{E(t["value"])}</code></td><td data-label="Known">{known_html(t)}</td></tr>')
+    chosen = "Each input is the exact decimal shown" + (
+        f" before &ldquo;gives&rdquo;; {E(' and '.join(follows))} {'is' if len(follows) == 1 else 'are'} computed from it"
+        if follows else "") + "."
+    head = "at (inputs in SI units)" if not follows else "at (the internal variable and the inputs chosen, in SI units)"
+    return ('<details><summary>Test values to check any copy against</summary><table class="r stack tv"><thead>'
+            f'<tr class="hd"><th>{head}</th><th>value</th><th>known</th></tr></thead><tbody>{rows}</tbody></table>'
+            f'<p class="note">{chosen} {E(means(t["certainty"] for t in tv))} Zeros at the end of a value are left '
+            f'off.</p><p class="note">{min(5, len(tv))} shown; all {len(tv)}: '
+            f'<a href="pure/{E(fid)}.json">pure/{E(fid)}.json</a></p></details>')
 
 
 def _unit(u: str) -> str:
@@ -1511,20 +1645,9 @@ def formula_page(lib, v, css):
     if pd:
         rows_ = "".join(f'<div class="eq">{_unify_mathml(sanitize_mathml(m, v["id"])).replace("<math ", f"<math aria-label=" + chr(34) + E(lab) + chr(34) + " ", 1)}</div>'
                         for _, lab, m, _ in _forms(pd, v["title"]))
-        tv = pd.get("test_values") or []
-        tvr = "".join(f'<tr><td data-label="At"><code>{E(", ".join(f"{a}={b}" for a, b in {**(t.get("inputs") or {}), **t["at"]}.items()))}</code></td>'
-                      f'<td data-label="Value"><code>{E(t["value"])}</code></td></tr>' for t in tv[:5])
         best_has_exp = bool(best and "exp(" in (best.get("expression") or ""))
         shown = rows_ + _copies(pd, v["title"], "the exact definition", tname) + _symbols(pd, target_info, notes_str, has_exp=best_has_exp)
-        extra = (f'<p class="note">Exact master, fingerprint <code>{E(pd["fingerprint"][:22])}&hellip;</code>. '
-                 + ('Text, LaTeX, MathML and Python are all generated from it, and checked to read back to it exactly and '
-                    'to agree with it to 40 digits.</p>' if _all_passed(pd.get("checks")) else
-                    'Text, LaTeX, MathML and Python are generated from it. Not every generated form has passed its '
-                    'read-back check yet: use the exact master and the reference code; the failed checks are listed in '
-                    f'<a href="pure/{E(v["id"])}.json">its JSON</a>.</p>')
-                 + (f'<details><summary>Test values (30 digits) to check any copy against</summary><table class="r stack">'
-                    f'<thead><tr class="hd"><th>at (inputs in SI units, then the internal variable)</th><th>value</th></tr></thead><tbody>{tvr}</tbody></table><p class="note">5 shown; all {len(tv)}: '
-                    f'<a href="pure/{E(v["id"])}.json">pure/{E(v["id"])}.json</a></p></details>' if tv else ""))
+        extra = master_note(pd, v["id"]) + test_values_table(pd, v["id"])
     dfor = v.get("defined_for") or ""
     exact = (f'<div class="box" id="exact"><h2>Exact definition</h2>'
              + (f'<p><b>What it assumes:</b> this is {E(dfor)}.</p>' if dfor and dfor != v["computes"] else "")
@@ -1690,7 +1813,7 @@ def guide(out, lib=None):
              f"- Catalogue (with descriptions and error summaries): {f}catalog.json",
              f"- Every formula in full (one large file): {f}all.json (also at formulas/index.json)",
              f"- Relationships: {f}graph.json",
-             "- From a terminal: `pip install \"nullius[all] @ git+https://github.com/mark-hallam/nullius@v0.18.0\"` then `nullius lookup <id>`", "",
+             "- From a terminal: `pip install \"nullius[all] @ git+https://github.com/mark-hallam/nullius@v0.20.0\"` then `nullius lookup <id>`", "",
              "Licence: data CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), credit \"Stoodfast "
              "(stoodfast.com), by Mark Hallam\"; code Apache-2.0.", "",
              "## Fields", ""]
